@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:51:57Z",
+ "updated": "2026-12-30T14:53:43Z",
  "teams": [
   {
    "id": "development",
@@ -668,9 +668,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Reviewing voice typing and the Performance page",
-   "updated": "2026-12-30T14:51:52Z",
+   "doing": "Checking voice input and Performance",
+   "updated": "2026-12-30T14:53:41Z",
    "log": [
+    [
+     "working",
+     "Reviewing voice typing and the Performance page",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "idle",
      "Fixes for lookups from the web are approved",
@@ -715,11 +720,6 @@
      "working",
      "Running all tests on Windows once more",
      "2026-12-30T05:51:38Z"
-    ],
-    [
-     "working",
-     "Testing voice commands on Windows",
-     "2026-12-30T04:51:25Z"
     ]
    ]
   },
