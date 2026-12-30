@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:34:14Z",
+ "updated": "2026-12-30T12:35:07Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "idle",
-   "doing": "Saving and backup fixes tested on Windows, ready for 0.182.0",
-   "updated": "2026-12-30T11:57:53Z",
+   "doing": "Eight fixes for AI chats are ready for the next version",
+   "updated": "2026-12-30T12:35:06Z",
    "log": [
+    [
+     "idle",
+     "Saving and backup fixes tested on Windows, ready for 0.182.0",
+     "2026-12-30T11:57:53Z"
+    ],
     [
      "working",
      "Checking the safer backups on Windows",
@@ -591,11 +596,6 @@
      "working",
      "Testing projects that follow a moved folder, and Call Maya",
      "2026-12-30T05:51:22Z"
-    ],
-    [
-     "working",
-     "Fixing a slow spot in the titles of AI sessions",
-     "2026-12-30T04:51:25Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
