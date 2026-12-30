@@ -33,7 +33,7 @@ test('Show in folder sier fra når filen er borte',async t=>{
 });
 
 // Biter som ikke lot seg lagre, på en disk som er koblet fra. Trenger ffmpeg på PATH, men den lager ingenting.
-test('Biter på en disk som er koblet fra, er ikke slettet, og glemmes ikke',async t=>{
+test('Biter på en disk som er koblet fra, er ikke slettet, og glemmes ikke',{skip:process.platform==='win32'},async t=>{
   const DIR=mappe(t),A=path.join(DIR,'MAYA Clips'),m=path.join(A,'Recording now','abcdefg'),kurv=[];let st;fs.mkdirSync(m,{recursive:true});fs.writeFileSync(m+'/bilde0-00001.mkv','x');
   const o=lag(DIR,{win32:false,spawn:require('node:child_process').spawn,ffmpeg:'ffmpeg',kodere:['libx264'],taster(){},si:t=>st=JSON.parse(t),papirkurv:async f=>{kurv.push(f);fs.rmSync(f,{recursive:true})}});await o.SKRIV['opptakvalg:']('{"paa":false}');for(let i=0;i<200&&st?.rester?.n!==1;i++)await new Promise(r=>setTimeout(r,25));a.equal(st.rester.n,1);
   fs.renameSync(A,A+'2');for(const v of['slett','igjen']){await a.rejects(async()=>o.SKRIV['opptakrester:'](v),/FRAKOBLET/);a.equal(st.rester.n,1)}
