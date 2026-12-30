@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:27:45Z",
+ "updated": "2026-12-30T04:29:08Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Building timely messages: energy, dailies, banners, deals and game updates",
-   "updated": "2026-12-30T03:51:50Z",
+   "status": "waiting",
+   "doing": "New timely notifications are being tested, a game banner waits for an answer",
+   "updated": "2026-12-30T04:29:07Z",
    "log": [
+    [
+     "working",
+     "Building timely messages: energy, dailies, banners, deals and game updates",
+     "2026-12-30T03:51:50Z"
+    ],
     [
      "waiting",
      "Keyboard fixes on the AI page are done and tested on Windows, waiting for testing",
@@ -472,11 +477,6 @@
      "waiting",
      "Tested the new Settings and sent the findings on",
      "2026-12-29T18:31:24Z"
-    ],
-    [
-     "waiting",
-     "Tested Game Market and loans, waiting for the new Settings",
-     "2026-12-29T17:54:53Z"
     ]
    ]
   },
