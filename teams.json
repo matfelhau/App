@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T09:24:41Z",
+ "updated": "2026-12-30T09:24:44Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.178.0 is out",
-   "updated": "2026-12-30T09:24:40Z",
+   "status": "working",
+   "doing": "Testing 0.179.0, which keeps the numbers right after New Year",
+   "updated": "2026-12-30T09:24:44Z",
    "log": [
+    [
+     "idle",
+     "0.178.0 is out",
+     "2026-12-30T09:24:40Z"
+    ],
     [
      "waiting",
      "0.178.0 is packed and with Testing",
@@ -53,11 +58,6 @@
      "waiting",
      "0.176.0 is with Testing",
      "2026-12-30T06:51:36Z"
-    ],
-    [
-     "working",
-     "Putting 0.176.0 together",
-     "2026-12-30T06:21:24Z"
     ]
    ]
   },
