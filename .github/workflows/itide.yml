@@ -1,0 +1,25 @@
+name: Beskjeder i tide og spillbilder på Windows
+# Hele MAYA på Windows: varselet om energi, kortene etter et spill, og bildet til League of Legends. Kjøres bare fra grenen til Spillbilder.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-9cgcj6']
+    paths: ['.github/workflows/itide.yml', 'program/itide-app-test.js', 'program/src/appbilde.js', 'side/itide.js']
+permissions:
+  contents: read
+concurrency: { group: itide, cancel-in-progress: true }
+jobs:
+  prov:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { del: [energi, bilde] } }
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node itide-app-test.js ${{ matrix.del }}

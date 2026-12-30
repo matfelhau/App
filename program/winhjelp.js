@@ -7,7 +7,7 @@ function byggSrc(navn,apning){
   execFileSync(win32?'python':'python3',[path.join(A,'build.py')],{stdio:'inherit',env:{...process.env,PYTHONUTF8:'1'}});const b=J(path.join(SRC,'bundle.json')),F=b.files;let h=les(path.join(A,'index.html')).replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
   if(!h.includes('let myEndret=0;'))throw Error('fant ikke stedet i siden');F['index.html']=h.replace('let myEndret=0;',()=>`window.__p={store:()=>store,${apning}};let myEndret=0;`);
   const s=les(path.join(A,'maling.js')),i=s.indexOf('const PS='),e=s.indexOf(';\nfunction take',i);F['maling.txt']=eval(s.slice(i+9,e));
-  for(const n in F){const f=path.join(__dirname,'src',n);if(!fs.existsSync(f))continue;F[n]=/\.(ico|png|woff2)$/.test(n)?fs.readFileSync(f,'base64'):les(f)}
+  for(const n of fs.readdirSync(path.join(__dirname,'src')))if(/\.(js|cs)$/.test(n)&&!['main.js','preload.js','lib.js'].includes(n))F[n]??='';for(const n in F){const f=path.join(__dirname,'src',n);if(!fs.existsSync(f))continue;F[n]=/\.(ico|png|woff2)$/.test(n)?fs.readFileSync(f,'base64'):les(f)}
   fs.writeFileSync(path.join(SRC,'bundle.json'),JSON.stringify(b));console.log('MAYA',b.v,'bygget av det som ligger i lageret');return navn;
 }
 const ps=(k,o={})=>execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',k],{encoding:'utf8',...o});
