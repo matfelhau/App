@@ -14,8 +14,8 @@ const krEgen=(n,o)=>has(krAlle(),n)&&krAlle()[n].some(x=>(x.naar==='tid')===(o.n
 function krMaal(g,o){if(g!=='*')return g;const n=playing()?.n||gameSess().at(-1)?.n;return n&&!krEgen(n,o)?n:''}
 // Hvor mange andeler kjøpet blir, eller 0. Coins gir deler av en andel.
 const krAndeler=(o,p)=>o.e==='c'?Math.floor(o.n/p*1e6)/1e6:o.n;
-// Alt som handles av seg selv, går gjennom denne.
-function autoHandle(g,a,grunn,t,p){if(!omsettes(g)||!a||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;store.market=[...handler(),[t,g,a,p,grunn]];if(a<0)bnkSolgt(g,p);dirty=krNy=true;return true}
+// Alt som handles av seg selv, går gjennom denne. Brukes coins fra et salg som kunne angres, er det for sent å angre det.
+function autoHandle(g,a,grunn,t,p){if(!omsettes(g)||!a||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(a>0&&undone?.salg){undone=null;say('')}store.market=[...handler(),[t,g,a,p,grunn]];if(a<0)bnkSolgt(g,p);dirty=krNy=true;return true}
 function autoMangler(g,grunn,t,kost){store.autologg=[...(Array.isArray(store.autologg)?store.autologg:[]),[t,g,grunn,kost]].slice(-60);dirty=krNy=true}
 const autoVarsel=(id,g,T,s)=>varsle('utfordring',{id,n:g,T,s,k:['Show','marked']});
 function krKjop(g,o,hvorfor,nå,K){
