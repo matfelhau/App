@@ -8,7 +8,7 @@ on:
 permissions: { contents: read }
 # Utgavene som er sendt ut, med commiten hver ligger på.
 env:
-  UTGAVER: 0.173.0=3f0862c6 0.174.0=4083bb75 0.175.0=e1ea9765 0.176.0=5ee1cd73
+  UTGAVER: 0.173.0=3f0862c6 0.174.0=4083bb75 0.175.0=e1ea9765 0.176.0=5ee1cd73 0.177.0=fa3403bf
 jobs:
   prove:
     runs-on: windows-latest
