@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T16:29:08Z",
+ "updated": "2026-12-30T16:49:37Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "idle",
-   "doing": "Ten fixes for notifications are out in 0.187.0",
-   "updated": "2026-12-30T15:51:34Z",
+   "doing": "New Year's Eve works, two small fixes handed over",
+   "updated": "2026-12-30T16:49:36Z",
    "log": [
+    [
+     "idle",
+     "Ten fixes for notifications are out in 0.187.0",
+     "2026-12-30T15:51:34Z"
+    ],
     [
      "working",
      "Trying New Year's Eve on the newest version",
@@ -591,11 +596,6 @@
      "working",
      "Tidying the last loose ends on the new AI page",
      "2026-12-30T09:51:58Z"
-    ],
-    [
-     "idle",
-     "The new AI page is out in 0.178.0",
-     "2026-12-30T09:51:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
