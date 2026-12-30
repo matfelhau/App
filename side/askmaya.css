@@ -1,5 +1,8 @@
 /* Ask Maya i søket. Svaret er tallet, én linje og en knapp, med grafen til høyre når det er plass. Hører til askmaya.js. */
-#sf.stor.spm #hits{width:100%}
+/* Et svar og det tomme feltet i et smalt vindu slutter der innholdet slutter. Vanlige treff beholder høyden, så listen ikke hopper mens du skriver. */
+#sf.stor.spm #hits{width:100%;box-shadow:0 10px 30px #0000002e;border-radius:var(--d-hjorne)}#sf.stor.spm #hits,#sf.stor:not(.medt):has(#q:placeholder-shown) #hits{height:auto;max-height:calc(100vh - 170px)}#sf.stor.spm::after{display:none}
+/* Dager som ikke har vært, eller som ikke er målt, er grå. */
+#hits .svd .svik i{background:var(--line)}
 .ama{display:grid;gap:18px 28px;padding:16px 12px 20px;align-items:end}.ama.medg{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
 .amt{display:flex;align-items:center;gap:14px;min-width:0}.amt b{font-size:calc(40px*var(--tall,1));line-height:1.15;font-weight:500;letter-spacing:-.04em;min-width:0;overflow-wrap:anywhere}#sf.stor #hits .amt .app{width:56px;height:56px;flex:none}
 .vet .amt b{font-size:24px;line-height:30px;letter-spacing:-.02em}
