@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.192.0",
+  "d": "2026-12-30T18:21Z",
+  "n": [],
+  "r": [
+   "Gacha: numbers and characters you correct stay corrected in every new recording",
+   "Gacha: dailies, monthly cards and resets land on the right day around midnight and when the clocks change",
+   "Characters: the same character no longer shows up twice when the name is read in two ways",
+   "Sessions: you can undo a deleted session from All, Longest and Timeline too",
+   "Sessions and Overview: when two games overlap, you see and open the one on top",
+   "Sessions: hours are right on the days the clocks change and around New Year",
+   "PC time says «now» after midnight when you’re still at the PC"
+  ]
+ },
+ {
   "v": "0.191.0",
   "d": "2026-12-30T17:44Z",
   "n": [],
