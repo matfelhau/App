@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T10:13:20Z",
+ "updated": "2026-12-30T10:13:24Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.179.0 is out",
-   "updated": "2026-12-30T10:13:19Z",
+   "status": "working",
+   "doing": "Collecting changes for the next version",
+   "updated": "2026-12-30T10:13:23Z",
    "log": [
+    [
+     "idle",
+     "0.179.0 is out",
+     "2026-12-30T10:13:19Z"
+    ],
     [
      "waiting",
      "0.179.0 is packed and with Testing",
@@ -52,11 +57,6 @@
     [
      "working",
      "Putting 0.177.0 through its last tests",
-     "2026-12-30T07:51:41Z"
-    ],
-    [
-     "idle",
-     "0.176.0 is out",
      "2026-12-30T07:51:41Z"
     ]
    ]
