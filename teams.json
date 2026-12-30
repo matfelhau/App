@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T12:52:39Z",
+ "updated": "2026-12-30T12:54:31Z",
  "teams": [
   {
    "id": "development",
@@ -424,11 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Running the last Windows tests of safer updates",
-   "updated": "2026-12-30T12:52:36Z",
-   "version": "0.183.0",
+   "status": "waiting",
+   "doing": "Update fixes delivered, waiting for testing",
+   "updated": "2026-12-30T12:54:30Z",
    "log": [
+    [
+     "working",
+     "Running the last Windows tests of safer updates",
+     "2026-12-30T12:52:36Z"
+    ],
     [
      "waiting",
      "Safer updates are ready for testing",
@@ -473,11 +477,6 @@
      "waiting",
      "Checked the next version, small fixes are ready for testing",
      "2026-12-30T07:09:21Z"
-    ],
-    [
-     "waiting",
-     "Calmer Events page is ready for testing",
-     "2026-12-30T06:15:06Z"
     ]
    ]
   },
