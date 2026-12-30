@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:19:31Z",
+ "updated": "2026-12-30T04:27:45Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Building a message about the Torn bank",
-   "updated": "2026-12-30T03:52:24Z",
+   "status": "waiting",
+   "doing": "AI session titles and the Torn bank notification are fixed and built, waiting for Test",
+   "updated": "2026-12-30T04:27:44Z",
    "log": [
+    [
+     "working",
+     "Building a message about the Torn bank",
+     "2026-12-30T03:52:24Z"
+    ],
     [
      "waiting",
      "Time and stats: totals match and hidden games are counted, waiting for Test",
@@ -591,11 +596,6 @@
      "waiting",
      "New Codex chats are with Test",
      "2026-12-29T22:30:33Z"
-    ],
-    [
-     "working",
-     "Testing the line that shows when Codex opens a new chat",
-     "2026-12-29T22:28:37Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
