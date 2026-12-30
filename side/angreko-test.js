@@ -6,6 +6,7 @@ let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close
 const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',save=()=>{},draw=()=>{};
 const liteFeil=()=>{},beskInn=(m,t)=>{m.firstElementChild.textContent=t},msgPlass=()=>{},setTimeout=()=>0;
 ${del('tegning','let roDag=', 'let feilet=')}
+${del('innst','function tilFør(', '// Sletting beholder tomme')}
 ${del('ko','const koBakerst=',"\n")}
 ${del('kodel','const koInfoFor=','const skjulteNavn=')}
 const koLagre=()=>koTid();

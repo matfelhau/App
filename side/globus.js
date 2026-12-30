@@ -41,7 +41,7 @@ function lagKlode(){
   c.addEventListener('wheel',e=>{if(!nKartPaa)return;e.preventDefault();zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?30:1)))*.0022),e.offsetX,e.offsetY)},{passive:false});c.ondblclick=e=>zoom(2,e.offsetX,e.offsetY);
   c.onkeydown=e=>{const k={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(k)flytt(...k);else if('+='.includes(e.key))til({z:s.z*1.6});else if(e.key==='-')til({z:s.z/1.6});else return;e.preventDefault();e.stopPropagation()};
   const maal=()=>{const h=c.parentElement;if(!h)return;const w=h.clientWidth,q=h.clientHeight,r=devicePixelRatio||1;if(w!==W||q!==H||c.width!==Math.round(w*r)){W=w;H=q;c.width=Math.round(W*r);c.height=Math.round(H*r)}be()},ro=new ResizeObserver(maal);
-  document.addEventListener('visibilitychange',be);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{farger();be()});
+  document.addEventListener('visibilitychange',be);addEventListener('resize',maal);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{farger();be()});
   return{c,drar:()=>FN.size>0,zoom:f=>til({z:(mål||s).z*f}),her:()=>til({lon:her[0],lat:her[1],z:12}),
     sett(t){const{s:q}=t,pos=q.nord?q.km:REISE-q.km,rek=(a,b)=>({type:'LineString',coordinates:[klSted(a),...KART.T.filter(p=>KLT[p.n]&&p.km>a&&p.km<b).map(p=>KLT[p.n]),klSted(b)]}),fra=q.nord?0:pos,to=q.nord?pos:REISE;farger();her=klSted(pos);km=q.km;merke=ned0(km)+' km';vei=rek(0,REISE);
       const U=nUker&&km?nUkene(t):null;gaatt=!km?[]:U?U.map((o,i)=>{const a=q.nord?o.fra:REISE-o.til,b=q.nord?o.til:REISE-o.fra;return[rek(a,b),css(NUF[Math.min(i,NUF.length-1)])]}):[[rek(fra,to),F.blaa]];c.style.color='';
@@ -110,7 +110,7 @@ function veGlobus(c,t,pass){
       }
     }
   };
-  const be=()=>{if(!venter){venter=true;requestAnimationFrame(tegn)}};
+  const be=()=>{if(!venter){venter=true;requestAnimationFrame(tegn)}};c.nytt=be;
   let fra;
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
   c.onpointermove=e=>{if(!fra||veSpiller())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
@@ -119,3 +119,4 @@ function veGlobus(c,t,pass){
   c.onkeydown=e=>{if(['+','-','Home'].includes(e.key)){e.preventDefault();c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0)}};
   tegn();
 }
+addEventListener('resize',()=>$('vekart')?.nytt?.());

@@ -17,7 +17,8 @@ async function agHent(naa){
   catch{for(const k in AGN){agSt[k]='?';agH[k]='stopp'}}finally{agHenter=false;agTegn()}
 }
 // Én gang for hver uke, når det er lite igjen.
-function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));const M=store.varselMinne||{},m='aig'+k;if(!v)continue;if(agIgjen(v)>AGLITE){if(m in M){const{[m]:_,...R}=M;store.varselMinne=R;dirty=true}continue}const r=Math.round((v[2]||0)/36e5);if(m in M&&Math.abs(M[m]-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,s:v[2]?`Resets ${agNaar(v[2])}`:'',k:['Show','#ai']})}}
+const agTekst=(k,v)=>[`${agIgjen(v)}% of ${AGN[k]} left ${agLengde(v[0])}`,v[2]?`Resets ${agNaar(v[2])}`:''];
+function agVarsle(){for(const k in AGN){const v=agUke(k);varselBorte(id=>id.startsWith('aigrense'+k)&&(!v||agIgjen(v)>AGLITE));const M=store.varselMinne||{},m='aig'+k;if(!v)continue;if(agIgjen(v)>AGLITE){if(m in M){const{[m]:_,...R}=M;store.varselMinne=R;dirty=true}continue}const r=Math.round((v[2]||0)/36e5);if(m in M&&Math.abs(M[m]-r)<=2)continue;store.varselMinne={...M,[m]:r};dirty=true;varsle('aigrense',{id:'aigrense'+k,T:agTekst(k,v)[0],s:agTekst(k,v)[1],k:['Show','#ai']})}}
 // Kom det ikke noe tall, står det hvorfor, for en AI som er brukt den siste uka. Da vet du om det er noe du kan gjøre.
 const AGPR={c:'Claude Code',x:'Codex'},AGHV={inn:p=>`Sign in to ${p} again to see your limit`,gammel:p=>`Update ${p} to see your limit`,treg:p=>`${p} took too long to answer`,stopp:p=>`${p} stopped before it answered`,tom:p=>`${p} got no number this time`,ukjent:p=>`${p} answers in a new way. MAYA needs an update to read it`};
 const agBrukt=k=>(AINAA?.L||[]).some(r=>r.id[0]===k&&Date.now()-(r.e||r.s)<6048e5),agHvorfor=k=>agBrukt(k)?agSt[k]==='ut'?`Sign in to ${AGPR[k]} to see your limit`:agSt[k]==='?'?(AGHV[agH[k]]||AGHV.tom)(AGPR[k]):'':'';

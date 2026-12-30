@@ -9,7 +9,7 @@ const t=s=>+new Date(s),k='2026-12-28',m=(c,g,r)=>({c,g,r});
  ok('samme tall med og uten omstart',M.days,L.days);ok('to av tre målinger har skjermkort',M.days[k].yt[120],[3,30,45,40,2]);
  M.logg(m(70,90,40),s+3e5);
  const vis=fs.readFileSync(__dirname+'/ytelse.js','utf8').split('\n').filter(r=>/^const yt(Midnatt|Snitt)=/.test(r)).join('\n');
- const snitt=new Function('store','key','dayAt','add',kode+'\n'+vis+'\nconst P=ytTall(0);return [ytSnitt(P,"c"),ytSnitt(P,"g")]')({days:M.days},()=>k,()=>s,L=>L.reduce((a,b)=>a+b,0));
+ const snitt=new Function('store','key','dayAt','add',kode+'\n'+vis+'\nconst P=ytTall(0);return [ytSnitt(P,"c"),ytSnitt(P,"g")]')({days:M.days},()=>k,()=>new Date(s),L=>L.reduce((a,b)=>a+b,0));
  ok('dagsnitt vekter fire prosessortall og tre skjermkorttall',snitt,[40,60])}
 { // #323. Bare tre av de seks målingene i timen har skjermkorttall.
  const d='2026-12-01',L=ny({[d]:{yt:{120:[3,10,0,20,1],121:[2,40,90,50],122:[1,70,-1,80]}}}),nå=t(k+'T12:00:00');for(let i=15;i<29;i++)L.days['2026-12-'+i]={a:{},yt:{0:[1,2,3,4]}};

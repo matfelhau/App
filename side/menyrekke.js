@@ -11,9 +11,9 @@ const menySider=()=>mrAlle().filter(p=>!TKEKSTRA.some(e=>e[0]===p[0])&&!(p[0]===
 // til er siden den slippes ved, og etter sier hvilken side av den.
 function menyFlytt(k,til,etter){
   const N=mrAlle().map(p=>p[0]),V=N.filter(x=>x!==k),i=V.indexOf(til);if(k===til||i<0||!N.includes(k))return;V.splice(i+(etter?1:0),0,k);if(V.join()===N.join())return;
-  const før=store.menyrekke;store.menyrekke=V.join()===mrAlle(null).map(p=>p[0]).join()?undefined:V;undone=()=>store.menyrekke=før;save();draw();say(`Moved ${mrAlle().find(p=>p[0]===k)[1]}.`,true);
+  const før=store.menyrekke;store.menyrekke=V.join()===mrAlle(null).map(p=>p[0]).join()?undefined:V;undone=tilFør({menyrekke:før});save();draw();say(`Moved ${mrAlle().find(p=>p[0]===k)[1]}.`,true);
 }
-const mrNull=()=>{const før=store.menyrekke;store.menyrekke=undefined;undone=()=>store.menyrekke=før;save();draw();say('The menu is back in its first order.',true)};
+const mrNull=()=>{const før=store.menyrekke;store.menyrekke=undefined;undone=tilFør({menyrekke:før});save();draw();say('The menu is back in its first order.',true)};
 function mrValg(k){
   const N=mrSynlig(k).map(p=>p[0]),i=N.indexOf(k),flytt=(j,etter)=>()=>{menyFlytt(k,N[j],etter);$('nav').querySelector(`a[data-nk="${k}"]`)?.focus()};
   return[...(i>0?[['arrow-up','Move up',flytt(i-1,false)]]:[]),...(i<N.length-1?[['arrow-down','Move down',flytt(i+1,true)]]:[]),...(store.menyrekke?[null,['undo-2','Back to the first order',mrNull]]:[])];

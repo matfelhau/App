@@ -63,8 +63,20 @@ function tilMed(f,a,b){
   return f;
 }
 // Legger tilbake bare det slettingen endret, fra etter til før, og lar alt nytt i nå stå.
+// Undo for det som ligger rett i store: F er feltene slik de var, {felt: verdi}. Det som er endret i de samme feltene imens, blir stående. så er resten som skal gjøres.
+// Hvordan feltene ble, leses når handlingen er ferdig, så det er det samme om dette kalles før eller etter endringen.
+function tilFør(F,så){
+  F=structuredClone(F);let E=null;queueMicrotask(()=>{E={};for(const k in F)E[k]=structuredClone(store[k])});
+  return()=>{for(const k in F){const v=E?trefletting(F[k],E[k],store[k]):F[k];if(v===undefined)delete store[k];else store[k]=v}så?.()};
+}
+// Det en rad kjennes igjen på, når alle radene i alle listene har hver sin id.
+const flettId=L=>{const S=new Set;return L.every(l=>l.every(x=>x&&typeof x==='object'&&typeof x.id==='string'&&x.id))&&L.every(l=>{S.clear();return l.every(x=>!S.has(x.id)&&S.add(x.id))})};
 function trefletting(før,etter,nå){
   const J=x=>JSON.stringify(x),kopi=x=>x===undefined?x:structuredClone(x),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);if(J(før)===J(etter))return kopi(nå);if(J(nå)===J(etter))return kopi(før);
+  if([før,etter,nå].every(Array.isArray)&&flettId([før,etter,nå])){
+    const M=L=>new Map(L.map(x=>[x.id,x])),A=M(før),E=M(etter),N=M(nå);
+    return[...før.filter(x=>!E.has(x.id)||N.has(x.id)).map(x=>N.has(x.id)?trefletting(x,E.get(x.id),N.get(x.id)):kopi(x)),...nå.filter(x=>!A.has(x.id)&&!E.has(x.id)).map(kopi)];
+  }
   // Er lista like lang alle tre stedene, har hver plass sin egen mening eller er den samme raden. Er den bare sortert om, er den en samling.
   if([før,etter,nå].every(Array.isArray)&&før.length===etter.length&&nå.length===etter.length&&J(etter.map(J).sort())!==J(nå.map(J).sort()))return før.map((x,i)=>trefletting(x,etter[i],nå[i]));
   if(Array.isArray(før)&&Array.isArray(nå)){const E=new Set((etter||[]).map(J)),N=new Set(nå.map(J)),F=new Set(før.map(J));return kopi([...før.filter(x=>!E.has(J(x))||N.has(J(x))),...nå.filter(x=>!E.has(J(x))&&!F.has(J(x)))])}

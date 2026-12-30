@@ -82,5 +82,6 @@ function lyBryter(paa){
   else say(paa?'MAYA remembers your music from now on.':'No more music is remembered.');
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
-  const S=store.lytt,J=store.sjanger,G=store.sanger,D=Object.entries(store.days).filter(x=>x[1].ly).map(([k,d])=>[k,{ly:d.ly,...(d.hs?{hs:{...d.hs}}:{}),...(d.tf?{tf:d.tf}:{})}]),M=store.sess.filter(x=>x.mu).map(x=>[x,x.mu]);artGlem();lyTom(store);moTom(store);lySist=null;const klipp=oqSangBort();
-  undone=()=>{store.lytt=S;if(J)store.sjanger=J;store.sanger=G;for(const[k,m]of D)if(store.days[k])Object.assign(store.days[k],m);for(const[x,m]of M)x.mu=m;klipp()};save();draw();say('Your music history is deleted.',true)}};
+  // Musikken kan spille videre etterpå. Undo legger det gamle tilbake og beholder sangene som er kommet siden, som når tiden til en musikkapp slettes.
+  const før=structuredClone(store);artGlem();lyTom(store);moTom(store);lySist=null;const klipp=oqSangBort(),etter=structuredClone(store);
+  undone=()=>{store=medNytt(før,etter,store);cur=null;lySist=null;lyApp={};lyNr++;klipp()};save();draw();say('Your music history is deleted.',true)}};

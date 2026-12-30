@@ -52,6 +52,9 @@ document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]')||
 addEventListener('hashchange',()=>{tip.hidden=true;mx=my=-1});
 document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});
+// Flyttes MAYA til en skjerm med en annen skalering, er siden like bred, og nettleseren sier ikke fra. Kort, kart og grafer er da tegnet for den gamle skjermen, så de tegnes på nytt.
+let skala=devicePixelRatio;const skalaSjekk=()=>{if(skala===devicePixelRatio)return;skala=devicePixelRatio;skalaSe();dispatchEvent(new Event('resize'));if($('twside'))krigTegn();if($('dklf'))dklVis();soft()},skalaSe=()=>matchMedia(`(resolution:${skala}dppx)`).addEventListener('change',skalaSjekk,{once:true});
+skalaSe();addEventListener('resize',skalaSjekk);new ResizeObserver(skalaSjekk).observe(document.getElementById('main'),{box:'device-pixel-content-box'});
 startSide();route();
 // Chrome viser adressen til en lenke når den dras. Lenker i MAYA og bilder kan bare dras der det flytter noe, og da er det raden selv som følger musa.
 addEventListener('dragstart',e=>{

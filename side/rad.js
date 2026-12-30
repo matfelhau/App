@@ -15,9 +15,9 @@ function radSpill(){
 // Dra et spill til en ny plass. Sto det et festet spill der, bytter de to plass.
 function radFlytt(fra,til){
   const V=radSpill(),a=V.find(r=>r.i===fra),b=V.find(r=>r.i===til);if(!a||fra===til||til<0||til>=PLASSER)return;const før=store.rad,F=radFest(),l=navnene(a.x);
-  F.forEach((n,i)=>{if(n&&l.includes(likt(n)))F[i]=null});if(b?.hva==='fest')F[fra]=F[til];else if(F[fra]&&!b)F[fra]=null;F[til]=navnEkte(a.x.m||a.x.n);store.rad=F;undone=()=>store.rad=før;save();draw();say(`${visX(a.x)} stays in that spot.`,true);
+  F.forEach((n,i)=>{if(n&&l.includes(likt(n)))F[i]=null});if(b?.hva==='fest')F[fra]=F[til];else if(F[fra]&&!b)F[fra]=null;F[til]=navnEkte(a.x.m||a.x.n);store.rad=F;undone=tilFør({rad:før});save();draw();say(`${visX(a.x)} stays in that spot.`,true);
 }
-function radLoss(i){const før=store.rad,F=radFest(),n=F[i];if(!n)return;F[i]=null;store.rad=F.some(Boolean)?F:undefined;undone=()=>store.rad=før;save();draw();say(`${vis(n)} is no longer pinned.`,true)}
+function radLoss(i){const før=store.rad,F=radFest(),n=F[i];if(!n)return;F[i]=null;store.rad=F.some(Boolean)?F:undefined;undone=tilFør({rad:før});save();draw();say(`${vis(n)} is no longer pinned.`,true)}
 function dineSpill(stor=false){
   const R=BIB.length?radSpill():[];if(!R.length)return'';for(const r of R)VIST.set(r.x.id,r.x);
   const kort=r=>spillKort(r.x,r.hva==='ko'?'Next in your queue':r.hva==='glemt'?'Been a while, '+spillDag(r.x).replace(/^Played before MAYA$/,'').replace(/^(\d+ [A-Z])/,'$1'):spillDag(r.x)).replace('<article',`<article draggable="true" data-rad="${r.i}"`).replace('</article>',ofteRad(r.x)+'</article>').replace('</article>',r.hva==='fest'?`<button class="nal" data-do="radloss" data-id="${r.i}" data-tip="Pinned here. Press to let MAYA choose" aria-label="Unpin ${esc(r.x.n)}">${ic('pin')}</button></article>`:'</article>');

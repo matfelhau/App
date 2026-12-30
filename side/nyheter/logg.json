@@ -1,5 +1,44 @@
 [
  {
+  "v": "0.188.0",
+  "d": "2026-12-30T15:28Z",
+  "n": [],
+  "r": [
+   "Games and pinned programs start in their own folder, and a double press no longer opens them twice",
+   "MAYA says so when a game is already running, being updated or uninstalled",
+   "Daily run: a double press on Start or Skip no longer stops the run or skips two games",
+   "Daily run: if a game can’t be opened, you can choose Try again, Go on or Stop",
+   "Voice: closing the window turns off the microphone and keeps what you said",
+   "Voice: downloading pauses while a game is in front and goes on afterwards",
+   "Performance shows a dash when there’s no new number, not an old one"
+  ]
+ },
+ {
+  "v": "0.187.0",
+  "d": "2026-12-30T15:01Z",
+  "n": [
+   "MAYA opens where the window was last time, also on your second screen",
+   "On very wide screens, days on Clips stand side by side"
+  ],
+  "r": [
+   "Undo brings back only what you changed, and keeps what came in the meantime",
+   "Undo after hiding a game gives back your shares and its place in League",
+   "Songs you play right after deleting the music history aren’t lost when you press Undo",
+   "Notifications like “ends tomorrow” and “Your loan is due soon” go away when they no longer apply",
+   "A hidden game is never named in a Windows notification",
+   "MAYA is sharp and the right size on screens with different scaling",
+   "Cards on Road stay inside the page in a narrow window"
+  ]
+ },
+ {
+  "v": "0.186.0",
+  "d": "2026-12-30T14:32Z",
+  "n": [],
+  "r": [
+   "“See the page as it was” on the page for a game no longer gets stuck"
+  ]
+ },
+ {
   "v": "0.185.0",
   "d": "2026-12-30T13:37Z",
   "n": [],

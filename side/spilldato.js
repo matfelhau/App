@@ -25,7 +25,7 @@ function sgDatoPrest(P,til){
 function medDato(f){
   if(!sgDato||sgDatoInne||page!=='spill'||!sideNavn)return f();const til=sgDatoSlutt(),foer=[store,PR,cur,loaded,bibBuf],Ekte=Date;
   sgDatoInne=true;store=sgDatoLager(store,sgDato,til);PR=sgDatoPrest(PR,til);cur=null;loaded=false;bibBuf={B:null,M:new Map};
-  globalThis.Date=class extends Ekte{constructor(...a){a.length?super(...a):super(til)}static now(){return til}};
+  globalThis.Date=class extends Ekte{constructor(...a){a.length?super(...a):super(til)}static now(){return til}static foer=true};
   try{return f()}finally{globalThis.Date=Ekte;[store,PR,cur,loaded,bibBuf]=foer;sgDatoInne=false}
 }
 /* ---------- Streken ---------- */
