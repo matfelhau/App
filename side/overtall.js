@@ -25,7 +25,7 @@ function rekordTekst(f,r){
 }
 /* ---------- Uka i boksen ved et tall ---------- */
 function ukeDel(f){
-  const n=(new Date().getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDag(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
+  const n=(new Date().getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDagSum(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
   return`${ttL('This week',dur(sum))}<div class="otu">${D.map(([k,m])=>`<div class="${k?'':'na'}"><span>${k?ukedag(k):'Today'}</span><i><u style="width:${(m/M*100).toFixed(1)}%"></u></i><b>${Math.round(m/sum*100)}%</b></div>`).join('')}</div>`;
 }
 const igarLinje=f=>{if(age()<1)return'';const d=Math.round(iDag(f))-Math.round(mins(1,f));return d?ttL(d>0?'More than yesterday':'Less than yesterday',dur(Math.abs(d))):ttL('Yesterday','The same')};
@@ -48,7 +48,7 @@ function ofteRad(x){
 // 6 er den lengste økta i dag, og 7 er alle spilltimene.
 function otStd(i){
   if(i===6){const SK=skjulteNavn(),t0=+dayAt(0),S=gameSess().filter(x=>x.e>t0&&x.m>=1&&!SK.has(likt(x.n))).map(x=>({...x,m:pagar(x)?Math.max(x.m,nowMin()):x.m})),b=S.sort((a,b)=>b.m-a.m)[0];return{ik:'timer',h:'li',v:b?dur(b.m):'–',u:b?`${esc(vis(b.n))}, from ${klok(b.s)}`:'No games yet today'}}
-  const a=Math.max(0,age());return{ik:'library',h:'or',v:yTimer(span(a,1,'c:Spill')*(a>0)+iDag('c:Spill')),u:`${dur(span(a,0,'c:Spill')/(a+1))} a day on average`};
+  const a=Math.max(0,age());return{ik:'library',h:'or',v:yTimer(span(a,1,'c:Spill')*(a>0)+iDagSum('c:Spill')),u:`${dur(span(a,0,'c:Spill')/(a+1))} a day on average`};
 }
 /* ---------- Året ditt i romjula ---------- */
 // Fra 25. desember til 7. januar, til du lukker det. Det du spiller, og det du nettopp spilte, går foran.

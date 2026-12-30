@@ -6,7 +6,7 @@ const folk={A:['Ada','Fire','Harmony',5],B:['Bo Berg','Ice','Elation',5],C:['Cat
 const kamp=(id,k,t,l,A,x={})=>{const s=kl(k,t);return{id,n:N,s,e:s+223e3,t:0,lag:l,angrep:A,skade:A.reduce((a,b)=>a+b.v,0),sp:null,av:47,res:null,...x}};
 const K=()=>[
   kamp('klipp001',0,'06:22',lag('ABCE'),ang([40000000,'A','Big Wave','Basic ATK'],[26000000,'A','Big Wave','Basic ATK'],[9000000,'B','Copper Hammer','Skill'],[1000000]),{runde:'Copper Moon',grad:4,node:2,mot:'Test Giant',res:{t:200,runde:'Copper Moon',grad:4,modus:'Apocalyptic Shadow',poeng:7000,starward:true,rekord:true,noder:[3200,3800]}}),
-  kamp('okt00002',0,'05:56',lag('FCEB'),ang([6000000,'F','Slam','Skill'],[5000000,'C','Kick','Ultimate']),{runde:'Copper Moon',grad:4,node:1,res:{t:200,runde:'Copper Moon',grad:4,poeng:3200,noder:[3200]}}),
+  kamp('okt00002',0,'05:56',lag('FCEB'),ang([6000000,'F','Slam','Skill'],[5000000,'C','Kick','Ultimate']),{t:754.23,runde:'Copper Moon',grad:4,node:1,res:{t:200,runde:'Copper Moon',grad:4,poeng:3200,noder:[3200]}}),
   kamp('okt00003',3,'20:10',[],ang([500000]),{sted:'Calyx (Golden): Bud of Testing',av:null}),
   kamp('okt00004',3,'20:30',lag('ABCE'),[])].map(k=>k);
 const runder=()=>[['skygge','Apocalyptic Shadow',-45,9,12,-40],['skygge','Apocalyptic Shadow',-5,9,12,30],['skygge','Apocalyptic Shadow',0,12,12,25],['fiksjon','Pure Fiction',-2,9,12,14],['hall','Forgotten Hall',-60,30,36,-50]].map(([felt,navn,d,v,tak,s])=>({spill:N,felt,navn,kl:NÅ+d*864e5-36e5,v,tak,slutt:NÅ+s*864e5}));
@@ -24,7 +24,9 @@ async()=>{
   await gaa(p,'endgame');t=await tekst(p);ok('endgame har poeng, noder og lag',/7,000/.test(t)&&/3,200/.test(t)&&/3,800/.test(t)&&/Starward Mode/.test(t)&&/87,000,000 Damage Node 1 and 2/.test(t)&&/Test Giant/.test(t),t);ok('de gamle rundene er med',/All your rounds.*9 of 12.*30 of 36.*Not recorded/.test(t),t);await bilde(p,'endgame');
   await gaa(p,'damage');t=await tekst(p);ok('angrep uten navn sies det om, og gjettes ikke',/Move not read/.test(t)&&/1.5 M/.test(t),t);await bilde(p,'skade');
   await gaa(p,'teams');ok('lagene',(await T(p,'.alsR section h2')).length===2,await T(p,'.alsR h2'));await bilde(p,'lag');
-  await gaa(p,'fights');t=await tekst(p);ok('kampene per dag, med stedet spillet selv skrev',/Calyx \\(Golden\\): Bud of Testing/.test(t)&&/Apocalyptic Shadow, node 1/.test(t)&&/Not recorded/.test(t),t);await bilde(p,'kamper');ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
+  await gaa(p,'fights');t=await tekst(p);ok('kampene per dag, med stedet spillet selv skrev',/Calyx \\(Golden\\): Bud of Testing/.test(t)&&/Apocalyptic Shadow, node 1/.test(t)&&/Not recorded/.test(t),t);await bilde(p,'kamper');
+  // Watch går rett til kampen, også når flere ligger i det samme opptaket.
+  ok('Watch har opptaket og sekundet kampen begynte',(await p.locator('[data-do=oqfra]').evaluateAll(L=>L.map(e=>e.dataset.id))).includes('okt00002|754.2'),await p.locator('[data-do=oqfra]').evaluateAll(L=>L.map(e=>e.dataset.id)));ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
 async()=>{ // Tomt, ødelagt og eldre program
   for(const[n,k,r]of[['tomt',[],[]],['tull','{','x'],['feil form',JSON.stringify({kamper:[null,{},{s:1}],folk:[]}),JSON.stringify([null,{}])]]){const p=await side(undefined,{k,r});await p.vent(200);ok('ingen egne sider når ingenting er lest: '+n,!(await T(p,'.sttun a')).some(t=>/Characters|Fights/.test(t))&&!p.feil.length,[await T(p,'.sttun a'),p.feil]);await p.context().close()}},
 async()=>{ // Skjult spill, og Library

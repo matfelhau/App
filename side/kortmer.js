@@ -9,7 +9,7 @@ function kortMnd(n,y=''){
   const T=new Map(L.map(k=>[k,{m:0,d:0}]));for(const k of maalteDager()){const t=T.get(k.slice(0,7)),m=t&&has(store.days[k].a,n)?store.days[k].a[n]:0;if(m>=1){t.m+=m;t.d++}}
   return L.map(k=>({k,...T.get(k),...(k>nå?{m:null}:{})}));
 }
-const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.endsWith('-01')?' ’'+k.slice(2,4):''),kmT=m=>m===null?'':m>=600?nf(Math.round(m/60))+' h':m>=1?kdur(m).replace(/ 00$/,''):'–';
+const mKort3=k=>fmt(mDato(k),{month:'short'}),kmNavn=(k,y)=>mKort3(k)+(!y&&k.endsWith('-01')?' ’'+k.slice(2,4):''),kmT=m=>m===null?'':m>=600?nf(Math.floor(m/60))+' h':m>=1?kdur(m).replace(/ 00$/,''):'–';
 function kortMaaneder(x,y){
   const L=kortMnd(x.n,y),mest=Math.max(1,...L.map(q=>q.m||0)),tips=q=>q.m===null?'':` data-tip="${mNavn(q.k,true)}\n${q.m>=1?`${dur(q.m)}\n${fl(q.d,'day')} played`:'Not played'}"`,topp=q=>q.m>=1&&q.m===mest;
   if(store.kmnd==='ruter')return`<div class="kmq">${L.map(q=>`<div class="${q.m===null?'ute':q.m>=1?'ja':''}" style="--p:${q.m>=1?Math.round(8+q.m/mest*42):0}%"${tips(q)}><span>${kmNavn(q.k,y)}</span><b>${kmT(q.m)}</b></div>`).join('')}</div>`;

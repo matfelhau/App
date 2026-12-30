@@ -1,7 +1,62 @@
 [
  {
+  "v": "0.172.0",
+  "d": "2026-12-30T01:41Z",
+  "n": [
+   "Neverness to Everness: your fights are read from your recordings, with length, enemies and who was on the field",
+   "Screenshots have a star, like clips"
+  ],
+  "r": [
+   "The difference from yesterday on Overview matches the number shown",
+   "Settings is tidier in a narrow window, and clearer about what MAYA keeps and looks up online",
+   "Dates at the top of Events are shown in full",
+   "Pictures and clips slide into place when you delete one",
+   "The same words are used for the same things all over MAYA"
+  ]
+ },
+ {
+  "v": "0.171.0",
+  "d": "2026-12-30T01:17Z",
+  "n": [
+   "The music line works while a game is open, and Play in MAYA starts the song",
+   "Codex can open a new chat by itself when a task needs one. Turn it off in Settings, AI",
+   "Your Neverness to Everness characters are on the game’s page, read from your recordings",
+   "Watch on a fight starts at the fight",
+   "Delete screenshots, one or several at a time. They go to the Recycle Bin",
+   "Clips is its own page under PC, with clips, screenshots and sessions in one place",
+   "Achievements opens on Newest, and plays your recording from 15 seconds before",
+   "Settings shows if everything in your recordings is read right",
+   "Neverness to Everness opens its launcher, where you press Start"
+  ],
+  "r": [
+   "MAYA doesn’t restart to update while a game is open behind other windows",
+   "Each game uses its own name for energy, like Stamina in Neverness to Everness",
+   "Long clip names are shown in full",
+   "Most used shows full game names, and Milestones is plainer",
+   "Playlists: song names come by themselves, and the same song is only there once",
+   "Shortcuts keeps web links that only differ in capital letters",
+   "Daily run keeps its minutes and its place when MAYA restarts",
+   "Gacha games set their own reset time, so you don’t have to",
+   "Milestones opens faster",
+   "Performance keeps days older than two weeks as an average per hour",
+   "If your backup is locked when MAYA starts, MAYA tries again every hour",
+   "Small messages no longer cover buttons on Events, Shortcuts and Cards"
+  ]
+ },
+ {
   "v": "0.170.0",
-  "d": "2026-12-29T23:35Z",
+  "d": "2026-12-30T01:09Z",
+  "n": [],
+  "r": [
+   "Cards and Frames count a session past New Year in both years",
+   "Frames saves your goals for the year when the year ends",
+   "A card you hide is also gone from the top of Frames and from Your next card",
+   "The picture of your cards has all of them, however many you have"
+  ]
+ },
+ {
+  "v": "0.169.0",
+  "d": "2026-12-30T00:38Z",
   "n": [
    "Game Market has a new page: one big graph, with buying and selling right beside it",
    "Borrow coins in Game Market, and pay them back when you like",
@@ -18,26 +73,6 @@
    "Events and Streamers are tidier in narrow windows",
    "Switches in Settings stay beside their name in narrow windows",
    "Eight small layout fixes on AI, Torn, Performance and Cards"
-  ]
- },
- {
-  "v": "0.168.0",
-  "d": "2026-12-29T22:29Z",
-  "n": [
-   "Clips is its own page under PC, with clips, screenshots and sessions in one place",
-   "Achievements opens on Newest, and plays your recording from 15 seconds before",
-   "Settings shows if everything in your recordings is read right",
-   "Neverness to Everness opens its launcher, where you press Start"
-  ],
-  "r": [
-   "Playlists: song names come by themselves, and the same song is only there once",
-   "Shortcuts keeps web links that only differ in capital letters",
-   "Daily run keeps its minutes and its place when MAYA restarts",
-   "Gacha games set their own reset time, so you don’t have to",
-   "Milestones opens faster",
-   "Performance keeps days older than two weeks as an average per hour",
-   "If your backup is locked when MAYA starts, MAYA tries again every hour",
-   "Small messages no longer cover buttons on Events, Shortcuts and Cards"
   ]
  },
  {

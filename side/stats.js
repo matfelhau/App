@@ -12,6 +12,8 @@ function livSek(f){
 }
 // Hele minutter i dag, så tallet er det samme her, i grafen og på Overview.
 const iDag=f=>Math.floor(livSek(f)/60+.05);
+// Når dagen i dag legges til andre dager, må den ikke rundes ned først. Da mangler summen av og til et minutt.
+const iDagSum=f=>Math.max(mins(0,f),iDag(f));
 const livTekst=f=>{const s=Math.floor(livSek(f)+1e-4),e=egenTid(Math.floor(s/60));if(e)return e;return`<span class="lvt ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${dur(Math.floor(s/60))}</span><i class="lvk"></i></span>`};
 /* ---------- Mest spilt ---------- */
 const tidDelta=(m,w)=>{const d=visDiff(m,w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};

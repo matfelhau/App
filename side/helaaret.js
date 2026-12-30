@@ -2,13 +2,15 @@
 // haAar er året som vises ('' er den vanlige siden), og haV er det du har trykket på, høyst ett av hvert slag, i den rekkefølgen du valgte: {dag, time, mnd, spill}. Alt på siden følger valgene.
 let haAar='',haV=null,haRek='';
 // Året kan velges når det er målt i to måneder. Da er det noe å se.
-const haAarene=()=>yAarene().filter(y=>new Set(maalteDager().filter(k=>k.startsWith(y)&&Object.values(store.days[k].a).some(m=>m>=1)).map(k=>k.slice(0,7))).size>=2);
+// Skjulte spill teller med her, som ellers i Time and stats. Navnet kommer fra vis(), og blir «Hidden game».
+const haSpill=n=>catOf(n)==='Spill';
+const haAarene=()=>yAarene(haSpill).filter(y=>new Set(maalteDager().filter(k=>k.startsWith(y)&&Object.values(store.days[k].a).some(m=>m>=1)).map(k=>k.slice(0,7))).size>=2);
 const HAPASS={mnd:(x,v)=>x[0].slice(0,7)===v,spill:(x,v)=>x[1]===v,dag:(x,v)=>(from(x[0]).getDay()+6)%7===+v,time:(x,v)=>x[2]===+v};
 // Bare det som passer til valgene. U er valg som ikke skal telle med, så en graf kan vise hva de andre søylene ville gitt.
 const haMed=(U=[])=>x=>Object.keys(haV||{}).every(s=>U.includes(s)||HAPASS[s](x,haV[s])),haUt=s=>{const n={...haV};delete n[s];haV=Object.keys(n).length?n:null};
 const haTimen=h=>`${p2(h)}:00 to ${p2((+h+1)%24)}:00`,haMnd=m=>fmt(from(m+'-01'),{month:'long'}),haNavn=(s,v)=>s==='mnd'?haMnd(v):s==='spill'?vis(v):s==='dag'?SGDAG[v]+'s':haTimen(v);
 // Øktene som passer, etter dagen de startet. En økt er med i hver time den gikk.
-const haOkter=()=>{const ok=ySynlig(),{time,...a}=haV,P=Object.entries(a);return gameSess().filter(s=>{if(!ok(s.n)||!key(s.s).startsWith(haAar))return false;const x=[key(s.s),s.n];if(!P.every(([k,v])=>HAPASS[k](x,v)))return false;if(time===undefined)return true;for(let t=+s.s;t<+s.e;t=+new Date(t).setMinutes(60,0,0))if(new Date(t).getHours()===+time)return true;return false}).length};
+const haOkter=()=>{const{time,...a}=haV,P=Object.entries(a);return gameSess().filter(s=>{if(!key(s.s).startsWith(haAar))return false;const x=[key(s.s),s.n];if(!P.every(([k,v])=>HAPASS[k](x,v)))return false;if(time===undefined)return true;for(let t=+s.s;t<+s.e;t=+new Date(t).setMinutes(60,0,0))if(new Date(t).getHours()===+time)return true;return false}).length};
 // Ingenting passer: si det, vis det nærmeste, og la det siste valget kunne tas bort.
 function haIngen(alt){
   const K=Object.keys(haV),siste=K.at(-1),f=K.find(s=>s!=='time')||K[0],T=new Map;for(const x of alt.filter(haMed([f]))){const v=f==='mnd'?x[0].slice(0,7):f==='spill'?x[1]:f==='dag'?(from(x[0]).getDay()+6)%7:x[2];if(v!==-1)T.set(v,(T.get(v)||0)+x[3])}
@@ -20,7 +22,7 @@ const haVinner=R=>{const G=new Map;for(const[k,n,,m]of R){const g=G.get(n)||G.se
 function haaret(){
   const y=haAar,fra=y+'-01-01',til=y===iAar()?key(Date.now()):y+'-12-31',alt=timeData(fra,til),R=alt.filter(haMed()),RB=alt.filter(haMed(['mnd','spill'])),sum=add(R.map(x=>x[3])),maalt=new Set(maalteDager().filter(k=>k.startsWith(y)&&Object.values(store.days[k].a).some(m=>m>=1)).map(k=>k.slice(0,7))),MM=maalt.size===2?[...maalt].sort():YMND(y),mn=(m,k='short')=>k==='short'?fmt(from(m+'-01'),{month:'short'}).slice(0,3):fmt(from(m+'-01'),{month:'long'});
   const per=new Map(MM.map(m=>[m,[]]));for(const x of RB)per.get(x[0].slice(0,7))?.push(x);const V=MM.map(m=>haVinner(per.get(m))),seire=new Map;for(const v of V)if(v)seire.set(v.n,(seire.get(v.n)||0)+1);const mest=[...seire].sort((a,b)=>b[1]-a[1]),G=new Map;for(const x of RB){const g=G.get(x[1])||G.set(x[1],{n:x[1],m:0,M:{}}).get(x[1]);g.m+=x[3];const q=x[0].slice(0,7);g.M[q]=(g.M[q]||0)+x[3]}
-  const L=[...G.values()].filter(g=>g.m>=1).sort((a,b)=>b.m-a.m),F=Object.fromEntries(ulikeFarger(L.slice(0,8).map(g=>g.n)).map((f,i)=>[L[i].n,f])),fa=n=>F[n]||spillfarge(n),på=(s,v)=>haV?.[s]!==undefined&&String(haV[s])===String(v),t=v=>v>=60?nf(Math.round(v/60)):'<1',antM=V.filter(Boolean).length;
+  const L=[...G.values()].filter(g=>g.m>=1).sort((a,b)=>b.m-a.m),F=Object.fromEntries(ulikeFarger(L.slice(0,8).map(g=>g.n)).map((f,i)=>[L[i].n,f])),fa=n=>F[n]||spillfarge(n),på=(s,v)=>haV?.[s]!==undefined&&String(haV[s])===String(v),t=v=>v>=60?nf(Math.floor(v/60)):'<1',antM=V.filter(Boolean).length;
   const linje=haV?`<section class="hav"><div class="ctl">${Object.entries(haV).map(([s,v])=>`<button class="bt hac" data-do="haut1" data-id="${s}" aria-label="Take away ${esc(haNavn(s,v))}">${s==='spill'?ico(v):''}<span class="el">${esc(haNavn(s,v))}</span>${ic('x')}</button>`).join('')}<span class="m">${sum>=1?`${dur(sum)} in ${fl(haOkter(),'session')}`:''}</span></div><div class="ctl">${haV.dag===undefined&&sum>=1?'<button class="bt" data-do="haokter">Open in Sessions</button>':''}<button class="bt" data-do="hanull">Clear</button></div></section>${sum<1?haIngen(alt):''}`:'';
   const F0=n=>fa(n),N0=MM.length;
   const band=`<section>${hdr('Your main game',mest.length?`${esc(vis(mest[0][0]))} won ${mest[0][1]} of ${fl(antM,'month')}`:'No games here',baKan()?`<button class="bt" data-do="habilder">${ic('image')}See it in pictures</button>`:'')}<div class="hab ${N0===2?'hato':''}">${MM.map((m,i)=>{const v=V[i];return`<button data-do="havelg" data-id="mnd|${m}" aria-pressed="${på('mnd',m)}" ${maalt.has(m)?'':'disabled'} aria-label="${mn(m,'long')}${v?`, ${esc(vis(v.n))}, ${dur(v.m)}`:''}"><span class="habb">${v?lgBilde({app:false},v.n)+`<b>${t(v.m)} h</b>`:`<i class="m">${maalt.has(m)?'–':''}</i>`}</span><span class="m">${mn(m)}</span></button>`}).join('')}</div>${haV?.mnd&&haV.spill===undefined&&sum>=1?haMaaned(R,F0):''}</section>`;
@@ -34,8 +36,8 @@ function haaret(){
 }
 // Måneden du trykket på, åpen under båndet: vinneren, og de tre som fikk mest.
 function haMaaned(R,fa){
-  const v=haVinner(R),G=new Map;for(const x of R)G.set(x[1],(G.get(x[1])||0)+x[3]);const L=[...G].filter(g=>g[1]>=1).sort((a,b)=>b[1]-a[1]),alle=add(L.map(g=>g[1])),t=m=>m>=60?fl(Math.round(m/60),'hour'):dur(m);
-  return v?`<div class="hao"><span class="haob">${lgBilde({app:false},v.n)}</span><div><h2>${haMnd(haV.mnd)} was ${esc(vis(v.n))}</h2><p class="m">${L.length>1?`${t(v.m)} of ${nf(Math.round(alle/60))}`:t(v.m)}, on ${fl(v.D.size,'day')}</p>${L.slice(0,3).map(([n,m])=>`<div class="haor">${ico(n)}<span class="el">${tilSpill(n)}</span><u class="bar"><i style="width:${m/L[0][1]*100}%;background:${fa(n)}"></i></u><b>${m>=60?nf(Math.round(m/60))+' h':dur(m)}</b></div>`).join('')}</div></div>`:'';
+  const v=haVinner(R),G=new Map;for(const x of R)G.set(x[1],(G.get(x[1])||0)+x[3]);const L=[...G].filter(g=>g[1]>=1).sort((a,b)=>b[1]-a[1]),alle=add(L.map(g=>g[1])),t=m=>m>=60?fl(Math.floor(m/60),'hour'):dur(m);
+  return v?`<div class="hao"><span class="haob">${lgBilde({app:false},v.n)}</span><div><h2>${haMnd(haV.mnd)} was ${esc(vis(v.n))}</h2><p class="m">${L.length>1?`${t(v.m)} of ${nf(Math.floor(alle/60))}`:t(v.m)}, on ${fl(v.D.size,'day')}</p>${L.slice(0,3).map(([n,m])=>`<div class="haor">${ico(n)}<span class="el">${tilSpill(n)}</span><u class="bar"><i style="width:${m/L[0][1]*100}%;background:${fa(n)}"></i></u><b>${m>=60?nf(Math.floor(m/60))+' h':dur(m)}</b></div>`).join('')}</div></div>`:'';
 }
 let haAlle=false;
 /* ---------- Rekordene ---------- */
@@ -43,7 +45,7 @@ let haAlle=false;
 let haRMin=null;
 function haRekorder(){
   const id=[key(Date.now()),store.sess.length,Object.keys(store.days).length,Math.floor(Date.now()/6e4),(store.skjulte||[]).length].join('|');if(haRMin?.id===id&&haRMin.d===store.days)return haRMin.R;
-  const ok=ySynlig(),K=Object.keys(store.days).filter(k=>until(k)<=0).sort(),først=K.find(k=>Object.values(store.days[k].a).some(m=>m>=1));if(!først)return[];const grense=pluss(først,30),S=gameSess().filter(s=>ok(s.n)),sp=k=>Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&ok(n)),R=[];
+  const ok=haSpill,K=Object.keys(store.days).filter(k=>until(k)<=0).sort(),først=K.find(k=>Object.values(store.days[k].a).some(m=>m>=1));if(!først)return[];const grense=pluss(først,30),S=gameSess(),sp=k=>Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&ok(n)),R=[];
   // P er [dag, verdi, tekst under], eldst først.
   const reg=(id,navn,i,farge,P,vis,ekstra)=>{let b=null;const H=[];for(const p of P){if(b&&p[1]<=b[1])continue;if(!b&&!(p[1]>0))continue;if(b&&p[0]>grense)H.push({k:p[0],v:p[1],t:p[2],slo:b[1]});b=p}if(b)R.push({id,navn,i,farge,v:b[1],t:b[2],H,vis,slo:H.at(-1)?.slo,ekstra})};
   const dag=k=>pspenn(k,k),uk=u=>pspenn(u,pluss(u,6)),okter=[...S].sort((a,b)=>a.s-b.s),D=K.map(k=>[k,add(sp(k).map(x=>x[1])),fmt(from(k),{weekday:'long',day:'numeric',month:'long'})]),U=new Map;for(const k of K){const u=mandag(from(k)),q=U.get(u)||U.set(u,{m:0,G:new Set}).get(u);for(const[n,m]of sp(k)){q.m+=m;q.G.add(n)}}

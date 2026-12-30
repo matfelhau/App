@@ -1,7 +1,7 @@
 // Jobben som leser sidene i spillene: karakterer, oppdrag, belønninger, valuta og hvor langt du er kommet. Den går etter de andre tallene, i den samme køen, og stopper når et spill starter.
-// Funnene ligger i opptak/sider/<id>.json. Bare feltene i sider.js lagres, aldri bilder eller annen tekst fra skjermen.
+// Funnene ligger i opptak/sider/<id>.json. Bare feltene i sider.js lagres, aldri annen tekst fra skjermen. I Neverness to Everness klippes bildet av karakteren ut av opptaket når siden Characters trenger det, og blir på PC-en.
 const tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x),ID=/^[0-9a-z]{6,24}$/;
-module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si})=>{
+module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si})=>{
   const V=SD.VERSJON,MAPPE=path.join(ROT,'sider'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
   const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.e)&&o.e.every(e=>erO(e)&&tall(e.t)&&tall(e.til)&&typeof e.type==='string'&&typeof e.k==='string'&&e.k.length<=80&&erO(e.d));
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
@@ -24,7 +24,12 @@ module.exports=({fs,path,ROT,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,pa
   // Et tall som er rettet, er sikkert. Nivåer kan ikke gå over taket.
   const rett=(id,type,k,t,v)=>{const o=alle().get(id),e=o?.e.find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const f={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'}[type]||'v',maks=e.d.maks||(type==='utforsk'?100:type==='pass'||type==='oppdrag'||type==='dag'?e.d.tak:0)||1e10,god=v=>Number.isInteger(v)&&v>=0&&v<=maks;
     if(Array.isArray(e.d[f])?!(Array.isArray(v)&&v.length===e.d[f].length&&v.every(god)):!god(v))throw Error('EINVAL: number');e.d={...e.d,[f]:v};e.sikker=true;e.rettet=1;skriv(fil(id),o);si?.()};
-  return{jobb,VERSJON:V,rett,ett:id=>{const o=alle().get(id);return o&&!o.slettet?o.e:[]},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=V,ugjort:id=>ugjort().some(x=>x.id===id),
+  // Bildet av en karakter fra siden Info i Neverness to Everness. Bare karakteren midt på skjermen er med, aldri menyen, tallene eller UID-en. Siden snur karakteren når den åpnes, så det bildet der siden hadde stått lengst, er best.
+  const bilde=async t=>{const[navn,stor]=t.split('|'),L=opptak.liste(),E=[...alle()].flatMap(([id,o])=>{const x=!o.slettet&&!slettet(id)&&SD.finnSpill(o.n)?.navn==='Neverness to Everness'&&L.find(x=>x.id===id);return x&&fs.existsSync(x.f)?o.e.filter(e=>e.type==='karakter'&&e.sikker&&e.k===navn).map(e=>({f:x.f,t:e.til,varte:e.til-e.t})):[]}).sort((a,b)=>b.varte-a.varte)[0];
+    if(!E)throw Error('ENOENT: no picture');if(ledig&&!await ledig())throw Error('EBUSY: a game is open');await opptak.klar();const[b,h,x,y]=stor==='stor'?[1000,562,290,90]:[560,560,620,90];
+    const d=await new Promise((r,j)=>{const D=[],c=spawn(opptak.exe,['-v','error','-ss',E.t.toFixed(2),'-i',E.f,'-an','-frames:v','1','-vf',`crop=iw*${b}/1920:ih*${h}/1080:iw*${x}/1920:ih*${y}/1080`,'-c:v','png','-f','image2pipe','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']}),s=setTimeout(()=>c.kill(),2e4);c.stdout.on('data',b=>D.push(b));c.on('error',e=>{clearTimeout(s);j(e)});c.on('close',()=>{clearTimeout(s);r(Buffer.concat(D))})});
+    return d.length>99&&d.length<12e6&&d.readUInt32BE(0)===0x89504e47?'data:image/png;base64,'+d.toString('base64'):''};
+  return{jobb,VERSJON:V,bilde,rett,ett:id=>{const o=alle().get(id);return o&&!o.slettet?o.e:[]},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=V,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries([...alle()].filter(([,o])=>!o.slettet)),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går disse også. Et opptak som fortsatt finnes, får et tomt funn, så det ikke leses på nytt.

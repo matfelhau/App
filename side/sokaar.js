@@ -38,7 +38,7 @@ function sqvLukk(q){
   const o=/^close(?:\s+(.+))?$/.exec(q);if(!o)return null;const S=nSkjult(),M=new Map;for(const[n,m]of perf?.top||[])if(kanLukkes(n))M.set(n.toLowerCase(),[n,m]);for(const a of apneProg()){const n=demo?a:filnavn(a);if(!M.has(n.toLowerCase())&&kanLukkes(n))M.set(n.toLowerCase(),[n,0])}
   const F=[...M.values()].map(([n,m])=>({n,m,v:visProsess(n)})).filter(x=>!S(x.v)&&(!o[1]||vis(x.v).toLowerCase().includes(o[1])||x.n.toLowerCase().startsWith(o[1]))).sort((a,b)=>b.m-a.m),id=x=>x.n.toLowerCase(),før=sqvL?.q===q?sqvL.R:[],R=før.map(x=>{const y=F.find(y=>id(y)===id(x));return y?{...y,m:y.m||x.m}:{...x,borte:true}});for(const y of F)if(R.length<8&&!før.some(x=>id(x)===id(y)))R.push(y);sqvL={q,R};const L=R;
   if(!L.length)return o[1]?null:{h:'',under:'Close a program',tom:'Nothing here can be closed',H:[]};
-  return{h:'',under:'Close a program',enter:'Close',ingen:!o[1],H:L.map(({n,m,v,borte})=>{const t=LUKKER.get(n.toLowerCase()),gaar=!borte&&t&&Date.now()-t<12e3;return[ico(v),vis(v),borte?'Closed':gaar?'Closing …':t?'Still open. It may be asking if you want to save':m>=1024?nf(m/1024,1)+' GB':m?m+' MB':'',()=>{if(!gaar&&!borte)LUKKDO.lukkprog(n);find();$('q').focus()},{bli:true}]})};
+  return{h:'',under:'Close a program',enter:'Close',ingen:!o[1],H:L.map(({n,m,v,borte})=>{const t=LUKKER.get(n.toLowerCase()),gaar=!borte&&t&&Date.now()-t<12e3;return[ico(v),vis(v),borte?'Closed':gaar?'Closing…':t?'Still open. It may be asking if you want to save':m>=1024?nf(m/1024,1)+' GB':m?m+' MB':'',()=>{if(!gaar&&!borte)LUKKDO.lukkprog(n);find();$('q').focus()},{bli:true}]})};
 }
 // Lista følger med mens den står åpen.
 const sqvNy=()=>{if($('sf').classList.contains('stor')&&!sokVed&&/^close\b/.test(q0()))find()};

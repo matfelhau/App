@@ -15,13 +15,13 @@ function klippvisside(){
   oqLes();const id=kvHer(),x=OQL?.find(x=>x.id===id);if(oqX?.id!==id){kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   const N=kvNeste(x),kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}${kvKnapp('oqdel','download','Copy to share, saved in Downloads')}${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2?' disabled':''}>${ic('scissors')}Cut</button>`;
-  return[kvNavn(x),'',kn,`<div class="klv"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvOm(x)}</div><aside class="klvl" aria-label="More clips">${N.map(y=>`<div class="${y.id===x.id?'na':''}"${y.id===x.id?' aria-current="true"':''}>${oqBilde(y)}<b class="el">${esc(kvNavn(y))}</b></div>`).join('')}</aside></div>`];
+  return[kvNavn(x),'',kn,`<div class="klv"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvOm(x)}</div><aside class="klvl" aria-label="More clips">${N.map(y=>`<div class="${y.id===x.id?'na':''}"${y.id===x.id?' aria-current="true"':''}>${oqBilde(y)}<b>${esc(kvNavn(y))}</b></div>`).join('')}</aside></div>`];
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
 function settKlippvis(){
   if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
   if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(x);kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
-  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn" data-do="klvnavn" title="Change the name"><span class="el">${esc(kvNavn(x))}</span></button>`;
+  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn${kvNavn(x).length>28?' langt':''}" data-do="klvnavn" title="Change the name"><span>${esc(kvNavn(x))}</span></button>`;
   if(ny){adSpilt(x.id);if(kvFra)v.currentTime=kvFra;kvFra=0;
     v.volume=kvLyd.v;v.muted=kvLyd.m;v.addEventListener('error',()=>{if(oqX===x)$('oqw').innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});
     // Rammen får samme form som videoen. Ellers vises det svarte bak den som en kant.

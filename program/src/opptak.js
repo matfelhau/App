@@ -37,7 +37,7 @@ module.exports=d=>{
       // writeSync teller byte, og kan stoppe midt i et UTF-8-tegn uten å kaste feil.
       for(let i=0;i<b.length;){
         const n=fs.writeSync(h,b.subarray(i));
-        if(!Number.isInteger(n)||n<=0||n>b.length-i)throw Error('Could not finish writing the file.');
+        if(!Number.isInteger(n)||n<=0||n>b.length-i)throw Error('Couldn’t finish writing the file.');
         i+=n;
       }
       fs.fsyncSync(h);
@@ -71,7 +71,7 @@ module.exports=d=>{
   // Kjører et program til det er ferdig, og gir det siste det skrev.
   // Det som lages i mappen til en økt, stoppes når MAYA avslutter, for det lages på nytt fra bitene neste gang.
   const barn=new Set;let avslutter=false;
-  const kjor=(p,a,ms=6e5,x={})=>new Promise((r,j)=>{if(x.cwd&&avslutter)return j(Error('MAYA avslutter'));const c=spawn(p,a,{windowsHide:true,stdio:['ignore','ignore','pipe'],...x});let t='';if(x.cwd){barn.add(c);c.on('close',()=>barn.delete(c))}const k=setTimeout(()=>{c.kill();j(Error('for lang tid: '+a.slice(-1)))},ms);c.stderr.on('data',b=>t=(t+b).slice(-4000));c.on('error',e=>{clearTimeout(k);j(e)});c.on('close',n=>{clearTimeout(k);n===0?r(t):j(Error(`kode ${n>>>0>9e8?'0x'+(n>>>0).toString(16):n}: ${t.trim().split('\n').slice(-4).join(' | ')}`))})});
+  const kjor=(p,a,ms=6e5,x={})=>new Promise((r,j)=>{if(x.cwd&&avslutter)return j(Error('MAYA is closing'));const c=spawn(p,a,{windowsHide:true,stdio:['ignore','ignore','pipe'],...x});let t='';if(x.cwd){barn.add(c);c.on('close',()=>barn.delete(c))}const k=setTimeout(()=>{c.kill();j(Error('took too long: '+a.slice(-1)))},ms);c.stderr.on('data',b=>t=(t+b).slice(-4000));c.on('error',e=>{clearTimeout(k);j(e)});c.on('close',n=>{clearTimeout(k);n===0?r(t):j(Error(`code ${n>>>0>9e8?'0x'+(n>>>0).toString(16):n}: ${t.trim().split('\n').slice(-4).join(' | ')}`))})});
   const maksbit=(k,m)=>Math.round((k.startsWith('av1')?m:m*1.8)*10)/10+'M';
   const kodevalg=(k,m)=>['-c:v',k,'-b:v',maksbit(k,m),'-maxrate',maksbit(k,m),'-bufsize',maksbit(k,m*2),'-g','120',...(k.includes('nvenc')?['-forced-idr','1','-force_key_frames','expr:gte(t,n_forced*2)']:[]),...(k==='libx264'?['-preset','ultrafast']:[])];
   // Bildet deles i biter på fem sekunder. Krasjer noe, er alt til og med forrige bit i orden, og klipp lages uten å kode på nytt.
@@ -85,7 +85,7 @@ module.exports=d=>{
   const ffstart=(s,p,i,args,ferdig)=>{const D={p,i,t0:0,seg:[]},c=spawn(exe,['-hide_banner','-y','-v','info','-stats_period','5',...args,...biter(p,i)],{cwd:s.m,windowsHide:true,stdio:['pipe','ignore','pipe']});let hale='',fart='';D.c=c;D.start=Date.now();s.deler.push(D);c.stdin.on('error',()=>{});
     if(c.pid)s.hj?.si('vakt',c.pid);
     c.stderr.on('data',b=>{hale=(hale+b).slice(-6000);if(!D.t0){const m=/(?:^|[\r\n]|\])\s*(\d{16}\.\d{6})\s/.exec(hale);if(m){D.t0=Math.round(+m[1]/1e3);if(p==='bilde'&&!s.t0){s.t0=D.t0;s.klar()}skrivOkt(s);status()}}const f=[...hale.matchAll(/frame=\s*(\d+) fps=\s*([\d.]+)/g)].at(-1);if(f)fart=`${f[1]} bilder, ${f[2]}/s`});
-    D.slutt=new Promise(r=>{let en=false;const f=k=>{if(en)return;en=true;D.c=null;lesBiter(s,D);logg(`${p} ${i} ferdig etter ${Math.round((Date.now()-D.start)/1e3)} s, ${fart||'ingen bilder'}, kode ${typeof k==='number'?(k>>>0>9e8?'0x'+(k>>>0).toString(16):k):k}${s.stopper?'':' (unexpected) '+hale.trim().split(/[\r\n]+/).filter(l=>!/^frame=/.test(l)).slice(-3).join(' | ').slice(-400)}`);r();ferdig(k,D)};c.on('error',e=>f(e.message));c.on('close',f)});return D};
+    D.slutt=new Promise(r=>{let en=false;const f=k=>{if(en)return;en=true;D.c=null;lesBiter(s,D);logg(`${p==='bilde'?'picture':p==='lyd'?'sound':p==='kamera'?'camera':p} ${i} done after ${Math.round((Date.now()-D.start)/1e3)} s, ${fart||'no pictures'}, code ${typeof k==='number'?(k>>>0>9e8?'0x'+(k>>>0).toString(16):k):k}${s.stopper?'':' (unexpected) '+hale.trim().split(/[\r\n]+/).filter(l=>!/^frame=/.test(l)).slice(-3).join(' | ').slice(-400)}`);r();ferdig(k,D)};c.on('error',e=>f(e.message));c.on('close',f)});return D};
   const hjelper=s=>{const c=d.hjelper?d.hjelper():spawn('powershell.exe',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',"$ErrorActionPreference='Stop'; $r=New-Object IO.StreamReader ([Console]::OpenStandardInput()),([Text.Encoding]::UTF8); $k=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($r.ReadLine())); Add-Type -TypeDefinition $k; [Hjelper]::Kjor($r)"],{windowsHide:true});let buf='',feil='';
     const si=(...a)=>{try{c.stdin.write(a.join('\t')+'\n')}catch{}};c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stdout.on('data',t=>{buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L)try{svar(s,l.trim().split('\t'))}catch(e){logg('reply: '+e.message)}});c.stderr.on('data',b=>feil=(feil+b).slice(-1500));
     c.on('error',e=>logg('helper: '+e.message));c.on('close',k=>{s.hjDod=true;s.lydFerdig?.();if(!s.stopper){logg(`the helper stopped, code ${k} ${feil.replace(/\s+/g,' ').slice(-400)}`);spillfeil(s,'HJELPER');hvil(s);stopp('the helper stopped')}});if(!d.hjelper)si(Buffer.from(d.kode,'utf8').toString('base64'));return{si,c}};
@@ -95,7 +95,7 @@ module.exports=d=>{
     else if(a[0]==='lyd'){if(/^(spill|mikrofon|discord)$/.test(a[1])){s.lyd[a[1]]=Math.round(+a[2]/1e3);skrivOkt(s)}}
     else if(a[0]==='ute'){if(!s.stopper){if(sisteSpill?.exe===s.exe)sisteSpill=null;stopp('the game is closed',s)}}
     else if(a[0]==='stoppet')s.lydFerdig?.();
-    else if(a[0]==='lydfeil')logg(`sound ${a[1]}: ${a[2]}`);else if(a[0]==='lydslutt')logg(`sound ${a[1]} ferdig, sterkeste ${+a[2]?Math.round(20*Math.log10(a[2]/32768))+' dB':'helt stille'}`);
+    else if(a[0]==='lydfeil')logg(`sound ${a[1]}: ${a[2]}`);else if(a[0]==='lydslutt')logg(`sound ${a[1]} done, loudest ${+a[2]?Math.round(20*Math.log10(a[2]/32768))+' dB':'silent'}`);
     else if(a[0]==='topp')s.topp[a[1]]=+a[2];else if(a[0]==='feil')logg('helper: '+a[1]);
   }
   // Størrelsen på vinduet, og når den endret seg: [[tid, bredde, høyde]].
@@ -122,7 +122,7 @@ module.exports=d=>{
   let bildeSpill;const kanBilde=x=>V.bilde&&x&&!NEI.test(x.exe)&&modus(x)!=='nei';
   const bildekilde=x=>d.kilde?d.kilde({},'null'):['-filter_complex',`gfxcapture=${S?.exe===x.exe&&S.hwnd?'hwnd='+S.hwnd:`window_exe='(?i)^${x.exe.replace(/[^a-z0-9]/gi,'.')}.exe$'`}:capture_cursor=0,hwdownload,format=bgra[v]`,'-map','[v]'];
   const bilde=()=>{const x=sisteSpill;if(!kanBilde(x))return false;const naa=Date.now();if(naa-sistBilde<700)return true;sistBilde=naa;(async()=>{await klar();const navn=mappenavn(x.n),m=path.join(d.bilder(),'MAYA Screenshots',navn);await P.mkdir(m,{recursive:true});if(await ledigNaa(m)<GB/2)throw Error('DISK');
-    let f=path.join(m,`${navn} ${tidsnavn(new Date(naa))}`),i=1;while(await finnes(f+(i>1?` (${i})`:'')+'.jpg'))i++;if(i>1)f+=` (${i})`;f+='.jpg';try{await kjor(exe,['-hide_banner','-y','-v','error',...bildekilde(x),'-frames:v','1','-update','1','-q:v','2','-pix_fmt','yuvj444p',f],1e4);if(!((await P.stat(f)).size>0))throw Error('tomt bilde')}catch(e){await borte(f);throw e}
+    let f=path.join(m,`${navn} ${tidsnavn(new Date(naa))}`),i=1;while(await finnes(f+(i>1?` (${i})`:'')+'.jpg'))i++;if(i>1)f+=` (${i})`;f+='.jpg';try{await kjor(exe,['-hide_banner','-y','-v','error',...bildekilde(x),'-frames:v','1','-update','1','-q:v','2','-pix_fmt','yuvj444p',f],1e4);if(!((await P.stat(f)).size>0))throw Error('empty picture')}catch(e){await borte(f);throw e}
     tatt++;if(bruddet==='BILDE')bruddet='';d.pip();logg('screenshot taken');status()})().catch(e=>{if(!/^(NETT|SUM|KODER|VERKTOY)$/.test(bruddet))brudd(e.message==='DISK'?'BILDEDISK':'BILDE',e.message)});return true};
   const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('not to be recorded',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
   async function start(x){
@@ -172,9 +172,9 @@ module.exports=d=>{
     for(const f of video){const x=/^(bilde|kamera)(\d+)-\d+\.mkv$/.exec(f);if(x&&!s.deler.some(D=>D.p===x[1]&&D.i===+x[2]))s.deler.push({p:x[1],i:+x[2],t0:0,seg:[]})}
     const lengde=async f=>{const u=await kjor(exe,['-hide_banner','-v','info','-i',f,'-map','0:v:0','-c','copy','-progress','pipe:2','-f','null','-'],3e4,{cwd:s.m});
       const tid=/Duration: (\d+):(\d+):([\d.]+)/.exec(u),l=tid?tid[1]*3600+tid[2]*60+Number(tid[3]):Number([...u.matchAll(/out_time_us=(\d+)/g)].at(-1)?.[1])/1e6;
-      if(!(l>0))throw Error('kode 0: no picture');return l};
+      if(!(l>0))throw Error('code 0: no picture');return l};
     // Bare en fil som lar seg lese helt fra disken, men som FFmpeg ikke forstår, er ødelagt. En låst fil og en disk som er borte, stopper redningen, så den kan prøves igjen.
-    const odelagt=async(f,e)=>{if(!/^kode /.test(e.message)||/Permission denied|No such file/i.test(e.message))return false;await new Promise((r,j)=>fs.createReadStream(path.join(s.m,f)).on('error',j).on('end',r).resume());return true};
+    const odelagt=async(f,e)=>{if(!/^code /.test(e.message)||/Permission denied|No such file/i.test(e.message))return false;await new Promise((r,j)=>fs.createReadStream(path.join(s.m,f)).on('error',j).on('end',r).resume());return true};
     // Er filen helt fersk, kan den fortsatt bli skrevet ferdig. Derfor prøves den to ganger. Svaret er 0 når den er ødelagt.
     const maal=async f=>{try{return await lengde(f)}catch(e){if(!await odelagt(f,e))throw e}await vent(3e3);try{return await lengde(f)}catch(e){if(!await odelagt(f,e))throw e;logg(`a part of the recording is damaged: ${f}`);return 0}};
     for(const D of s.deler){
