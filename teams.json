@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:24:06Z",
+ "updated": "2026-12-30T17:25:08Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Putting together 0.189.0: Library, Events and Game Market",
-   "updated": "2026-12-30T16:51:31Z",
+   "status": "idle",
+   "doing": "0.189.0 is out",
+   "updated": "2026-12-30T17:25:07Z",
    "log": [
+    [
+     "working",
+     "Putting together 0.189.0: Library, Events and Game Market",
+     "2026-12-30T16:51:31Z"
+    ],
     [
      "working",
      "Collecting fixes for 0.189.0: Library, Events and Game Market",
@@ -53,11 +58,6 @@
      "waiting",
      "Waiting for the next changes to be ready",
      "2026-12-30T14:00:43Z"
-    ],
-    [
-     "idle",
-     "0.185.0 is out",
-     "2026-12-30T14:00:38Z"
     ]
    ]
   },
