@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:31:19Z",
+ "updated": "2026-12-30T17:51:23Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Two small New Year fixes are with the test team",
-   "updated": "2026-12-30T16:51:32Z",
+   "status": "working",
+   "doing": "Checking Cards, Frames and Achievements for mistakes",
+   "updated": "2026-12-30T17:51:22Z",
    "log": [
+    [
+     "waiting",
+     "Two small New Year fixes are with the test team",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "idle",
      "New Year's Eve works, two small fixes handed over",
@@ -592,11 +597,6 @@
      "working",
      "Checking the safer backups on Windows",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "idle",
-     "The last fixes to the new AI page come in 0.180.0",
-     "2026-12-30T10:51:31Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
