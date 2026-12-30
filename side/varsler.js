@@ -78,7 +78,7 @@ function vRad(v){
   return vsMed(v,apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`);
 }
 // Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
-const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','tu'],booster:['rocket','tu'],medical:['syringe','tu'],nokkel:['triangle-alert','ro']};
+const VTORN={land:['plane','bl'],oc:['users','li'],drug:['pill','tu'],booster:['rocket','tu'],medical:['syringe','tu'],bank:['coins','gr'],nokkel:['triangle-alert','ro']};
 function vTorn(V){
   const bar=v=>v.id.startsWith('torn-bar-')?v.s.split(', ').map(t=>{const m=/^(\w+) ([\d.,\s]+) of ([\d.,\s]+)$/.exec(t),b=m&&TNBAR.find(b=>b[1]===m[1]);return b&&[b,m[2],m[3]]}):[],B=V.find(v=>{const L=bar(v);return L.length&&L.every(Boolean)}),L=V.filter(v=>v!==B);
   return`<button class="vtb" data-do="vgjor" data-id="${esc(V[0].id)}"><span class="vth">${ic('swords')}Torn${B?vKl(B):''}${vPrikk(V.every(v=>v.l))}</span>${B?`<span class="vtt">${bar(B).map(([[,n,i,f],c,m])=>`<span><b>${c}</b><span class="${f}">${ic(i)}${c===m?n+' full':`of ${m} ${n.toLowerCase()}`}</span></span>`).join('')}</span>`:''}${L.map(v=>{const[i,f]=VTORN[v.id.split('-')[1]]||['swords','bl'];return`<span class="vtj ${v.l?'':'ulest'} ${f}">${ic(i)}<span class="vtx"><b>${esc(v.T)}</b>${v.s?`<span class="m">${esc(v.s)}</span>`:''}</span>${vKl(v)}</span>`}).join('')}</button>`;

@@ -58,6 +58,7 @@
 
 /* BRYTER: <input type="checkbox" class="sw">. Virker med en gang. */
 .sw{appearance:none;flex:none;width:38px;height:22px;border-radius:22px;background:light-dark(#d3d3d9,#4a4a52);position:relative;cursor:pointer;transition:background .15s}
+.sw:disabled{opacity:.45;cursor:default}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:18px;background:#fff;box-shadow:0 1px 2px #0003;transition:translate .15s}
 .sw:checked{background:var(--d-valgt)}.sw:checked::after{translate:16px}
 input:is([type=checkbox],[type=radio]):not(.sw){accent-color:var(--d-valgt)}
