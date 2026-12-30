@@ -191,6 +191,9 @@ function pzForslag(L){
     save()}
 }
 document.addEventListener('change',e=>{if(e.target.id==='pzaarv'){pzAar=e.target.value;pzAuto='';draw()}});
+// Holdes Enter inne, trykkes knappen som får fokus etterpå også. Bare det første trykket gjelder, til tasten slippes.
+let pzHoldt=false;
+document.addEventListener('keydown',e=>{if(!e.repeat)pzHoldt=!!e.target.closest?.('[data-do=pzslett],[data-do=pzja],[data-do=pznei],[data-do=pzigjen],[data-do=lgslipp],[data-do=lgtaut]');else if(pzHoldt&&e.key==='Enter')e.preventDefault()},true);
 // Raden under flytter seg opp når den første er borte, så det andre trykket i et dobbelttrykk ville ha truffet den.
 const PZDO={pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzaar:y=>{pzAar=y;pzAuto='';draw()},pzhvor:()=>{pzHvorAlle=!pzHvorAlle;draw()},pzalle:()=>{pzAlle=!pzAlle;draw()},pzendre:id=>pzEndre(id),pzslett:id=>dobbelt()||pzSlett(id),pzja:id=>dobbelt()||pzSvar(id,true),pznei:id=>dobbelt()||pzSvar(id,false),pzigjen:id=>{if(dobbelt())return;const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
