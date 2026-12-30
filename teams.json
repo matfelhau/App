@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T08:17:14Z",
+ "updated": "2026-12-30T08:24:35Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.177.0",
-   "updated": "2026-12-30T08:16:40Z",
-   "version": "0.177.0",
+   "status": "waiting",
+   "doing": "The new AI page is approved, waiting for the next package",
+   "updated": "2026-12-30T08:24:35Z",
+   "next": "Test the update and Windows for the next version",
    "log": [
+    [
+     "idle",
+     "Approved 0.177.0",
+     "2026-12-30T08:16:40Z"
+    ],
     [
      "waiting",
      "The content of 0.177.0 is approved, waiting for the finished package",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.174.0, one fix is needed before it can go out",
      "2026-12-30T04:46:09Z"
-    ],
-    [
-     "idle",
-     "Approved the next set of notifications for MAYA",
-     "2026-12-30T04:42:12Z"
     ]
    ]
   },
