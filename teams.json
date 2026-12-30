@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:52:20Z",
+ "updated": "2026-12-30T17:54:36Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.191.0 while 0.190.0 gets its last checks",
-   "updated": "2026-12-30T17:51:30Z",
-   "next": "Sends out 0.190.0 when it is green",
+   "status": "idle",
+   "doing": "0.190.0 is out",
+   "updated": "2026-12-30T17:54:36Z",
    "log": [
+    [
+     "working",
+     "Testing 0.191.0 while 0.190.0 gets its last checks",
+     "2026-12-30T17:51:30Z"
+    ],
     [
      "working",
      "Putting together 0.190.0 with fixes for Spending and League",
@@ -54,11 +58,6 @@
      "working",
      "Collecting fixes for 0.187.0",
      "2026-12-30T14:55:17Z"
-    ],
-    [
-     "idle",
-     "0.186.0 is out",
-     "2026-12-30T14:55:12Z"
     ]
    ]
   },
