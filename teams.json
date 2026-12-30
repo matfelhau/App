@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:25:12Z",
+ "updated": "2026-12-30T17:26:37Z",
  "teams": [
   {
    "id": "development",
@@ -603,10 +603,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reading all of today's changes together with fresh eyes",
-   "updated": "2026-12-30T16:51:32Z",
+   "status": "idle",
+   "doing": "The combined review of today's fixes is delivered",
+   "updated": "2026-12-30T17:26:36Z",
+   "next": "The next review when it is ready",
    "log": [
+    [
+     "working",
+     "Reading all of today's changes together with fresh eyes",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "working",
      "Reading all of today's fixes in MAYA together",
@@ -651,11 +657,6 @@
      "idle",
      "Review of saving and backups is done",
      "2026-12-30T11:09:18Z"
-    ],
-    [
-     "working",
-     "Reviewing saving and backups",
-     "2026-12-30T10:52:08Z"
     ]
    ]
   },
