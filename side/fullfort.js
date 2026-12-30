@@ -11,11 +11,11 @@ const fsNaar=d=>fmt(from(d),{day:'numeric',month:'long',...(d.startsWith(iAar())
 const fsBilde=(f,x)=>f.p&&SB?.some(b=>b[0]===f.p)?`<span class="bi sbk" data-sb="${esc(f.p)}"><i>${ic('image')}</i></span>`:spillPynt(x);
 const fsStrek=(a,b,n)=>b<1?'':`<div class="fst" style="--q:${spillfarge(n)}"><i style="flex:${Math.max(a,b*.04)}"></i><i style="flex:${Math.max(b,a*.04)}"></i><span style="flex:${Math.max(a,(a+b)*.3)}"><b>${fsT(a)}</b><span class="m">to the credits</span></span><span style="flex:${Math.max(b,(a+b)*.3)}"><b>${fsT(b)}</b><span class="m">after</span></span></div>`;
 function fullfortSide(){
-  let id='';try{id=decodeURIComponent(location.hash.split('/')[1]||'')}catch{}const f=synligFerdig().find(q=>q.id===id);if(!f)return['Finished games','','',`<section>${tomSide('flag','This card is gone','The game is not marked as finished any more.')}</section>`];
+  let id='';try{id=decodeURIComponent(location.hash.split('/')[1]||'')}catch{}const f=synligFerdig().find(q=>q.id===id);if(!f)return['Finished games','','',`<section>${tomSide('flag','This card is gone','The game isn’t marked as finished any more.')}</section>`];
   hentSkjerm(3e5);const{x,m,D,foerD,etter,okt,sum,nr}=fsRunde(f);VIST.set(x.id,x);const lengst=D.reduce((a,b)=>b[1]>(a?.[1]||0)?b:a,null);
   const tall=[[sum>=1?fsT(sum):'–','to the credits'+(foerD?', some before MAYA':'')],[nf(okt.length),okt.length===1?'session':'sessions'],[D.length?kvDag(D[0][0]):'–',foerD?'first session in MAYA':'first session'],[lengst?dur(lengst[1]):'–',lengst?`longest day, ${kvDag(lengst[0])}`:'longest day']];
   return[esc(visX(f)),'',`<button class="bt" data-do="endreferdig" data-id="${esc(f.id)}">${ic('pencil')}Edit</button><a class="bt" href="${sideAdr(m)}">Open game page</a>`,
-    `<section class="fsh">${fsBilde(f,x)}<p class="fshp">Finished ${fsNaar(f.d)}${f.k?`, ${f.k} of 10`:''}${nr?`, round ${nr}`:''}</p></section><section class="fsn">${tall.map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>${D.length?fsDager(D,f,m):`<section>${empty('MAYA did not measure this game before you finished it.')}</section>`}${etter>=1?`<section>${hdr('Before and after the credits',nr&&nr<9?'Up to the next time you finished it':'')}${fsStrek(sum,etter,m)}</section>`:''}`];
+    `<section class="fsh">${fsBilde(f,x)}<p class="fshp">Finished ${fsNaar(f.d)}${f.k?`, ${f.k} of 10`:''}${nr?`, round ${nr}`:''}</p></section><section class="fsn">${tall.map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</section>${D.length?fsDager(D,f,m):`<section>${empty('MAYA didn’t measure this game before you finished it.')}</section>`}${etter>=1?`<section>${hdr('Before and after the credits',nr&&nr<9?'Up to the next time you finished it':'')}${fsStrek(sum,etter,m)}</section>`:''}`];
 }
 // Alle dagene som søyler. Er det mer enn et halvt år, blir det én søyle for hver uke. Månedene under kan åpnes.
 function fsDager(D,f,n){
@@ -32,6 +32,6 @@ function fsBilder(f,d=f.d){const x=medNavn(f.n),L=SB?sbListe().L.filter(b=>b.n==
 function ferdigMeny(id){
   const f=(store.fullfort||[]).find(q=>q.id===id);if(!f)return null;return[['arrow-right','Open the way to the credits',()=>{location.hash='ferdig/'+encodeURIComponent(id)}],['pencil','Edit',()=>ferdigSkjema('',id)],...(fsBilder(f).length?[['image','Choose picture',()=>{ferdigSkjema('',id);$('dlg').querySelector('.fsb button')?.focus()}]]:[]),null,['undo-2','Not finished after all',()=>ferdigBort(id)]];
 }
-function ferdigBort(id){const F=store.fullfort.find(f=>f.id===id),i=store.fullfort.indexOf(F);if(!F)return;store.fullfort=store.fullfort.filter(f=>f!==F);undone=()=>store.fullfort.splice(i,0,F);save();if(page==='ferdig')location.hash='samlekort';else draw();say(`${F.n} is not marked as finished any more.`,true)}
+function ferdigBort(id){const F=store.fullfort.find(f=>f.id===id),i=store.fullfort.indexOf(F);if(!F)return;store.fullfort=store.fullfort.filter(f=>f!==F);undone=()=>store.fullfort.splice(i,0,F);save();if(page==='ferdig')location.hash='samlekort';else draw();say(`${F.n} isn’t marked as finished any more.`,true)}
 addEventListener('hashchange',()=>{fsMnd=''});
 const FSDO={ferdigside:id=>{location.hash='ferdig/'+encodeURIComponent(id)},fsmnd:k=>{fsMnd=k;draw()}};

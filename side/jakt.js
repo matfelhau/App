@@ -76,7 +76,7 @@ function jVelg(n){
 // Ukene fram til datoen. Trykk på en uke du er borte.
 function jUkene(j,t){
   if(t.nådd||t.over||t.dager<7)return'';const F=jFri(j),U=[];for(let u=pluss(mandag(Date.now()),7);u<=j.til&&U.length<28;u=pluss(u,7))U.push(u);while(U.length&&until(U[0])+6<=t.start)U.shift();if(!U.length)return'';
-  return`<div class="jfr" role="group" aria-label="Weeks off"><p class="m">Away for a week? Click it, and the rest is worked out again.</p><div>${U.map(u=>{const f=F.includes(u);return`<button data-do="jfri" data-id="${esc(j.n)}|${u}" aria-pressed="${f}" aria-label="Week of ${jDag(u)}, ${f?'off':dur(t.trengs)}"><b>${fmt(from(u),SH)}</b>${f?'Off':t.trengs<60?t.trengs+' min':nf(t.trengs/60,1)+' h'}</button>`}).join('')}</div></div>`;
+  return`<div class="jfr" role="group" aria-label="Weeks off"><p class="m">Away for a week? Press it, and the rest is worked out again.</p><div>${U.map(u=>{const f=F.includes(u);return`<button data-do="jfri" data-id="${esc(j.n)}|${u}" aria-pressed="${f}" aria-label="Week of ${jDag(u)}, ${f?'off':dur(t.trengs)}"><b>${fmt(from(u),SH)}</b>${f?'Off':t.trengs<60?t.trengs+' min':nf(t.trengs/60,1)+' h'}</button>`}).join('')}</div></div>`;
 }
 // Det du mangler denne uka, regnet fra det som var igjen på mandag.
 function jUka(j,t){
