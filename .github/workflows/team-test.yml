@@ -38,7 +38,7 @@ jobs:
       - env: { MELDING: "${{ github.event.head_commit.message }}" }
         run: |
           set -e; L=$(printf '%s' "$MELDING" | head -1); case "$L" in *bare:sider*) S=$(printf '%s' "$L" | sed -E 's/.*sha ([0-9a-f]+).*/\1/'); git fetch -q origin "$S"; git checkout -q "$S";; esac; git log --oneline -1 | cat
-          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1; "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.63.0; "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           python3 side/build.py
       - env: { DEL: "${{ matrix.del }}" }
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node side/alle.js --del "$DEL/10"
