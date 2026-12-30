@@ -30,13 +30,16 @@ function velg(){
 function prøv(f){
   return new Promise(ferdig=>{
     const t=Date.now(),p=spawn(process.execPath,[path.join(__dirname,f)],{cwd:rot,detached:!win,stdio:['ignore','pipe','pipe']});
-    let ut='',stopp=false;
-    for(const r of [p.stdout,p.stderr])r.setEncoding('utf8').on('data',s=>ut+=s);
+    let ut='',stopp=false,vakt,sist=0;
+    for(const r of [p.stdout,p.stderr])r.setEncoding('utf8').on('data',s=>{ut+=s;if(!stopp)vent()});
     p.on('error',e=>ut+=e.message);
-    const vakt=setTimeout(()=>{
+    // En prøve som henger, sier ingenting. En lang prøve på en treg maskin sier fra underveis, og får gå videre i høyst et kvarter.
+    const vent=()=>{const nå=Date.now();if(sist&&nå-sist<1000)return;sist=nå;clearTimeout(vakt);vakt=setTimeout(stans,Math.min(180000,900000-(nå-t)))};
+    const stans=()=>{
       stopp=true;
       try{if(win)execFileSync('taskkill',['/PID',String(p.pid),'/T','/F'],{stdio:'ignore'});else process.kill(-p.pid,'SIGKILL')}catch{p.kill('SIGKILL')}
-    },180000);
+    };
+    vent();
     p.on('close',kode=>{
       clearTimeout(vakt);
       const feil=!ut.trim()||/^\s*FAIL\b|^\s*(?:\d+\s+ok[,.: ]+)?[1-9]\d*\s+(?:feil|failed)\b|^\s*feil:\s*[1-9]/im.test(ut);

@@ -34,7 +34,11 @@ const raskt=async(mal,godt,{ganger=8,pause=700}={})=>{let v;for(let i=0;i<ganger
 const mynter=async p=>{if(!await p.locator('.gmsx').count())await p.click('.gmsv');await p.clock.runFor(100);await p.click('.gmsx [data-do=mvis][data-id=c]');await p.clock.runFor(100)};
 // Chromium bremser lange kjeder av tidsstyrte kall. Del opp tiden og behold alle hendelsene.
 const bolker=async(p,ms)=>{while(ms>1000){await p.clock.runFor(1000);ms-=1000}await p.clock.runFor(ms)};
-module.exports={bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
+// For prøver uten falsk klokke: venter ms på klokken til siden selv, og til den har tegnet. Alt siden skulle gjøre innen den tiden, er da gjort, også når maskinen er treg. Bruk den i stedet for waitForTimeout.
+const sidetid=async(p,ms)=>{await p.evaluate(ms=>new Promise(r=>setTimeout(r,ms)),ms);await ro(p)};
+// Kjører delene av en prøve tre om gangen, i stedet for å åpne alle sidene på en gang. En travel maskin rekker da å svare, og prøven blir ikke tregere av det.
+const itur=async(L,n=3)=>{const K=[...L];await Promise.all(Array.from({length:n},async()=>{for(let f;f=K.shift();)await f()}))};
+module.exports={itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');

@@ -1,5 +1,5 @@
 // Game Market: lån i coins, rente, avdrag, når banken tar alt, og oppgavene når du er blakk. Kjør etter build.py: node side/bank-test.js
-const felles=require('fs').readFileSync(__dirname+'/utbytte-test.js','utf8'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const felles=require('./testhjelp.js').les('utbytte-test.js'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,kutt).replace('(async()=>{const b','const b')+String.raw`
 // Lønnen gjelder fra 4. januar 2027, og lånet tas opp mandag 11. klokka 20.
 const L0='2027-01-03',MY={mynt:{d:'2026-12-01',l:L0,u:{},ut:'2027-01-11',sett:{u:'2099-01-01',n:7}}},M=[[T('2027-01-02'),'Alfa',10,30],[T('2027-01-02','13:00'),'Beta',4,30]],lukk=p=>p.context().close();

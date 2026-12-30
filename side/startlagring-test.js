@@ -6,7 +6,7 @@ const lag=new Function('store','desk','scheduler',`
  const globalThis={scheduler,crypto:global.crypto},FILE='${F}',DIR='app',own={version:'test'},p2=n=>String(n).padStart(2,'0');
  const document={},playing=()=>false,kopiTid=()=>false,fnAlle=()=>[],helFil=()=>true,erObj=o=>o&&typeof o==='object',gone=e=>e.message.startsWith('ENOENT');
  const linje=()=>{},laasSerier=linje,laasMaaneder=linje,laasMester=linje,varselBorte=linje,say=linje,varsle=linje,grunn=String;
- let veGrunn,bibBuf,loaded=true,lastSave=0,dirty=false,lagreFeil=false,saving=Promise.resolve(),kopiFeil='',starting=true;
+ let veGrunn,bibBuf,angreVenter=null,loaded=true,lastSave=0,dirty=false,lagreFeil=false,saving=Promise.resolve(),kopiFeil='',starting=true;
  ${rad('start','const dayAt=')}
  ${rad('liga','const LAG=')}
  let kopiert=key(Date.now());

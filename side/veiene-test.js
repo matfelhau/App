@@ -15,7 +15,7 @@ function data(x={}){
 const errs=[];let b;
 async function apne(D,{ls={},hash='',w=1300,F={}}={}){
   const c=await b.newContext({viewport:{width:w,height:900},timezoneId:'Europe/Oslo',locale:'en-GB',reducedMotion:'reduce'}),p=await c.newPage();p.setDefaultTimeout(15000);p.setDefaultNavigationTimeout(9e4);p.feil=[];p.on('pageerror',e=>{if(!/network error/i.test(e.message))p.feil.push(e.message)});p.on('dialog',d=>d.dismiss());
-  await p.addInitScript(L=>{try{if(!sessionStorage.getItem('ls')){sessionStorage.setItem('ls','1');for(const k in L)localStorage.setItem(k,L[k])}}catch{}},ls);await p.clock.install({time:NÅ});await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify(D),...F})})`);await p.goto('file://'+HTML+(hash?'#'+hash:''));
+  await p.addInitScript(L=>{try{if(!sessionStorage.getItem('ls')){sessionStorage.setItem('ls','1');for(const k in L)localStorage.setItem(k,L[k])}}catch{}},ls);require('./testhjelp.js').rolig(p);await p.clock.install({time:NÅ});await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify(D),...F})})`);await p.goto('file://'+HTML+(hash?'#'+hash:''));
   p.e=s=>p.evaluate(s=>INNE(s),s);p.vent=async(n=250)=>{await p.clock.runFor(n);await new Promise(r=>setTimeout(r,8))};for(let i=0;i<80&&!await p.e('!!(store&&loaded)').catch(()=>0);i++){await p.vent(200);await new Promise(r=>setTimeout(r,30))}await p.vent();return p;
 }
 // Det siden viser nå. En fane som er valgt, skal finnes i raden, og siden skal ha innhold under toppen.

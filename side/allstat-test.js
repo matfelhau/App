@@ -14,6 +14,7 @@ const FYLL="(()=>{const sv='<svg viewBox=\\"0 0 9 9\\"><rect width=\\"9\\" heigh
 b=await chromium.launch();const rent=p=>p.locator('#view').innerText().then(t=>t.replace(/\\s+/g,' ')),bilde=async(p,n)=>{if(process.argv[2])await p.screenshot({path:process.argv[2]+'/allstat-'+n+'.png'})};
 const taster=async(p,s,t)=>{await p.fill('#alsok',t);await p.vent(s||50)};
 await Promise.all([
+require('./testhjelp.js').itur([
 async()=>{ // Et filter i listen skal ikke skjule det du velger i søket øverst
   const p=await apne(data(),{hash:'stats/music'});await p.e(FYLL);await p.vent(200);await p.locator('[data-alsg=song] button',{hasText:'Show all'}).click();await p.vent(200);await p.fill('#alsf-song','Tune <1>');await p.vent(200);const n=await p.locator('[data-alsg=song] [data-alsn]').count();
   await p.fill('#alsok','Tune <25>');await p.vent(300);await p.keyboard.press('Enter');await p.vent(500);ok('raden du valgte i søket, vises selv om listen var filtrert',n===1&&await p.locator('[data-alsn="Tune <25>"]').count()===1&&!await p.inputValue('#alsf-song'),[n,await p.inputValue('#alsf-song').catch(()=>'')]);await p.context().close()},
@@ -76,5 +77,5 @@ async()=>{ // Fem år med data
   const days={},sess=[];for(let k=0;k<1825;k++){const a={Code:30};for(let i=0;i<3;i++){const n='Spill '+((k*7+i*13)%40),m=30+(k*i)%90,s=kl(k,(12+i*3)+':00');a[n]=m;sess.push({n,s,e:s+m*6e4,m})}days[dag(k)]={a,h:Array(24).fill(5),ai:[]}}sess.sort((a,b)=>a.s-b.s);const apps={Code:{c:'Koding'}};for(let i=0;i<40;i++)apps['Spill '+i]={c:'Spill'};
   const p=await apne(data({days,sess,apps}),{hash:'oversikt'});const ms=await p.evaluate(()=>0).then(()=>p.e("(()=>{const f=window.__ekteTid||performance.now.bind(performance),t=f();alsM.t=0;location.hash='stats/games';page='stats';draw();return f()-t})()"));ok('siden åpnes fort med fem år ('+Math.round(ms)+' ms)',ms<1500,ms);ok('ingen feil',!p.feil.length,p.feil);
 },
-].map(f=>f().catch(e=>ok('prøven kjørte ferdig',false,e.stack))));await b.close();fs.unlinkSync(HTML);`;
+].map(f=>()=>f().catch(e=>ok('prøven kjørte ferdig',false,e.stack))))]);await b.close();fs.unlinkSync(HTML);`;
 new AsyncF('require','__dirname','process',kode+"\nconsole.log(pass+' ok '+feil+' feil');process.exit(feil?1:0)")(require,__dirname,process);
