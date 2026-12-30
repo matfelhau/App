@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:13:05Z",
+ "updated": "2026-12-30T14:31:51Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Looking through all notifications",
-   "updated": "2026-12-30T13:51:34Z",
+   "status": "idle",
+   "doing": "Ten fixes for notifications are with testing",
+   "updated": "2026-12-30T14:31:50Z",
    "log": [
+    [
+     "working",
+     "Looking through all notifications",
+     "2026-12-30T13:51:34Z"
+    ],
     [
      "idle",
      "Eight fixes for AI chats are ready for the next version",
@@ -591,11 +596,6 @@
      "waiting",
      "The new AI page is with Test",
      "2026-12-30T07:33:44Z"
-    ],
-    [
-     "working",
-     "Building the new AI page",
-     "2026-12-30T06:02:11Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
