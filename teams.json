@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T03:07:46Z",
+ "updated": "2026-12-30T03:13:19Z",
  "teams": [
   {
    "id": "development",
@@ -424,9 +424,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Keyboard and screen reader pass is done, waiting for testing",
-   "updated": "2026-12-30T02:42:06Z",
+   "doing": "Keyboard fixes on the AI page are done and tested on Windows, waiting for testing",
+   "updated": "2026-12-30T03:13:18Z",
    "log": [
+    [
+     "waiting",
+     "Keyboard and screen reader pass is done, waiting for testing",
+     "2026-12-30T02:42:06Z"
+    ],
     [
      "working",
      "Making every page work with only a keyboard",
@@ -471,11 +476,6 @@
      "waiting",
      "Wishlist and Events are out, waiting to test the new Settings page",
      "2026-12-29T17:53:01Z"
-    ],
-    [
-     "waiting",
-     "Tested the new Home menu, waiting for the new Settings",
-     "2026-12-29T17:03:55Z"
     ]
    ]
   },
