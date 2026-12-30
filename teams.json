@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T03:13:19Z",
+ "updated": "2026-12-30T03:25:37Z",
  "teams": [
   {
    "id": "development",
@@ -125,10 +125,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the whole app with the keyboard",
-   "updated": "2026-12-30T03:01:00Z",
-   "next": "The next release",
+   "doing": "Testing 0.171.0, which needs no restart",
+   "updated": "2026-12-30T03:25:37Z",
+   "next": "0.173.0",
+   "version": "0.171.0",
    "log": [
+    [
+     "working",
+     "Testing the whole app with the keyboard",
+     "2026-12-30T03:01:00Z"
+    ],
     [
      "waiting",
      "Waiting for the next release to test",
@@ -173,11 +179,6 @@
      "idle",
      "Approved 0.170.0",
      "2026-12-30T01:40:29Z"
-    ],
-    [
-     "working",
-     "Testing 0.170.0: Cards and Frames over New Year",
-     "2026-12-30T01:19:20Z"
     ]
    ]
   },
