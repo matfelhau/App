@@ -1,7 +1,24 @@
 [
  {
+  "v": "0.175.0",
+  "d": "2026-12-30T05:27Z",
+  "n": [
+   "Ask Maya: type a question about your own numbers in search, like How much did I play this week?",
+   "Music has its own button in the menu, under Stats",
+   "Small notifications at the right time: energy almost full, dailies left, a banner ending, a sale on your wishlist and a game with an update",
+   "While you played: one card after a game with what happened in the meantime",
+   "Your Torn bank is ready: a notification when the money can be collected. It needs a key that can see money",
+   "League of Legends has its official banner"
+  ],
+  "r": [
+   "AI sessions from a project are named after the message, not the code around it",
+   "Pictures for games outside Steam and Epic are fetched",
+   "Clips always shows the newest first"
+  ]
+ },
+ {
   "v": "0.174.0",
-  "d": "2026-12-30T04:54Z",
+  "d": "2026-12-30T04:46Z",
   "n": [
    "You can use all of MAYA with just the keyboard: Tab, Enter and the arrow keys, and focus stays where you were when a page updates",
    "A screen reader reads the names of buttons, numbers and charts"
