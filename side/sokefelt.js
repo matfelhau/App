@@ -13,7 +13,7 @@ function sokRad(h,i,q){
   const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 function find(){
-  const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
+  if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
   const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${valgt[4]?.enter||enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
   const ask=A?.ask;$('sf').classList.toggle('spm',!!ask);$('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
   sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||!q&&sokVed?.tom||'No matches'}</p>`))+taster,q);
@@ -27,7 +27,7 @@ function sokTegn(html,q){
   H.replaceChildren(...ny.childNodes);if(q!==sokSist0){sokSist0=q;H.scrollTop=0}
 }
 const sokMerk=()=>{const o=$('q');document.activeElement===o&&hits[sokI]?o.setAttribute('aria-activedescendant','hit'+sokI):o.removeAttribute('aria-activedescendant')};
-function sokFlytt(d){if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;find();$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
+function sokFlytt(d){askNaa();if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;find();$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
 // Valgene tar over listen. Esc går tilbake til treffene.
 function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sokI};$('q').value='';sokGml='\0';$('q').focus();sokStort(true)}
 function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;find();$('q').focus()}
@@ -35,7 +35,7 @@ function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();
 // Teksten i feltet er kort når feltet er smalt, så den aldri klippes.
 const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find()}else{sqbHusk();sokVed=null;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
-$('q').oninput=find;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(q0()||sokVed||sokI>=0)pick(sokI)};
+$('q').oninput=askSkriv;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(askNaa())return;if(q0()||sokVed||sokI>=0)pick(sokI)};
 $('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
 addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();return $('q').focus()}
