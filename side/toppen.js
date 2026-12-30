@@ -4,7 +4,7 @@ const toppFast=()=>{const m=$('main'),r=m.scrollHeight-m.clientHeight;m.classLis
 // Beskjedene står nederst til høyre inne i siden: aldri over sangen, sangteksten eller linjen nederst.
 const MSGFRI='.yub .bk,.evlk,.snfl>[data-do=newlink],.gmsb';
 function msgPlass(){
-  msgSted();const m=$('msg'),s=$('itk').style;for(const k of['--msgh','--msgb'])s.setProperty(k,m.style.getPropertyValue(k));s.setProperty('--itkb',parseFloat(m.style.getPropertyValue('--msgb')||20)+(m.hidden?0:m.offsetHeight+10)+'px');
+  const m=$('msg'),R=$('itk'),s=R.style;if(m.hidden)m.classList.toggle('itbred',!R.hidden&&!R.classList.contains('itsmal'));msgSted();for(const k of['--msgh','--msgb'])s.setProperty(k,m.style.getPropertyValue(k));s.setProperty('--itkb',parseFloat(m.style.getPropertyValue('--msgb')||20)+(m.hidden?0:m.offsetHeight+10)+'px');itGli();
 }
 function msgSted(){
   const r=$('main').getBoundingClientRect(),l=$('slin'),bunn=Math.min(r.bottom,innerHeight-(l.hidden?0:l.offsetHeight)),v=document.querySelector('.sbb')?.offsetHeight||0,s=$('msg').style,y=$('lyrics'),L=y.hidden?null:y.getBoundingClientRect();
@@ -13,9 +13,9 @@ function msgSted(){
   // Er en økt åpen i panelet, står beskjeden til venstre for det, eller over skrivefeltet når det ikke er plass.
   const p=$('aich')?.getBoundingClientRect(),ved=p&&p.left-r.left>300,over=p&&!ved?innerHeight-$('aich').querySelector('footer').getBoundingClientRect().top+10:0;
   // Knappene som ligger helt nederst på en side, kan ikke rulles fram fra under beskjeden. Da står den over dem.
-  let under=0;for(const e of document.querySelectorAll(MSGFRI)){const k=e.getBoundingClientRect();if(k.width&&k.right>innerWidth-h-Math.min(348,innerWidth-h-14)&&k.top<bunn&&k.bottom>bunn-120)under=Math.max(under,innerHeight-k.top+12)}
+  let under=0;for(const e of document.querySelectorAll(MSGFRI)){const k=e.getBoundingClientRect();if(k.width&&k.right>innerWidth-h-Math.min($('itk').hidden||$('itk').classList.contains('itsmal')?348:400,innerWidth-h-14)&&k.top<bunn&&k.bottom>bunn-120)under=Math.max(under,innerHeight-k.top+12)}
   // Det store kortet dekker hele vinduet, også musikklinjen. Da står beskjeden helt nederst.
   if(document.querySelector('.kv')){s.setProperty('--msgh','14px');s.setProperty('--msgb','14px');return}
   s.setProperty('--msgh',(ved?Math.max(h,innerWidth-p.left+12):h)+'px');s.setProperty('--msgb',Math.max(14,innerHeight-bunn+18+(v?v+18:0),over,under)+'px');
 }
-const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics','msg'])toppSe.observe($(n));addEventListener('resize',msgPlass);$('main').addEventListener('scroll',()=>{if(!$('msg').hidden&&document.querySelector(MSGFRI))msgPlass()},{passive:true});
+const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics','msg'])toppSe.observe($(n));addEventListener('resize',msgPlass);$('main').addEventListener('scroll',()=>{if((!$('msg').hidden||!$('itk').hidden)&&document.querySelector(MSGFRI))msgPlass()},{passive:true});

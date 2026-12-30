@@ -8,6 +8,6 @@
 .itsam{display:block;padding:0;overflow:hidden}.ith{display:flex;align-items:center;padding:8px 8px 6px 14px;font-weight:500}.ith>span{flex:1}
 .itr{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:8px 14px;border-top:1px solid var(--line)}button.itr:hover{background:var(--d-peker)}.itr:focus-visible{outline-offset:-2px}.itm{min-height:42px;color:var(--d-valgt);font-weight:500}
 #msg:not([hidden])~#itk>:nth-last-child(n+2){display:none}.itn{margin-top:7px}
-@media(prefers-reduced-motion:no-preference){.itkort{animation:itinn .2s cubic-bezier(.22,.8,.24,1)}@keyframes itinn{from{opacity:0;transform:translateX(14px)}}}
-@media(min-width:481px){#msg:not([hidden])~#itk{width:min(348px,calc(100vw - var(--msgh,14px) - 14px))}}
+/* Står de sammen, er de like brede: den som kommer sist, tar bredden til den som står der. Ingen av dem endrer bredde mens de er framme. */
+@media(min-width:481px){#itk.itsmal{width:min(348px,calc(100vw - var(--msgh,14px) - 14px))}#msg.itbred{width:min(400px,calc(100vw - var(--msgh,14px) - 14px))}}
 @media(max-width:480px){#itk{width:calc(100vw - 2*var(--msgh,14px))}}
