@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:45:12Z",
+ "updated": "2026-12-30T07:47:00Z",
  "teams": [
   {
    "id": "development",
@@ -604,10 +604,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "idle",
-   "doing": "Review of moved project folders is done",
-   "updated": "2026-12-30T06:53:45Z",
-   "next": "The new AI page when it is ready",
+   "doing": "Review of the new AI page is done",
+   "updated": "2026-12-30T07:46:59Z",
+   "next": "The next review when it is ready",
    "log": [
+    [
+     "idle",
+     "Review of moved project folders is done",
+     "2026-12-30T06:53:45Z"
+    ],
     [
      "idle",
      "All fixes from the last rounds are out and checked",
@@ -652,11 +657,6 @@
      "idle",
      "Safer saving is ready for the next version",
      "2026-12-29T18:11:51Z"
-    ],
-    [
-     "waiting",
-     "Five more fixes from Codex are ready for the next version",
-     "2026-12-29T17:56:51Z"
     ]
    ]
   },
