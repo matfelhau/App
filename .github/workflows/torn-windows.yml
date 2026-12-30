@@ -1,0 +1,36 @@
+name: Lagring og sletting
+# Bare oppdiktede data og en liksom-API.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  proever:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        del: ['trygglagring-test.js laas', 'trygglagring-test.js full', 'trygglagring-test.js drap', 'kopihent-test.js', 'kopislett-app-test.js', 'kopislett-test.js', 'kopi-test.js', 'kopirunde-test.js', 'data-test.js', '../side/slettvalg-test.js']
+    timeout-minutes: 25
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Norsk tid og liksom-spill
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
+          Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; bool bytt=System.IO.File.Exists("liksomspill.txt"); P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); if(bytt&&i==400) ClientSize=new Size(1200,700); if(bytt&&i==800) RecreateHandle(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
+      - run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+          npm ci && node node_modules/electron/install.js
+          npm i --no-save playwright@1.56.1
+          if [[ "${{ matrix.del }}" == *slettvalg* ]]; then npx playwright install chromium; python ../side/build.py; fi
+          echo "PLAYWRIGHT=$(cygpath -m "$PWD")/node_modules/playwright" >> $GITHUB_ENV
+      - run: |
+          echo "== ${{ matrix.del }}"
+          node ${{ matrix.del }}
