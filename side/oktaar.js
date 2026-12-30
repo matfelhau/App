@@ -88,7 +88,7 @@ let opFor='',opL=[];
 function oktPc(k,a,b){
   if(store.oktpc===false||!store.pcti||k<=store.pcti)return'';const P=store.pc||[],id=P.length+'|'+P.at(-1);
   if(id!==opFor){opFor=id;opL=[];for(const[s,e]of P.filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const f=opL.at(-1);if(f&&s-f[1]<18e5)f[1]=Math.max(f[1],e);else opL.push([s,e])}}
-  return opL.filter(x=>x[1]>a&&x[0]<b).map(([s,e])=>{const f=Math.max(a,s),t=Math.min(b,e);return t-f<6e4?'':`<u class="opc" style="left:${((f-a)/(b-a)*100).toFixed(2)}%;width:${((t-f)/(b-a)*100).toFixed(2)}%"></u>`}).join('');
+  return opL.filter(x=>x[1]>a&&x[0]<b).map(([s,e])=>{const f=Math.max(a,s),t=Math.min(b,e),v=dagTime(from(k),f),w=dagTime(from(k),t)-v;return t-f<6e4?'':`<u class="opc" style="left:${(v/24*100).toFixed(2)}%;width:${((w>0?w:(t-f)/36e5)/24*100).toFixed(2)}%"></u>`}).join('');
 }
 // Klokka du pleier å begynne: den midterste av første økt hver dag de siste åtte ukene. Døgnet skifter kl. 05, så en sen kveld ikke blir en tidlig morgen. L er øktene som vises.
 let pbFor=null,pbSvar=null;

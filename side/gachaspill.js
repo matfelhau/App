@@ -20,7 +20,12 @@ const gsNyDag=(v,t=Date.now())=>{if(!Array.isArray(v))return v??null;const[h,m]=
 const GSNAVN=new Map(GSPILL.flatMap(g=>[g[0],...(g[4]||[])].map(n=>[likt(n),g])));
 // Flere som er gacha, uten tall. Navnene uten mellomrom og tegn. Det første passer hele navnet, også med litt etter, som «Honkai: Star Rail Global».
 const GACHASPILL=['genshinimpact','honkaistarrail','zenlesszonezero','honkaiimpact3','wutheringwaves','punishinggrayraven','arknights','nevernesstoeverness','toweroffantasy','browndust','afkjourney','infinitynikki','reverse1999','bluearchive','goddessofvictorynikke','azurlane','azurpromilia','fategrandorder','umamusume','limbuscompany','pathtonowhere','snowbreakcontainmentzone','girlsfrontline','chaoszeronightmare','stellasora','persona5thephantomx','dragonballzdokkanbattle','sevenknightsrebirth','summonerswar','cookierunkingdom','epicseven','blackbeacon','etheriarestart','ananta','strinova','aethergazer','eversoul','outerplane','raidshadowlegends','mementomori','counterside','lostsword','silverpalace'];
-const gachaInfo=n=>{const l=likt(n);return GSNAVN.get(l)||[...GSNAVN].filter(([k])=>k.length>9&&l.startsWith(k)&&k!=='arknights').sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||null};
+// Har du gitt et spill det rette navnet selv, er det navnet som kjennes igjen.
+const gachaInfo=n=>{const m=navnEkte(n);return gsFinn(n)||(m!==n?gsFinn(m):null)},gsFinn=n=>{const l=likt(n);return GSNAVN.get(l)||[...GSNAVN].filter(([k])=>k.length>9&&l.startsWith(k)&&k!=='arknights').sort((a,b)=>b[0].length-a[0].length)[0]?.[1]||null};
+// Er de to navnene det samme spillet? Leseren kaller Neverness to Everness det, også når det heter NTE på PC-en.
+const gsSamme=(a,b)=>{if(likt(a)===likt(b))return true;const g=gachaInfo(a);return!!g&&g===gachaInfo(b)};
+// Navnet spillet har hos deg.
+const gsNavn=n=>has(store.apps,n)?n:Object.keys(store.apps).find(m=>store.apps[m]?.c==='Spill'&&gsSamme(m,n))||n;
 const erGacha=n=>{const l=likt(navnEkte(n));return!!l&&(!!gachaInfo(n)||GACHASPILL.some(g=>l.startsWith(g))||!!INLISTE[l]?.includes('g'))};
 // De fire første spillene har én server per del av verden.
 const GSERVER=[[180,'Europe'],[540,'America'],[1200,'Asia']],GSFIRE=GSPILL.slice(0,4).map(g=>g[0]);

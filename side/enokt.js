@@ -15,7 +15,7 @@ const eoBilder=x=>{if(!SB?.length)return[];const n=likt(navnEkte(x.n));return sb
 // Tallene for én økt: plassen, dagene siden sist, timene i spillet etterpå, og delen av dagens spilling.
 function eoTall(x){
   const E=gameSess().filter(y=>y.n===x.n).sort((a,b)=>a.s-b.s),i=E.indexOf(x),k=key(x.s),plassen=1+E.filter(y=>visMin(y.m)>visMin(x.m)).length,forrige=E[i-1]||null,D=gameSess().filter(y=>key(y.s)===k);
-  let før=foer(x.n)+add(E.filter(y=>y.s<x.s&&key(y.s)===k).map(y=>y.m));for(const d in store.days)if(d<k&&has(store.days[d].a,x.n))før+=store.days[d].a[x.n];
+  let før=foer(x.n)+add(E.filter(y=>y.s<x.s&&key(y.e)>=k).map(y=>delAv(y,+from(k),Infinity)));for(const d in store.days)if(d<k&&has(store.days[d].a,x.n))før+=store.days[d].a[x.n];
   return{E,i,plassen,forrige,dager:forrige?until(k)-until(key(forrige.s)):null,før,etter:før+x.m,dag:add(D.map(y=>y.m)),D};
 }
 const eoSiden=t=>t.dager===null?'First time':t.dager<1?'Same day':fl(t.dager,'day');
@@ -92,7 +92,7 @@ function eoDelVindu(x){
 /* ---------- Merket på en økt i listen ---------- */
 // Høyst ett merke per økt: ny ramme først, så prestasjonene med antall. Øktene med ny ramme finnes én gang per tegning.
 function eoRammer(S){
-  const R=new Map,A=new Set(S.map(x=>x.n+'|'+key(x.s).slice(0,4)));for(const a of A){const i=a.lastIndexOf('|'),n=a.slice(0,i),{nar}=kvLop(n,a.slice(i+1));for(const r of RANG){const d=nar[r[0]];if(!d||d[2]||rang(d[1])!==r)continue;const o=S.findLast(x=>x.n===n&&(key(x.e)===d[0]||key(x.s)===d[0]));if(o)R.set(o,r)}}return R;
+  const R=new Map,A=new Set(S.map(x=>x.n+'|'+key(x.s).slice(0,4)));for(const a of A){const i=a.lastIndexOf('|'),n=a.slice(0,i),{nar}=kvLop(n,a.slice(i+1));for(const r of RANG){const d=nar[r[0]];if(!d||d[2]||rang(d[1])!==r)continue;const Q=S.filter(x=>x.n===n&&(key(x.e)===d[0]||key(x.s)===d[0])),o=Q.length<2?Q[0]:Q.find(x=>nyttIOkta(x).ramme===r);if(o)R.set(o,r)}}return R;
 }
 const eoMerke=(x,R)=>{const r=R.get(x);if(r)return`<u class="eoq ra" data-tip="New frame\n${r[0]}, ${esc(vis(x.n))}">${ic('layers')}</u>`;const P=eoPrest(x);return P.length?`<u class="eoq" data-tip="${esc(P.slice(0,6).map(o=>o.n).join('\n')+(P.length>6?`\nand ${P.length-6} more`:''))}">${P.length>1?P.length:ic('trophy')}</u>`:''};
 /* ---------- Alt annet den dagen ---------- */

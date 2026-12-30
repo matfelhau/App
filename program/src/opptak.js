@@ -58,6 +58,8 @@ module.exports=d=>{
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam&&!S.kamAv,sek:sekFor(S),...(S.igjen?{igjen:S.igjen}:{})}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
   const brudd=(kode,t)=>{bruddet=kode;logg(`ERROR ${kode} ${t||''}`);status()},
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
+    // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
+    iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks},
     hvil=s=>{sperr={exe:s.exe,m:s.m,til:RIOT.test(s.exe)?Infinity:Date.now()+6e5}},
   // I spillene til Riot sies det ikke fra om feil mens du spiller. Det står i loggen.
     spillfeil=(s,kode)=>RIOT.test(s.exe)?logg(`${kode} in a game from Riot, stopping without trying anything else`):brudd(kode,s.n);
@@ -136,12 +138,12 @@ module.exports=d=>{
   const bilde=()=>{const x=sisteSpill;if(!kanBilde(x))return false;const naa=Date.now();if(naa-sistBilde<700)return true;sistBilde=naa;(async()=>{await klar();const navn=mappenavn(x.n),m=path.join(d.bilder(),'MAYA Screenshots',navn);await P.mkdir(m,{recursive:true});if(await ledigNaa(m)<GB/2)throw Error('DISK');
     let f=path.join(m,`${navn} ${tidsnavn(new Date(naa))}`),i=1;while(await finnes(f+(i>1?` (${i})`:'')+'.jpg'))i++;if(i>1)f+=` (${i})`;f+='.jpg';try{await kjor(exe,['-hide_banner','-y','-v','error',...bildekilde(x),'-frames:v','1','-update','1','-q:v','2','-pix_fmt','yuvj444p',f],1e4);if(!((await P.stat(f)).size>0))throw Error('empty picture')}catch(e){await borte(f);throw e}
     tatt++;if(bruddet==='BILDE')bruddet='';d.pip();logg('screenshot taken');status()})().catch(e=>{if(!/^(NETT|SUM|KODER|VERKTOY)$/.test(bruddet))brudd(e.message==='DISK'?'BILDEDISK':'BILDE',e.message)});return true};
-  const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(avslutter)return;if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('not to be recorded',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&Date.now()<sperr.til)return;return etter(()=>start(x))};
+  const spill=x=>{sisteSpill=x;if(S&&x&&S.exe===x.exe)S.sang=x.sang;if(x&&S?.exe===x.exe)S.foran=Date.now();if(V.bilde&&x?.exe!==bildeSpill){bildeSpill=x?.exe;d.taster()}if(avslutter)return;if(!x||!V.paa||NEI.test(x.exe)||modus(x)==='nei'){if(S&&(!V.paa||x))stopp('not to be recorded',S);return}if(S?.exe===x.exe||sperr?.exe===x.exe&&(sperr.til===Infinity||iVente(sperr.til,6e5)))return;return etter(()=>start(x))};
   // «Never» kan komme mens opptaket gjøres klart.
   const vil=x=>!avslutter&&V.paa&&sisteSpill?.exe===x.exe&&modus(sisteSpill)!=='nei';
   async function start(x){
     // Spillet går ofte videre mens MAYA lukkes, for eksempel ved en oppdatering. Da begynner ikke et nytt opptak som straks blir brutt.
-    if(!vil(x)||S?.exe===x.exe)return;if(S)await stopp('another game',S);if(verktoy==='feil'&&!klarer&&Date.now()<ventTil)return;try{await klar()}catch{return}hentIgjen()?.catch(e=>logg('restore: '+e.message));if(!vil(x))return;
+    if(!vil(x)||S?.exe===x.exe)return;if(S)await stopp('another game',S);if(verktoy==='feil'&&!klarer&&iVente(ventTil,18e5))return;try{await klar()}catch{return}hentIgjen()?.catch(e=>logg('restore: '+e.message));if(!vil(x))return;
     let l=await ledigNaa(utmappe()).catch(()=>-1);
     // Økter som ventet på å bli lest, kan være klare til å slettes nå. Ellers kunne en full disk stoppe opptakene for godt.
     if(l>=0&&l<LUFT){await rydd().catch(e=>logg('cleanup: '+e.message));l=await ledigNaa(utmappe()).catch(()=>-1);if(S||!vil(x))return}if(l<0){const k=savnet.size?'BORTE':'MAPPE';return bruddet===k?undefined:brudd(k,'')}if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
@@ -390,7 +392,7 @@ module.exports=d=>{
   const endreRad=(id,endre)=>{if(ryddes===id)throw Error('This recording is being deleted.');const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
   const SKRIV={'opptakhent:':hentInn,'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&(x.valg===undefined||typeof x.valg==='string'&&x.valg.length>0&&x.valg.length<200)&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakglem:':glem,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|');return endreRad(id,x=>{if(v==='1')x.hold=1;else delete x.hold})},'opptaknavn:':t=>{const i=t.indexOf('|');return endreRad(t.slice(0,i),x=>{x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80)})},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':async t=>{if(t){const f=finn(t).f;await P.access(f);d.vis(f)}else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
-  return{LES,SKRIV,fil,status,liste:lesListe,kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
+  return{LES,SKRIV,fil,status,liste:lesListe,glemVekk:()=>{fs.rmSync(BORTE,{force:true,maxRetries:3});vekk=[]},kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=Date.now()},opptatt:()=>!!S||bygger+slutter>0,
     // Tastene gjelder bare mens noe tas opp. Tasten for skjermbilder gjelder når et spill er foran. Windows sier bare fra om akkurat disse.
     taster:reg=>{tastFeil=false;if(kanBilde(sisteSpill)&&!reg(V.bildetast,bilde))tastFeil=true;if(!S?.t0)return status();if(!reg(V.tast,klipp))tastFeil=true;if(V.okttast&&!reg(V.okttast,()=>okt(!S?.okt)))tastFeil=true;status()},
     // Når MAYA avslutter: stopp pent, og la det som ikke er lagret ferdig, vente til neste gang.

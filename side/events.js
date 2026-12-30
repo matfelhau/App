@@ -72,7 +72,8 @@ async function evlHent(){
 }
 addEventListener('online',()=>{evlProvd={};if(page==='events')evlHent()});
 /* ---------- Det som vises ---------- */
-const evlServer=n=>{const m=240-gqValg(n).nt;return m<-720?m+1440:m},evlMs=(t,n)=>t?evlUtc(t)-(t[16]==='8'?480:evlServer(n))*6e4:null,evlMidt=t=>+from(key(t));
+// En ny dag begynner kl. 04 på serveren, og kl. 05 i Neverness to Everness.
+const evlServer=n=>{const m=(evlKilde(n)==='nte'?300:240)-gqValg(n).nt;return m<-720?m+1440:m},evlMs=(t,n)=>t?evlUtc(t)-(t[16]==='8'?480:evlServer(n))*6e4:null,evlMidt=t=>+from(key(t));
 // Alt for ett spill, i millisekunder. Egne events har bare en siste dag, og vises fra i dag.
 function evlFor(n){
   const nå=Date.now(),k=evlKilde(n),L=demo?EVLPROVE(n):evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),i0=evlMidt(nå);

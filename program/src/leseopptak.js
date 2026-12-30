@@ -50,7 +50,8 @@ module.exports=d=>{
       await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
       if(!opptak.liste().some(y=>y.id===x.id)||funn().get(x.id)?.slettet){await P.rm(fil(x.id,1),{force:true});return}
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
-      const gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e};
+      // Det samme gjelder et tall som ikke var der.
+      const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
   const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
@@ -63,7 +64,9 @@ module.exports=d=>{
   // Det nyeste tallet for hvert spill. Er det nyeste ikke sikkert, følger det siste sikre med.
   // Et sikkert tall som ikke kan stemme med de andre opptakene, regnes som usikkert.
   const siste=()=>{const S={};for(const[id,o]of funn()){const G=O.finnSpill(o.n);if(!G)continue;for(const e of ut(id,o))((S[G.navn]||={})[e.felt]||=[]).push({...e,kl0:o.s+e.t*1e3,video:opptak.liste().some(x=>x.id===id)?1:0})}
-    for(const[n,F]of Object.entries(S))for(const[f,L]of Object.entries(F)){const o=O.SPILL.find(s=>s.navn===n).les.find(o=>o.felt===f);if(!o){delete F[f];continue}
+    for(const[n,F]of Object.entries(S))for(const[f,A]of Object.entries(F)){const o=O.SPILL.find(s=>s.navn===n).les.find(o=>o.felt===f);if(!o){delete F[f];continue}
+      // Et klipp kan vise det samme øyeblikket som en lesing du har rettet. Da gjelder det du svarte, og MAYA spør ikke om igjen.
+      const R=A.filter(e=>e.rettet),L=A.filter(e=>e.rettet||!R.some(r=>r.id!==e.id&&r.kl0<=e.kl+5e3&&r.kl>=e.kl0-5e3));if(f==='daglig')for(const e of L)e.kl=O.innenDag(o,e.kl0,e.kl);
       const god=new Set(O.kjede(o,L.filter(e=>e.sikker).sort((a,b)=>a.kl0-b.kl0)));for(const e of L)if(e.sikker&&!god.has(e))e.sikker=false;
       L.sort((a,b)=>b.kl-a.kl||b.sikker-a.sikker);const x=L[0],g=x.sikker?null:L.find(y=>y.sikker);for(const e of L)delete e.kl0;F[f]={...x,...(o.min?{min:o.min}:{}),...(g?{forrige:g}:{})}}
     // Månedskortet og den betalte rekken i Battle Pass står på sidene i spillet. Det nyeste gjelder.
@@ -83,7 +86,7 @@ module.exports=d=>{
   // Stjernene i utfordringene som går i runder, slik de sto hver gang: {spill, felt, navn, kl, v, tak, slutt når spillet viste hvor lenge runden varer}.
   const runder=()=>{const ut=[];for(const G of O.SPILL)for(const o of G.les){if(!O.RUNDER[o.felt])continue;const L=[];for(const[id,f]of funn())if(O.finnSpill(f.n)===G)for(const e of medSider(id,f.e))if(e.felt===o.felt&&e.sikker)L.push({...e,id,kl0:f.s+e.t*1e3,kl:f.s+e.til*1e3});L.sort((a,b)=>a.kl0-b.kl0);for(const e of O.kjede(o,L))ut.push({spill:G.navn,felt:o.felt,navn:O.RUNDER[o.felt],kl:e.kl,v:e.v,tak:e.tak,...(Number.isFinite(e.igjenMin)?{slutt:e.kl+e.igjenMin*6e4}:{})})}return ut.sort((a,b)=>a.kl-b.kl)};
   async function rett(t){
-    const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null)x.e=x.e.filter(y=>y!==e);else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
+    const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null){x.e=x.e.filter(y=>y!==e);x.bort=[...(x.bort||[]),{felt:e.felt,t:e.t,til:e.til,v:e.v}]}else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
     const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
@@ -108,7 +111,7 @@ module.exports=d=>{
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
-      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))};if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
+      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))},bort=(Array.isArray(x.bort)?x.bort:[]).filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til)&&tall(e.v));if(bort.length)f.bort=bort;if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
     // Opptak som ikke var lest da spillet ble slettet, leses igjen når du angrer.
     if(o.angre&&Array.isArray(o.fraFør)){
       const før=new Set(o.fraFør),spill=new Set((o.spill||[]).map(n=>String(n).toLowerCase()));
