@@ -10,7 +10,7 @@ const etIko=h=>h[0]==='a'?ico(h.slice(2)):h===''?`<i class="bl">${ic('monitor')}
 const etTittel=t=>etS(t.hva)?ETSPES[t.hva]:`${esc(etNavn(t.hva))}, ${etTid(t.naar)}`;
 // Et ferdig tall: ikonet, verdien og linjen under.
 function etSpes(h){
-  if(h==='s:rekke'){const[st,best]=streak();return{i:`<i class="or">${ic('flame')}</i>`,v:`<b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}`,u:rpLinje()||(best?sjuDager():'Counts days with games')}}
+  if(h==='s:rekke'){const[st,best]=streak();return{i:`<i class="or">${ic('flame')}</i>`,v:`<b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}`,u:rpLinje()||(best?sjuDager():'&nbsp;')}}
   const s=otStd(h==='s:lengst'?6:7);return{i:`<i class="${s.h}">${ic(s.ik)}</i>`,v:`<b>${s.v}</b>`,u:s.u};
 }
 const etSpesFlis=(h,i)=>{const s=etSpes(h);return`<div class="etf"><h3>${s.i}<span class="el">${ETSPES[h]}</span></h3><div class="v">${s.v}</div><p class="el">${s.u||'&nbsp;'}</p>${h==='s:rekke'?'<button class="kfp" data-do="rekkepause" aria-label="Days in a row. Pause it for days you are away"></button>':''}${i===undefined?'':etBlyant(i)}</div>`};

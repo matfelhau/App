@@ -42,7 +42,7 @@ function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
   if(l&&i>=0&&(!nå||l.lag.length>=3)){
     const T=nå?stilling(l,u).map(x=>x.n):l.hist[i].L,F=l.hist[i-1]?.L,flytt=(n,j)=>{if(!F)return'';const f=F.indexOf(n),d=f-j;return f<0?'New in the league':!d?j?'Same place':'Stays first':`${d>0?'Up':'Down'} ${Math.abs(d)===1?'one place':Math.abs(d)+' places'}`};
-    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=flytt(n,j);return`<div class="hl"><em>${j+1}</em>${ico(n)}<div><b class="el">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join('')}
+    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+(tom=>T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=tom?'':flytt(n,j);return`<div class="hl">${tom?'':`<em>${j+1}</em>`}${ico(n)}<div><b class="el">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join(''))(nå&&!T.some(n=>minutter(n,u,7)>=1))}
   const L=rank(group(k0,k1,'c:Spill','a')).filter(x=>x[1]>=1),t=add(L.map(x=>x[1]));return hdr('Most played',L.length?fl(L.length,'game'):'')+(L.slice(0,5).map(([n,m])=>line(n,dur(m),m/t*100,null,ico(n),spillfarge(n))).join('')||empty('No games this week.'));
 }
 // Det som ble nådd i uka, viktigst først: ny ramme, ny rekord, dager på rad.
