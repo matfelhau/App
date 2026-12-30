@@ -58,8 +58,7 @@ function Sang([int]$nr){ try{
  $eg=VentPaa ($sp.TryGetMediaPropertiesAsync()) $global:tme 500; if(-not $eg -or -not $eg.Title){ return }; $ar=[string]$eg.Artist; $alb=[string]$eg.AlbumTitle; $tl=$sp.GetTimelineProperties(); $len=($tl.EndTime-$tl.StartTime).TotalSeconds;
  if($app){ if([string]$eg.PlaybackType -eq 'Video' -or $len -le 0 -or $len -gt 1200){ return }; if($app -eq 'Apple Music'){ $dl=$ar.IndexOf(' '+[char]0x2014+' '); if($dl -gt 0){ if(-not $alb){ $alb=$ar.Substring($dl+3) }; $ar=$ar.Substring(0,$dl) } }; $ar=$ar -replace ' - Topic$',''; if(-not $ar.Trim()){ return } };
  $pos=($tl.Position-$tl.StartTime).TotalSeconds; if($tl.LastUpdatedTime.Year -gt 2000){ $pos+=([DateTimeOffset]::Now-$tl.LastUpdatedTime).TotalSeconds };
- $dm=0; try{ if($env:MAYA_STILLE -and -not $global:stl){ $global:stl=1; Add-Type -TypeDefinition $env:MAYA_STILLE }; $dm=[int][MayaStille.Lyd]::Les($app) }catch{};
- Send @{k='mu';t=[string]$eg.Title;a=$ar;p=[int][Math]::Max(0,$pos);l=[int][Math]::Max(0,$len);al=$alb;ap=$app;dm=$dm} }catch{ $global:mgr=$null } };
+ Send @{k='mu';t=[string]$eg.Title;a=$ar;p=[int][Math]::Max(0,$pos);l=[int][Math]::Max(0,$len);al=$alb;ap=$app} }catch{ $global:mgr=$null } };
 function SpillListe([string]$steam,[string]$epic,[string]$epic2,[string[]]$hoyo,$apper){ $ut=New-Object Collections.ArrayList; $sett=@{};
  $legg={ param($b,$n,$d,$id,$gb,$ferdig,$op) $s='ok'; if(-not (Test-Path -LiteralPath $d)){ $s='borte' }elseif(-not $ferdig){ $s='venter' }; if(-not $sett[$b+$id]){ $sett[$b+$id]=1; [void]$ut.Add(@{b=$b;n=$n;d=$d;id=$id;gb=[Math]::Round([double]$gb/1GB,1);s=$s;o=[double]('0'+$op)}) } };
  $felt={ param($t,$k) $m=[regex]::Match($t,'(?im)^\s*\x22'+$k+'\x22\s+\x22((?:[^\x22\\]|\\.)*)\x22'); if($m.Success){ $m.Groups[1].Value -replace '\\(.)','$1' }else{ '' } };
