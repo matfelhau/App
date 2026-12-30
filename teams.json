@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:24:00Z",
+ "updated": "2026-12-30T17:24:06Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Reviewing Spending, Arcade and League",
-   "updated": "2026-12-30T16:51:31Z",
+   "status": "waiting",
+   "doing": "Spending, Arcade og League er gjennomgått. Ni feil er rettet og ligger hos Test.",
+   "updated": "2026-12-30T17:24:01Z",
    "log": [
+    [
+     "working",
+     "Reviewing Spending, Arcade and League",
+     "2026-12-30T16:51:31Z"
+    ],
     [
      "idle",
      "Wide and narrow window fixes are out in 0.187.0",
@@ -112,11 +117,6 @@
      "working",
      "Moving the tests on GitHub to newer tools",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "waiting",
-     "0.177.0 is put together and with Testing",
-     "2026-12-30T07:51:41Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
