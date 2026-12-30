@@ -10,7 +10,11 @@ module.exports=d=>{
   const M=new Map;
   const hent=async a=>{let r;try{r=Buffer.from(await(await nett(...a)).arrayBuffer())}catch(e){if(e.message==='NETT: 404')return null;throw e}const i=r.length<2e7&&nativeImage.createFromBuffer(r);return i&&!i.isEmpty()?i:null};
   // Slaget er «ikon», «staa» eller tomt. Målene i adressen er bare en ramme, så formen leses av bildet selv. Finnes ikke formen blant de fire første, brukes det første.
-  const appbilde=async t=>{const[,n0,slag='']=/^(.*?)(?:\|(ikon|staa))?$/s.exec(t),ikon=slag==='ikon',n=n0.trim().slice(0,100),k=likn(n);if(k.length<3)return'';
+  // Riot har ikke spillene sine på Steam eller Epic, men deler tegningene fra League of Legends med dem som lager slike programmer (developer.riotgames.com/docs/lol). Merket deres brukes ikke. «riot:Yasuo» gir den brede tegningen, «riot:Yasuo|staa» den stående, klippet fra midten.
+  const riot=async(navn,staa)=>{const f=path.join(VAREB,`riot-${navn}${staa?'-staa':''}.jpg`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':'data:image/jpeg;base64,'+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u)return u}catch{}
+    let i=await hent(['ddragon.leagueoflegends.com',`/cdn/img/champion/${staa?'centered':'splash'}/${navn}_0.jpg`]);if(!i)return'';if(staa){const{width:w,height:h}=i.getSize(),b=Math.round(h*2/3);if(b<w)i=i.crop({x:(w-b)>>1,y:0,width:b,height:h})}
+    const j=i.toJPEG(88);await fs.promises.mkdir(VAREB,{recursive:true});await fs.promises.writeFile(f+'.tmp',j).then(()=>fs.promises.rename(f+'.tmp',f)).catch(()=>{});return ut(j)};
+  const appbilde=async t=>{const m=/^riot:([A-Za-z]{2,20})(\|staa)?$/.exec(t);if(m)return riot(m[1],!!m[2]);const[,n0,slag='']=/^(.*?)(?:\|(ikon|staa))?$/s.exec(t),ikon=slag==='ikon',n=n0.trim().slice(0,100),k=likn(n);if(k.length<3)return'';
     const f=path.join(VAREB,`app-${sha(k)}${ikon?'-ikon.png':slag?'-staa.jpg':'.jpg'}`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':`data:image/${ikon?'png':'jpeg'};base64,`+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u)return u}catch{}
     if(!M.has(k))M.set(k,finn(n).catch(e=>{M.delete(k);throw e}));const x=await M.get(k);if(!x)return'';let i=null;
     if(ikon){const a=vei(x.artworkUrl512||x.artworkUrl100,256,256,'png');i=a&&await hent(a)}
