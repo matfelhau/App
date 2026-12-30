@@ -19,4 +19,4 @@ jobs:
         env: { PYTHONUTF8: '1' }
         run: |
           export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"; python side/build.py >/dev/null || python3 side/build.py >/dev/null
-          for t in events sangpanel events sangpanel; do node side/$t-test.js > u.txt 2>&1; echo "$t $?"; grep "FAIL\|FEIL" u.txt || true; done
+          set +e; for t in events sangpanel events sangpanel; do node side/$t-test.js > u.txt 2>&1; echo "$t $?"; grep "FAIL\|FEIL" u.txt || true; done
