@@ -3,18 +3,26 @@
    days[dato].f har når programmet var foran. Regelen er den samme som når det måles: et opphold på ti minutter gir en ny økt. */
 const oktGml=new WeakMap; // økten slik den var før tid fra før ble lagt til
 // Gir øktene som ble lagt til, så de kan tas bort igjen når byttet angres.
-// Når du sletter eller korter ned en økt, trekkes minuttene også fra dagen. Har dagen alt en økt, lages bare det dagen har minutter til og øktene ikke har. Da kommer det du har slettet, aldri tilbake.
+// Det du har slettet eller kortet ned, skal aldri komme tilbake. Da er minuttene trukket fra dagen, men f har fortsatt klokkeslettene.
+// Derfor må timene stemme: tiden noe var foran, er like lang som tiden alle programmene har til sammen. Mangler det et minutt, er noe slettet, og da lages ingenting i de timene.
+// Er timene ikke kjent for alle programmene, må hele dagen stemme.
+function oktTimer(d,m0){
+  const A=add(Object.values(d.a||{})),T=Array(24).fill(0);for(const n in d.t||{})for(const h in d.t[n])T[h]+=d.t[n][h];const hele=Math.abs(add(T)-A)>=1;
+  const del=(L,f=(a,b)=>(b-a)/6e4)=>{const R=Array(24).fill(0);for(const[s,e]of L)for(let a=s;a<e;){const D=new Date(a),b=Math.min(e,D.setMinutes(60,0,0));R[hele?0:new Date(a).getHours()]+=f(a,b);a=b}return R};
+  const F=loggSlaaI(Object.values(d.f).filter(Array.isArray).flat(),1),P=[];for(let i=0;i+1<F.length;i+=2)P.push([m0+F[i]*1e3,m0+F[i+1]*1e3]);const U=del(P);
+  return{del,tapt:U.map((u,h)=>u-(hele?h?0:A:T[h])),min:n=>hele?[d.a?.[n]||0,...Array(23).fill(0)]:Array.from({length:24},(_,h)=>d.t?.[n]?.[h]||0)};
+}
 function oktFraFoer(n){
   const har=store.sess.filter(x=>x.n===n),P=[];for(const k of Object.keys(store.days).sort()){
-    const d=store.days[k],L=d?.f&&has(d.f,n)?d.f[n]:null;if(!Array.isArray(L))continue;const m0=+from(k),m1=+from(pluss(k,1)),her=har.filter(x=>x.e>m0&&x.s<m1);let S=[];
+    const d=store.days[k],L=d?.f&&has(d.f,n)?d.f[n]:null;if(!Array.isArray(L)||!(d.a?.[n]>=1))continue;const m0=+from(k),m1=+from(pluss(k,1)),her=har.filter(x=>x.e>m0&&x.s<m1);let S=[];
     for(let i=0;i+1<L.length;i+=2)if(L[i+1]>L[i])S.push([m0+L[i]*1e3,m0+L[i+1]*1e3]);
-    let mangler=d.a?.[n]||0;
-    if(her.length){
-      for(const x of her){mangler-=x.m*Math.min(1,aktiv(x,Math.max(x.s,m0),Math.min(x.e,m1))/Math.max(1,aktiv(x,x.s,x.e)));S=S.flatMap(([s,e])=>x.e<=s||x.s>=e?[[s,e]]:[[s,x.s],[x.e,e]].filter(([a,b])=>b>a))}
-      S=S.filter(([s,e])=>e-s>=6e4);if(mangler<1||mangler<.8*add(S.map(([s,e])=>(e-s)/6e4)))continue;
-    }
-    // Raske bytter er slått sammen i f. a har den tiden som faktisk ble målt.
-    const sum=add(S.map(([s,e])=>(e-s)/6e4)),del=sum?Math.min(1,Math.max(0,mangler)/sum):0;for(const[s,e]of S.sort((a,b)=>a[0]-b[0]))P.push({s,e,m:(e-s)/6e4*del});
+    for(const x of her)S=S.flatMap(([s,e])=>x.e<=s||x.s>=e?[[s,e]]:[[s,x.s],[x.e,e]].filter(([a,b])=>b-a>=1e3));
+    if(!S.length)continue;const{del,tapt,min}=oktTimer(d,m0),mangler=min(n),fri=del(S);
+    for(const x of her){const hel=Math.max(1,aktiv(x,x.s,x.e));del([[Math.max(x.s,m0),Math.min(x.e,m1)]],(a,b)=>x.m*aktiv(x,a,b)/hel).forEach((m,h)=>mangler[h]-=m)}
+    // Raske bytter er slått sammen i f. Minuttene er de som faktisk ble målt.
+    const m=B=>add(del(B).map((v,h)=>v&&v*Math.min(1,Math.max(0,mangler[h])/fri[h])));
+    const B=[];for(const x of S.sort((a,b)=>a[0]-b[0])){const b=B.at(-1);b&&x[0]-b.at(-1)[1]<GAP?b.push(x):B.push([x])}
+    for(const b of B)if(m(b)>=1&&Math.abs(add(del(b).map((v,h)=>v&&tapt[h])))<1)for(const x of b)P.push({s:x[0],e:x[1],m:m([x])});
   }
   const ny=[],hopp=(b,a,e)=>{if(e-a>1e3)b.length<200?b.push([a,e]):b[199][1]=e;return b};
   for(const{s,e,m}of P){const o=ny.at(-1);if(!(m>0))continue;if(o&&s-o.e<GAP&&!har.some(x=>x.s>=o.e-1e3&&x.e<=s+1e3)){hopp(o.b,o.e,s);o.e=Math.max(o.e,e);o.m+=m}else ny.push({n,s,e,m,b:[]})}

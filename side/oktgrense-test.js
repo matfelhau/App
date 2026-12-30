@@ -4,6 +4,7 @@ const rad=(n,k)=>les(n).split('\n').find(l=>l.startsWith('const '+k+'='));
 const hent=new Function('store',`let dirty=false;const p2=n=>String(n).padStart(2,'0'),has=Object.hasOwn;
 ${rad('start','dayAt')}
 ${rad('rette','aktiv')}
+${les('logg').match(/function loggSlaaI[\s\S]*?\n}/)[0]}
 const add=L=>L.reduce((a,b)=>a+b,0),pluss=(k,n)=>{const d=from(k);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
 ${rad('program','GAP')}
 ${les('oktforspill')}
