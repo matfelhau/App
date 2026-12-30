@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T02:26:41Z",
+ "updated": "2026-12-30T02:27:18Z",
  "teams": [
   {
    "id": "development",
@@ -126,8 +126,7 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing a fix for the longest session",
-   "updated": "2026-12-30T02:26:32Z",
-   "next": "The next release",
+   "updated": "2026-12-30T02:27:18Z",
    "log": [
     [
      "idle",
