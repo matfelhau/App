@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T20:04:29Z",
+ "updated": "2026-12-30T20:26:43Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.193.0 is tested and waiting to go out",
-   "updated": "2026-12-30T20:04:28Z",
+   "status": "idle",
+   "doing": "0.193.0 is out",
+   "updated": "2026-12-30T20:26:42Z",
    "log": [
+    [
+     "waiting",
+     "0.193.0 is tested and waiting to go out",
+     "2026-12-30T20:04:28Z"
+    ],
     [
      "waiting",
      "0.191.0 and 0.192.0 are tested and waiting to go out",
@@ -53,11 +58,6 @@
      "working",
      "Collecting fixes for 0.189.0: Library, Events and Game Market",
      "2026-12-30T16:19:43Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next finished pieces for 0.189.0",
-     "2026-12-30T16:14:35Z"
     ]
    ]
   },
