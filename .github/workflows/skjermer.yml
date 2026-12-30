@@ -1,0 +1,25 @@
+name: Plassen til vinduet og skaleringen på Windows
+# Kjøres bare fra grenen til Animasjon.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-7v6krx']
+    paths: ['.github/workflows/skjermer.yml', 'program/plass-app-test.js', 'program/src/vindusplass.js', 'side/hendelser.js']
+permissions:
+  contents: read
+concurrency: { group: skjermer, cancel-in-progress: true }
+jobs:
+  prov:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node vindusplass-test.js
+      - run: node plass-app-test.js

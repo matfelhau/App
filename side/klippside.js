@@ -127,7 +127,7 @@ const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFil
 document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqTreffene(A,L);settOpptak();settSkjerm()});
 /* ---------- Stripen på siden for et spill ---------- */
 // De nyeste klippene, øktene og bildene fra spillet på én rad. See all åpner Clips med bare dette spillet.
-const CLSTRIPE=5;
+const CLSTRIPE=12; // Hvor mange som synes, står i klipp.css: én rad.
 function clStripe(x){
   if(!own&&!demo)return'';oqLes();const N=clNavn(x.n),L=clAlt().filter(y=>clNavn(y.n)===N);if(!L.length)return'';
   return`<section class="cls">${hdr(`Clips and screenshots<small>${nf(L.length)}</small>`,'',`<button class="bt" data-do="clalle">See all</button>`)}<div class="oqgr">${L.slice(0,CLSTRIPE).map(y=>oqRute(y).replace('oqt to"','oqt"')).join('')}</div></section>`;
