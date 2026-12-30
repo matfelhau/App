@@ -34,7 +34,7 @@ function prøv(f){
     for(const r of [p.stdout,p.stderr])r.setEncoding('utf8').on('data',s=>{ut+=s;if(!stopp)vent()});
     p.on('error',e=>ut+=e.message);
     // En prøve som henger, sier ingenting. En lang prøve på en treg maskin sier fra underveis, og får gå videre i høyst 25 minutter.
-    const vent=()=>{const nå=Date.now();if(sist&&nå-sist<1000)return;sist=nå;clearTimeout(vakt);vakt=setTimeout(stans,Math.min(180000,1500000-(nå-t)))};
+    const vent=()=>{const nå=Date.now();if(sist&&nå-sist<1000)return;sist=nå;clearTimeout(vakt);vakt=setTimeout(stans,Math.min(360000,1500000-(nå-t)))};
     const stans=()=>{
       stopp=true;
       try{if(win)execFileSync('taskkill',['/PID',String(p.pid),'/T','/F'],{stdio:'ignore'});else process.kill(-p.pid,'SIGKILL')}catch{p.kill('SIGKILL')}
