@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:13:02Z",
+ "updated": "2026-12-30T07:33:45Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Building the new AI page",
-   "updated": "2026-12-30T06:02:11Z",
+   "status": "waiting",
+   "doing": "The new AI page is with Test",
+   "updated": "2026-12-30T07:33:44Z",
    "log": [
+    [
+     "working",
+     "Building the new AI page",
+     "2026-12-30T06:02:11Z"
+    ],
     [
      "working",
      "Testing projects that follow a moved folder, and Call Maya",
@@ -591,11 +596,6 @@
      "idle",
      "The restart in 0.171.0 waits for games to close, and Testing said yes",
      "2026-12-30T01:52:18Z"
-    ],
-    [
-     "waiting",
-     "Restart fix for 0.171.0 passed on Windows, waiting for Test",
-     "2026-12-30T01:16:37Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
