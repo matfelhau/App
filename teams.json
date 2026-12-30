@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T15:51:31Z",
+ "updated": "2026-12-30T15:51:39Z",
  "teams": [
   {
    "id": "development",
@@ -64,11 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Making three pages look right on very wide and narrow windows",
-   "updated": "2026-12-30T14:51:52Z",
-   "version": "0.187.0",
+   "status": "idle",
+   "doing": "Wide and narrow window fixes are out in 0.187.0",
+   "updated": "2026-12-30T15:51:34Z",
    "log": [
+    [
+     "working",
+     "Making three pages look right on very wide and narrow windows",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "waiting",
      "Newer tools for the tests on GitHub are with the test team",
@@ -113,11 +117,6 @@
      "working",
      "0.177.0 er satt sammen og hos Test",
      "2026-12-30T07:35:12Z"
-    ],
-    [
-     "waiting",
-     "New menu colours and Home menu are with Test",
-     "2026-12-30T06:36:26Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -365,11 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Running the last tests of the Undo fixes",
-   "updated": "2026-12-30T14:51:52Z",
-   "next": "Sends the fixes to the test team",
+   "status": "idle",
+   "doing": "Undo brings back exactly what was removed, out in 0.187.0",
+   "updated": "2026-12-30T15:51:34Z",
    "log": [
+    [
+     "working",
+     "Running the last tests of the Undo fixes",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "working",
      "Running the other tests after fixing Undo",
@@ -414,11 +417,6 @@
      "waiting",
      "Sorting in Game Market is clearer, with Testing",
      "2026-12-30T05:51:22Z"
-    ],
-    [
-     "waiting",
-     "Asked Ask Maya 150 new questions, waiting for the fixes",
-     "2026-12-30T04:51:25Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -486,10 +484,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Thirteen fixes for starting games are with the test team",
-   "updated": "2026-12-30T14:51:52Z",
-   "version": "0.187.0",
+   "doing": "Fixes for starting games are being tested in 0.188.0",
+   "updated": "2026-12-30T15:51:34Z",
+   "version": "0.188.0",
    "log": [
+    [
+     "waiting",
+     "Thirteen fixes for starting games are with the test team",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "idle",
      "Found and fixed eight errors in AI chats",
@@ -534,11 +537,6 @@
      "idle",
      "Recordings survive MAYA closing in the middle of a game",
      "2026-12-30T04:51:25Z"
-    ],
-    [
-     "working",
-     "Testing on Windows that recordings survive MAYA closing",
-     "2026-12-30T03:51:51Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -546,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Trying New Year's Eve on the newest version",
-   "updated": "2026-12-30T15:51:30Z",
+   "status": "idle",
+   "doing": "Ten fixes for notifications are out in 0.187.0",
+   "updated": "2026-12-30T15:51:34Z",
    "log": [
+    [
+     "working",
+     "Trying New Year's Eve on the newest version",
+     "2026-12-30T15:51:30Z"
+    ],
     [
      "waiting",
      "Ten fixes for notifications are with the test team",
@@ -594,11 +597,6 @@
      "idle",
      "The new AI page is out in 0.178.0",
      "2026-12-30T09:51:24Z"
-    ],
-    [
-     "idle",
-     "The new AI page comes in 0.178.0",
-     "2026-12-30T08:51:18Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -667,9 +665,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Voice input fixes are being tested",
-   "updated": "2026-12-30T15:25:30Z",
+   "doing": "Eleven fixes for voice input and Performance are being tested",
+   "updated": "2026-12-30T15:51:35Z",
+   "version": "0.188.0",
    "log": [
+    [
+     "waiting",
+     "Voice input fixes are being tested",
+     "2026-12-30T15:25:30Z"
+    ],
     [
      "working",
      "Checking voice input and Performance",
@@ -714,22 +718,21 @@
      "idle",
      "Maya asks which game you meant, comes in 0.177.0",
      "2026-12-30T07:51:41Z"
-    ],
-    [
-     "working",
-     "Running the corrected tests on Windows",
-     "2026-12-30T06:51:37Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Fixes for bigger screens and window position are with the test team",
-   "updated": "2026-12-30T14:51:52Z",
-   "version": "0.187.0",
+   "status": "idle",
+   "doing": "MAYA opens where the window was last time, out in 0.187.0",
+   "updated": "2026-12-30T15:51:35Z",
    "log": [
+    [
+     "waiting",
+     "Fixes for bigger screens and window position are with the test team",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "idle",
      "Waiting for a check of sharper pictures and window position on every screen",
@@ -774,11 +777,6 @@
      "waiting",
      "Checked that the side menu stays still, ready for 0.176.0",
      "2026-12-30T06:00:33Z"
-    ],
-    [
-     "idle",
-     "Ask Maya now shows its answer once, without blinking",
-     "2026-12-30T05:18:01Z"
     ]
    ]
   }
