@@ -13,6 +13,21 @@ const idePr=()=>nyProsjekter().filter(p=>p.w===ideW||!aiBorte(p.w)),ideP=()=>{if
 const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l);return l==='vent'?L:L.sort((a,b)=>(a.st?.v==='done')-(b.st?.v==='done')||b.s.t-a.s.t)},ideNaa=()=>{const L=ideI('vent');return L.find(x=>x.id===ideId)||L[0]||null};
 // Tegnes ikke på nytt mens du skriver en kommentar.
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
+/* ---------- Mappene ---------- */
+// IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare i minnet, og bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
+const IDEMAPPE=new Map;let ideMapT=0,ideMapG=false;
+async function ideMapper(){
+  if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
+  const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
+  try{
+    const R=JSON.parse(await desk.fs.readFile('idemapper:'+P.map(p=>aiEgne(p.O).sort((a,b)=>b.e-a.e).slice(0,40).map(o=>o.id).join()).join(';')));
+    // Mens du skriver, eller en dialog er åpen, står prosjektet. Ellers kunne et svar havnet i et annet.
+    if(!Array.isArray(R)||R.length!==P.length||ideRolig()||ideStarter||$('dlg').open){ideMapT=0;return}
+    let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
+    if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
+  }catch{}finally{ideMapG=false}
+}
+const ideMapSe=()=>{if(Date.now()-ideMapT>(ideVises()?2e4:6e5))ideMapper()};
 /* ---------- Hentingen ---------- */
 const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
 // Ett oppslag per prosjekt. Bare lesingen av det valgte prosjektet kan tegne siden på nytt.
@@ -45,7 +60,7 @@ async function ideForhand(){
   }}finally{ideLeser=false}
 }
 async function ideTell(){if(!own||demo||playing())return;const P=idePr();if(!P.length)return;ideTellT=Date.now();const før=JSON.stringify([...IDEANT]);try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(p=>p.id).join()));for(const p of P)if(o[p.id]>=0&&p.w!==ideP()?.w)IDEANT.set(p.w,+o[p.id])}catch{}if(ideVises()&&JSON.stringify([...IDEANT])!==før)soft()}
-setInterval(()=>{ideHent();if(ideVises()&&!pjsI()&&!document.hidden&&Date.now()-ideTellT>6e4)ideTell()},8e3);
+setInterval(()=>{ideMapSe();ideHent();if(ideVises()&&!pjsI()&&!document.hidden&&Date.now()-ideTellT>6e4)ideTell()},8e3);
 /* ---------- Økten som lager idéer ---------- */
 const ideJobbNokkel=x=>x.id+'|'+x.nr,ideJobbSpor=()=>[...IDEJOBB.values()].some(j=>!j.slutt);
 // vent = økten spør deg om noe, jobb = den jobber, ferdig = den har svart eller stoppet.
@@ -122,7 +137,8 @@ function ayIdeFane(){
 }
 // Knappen øverst på siden for ett prosjekt. På fanen Ideas står den ved navnet på prosjektet.
 const ideKnapp=()=>{const p=pjsI()&&own&&!demo&&ideP();return p&&!IDEJOBB.has(p.w)&&ideFelt!==p.w&&!(IDX.get(p.w)?.st==='ok'&&!IDX.get(p.w).L.length)?`<button class="bt bk" data-do="iqflere" id="iqflere">${ic('lightbulb')}Give me ideas</button>`:''};
-function ideEtter(){if(!ideVises())return;document.querySelectorAll('.iqr:not([inert]) [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes);ideForhand()}else if(!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);else ideForhand();if(!ideTellT&&!pjsI())setTimeout(ideTell);
+setTimeout(ideMapSe,1500);
+function ideEtter(){if(!ideVises())return;setTimeout(ideMapSe);document.querySelectorAll('.iqr:not([inert]) [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes);ideForhand()}else if(!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);else ideForhand();if(!ideTellT&&!pjsI())setTimeout(ideTell);
   if(desk&&!nyKan&&!ideKanT){ideKanT=1;desk.fs.readFile('prosjektmulig:').then(s=>{nyKan=JSON.parse(s);if(ideVises())soft()}).catch(()=>{})}
   const n=document.querySelector('.iqnav');if(n){n.scrollLeft=ideNavX;n.onscroll=()=>ideNavX=n.scrollLeft}}
 /* ---------- Svaret ---------- */

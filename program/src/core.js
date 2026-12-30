@@ -933,7 +933,8 @@ while($true){
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
-  const ideer=last('ideer.js',{spiller:()=>spiller,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
+  const ideLogg=async I=>{const M={};for(const k of['c','x']){const N=I.filter(i=>i[0]===k),L=N.length?await aiFiler(k,true):[];for(const i of N)M[i]=(await aiLogg(k,i.slice(1),L))?.mappe||''}return M};
+  const ideer=last('ideer.js',{spiller:()=>spiller,husket:()=>{const M={};for(const[i,x]of Object.entries(aiHusket()))if(Array.isArray(x)&&typeof x[0]==='string')M[i]=x[0];return M},fraLogg:ideLogg,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});
   // De siste endringene i et prosjekt, lest med git på PC-en.
   const endringer=last('endringer.js',{tekst,spiller:()=>spiller,mappeTil:ideMappe});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
