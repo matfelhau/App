@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-30T00:47:21Z",
+ "updated": "2026-12-30T00:51:32Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Testing 0.170.0 and 0.171.0 on Windows",
-   "updated": "2026-12-29T23:50:49Z",
+   "doing": "Putting everything that needs a restart into 0.171.0",
+   "updated": "2026-12-30T00:51:28Z",
+   "version": "0.171.0",
    "log": [
+    [
+     "working",
+     "Testing 0.170.0 and 0.171.0 on Windows",
+     "2026-12-29T23:50:49Z"
+    ],
     [
      "working",
      "Testing 0.168.0 and putting the new Game Market together",
@@ -53,11 +59,6 @@
      "working",
      "Testing 0.165.0 and putting 0.166.0 together",
      "2026-12-29T17:51:32Z"
-    ],
-    [
-     "idle",
-     "0.164.0 is out",
-     "2026-12-29T17:51:28Z"
     ]
    ]
   },
@@ -186,9 +187,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "idle",
-   "doing": "Compared all the new pages with the sketches",
-   "updated": "2026-12-29T23:51:36Z",
+   "doing": "Read all the new text in MAYA and sent a list to the teams",
+   "updated": "2026-12-30T00:51:28Z",
    "log": [
+    [
+     "idle",
+     "Compared all the new pages with the sketches",
+     "2026-12-29T23:51:36Z"
+    ],
     [
      "idle",
      "New Codex chats are chosen and being tested",
@@ -233,11 +239,6 @@
      "working",
      "Drawing the best ideas from Codex, and Daily run",
      "2026-12-29T11:51:24Z"
-    ],
-    [
-     "idle",
-     "The new Ideas page is out in 0.151.0",
-     "2026-12-29T06:11:13Z"
     ]
    ],
    "asked": "2026-12-29T22:51:35Z"
@@ -365,9 +366,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "idle",
-   "doing": "The last fixes in Game Market are approved",
-   "updated": "2026-12-29T23:51:36Z",
+   "doing": "Made a version of the new Game Market that needs no restart",
+   "updated": "2026-12-30T00:51:28Z",
    "log": [
+    [
+     "idle",
+     "The last fixes in Game Market are approved",
+     "2026-12-29T23:51:36Z"
+    ],
     [
      "working",
      "Checked that the new year works, sending three small findings on",
@@ -412,11 +418,6 @@
      "waiting",
      "Streamers and more stats are out in 0.153.0. The casino sketch waits for an answer",
      "2026-12-29T11:51:24Z"
-    ],
-    [
-     "waiting",
-     "Casino and loans sketch waits for an answer, stats and streamers are with Test",
-     "2026-12-29T09:35:56Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -484,9 +485,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "idle",
-   "doing": "Deleting screenshots is built and passed on Windows",
-   "updated": "2026-12-29T23:51:36Z",
+   "doing": "Characters and Clips are tidier in narrow windows",
+   "updated": "2026-12-30T00:51:28Z",
    "log": [
+    [
+     "idle",
+     "Deleting screenshots is built and passed on Windows",
+     "2026-12-29T23:51:36Z"
+    ],
     [
      "working",
      "Adding a way to delete screenshots",
@@ -531,11 +537,6 @@
      "waiting",
      "Waiting for the PC to be on to read the next recording",
      "2026-12-29T12:52:15Z"
-    ],
-    [
-     "working",
-     "Trying recording choices per game and a characters page for Genshin on Windows",
-     "2026-12-29T11:51:24Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -543,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "New Codex chats passed on Windows, waiting for Test",
-   "updated": "2026-12-29T23:05:37Z",
+   "status": "working",
+   "doing": "Testing that MAYA never restarts while a game is open",
+   "updated": "2026-12-30T00:51:28Z",
    "log": [
+    [
+     "waiting",
+     "New Codex chats passed on Windows, waiting for Test",
+     "2026-12-29T23:05:37Z"
+    ],
     [
      "waiting",
      "New Codex chats are with Test",
@@ -591,11 +597,6 @@
      "waiting",
      "The tidier Torn bell is built and waiting for Test",
      "2026-12-29T15:26:29Z"
-    ],
-    [
-     "idle",
-     "Unsent text on the AI page survives a restart, out in 0.158.0",
-     "2026-12-29T14:51:29Z"
     ]
    ],
    "asked": "2026-12-28T21:52:36Z"
@@ -663,10 +664,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "idle",
-   "doing": "Songs can start from MAYA while a game is open, passed on Windows",
-   "updated": "2026-12-29T23:51:36Z",
+   "status": "working",
+   "doing": "Measuring the speed of 0.171.0 on Windows",
+   "updated": "2026-12-30T00:51:28Z",
    "log": [
+    [
+     "idle",
+     "Songs can start from MAYA while a game is open, passed on Windows",
+     "2026-12-29T23:51:36Z"
+    ],
     [
      "working",
      "Making songs start from MAYA while a game is open",
@@ -711,11 +717,6 @@
      "waiting",
      "Waiting for review and a sound test on Windows",
      "2026-12-29T12:20:17Z"
-    ],
-    [
-     "waiting",
-     "Waiting for a sound test on Windows",
-     "2026-12-29T04:47:21Z"
     ]
    ]
   },
