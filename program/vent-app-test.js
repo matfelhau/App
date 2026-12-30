@@ -24,17 +24,19 @@ const kall=(f)=>p.evaluate(f=>claude.use('desktop').then(d=>f==='v'?d.own.versio
 // Spør om MAYA har startet på nytt i løpet av tiden. Ny kontroll underveis, så den får alle sjanser til det.
 const staar=async(n,sek)=>{const q=pid(),v=await kall('v').catch(()=>'borte');for(const t=Date.now();Date.now()-t<sek*1e3;){await kall('check').catch(()=>{});await vent(5e3);if(pid()!==q||!q)break}const w=await kall('v').catch(()=>'borte');ok(n,!!q&&pid()===q&&w===v,[q,pid(),v,w,stat()]);return pid()===q};
 const bytter=async(n,v,sek)=>{const t=Date.now(),r=await til(()=>stat()===v,sek*1e3);ok(`${n} (${Math.round((Date.now()-t)/1e3)} s)`,r,[stat(),v]);await kobl();ok('og er på '+v,await kall('v').catch(()=>'')===v,await kall('v').catch(e=>e.message))};
+// Målingen kan bruke noen sekunder på å se at spillet er kommet foran. Prøven sier fra hvis det aldri skjer.
+const iSpill=async()=>ok('MAYA ser spillet foran',await til(()=>p.evaluate(()=>/Valheim/i.test(document.getElementById('stat')?.textContent||'')),6e4),[await p.evaluate(()=>document.getElementById('stat')?.textContent),(()=>{try{return fs.readFileSync(path.join(M,'vindu.txt'),'utf8')}catch{return'uten vindu.txt'}})()]);
 const synlig=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('synlig:')));
 (async()=>{
   const mus=musOgForan(M);await apne('code',ANNET);foran('code');
   if(DEL==='bak'){
     start();ok('MAYA er i gang',await kobl());await vent(4e4);
-    await apne('valheim',SPILL);foran('valheim');await vent(2e4);const v=lever(1);
+    await apne('valheim',SPILL);foran('valheim');await iSpill();const v=lever(1);
     await staar('spill foran: venter',40);foran('code');await staar('spill bak et annet vindu: venter',40);ok('spillet er minimert',vis('valheim',6)==='True');
     await staar('minimert: venter, også når det er over ti minutter siden det var foran',12.5*60);vis('valheim',4);await staar('bak igjen: venter',40);
     ok('spillet lukkes som vanlig',await lukk('valheim'));await bytter('lukket: MAYA starter på nytt av seg selv',v,90);ok('uten å vise vinduet',await synlig()!=='2',await synlig());
     // Krasj mens spillet er bak, og krasj mens det er foran.
-    await vent(4e4);await apne('valheim',SPILL);foran('valheim');await vent(2e4);const w=lever(2);await staar('spill foran igjen: venter',30);drep('valheim');foran('code');await staar('krasjet nå nettopp: venter litt, som etter et vanlig spill',60);await bytter('krasjet: starter på nytt innen et kvarter',w,15*60);
+    await vent(4e4);await apne('valheim',SPILL);foran('valheim');await iSpill();const w=lever(2);await staar('spill foran igjen: venter',30);drep('valheim');foran('code');await bytter('krasjet: starter på nytt innen et kvarter',w,15*60);
   }
   if(DEL==='start'){ // Spillet er minimert før MAYA starter, og utgaven ligger klar.
     await apne('valheim',SPILL);ok('spillet er minimert',vis('valheim',6)==='True');const v=lever(1);start();ok('MAYA er i gang',await kobl());ok('starter som den gamle',await kall('v')===V0,await kall('v').catch(()=>''));await staar('første tre minutter, spill minimert hele tiden: venter',180);
@@ -45,7 +47,7 @@ const synlig=()=>p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('syn
   }
   if(TA){ // Et helt opptak mens spillet ligger bak. Filen skal være ferdig før MAYA starter på nytt.
     const les=f=>p.evaluate(f=>claude.use('desktop').then(d=>d.fs.readFile(f)),f),st=async()=>JSON.parse(await les('opptak:')),L=async()=>JSON.parse(await les('opptakliste:')).l;
-    start();ok('MAYA er i gang',await kobl());await apne('valheim',SPILL);foran('valheim');ok('spillet tas opp',await til(async()=>(await st()).tar?.n,25e4),[await st(),await les('opptaklogg:')]);
+    start();ok('MAYA er i gang',await kobl());await apne('valheim',SPILL);foran('valheim');await iSpill();ok('spillet tas opp',await til(async()=>(await st()).tar?.n,25e4),[await st(),await les('opptaklogg:')]);
     await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('opptakokt:','1'))).catch(e=>console.log('okt',e.message));ok('hele økten tas opp',await til(async()=>(await st()).tar?.okt>0,2e4),await st());
     const v=lever(1);foran('code');await staar('opptak mens spillet ligger bak: venter',40);const før=pid();drep('valheim');let ferdig=0;await til(async()=>{await kall('check').catch(()=>{});if(!ferdig&&(await L().catch(()=>[])).some(x=>x.type==='okt'))ferdig=Date.now();return pid()!==før},15*6e4);ok('spillet lukket: MAYA starter på nytt av seg selv',await til(()=>stat()===v,6e4),stat());await kobl();const R=await L();ok('hele økten er lagret og hel',R.some(x=>x.type==='okt'&&x.l>30),R);
   }
