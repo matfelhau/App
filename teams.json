@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T09:04:40Z",
+ "updated": "2026-12-30T09:24:06Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.178.0 on Windows",
-   "updated": "2026-12-30T08:51:18Z",
+   "status": "idle",
+   "doing": "Approved 0.178.0",
+   "updated": "2026-12-30T09:24:05Z",
    "version": "0.178.0",
    "log": [
+    [
+     "working",
+     "Testing 0.178.0 on Windows",
+     "2026-12-30T08:51:18Z"
+    ],
     [
      "waiting",
      "The new AI page is approved, waiting for the next package",
@@ -174,11 +179,6 @@
      "idle",
      "Approved 0.174.0",
      "2026-12-30T05:50:41Z"
-    ],
-    [
-     "working",
-     "Testing 0.174.0 on Windows",
-     "2026-12-30T04:54:27Z"
     ]
    ]
   },
