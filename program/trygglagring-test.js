@@ -10,8 +10,9 @@ const DATA=()=>{const days={};for(let i=0;i<1800;i++){const a={},t={};for(let j=
 const hjem=(filer={},H=fs.mkdtempSync(path.join(os.tmpdir(),'trygg-')))=>{const D=path.join(H,'AppData/Local/AltMulig'),A=path.join(D,'app');fs.mkdirSync(A,{recursive:true});for(const[f,v]of Object.entries({'data.json':JSON.stringify(DATA()),...filer}))fs.writeFileSync(path.join(A,f),v);
   fs.writeFileSync(H+'/pwsh.sh','#!/bin/sh\nwhile true; do node -e \'console.log(Buffer.from(JSON.stringify({k:"t",n:"valheim",p:"C:/x/valheim.exe",d:"Valheim",t:"",i:0})).toString("base64"))\'; sleep 1; done\n',{mode:0o755});return{H,D,A,f:path.join(A,'data.json')}};
 const env=h=>({...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:h.H,...(win32?{}:{ALTMULIG_PS:h.H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'});
-const start=async h=>{const a=await _electron.launch({executablePath:EXE,args:['--no-sandbox',MAIN],env:env(h),timeout:6e4}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1',{timeout:6e4});return{a,p,pid:a.process().pid}};
-const drep=async pid=>{try{win32?execFileSync('taskkill',['/F','/T','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}await vent(1200)};
+const start=async h=>{const a=await _electron.launch({executablePath:EXE,args:['--no-sandbox',MAIN],env:env(h),timeout:6e4}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1',{timeout:6e4});return{a,p,pid:await a.evaluate(()=>process.pid)}};
+// I Windows er prosessen Playwright kjenner, et skall rundt Electron. Pid hentes derfor fra MAYA selv, og prøven sier fra hvis prosessen lever etterpå.
+const drep=async pid=>{const lever=()=>{try{process.kill(pid,0);return true}catch{return false}};try{win32?execFileSync('taskkill',['/F','/T','/PID',String(pid)],{stdio:'ignore'}):process.kill(pid,'SIGKILL')}catch{}if(!await til(()=>!lever(),1e4))ok('MAYA ble virkelig drept',false,pid);await vent(1200)};
 // Minuttene mellom to hele lagringer ligger i den lille filen ved siden av (lagrelite.js). Den blir borte når alt er lagret i data.json.
 const V=h=>les(h.f)?.days?.['2026-01-01']?.a?.Valheim,LITEN=h=>path.join(h.A,'data-kopi-naa.json'),økter=h=>les(LITEN(h))?.[1]?.sess||les(h.f)?.sess||[],spilt=h=>økter(h).filter(x=>x.n===N).reduce((s,x)=>s+x.m,0),spillet=()=>win32?spawn(__dirname+'/liksomspill.exe',[],{stdio:'ignore'}):{kill(){}};
 // Meldingen nederst står bare noen sekunder.
@@ -19,9 +20,9 @@ const melding=async p=>{const t=await p.evaluate(()=>document.getElementById('ms
 const T={
   async drap(){
     // Hele appen, drept på et tilfeldig sted mens den starter, retter opp, tar kopier og lagrer.
-    const h=hjem({'verdener.json':'{"t":5,"v":{}}','prestasjoner.json':'{"spill":{},"sum":{},"sumt":7}'});let hel=0,R=12;const skadet=()=>fs.readdirSync(h.A).filter(x=>/skadet/.test(x));
-    for(let i=0;i<R;i++){const c=spawn(EXE,['--no-sandbox',MAIN],{env:env(h),stdio:'ignore'});await vent(1200+Math.random()*9e3);await drep(c.pid);if(V(h)===90)hel++}
-    ok('drept '+R+' ganger under oppstart og lagring: data.json er hel hver gang',hel===R,[hel,R]);
+    const h=hjem({'verdener.json':'{"t":5,"v":{}}','prestasjoner.json':'{"spill":{},"sum":{},"sumt":7}'});let hel=0,R=12,skrev=0;const skadet=()=>fs.readdirSync(h.A).filter(x=>/skadet/.test(x));
+    for(let i=0;i<R;i++){const t=Date.now(),c=spawn(EXE,['--no-sandbox',MAIN],{env:env(h),stdio:'ignore'});await vent(1200+Math.random()*9e3);await drep(c.pid);if(V(h)===90)hel++;if(fs.readdirSync(h.A).some(x=>fs.statSync(path.join(h.A,x)).ctimeMs>t))skrev++}
+    ok('drept '+R+' ganger under oppstart og lagring: data.json er hel hver gang',hel===R,[hel,R]);console.log(`     MAYA rakk å skrive noe i ${skrev} av ${R} runder`);ok('og MAYA var i gang med å skrive i noen av rundene',skrev>0,skrev);
     // Så midt i selve skrivingen: store tekster skrives om igjen og om igjen slik MAYA gjør det, til prosessen dør.
     let bra=0,midt=0;R=8;for(let i=0;i<R;i++){const s=await start(h);await vent(2500);
       await s.p.evaluate(()=>{window.__nr=0;claude.use('desktop').then(async d=>{const x='x'.repeat(2e7),F='~/AppData/Local/AltMulig/app/prove.json';for(let i=1;;i++){await d.fs.writeFile(F+'.tmp',JSON.stringify({i,x,slutt:i}),'utf8');await d.fs.rename(F+'.tmp',F);window.__nr=i}})});

@@ -8,7 +8,7 @@ const id=n=>'c'+String(n).padStart(12,'0'),info=async i=>JSON.parse(await S.LES[
 (async()=>{
  for(const x of['','x','../x','c123',id(1)+'|a'])ok('bare en kort id '+x,await info(x).then(()=>false,()=>true));ok('ukjent økt',(await info(id(9))).nei==='borte');
  ok('hele disken',await nei(path.parse(rot).root)==='vern');for(const p of[HOME,path.join(HOME,'Documents'),rot,DIR,path.dirname(DIR),lag(path.join(DIR,'app','x')),lag(path.join(HOME,'.claude','x'))])ok('egne mapper og mappene til Windows: '+path.relative(rot,p),await nei(p)==='vern',await nei(p));
- if(win32)for(const p of[process.env.SystemRoot,path.join(process.env.SystemRoot,'System32'),process.env.ProgramFiles,'\\\\server\\del\\x'])ok('Windows: '+p,['vern','borte'].includes(await nei(p)));
+ if(win32)for(const p of[process.env.SystemRoot,path.join(process.env.SystemRoot,'System32'),process.env.ProgramFiles])ok('Windows: '+p,await nei(p)==='vern',await nei(p));if(win32)ok('en mappe på nettverket',['vern','borte'].includes(await nei('\\\\server\\del\\x')));
  const A=lag(path.join(HOME,'Documents','Prøve & (1) 100%'),{'a.txt':'12345','b/c.txt':'123','b/d/e.txt':'1'});M={[id(1)]:A};let r=await info(id(1));ok('antall, størrelse og hele stien',r.n===3&&r.b===9&&r.sti===A&&r.navn===path.basename(A)&&r.git===null&&!r.mer,r);
  ok('feil nummer',await slett('0')==='gammel'&&fs.existsSync(A));bruk=[path.join(A,'b')];ok('en økt som startet imens, stopper det',await slett(r.nr)==='bruk'&&fs.existsSync(A));ok('i bruk',(await info(id(1))).nei==='bruk');bruk=[];
  r=await info(id(1));kast=Error('nei');ok('går den ikke i papirkurven, blir den stående',await slett(r.nr)==='kurv'&&fs.existsSync(path.join(A,'b/d/e.txt')));kast=null;ok('et nummer gjelder én gang',await slett(r.nr)==='gammel');
