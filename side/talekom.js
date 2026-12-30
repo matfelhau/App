@@ -80,7 +80,7 @@ async function tlkSlett(){
 }
 function tlkUtfor(r,tekst){
   const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
-  if(S){tlkLukk();$('q').focus();$('q').value=S.replace(/[.!…]+$/,'');return find()}
+  if(S){tlkLukk();return sqbSok(S.replace(/[.!?…]+$/,''))}
   if(!v)return tlkFeil('MAYA doesn’t know that one',`“${tekst}”`);if(v.velg)return tlkTil('uklar',{velg:v.velg,u:`“${tekst}”`});v.gjor();
 }
 /* ---------- Mikrofonen ---------- */
@@ -135,13 +135,13 @@ function tlkTegn(){
 }
 // Meldingene om hentingen kommer hit også. Er den ferdig mens pillen står åpen, begynner MAYA ikke å lytte av seg selv.
 function tlkMeldt(var1){if(TLK?.t==='hent'){if(taSt.M.kommando?.st==='klar')return tlkFerdig('Ready',{u:'Press the microphone, or Ctrl + M'});tlkTegn()}else if(var1&&taSt.M.kommando?.st==='klar')say('Ready. Press the microphone at the top and speak.');else if(var1&&taSt.M.kommando?.st!=='henter'&&TAF[taSt.feil])say(TAF[taSt.feil])}
-const TLKDO={tlkmik:tlkMik,tlkut:tlkLukk,tlkhjelp:()=>{tlkHjelp=!tlkHjelp;tlkTegn()},tlkangre:()=>{const f=TLK?.ang;tlkLukk();f?.()},tlkvelg:i=>{const x=TLK?.velg?.[+i];if(x)x.gjor()},tlkslett:tlkSlett,
+const TLKDO={tkmik:tlkMik,tlkut:tlkLukk,tlkhjelp:()=>{tlkHjelp=!tlkHjelp;tlkTegn()},tlkangre:()=>{const f=TLK?.ang;tlkLukk();f?.()},tlkvelg:i=>{const x=TLK?.velg?.[+i];if(x)x.gjor()},tlkslett:tlkSlett,
   tlkhent:async()=>{try{taSt=JSON.parse(await desk.fs.writeFile('talehent:','kommando'))}catch{}if(taSt?.M.kommando?.st!=='henter'&&taHenter())return tlkFeil('One download at a time',`${taNavn(taHenter())} is still downloading`);TLK?.t==='hent'?tlkTegn():page==='innstillinger'&&draw()},
   tlkfjern:async()=>{tlkLukk();try{taSt=JSON.parse(await desk.fs.writeFile('taleslett:','kommando'))}catch{}draw()}};
 const tlkInnst=row=>{const x=taSt?.M.kommando;return row('Voice commands',x?.st==='henter'?`Downloading, ${taSt.pst}%`:x?.st==='klar'?'Ctrl + M':'Not downloaded',x?.st==='klar'?'<button class="bt" data-do="tlkfjern" aria-label="Remove voice commands">Remove</button>':x?.st==='mangler'?'<button class="bt" data-do="tlkhent" aria-label="Download voice commands">Download</button>':'')};
 /* ---------- Knappen og tastene ---------- */
 // Knappen settes inn når MAYA er åpen som program. I nettleseren finnes det ingen gjenkjenning.
-function tlkKnapp(){if(!own||$('tlkm'))return;const b=document.createElement('button');Object.assign(b,{type:'button',id:'tlkm',title:'Speak to Maya (Ctrl + M)',innerHTML:ic('mic')});b.dataset.do='tlkmik';b.setAttribute('aria-label','Speak to Maya');b.setAttribute('aria-pressed','false');document.querySelector('#sf label').append(b)}
+function tlkKnapp(){if(!own||$('tlkm'))return;const b=document.createElement('button');Object.assign(b,{type:'button',id:'tlkm',title:'Speak to Maya (Ctrl + M)',innerHTML:ic('mic')});b.dataset.do='tkmik';b.setAttribute('aria-label','Speak to Maya');b.setAttribute('aria-pressed','false');document.querySelector('#sf label').append(b)}
 // Kommer etter lytteren i tale.js, som tar Ctrl + M i skrivefeltene på AI-siden. I andre skrivefelt skjer det ingenting.
 addEventListener('keydown',e=>{
   if($('dlg').open||$('smeny'))return;const f=e.target.closest?.('input,textarea,select,[contenteditable]');
