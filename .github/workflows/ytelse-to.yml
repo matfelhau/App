@@ -10,7 +10,7 @@ permissions:
 env: { FOER: 9ab533c9, NAA: 8e8722ff }
 jobs:
   windows:
-    strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [2, 3, 4, 5] } }
     runs-on: windows-latest
     timeout-minutes: 140
     defaults: { run: { working-directory: program } }
@@ -41,5 +41,6 @@ jobs:
       - name: Mål
         shell: powershell
         run: |
+          $c=Get-CimInstance Win32_Processor | Select-Object -First 1; Write-Host "::notice title=Prosessor::$($c.Name) L3 $($c.L3CacheSize)"
           Add-Content "$env:windir\System32\drivers\etc\hosts" "`r`n127.0.0.1 raw.githubusercontent.com"; ipconfig /flushdns | Out-Null
           ./ytelse.ps1 -Minutter $(if('${{ matrix.maskin }}' -eq '1'){60}else{0})
