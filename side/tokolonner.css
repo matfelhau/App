@@ -30,7 +30,7 @@
 @container style(--rv:1){
 #side{--d-valgt:light-dark(#6a3ee0,#b79bff);--fill:light-dark(#6a3ee014,#b79bff1f)}
 #app:is([data-meny=liste],[data-meny=ikoner]){background:linear-gradient(var(--rl)) 0 0/81px 100% no-repeat}#app[data-meny=ikoner]{background-size:76px 100%}#app[data-smal]{background-size:84px 100%}
-[data-meny=liste] #srull{border-left-color:#0000}[data-meny=liste]:not([data-smal]) #uc{grid-column:2}#app[data-meny=liste] .brand{gap:44px}#app[data-meny=ikoner] .brand{gap:36px}#app[data-smal] .brand{width:auto;gap:38px}#app:is([data-meny=liste],[data-meny=ikoner]) .brand i{flex:none;border-radius:7px;box-shadow:0 0 0 1.5px #ffffff66}
+[data-meny=liste] #srull{border-left-color:#0000}[data-meny=liste]:not([data-smal]) #uc{grid-column:2}#app[data-meny=liste] .brand{gap:34px}#app[data-meny=ikoner] .brand{gap:36px}#app[data-smal] .brand{width:auto;gap:36px}@media(max-width:760px){#app[data-smal] .brand{width:84px;padding-right:0;gap:0;font-size:0}}#app:is([data-meny=liste],[data-meny=ikoner]) .brand i{flex:none;border-radius:7px;box-shadow:0 0 0 1.5px #ffffff66}
 :is(#skinne button,.tkn a,[data-meny=ikoner] #nav .ml>:is(a,button)):not([aria-current]){color:#ffffffeb}:is(#skinne button,.tkn a,[data-meny=ikoner] #nav .ml>:is(a,button)):not([aria-current]):hover{background:#ffffff26;color:#fff}
 #skinne [aria-current=true],#skinne [aria-current=true]:hover,#skinne [aria-current=true] svg.i{color:#5b35e0}#skinne [aria-current=true]::before{background:#fff;border-color:#0000;box-shadow:0 2px 8px #1b0a4a33}
 #side .tkn a[aria-current]{background:#ffffff2e;color:#fff}
@@ -38,3 +38,7 @@
 :is(#skinne,[data-meny=ikoner] #nav) :focus-visible{outline-color:#fff}
 [data-meny=mob] #top{background:linear-gradient(90deg,var(--rl))}#app[data-meny=mob] #top :is(#mobk,#sokk,#bj,#ring){color:#fff;background:none;border-color:#0000;box-shadow:none}#app[data-meny=mob] #top :is(#mobk,#sokk,#bj,#ring):hover{background:#ffffff26}
 }
+/* Med et spill i gang er det ikke plass til logoen i et smalt vindu. Da står navnet på siden like langt fra kanten som ellers. */
+@media(max-width:480px){#app[data-meny=mob] #top:has(#brk:not([hidden])) #mobk{padding-left:14px}}
+/* Kolonnen med farge skyver tallene øverst litt til høyre, så søkefeltet er litt smalere der det er trangest. */
+@container style(--rv:1){@media(min-width:1280px) and (max-width:1360px){#app #top:has(#tpt:not([hidden]))>#sf:not(.stor){width:400px}}}
