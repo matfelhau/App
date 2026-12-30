@@ -115,18 +115,12 @@ function eventside(){
 // Tidslinjen står der du dro den, også når siden tegnes på nytt.
 const evlStart=()=>EVLFOR*EVLDAG-($('evlt').clientWidth<600?60:120);
 // Boksen du valgte, kommer fram når panelet dekker den, eller når pilene går til en som ligger utenfor.
-let evlBredde=0;
 function settEvents(){
-  const e=$('evlt');if(!e)return;const ny=evlValgt!==evlSett&&evlValgt,apnet=ny&&!evlSett,lukket=evlSett&&!evlValgt,før=evlBredde;evlSett=evlValgt;evlBredde=e.clientWidth;const b=ny&&e.querySelector(EVPAN.o.rad(evlValgt)),r=evlRull??evlStart();
+  const e=$('evlt');if(!e)return;const ny=evlValgt!==evlSett&&evlValgt;evlSett=evlValgt;const b=ny&&e.querySelector(EVPAN.o.rad(evlValgt)),r=evlRull??evlStart();
   // På smale skjermer er tidslinjen borte bak panelet, og får plassen sin når det lukkes.
   const til=s=>{if(!b)return null;const v=parseFloat(b.style.left),h=v+parseFloat(b.style.width);return h<s+60||v>s+(e.clientWidth||innerWidth)-160?Math.max(0,v-60):null};
   if(!e.clientWidth){evlRull=til(r)??evlRull;return}
-  if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;const mangler=r-e.scrollLeft;evlPlass();const x=til(e.scrollLeft);
-  // Når panelet kommer, gir tidslinjen plass i samme takt, så det ikke blir et tomt felt der panelet ennå ikke er framme.
-  if(apnet&&før-evlBredde>60&&!sipRolig())e.parentElement.animate({marginRight:[evlBredde-før+'px','0px']},{duration:SIPINN,easing:SIPGLID}).finished.then(evlPlass,()=>{});
-  // Sto du helt til høyre, er det for lite å rulle når tidslinjen blir bred igjen. Da får den være litt lengre mens den ruller på plass.
-  if(lukket&&mangler>1&&!sipRolig()){const i=e.firstElementChild,b=i.style.width,mål=e.scrollLeft;i.style.width=r+e.clientWidth+'px';e.scrollLeft=r;e.scrollTo({left:mål,behavior:'smooth'});e.addEventListener('scrollend',()=>{if(e.scrollLeft<=mål+1)i.style.width=b})}
-  if(x!==null)e.scrollTo({left:x,behavior:evlMyk()});
+  if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;evlPlass();const x=til(e.scrollLeft);if(x!==null)e.scrollTo({left:x,behavior:evlMyk()});
 }
 const evlMyk=()=>sipRolig()?'auto':'smooth';
 // Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.
