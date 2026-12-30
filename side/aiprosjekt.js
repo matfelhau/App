@@ -111,7 +111,7 @@ function aprNaaValg(){
 }
 /* ---------- Ett prosjekt ---------- */
 function aprChats(v){
-  const R=new Map((AINAA?.L||[]).map(r=>[r.id,r])),G={vent:[],jobb:[],tur:[],for:[]};
+  ayLes();const R=new Map((AINAA?.L||[]).map(r=>[r.id,r])),G={vent:[],jobb:[],tur:[],for:[]};
   for(const o of[...v.O].sort((a,b)=>b.e-a.e)){const r=R.get(o.id),k=r?ayFast(r)?'':aiKol(r):aiNaa(o)?'jobb':'';G[k==='vent'||k==='jobb'?k:k==='tur'||k==='stopp'&&ayNylig(r)?'tur':'for'].push([o,r])}
   const F=aiFlere.has('aprfor')?G.for:G.for.slice(0,5);setTimeout(auNavn,0,[...G.jobb,...F].filter(x=>!x[1]).map(x=>x[0].id));
   const maya=aprErMaya(v.w),inn=APRGR.map(([k,n])=>aprGruppe(k,n,G[k],false,10,'aprp'+k)).join('')+aprGruppe('for','Earlier',G.for,false,5,'aprfor');

@@ -28,7 +28,7 @@ function tvTegn(){
 // Får ordet og navnet ikke plass på samme linje, går ordet på sin egen linje over, som i smale vinduer. Undersidene i menyen gjør det alltid under 1120 px, så tittelen står likt også når periodene ved siden av tar mer plass.
 function tvPlass(){
   const e=document.querySelector('#head .medvei');if(!e)return;e.classList.remove('over');const h=e.querySelector('h1'),c=$('head').querySelector('.ctl'),q=document.createRange();q.selectNodeContents(h);
-  const bred=()=>$('main').scrollWidth>$('main').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
+  const bred=()=>$('head').scrollWidth>$('head').clientWidth+1||c&&[c,...c.children].some(k=>k.scrollWidth>k.clientWidth+1&&k.clientWidth);
   const R=[...q.getClientRects()].filter(r=>r.width>1);if(R[0]?.top>=e.querySelector('.tvei :is(button,span):not(.tvforst)').getBoundingClientRect().bottom-3||R.some(r=>r.top>R[0].bottom-6)||innerWidth<1120&&undTittel()||bred())e.classList.add('over');
 }
 addEventListener('resize',tvPlass);

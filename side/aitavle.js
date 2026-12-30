@@ -96,17 +96,21 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg';
+  ayLes();ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg';
   const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],sok=csPaa(),topp=`<div class="ayn">${csFelt()}${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;if(sok)return`<section class="ay">${topp}${csVis()}</section>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):v==='tavle'?ayTavle(K):aprNaa(K)}</section>${rolig&&!deg?aiRolig(K):''}`;
 }
 let ayFor=new Map,ayForVis='';
+// Radene på Now og i et prosjekt, og overskriftene over dem.
+const ayRot=()=>document.querySelector('.ay,.aprch'),ayRader=R=>[...R.querySelectorAll('[data-ay],.aprgr>h2')].map(e=>[e.dataset.ay||'h2 '+e.firstChild.data,e]),ayPaa=()=>pjsI()?'pro '+aiValgt:ayVis();
+// Rett før en ny tegning: er noe på vei et sted, begynner den neste bevegelsen der det er nå.
+function ayLes(){const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R))if(ayFor.has(k)&&e.getAnimations().some(a=>a.id==='ayflytt'&&a.playState==='running')){const r=e.getBoundingClientRect();ayFor.set(k,[r.left-o.left,r.top-o.top])}}
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
 function ayEtter(){acMerk();ideEtter();
-  const R=document.querySelector('.ay');if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayVis(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
-  for(const e of R.querySelectorAll('[data-ay]')){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(e.dataset.ay);N.set(e.dataset.ay,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
-    if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
+  const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
+  for(const[k,e]of ayRader(R)){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(k);N.set(k,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
+    if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{id:'ayflytt',duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
   ayFor=N;ayForVis=vis;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});

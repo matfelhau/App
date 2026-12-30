@@ -52,7 +52,7 @@ const aiStatT=(r,k)=>k==='lagt'||k==='lest'?r.svart?`Answered ${aiNaarT(r.svart)
 const aiJobbT=r=>{const s=r.naa?0:(r.steg||[]).at(-1),q=r.stille>=2&&!r.status?`, quiet for ${r.stille} min`:'';return r.naa?r.naa[0]==='kjor'&&q?`Runs a command, or waits for your OK${q}`:aiGjorNaa(r.naa)+q:s?`Thinking, last ${lav0(aiHendT(s[1],s[2])[1])}${q}`:'Thinking'+q};
 const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,aiJobbNavn=id=>{const j=ayJobber.L.find(j=>j.til===id)||ayJobber.L.find(j=>j.id&&j.id===ayJobber.R[id]);return j?.n||''},
   // En fast jobb har sitt eget navn. Er tittelen bare en adresse, vises det siste av den.
-  aiTitR=r=>{const t=aiTitRaa(r);return AINAA?.L.some(x=>x.id!==r.id&&(x.kort||x.tit)===(r.kort||r.tit)&&aiW2(x.id)===aiW2(r.id)&&!aiJobbNavn(x.id))&&r.tit&&!aiJobbNavn(r.id)?`${t}, ${aiNaarT(r.s||r.e)}`:t},
+  aiTitR=r=>{const t=aiTitRaa(r);return r.tit&&AINAA?.L.some(x=>x.id!==r.id&&(x.kort||x.tit)===(r.kort||r.tit)&&aiW2(x.id)===aiW2(r.id)&&!aiJobbNavn(x.id))&&!aiJobbNavn(r.id)?`${t}, ${aiNaarT(r.s||r.e)}`:t},
   aiTitRaa=r=>aiJobbNavn(r.id)||ncTit(r)||(/^https?:\/\/\S+$/.test(r.tit||'')?r.tit.replace(/^https?:\/\/(www\.)?/,'').replace(/^github\.com\//,'').replace(/\/$/,''):r.kort||r.tit)||`Session from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),
   // Navnet er kort. Hele meldingen står når du peker på det, også når navnet ikke får plass.
   aiTitHel=(r,n=44)=>{const t=aiJobbNavn(r.id)?'':r.kort?r.hel||r.tit:(r.tit||'').length>n?r.tit:'';return t?` title="${esc(t)}"`:''},aiJobbet=id=>{const o=aiAlleOkter().find(o=>o.id===id);return o?.m??null};
