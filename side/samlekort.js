@@ -4,13 +4,17 @@ const TOM=['In progress',0,'#85858e',['#e9e9ed','#d9d9df','#f1f1f4','#d3d3da']],
 const samling=(y='')=>{if(!bibBuf)return samlingLag(y);const T=bibBuf.K||=new Map;if(!T.has(y))T.set(y,samlingLag(y));return T.get(y).map(x=>({...x}))};
 // Datoene i rekkefølge, sortert én gang per tegning. Med y bare de som begynner på y.
 const datoRekke=(y='')=>{const F=()=>maalteDager().slice().sort(),D=bibBuf?bibBuf.KN||=F():F();if(!y)return D;const plass=v=>{let a=0,b=D.length;while(a<b){const m=a+b>>1;if(D[m]<v)a=m+1;else b=m}return a};return D.slice(plass(y),plass(y+'\uffff'))};
+// Året eller måneden fra og til, og minuttene av en økt som ligger der. En økt over nyttår deles ved midnatt.
+const kPeriode=y=>{const[Å,M]=y.split('-');return y?[+new Date(+Å,M?M-1:0,1),+new Date(M?+Å:+Å+1,M?+M:0,1)]:[0,1/0]},kDel=(s,fra,til)=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m;
+// Øktene til et spill slik kortet teller dem: bare det som ble spilt i perioden, minst ett minutt.
+const kOkter=(n,y='')=>{const[fra,til]=kPeriode(y);return gameSess().flatMap(s=>{if(s.n!==n||s.e<=fra||s.s>=til)return[];const m=kDel(s,fra,til);return m<1?[]:s.s>=fra&&s.e<=til?[s]:[{...s,s:Math.max(s.s,fra),e:Math.min(s.e,til),m}]})};
 function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   // Typen slås opp én gang per navn, og bare dagene i perioden leses.
   const T={},C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
   for(const k of datoRekke(y)){const a=store.days[k].a;let d;for(const n in a){const m=a[n];if(!(m>0)||!spill(n))continue;const x=T[n]||=nytt(n);x.m+=m;if(m>=1){d??=until(k);x.dg++;x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}}
   if(!y)for(const n in store.foer||{})if(spill(n))(T[n]||=nytt(n)).m+=store.foer[n] // timer fra før MAYA har ingen dato, og teller bare her
-  const[Å,M]=y.split('-'),fra=y?+new Date(+Å,M?M-1:0,1):0,til=y?+new Date(M?+Å:+Å+1,M?+M:0,1):1/0,del=s=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m; // en økt over nyttår deles ved midnatt
-  for(const s of maalteOkter())if(s.e>=fra&&s.s<=til&&has(T,s.n)){const x=T[s.n],m=del(s);x.long=Math.max(x.long,m);if(m>=1){x.ok++;x.os+=m}}
+  const[fra,til]=kPeriode(y);
+  for(const s of maalteOkter())if(s.e>=fra&&s.s<=til&&has(T,s.n)){const x=T[s.n],m=kDel(s,fra,til);x.long=Math.max(x.long,m);if(m>=1){x.ok++;x.os+=m}}
   if(!y)for(const n in T)T[n].st=mestret(n);
   return Object.values(T).sort((a,b)=>b.m-a.m);
 }

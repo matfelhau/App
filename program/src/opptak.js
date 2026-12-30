@@ -37,7 +37,7 @@ module.exports=d=>{
       // writeSync teller byte, og kan stoppe midt i et UTF-8-tegn uten å kaste feil.
       for(let i=0;i<b.length;){
         const n=fs.writeSync(h,b.subarray(i));
-        if(!Number.isInteger(n)||n<=0||n>b.length-i)throw Error('Could not finish writing the file.');
+        if(!Number.isInteger(n)||n<=0||n>b.length-i)throw Error('Couldn’t finish writing the file.');
         i+=n;
       }
       fs.fsyncSync(h);

@@ -12,7 +12,7 @@ function maalSpill(m){
   }
   if(m.k==='t'&&m.n)spillForan=true;
   if(m.k==='f')spillVinduer=true;
-  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=synlige().some(spillApent);
+  if(spillVinduer&&(m.k==='f'||!spillSjekket&&spillForan))spillBak=bibliotek().some(spillApent); // også spill som er skjult i Library
   if(!spillSjekket&&!playing()&&(!spillForan||!spillVinduer))return;
   spillVakt(spillBak,!spillSjekket);spillSjekket=true
 }
