@@ -37,7 +37,7 @@ function tnSjekk(E,nå=Date.now(),prøv=false){
   if(prøv)return JSON.stringify(M)!==JSON.stringify(F||{});
   varselBorte(i=>{const m=/^torn-bar-([enhl]+)-/.exec(i);return m&&![...m[1]].some(k=>M[k])});
   // Forbrytelsen er gjort, medisinen er tatt på nytt, eller du er på vei videre: da gjelder ikke beskjeden lenger.
-  varselBorte(i=>i.startsWith('torn-oc-')&&!E.ocKlar||i.startsWith('torn-land-')&&E.flyr||TNCD.some(([k,c])=>i.startsWith(`torn-${k}-`)&&E.C[c]>0));
+  varselBorte(i=>i.startsWith('torn-bank-')||i.startsWith('torn-oc-')&&!E.ocKlar||i.startsWith('torn-land-')&&E.flyr||TNCD.some(([k,c])=>i.startsWith(`torn-${k}-`)&&E.C[c]>0));
   if(!F||JSON.stringify(M)!==JSON.stringify(F)){store.torn={...tnS(),m:M};dirty=true}
   for(const x of S){varselBorte(i=>i.startsWith(`torn-${x.id.split('-')[0]}-`));varsle('torn',{id:`torn-${x.id}-${nå}`,T:x.T,s:x.s,k:['Show','#torn']})}
 }

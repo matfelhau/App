@@ -1,6 +1,6 @@
-/* Sidemenyen i to kolonner (valget «List»): fem faste deler ytterst, og sidene i den valgte delen ved siden av. Under listen står noe fra delen. Settes inn foran start.js av build.py. */
+/* Sidemenyen i to kolonner (valget «List»): seks faste deler ytterst, og sidene i den valgte delen ved siden av. Under listen står noe fra delen. Settes inn foran start.js av build.py. */
 // [nøkkel, navn, tegn, sidene i delen]. En side hører bare til én del, og rekkefølgen i delen følger store.menyrekke.
-const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka','snarveier']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','wishlist','events','challenges','torn']],['pc','PC','monitor',['pc-tid','clips','ytelse','musikk']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']]];
+const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka','snarveier']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','wishlist','events','challenges','torn']],['pc','PC','monitor',['pc-tid','clips','ytelse']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']],['musikk','Music','music',['musikk']]];
 // Sidene som ikke står i PAGES, med siden de kommer etter i den første rekkefølgen.
 const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to'],['prest','Achievements','trophy','graf']];
 let tkSist='hjem';
@@ -28,12 +28,12 @@ function tegnKolonner(){
   app.toggleAttribute('data-smal',smal);
   menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${({Achievements:'Achieve&shy;ments',Performance:'Perfor&shy;mance'})[n]||n}</a>`).join('')}</div>`:''}`).join(''));
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
-  menySett($('nav'),smal?'':k==='ai'?undAlene('ai'):S.map(p=>undRad(p,{tall:p[0]==='clips'&&(loaded||demo)?menyTall.clips():'',merk:!(p[0]==='spill'&&spilt)})).join(''));
+  menySett($('nav'),smal?'':S.length===1&&undAlene(S[0][0])||S.map(p=>undRad(p,{tall:p[0]==='clips'&&(loaded||demo)?menyTall.clips():'',merk:!(p[0]==='spill'&&spilt)})).join(''));
   menySett($('delmer'),loaded||demo?tkUnder(k):'');
   return k;
 }
 function tkRydd(){$('app').removeAttribute('data-smal');for(const e of['skinne','delnavn','delmer'])menySett($(e),'')}
 // Navnet åpner prosjektet. Er det alt åpent, folder navnet øktene inn og ut.
-const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
+const TKDO={tkfold:tkFold,tknavn:id=>page==='ai'&&!aiHer()&&aiFane==='aipro'&&aiValgt===id?tkFold(id):DO.veiprosjekt(id),tkdel:k=>{const s=tkSider(k)[0][0];undApne.clear();if(undMeny()&&has(UNDER,s))undGaa(s);else if(location.hash==='#'+s)draw();else location.hash=s}};
 // Menyen kunne lukkes før 0.98.0. Valget er borte, og det som var lagret, ryddes vekk.
 for(const k of['','-smal'])try{localStorage.removeItem('altmulig-skjulliste'+k)}catch{}

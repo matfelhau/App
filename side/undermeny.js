@@ -23,15 +23,14 @@ function undNaa(p){const U=UNDER[p];if(!U||tkHer()!==p)return null;const k=U.naa
 // Undersidene i søket. De på Games, Cards og Arcade står i SOKSIDER fra før, med egne ikoner.
 const undSok=()=>['okter','pc-tid','musikk','ai','stats','to',...(pqKan()?['prest']:[])].flatMap(p=>{const s=PAGES.find(x=>x[0]===p),n=UNDER[p].navn||s?.[1]||TKEKSTRA.find(x=>x[0]===p)?.[1]||'';return undListe(p).filter(x=>p!=='to'||x[0]!=='spill').map(([k,t])=>[t,s?.[2]||'chart-column',n,()=>DO[UNDER[p].gjor](k)])});
 /* ---------- Hva som er foldet ut ---------- */
-// Huskes til neste gang MAYA starter. Siden du starter på, er alltid åpen.
-let undApne=null,undSist='',undVent=0,undHold=false;try{const L=JSON.parse(localStorage.getItem('altmulig-undermeny'));if(Array.isArray(L))undApne=new Set(L.filter(k=>k in UNDER))}catch{}
-const undLagre=()=>{try{localStorage.setItem('altmulig-undermeny',JSON.stringify([...undApne]))}catch{}};
-function undSett(p,paa){if(undApne.has(p)===paa)return;paa?undApne.add(p):undApne.delete(p);undLagre()}
+// Kommer du til en del, som Play, er bare siden du er på foldet ut. Det du folder ut selv, står åpent så lenge du er i delen.
+let undApne=new Set,undSist='',undDel='',undVent=0,undHold=false;try{localStorage.removeItem('altmulig-undermeny')}catch{} // før 0.175.0 ble det husket, og da sto Sessions åpen når du åpnet Play
+function undSett(p,paa){paa?undApne.add(p):undApne.delete(p)}
 // Husk siste underside også når fanene står øverst. Bare sidemenyen skal foldes ut.
 function undKom(her){
   const k=undPaa(her);if(k!==null)undHusk.set(her,k);
   if(!undMeny())return;
-  undApne??=new Set;const ny=her!==undSist;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)
+  const del=tkDel()||undDel,ny=her!==undSist||del!==undDel;if(del!==undDel)undApne.clear();undDel=del;undSist=her;if(ny&&has(UNDER,her))undSett(her,true)
 }
 // Bevegelsen spilles bare av når du trykker, aldri når menyen tegnes på nytt.
 function undGli(){const n=$('nav');n.dataset.gli='';clearTimeout(undVent);undVent=setTimeout(()=>{delete n.dataset.gli;undSyn()},300)}
@@ -43,14 +42,15 @@ function undSyn(){
 }
 /* ---------- Linjene ---------- */
 const undMerke=([,,a,t])=>t?'<i class="ufp" role="img" aria-label="Counting now"></i>':a?`<em class="sbant" aria-label="${nf(a)} new">${nf(a)}</em>`:'';
-const undKnapp=(p,x,ikon='')=>`<button data-do="${UNDER[p].gjor}" data-id="${x[0]}" data-nk="${p}/${x[0]}" ${undNaa(p)===x[0]?'aria-current="page"':''}>${ikon}<span>${x[1]}</span>${undMerke(x)}</button>`;
+const undKnapp=(p,x,ikon='',naa=undNaa(p))=>`<button data-do="${UNDER[p].gjor}" data-id="${x[0]}" data-nk="${p}/${x[0]}" ${naa===x[0]?'aria-current="page"':''}>${ikon}<span>${x[1]}</span>${undMerke(x)}</button>`;
 // En side: navnet, pilen når den har undersider, og undersidene under. Er den foldet inn, er det navnet som er merket.
 function undRad([p,n,i],{tall='',merk=true}={}){
   const L=undListe(p),ut=L.length&&undApne.has(p),her=merk&&tkHer()===p,barn=her&&ut&&undNaa(p)!==null;
   return`<div class="ml${L.length?' undp':''}"><a href="#${p}" data-nk="${p}" ${her&&!barn?'aria-current="page"':''} ${barn?'class="undher"':''}>${ic(i)}<span>${n}</span>${tall?`<small>${tall}</small>`:''}</a>${L.length?`<button class="undpil" data-do="undpil" data-id="${p}" data-nk="pil-${p}" aria-expanded="${!!ut}" aria-label="Pages in ${n}">${ic('chevron-right')}</button><div class="undl${ut?' undut':''}"><div role="group" aria-label="${n}">${L.map(x=>undKnapp(p,x)).join('')}</div></div>`:''}</div>`;
 }
-// AI er alene i sin del, så der står undersidene rett i kolonnen, med ikoner.
-const undAlene=p=>undListe(p).map(x=>`<div class="ml unda">${undKnapp(p,x,ic(AIFANER[x[0]][1]))}</div>`).join('');
+// AI og Music er alene i sin del, så der står undersidene rett i kolonnen, med ikoner. Oversikten er den første av dem.
+const UNDIKON={ai:k=>AIFANER[k][1],musikk:k=>({muover:'layout-dashboard',muart:'mic-vocal',musang:'music',musjang:'tag',muhist:'history',mulister:'list'})[k]};
+const undAlene=p=>has(UNDIKON,p)?UNDER[p].L().map(x=>`<div class="ml unda">${undKnapp(p,x,ic(UNDIKON[p](x[0])),tkHer()===p?UNDER[p].naa():null)}</div>`).join(''):'';
 /* ---------- Sidehodet ---------- */
 // Fanene øverst faller bort når undersidene står i menyen. Hjelpeknappen i Arcade blir stående sammen med de andre knappene.
 const UNDGJOR=new Set(Object.values(UNDER).map(u=>u.gjor));
@@ -63,7 +63,7 @@ function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||
 function undTittel(){const p=tkHer(),k=undMeny()?undPaa(p):null;return k===null||k===UNDER[p].over?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
 // Har siden en egen oversikt, åpner navnet den. Ellers åpner det undersiden du sist var på.
-const undHusk=new Map,undGaa=p=>{const U=UNDER[p],k=undHusk.get(p);undApne??=new Set;undSett(p,true);DO[U.gjor](U.over??(undListe(p).some(x=>x[0]===k)?k:U.forst()))};
+const undHusk=new Map,undGaa=p=>{const U=UNDER[p],k=undHusk.get(p);undSett(p,true);DO[U.gjor](U.over??(undListe(p).some(x=>x[0]===k)?k:U.forst()))};
 const undFold=p=>{undGli();undSett(p,!undApne.has(p));tegnMeny()};
 const UNDDO={
   undpil:undFold,

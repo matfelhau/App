@@ -105,7 +105,7 @@ document.addEventListener('paste',e=>{
 /* ---------- Avspillingen ---------- */
 const lstDen=s=>s.t||'the song';
 // Beskjeden når en sang startes: coveret, og en grønn linje til den spiller. Så står det Playing et øyeblikk.
-const lstBesk=(t,x,l)=>say(t,false,'Undo',{s:x.t||'the song',b:x.a?omsl(x.a,x.al||x.t,'stor'):ic('music'),laster:l,...(l===2?{tid:2100}:{})});
+const lstBesk=(t,x,l)=>TLK?.venter?0:say(t,false,'Undo',{s:x.t||'the song',b:x.a?omsl(x.a,x.al||x.t,'stor'):ic('music'),laster:l,...(l===2?{tid:2100}:{})});
 const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} wasn’t found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
 // Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
 let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}

@@ -23,11 +23,12 @@ async function ideMapper(){
     const R=JSON.parse(await desk.fs.readFile('idemapper:'+P.map(p=>aiEgne(p.O).sort((a,b)=>b.e-a.e).slice(0,40).map(o=>o.id).join()).join(';')));
     // Mens du skriver, eller en dialog er åpen, står prosjektet. Ellers kunne et svar havnet i et annet.
     if(!Array.isArray(R)||R.length!==P.length||ideRolig()||ideStarter||$('dlg').open){ideMapT=0;return}
-    let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
+    let nytt=false;P.forEach((p,i)=>{const id=R[i],før=IDEMAPPE.get(p.w);if(typeof id!=='string'||id===før)return;IDEMAPPE.set(p.w,id);if(id==='')ideMapT=Date.now()-59e4;if(id===''||før!==undefined||IDX.get(p.w)?.st==='flyttet'){nytt=true;IDX.delete(p.w);IDEANT.delete(p.w)}});
     if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
   }catch{}finally{ideMapG=false}
 }
-const ideMapSe=()=>{if(Date.now()-ideMapT>(ideVises()?2e4:6e5))ideMapper()};
+// Er en mappe nettopp blitt borte, leter programmet etter den, så siden spør igjen om litt.
+const ideUten=w=>!!w&&own&&!demo&&IDEMAPPE.get(w)==='',ideMapSe=()=>{if(Date.now()-ideMapT>(ideVises()||page==='ai'&&aiFane==='aipro'?2e4:6e5))ideMapper()};
 /* ---------- Hentingen ---------- */
 const ideVises=()=>page==='ai'&&aiFane==='aiide'&&!aiHer()||pjsI()&&pjsF()==='ideer';
 // Ett oppslag per prosjekt. Bare lesingen av det valgte prosjektet kan tegne siden på nytt.

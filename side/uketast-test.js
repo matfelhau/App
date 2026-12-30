@@ -12,7 +12,7 @@ for(const w of[1400,1000,420]){
  { // League
   const p=await apne('challenges',w);await p.evaluate(()=>__e("DO.fane('league')"));await p.waitForSelector('.plk');await p.waitForTimeout(400);
   const n=await p.locator('.plk').count(),naa=()=>p.evaluate(()=>{const a=document.activeElement,t=document.querySelector('#tip');return{i:[...document.querySelectorAll('.plk')].indexOf(a),l:a.getAttribute('aria-label')||'',tip:t.hidden?'':t.innerText,tab:[...document.querySelectorAll('.plk')].filter(e=>e.tabIndex===0).length}});
-  await p.evaluate(()=>{const F=[...document.querySelectorAll('#view .uu button')];F.at(-1).focus()});await p.keyboard.press('Tab');let r=await naa();ok('Tab går til denne uken ved '+w,n===7&&r.i===n-1&&/^This week/.test(r.l)&&/This week/.test(r.tip)&&r.tab===1,{n,...r});
+  await p.evaluate(()=>{const F=[...document.querySelectorAll('#view .uu button')];F.at(-1).focus();/* Fokus kan rulle siden, og rulling lukker boksen. La den bli ferdig først. */return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,60))))});await p.keyboard.press('Tab');let r=await naa();ok('Tab går til denne uken ved '+w,n===7&&r.i===n-1&&/^This week/.test(r.l)&&/This week/.test(r.tip)&&r.tab===1,{n,...r});
   await p.keyboard.press('ArrowLeft');const v=await naa();ok('pil venstre går til uken før, og boksen følger med ved '+w,v.i===n-2&&v.tip&&v.tip!==r.tip&&S.some(x=>v.l.includes(x))&&v.tab===1,v);
   await p.keyboard.press('Home');r=await naa();await p.keyboard.press('ArrowLeft');ok('Home går til den første, og der stopper det ved '+w,r.i===0&&(await naa()).i===0,r);
   await p.evaluate(()=>__e('draw()'));r=await naa();ok('tegnes siden på nytt, står du på samme uke ved '+w,r.i===0,r);
