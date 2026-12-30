@@ -93,7 +93,7 @@ function sttSide(n,u=[]){
   const rad=S.length>1?`<nav class="sttfa" aria-label="${esc(vis(n))}">${S.map(s=>`<a href="${sttAdr(n,s.id)}" ${s===her?'aria-current="page"':''}>${esc(s.navn)}</a>`).join('')}</nav>`:'';
   if(her.id){const k=u[1]&&her.under?.find(k=>k.id===u[1]);return rad+(k?sttUnder(n,her,k):her.grupper[0]?.navn===her.navn?sttInnhold(n,her.grupper):`<div class="sttov"><h2>${esc(her.navn)}</h2></div>${sttInnhold(n,her.grupper)}`)}
   const T=sttTopp(n,G);
-  return`<div class="stthe" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<a class="stttb1" href="${alsAdr('games')}">${ic('chevron-left')}All games</a><div>${spillIko(x)}<h2 class="el">${tilSpill(sideFor(x),esc(vis(n)))}</h2></div></div>
+  return`<div class="stthe${butikkBilde(x)&&!egetBilde(x)?' hxtopp':''}" style="--t:${spillTone(x)}">${spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<a class="stttb1" href="${alsAdr('games')}">${ic('chevron-left')}All games</a><div>${spillIko(x)}<h2 class="el">${tilSpill(sideFor(x),esc(vis(n)))}</h2></div></div>
   <div class="sttop" style="--n:${T.length}">${T.map(([b,t])=>`<div><b>${esc(b)}</b><span>${t}</span></div>`).join('')}</div>
   ${rad}${sttInnhold(n,her.grupper)}${T[1]?.[1]==='Sessions'?'':'<section class="stttm">Sessions and habits show up here the next time you play it</section>'}`;
 }

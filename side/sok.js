@@ -61,8 +61,9 @@ const hopp=n=>{if(demo)return say(`In the app on your PC, ${n} would come to the
 const morkNaa=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&!/light/.test(getComputedStyle(document.documentElement).colorScheme)||document.documentElement.dataset.theme==='dark'||!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches;
 function tomtSok(){
   const uke=group(6,0,'c:Spill','a'),S=nSkjult(),N=[...new Set(gameSess().map(x=>x.n).reverse())].filter(n=>!S(n)).slice(0,3),A=apneNaa(),q=night(),mork=morkNaa();
-  return[...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[])),
-    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>temaNaa(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4']];
+  return[...askRader(),
+    ['Do something',[...(q?[[ic('play'),`Open ${vis(q)}`,'',()=>openAll(q)]]:[]),...(own?[[ic('sparkles'),'New AI session','',()=>nyApne()]]:[]),[ic('plus'),'Add to Shortcuts','',()=>linkForm()],[ic(mork?'sun':'moon'),mork?'Switch to light':'Switch to dark','',()=>temaNaa(mork?'light':'dark')],...(own?[[ic('download'),'Save a copy','',()=>DO.export()]]:[])].slice(0,4),'svg4'],
+    ...(A.length?[['Open now',A.map(n=>[ico(n),vis(n),'',()=>hopp(n)]),'svn']]:[]),...(sqbSiste()||(N.length?[['Played lately',N.map(n=>[ico(n),vis(n),uke.get(n)>=1?dur(uke.get(n))+' this past week':'',tilSide(n),{valg:()=>sokValg(medNavn(n)),sp:medNavn(n)}])]]:[]))];
 }
 /* ---------- Fest et program fra søket ---------- */
 function festFra({n,u}){if(festetSom(u,n))return say(`${vis(n)} is already pinned.`);if(venterPåFil())return;festNy({n,u});say(`Pinned ${vis(n)}.`,true)}

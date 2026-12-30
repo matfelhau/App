@@ -1,0 +1,18 @@
+/* Ask Maya i søket. Svaret er tallet, én linje og en knapp, med grafen til høyre når det er plass. Hører til askmaya.js. */
+/* Et svar og det tomme feltet i et smalt vindu slutter der innholdet slutter. Vanlige treff beholder høyden, så listen ikke hopper mens du skriver. */
+#sf.stor.spm #hits{width:100%;box-shadow:0 10px 30px #0000002e;border-radius:var(--d-hjorne)}#sf.stor.spm #hits,#sf.stor:not(.medt):has(#q:placeholder-shown) #hits{height:auto;max-height:calc(100vh - 170px)}#sf.stor.spm::after{display:none}
+/* Dager som ikke har vært, eller som ikke er målt, er grå. */
+#hits .svd .svik i{background:var(--line)}
+.ama{display:grid;gap:18px 28px;padding:16px 12px 20px;align-items:end}.ama.medg{grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.amt{display:flex;align-items:center;gap:14px;min-width:0}.amt b{font-size:calc(40px*var(--tall,1));line-height:1.15;font-weight:500;letter-spacing:-.04em;min-width:0;overflow-wrap:anywhere}#sf.stor #hits .amt .app{width:56px;height:56px;flex:none}
+.vet .amt b{font-size:24px;line-height:30px;letter-spacing:-.02em}
+.ama p{margin:4px 0 0;font-size:15px;line-height:22px;color:var(--mid);white-space:normal;overflow-wrap:anywhere}
+.amk{margin-top:16px}#sf.stor #hits .amk button{width:auto;max-width:100%;height:38px;padding:0 15px;gap:9px;border-radius:var(--d-hjorne);background:var(--acc);color:#fff}#sf.stor #hits .amk button:hover{filter:brightness(1.08)}#hits .amk button b{font-weight:500}#hits .amk svg.i{width:16px;height:16px;color:inherit}#hits .amk .tall{margin-left:4px;color:var(--ink)}
+.amg .svd{margin-top:0}.amf{padding:0 12px 12px}.amf .svs{margin-top:0}
+.aml>div{grid-template-columns:minmax(0,220px) minmax(0,1fr) auto!important}.aml u i{background:var(--acc)}
+.amtl{position:relative;height:58px;font-size:12px;color:var(--mut)}.amtl::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:var(--line)}.amtl i{position:absolute;top:3px;height:24px;border-radius:2px;background:var(--c)}.amtl span{position:absolute;top:36px;left:0}.amtl span:nth-of-type(2){left:50%;translate:-50% 0}.amtl span:last-of-type{left:auto;right:0}
+@media(max-width:600px){.ama.medg{grid-template-columns:minmax(0,1fr)}.ama{padding:14px 12px 16px}.amt b{font-size:calc(32px*var(--tall,1))}.vet .amt b{font-size:22px;line-height:28px}.aml>div{grid-template-columns:minmax(0,130px) minmax(0,1fr) auto!important}}
+@media(prefers-reduced-motion:no-preference){.amny{animation:askinn .26s cubic-bezier(.2,.8,.2,1)}.ama.amny .svd i{transform-origin:bottom;animation:askopp .38s cubic-bezier(.2,.8,.2,1) backwards}.ama.amny .svd>:nth-child(2) i{animation-delay:35ms}.ama.amny .svd>:nth-child(3) i{animation-delay:70ms}.ama.amny .svd>:nth-child(4) i{animation-delay:105ms}.ama.amny .svd>:nth-child(5) i{animation-delay:.14s}.ama.amny .svd>:nth-child(6) i{animation-delay:175ms}.ama.amny .svd>:nth-child(7) i{animation-delay:.21s}}
+@keyframes askinn{from{opacity:0;translate:0 6px}}@keyframes askopp{from{transform:scaleY(0)}}
+/* Plassen til mikrofonen helt til høyre i feltet, så teksten aldri går under den. */
+#sf:has([data-do=tkmik]) label{padding-right:44px}
