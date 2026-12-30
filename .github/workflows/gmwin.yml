@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-kezdl3']
-    paths: ['.github/workflows/gmwin.yml', 'side/gmside.js', 'side/tallene-test.js']
+    paths: ['.github/workflows/gmwin.yml', 'side/verden.css', 'side/dagen1.js']
 permissions:
   contents: read
 concurrency: { group: gmwin, cancel-in-progress: true }
@@ -12,7 +12,7 @@ jobs:
   side:
     runs-on: windows-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { test: [bors-test, coins-test, katalog-test, smalt-test, tallene-test] } }
+    strategy: { fail-fast: false, matrix: { test: [dagen1-test, allstat-test, utfalle-test, krigside-test, statrydd-test, smalt-test]  } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
