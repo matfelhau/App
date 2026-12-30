@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:51:17Z",
+ "updated": "2026-12-30T05:51:22Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.174.0",
-   "updated": "2026-12-30T05:50:41Z",
-   "next": "Testing 0.175.0",
-   "version": "0.174.0",
+   "status": "working",
+   "doing": "Testing 0.175.0 on Windows",
+   "updated": "2026-12-30T05:51:18Z",
+   "version": "0.175.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.174.0",
+     "2026-12-30T05:50:41Z"
+    ],
     [
      "working",
      "Testing 0.174.0 on Windows",
@@ -174,11 +178,6 @@
      "working",
      "Testing 0.171.0, which needs no restart",
      "2026-12-30T03:25:37Z"
-    ],
-    [
-     "working",
-     "Testing the whole app with the keyboard",
-     "2026-12-30T03:01:00Z"
     ]
    ]
   },
