@@ -1,0 +1,31 @@
+// Å starte spill og programmer på ekte Windows: mapper med mellomrom, æøå, &, komma og prosent, et program som ble avinstallert eller installert mens MAYA sto på, og filer som er borte. Programmene er tomme vinduer laget her. Kjøres bare på GitHub: node starte-app-test.js [meny]
+const{_electron}=require('playwright'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),{execFileSync}=require('child_process'),{byggSrc,ps}=require('./winhjelp.js');
+if(process.platform!=='win32'||!process.env.GITHUB_ACTIONS){console.log('Kjøres bare på GitHub.');process.exit(1)}
+let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log(`::${c?'notice':'error'}::${c?'ok':'FEIL'} ${n} ${JSON.stringify(x).slice(0,900)}`)},vent=ms=>new Promise(r=>setTimeout(r,ms));
+const M0=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'starte-')),ROT='C:\\Spillprove',LOGG=path.join(M0,'startet.txt'),MENY=process.argv[2]==='meny';fs.mkdirSync(ROT,{recursive:true});
+// Skriver hvor det ligger og hvilken mappe det ble startet i, og er åpent i to sekunder.
+const KILDE=path.join(M0,'Spill.exe');ps(`Add-Type -OutputAssembly '${KILDE}' -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms -TypeDefinition 'using System; using System.IO; using System.Windows.Forms; public class P { [STAThread] public static void Main(){ File.AppendAllText(@"${LOGG}",Application.ExecutablePath+"|"+Environment.CurrentDirectory+"\\n"); Form f=new Form(); f.Text="Spill"; Timer t=new Timer(); t.Interval=2000; t.Tick+=delegate{ f.Close(); }; t.Start(); Application.Run(f); } }'`);
+const startet=()=>{try{return fs.readFileSync(LOGG,'utf8').split(/\r?\n/).filter(Boolean)}catch{return[]}},vinduer=()=>ps(`@((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.LocationURL+'~'+$_.LocationName }) -join '|'`).trim(),lukk=()=>ps(`@((New-Object -ComObject Shell.Application).Windows()) | ForEach-Object { $_.Quit() }`);
+byggSrc('src-starte','launch:(n,u)=>launch({n,u}),start:()=>start,settStart:L=>{start=L},barn:()=>!!child');
+const srv=http.createServer((q,r)=>{r.statusCode=404;r.end()}).listen(8127),H=path.join(M0,'hjem'),D=path.join(H,'AppData','Local','AltMulig','app'),u='http://127.0.0.1:8127';fs.mkdirSync(D,{recursive:true});fs.writeFileSync(path.join(D,'data.json'),JSON.stringify({v:1,imported:true,days:{},sess:[],apps:{}}));
+const lnk=(navn,mal)=>ps(`$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Programs')) '${navn}.lnk')); $s.TargetPath='${mal}'; $s.Save()`),ulnk=navn=>ps(`Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) '${navn}.lnk')`);
+(async()=>{
+  if(MENY){fs.copyFileSync(KILDE,ROT+'\\Forst.exe');lnk('Forstespillet',ROT+'\\Forst.exe')}
+  const a=await _electron.launch({executablePath:path.join(__dirname,'node_modules','electron','dist','electron.exe'),args:['--no-sandbox','src-starte/main.js'],cwd:__dirname,env:{...process.env,ALTMULIG_HOME:H,ALTMULIG_NETT:u,ALTMULIG_URL:u+'/x',ALTMULIG_STEAMAPI:u,ALTMULIG_TORNAPI:u}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));
+  for(let i=0;i<120;i++){if(await p.evaluate(()=>window.__p?.start().length>0).catch(()=>false))break;await vent(1e3)}ok('startmenyen er lest',await p.evaluate(()=>window.__p.start().length)>0);
+  const trykk=async(n,adr)=>{const før=startet().length;lukk();await p.evaluate(([n,u])=>window.__p.launch(n,u),[n,adr]);for(let i=0;i<24&&startet().length===før;i++)await vent(500);const ny=startet().slice(før);await vent(1200);return{ny,vinduer:vinduer(),si:await p.textContent('#msg')}};
+  if(MENY){ // Programlisten følger med mens MAYA står på
+    const har=n=>p.evaluate(n=>window.__p.start().find(x=>x.n===n)?.id,n),id=await har('Forstespillet');ok('programmet er i listen',!!id,id);lnk('Nyttspillet',ROT+'\\Forst.exe'.replace('Forst','Ny'));fs.copyFileSync(KILDE,ROT+'\\Ny.exe');ulnk('Forstespillet');
+    let ny,borte;for(let i=0;i<26*6;i++){ny=await har('Nyttspillet');borte=!await har('Forstespillet');if(ny&&borte)break;await vent(5e3)}ok('et program installert mens MAYA står på, kan åpnes uten omstart',!!ny,ny);ok('og et som er avinstallert, er borte',borte);
+    const r=await trykk('Forstespillet','app:'+id);ok('trykk på det avinstallerte: MAYA sier det, og ingenting åpnes',/isn’t on this PC any more/.test(r.si)&&!r.vinduer,r);
+  }else{
+    // Det Explorer selv gjør med en adresse som ikke finnes lenger, til orientering.
+    const s0=await p.evaluate(()=>{const s=window.__p.start();window.__p.settStart([]);return s});console.log('Adresse som ikke finnes:',JSON.stringify(await trykk('Borte','app:Finnes.Ikke_123!App')));await p.evaluate(s=>window.__p.settStart(s),s0);
+    for(const m of['Vanlig','Med mellomrom','Blåbær og Øl','Tom & Jerry','Tom&Jerry','Hjelp, jeg er her','Tom,Jerry','100% spill','%TEMP%','A=B','A;B','A^B','A (1)','A [2]','#1','日本語','Dragon’s Dogma','A\'B','A+B','A@B!','A.B.','-a','e,C;\\select,ting'.replace(/\\/g,' '),'Siste  to']){const d=ROT+'\\'+m;let r;try{fs.mkdirSync('\\\\?\\'+d,{recursive:true});fs.copyFileSync(KILDE,'\\\\?\\'+d+'\\Spill.exe')}catch(e){console.log('kan ikke lages:',m,e.message);continue}
+      r=await trykk(m,d+'\\Spill.exe');ok('program i «'+m+'»',r.ny.length===1&&r.ny[0].toLowerCase().startsWith((d+'\\Spill.exe|').toLowerCase()),r);if(r.ny[0])ok('startet i sin egen mappe: «'+m+'»',r.ny[0].split('|')[1].toLowerCase()===d.toLowerCase(),r.ny[0]);
+      const q=await trykk(m+' mappe',d);let v='';try{v=decodeURIComponent(q.vinduer)}catch{v=q.vinduer}ok('mappen «'+m+'»',v.toLowerCase().includes(d.replace(/\\/g,'/').toLowerCase()),q);
+      const h=await trykk(m+' fra menyen','app:'+d+'\\Spill.exe');console.log('som programadresse «'+m+'»:',JSON.stringify(h))}
+    const b=await trykk('Flyttet',ROT+'\\Flyttet\\Spill.exe');ok('en fil som er flyttet: MAYA sier det, og ingenting åpnes',/Couldn’t open Flyttet/.test(b.si)&&!b.vinduer,b);const e=await trykk('Minnepinne','Q:\\Spill\\Spill.exe');ok('en disk som ikke er koblet til: MAYA sier det',/Couldn’t open Minnepinne/.test(e.si)&&!e.vinduer,e);
+  }
+  await a.close();
+})().catch(e=>ok('prøven gikk til ende',false,e.stack)).finally(()=>{srv.close();console.log(feil+' feil');process.exit(feil?1:0)});

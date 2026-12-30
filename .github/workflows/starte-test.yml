@@ -1,0 +1,18 @@
+name: Prøv det som starter spill og programmer på Windows
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/starte-app-test.js', 'side/starte-test.js', 'side/snarveier.js', 'side/dagrunde.js', '.github/workflows/starte-test.yml']
+permissions: { contents: read }
+jobs:
+  starte:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { del: [stier, meny] } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node starte-app-test.js ${{ matrix.del }}
