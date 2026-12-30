@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T05:47:32Z",
+ "updated": "2026-12-30T05:50:42Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.174.0 on Windows",
-   "updated": "2026-12-30T04:54:27Z",
-   "next": "Approve 0.174.0",
+   "status": "idle",
+   "doing": "Approved 0.174.0",
+   "updated": "2026-12-30T05:50:41Z",
+   "next": "Testing 0.175.0",
    "version": "0.174.0",
    "log": [
+    [
+     "working",
+     "Testing 0.174.0 on Windows",
+     "2026-12-30T04:54:27Z"
+    ],
     [
      "working",
      "Testing 0.174.0, one fix is needed before it can go out",
@@ -174,11 +179,6 @@
      "working",
      "Testing the whole app with the keyboard",
      "2026-12-30T03:01:00Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next release to test",
-     "2026-12-30T02:52:04Z"
     ]
    ]
   },
