@@ -52,8 +52,8 @@ async function acSendt(trass){
 }
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
-  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;acSvarT=nå;let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja}))}catch{}
-  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the session.');else if(s!=='ok')say('The answer didn’t get through. Answer in the session itself.');if(page==='ai')draw();acTegn();acHent();
+  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;acSvarT=nå;const videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja}))}catch{}
+  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the session.');else if(s!=='ok')say('The answer didn’t get through. Answer in the session itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));acHent();
 }
 // Husker når hver svarknapp kom på skjermen. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
 function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const r=b.getBoundingClientRect(),k=(b.closest('#aich')?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k)}
@@ -99,11 +99,11 @@ const acTitBoble=(r,S,venter)=>{const n=t=>String(t||'').replace(/\s+/g,' ').tri
 // Meldingene som ikke er lest ennå, står nederst i samtalen og bare der. Steer finnes når MAYA selv kjører økta. Er den åpen i Codex-appen, er det bare den som kan styre.
 const acBoble=(t,em,k='')=>`<div class="acb ac-m acko"><small>You</small>${acTekst(t)}<em>${em}${k}</em></div>`,acVent=()=>`Queued until ${aiProg(acId)} is done`;
 const acKoen=()=>(acD?.koe||[]).filter(x=>x.st!=='tilbake'&&!(x.st==='styres'&&acD.S.slice(-6).some(m=>m[0]==='m'&&acLik(m[1],x.tekst)))).map(x=>x.st==='styres'?acBoble(x.tekst,`${aiProg(acId)} reads it at its next step`):x.st!=='venter'?acBoble(x.tekst,'Sending…'):acBoble(x.tekst,acVent(),x.nr?`${x.styr?`<button class="bt liten" data-do="acstyr" data-id="${x.nr}">${ic('corner-down-right')}Steer</button>`:''}<button class="bt liten" data-do="acangre" data-id="${x.nr}">Cancel</button>`:'')).join('');
-async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr);if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
-  if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();acHent()}
+async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr),videre=fmNeste();if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
+  if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();if(s==='ok')videre($('acf'));acHent()}
 const acBobler=(S,fra)=>S.map(([a,t,n,kuttet],i)=>`<div class="acb ac-${a}"${fra===undefined?'':` data-i="${fra+i}"`}><small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the session.</em>':''}</div>`).join('');
 function acTegn(){
-  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a session');e.innerHTML='<header></header><div class="acr"></div><footer></footer>';document.body.append(e);acPlass()}
+  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a session');e.innerHTML='<header></header><div class="acr"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
   const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;n.innerHTML=h;if(f?.do)[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
   D(':scope>header',`${ayHvem({id:acId})}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const R=e.querySelector('.acr'),nede=!R.acH||R.scrollHeight-R.scrollTop-R.clientHeight<60,steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
@@ -115,7 +115,12 @@ function acTegn(){
   if(!F.querySelector('#acf')){F.innerHTML=`<p class="er" id="acer" role="alert"></p>${sfHtml('acf','acsend','Your message')}`;$('acf').placeholder=`Write to ${aiProg(acId)}`;$('acf').value=acUtk.get(acId)||'';acHoyde();$('acf').focus({preventScroll:true})}
   $('acf').readOnly=acSend;sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
-  acMerk();
+  acMerk();acSiSvar(e,S,k,Q);
+}
+// En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.
+function acSiSvar(e,S,k,Q){
+  if(!acD||acD.kan==='ser'||acFunn)return;const c=S.findLast(x=>x[0]==='c'),v=[c?`${c[2]}|${c[1].length}`:'',Q.map(q=>q.nr).join()],f=e.acSagt;if(k==='jobb'&&f&&v[1]===f[1])return;e.acSagt=v;if(!f)return;
+  const t=v[1]&&v[1]!==f[1]?`${aiProg(acId)} needs your answer`:v[0]!==f[0]&&c?`${aiProg(acId)} answered. ${c[1].replace(/[*`#]/g,'').replace(/\s+/g,' ').slice(0,300)}`:'';if(t)e.lastChild.textContent=t;
 }
 const acHoyde=()=>sfHoyde('acf',200),acSporr=()=>sfSporr('acf',`${aiProg(acId)} is still working`,'A copy can change the same files at the same time.','Send to a copy','ackopi');
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.

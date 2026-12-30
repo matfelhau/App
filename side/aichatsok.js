@@ -32,7 +32,7 @@ async function csHent(fra,til,i,rull){
 }
 const csTil=()=>{const R=document.querySelector('#aich .acr'),e=R?.querySelector(`.acb[data-i="${acFunn?.i}"]`);if(!e)return;csMerk();const s=acFunn.naa?.getBoundingClientRect(),r=(s?.height?s:e.getBoundingClientRect());R.scrollTop+=r.top-R.getBoundingClientRect().top-Math.min(200,R.clientHeight/3)};
 function csApne(id){const x=csL.find(x=>x.id===id);if(!x)return;if(x.w&&!aiW2r(id))nyW.set(id,x.w);acApne(id);if(acId!==id)return;acFunn={id,q:csFor,S:null,fra:0,til:0,av:0,T:[],i:x.i};acTegn();csHent(x.i-CSBIT,x.i+CSBIT,x.i,true)}
-function csGaa(d){const o=acFunn;if(!o?.S)return;const i=o.T[o.T.indexOf(o.i)+d];if(i===undefined)return;if(i>=o.fra&&i<o.til){o.i=i;acTegn();csTil()}else csHent(i-CSBIT,i+CSBIT,i,true)}
+function csGaa(d){const o=acFunn;if(!o?.S)return;const i=o.T[o.T.indexOf(o.i)+d];if(i===undefined)return;if(i>=o.fra&&i<o.til){o.i=i;acTegn();csTil()}else return csHent(i-CSBIT,i+CSBIT,i,true)}
 const csSiste=()=>{acFunn=null;csMerk();const R=document.querySelector('#aich .acr');if(R)R.acH='';acTegn()};
 const csBar=()=>{const o=acFunn,n=o.T.indexOf(o.i);return`<div class="csb"><span class="el">${o.S?`<b>${nf(n+1)} of ${nf(o.T.length)}</b> with “${esc(o.q)}”`:''}</span><button class="bt ikon" data-do="csgaa" data-id="-1" aria-label="Earlier" data-tip="Earlier"${n>0?'':' disabled'}>${ic('chevron-down')}</button><button class="bt ikon" data-do="csgaa" data-id="1" aria-label="Later" data-tip="Later"${n>=0&&n<o.T.length-1?'':' disabled'}>${ic('chevron-down')}</button><button class="bt" data-do="cssiste">Go to the latest</button></div>`};
 const csPanel=()=>{const o=acFunn;return`${csBar()}${!o.S?`<p class="ays ay-jobb">${aySpinn}Finding it…</p>`:`${o.fra?'<button class="bt liten acmer" data-do="csmer" data-id="-1">Show earlier</button>':''}${acBobler(o.S,o.fra)}${o.til<o.av?'<button class="bt liten acmer" data-do="csmer" data-id="1">Show later</button>':''}`}`};
@@ -45,7 +45,7 @@ function csMerk(){
   CSS.highlights.set('csord',new Highlight(...A));CSS.highlights.set('csnaa',new Highlight(...N));
 }
 {const vis=AYDO.ayvis;AYDO.ayvis=k=>{if(csQ){csQ='';csKjor()}vis(k)}}
-Object.assign(AYDO,{csapne:csApne,csgaa:v=>csGaa(+v),cssiste:csSiste,csigjen:()=>{csKjor();draw()},csflere:()=>{csAntall+=30;draw()},csmer:v=>{const o=acFunn;if(o)csHent(v<0?o.fra-CSBIT*2:Math.max(o.fra,o.til-340),v<0?Math.min(o.til,o.fra+340):o.til+CSBIT*2)}});
+Object.assign(AYDO,{csapne:csApne,csgaa:v=>{const videre=fmNeste();Promise.resolve(csGaa(+v)).then(()=>{const B=[...document.querySelectorAll('#aich [data-do=csgaa]')];if(B.find(b=>b.dataset.id===v)?.disabled)videre(B.find(b=>!b.disabled))})},cssiste:csSiste,csigjen:()=>{csKjor();draw()},csflere:()=>{csAntall+=30;draw()},csmer:v=>{const o=acFunn;if(o)csHent(v<0?o.fra-CSBIT*2:Math.max(o.fra,o.til-340),v<0?Math.min(o.til,o.fra+340):o.til+CSBIT*2)}});
 document.addEventListener('input',e=>{if(e.target.id!=='csq')return;csQ=e.target.value;clearTimeout(csVent);csNr++;if(csPaa()&&csFor!==csQ.trim())csSt='leser';draw();csVent=setTimeout(csKjor,csPaa()?250:0)});
 // Escape tømmer feltet. Pilene går mellom feltet og treffene.
 document.addEventListener('keydown',e=>{const f=e.target;if(e.defaultPrevented||f.id!=='csq'&&!f.closest?.('.csu'))return;

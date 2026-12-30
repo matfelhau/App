@@ -2,8 +2,8 @@
    Uten dette havner fokus på hele siden, og en skjermleser begynner forfra. Gjelder bare når du bruker tastaturet, så musa aldri får en ring eller et hint den ikke ba om.
    Setter siden selv fokus etterpå, vinner den. */
 const FMLAG='dialog,#smeny,#mpop,#bfil,#vp,#aich,#npp,#nyo,#skp,.bpn,#side,#top',FMKAN='a[href],button,input,select,textarea,summary,[tabindex]';
-let fmTast=false,fmHist=[];
-addEventListener('keydown',()=>{fmTast=true},true);addEventListener('pointerdown',()=>{fmTast=false},true);
+let fmTast=false,fmHist=[],fmTrykk=0;
+addEventListener('keydown',()=>{fmTast=true;fmTrykk++},true);addEventListener('pointerdown',()=>{fmTast=false;fmTrykk++},true);
 const fmLagAv=e=>e.closest(FMLAG)?.matches('.bpn')?'.bpn':e.closest(FMLAG)?.id?'#'+e.closest(FMLAG).id:e.closest('#main')?'#main':'body';
 const fmVises=e=>(e.tabIndex>=0||e.matches('[data-hp],[data-ekt],[role=img]'))&&!e.disabled&&!e.closest('[inert],[hidden]')&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 // Det som skiller én knapp fra en annen, uten det som endrer seg når den trykkes på.
@@ -24,6 +24,8 @@ function fmTilbake(){
   }
   if(D)fmLike('#'+D.id)[0]?.focus();
 }
+// For en knapp som blir borte av trykket: lag fmNeste() før det skjer, og kall svaret med det som skal ha fokus etterpå. Har du gjort noe annet imens, flyttes ingenting.
+const fmNeste=()=>{const n=fmTrykk;return e=>{if(fmTast&&n===fmTrykk)e?.focus({preventScroll:true})}};
 new MutationObserver(fmTilbake).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']});
 // Det som blir skjult uten å bli fjernet, mister fokus først når siden er tegnet ferdig.
 document.addEventListener('focusout',e=>{if(!e.relatedTarget)queueMicrotask(fmTilbake)});
