@@ -45,8 +45,8 @@ const DELER={
  },
  async dvale(M){
   // Siden bruker tre sekunder på å starte, og PC-en sover fra like etter byttet.
-  const{a,p}=await M.start();await til(()=>M.ver(p));await M.fri(p);M.svar=sign(opp(1),F=>{F['index.html']=F['index.html'].replace('<script>','<script>{const t=Date.now();while(Date.now()-t<3e3);}</script><script>')});
-  await a.evaluate(({BrowserWindow})=>{BrowserWindow.getAllWindows()[0].hide()});M.sjekk(p);ok('dvale: byttet er i gang',await til(()=>M.state().data===opp(1)),M.state());const P=M.pids();for(const q of P)process.kill(q,'SIGSTOP');await wait(33e3);for(const q of P)process.kill(q,'SIGCONT');
+  const{p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);M.svar=sign(opp(1),F=>{F['index.html']=F['index.html'].replace('<script>','<script>{const t=Date.now();while(Date.now()-t<3e3);}</script><script>')});
+  M.sjekk(p);ok('dvale: byttet er i gang',await til(()=>M.state().data===opp(1)),M.state());const P=M.pids();for(const q of P)process.kill(q,'SIGSTOP');await wait(33e3);for(const q of P)process.kill(q,'SIGCONT');
   await wait(7e3);ok('dvale midt i byttet: utgaven er i bruk, og ikke lagt bort',M.state().ok===opp(1)&&!M.state().bad.includes(opp(1)),M.state());
  },
  async dod(M){
@@ -59,9 +59,10 @@ const DELER={
   M.env.ALTMULIG_PS=M.H+'/spill.sh';M.svar=sign(opp(1));const{p}=await M.start(['--skjult']);await wait(9e3);ok('spillet er sett',/counter-strike/i.test(await p.textContent('#stat')),await p.textContent('#stat'));ok('spill åpent når MAYA starter: ingenting hentes',M.spurt===0,M.spurt);
  },
  async mens(M){
-  // Lagringen før byttet tar nesten to sekunder, og spillet åpnes imens.
-  const{a,p}=await M.start();await til(()=>M.ver(p));await M.fri(p);await a.evaluate(({BrowserWindow})=>{BrowserWindow.getAllWindows()[0].hide()});await a.evaluate(({ipcMain})=>{const e=ipcMain.emit;ipcMain.emit=function(n,...x){if(n!=='avsluttet')return e.call(this,n,...x);setTimeout(()=>e.call(this,n,...x),1800);return true}});M.svar=sign(opp(1));await M.sjekk(p);
-  await wait(500);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','1')));await wait(4e3);ok('spillet åpnes mens MAYA lagrer: byttet venter',await M.ver(p)===V0,await M.ver(p));await M.fri(p);ok('og skjer når spillet er lukket',await til(async()=>await M.ver(p)===opp(1),12e3),await M.ver(p));
+  // Lagringen før byttet tar litt over et sekund, og spillet åpnes imens. Målingen er av, ellers sier den ekte på Windows at ingen spill er åpne.
+  {const f=M.D+'app/data.json',d=J(f);d.off=true;fs.writeFileSync(f,JSON.stringify(d))}
+  const{a,p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);await a.evaluate(({ipcMain})=>{const e=ipcMain.emit;ipcMain.emit=function(n,...x){if(n!=='avsluttet')return e.call(this,n,...x);setTimeout(()=>e.call(this,n,...x),1200);return true}});M.svar=sign(opp(1));await M.sjekk(p);
+  await wait(300);await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.writeFile('spiller:','1')));await wait(4e3);ok('spillet åpnes mens MAYA lagrer: byttet venter',await M.ver(p)===V0,await M.ver(p));await M.fri(p);ok('og skjer når spillet er lukket',await til(async()=>await M.ver(p)===opp(1),12e3),await M.ver(p));
  },
  async kopi(M){
   // Ny utgave, og kopien av tallene får ikke plass.
