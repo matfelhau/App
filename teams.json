@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-30T17:51:28Z",
+ "updated": "2026-12-30T17:51:36Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting together 0.190.0 with fixes for Spending and League",
-   "updated": "2026-12-30T17:25:12Z",
+   "doing": "Testing 0.191.0 while 0.190.0 gets its last checks",
+   "updated": "2026-12-30T17:51:30Z",
+   "next": "Sends out 0.190.0 when it is green",
    "log": [
+    [
+     "working",
+     "Putting together 0.190.0 with fixes for Spending and League",
+     "2026-12-30T17:25:12Z"
+    ],
     [
      "idle",
      "0.189.0 is out",
@@ -53,21 +59,21 @@
      "idle",
      "0.186.0 is out",
      "2026-12-30T14:55:12Z"
-    ],
-    [
-     "waiting",
-     "Version 0.186.0 is with the test team",
-     "2026-12-30T14:51:52Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Spending, Arcade og League er gjennomgått. Ni feil er rettet og ligger hos Test.",
-   "updated": "2026-12-30T17:24:01Z",
+   "status": "idle",
+   "doing": "Nine fixes for Spending and League are in 0.190.0",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "waiting",
+     "Spending, Arcade og League er gjennomgått. Ni feil er rettet og ligger hos Test.",
+     "2026-12-30T17:24:01Z"
+    ],
     [
      "working",
      "Reviewing Spending, Arcade and League",
@@ -112,11 +118,6 @@
      "working",
      "0.179.0 er satt sammen og hos Test, venter på Windows",
      "2026-12-30T09:32:18Z"
-    ],
-    [
-     "working",
-     "Moving the tests on GitHub to newer tools",
-     "2026-12-30T08:51:18Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -125,11 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.190.0 on every page and on Windows",
-   "updated": "2026-12-30T17:31:18Z",
-   "next": "Give a yes or a no",
+   "doing": "Running the last Windows tests of 0.190.0",
+   "updated": "2026-12-30T17:51:30Z",
    "version": "0.190.0",
    "log": [
+    [
+     "working",
+     "Testing 0.190.0 on every page and on Windows",
+     "2026-12-30T17:31:18Z"
+    ],
     [
      "idle",
      "Approved 0.189.0",
@@ -174,11 +179,6 @@
      "working",
      "Testing an urgent fix, 0.186.0, on Windows",
      "2026-12-30T14:51:52Z"
-    ],
-    [
-     "working",
-     "Testing an urgent fix, 0.186.0",
-     "2026-12-30T14:36:17Z"
     ]
    ]
   },
@@ -364,11 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Running the last page tests after fixing Game Market",
-   "updated": "2026-12-30T16:51:32Z",
-   "version": "0.189.0",
+   "status": "idle",
+   "doing": "The numbers in Game Market add up after 2,000 random trades",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "working",
+     "Running the last page tests after fixing Game Market",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "idle",
      "Undo brings back exactly what was removed, out in 0.187.0",
@@ -413,11 +417,6 @@
      "idle",
      "Fixed three small things for 0.177.0",
      "2026-12-30T07:51:41Z"
-    ],
-    [
-     "idle",
-     "Checked every number across New Year, no faults found",
-     "2026-12-30T06:51:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -426,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Checking Overview, Sessions and PC time",
-   "updated": "2026-12-30T17:51:27Z",
+   "doing": "Reviewing Overview, Sessions and PC time",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "working",
+     "Checking Overview, Sessions and PC time",
+     "2026-12-30T17:51:27Z"
+    ],
     [
      "idle",
      "Ten fixes for Library and Events are in 0.189.0",
@@ -473,21 +477,21 @@
      "idle",
      "Every game on Events has a real color, comes in 0.180.0",
      "2026-12-30T10:51:31Z"
-    ],
-    [
-     "waiting",
-     "Every game on Events has a real color, ready for testing",
-     "2026-12-30T10:02:17Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Six fixes for recordings and Clips are with the test team",
-   "updated": "2026-12-30T16:51:32Z",
+   "status": "idle",
+   "doing": "Six fixes for recordings and Clips are out in 0.189.0",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "waiting",
+     "Six fixes for recordings and Clips are with the test team",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "waiting",
      "Fixes for starting games are being tested in 0.188.0",
@@ -532,11 +536,6 @@
      "working",
      "Making the tests on Windows catch real faults",
      "2026-12-30T06:51:37Z"
-    ],
-    [
-     "idle",
-     "Voice commands for clips were checked, six faults were fixed",
-     "2026-12-30T05:51:22Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Checking Cards, Frames and Achievements for mistakes",
-   "updated": "2026-12-30T17:51:22Z",
+   "doing": "Reviewing Cards, Frames, Road and Achievements",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "working",
+     "Checking Cards, Frames and Achievements for mistakes",
+     "2026-12-30T17:51:22Z"
+    ],
     [
      "waiting",
      "Two small New Year fixes are with the test team",
@@ -592,11 +596,6 @@
      "idle",
      "Saving and backup fixes tested on Windows, ready for 0.182.0",
      "2026-12-30T11:57:53Z"
-    ],
-    [
-     "working",
-     "Checking the safer backups on Windows",
-     "2026-12-30T11:52:05Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -665,9 +664,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Checking the numbers on Stats",
-   "updated": "2026-12-30T17:51:25Z",
+   "doing": "Checking that numbers match across Stats, Compare and All stats",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "working",
+     "Checking the numbers on Stats",
+     "2026-12-30T17:51:25Z"
+    ],
     [
      "idle",
      "Eleven fixes for voice input and Performance are out in 0.188.0",
@@ -712,11 +716,6 @@
      "working",
      "Reviewing everything MAYA gets from the internet",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "waiting",
-     "Music fixes are with the test team",
-     "2026-12-30T11:06:46Z"
     ]
    ]
   },
@@ -724,9 +723,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Measuring if today's changes made MAYA slower",
-   "updated": "2026-12-30T16:51:32Z",
+   "doing": "Measuring what MAYA uses in the background on Windows",
+   "updated": "2026-12-30T17:51:30Z",
    "log": [
+    [
+     "working",
+     "Measuring if today's changes made MAYA slower",
+     "2026-12-30T16:51:32Z"
+    ],
     [
      "idle",
      "MAYA opens where the window was last time, out in 0.187.0",
@@ -771,11 +775,6 @@
      "idle",
      "Checked the new menu and the Events panel",
      "2026-12-30T07:13:01Z"
-    ],
-    [
-     "idle",
-     "Checked voice, cards and Ask Maya together",
-     "2026-12-30T06:07:05Z"
     ]
    ]
   }
