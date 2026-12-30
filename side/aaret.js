@@ -6,7 +6,7 @@ const YMND=y=>Array.from({length:12},(_,i)=>`${y}-${p2(i+1)}`),yMndNavn=(ym,k='l
 const YTALL=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 // Skjulte spill er aldri med her.
 const ySynlig=()=>{const SK=skjulteNavn();return n=>catOf(n)==='Spill'&&!SK.has(likt(n))&&!SK.has(likt(navnEkte(n)))};
-const yAarene=()=>{const ok=ySynlig(),Y=new Set;for(const k of maalteDager())if(!Y.has(k.slice(0,4)))for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&ok(n)){Y.add(k.slice(0,4));break}return[...Y].filter(y=>y<=iAar()).sort().reverse()};
+const yAarene=(ok=ySynlig())=>{const Y=new Set;for(const k of maalteDager())if(!Y.has(k.slice(0,4)))for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&ok(n)){Y.add(k.slice(0,4));break}return[...Y].filter(y=>y<=iAar()).sort().reverse()};
 // Året i år er med fra 1. desember. Ellers er det siste hele året det som vises.
 // Mathias vil ikke ha årsoppsummeringen før 2027 er målt, så ingen innganger vises for år før YFRA. Koden og tallene er der. Testene setter altmulig-aarfra for å prøve sidene.
 const YFRA=(()=>{try{return localStorage.getItem('altmulig-aarfra')||'2027'}catch{return'2027'}})(),yVises=y=>y>=YFRA;if(!(iAar()>YFRA||iAar()===YFRA&&new Date().getMonth()===11))delete AIFANER.aiaar;

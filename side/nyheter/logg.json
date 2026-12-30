@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.172.0",
+  "d": "2026-12-30T01:41Z",
+  "n": [
+   "Neverness to Everness: your fights are read from your recordings, with length, enemies and who was on the field",
+   "Screenshots have a star, like clips"
+  ],
+  "r": [
+   "The difference from yesterday on Overview matches the number shown",
+   "Settings is tidier in a narrow window, and clearer about what MAYA keeps and looks up online",
+   "Dates at the top of Events are shown in full",
+   "Pictures and clips slide into place when you delete one",
+   "The same words are used for the same things all over MAYA"
+  ]
+ },
+ {
   "v": "0.171.0",
   "d": "2026-12-30T01:17Z",
   "n": [

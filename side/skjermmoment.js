@@ -20,7 +20,7 @@ function moLag(L){
 // Endrer dette seg, må siden tegnes på nytt.
 const moMerke=()=>(PR?Object.values(PR).reduce((s,g)=>s+g.p.length+g.s.length,1):0)+'|'+(MC?.t??'');
 const moRute=(x,stor)=>{const o=MO.get(x.id),R={id:'m'+x.id,L:[x]};SBM.set(R.id,R.L);
-  return`<div class="sbo mob${stor?' stor':''}" data-bunke="${R.id}"><button class="sbk" data-do="sbapne" data-id="${x.id}" data-sb="${x.id}" aria-label="${esc(o.n)}, ${esc(sbNavn(x))}"><i>${ic(x.sky?'globe':'image')}</i><span class="mot">${prIkon(o)}<span><b class="mot-n">${esc(o.n)}</b><span>${esc(visX(x))}, ${sbDag(x.t)}</span></span></span></button><button class="sbhj" data-do="sbhjerte" data-id="${x.id}" aria-pressed="${x.f}" aria-label="Favourite">${ic('heart')}</button></div>`};
+  return`<div class="sbo mob${stor?' stor':''}" data-bunke="${R.id}"><button class="sbk" data-do="sbapne" data-id="${x.id}" data-sb="${x.id}" aria-label="${esc(o.n)}, ${esc(sbNavn(x))}"><i>${ic(x.sky?'globe':'image')}</i><span class="mot">${prIkon(o)}<span><b class="mot-n">${esc(o.n)}</b><span>${esc(visX(x))}, ${sbDag(x.t)}</span></span></span></button><button class="sbhj" data-do="sbhjerte" data-id="${x.id}" aria-pressed="${x.f}" aria-label="Star">${ic('star')}</button></div>`};
 // Det nyeste øyeblikket er stort når det er nok andre til å stå rundt det.
 const moSide=k=>`<section><div class="mog">${SBV.map((x,i)=>moRute(x,!i&&k>2&&SBV.length>2)).join('')}</div></section>`;
 // Raden under det store bildet.
