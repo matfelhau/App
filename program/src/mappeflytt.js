@@ -1,6 +1,6 @@
 // Finner igjen mappen til et prosjekt som er flyttet på PC-en, og husker mappen du velger selv. Ligger i utgaven og lastes av core.js.
 // Bare navnene på mapper leses, og ingenting flyttes, endres eller slettes. Ligger mappen der den lå, gjelder alltid den.
-// En mappe med samme navn er ikke nok: filene AI-en endret i prosjektet, må ligge på samme plass der. Er det tvil, velger MAYA ingen, og du kan peke på den selv.
+// En mappe med samme navn er ikke nok: filene AI-en endret i prosjektet, må ligge på samme plass der, minst to og minst halvparten, og ikke bare filer alle har. Er det tvil, velger MAYA ingen, og du kan peke på den selv.
 module.exports=d=>{
   const{fs,path,DIR,HOME,win32}=d,P=fs.promises,FIL=path.join(DIR,'aiflytt.json'),DYBDE=4,MAKS=d.maks||6000,TID=d.tid||4000,IGJEN=6e5;
   const lik=p=>{const r=path.resolve(p);return win32?r.toLowerCase():r},under=(a,b)=>{const r=path.relative(lik(b),lik(a));return!!r&&r!=='..'&&!r.startsWith('..'+path.sep)&&!path.isAbsolute(r)},rotenAv=p=>path.dirname(p)===p;
@@ -15,7 +15,7 @@ module.exports=d=>{
   const bort=til=>{const n=alle().length;M=alle().filter(([,b])=>lik(b)!==lik(til||'.'));if(M.length===n)return false;d.put(FIL,JSON.stringify(M));return true};
   const glem=()=>{M=[];fs.rmSync(FIL,{force:true})};
   /* ---------- Letingen ---------- */
-  const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery)$/i;
+  const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery|steam|steamapps|steamlibrary|epic games|xboxgames|riot games|gog galaxy|my games|hoyoplay|onedrive.*|dropbox|google drive|iclouddrive)$/i;
   // Nærmeste mappe som fortsatt finnes over der den lå.
   const over=p=>{let q=path.dirname(p);while(!rotenAv(q)&&!d.erMappe(q))q=path.dirname(q);return d.erMappe(q)?q:''};
   const steder=p=>{const L=[over(p),...d.kjente().filter(x=>d.erMappe(x)).map(x=>path.dirname(x)),...d.dine()],ut=[];for(const x of L)if(x&&!rotenAv(x)&&!ut.some(y=>lik(y)===lik(x)))ut.push(x);return ut.slice(0,30)};
@@ -30,8 +30,10 @@ module.exports=d=>{
         for(const m of t.matchAll(/"(?:file_path|notebook_path)":\s?"((?:[^"\\]|\\.){1,1000})"/g))try{ta(JSON.parse(`"${Buffer.from(m[1],'latin1').toString('utf8')}"`))}catch{}
         for(const m of t.matchAll(/\*\*\* (?:Update|Add) File: ([^\\"\r\n]{1,400})\\/g))ta(Buffer.from(m[1],'latin1').toString('utf8').trim());rest=t.slice(-2048)}}catch{}finally{await h?.close().catch(()=>{})}}
     return[...S]};
+  // Filer nesten alle prosjekter har øverst. Er bare de like, sier det ikke hvilket prosjekt det er.
+  const VANLIG=/^(?:readme(?:\.\w+)?|license(?:\.\w+)?|package(?:-lock)?\.json|claude\.md|agents\.md|\.[^\\/]+|index\.html|main\.\w+|requirements\.txt|tsconfig\.json|vite\.config\.\w+)$/i;
   const finn=async p=>{const K=await kandidater(p);if(!K?.length)return'';const F=await filer(p);if(!F?.length)return'';
-    const R=[];for(const k of K){let n=0;for(const f of F)try{await P.lstat(path.join(k,f));n++}catch{}if(n>=2||n&&F.length===1)R.push([n,k])}
+    const R=[];for(const k of K){let n=0,egne=0;for(const f of F)try{await P.lstat(path.join(k,f));n++;if(!VANLIG.test(f))egne++}catch{}if(egne&&n>=2&&n*2>=F.length)R.push([n,k])}
     R.sort((a,b)=>b[0]-a[0]);return R.length&&(R.length===1||R[0][0]>R[1][0])?R[0][1]:''};
   // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen, og høyst hvert tiende minutt for hver.
   const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>typeof p==='string'&&path.isAbsolute(p)&&!rotenAv(p)&&!(Math.abs(Date.now()-(T.get(lik(p))||0))<IGJEN)).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
