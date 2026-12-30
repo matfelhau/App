@@ -1,7 +1,7 @@
 [
  {
   "v": "0.176.0",
-  "d": "2026-12-30T06:30Z",
+  "d": "2026-12-30T07:00Z",
   "n": [
    "Speak to Maya: press the microphone in the search field, or Ctrl + M. Play a song, open a page or delete the last clip",
    "Events has one color per game, and opens details in a side panel",
@@ -10,6 +10,7 @@
    "Game Market: choose what the list is sorted by, such as Biggest rise. Add a game has its own button"
   ],
   "r": [
+   "The notification about your Torn bank is gone",
    "Projects without a folder are kept together at the bottom of Projects",
    "Opening Play, PC or Stats unfolds only the page you’re on",
    "The search field keeps its width in the narrowest window",
