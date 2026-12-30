@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T04:15:40Z",
+ "updated": "2026-12-30T04:18:52Z",
  "teams": [
   {
    "id": "development",
@@ -124,12 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Checking that time counts right after the update to 0.173.0",
-   "updated": "2026-12-30T04:15:40Z",
-   "next": "Approve or send back 0.173.0",
+   "status": "idle",
+   "doing": "Approved 0.173.0",
+   "updated": "2026-12-30T04:18:51Z",
+   "next": "Test the keyboard fixes and recording restarts",
    "version": "0.173.0",
    "log": [
+    [
+     "working",
+     "Checking that time counts right after the update to 0.173.0",
+     "2026-12-30T04:15:40Z"
+    ],
     [
      "working",
      "Testing 0.173.0, which needs one restart",
@@ -174,11 +179,6 @@
      "working",
      "Testing a fix for the longest session",
      "2026-12-30T02:27:18Z"
-    ],
-    [
-     "idle",
-     "Approved 0.172.0",
-     "2026-12-30T02:26:10Z"
     ]
    ]
   },
