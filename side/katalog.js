@@ -118,8 +118,9 @@ function ktSjekk(nå=Date.now()){
 // Det du bruker, eier eller har lagt til selv, står først. Resten av spillene står under, og noen få vises til du ber om alle.
 const KTVIS=6;let ktAlle=false;
 const ktEgen=(K,g)=>ntSpilt(K)(g)||!ktHar(g)||eier(g)>0;
-function ktRader(K,G,pr,rad){
-  if(!G.length)return'';const mine=G.filter(g=>ktEgen(K,g)),rest=G.filter(g=>!ktEgen(K,g)),ut=N=>N.map(rad).join(''),h=t=>`<h3 class="kth">${t}</h3>`;if(!pr){
+function ktRader(K,G,pr,rad,en=false){
+  if(!G.length)return'';if(en){const V=ktAlle?G:G.filter((g,i)=>i<KTVIS*2||g===aksje);return V.map(rad).join('')+(G.length>KTVIS*2?`<button class="bt ktb" data-do="ktalle" aria-expanded="${ktAlle}">${ktAlle?'Show fewer':`Show all ${G.length}`}</button>`:'')}
+  const mine=G.filter(g=>ktEgen(K,g)),rest=G.filter(g=>!ktEgen(K,g)),ut=N=>N.map(rad).join(''),h=t=>`<h3 class="kth">${t}</h3>`;if(!pr){
     const V=ktAlle?rest:rest.filter((g,i)=>i<KTVIS||g===aksje);return ut(mine)+(rest.length?(mine.length?h('More games'):'')+ut(V)+(rest.length>KTVIS?`<button class="bt ktb" data-do="ktalle" aria-expanded="${ktAlle}">${ktAlle?'Show fewer':`Show all ${rest.length}`}</button>`:''):'')}
   const T=g=>ktType(g)||catOf(g),R=[['Entertainment',g=>T(g)==='Video'],['AI',g=>T(g)==='AI'],['Other programs',g=>!['Video','AI'].includes(T(g))]].map(([t,f])=>[t,[...mine,...rest].filter(f)]).filter(x=>x[1].length);
   return R.map(([t,N])=>h(t)+ut(N)).join('');

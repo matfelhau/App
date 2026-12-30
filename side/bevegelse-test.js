@@ -52,8 +52,10 @@ async()=>{const p=await apne('ai');await p.evaluate(()=>{const t=Date.now(),L=Ar
  await p.context().close()}),
 async()=>{const p=await apne('oversikt');await spill(p,'Valheim');await p.waitForSelector('#view .kp .lvt');await p.waitForTimeout(500);
  // Minuttet blir fullt mellom to tegninger.
+ // Rullingen varer under et halvt sekund, så en travel maskin kan gå glipp av den. Derfor skrives den ned når den kommer.
+ await p.evaluate(()=>{window.__rull=0;new MutationObserver(()=>{if(document.querySelector('.gllive .glrull'))window.__rull++}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
  await p.e("for(const e of document.querySelectorAll('#view .kp .lvt')){e.style.animation='none';e.style.setProperty('--ls',59)}glMinutt()");await p.evaluate(()=>setTimeout(()=>{for(const e of document.querySelectorAll('#view .kp .lvt'))e.style.setProperty('--ls',60)},990));
- ok('minuttet ruller av seg selv',await p.waitForFunction(()=>document.querySelector('.gllive .glrull'),null,{timeout:2500,polling:'raf'}).then(()=>true,()=>false));ok('og ryddes bort',await p.ferdig());await p.context().close()},
+ ok('minuttet ruller av seg selv',await p.waitForFunction(()=>window.__rull>0,null,{timeout:8000,polling:50}).then(()=>true,()=>false));ok('og ryddes bort',await p.ferdig());await p.context().close()},
 async()=>{const p=await apne('oversikt');const M=(t,c)=>`$('slin').innerHTML='<div class="mzz"><span class="mzb"><img src="${px(c,c)}"></span><div class="mzt"><b>${t}</b></div></div>'`.replace(/%27/g,'%22');await p.e(M('One','#123456')+';1');await p.waitForTimeout(50);
  await sjekk('sangen går over i den neste',p,M('Two','#654321')+';1',[/glcover/,/mzt/]);const L=await p.etter(M('Two','#654321')+';1');ok('samme sang står stille',!L.length,L);await p.context().close()},
 async()=>{const p=await apne('oversikt');

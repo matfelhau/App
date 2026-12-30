@@ -1,5 +1,5 @@
 // Game Market: lønn for tiden på PC-en, og lønnen til de andre spillerne. Kjør etter build.py: node side/lonn-test.js
-const felles=require('fs').readFileSync(__dirname+'/utbytte-test.js','utf8'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const felles=require('./testhjelp.js').les('utbytte-test.js'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,kutt).replace('(async()=>{const b','const b')+String.raw`
 // Lønnen gjelder fra mandag 4. januar 2027.
 const L0='2027-01-03',MY=(o={})=>({d:'2026-12-01',l:L0,ms:L0,u:{},...o}),tid=(k,a,b)=>[(T(k,a)-T(k,'00:00'))/1e3,(T(k,b)-T(k,'00:00'))/1e3];

@@ -1,6 +1,6 @@
 // How long you play at a time nederst på Habits i Sessions. Kjør etter build.py: node side/lengder-test.js
 // Bruker oppsettet i compare-test.js, med egne prøver.
-const fs=require('fs'),cmp=fs.readFileSync(__dirname+'/compare-test.js','utf8'),i=cmp.indexOf('await Promise.all([\nasync')+20,j=cmp.lastIndexOf('\n].map(f=>f()');
+const cmp=require('./testhjelp.js').les('compare-test.js'),i=cmp.indexOf('await Promise.all([\nasync')+20,j=cmp.lastIndexOf('\n].map(f=>f()');
 const VANER=`
 const vaner=async p=>{await p.gå('spill');await trykk(p,'[data-do=sfane][data-id=tid]');ok('ikke lenger på Time and stats',!await p.locator('.ln').count());await p.gå('okter');await trykk(p,'[data-do=oktvis2][data-id=vaner]')};`;
 const prover=()=>[

@@ -5,7 +5,7 @@ function renskAibort(s){if(s.aibort===undefined)return;if(!loggObj(s.aibort)){de
 function aiTaBort(w,paa=true){const B={...store.aibort};if(paa)B[w]=Date.now();else delete B[w];if(Object.keys(B).length)store.aibort=B;else delete store.aibort;save()}
 const apbPro=v=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).find(p=>aiVId(p.w)===v),apbKnapp=w=>own&&!demo&&w?`<button class="bt ikon apbk" data-do="apbmeny" data-id="${esc(aiVId(w))}" aria-haspopup="menu" aria-label="More for ${esc(w)}" title="More">${ic('ellipsis')}</button>`:'';
 function apbValg(v){
-  const p=apbPro(v);if(!p?.w||!own||demo)return null;return[['folder-open','Open folder',()=>DO.aiapne(aiHjemOkt(p).id)],...aiSamValg(p.w),null,['eye-off','Remove from MAYA',()=>apbFjern(p.w)],...(aiDeler(p.w).length?[]:[['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]])];
+  const p=apbPro(v);if(!p?.w||!own||demo)return null;const uten=ideUten(p.w);return[['folder-open',uten?'Choose the folder':'Open folder',()=>uten?DO.aihusk(aiHjemOkt(p).id):DO.aiapne(aiHjemOkt(p).id)],...aiSamValg(p.w),null,['eye-off','Remove from MAYA',()=>apbFjern(p.w)],...(uten||aiDeler(p.w).length?[]:[['trash-2','Delete folder',()=>apbSlett(p),{fare:true}]])];
 }
 function apbFjern(w){if(venterPåFil())return;aiTaBort(w);aiValgt='';undone=()=>aiTaBort(w,false);draw();say(`${w} is removed from MAYA. The folder and your hours are still there.`,true)}
 const apbStr=b=>b<1e6?`${nf(Math.max(1,Math.round(b/1e3)))} KB`:b<1e9?`${nf(Math.round(b/1e6))} MB`:`${(b/1e9).toFixed(1)} GB`;
@@ -25,5 +25,7 @@ async function apbSlett(p){
 }
 // Nederst på Projects, så det du tok bort, kan komme tilbake.
 const apbDel=()=>{const L=Object.entries(store.aibort||{}).sort((a,b)=>b[1]-a[1]);return L.length&&own&&!demo?`<section class="apbl"><details><summary>${ic('chevron-down')}${fl(L.length,'project')} removed from MAYA</summary><ul>${L.map(([w])=>`<li><span class="el">${esc(w||'No folder')}</span><button class="bt liten" data-do="apbtilbake" data-id="${esc(aiVId(w))}">Bring back</button></li>`).join('')}</ul></details></section>`:''};
+// Prosjekter der mappen er borte fra PC-en. De er ikke blant de andre, men timene og øktene står, og de kommer tilbake med mappen.
+const apbUten=P=>P.length?`<section class="apbl"><details><summary>${ic('chevron-down')}${fl(P.length,'project')} without a folder</summary><ul>${P.map(p=>`<li><button class="apbu el" data-do="aipros" data-id="${esc(aiVId(p.w))}">${aiNavn(p.w)}</button>${p.m?`<span>${dur(p.m)}</span>`:''}<button class="bt liten" data-do="aihusk" data-id="${aiHjemOkt(p).id}">Choose the folder</button></li>`).join('')}</ul></details></section>`:'';
 const APBDO={apbmeny:v=>{const V=apbValg(v),k=[...document.querySelectorAll('.apbk')].find(e=>e.dataset.id===v),r=k?.getBoundingClientRect();if(V)meny(V,r?.left??200,(r?.bottom??200)+4)},apbtilbake:v=>{if(venterPåFil())return;const w=v==='?'?'':v;aiTaBort(w,false);draw();say(`${w||'No folder'} is back.`)}};
 document.addEventListener('contextmenu',e=>{const k=e.target.closest?.('.aipk')?.querySelector('.apbk'),V=k&&apbValg(k.dataset.id);if(!V)return;e.preventDefault();e.stopImmediatePropagation();const r=k.getBoundingClientRect();meny(V,e.clientX||r.x,e.clientY||r.bottom)},true);
