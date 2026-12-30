@@ -90,8 +90,8 @@ function koPlass(K){
 // Spør Steam om størrelsen på det som ikke er installert, ett spill om gangen, og bare én gang per spill.
 let vareGaar=false;
 async function hentVare(K){
-  if(vareGaar||!own||!loaded||demo||playing())return;const I=[...new Set(K.filter(x=>x.s!=='ok'&&!(x.gb>0)).map(steamId))].filter(i=>i&&!has(store.vgb||{},i)).slice(0,20);if(!I.length)return;vareGaar=true;const st=store;let ny=false;
-  for(const i of I){try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+i,'utf8'));if(st!==store||!loaded){vareGaar=false;return}store.vgb={...store.vgb,[i]:Number.isFinite(r.gb)&&r.gb>0?r.gb:0};dirty=ny=true}catch{break}}
+  if(vareGaar||!own||!loaded||demo||playing())return;const I=[...new Set(K.filter(x=>x.s!=='ok'&&!(x.gb>0)).map(steamId))].filter(i=>i&&!has(store.vgb||{},i)).slice(0,20);if(!I.length)return;vareGaar=true;const st=store;let ny=false,feil=0;
+  for(const i of I){try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+i,'utf8'));if(st!==store||!loaded){vareGaar=false;return}store.vgb={...store.vgb,[i]:Number.isFinite(r.gb)&&r.gb>0?r.gb:0};dirty=ny=true;feil=0}catch(e){if(/BUSY/.test(e.message)||++feil>2)break}}
   setTimeout(()=>{vareGaar=false},ny?0:6e5);if(ny)soft();
 }
 // Knappen på spillet: Play, eller Install med størrelsen. Holder Steam på med det, står det «Installing».

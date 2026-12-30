@@ -9,7 +9,7 @@ function pqData(){
 }
 /* ---------- Hentingen ---------- */
 // Hvert spill én gang i døgnet, ett i sekundet, og aldri mens du spiller. Den går videre når du forlater siden.
-const pqGammel=id=>{const g=PR[id];return!g||Date.now()-(g.t||0)>(g.ingen?30:g.nekt?7:1)*864e5};
+const pqGammel=id=>{const g=PR[id];return!g||alderNaa(g.t||0)>(g.ingen?30:g.nekt?7:1)*864e5};
 async function pqHent(alt=false){
   if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1&&/^\d{1,10}$/.test(prId(x))&&(alt?pqUte.includes(prId(x)):pqGammel(prId(x))&&!pqUte.includes(prId(x)))).sort((a,b)=>b.min-a.min);if(!L.length)return;
   const runde=prRunde,g=pqGang={i:0,av:L.length,n:''};pqStopp='';if(alt)pqUte=[];

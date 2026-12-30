@@ -60,7 +60,7 @@ function evlFlyttVarsel(o,k,ny,har){
 }
 // To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
 async function evlHent(){
-  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>nå-(store.evdato?.t?.[k]||0)>=EVLHENT&&nå-(evlProvd[k]||0)>=18e5);if(!K.length)return;evlGang=true;
+  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;
   try{for(const k of K){
     evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message))break;console.warn(e);continue}
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
@@ -88,11 +88,12 @@ function evlLinjer(L){
 const evlX=t=>Math.max(0,((t-evlMidt(Date.now()))/864e5+EVLFOR)*EVLDAG);
 // Hvert spill har sin egen farge her. Den vanlige fargen til spillet brukes. Har et annet spill på siden den fra før, får det som kom sist, en ledig. De som har stått lengst, beholder altså sin når et nytt spill kommer til.
 const EVLFARGE=['#b23b34','#4a55c9','#93389a','#7b5a1e','#35752a','#9c4a5e','#2b6f73','#80472a'];
-// Grått ser avslått ut som bunn i en boks, så et spill med den grå fargen får en ekte farge her. Har du valgt grått selv, står det.
+// Grått ser avslått ut som bunn i en boks, så et spill med en grå farge får en ekte farge her. Et spill som aldri er målt på PC-en, har farge fra en annen liste, og den har også grått.
+const evlGraa=f=>{const t=[1,3,5].map(i=>parseInt(f.slice(i,i+2),16));return Math.max(...t)-Math.min(...t)<36};
 function evlFarger(N){
-  const grå=SPFARGE[7],F={};for(const k in store.days)for(const n in store.days[k]?.a)if(!F[n]||k<F[n])F[n]=k;
+  const F={};for(const k in store.days)for(const n in store.days[k]?.a)if(!F[n]||k<F[n])F[n]=k;
   const M=new Map,valgt=n=>!!sFarge(sideFor(medNavn(n))),R=[...N].sort((a,b)=>valgt(b)-valgt(a)||(F[a]||'9').localeCompare(F[b]||'9')||a.localeCompare(b,'en')),tatt=new Set;
-  for(const n of R){let q=spillfarge(n);const g=q===grå&&!valgt(n);if(g||tatt.has(q))q=(g?['#4a55c9',...EVLFARGE,...SPFARGE]:[...SPFARGE,...EVLFARGE]).find(f=>f!==grå&&!tatt.has(f))||`hsl(${Math.round(M.size*137.5)%360} 48% 27%)`;tatt.add(q);M.set(n,q)}return M;
+  for(const n of R){let q=spillfarge(n);const g=evlGraa(q);if(g||tatt.has(q))q=(g?['#4a55c9',...EVLFARGE,...SPFARGE]:[...SPFARGE,...EVLFARGE]).find(f=>!evlGraa(f)&&!tatt.has(f))||`hsl(${Math.round(M.size*137.5)%360} 48% 27%)`;tatt.add(q);M.set(n,q)}return M;
 }
 function evlRad(n,q){
   const L=evlFor(n),B=evlLinjer(L),å=evlAlt.has(n),V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length));

@@ -28,8 +28,8 @@ const olnDag=t=>fmt(new Date(t),{day:'numeric',month:'long'});
 // Noen timer mellom hver gang, og med en gang en rabatt er over. bare er id-ene til spill som nettopp kom.
 async function olnHent(bare){
   const st=store,o=store.onsker,nå=Date.now();if(!own||demo||!loaded||!o||olnGang||playing())return;const L=olnL().filter(x=>olnMed(x)&&(!bare||bare.has(x.s))).map(x=>x.s);
-  if(!L.length||!bare&&(nå-o.t<OLNSJEKK&&!olnL().some(x=>olnMed(x)&&x.til>o.t&&x.til<=nå)||nå-olnProvd<18e5))return;olnGang=true;if(!bare)olnProvd=nå;
-  // Hent én bolk om gangen. Ved brudd beholdes svarene, men tidspunktet gjelder bare en hel runde.
+  if(!L.length||!bare&&(alderNaa(o.t,nå)<OLNSJEKK&&!olnL().some(x=>olnMed(x)&&x.til>o.t&&x.til<=nå)||alderNaa(olnProvd,nå)<18e5))return;olnGang=true;if(!bare)olnProvd=nå;
+  // Hent én bolk om gangen. Ved brudd beholdes svarene, men tidspunktet gjelder bare en hel runde, og bare når Steam svarte om noe.
   const M=new Map;
   try{
     let i=0;
@@ -40,7 +40,7 @@ async function olnHent(bare){
     }
     if(!i)return;
     for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));
-    if(!bare&&i>=L.length)o.t=nå;save();soft()
+    if(!bare&&i>=L.length&&M.size)o.t=nå;save();soft()
   }
   catch(e){console.warn(e)}finally{olnGang=false;if(bare)olnProvd=0}
 }

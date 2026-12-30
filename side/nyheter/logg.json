@@ -1,5 +1,30 @@
 [
  {
+  "v": "0.185.0",
+  "d": "2026-12-30T13:07Z",
+  "n": [],
+  "r": [
+   "AI: a chat no longer hangs on Working when Claude Code or Codex closes halfway",
+   "AI: Stop right after Send now works",
+   "AI: chats made with /branch are no longer counted twice",
+   "Prices, release dates and events are fetched again after the clock on your PC has been wrong",
+   "One game without an answer from Steam no longer holds back the others",
+   "MAYA stops fetching things from the internet as soon as a game is in front"
+  ]
+ },
+ {
+  "v": "0.184.0",
+  "d": "2026-12-30T13:03Z",
+  "n": [],
+  "r": [
+   "A game you open through its own launcher is no longer in Library twice",
+   "Games from Epic and Xbox count as games also when they’re in a folder of their own",
+   "Time in a launcher doesn’t count as time played",
+   "A small change of the clock in Windows no longer splits a session in two",
+   "No game is gray on Events, also games you haven’t played on this PC"
+  ]
+ },
+ {
   "v": "0.183.0",
   "d": "2026-12-30T12:54Z",
   "n": [],

@@ -9,18 +9,19 @@ async function svLes(){
 }
 addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
 /* ---------- Bildene av karakterene ---------- */
-// Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren. Mangler det, prøves det igjen neste gang MAYA starter.
-const svBProvd=new Set,svBFil=(id,s)=>`${DIR}/${gkBildeId.test(id)?'':'srbilde-'}${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
+// Hvert bilde hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en. Det store hentes først når du åpner siden til karakteren.
+const svBProvd=new Map,svBFil=(id,s)=>`${DIR}/${gkBildeId.test(id)?'':'srbilde-'}${id}${s?'-stor':''}.txt`,svBOk=u=>typeof u==='string'&&/^data:image\/(webp|png);base64,/.test(u);let svBGang=false;
 const svBHer=()=>{const m=/^#stats\/games\/[^/]+\/characters\/(\d{4}|(?:gi|nt)[A-Za-z0-9]+)$/.exec(location.hash);return m?m[1]:''};
+// Kom det ikke noe bilde, spørres det ikke igjen. Svarte de ikke, prøves det på nytt etter en halv time.
+const svBVent=k=>{const t=svBProvd.get(k);return t===0||alderNaa(t)<18e5};
 // Bildene som ligger på PC-en, leses alle på én gang, og siden tegnes én gang når de er klare. Bare de som mangler, hentes fra nettet, fire om gangen.
-const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...gkAlle().map(x=>x.id)].filter((k,i,A)=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBProvd.has(k)&&A.indexOf(k)===i)};
+const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map(x=>x.id),...gkAlle().map(x=>x.id)].filter((k,i,A)=>(/^\d{4}S?$/.test(k)||gkBildeId.test(k))&&!svB[k]&&!svBVent(k)&&A.indexOf(k)===i)};
 async function svBHent(){
   if(svBGang||!own||demo||!loaded||!svM&&!gkM.size)return;svBGang=true;const del=k=>{const s=k===svBHer()+'S';return[s?k.slice(0,-1):k,s]};
   try{for(let L;(L=svBIder()).length;){
     const naa=L.map(k=>[k,...del(k)]),lest=await Promise.all(naa.map(async([k,id,s])=>{try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u))return svB[k]=u}catch{}})),M=naa.filter((_,i)=>!lest[i]);if(M.length<naa.length)svBTegn();if(!M.length)continue;if(playing())break;
     let nytt=0;const en=async()=>{for(let x;x=M.shift();){if(playing())return;const[k,id,s]=x,gi=gkBildeId.test(id)?gkAlle().find(x=>x.id===id)?.navn:'';
-      try{const r=await desk.fs.readFile(`${gi?(id.startsWith('nt')?'lestbilde:':'gibilde:')+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{});if(svBOk(u)){svB[k]=u;nytt++;if(s)svBTegn()}}}catch(e){console.warn(e)}
-      svBProvd.add(k)}};
+      try{const r=await desk.fs.readFile(`${gi?(id.startsWith('nt')?'lestbilde:':'gibilde:')+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{});if(svBOk(u)){svB[k]=u;nytt++;if(s)svBTegn()}}svBProvd.set(k,0)}catch(e){console.warn(e);svBProvd.set(k,Date.now())}}};
     await Promise.all([en(),en(),en(),en()]);if(nytt)svBTegn();if(playing())break}}
   finally{svBGang=false}
 }
