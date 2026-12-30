@@ -123,10 +123,12 @@ function settEvents(){
   if(!e.clientWidth){evlRull=til(r)??evlRull;return}
   if(Math.abs(e.scrollLeft-r)>1)e.scrollLeft=r;const mangler=r-e.scrollLeft;evlPlass();const x=til(e.scrollLeft);
   // Når panelet kommer, gir tidslinjen plass i samme takt, så det ikke blir et tomt felt der panelet ennå ikke er framme.
-  if(apnet&&før-evlBredde>60&&!sipRolig())e.parentElement.animate({marginRight:[evlBredde-før+'px','0px']},{duration:SIPINN,easing:SIPGLID}).finished.then(evlPlass,()=>{});
+  // Så lenge den er bred, er det mindre å rulle. Derfor er den like mye lengre til den er på plass, så en boks langt til høyre også kommer fram.
+  const maks=e.scrollWidth-evlBredde;if(apnet&&før-evlBredde>60&&!sipRolig()){const i=e.firstElementChild,br=i.style.width;i.style.width=parseFloat(br)+før-evlBredde+'px';
+    e.parentElement.animate({marginRight:[evlBredde-før+'px','0px']},{duration:SIPINN,easing:SIPGLID}).finished.then(()=>{i.style.width=br;if(!e.isConnected)return;evlPlass();const x=til(e.scrollLeft);if(x!==null)e.scrollTo({left:Math.min(x,maks),behavior:'smooth'})},()=>{})}
   // Sto du helt til høyre, er det for lite å rulle når tidslinjen blir bred igjen. Da får den være litt lengre mens den ruller på plass.
   if(lukket&&mangler>1&&!sipRolig()){const i=e.firstElementChild,b=i.style.width,mål=e.scrollLeft;i.style.width=r+e.clientWidth+'px';e.scrollLeft=r;e.scrollTo({left:mål,behavior:'smooth'});e.addEventListener('scrollend',()=>{if(e.scrollLeft<=mål+1)i.style.width=b})}
-  if(x!==null)e.scrollTo({left:x,behavior:evlMyk()});
+  if(x!==null)e.scrollTo({left:Math.min(x,maks),behavior:evlMyk()});
 }
 const evlMyk=()=>sipRolig()?'auto':'smooth';
 // Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.
