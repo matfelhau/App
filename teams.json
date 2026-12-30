@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T07:57:42Z",
+ "updated": "2026-12-30T08:02:47Z",
  "teams": [
   {
    "id": "development",
@@ -726,9 +726,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Checked the new menu and the Events panel",
-   "updated": "2026-12-30T07:13:01Z",
+   "doing": "Checked the new AI page",
+   "updated": "2026-12-30T08:02:46Z",
    "log": [
+    [
+     "idle",
+     "Checked the new menu and the Events panel",
+     "2026-12-30T07:13:01Z"
+    ],
     [
      "idle",
      "Checked voice, cards and Ask Maya together",
@@ -773,11 +778,6 @@
      "waiting",
      "Weeks in League and Sessions with the keyboard, ready for testing",
      "2026-12-30T02:12:30Z"
-    ],
-    [
-     "working",
-     "Making the weeks in League and Sessions work with a keyboard",
-     "2026-12-30T01:52:46Z"
     ]
    ]
   }
