@@ -1,0 +1,37 @@
+name: Tastatur og skjermleser på Windows
+# Hele MAYA med ekte taster og navnene Windows gir en skjermleser, og de samme prøvene av siden som på Linux. Kjøres bare fra grenen til Spillbilder.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-9cgcj6']
+    paths: ['.github/workflows/tastatur.yml', 'program/tastatur-app-test.js', 'side/tastatur-test.js', 'side/aitastatur-test.js', 'side/fokusminne.js', 'side/hintpil.js']
+permissions:
+  contents: read
+concurrency: { group: tastatur, cancel-in-progress: true }
+jobs:
+  program:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node tastatur-app-test.js
+  side:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { test: [tastatur-test, aitastatur-test, menyfokus-test] } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install chromium
+        shell: bash
+      - run: python side/build.py
+        env: { PYTHONUTF8: '1' }
+      - run: node side/${{ matrix.test }}.js
