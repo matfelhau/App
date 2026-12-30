@@ -34,6 +34,22 @@ const lag=(x={})=>({v:2,days:dager(),sess:[],apps:{Spotify:{c:'Underholdning',x:
   lik('MAYA startet på nytt, og sangen er spilt på nytt',unit([[0,225],[15,240],'omstart',[45,20]]),[[0,30],[0,20]]);
   const lang=unit([[0,0],[15,15],[30,30]].map(x=>[...x,T({l:0})]).concat(Array.from({length:1500},(_,i)=>[45+i*30,45+i*30,T({l:0})])));ok('tolv timer med en sending uten lengde blir stående',lang.V.length===1&&lang.V[0][1]===35999,lang.V);
   lik('reklame i Spotify er ikke en sang',unit([[0,5,{t:'Advertisement',a:'Spotify',l:30}],[30,3]]),[[0,3]]);
+  // Kantene: reklame, bytte midt i en måling, dvale, podkaster og apper uten plass i sangen (30.12.2026).
+  const B=x=>T({t:'Lamplighter',al:'Harbour Nights',...x}),lengder=r=>r.store.lytt.map(x=>x[2]);
+  lik('reklame med et annet navn er heller ikke en sang',unit([[0,5,{t:'Try Example today',a:'Spotify',l:30}],[15,20,{t:'Example Shoes',a:'Advertisement',l:30}],[30,8,{t:'Advertisement',a:'Example Shoes',l:30}],[45,3]]),[[0,3]]);
+  ok('en sang som heter Advertisement, telles',unit([[0,5,T({t:'Advertisement'})]]).V.length===1);
+  // Windows kan bytte navnet før plassen og lengden, så et nytt navn står et øyeblikk med tallene til den forrige.
+  let r=unit([[0,180],[15,195],[30,210,B({l:240})],[45,14,B({l:300})],[60,29,B({l:300})]]);ok('nytt navn med tallene til den forrige: én avspilling, og riktig lengde',JSON.stringify(r.V)==='[[0,45],[1,29]]'&&lengder(r).join()==='240,300',[r.V,lengder(r)]);
+  r=unit([[0,180],[15,195],[30,1,T({l:300})],[45,16,B({l:300})]]);ok('og motsatt: den forrige sangen begynner ikke på nytt',r.V.length===2&&lengder(r).join()==='240,300',[r.V,lengder(r)]);
+  r=unit([[0,0],[15,15],[30,2,T({l:180})],[45,17,T({l:180})]]);ok('en annen utgave av den samme sangen, rett etter, er en ny avspilling',r.V.length===2,r.V);
+  r=unit([[0,10],[15,25]],NU,{days:{},lytt:[['Northern Drive','Velvet Harbour',30,'Coast']]});ok('en gal lengde fra før rettes',lengder(r).join()==='240',lengder(r));
+  // Etter dvale regner Windows plassen fra klokka, så den står langt etter slutten.
+  lik('dvale i en halvtime midt i en sang',unit([[0,10],[15,25],[1815,1825],[1830,1840]]),[[0,60]]);
+  {const v=unit([[0,10],[15,25],[28800,28810],[28815,28825]]).V;ok('dvale i åtte timer midt i en sang gir ikke en avspilling til',v.length===1&&v[0][1]<=60,v)}
+  {const P=T({t:'Episode 12',a:'Example Talk',l:10800}),v=unit([[0,600,P],[15,615,P],[2415,3015,P],[2430,3030,P]]).V;ok('dvale midt i en podkast teller ikke som hørt',v.length===1&&v[0][1]<=70,v)}
+  {const Y=p=>T({ap:'YouTube Music',l:200}),v=unit([[0,900,Y()],[30,930,Y()],[60,960,Y()],[90,990,Y()]]).V;ok('en app som bare gir plassen i hele lista, teller hele tiden også i et spill',v[0][1]===90,v)}
+  {const F=T({t:'Track 01',a:'',al:'',l:0});lik('en lokal fil uten artist og lengde',unit([[0,0,F],[15,15,F],[30,30,F]]),[[0,30]])}
+  lik('en helt kort sang',unit([[0,200],[15,215],[30,12,B({l:14})],[45,5,T({t:'Clear Fruit'})]]),[[0,33],[1,14],[2,5]]);
   const L1='Symphonic Study in Four Parts for Small Orchestra and Two Pianos, recorded live at the Harbour Hall with the Winter Ensemble, Part One: Slow',L2=L1.replace('One: Slow','Two: Fast');
   const la=unit([[0,0,T({t:L1})],[15,15,T({t:L1})],[30,0,T({t:L2})],[45,15,T({t:L2})]]);ok('to lange navn med lik begynnelse er to sanger',la.V.length===2&&la.store.lytt.length===2,la.store.lytt);
   const gl=unit([[0,20,T({t:L1})]],NU,{days:{},lytt:[[L1.slice(0,120),'Velvet Harbour',240,'Coast']]});ok('et navn kuttet av en eldre utgave får resten, og er samme sang',gl.store.lytt.length===1&&gl.store.lytt[0][0]===L1,gl.store.lytt);
@@ -53,9 +69,9 @@ const lag=(x={})=>({v:2,days:dager(),sess:[],apps:{Spotify:{c:'Underholdning',x:
   // Økta og Music teller likt når du bytter app og spoler.
   const S=lag({sess:[]});p=await apne(S,'oversikt');const spill=()=>p.evaluate(()=>window.__send({k:'t',n:'Alfa',d:'',t:'',p:'C:\\\\s\\\\Alfa.exe',i:0}));
   for(let i=0;i<8;i++){await spill();await p.clock.runFor(5000)}
-  for(const m of[T({p:60}),T({p:75}),T({p:40}),W({p:3}),W({p:18}),T({p:42}),T({p:57}),T({p:4})]){await spill();await p.evaluate(m=>window.__send({k:'mu',...m}),m);await p.clock.runFor(15000)}
+  for(const m of[T({p:60}),T({p:75}),T({p:40}),{t:'Advertisement',a:'Spotify',l:30,p:4},W({p:3}),W({p:18}),T({p:42}),T({p:57}),T({p:4})]){await spill();await p.evaluate(m=>window.__send({k:'mu',...m}),m);await p.clock.runFor(15000)}
   await spill();await p.clock.runFor(6e4);await spill();await p.clock.runFor(2000);const lagret=await p.evaluate(f=>JSON.parse(window.__F[f]),'~/AppData/Local/AltMulig/app/data.json'),mu=lagret.sess.at(-1)?.mu||[],ly=lagret.days[DAG].ly||[];
-  ok('økta har tre avspillinger, og det har dagen',mu.length===6&&ly.length===9,[mu,ly]);await p.context().close();
+  ok('reklamen står ikke på økta',!lagret.sanger.some(x=>x[0]==='Advertisement'),lagret.sanger);ok('økta har tre avspillinger, og det har dagen',mu.length===6&&ly.length===9,[mu,ly]);await p.context().close();
   ok('ingen feil på siden',!errs.length,errs);
   await b.close();console.log(`${pass} ok, ${feil} feil`);process.exit(feil?1:0);
 })();

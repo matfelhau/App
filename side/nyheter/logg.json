@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.182.0",
+  "d": "2026-12-30T11:25Z",
+  "n": [],
+  "r": [
+   "Delete everything deletes the rest even if one file is locked, and tells you to do it once more",
+   "Go back to a copy keeps your choices, such as hidden games and games with notifications off",
+   "What you deleted can’t come back from an old copy",
+   "Music doesn’t count ads or the time your PC was asleep",
+   "The next song in a playlist no longer starts by itself when your PC wakes up",
+   "One missing cover no longer holds back the others"
+  ]
+ },
+ {
   "v": "0.181.0",
   "d": "2026-12-30T11:02Z",
   "n": [],

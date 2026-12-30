@@ -2,7 +2,7 @@
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn, og ellers hos MusicBrainz. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
-  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,artist:12e3,igang:1e4,navn:6e4,...d.tid};
+  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,artist:12e3,igang:1e4,navn:6e4,dvale:3e4,...d.tid};
   const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
   const GJEST=/\s*[([](?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s+(?:feat\.|ft\.|featuring)\s+(.+?)(?=\s+[-–]\s|\s*[([]|$)/i,gjestI=t=>{const g=GJEST.exec(t);return g?(g[1]||g[2]).split(/\s*(?:,|&|\sand\s)\s*/).filter(Boolean):[]},ren=t=>t.replace(GJEST,'').trim();
   // Spotify legger ofte til hvor sangen er fra, som «(From F1® The Movie)» og «- 2018 Remaster». Det er fortsatt samme innspilling, og oppslaget kjenner den oftest uten.
@@ -106,7 +106,7 @@ module.exports=d=>{
   /* ---------- Avspillingen ---------- */
   // Rekkefølgen er O (numre i L), og j er plassen i den. sh og re er shuffle og repeat for lista, og egne antallet du startet med. Bak dem kommer etter: sanger du liker, som siden har valgt, når lista er slutt og repeat er av.
   // K={L: sangene, i: den som er i gang, prøvd: lenker prøvd på den, til: frist for at den skal høres, hørt, rest: sekunder igjen sist}. Status til siden: {s:'finner'|'aapnet'|'spiller'|'ferdig'|'trykk'|'ukjent'|'spill'|'nett'|'byttet', i, n, t, a}.
-  let K=null,klokke=null,status={s:''};
+  let K=null,klokke=null,sett0=0,status={s:''};
   const si=(s,o={})=>{const x=K?.L[K.i];status={s,i:K?.i??0,n:K?.L.length??0,id:K?.id||'',t:x?.t||'',a:x?.a||'',hopp:K?.hopp||0,nett:K?.nett||0,paa:!!K,sh:!!K?.sh,re:K?.re||'None',egne:K?.egne??0,...(K&&K.i>=K.egne?{id:''}:{}),...o}};
   // Hjelperen kan være midt i noe annet, eller nettopp startet. Lenken venter til den har sagt at vinduet er tatt hånd om, ellers popper Spotify opp.
   const gjem=()=>{const p=d.klar?d.klar():new Promise(r=>setTimeout(r,T.klar));d.trykk?.('husk');return p};
@@ -173,10 +173,16 @@ module.exports=d=>{
   }
   // Den neste slås opp mens denne spiller, så det ikke blir stille mellom dem.
   const neste1=k=>{const s=k.re==='Track'?null:k.L[k.O[k.j+1]]||(k.re==='None'?k.etter[0]:k.L[k.O[0]]);if(s&&!kjent(s))finn(s).catch(()=>{})};
+  // Reklamen i Spotify, likt lyReklame på siden.
+  const reklame=m=>['Spotify','Advertisement'].includes(m.a)||m.t==='Advertisement'&&(!m.a||!m.al);
   function tikk(){
-    const k=K;if(!k)return;
+    const nå=Date.now(),sov=nå-sett0>T.dvale;sett0=nå;const k=K;if(!k)return;
+    // Har PC-en sovet, står plassen i sangen langt etter slutten. Da slipper MAYA lista, så ingen sang begynner av seg selv når PC-en våkner.
+    if(sov)return slutt('stoppet');
     // Går du til spillet etter at lenken er åpnet, ser vi bare til at sangen kommer i gang, og åpner ikke noe mer. Var den alt i gang, spiller den videre i Spotify.
     const foran=d.spiller();if(foran&&(k.hørt||!k.aapnet||Date.now()>k.til))return slutt(k.hørt?'stoppet':'spill');if(!k.I||k.åpner)return;const m=d.mus(),her=m&&['spiller','pause'].includes(m.s)&&m.t,s=k.L[k.i];
+    // Under reklame venter lista. Den er ikke en sang du har valgt, og ikke feil sang.
+    if(her&&m.s==='spiller'&&reklame(m)){k.til=Math.max(k.til,nå+T.vent);return}
     // En sang uten navn: det som begynner etter at lenken er åpnet, er den. Er det den samme som sto der fra før, må den ha stått stille og begynt på nytt. Er vi i tvil, får sangen ikke noe navn. Windows kan bytte navn og artist hver for seg, så det må stå slik en liten stund.
     if(!s.t&&her&&m.s==='spiller'&&m.a&&m.t!=='Advertisement'){
       const n=`${m.t}\n${m.a}`,p=(m.p||0)+(Date.now()-m.at)/1e3;if(n!==k.før&&n!==k.gml?!k.ende||Date.now()<k.ende-8e3&&k.ende>1:!k.ende&&p<(Date.now()-k.sist)/1e3+1){if(k.nytt!==n){k.nytt=n;k.nyttT=Date.now()}if(Date.now()-k.nyttT<T.midt)return;laer(s,m)}else gammel(k,m)
@@ -205,7 +211,7 @@ module.exports=d=>{
   // {L:[[sang, artist, album], …], i: hvor den begynner, id: lista, sh, re, fritt: begynn hvor som helst når det er shuffle, etter: sanger du liker}. Et nytt trykk avløser det gamle.
   function spill(t){
     if(d.spiller()){status={s:'spill'};return false}const o=JSON.parse(t),L=(Array.isArray(o.L)?o.L:[]).slice(0,1000).map(sang),i=Number.isInteger(o.i)&&o.i>=0&&o.i<L.length?o.i:0;if(!L.length||L.some(x=>!x))throw Error('EINVAL: songs');const etter=(Array.isArray(o.etter)?o.etter:[]).slice(0,200).map(sang).filter(Boolean);
-    K={L,i:o.sh===true&&o.fritt===true?Math.random()*L.length|0:i,j:0,egne:L.length,etter,re:['List','Track'].includes(o.re)?o.re:'None',nei:0,nett:0,strek:0,trykket:true,id:/^[a-z0-9]{1,20}$/.test(o.id)?o.id:'',hopp:0,I:null,gjemt:!!K?.gjemt};klokke||=setInterval(tikk,T.tikk);blandet(K,o.sh===true);start(K);return true;
+    K={L,i:o.sh===true&&o.fritt===true?Math.random()*L.length|0:i,j:0,egne:L.length,etter,re:['List','Track'].includes(o.re)?o.re:'None',nei:0,nett:0,strek:0,trykket:true,id:/^[a-z0-9]{1,20}$/.test(o.id)?o.id:'',hopp:0,I:null,gjemt:!!K?.gjemt};sett0=Date.now();klokke||=setInterval(tikk,T.tikk);blandet(K,o.sh===true);start(K);return true;
   }
   // Sanger som ikke er hørt før. Teksten i søkefeltet sendes bare når raden «Find more songs» velges, og verken den eller svaret lagres.
   // Er det navnet på en artist, også bare begynnelsen, kommer sangene til artisten. ListenBrainz vet hvor mye noe er hørt i alt, så de mest kjente står først.

@@ -18,7 +18,7 @@ const artEget=e=>{const k=e.dataset.art;return mbBilde((has(e.dataset,'topp')&&m
 function settArtister(){
   let nytt=false;
   for(const e of document.querySelectorAll('[data-art]')){const eg=artEget(e);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
-    if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
+    if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).catch(()=>null).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
     const x=ARTB.get(id);if(!x?.i)continue;artSett(e,x);if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
   if(nytt)settAlbum();arbPass();
 }
@@ -31,4 +31,4 @@ async function hentArtist(){
   if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||Date.now()<artVent)return;const id=artNeste();if(!id){artVent=Date.now()+6e4;artLedig=true;return}artLedig=false;artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
   try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}ARTFEIL.delete(id);artPause=0}catch{if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
 }
-const artGlem=()=>{ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
+const artGlem=()=>{ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBFEIL.clear();OMSFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
