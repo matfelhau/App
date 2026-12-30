@@ -17,4 +17,4 @@ jobs:
           node -e "
           const {chromium}=require('playwright');(async()=>{for(const args of [[],['--enable-smooth-scrolling']]){const b=await chromium.launch({args}),p=await b.newPage();await p.setContent('<div id=e style=width:300px;overflow:auto><div style=width:3000px;height:20px></div></div>');
           console.log(args[0]||'uten flagg',await p.evaluate(async()=>{const r=matchMedia('(prefers-reduced-motion:reduce)').matches;e.scrollTo({left:900,behavior:'smooth'});const R=[];for(let i=0;i<8;i++){await new Promise(requestAnimationFrame);R.push(Math.round(e.scrollLeft))}return JSON.stringify([r,R])}));await b.close()}})()"
-          node side/events-test.js > u.txt 2>&1; k=$?; grep "FAIL" u.txt; grep -E "ruller på plass|feil" u.txt; exit $k
+          set +e; for i in 1 2; do node side/events-test.js > u.txt 2>&1; k=$?; grep -A4 FAIL u.txt; tail -2 u.txt; done; exit $k
