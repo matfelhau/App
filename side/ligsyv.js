@@ -19,7 +19,7 @@ function renskSyv(s){
   if(s.syv===undefined)return;const dag=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k),par=r=>Array.isArray(r)&&r.length>1&&r.slice(0,2).every(v=>Number.isFinite(v)&&v>=0);
   s.syv=(Array.isArray(s.syv)?s.syv:[]).filter(x=>x&&typeof x==='object'&&typeof x.a==='string'&&x.a&&typeof x.b==='string'&&x.b&&x.a!==x.b&&dag(x.d)&&Array.isArray(x.R)&&x.R.length===6&&x.R.every(par)).map(x=>({a:x.a,b:x.b,d:x.d,R:x.R.map((r,i)=>i===1?[r[0],r[1],dag(r[2])?r[2]:'',dag(r[3])?r[3]:'']:r.slice(0,2)),...(par(x.S)?{S:x.S.slice(0,2)}:{})})).slice(-SYVMAKS);if(!s.syv.length)delete s.syv;
 }
-function syvNavn(s,g,n){if(!Array.isArray(s.syv))return;for(const x of s.syv){if(x.a===g)x.a=n;if(x.b===g)x.b=n}s.syv=s.syv.filter(x=>x.a!==x.b);if(!s.syv.length)delete s.syv}
+function syvNavn(s,g,n){if(!Array.isArray(s.syv))return;for(const x of s.syv){if(x.a===g)x.a=n;if(x.b===g)x.b=n}const sett=new Set;s.syv=s.syv.filter(x=>x.a!==x.b&&!sett.has(syvId(x))&&sett.add(syvId(x)));if(!s.syv.length)delete s.syv}
 function syvSlett(s,S){if(!Array.isArray(s.syv))return;s.syv=s.syv.filter(x=>!S.has(x.a)&&!S.has(x.b));if(!s.syv.length)delete s.syv}
 const syvMotstandere=n=>{const ok=lgOk(false);return(liga()?.lag||[]).filter(g=>g!==n&&ok(g))};
 function syvUker(x,i){

@@ -30,7 +30,7 @@ const fiVanlig=b=>fiKost(b.l)*GM.FI.UKE,fiLonn=a=>a.m*GM.FI.LONN;
 function fiUke(mon,nå){
   if(!store.firma)return[];const K=kurser(),uke=pluss(mon,-7),R=[];
   for(const b of fiL('b')){if(has(b.i||{},mon))continue;const c=myRund(fiInnt(K,b,uke));if(c>=.01){(b.i||={})[mon]=[nå,c];R.push({b,c})}}
-  for(const a of fiFolk()){if(has(a.l||{},mon))continue;let n=0;for(let j=0;j<7;j++)if(pluss(uke,j)>key(a.t))n++;const c=myRund(Math.min(fiLonn(a)*n/7,Math.max(0,ubrukt())));if(c>=.01){(a.l||={})[mon]=[nå,c];R.push({a,c:-c})}}
+  for(const a of fiFolk()){if(has(a.l||{},mon))continue;let n=0;for(let j=0;j<7;j++)if(pluss(uke,j)>key(a.t))n++;const c=Math.min(myRund(fiLonn(a)*n/7),myNed(Math.max(0,ubrukt())));if(c>=.01){(a.l||={})[mon]=[nå,c];R.push({a,c:-c})}}
   return R;
 }
 // Det som er kommet etter mandagen du sist fikk se, til øyeblikket på mandag.
@@ -121,7 +121,7 @@ function fiTegn(){
 const fiAapne=v=>{if(demo||!loaded)return say('This is only sample data.');fiV=v;fiTegn();if(v.v==='navn')$('finv').select();else($('dlg').querySelector('.fzy:not(:disabled)')||$('dlg').querySelector('[aria-pressed=true]')||$('dlg').querySelector('.fzx0'))?.focus({preventScroll:true})};
 const fiFirma=()=>store.firma||={},fiVis=()=>{fane='market';mvis='f';if(page==='challenges')draw();else location.hash='challenges'};
 // Kopien brukes når du angrer. Kom det en mandag imens, tas den på nytt. Rader som alt er der, kommer aldri to ganger.
-const fiGjor=(f,t)=>{const før=structuredClone(store.firma),ut=store.mynt?.ut;f(fiFirma());const F0=tilFør({firma:før});undone=()=>{F0();if(store.mynt&&store.mynt.ut!==ut){if(ut)store.mynt.ut=ut;else delete store.mynt.ut}};save();draw();say(t,true)};
+const fiGjor=(f,t)=>{const før=structuredClone(store.firma),ut=store.mynt?.ut,inn=fiSum(Infinity);f(fiFirma());const F0=tilFør({firma:før});undone=()=>{F0();if(store.mynt&&store.mynt.ut!==ut){if(ut)store.mynt.ut=ut;else delete store.mynt.ut}};undone.salg=fiSum(Infinity)>inn;save();draw();say(t,true)};
 document.getElementById('dlg').addEventListener('close',()=>{if(fiV&&!$('dlg').open)fiV=null});
 document.getElementById('dlg').addEventListener('input',e=>{if(e.target.id!=='finv'||!fiV)return;const n=e.target.value.trim().slice(0,28);if(fiV.v==='by'){fiV.eget=!!n;if(n)fiV.n=n}else if(fiV.v==='b'){const b=fiLev().find(b=>b.id===fiV.id);if(b&&n&&!venterPåFil()){b.n=n;save();draw()}}});
 document.getElementById('dlg').addEventListener('submit',e=>{if(e.target.id!=='finf')return;e.preventDefault();if(venterPåFil())return;const n=$('finv').value.trim().slice(0,28),F=fiFirma();if(n)F.n=n;else delete F.n;save();$('dlg').close();draw()});
@@ -130,8 +130,8 @@ const FIDO={
   figame:g=>{fiV.g=g;fiTegn()},fitype:k=>{fiV.k=k;fiTegn()},fivelg:id=>{fiV.id=id;fiTegn()},fimye:m=>{fiV.m=+m;fiTegn()},
   fifarge:i=>{if(fiV.v==='by'){fiV.f=+i;return fiTegn()}const b=fiLev().find(b=>b.id===fiV.id);if(!b||venterPåFil())return;b.f=+i;save();draw();fiTegn()},
   fikjop:()=>{const v=fiV,t=Date.now();if(venterPåFil()||ubrukt()+1e-6<GM.FI.PRIS||fiLev().some(b=>b.p===v.p||b.g===v.g)||v.p>=GM.FI.TOMT[fiHk()-1])return;$('dlg').close();fiGjor(F=>(F.b||=[]).push({id:t.toString(36),g:v.g,k:v.k,n:v.n,f:v.f,p:v.p,l:[[t,GM.FI.PRIS]],i:{}}),`${v.n} opens tomorrow.`)},
-  fiopp:id=>{const b=fiLev().find(b=>b.id===id),n=b?.l.length+1;if(!b||!fiAapen(b)||n>GM.FI.MAKS||venterPåFil()||ubrukt()+1e-6<fiPris(n))return;fiGjor(()=>b.l=[...b.l,[Date.now(),fiPris(n)]],`${fiNavn(b)} is level ${n} now.`);fiTegn()},
-  fihk:()=>{const h=fiHk();if(h>=GM.FI.HK.length||venterPåFil()||ubrukt()+1e-6<GM.FI.HK[h])return;fiGjor(F=>(F.h||=[]).push([Date.now(),GM.FI.HK[h]]),`Headquarters is level ${h+1} now.`)},
+  fiopp:id=>{if(dobbelt())return;const b=fiLev().find(b=>b.id===id),n=b?.l.length+1;if(!b||!fiAapen(b)||n>GM.FI.MAKS||venterPåFil()||ubrukt()+1e-6<fiPris(n))return;fiGjor(()=>b.l=[...b.l,[Date.now(),fiPris(n)]],`${fiNavn(b)} is level ${n} now.`);fiTegn()},
+  fihk:()=>{if(dobbelt())return;const h=fiHk();if(h>=GM.FI.HK.length||venterPåFil()||ubrukt()+1e-6<GM.FI.HK[h])return;fiGjor(F=>(F.h||=[]).push([Date.now(),GM.FI.HK[h]]),`Headquarters is level ${h+1} now.`)},
   fiselg:id=>{const b=fiLev().find(b=>b.id===id);if(!b||venterPåFil())return;const c=myRund(fiKost(b.l)*GM.FI.SALG);$('dlg').close();fiGjor(()=>b.s=[Date.now(),c],`${fiNavn(b)} is sold for ${mtFl(c)}.`)},
   fiansett:()=>{const v=fiV,o=fiHvem(v.id);if(venterPåFil()||!v.m||ubrukt()+1e-6<v.m||fiFolk().length>=GM.FI.FOLK[fiHk()-1]||fiFolk().some(a=>a.id===v.id))return;$('dlg').close();fiGjor(F=>(F.a||=[]).push({id:v.id,t:Date.now(),m:v.m,l:{}}),`${o.n} works for you now.`)},
   fislutt:id=>{const a=fiFolk().find(a=>a.id===id);if(!a||venterPåFil())return;const c=myRund(Math.max(0,fiNaa(kurser(),a)));$('dlg').close();fiGjor(()=>a.ut=[Date.now(),c],`${fiHvem(id).n} is done. You got ${mtFl(c)} back.`)}};

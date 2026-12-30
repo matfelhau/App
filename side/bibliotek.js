@@ -2,9 +2,14 @@
 // Hver oppføring fra måleskriptet: b=butikk, n=navn, d=mappe, id, gb, s=ok|venter|borte. Bare id-er i kjent form slipper gjennom.
 let BIB=[],bibKlar=false;
 // Verktøy som selges i spillbutikkene. De er ikke spill, om du ikke selv har valgt det.
-const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslessscaling','3dmark','soundpad','aseprite','blender','obsstudio','fpsmonitor','steamvr','vtubestudio','sharemouse','displayfusion','borderlessgaming','steamworkscommonredistributables','vroidstudio','warudo','animaze','unityhub']),erVerktoy=e=>VERKTOY.has(likt(e.n))||e.b==='Epic'&&/^(UE_\d|Unreal Engine)/i.test(e.n);
+const VERKTOY=new Set(['crosshairx','crosshairv2','wallpaperengine','losslessscaling','3dmark','soundpad','aseprite','blender','obsstudio','fpsmonitor','steamvr','vtubestudio','sharemouse','displayfusion','borderlessgaming','steamworkscommonredistributables','vroidstudio','warudo','animaze','unityhub','sharex','fences','start11','voicemod','krita','godotengine','gamemaker','rpgmakermv','rpgmakermz','virtualdesktop','fpsvr','xsoverlay','ovrtoolkit','livelywallpaper']),erVerktoy=e=>VERKTOY.has(likt(e.n))||e.b==='Epic'&&/^(UE_\d|Unreal Engine)/i.test(e.n)||e.b==='Steam'&&/ (dedicated server|(original )?soundtrack|OST)$/i.test(e.n);
 const BUTIKK={Steam:/^\d{1,20}$/,Epic:/^[\w.-]+:[\w.-]+:[\w.-]+$/,HoYoPlay:/^\w+$/,Xbox:/^[\w.-]+![\w.-]+$/};
-function bibSett(L){BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:butNavn(String(x.n),x.b),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);bibKlar=true;bibBlittSpill();bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
+// Er disken til et spill koblet fra, sier ikke Windows noe om spillet, for filene ligger på disken. Da beholdes det fra sist til disken er tilbake. Før diskene er kjent, beholdes alt som ligger på en disk ingen av de andre er på.
+const diskFor=d=>/^[a-z]:/i.exec(d||'')?.[0].toLowerCase()||'',diskMangler=d=>!!diskFor(d)&&!!info?.disks?.length&&!info.disks.some(x=>String(x[0]).toLowerCase().startsWith(diskFor(d)));
+const diskBehold=(gml,ny,nk)=>{const N=new Set(ny.map(nk)),P=new Set(ny.filter(e=>e.s!=='borte').map(e=>diskFor(e.d)));return gml.filter(e=>diskFor(e.d)&&!N.has(nk(e))&&!P.has(diskFor(e.d))&&(!info?.disks?.length||diskMangler(e.d)))};
+let bibRaa=null,egRaa=null;const bibDisker=()=>{if(bibRaa)bibSett(bibRaa);if(egRaa)egneSett(...egRaa)}; // når diskene blir kjent
+// Et spill som er flyttet, kan stå igjen på den gamle disken også. Da gjelder det som er klart.
+function bibSett(L){const gml=BIB;BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:butNavn(String(x.n),x.b),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);BIB.push(...diskBehold(gml,BIB,e=>e.b+':'+e.id).map(e=>({...e,s:'borte'})));{const M=new Map,nr=e=>['ok','venter','borte'].indexOf(e.s);for(const e of BIB){const f=M.get(bibId(e));if(!f||nr(e)<nr(f))M.set(bibId(e),e)}BIB=[...M.values()]}bibKlar=true;bibBlittSpill();bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
 const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
@@ -75,9 +80,9 @@ function bibLag(){
     const g=m?'m:'+m:'l:'+likt(al),x=G.get(g);if(x)x.k.push(e);else G.set(g,{n:al!==e.n?navnEkte(al):e.n,m,k:[e]})}
   for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:navnEkte(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   // Spill som ikke kom fra noen butikk, men som er installert.
-  for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if([...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
+  const AV=BIB.filter(e=>(store.butikkerAv||[]).includes(e.b));for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if(AV.some(k=>iMappen(d,k.d))||[...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
     const l=egetNavn(e.n),m=bibIMappe(S,n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
-    const g=m?'m:'+m:'l:'+likt(e.n),a=fraStart(m||e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k)}else G.set(g,{n:m?navnEkte(m):e.n,m,k:[k]})}
+    const g=m?'m:'+m:'l:'+likt(e.n),a=fraStart(m||e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:e.v?'borte':'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k);else if(e.v&&x.k.every(q=>!q.b&&!q.d))x.k=[k]}else G.set(g,{n:m?navnEkte(m):e.n,m,k:[k]})}
   egneLag(G,S);
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
@@ -99,17 +104,17 @@ const egetNavn=n=>likt(n).replace(/ii$/,'2');
 // Startmenyen slås opp én gang per spill, så navnene i den regnes ut bare når den er ny.
 let stNavnM=null;const stOpp=()=>{if(stNavnM?.L===start&&stNavnM.n===start.length)return stNavnM.M;const M=new Map;for(const a of start){const l=egetNavn(a.n);if(l&&!M.has(l))M.set(l,a)}stNavnM={L:start,n:start.length,M};return M};
 const fraStart=(n,e)=>{const l=egetNavn(n);return l&&((n==='Minecraft'?start.find(a=>egetNavn(a.n)===l||/^minecraft launcher$/i.test(a.n)):stOpp().get(l))||e?.d&&start.find(a=>a.id.toLowerCase().startsWith(e.d.toLowerCase()+'\\')&&!HJELP.test(a.n.toLowerCase())))};
-// Spill med egen installasjon, uten Steam, Epic, HoYoPlay eller Xbox: [{n: navn, d: mappen, p: programfilen, eller tom}]. Måleskriptet ser bare etter filene som viser at mappen er et spill laget med Unity eller Unreal, og åpner dem aldri.
+// Spill med egen installasjon, uten Steam, Epic, HoYoPlay eller Xbox: [{n: navn, d: mappen, p: programfilen, eller tom, v:1 når disken er koblet fra}]. Måleskriptet ser bare etter filene som viser at mappen er et spill laget med Unity eller Unreal, og åpner dem aldri.
 let EGNE=[];
 function egneSett(L,R=[],I=[]){
-  const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(n,d,p)=>{const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l);if(!x||!x.p&&p)ut.set(l,{n,d,p})};
+  const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(n,d,p,v)=>{const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l);if(!x||!x.p&&p)ut.set(l,{n,d,p,...(v?{v:1}:{})})};
   for(const x of L){const p=String(x?.p||''),f=p.split('\\').pop().replace(/\.exe$/i,'');if(!sti.test(p)||HJELP.test(f.toLowerCase())||FORAN.test(f.toLowerCase()))continue;const w=who({n:f,p,d:String(x.n||'')});if(!w||!['Spill','Annet'].includes(w[1]))continue;
     KJENT.add(p.toLowerCase());legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
   for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
-  for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'')}
+  for(const x of R){const d=String(x?.p||''),n=String(x?.n||'').trim(),f=FOLD.exec(d+'\\x\\');if(!sti.test(d)||!n)continue;const k=kjente.get(likt(n));if(x.u&&!diskMangler(d))continue;if(k||f&&!/launcher|client|connect|redist/i.test(n))legg(k||n,d,'',x.u)} // u: mappen finnes ikke
   // Spill der Windows bare vet navnet, for eksempel når det er launcheren som er installert. De står i Library med snarveien fra startmenyen.
   for(const n of I){const k=EGNEKJENT.get(likt(plNavn(n)));if(k)legg(k,'','')}
-  EGNE=[...ut.values()];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
+  const nye=[...ut.values()];EGNE=[...nye,...diskBehold(EGNE,nye.map(e=>({...e,s:e.v?'borte':'ok'})),e=>egetNavn(e.n)).map(e=>({...e,v:1}))];for(const e of EGNE)for(const n of Object.keys(store.apps)){const a=store.apps[n];if(a.c==='Annet'&&!a.u&&egetNavn(n)===egetNavn(e.n)){a.c='Spill';oktFraFoer(n);dirty=true}}
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.

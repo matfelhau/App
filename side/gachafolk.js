@@ -10,7 +10,9 @@ function gkTaImot(L,F){
 }
 function gkData(n){
   const spill=gkSpill(n);if(!spill||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(gkM.has(n))return gkM.get(n);
-  const M=new Map,E=gkL.filter(e=>e.spill===spill);for(const e of E)if(e.type!=='kamp'){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl};x.sist=Math.max(x.sist,e.kl)}
+  // «HuTao» og «Hu Tao» er den samme. Navnet i listen til spillet gjelder, ellers det som ble lest med flest mellomrom.
+  const L=gkL.filter(e=>e.spill===spill),R=new Map,kjent=k=>spill==='Genshin Impact'&&gkF[k]?1:0,rang=k=>kjent(k)*100+k.split(' ').length;for(const{k,type}of L)if(type!=='kamp'){const l=likt(k),f=R.get(l);if(!f||rang(k)>rang(f))R.set(l,k)}
+  const M=new Map,E=L.map(e=>{const k=e.type==='kamp'?e.k:R.get(likt(e.k));return k===e.k?e:{...e,k}});for(const e of E)if(e.type!=='kamp'){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl};x.sist=Math.max(x.sist,e.kl)}
   if(!E.length)return null;const P=[...M.values()].map(x=>{const f=spill==='Genshin Impact'&&gkF[x.navn]||[];return{...x,id:f[0]?gkId(x.navn):spill==='Neverness to Everness'&&/^[A-Za-z0-9 ]{2,38}$/.test(x.navn)&&x.karakter?'nt'+x.navn.replace(/ /g,''):x.navn,element:f[1]||x.karakter?.element||x.talenter?.element||'',vtype:f[2]||'',art:x.karakter?.art||'',rolle:x.karakter?.rolle||'',stj:f[3]||0,niva:x.karakter?.niva||0}}).sort((a,b)=>b.niva-a.niva||b.stj-a.stj||a.navn.localeCompare(b.navn));
   // Kampen sier nivået og den høyeste helsen til hver som var på banen. Er det akkurat én karakter som har hatt begge deler på siden sin, er det den. Ellers står det ikke noe navn.
   const hvem=([niva,hp])=>{const N=new Set(E.filter(e=>e.type==='karakter'&&e.d.niva===niva&&e.d.hp===hp).map(e=>e.k));return N.size===1?P.find(x=>x.navn===[...N][0]):null},K=E.filter(e=>e.type==='kamp'&&Array.isArray(e.d.hvem)).map(e=>{const H=e.d.hvem.filter(Array.isArray).map(hvem);return{...e,s:e.kl-(e.d.sek||0)*1e3,folk:[...new Set(H.filter(Boolean))],ukjent:H.some(x=>!x)}}).sort((a,b)=>b.kl-a.kl);

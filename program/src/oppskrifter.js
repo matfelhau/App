@@ -46,6 +46,8 @@ module.exports=({battlepass})=>{
     {re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,ny:144e5,fra:'sider'},{felt:'pass',fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
   const nyDag=o=>o.ny||108e5;
+  // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.
+  const innenDag=(o,kl0,kl)=>Math.min(kl,(Math.floor((kl0-nyDag(o))/864e5)+1)*864e5+nyDag(o)-1);
   const finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Utsnittet i bildets egne piksler. h er høyden på hele spillbildet, også når bare det øverste er hentet.
   const plass=(o,w,h)=>{const s=Math.min(w/1920,h/1080),[x,y,b,hh]=o.utsnitt,full=b>=1920;return full?[0,0,w,Math.round(hh*s)]:[Math.round(o.hoyre?w-(1920-x)*s:x*s),Math.round(y*s),Math.round(b*s),Math.round(hh*s)]};
@@ -104,7 +106,7 @@ module.exports=({battlepass})=>{
   function hendelser(o,L){
     // I Star Rail (fullt) er dagens oppdrag gjort når aktiviteten er 500. Om belønningen er hentet, står ikke der.
     // Dagen i Genshin og Star Rail skifter klokken 04 på serveren i Europa, som er 03 UTC. Belønningen hentes høyst én gang om dagen, så dagen er nøkkelen.
-    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet||o.fullt&&b.v===b.tak){const s=Math.floor((b.kl0-nyDag(o,b.kl0))/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:b.kl,fraKl:Math.max(s*864e5+nyDag(o,b.kl0),...L.filter(a=>a.kl<b.kl0&&!a.hentet&&!(o.fullt&&a.v===a.tak)).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
+    if(o.felt==='daglig'){const D=new Map;for(const b of L)if(b.hentet||o.fullt&&b.v===b.tak){const s=Math.floor((b.kl0-nyDag(o,b.kl0))/864e5),dag=new Date(s*864e5).toISOString().slice(0,10);if(!D.has(dag))D.set(dag,{type:'dailies',fast:dag,kl:innenDag(o,b.kl0,b.kl),fraKl:Math.max(s*864e5+nyDag(o,b.kl0),...L.filter(a=>a.kl<b.kl0&&!a.hentet&&!(o.fullt&&a.v===a.tak)).map(a=>a.kl)),id:b.id,t:b.t,utenfor:false,n:b.v,bevis:true})}return[...D.values()]}
     const ut=[];for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],h=(type,x)=>ut.push({type,kl:b.kl,fraKl:a.kl,id:b.id,t:b.t,utenfor:a.id!==b.id,...x});
       if(o.felt==='energi'){const min=(b.kl0-a.kl)/6e4,ventet=a.v>=a.tak?a.v:Math.min(a.tak,a.v+min/o.min),n=Math.round((ventet-b.v)/10)*10;if(n>=10)h('energi',{n,bevis:false,usikkert:a.v<a.tak&&a.v+min/o.min>=a.tak});else if(n<=-10)h('fylt',{n:-n,bevis:false})}
       else if(o.felt==='ukesboss'&&b.v<a.v)h('ukesboss',{n:a.v-b.v,igjen:b.v,bevis:true});
@@ -113,5 +115,5 @@ module.exports=({battlepass})=>{
       // En ekspedisjon kan også kalles tilbake, og kartet viser bare ett land, så dette er et tegn og ikke et bevis.
       else if(o.felt==='eksp'){if(b.v<a.v)h('eksp',{n:a.v-b.v,bevis:false});else if(a.igjenMin!==undefined&&b.igjenMin!==undefined&&a.kl+a.igjenMin*6e4<b.kl0)h('eksp',{bevis:false})}}
     return ut}
-  return{VERSJON,BAND,HEL,RUNDER,hendelser,SPILL,finnSpill,plass,ro,samle,enige,mulig,kjede};
+  return{VERSJON,BAND,HEL,RUNDER,hendelser,SPILL,finnSpill,plass,ro,samle,enige,mulig,kjede,innenDag};
 };

@@ -1,5 +1,34 @@
 [
  {
+  "v": "0.190.0",
+  "d": "2026-12-30T17:29Z",
+  "n": [],
+  "r": [
+   "Spending: subscriptions from the 29th, 30th or 31st no longer look like a new cost on the last day of a shorter month",
+   "Spending: MAYA doesn’t ask about a purchase you’ve already added yourself",
+   "Spending and League: a double press, or holding Enter, only counts for one row",
+   "League: Year shows it when two games are level",
+   "League: Best of seven no longer gets two matches that are the same when you merge games",
+   "Game Market: holding Enter on Buy, Sell or Upgrade counts once"
+  ]
+ },
+ {
+  "v": "0.189.0",
+  "d": "2026-12-30T16:54Z",
+  "n": [],
+  "r": [
+   "Library keeps games on a drive that isn’t connected, and doesn’t offer to install them again",
+   "Library: games you moved to another drive, soundtracks and removed games are shown correctly",
+   "Tools from Steam, like Crosshair X, no longer count as games. You can still choose it yourself",
+   "Events says so when the dates can’t be fetched, and tries again by itself",
+   "Game Market: deleting the hours of a game while you have a loan no longer gives you extra coins",
+   "Game Market: a double press on Buy, Sell or Upgrade counts once, and Automatic waits when the clock on your PC is wrong",
+   "Clips you bring back from the Recycle Bin, or move back to their folder, show up in Clips again",
+   "The same fight is no longer counted twice when two clips show it",
+   "Compare counts a session that goes past midnight on the last day of a month"
+  ]
+ },
+ {
   "v": "0.188.0",
   "d": "2026-12-30T15:28Z",
   "n": [],

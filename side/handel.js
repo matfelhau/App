@@ -16,7 +16,11 @@ function hnDel(K,g){
     `<div class="kjs"><button class="bt kjop" data-do="mkjop" ${dyr?sperret('Buy',!c&&maks?`You can afford ${nf(maks)}`:'You don’t have that many coins'):''}>Buy</button><button class="bt selg" data-do="mselg" ${sel?'':sperret('Sell',har?`You only have ${c?`${ettStor(har*p)} coins of it`:krAnt(har)}`:'You don’t own any shares in this one yet')}>${har&&sel===har?'Sell all':'Sell'}</button></div>`;
 }
 const ettStor=v=>Math.abs(v)<1e4?ett(v):mtal(v),hnPris=()=>nf(store.market.at(-1)[3],3);
+// Det andre trykket i et dobbelttrykk er ikke en handel til.
+const dobbelt=()=>globalThis.event?.detail>1;
+// Holdes Enter inne, trykkes knappen igjen og igjen. Bare det første trykket er en handel.
+document.addEventListener('keydown',e=>{if(e.repeat&&e.target.closest?.('[data-do=mkjop],[data-do=mselg],[data-do=fikjop],[data-do=fiopp],[data-do=fihk],[data-do=fiselg],[data-do=fiansett],[data-do=fislutt],[data-do=bnkta],[data-do=bnkbetal]'))e.preventDefault()},true);
 const HNDO={hnvis:k=>{hnVis=k;hnDelv=0;bsHusk('handel',k);draw()},mdel:d=>{hnDelv=+d;if(hnVis==='s')antall=Math.max(1,Math.floor(ubrukt()*d/naa(kurser(),hnG)+1e-9));draw()},
   mant:d=>{if(hnVis==='s'){hnDelv=0;antall=Math.max(1,antall+ +d)}else{const c=hnCoins(),s=hnSteg(+d<0?c-.01:c);hnDelv=0;hnC=Math.max(10,+d<0?Math.ceil(c/s-1-1e-9)*s:Math.floor(c/s+1+1e-9)*s)}draw()},
-  mkjop:()=>{if(klStopp())return;const g=hnG,K=kurser(),p=bsPris(K,g),n=hnVis==='c'?Math.min(hnAndeler(p),Math.floor(ubrukt()/p*1e6)/1e6):antall;if(handle(g,n,K)){hnNull();say(`Bought ${krAnt(n)} of ${cnNavn(g)} at ${hnPris()} coins.`)}else say('You don’t have enough coins for that.');draw()},
-  mselg:()=>{if(klStopp())return;const g=hnG,K=kurser(),n=(gmsPaa()?gmsSalg:hnSalg)(g,bsPris(K,g));if(n&&handle(g,-n,K)){hnNull();say(`Sold ${krAnt(n)} of ${cnNavn(g)} at ${hnPris()} coins.`)}else say('You don’t own that many shares.');draw()}};
+  mkjop:()=>{if(dobbelt()||klStopp())return;const g=hnG,K=kurser(),p=bsPris(K,g),n=hnVis==='c'?Math.min(hnAndeler(p),Math.floor(ubrukt()/p*1e6)/1e6):antall;if(handle(g,n,K)){hnNull();say(`Bought ${krAnt(n)} of ${cnNavn(g)} at ${hnPris()} coins.`)}else say('You don’t have enough coins for that.');draw()},
+  mselg:()=>{if(dobbelt()||klStopp())return;const g=hnG,K=kurser(),n=(gmsPaa()?gmsSalg:hnSalg)(g,bsPris(K,g));if(n&&handle(g,-n,K)){hnNull();say(`Sold ${krAnt(n)} of ${cnNavn(g)} at ${hnPris()} coins.`)}else say('You don’t own that many shares.');draw()}};
