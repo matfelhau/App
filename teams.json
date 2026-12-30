@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T00:15:23Z",
+ "updated": "2026-12-30T00:34:19Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Småting i Settings er klare for 0.172.0, venter på Test",
-   "updated": "2026-12-30T00:09:56Z",
+   "doing": "Speed check done, nothing slower. The Settings changes are approved for 0.172.0",
+   "updated": "2026-12-30T00:34:18Z",
    "log": [
+    [
+     "waiting",
+     "Småting i Settings er klare for 0.172.0, venter på Test",
+     "2026-12-30T00:09:56Z"
+    ],
     [
      "waiting",
      "New year, the music line and numbers on Overview are ready and tested",
@@ -112,11 +117,6 @@
      "working",
      "Nye Settings er sendt til Test. Kjører de siste prøvene",
      "2026-12-29T18:38:37Z"
-    ],
-    [
-     "working",
-     "Nye Settings: alle prøvene kjører, så går den til Test",
-     "2026-12-29T18:29:00Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
