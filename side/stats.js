@@ -19,7 +19,7 @@ const livTekst=f=>{const s=Math.floor(livSek(f)+1e-4),e=egenTid(Math.floor(s/60)
 const tidDelta=(m,w)=>{const d=visDiff(m,w);return`<span class="d ${d>0?'up':''}">${d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'}</span>`};
 function mestSpilt(I,tot){
   const e=pB(),N=len(),sk=skift(),A=group(e+N-1,e,'c:Spill','a'),W=sk?group(e+N-1+sk,e+sk,'c:Spill','a'):new Map;
-  const L=mestSort([...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>x[1]>=1||x[2]>=1).sort((a,b)=>b[1]-a[1]||b[2]-a[2]),I),V=alleSpill?L:L.slice(0,3),lenge=grafValg().sort==='n',U=L.filter(x=>uten.has(x[0])),mest=Math.max(1,...L.map(x=>x[1])),flere=L.length>1;
+  const L=mestSort([...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>x[1]>=1||x[2]>=1&&grafValg().sort==='e').sort((a,b)=>b[1]-a[1]||b[2]-a[2]),I),V=alleSpill?L:L.slice(0,3),lenge=grafValg().sort==='n',U=L.filter(x=>uten.has(x[0])),mest=Math.max(1,...L.map(x=>x[1])),flere=L.length>1;
   const under=U.length?`${dur(tot)}, without ${U.length===1?esc(U[0][0]):fl(U.length,'game')}`:sk?`Compared with ${førT()}`:`${fl(A.size,'game')}, ${plabI()}`;
   return hdr('Most played',under,`<div class="ctl">${U.length?'<button class="bt" data-do="tellalle">Count all</button>':L.length>3?`<button class="bt" data-do="allespill" aria-expanded="${alleSpill}">${alleSpill?'Show fewer':'Show all'}</button>`:''}${flere?sortKnapp():''}</div>`)+
     (V.map(([n,m,w])=>{const k=I.filter(x=>x.n===n).length,av=uten.has(n);

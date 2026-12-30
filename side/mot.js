@@ -1,4 +1,7 @@
 /* Hovedgrafen for perioden som er valgt, med perioden før eller de samme dagene i fjor som grå flate bak. Settes inn foran app.js av build.py. */
+// Kan en periode som fortsatt går, sammenlignes med den før? n er dagene fra den første til og med i dag. Ja fra den åttende dagen, altså når den har vart i sju hele. Før det måles en halv dag eller to mot hele dager.
+// Gjelder året, måneden og siden det siste kortet, og Music (msForrige). «This week» er unntatt, den måles mot de samme ukedagene. «Today» er som før.
+const MOTDAGER=7,mNok=n=>n>MOTDAGER;
 const iFjor=()=>skift()>0&&kanFjor()&&(motV==='a'||!ukeSkift()&&!prev());
 const førT=(uke='')=>{const n=len();return iFjor()?`the same ${n===7?'week':n===1?'day':'days'} last year`:ukeSkift()?n===7?'the week before':'the same days the week before':n===1?'the day before':uke&&n===7?'the week before':`the ${n} days before`};
 // Spillene i tiden du peker på, med ikon. Linjer som begynner med \u0001, får ikonet foran.
