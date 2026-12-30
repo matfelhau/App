@@ -41,7 +41,15 @@ jobs:
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.63.0; "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
           python3 side/build.py
       - env: { DEL: "${{ matrix.del }}" }
-        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node side/alle.js --del "$DEL/10"
+        run: |
+          # En prøve som ender med 0 ok, har ikke prøvd noe og er rød. Slutten av hver grønn prøve skrives ut, så tallet kan leses.
+          cat > "$RUNNER_TEMP/tell.js" <<'JS'
+          const fs=require('fs'),f='side/alle.js',s=fs.readFileSync(f,'utf8'),fra="feil||kode!==0?'FEIL':'OK';";
+          if(s.split(fra).length!==2)throw Error('alle.js er endret, tellingen må rettes');
+          fs.writeFileSync(f,s.replace(fra,"feil||kode!==0||tomPrøve(ut)?'FEIL':'OK';if(resultat==='OK')console.log('TELT',f,(ut.match(/^\\s*(ok|✓|✔)\\s/gim)||[]).length,'|',ut.trim().split('\\n').at(-1).slice(0,120));")+"\nfunction tomPrøve(ut){return !/^\\s*(ok|✓|✔)\\s/im.test(ut)&&/(^|[^\\d.,])0\\s+(ok|bestått|grønne|passed|av 0)(?![\\wæøå])/im.test(ut)}\n");
+          JS
+          node "$RUNNER_TEMP/tell.js"
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node side/alle.js --del "$DEL/10"
   # Prøver fra en annen gren på Windows. Meldingen har bare:prover, «sha <sha>» og «filer <side/x-test.js program/y-test.js>».
   prover:
     if: contains(github.event.head_commit.message, 'bare:prover')
