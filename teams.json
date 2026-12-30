@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:41:32Z",
+ "updated": "2026-12-30T11:43:06Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Reviewing how MAYA updates itself",
-   "updated": "2026-12-30T10:52:08Z",
+   "status": "waiting",
+   "doing": "Safer updates are ready for testing",
+   "updated": "2026-12-30T11:43:05Z",
    "log": [
+    [
+     "working",
+     "Reviewing how MAYA updates itself",
+     "2026-12-30T10:52:08Z"
+    ],
     [
      "idle",
      "Every game on Events has a real color, comes in 0.180.0",
@@ -472,11 +477,6 @@
      "working",
      "Building the calmer Events page with one color per game",
      "2026-12-30T05:55:03Z"
-    ],
-    [
-     "waiting",
-     "The new notifications work on Windows and are part of the next version",
-     "2026-12-30T05:47:31Z"
     ]
    ]
   },
