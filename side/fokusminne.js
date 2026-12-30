@@ -1,0 +1,32 @@
+/* Når det du sto på med tastaturet, blir tegnet på nytt eller forsvinner, går fokus tilbake til det samme eller til det nærmeste. Settes inn foran start.js av build.py.
+   Uten dette havner fokus på hele siden, og en skjermleser begynner forfra. Gjelder bare når du bruker tastaturet, så musa aldri får en ring eller et hint den ikke ba om.
+   Setter siden selv fokus etterpå, vinner den. */
+const FMLAG='dialog,#smeny,#mpop,#bfil,#vp,#aich,#npp,#nyo,#skp,.bpn,#side,#top',FMKAN='a[href],button,input,select,textarea,summary,[tabindex]';
+let fmTast=false,fmHist=[];
+addEventListener('keydown',()=>{fmTast=true},true);addEventListener('pointerdown',()=>{fmTast=false},true);
+const fmLagAv=e=>e.closest(FMLAG)?.matches('.bpn')?'.bpn':e.closest(FMLAG)?.id?'#'+e.closest(FMLAG).id:e.closest('#main')?'#main':'body';
+const fmVises=e=>(e.tabIndex>=0||e.matches('[data-hp],[data-ekt],[role=img]'))&&!e.disabled&&!e.closest('[inert],[hidden]')&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+// Det som skiller én knapp fra en annen, uten det som endrer seg når den trykkes på.
+const fmMerke=e=>e.tagName+[...e.attributes].filter(a=>/^(id|href|name|role|data-(?!tip|hp|v$))/.test(a.name)).map(a=>a.name+a.value).join();
+const fmLike=(lag,m)=>[...document.querySelectorAll(lag)].filter(r=>r.tagName!=='DIALOG'||r.open).flatMap(r=>[...r.querySelectorAll(FMKAN)]).filter(e=>(m===undefined||fmMerke(e)===m)&&fmVises(e));
+document.addEventListener('focusin',e=>{const t=e.target;if(t===document.body||!t.matches?.(FMKAN)&&t.tabIndex<0)return;const lag=fmLagAv(t);fmHist=fmHist.filter(h=>h.lag!==lag);fmHist.push({e:t,lag,sted:location.hash})});
+// Plassene regnes ut rett før noe tegnes på nytt, for da står alt der det sto.
+function fmHusk(){const h=fmHist.at(-1);if(!h||!fmTast||h.e!==document.activeElement)return;h.m=fmMerke(h.e);h.i=fmLike(h.lag,h.m).indexOf(h.e);h.j=fmLike(h.lag).indexOf(h.e)}
+for(const t of['keydown','focusin'])addEventListener(t,()=>queueMicrotask(fmHusk));
+function fmTilbake(){
+  if(!fmTast||document.activeElement!==document.body||!document.hasFocus())return;const D=document.querySelector('dialog[open]');
+  for(const h of fmHist.toReversed()){
+    if(D&&h.lag!=='#'+D.id&&h.lag!=='#smeny')continue;
+    if(h.e.isConnected&&fmVises(h.e)){if(h===fmHist.at(-1)&&!D)return;return h.e.focus({preventScroll:true})}
+    if(h.m===undefined)continue;const L=fmLike(h.lag,h.m),ny=L[h.i]||L[0]||(h.sted===location.hash||h.lag!=='#main'?(A=>A[Math.min(Math.max(0,h.j),A.length-1)])(fmLike(h.lag)):null);
+    if(ny)return ny.focus({preventScroll:true});
+    if(h.lag==='#main'){const o=document.querySelector('#head h1');if(o){o.tabIndex=-1;o.focus({preventScroll:true})}return}
+  }
+  if(D)fmLike('#'+D.id)[0]?.focus();
+}
+new MutationObserver(fmTilbake).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']});
+// Det som blir skjult uten å bli fjernet, mister fokus først når siden er tegnet ferdig.
+document.addEventListener('focusout',e=>{if(!e.relatedTarget)queueMicrotask(fmTilbake)});
+// Går du med Tab ut av noe som ligger over siden, lukkes det, så det aldri dekker det du står på. Det samme gjør et klikk utenfor.
+document.addEventListener('focusin',e=>{const t=e.target;if(!fmTast||!t.closest||t.closest('dialog,#smeny'))return;
+  if(mobApen&&t.closest('#main'))mobLukk();if(vApen&&!t.closest('#vk'))vLukk();if(bfAapen()&&!t.closest('#bfil,[data-do=bfapne]'))bfLukk()});
