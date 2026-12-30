@@ -70,7 +70,7 @@ function varselSjekk(){
   const likt2=JSON.stringify({...M,t:0})===JSON.stringify({...store.varselMinne,t:0});store.varselMinne=M;if(!likt2)dirty=true
 }
 /* ---------- Bjella og listen ---------- */
-const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n&&v.t!=='slipp'?ico(v.n):`<i class="vik ${t[2]}">${ic(t[1])}</i>`};
+const vIkon=v=>{const t=VTYPER.find(x=>x[0]===v.t);return v.n&&v.t!=='slipp'?ico(v.n):`<i class="vik ${t[2]}">${ic(v.id?.startsWith('torn-bank')?'coins':t[1])}</i>`};
 const vKl=v=>{const d=new Date(v.at);return`<span class="vkl">${p2(d.getHours())}:${p2(d.getMinutes())}</span>`},vPrikk=l=>`<u>${l?'':'<span class="vis0">Not read</span>'}</u>`;
 // En rad som bare åpner noe, er selv knappen. Det som gjør noe, som å oppdatere, har en egen knapp.
 function vRad(v){

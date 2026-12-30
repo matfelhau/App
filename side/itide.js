@@ -63,19 +63,19 @@ function itDaglig(){
 }
 // Spillene du har åpnet de siste to ukene. Har du selv bedt om beskjed om det samme banneret, kommer bare den (evlVarsle).
 function itBanner(){
-  const nå=Date.now(),N=new Set(gqOppgaver().map(o=>o.n));for(const x of evlAlle()){if(x.y!=='b'||!N.has(x.g)||!x.b||x.a>nå||x.b<=nå||x.b-nå>864e5||itSagt('b',x.i)&&!itFinnes('event'+x.i))continue;const T=`A banner ends ${key(x.b)===key(nå)?'today':'tomorrow'}`,s=`${vis(x.g)}, ${evlD(x.b)}`;if(itSagt('b',x.i)){if(store.varsler.find(v=>v.id==='event'+x.i).T.startsWith('A banner ends'))itTekst('event'+x.i,T,s);continue}itHusk('b',x.i,x.b);if(store.evdato?.f?.[x.i]==='b'||itFinnes('event'+x.i))continue;
+  const nå=Date.now(),N=new Set(gqOppgaver().map(o=>o.n));for(const x of evlAlle()){if(x.y!=='b'||!N.has(x.g)||!x.b||x.a>nå||x.b<=nå||x.b-nå>864e5||itSagt('b',x.i)&&!itFinnes('event'+x.i))continue;const T=`A banner ends ${key(x.b)===key(nå)?'today':'tomorrow'}`,s=`${vis(x.g)}, ${fmt(x.b,{day:'numeric',month:'short'})}`;if(itSagt('b',x.i)){if(store.varsler.find(v=>v.id==='event'+x.i).T.startsWith('A banner ends'))itTekst('event'+x.i,T,s);continue}itHusk('b',x.i,x.b);if(store.evdato?.f?.[x.i]==='b'||itFinnes('event'+x.i))continue;
     varsle('event',{id:'event'+x.i,n:x.g,T,s,k:['Show','#events'],kort:true})}
   for(const[i,t]of Object.entries(store.itide?.b||{}))if(t<nå){varselBorte(v=>v==='event'+i);if(t<nå-864e5)itGlem('b',i)}
 }
 // Steam skriver i sine egne filer når en oppdatering venter. For gacha-spillene kommer versjonene fra nyhetene deres.
-const itMnd=n=>{const m=key(Date.now()).slice(0,7);return Object.keys(store.days).some(k=>k.startsWith(m)&&store.days[k].a?.[n]>=1)};
+const itMnd=()=>{const m=key(Date.now()).slice(0,7),N=new Set;for(const k in store.days)if(k.startsWith(m))for(const[n,v]of Object.entries(store.days[k].a||{}))if(v>=1)N.add(likt(n));return N};
 function itOppdatering(){
-  const nå=Date.now(),B=bibliotek(),har=new Set;for(const x of B){const id='oppd-'+x.id;if(!nyttInn(x)){if(x.s==='ok')itGlem('o',x.id);continue}har.add(id);if(itSagt('o',x.id)||!navnene(x).some(itMnd))continue;itHusk('o',x.id);
+  const nå=Date.now(),B=bibliotek(),har=new Set,M=itMnd();for(const x of B){const id='oppd-'+x.id;if(!nyttInn(x)){if(x.s==='ok')itGlem('o',x.id);continue}har.add(id);if(itSagt('o',x.id)||!navnene(x).some(n=>M.has(n)))continue;itHusk('o',x.id);
     varsle('oppd',{id,n:x.n,T:`${visX(x)} has an update`,s:x.v.o>.01?`${opTekst(x).replace('Update, ','')} on Steam`:'Waiting on Steam',k:['Show','itspill'],kort:true})}
   // Er den lagt inn, er saken over. Er listen over spill ikke lest ennå, blir raden stående.
   if(B.some(x=>x.s==='ok'))varselBorte(i=>i.startsWith('oppd-')&&!i.startsWith('oppd-v:')&&!har.has(i));
   // evlAlle viser bare versjoner fra og med i dag, og mange kommer kvelden før hos oss.
-  for(const x of gqOrden().flatMap(g=>{const k=evlKilde(g);return k?evlL().filter(x=>x.k===k&&x.y==='v').map(x=>({...x,g,a:evlMs(x.a,g)})):[]})){if(!x.a||x.a>nå||nå-x.a>864e5||x.n==='Next version'||itSagt('o','v:'+x.i)||!itMnd(x.g))continue;itHusk('o','v:'+x.i,x.a);varsle('oppd',{id:'oppd-v:'+x.i,n:x.g,T:`${vis(x.g)} has an update`,s:`${x.n} is out`,k:['Show','#events'],kort:true})}
+  for(const x of gqOrden().flatMap(g=>{const k=evlKilde(g);return k?evlL().filter(x=>x.k===k&&x.y==='v').map(x=>({...x,g,a:evlMs(x.a,g)})):[]})){if(!x.a||x.a>nå||nå-x.a>864e5||x.n==='Next version'||itSagt('o','v:'+x.i)||!M.has(likt(x.g)))continue;itHusk('o','v:'+x.i,x.a);varsle('oppd',{id:'oppd-v:'+x.i,n:x.g,T:`${vis(x.g)} has an update`,s:`${x.n} is out`,k:['Show','#events'],kort:true})}
   for(const[k,t]of Object.entries(store.itide?.o||{}))if(k.startsWith('v:')&&t<nå-3*864e5){itGlem('o',k);varselBorte(i=>i==='oppd-'+k)}
 }
 const itAapne=id=>{const n=store.varsler?.find(v=>v.id===id)?.n;if(n)location.hash='spill/'+encodeURIComponent(n)};
