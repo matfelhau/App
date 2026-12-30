@@ -10,14 +10,16 @@ for(const[w,N]of Object.entries(P))for(const n of N){ak[id(n)]=['c',w,naa-n*6e4-
 husk[id(3)][0]=m('Tree','.claude','worktrees','x');fs.mkdirSync(m('Tree'),{recursive:true});fs.mkdirSync(m('Alfa','.maya','ideas'),{recursive:true});fs.writeFileSync(m('Alfa','.maya','ideas','one.json'),JSON.stringify({title:'A quiet idea'}));fs.mkdirSync(m('Moved here'));
 const L=path.join(H,'.claude','projects','moved');fs.mkdirSync(L,{recursive:true});fs.writeFileSync(path.join(L,'00000000-0000-4000-8000-'+id(5).slice(1)+'.jsonl'),JSON.stringify({type:'user',cwd:m('Moved here'),message:{role:'user',content:'Hi'}})+'\n');
 fs.writeFileSync(path.join(L,'00000000-0000-4000-8000-'+id(6).slice(1)+'.jsonl'),JSON.stringify({type:'user',cwd:m('Flyttet'),message:{role:'user',content:'Hi'}})+'\n'+['src/a.js','b.html'].map(f=>JSON.stringify({type:'assistant',message:{role:'assistant',content:[{type:'tool_use',name:'Write',input:{file_path:path.join(m('Flyttet'),f),content:'x'}}]}})).join('\n')+'\n');
-fs.writeFileSync(D+'/app/data.json',JSON.stringify({v:1,imported:true,days:{[dag]:{a:{Claude:30},h:Array(24).fill(0),ai:Object.keys(ak),ak}},sess:[],apps:{Claude:{c:'AI'}}}));fs.writeFileSync(D+'/aimapper.json',JSON.stringify(husk));
+// Et prosjekt der noe jobber akkurat nå, står på Projects uansett. Økten her er en time gammel.
+fs.utimesSync(path.join(L,'00000000-0000-4000-8000-'+id(6).slice(1)+'.jsonl'),naa/1e3-3600,naa/1e3-3600);
+fs.writeFileSync(D+'/app/data.json',JSON.stringify({v:1,imported:true,days:{[dag]:{a:{Claude:30},h:Array(24).fill(0),ai:Object.keys(ak),ak}},sess:[],apps:{Claude:{c:'AI'}},aipro:Object.fromEntries(Object.values(ak).map(x=>[x[1],{p:1}]))}));fs.writeFileSync(D+'/aimapper.json',JSON.stringify(husk));
 (async()=>{
   const a=await _electron.launch({executablePath:__dirname+'/node_modules/electron/dist/electron'+(win32?'.exe':''),args:['--no-sandbox',__dirname+'/src/main.js'],env:{...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:H,...(win32?{}:{ALTMULIG_PS:H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1');await vent(2500);
   if(await p.evaluate(()=>document.getElementById('dlg').open))await p.evaluate(()=>document.getElementById('dlg').close());
-  const N=()=>p.evaluate(()=>[...document.querySelectorAll('.iqnav button:not(.iqpan) .el')].map(e=>e.textContent).sort().join()),til=async(v,s=40)=>{for(let j=0;j<s*2;j++){if(await N()===v)return true;await vent(500)}return false};
-  await p.evaluate(()=>{location.hash='ai'});await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='aifane';b.dataset.id='aiide';document.body.append(b);b.click();b.remove()});
+  const N=()=>p.evaluate(()=>[...document.querySelectorAll('.aprk>b')].map(e=>e.textContent).sort().join()),til=async(v,s=40)=>{for(let j=0;j<s*2;j++){if(await N()===v)return true;await vent(500)}return false};
+  await p.evaluate(()=>{location.hash='ai'});await vent(500);await p.click('[data-do=aifane][data-id=aipro]');
   ok('bare de med en mappe som finnes',await til('Alfa,Moved,Tree'),await N());
-  const st=async n=>{await p.click(`.iqnav button:has-text("${n}")`);await vent(1500);return p.evaluate(()=>document.querySelector('.iqr').textContent)};
+  const st=async n=>{await p.click(`.aprk:has-text("${n}")`);await p.click('[data-do=pjsfane][data-id=ideer]');await vent(1500);const t=await p.evaluate(()=>document.querySelector('.iqr').textContent);await p.click('#nav [data-id=aipro]');return t};
   for(const n of['Tree','Moved','Alfa']){const t=await st(n);ok(n+' kan brukes',!/has moved/.test(t)&&(n==='Alfa'?/A quiet idea/:/Ideas for/).test(t),t)}
   if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/idemapper.png'});
   fs.renameSync(m('Alfa'),m('Gjemt'));ok('borte når mappen er borte',await til('Moved,Tree'),await N());ok('aldri «has moved»',!/has moved/.test(await p.evaluate(()=>document.querySelector('#main').textContent)));
