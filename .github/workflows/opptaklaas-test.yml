@@ -5,7 +5,7 @@ on:
     branches: ['claude/project-thread-h4btm9']
     paths: ['program/laas-app-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: 16da569865d7d8e5b0e92c2856423f1cbce9a1d1 }
+env: { NY: a1a4bf95490b91de0381b116a344d9f556bb9f53 }
 jobs:
   prove:
     runs-on: windows-latest
