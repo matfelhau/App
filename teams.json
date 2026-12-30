@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-30T14:54:51Z",
+ "updated": "2026-12-30T14:55:13Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Version 0.186.0 is with the test team",
-   "updated": "2026-12-30T14:51:52Z",
-   "next": "0.187.0 with fixes for Undo, notifications and more screens",
+   "status": "idle",
+   "doing": "0.186.0 is out",
+   "updated": "2026-12-30T14:55:12Z",
    "log": [
+    [
+     "waiting",
+     "Version 0.186.0 is with the test team",
+     "2026-12-30T14:51:52Z"
+    ],
     [
      "waiting",
      "Waiting for the next changes to be ready",
@@ -54,11 +58,6 @@
      "idle",
      "0.181.0 is out",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "working",
-     "Testing 0.182.0 with safer backups and music fixes",
-     "2026-12-30T11:36:23Z"
     ]
    ]
   },
