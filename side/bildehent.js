@@ -21,7 +21,7 @@ function bildeSteam(x){if(nettSp(x.n)&&!x.sa)return;const s=steamPaa(x);if(s||!o
 // Svarer nettet ikke, prøves det spillet igjen om en halvtime. Tre feil på rad betyr at nettet er borte, og da venter alle. Bildene av spill MAYA kjenner, hentes likevel.
 const BNFEIL=new Map;let bnTell=0,bnVent=0,bnRad=0;
 async function bnFinn(x){
-  if(nettSp(x.n)||has(BUTIKKB,x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||Date.now()<bnVent||playing())return;const f=BNAVN.get(x.n);if(f&&Date.now()-f[1]<(f[0]?30:3)*864e5||Date.now()-BNFEIL.get(x.n)<18e5)return;bnTell++;
+  if(nettSp(x.n)||has(BUTIKKB,x.n)||bnNei(x.n)||bildeSteam(x)||x.sa||egetBilde(x)||bnTell>=4||iVente(bnVent,18e5)||playing())return;const f=BNAVN.get(x.n);if(f&&alderNaa(f[1])<(f[0]?30:3)*864e5||alderNaa(BNFEIL.get(x.n))<18e5)return;bnTell++;
   const id=await bnSpor(x);if(id===null){if(++bnRad>=3){bnRad=0;bnVent=Date.now()+18e5}}else{bnRad=0;if(id)soft()}
 }
 // Svaret er id-en, tomt når spillet ikke finnes på Steam, eller null når nettet ikke svarte.
@@ -31,9 +31,9 @@ async function bnSpor(x){
 // Hvert spill på Steam får bildene sine hentet én gang, noen om gangen, og aldri mens du spiller. De lagres av core.js.
 let BHHAR=null,bhGang=false,bhVent=0;const BHFEIL=new Map,bhHusk=()=>{try{localStorage.setItem('altmulig-bildehent3',JSON.stringify([...BHHAR].slice(-5e3)))}catch{}};
 async function forhent(){
-  if(bhGang||!own||demo||!loaded||playing()||Date.now()<bhVent)return;if(!BHHAR){BHHAR=new Set;try{for(const k of JSON.parse(localStorage.getItem('altmulig-bildehent3')))BHHAR.add(String(k))}catch{}}
+  if(bhGang||!own||demo||!loaded||playing()||iVente(bhVent,6e5))return;if(!BHHAR){BHHAR=new Set;try{for(const k of JSON.parse(localStorage.getItem('altmulig-bildehent3')))BHHAR.add(String(k))}catch{}}
   hentEide();bhGang=true;bnTell=0;let n=0;
-  try{for(const x of[...synlige(),...slippVises().map(slippSpill)]){await bnFinn(x);const id=(bildeSteam(x)||{}).id||x.sa;if(!id||!/^\d{1,10}$/.test(id)||BHHAR.has(id)||Date.now()-BHFEIL.get(id)<18e5)continue;if(playing())break;
+  try{for(const x of[...synlige(),...slippVises().map(slippSpill)]){await bnFinn(x);const id=(bildeSteam(x)||{}).id||x.sa;if(!id||!/^\d{1,10}$/.test(id)||BHHAR.has(id)||alderNaa(BHFEIL.get(id))<18e5)continue;if(playing())break;
     // Kommer ett bilde ikke, skal det ikke holde igjen de andre. Det prøves igjen om en halvtime.
     try{for(const s of['/staa','','/scene'])if(!await desk.fs.readFile(`steambilde:${id}${s}`))await desk.fs.readFile(`varebilde:${id}${s}`);BHHAR.add(id)}catch{BHFEIL.set(id,Date.now())}if(++n>=4)break}
     if(n)bhHusk();if(!n&&!bnTell)bhVent=Date.now()+6e5}catch(e){bhVent=Date.now()+3e5;if(n)bhHusk()}finally{bhGang=false}

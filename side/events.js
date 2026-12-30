@@ -60,7 +60,7 @@ function evlFlyttVarsel(o,k,ny,har){
 }
 // To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
 async function evlHent(){
-  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>nå-(store.evdato?.t?.[k]||0)>=EVLHENT&&nå-(evlProvd[k]||0)>=18e5);if(!K.length)return;evlGang=true;
+  const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;
   try{for(const k of K){
     evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message))break;console.warn(e);continue}
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));

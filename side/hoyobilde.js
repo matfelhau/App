@@ -20,7 +20,7 @@ async function hoyoIkon(b){
 const hoyoUtsnitt=(x,f)=>{const b=!egetBilde(x)&&hoyoId(x);return b&&BIL.get('hoyo:'+b)?HOYOUT[b]?.[f]:undefined};
 function hoyoHusk(){if(hoyoSett)return;hoyoSett={};try{const o=JSON.parse(localStorage.getItem('altmulig-hoyobilde'));for(const k in o)if(Number.isFinite(o[k]))hoyoSett[k]=o[k]}catch{}}
 async function hentHoyo(){
-  if(hoyoGang||!own||demo||!loaded||playing()||Date.now()<hoyoVent)return;hoyoHusk();const b=[...new Set(synlige().map(hoyoId))].find(b=>b&&Date.now()-(hoyoSett[b]||0)>HOYOUKE);if(!b){hoyoVent=Date.now()+6e5;return}hoyoGang=true;
+  if(hoyoGang||!own||demo||!loaded||playing()||iVente(hoyoVent,18e5))return;hoyoHusk();const b=[...new Set(synlige().map(hoyoId))].find(b=>b&&alderNaa(hoyoSett[b]||0)>HOYOUKE);if(!b){hoyoVent=Date.now()+6e5;return}hoyoGang=true;
   try{let sist='';try{sist=(await hoyoLes(b))[0]}catch{}const r=JSON.parse(await desk.fs.readFile(`hoyobilde:${b}|${sist}`,'utf8'));
     if(r.b){const i=new Image;await new Promise((ja,nei)=>{i.onload=ja;i.onerror=()=>nei(Error('bilde'));i.src=r.b});const s=Math.min(1,1920/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
       await desk.fs.writeFile(hoyoFil(b),JSON.stringify([r.u,c.toDataURL('image/jpeg',.88)]),'utf8');BIL.delete('hoyo:'+b);soft()}

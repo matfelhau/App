@@ -52,7 +52,7 @@ function indeksSjekk(nå=Date.now()){if(demo||!loaded||nå-inSist<6e4&&nå>=inSi
 // Merkene på Steam, én gang per spill og aldri mens et spill er foran. Bare nummeret til spillet sendes, til Valve.
 let inHenter=false,inVent=0;
 async function inHent(nå=Date.now()){
-  if(inHenter||!own||demo||!loaded||playing()||nå<inVent||!desk?.fs)return;const A=[...new Set(Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(inSteam).filter(i=>/^\d+$/.test(i)&&!has(store.steamtype||{},i)))].slice(0,50);if(!A.length){inVent=nå+36e5;return}
+  if(inHenter||!own||demo||!loaded||playing()||iVente(inVent,36e5,nå)||!desk?.fs)return;const A=[...new Set(Object.keys(store.apps).filter(n=>catOf(n)==='Spill').map(inSteam).filter(i=>/^\d+$/.test(i)&&!has(store.steamtype||{},i)))].slice(0,50);if(!A.length){inVent=nå+36e5;return}
   inHenter=true;const for_=store;try{const r=JSON.parse(await desk.fs.readFile('steamtype:'+A.join(),'utf8'));if(store===for_&&r&&typeof r==='object'){const T={...store.steamtype};for(const i of A){const v=r[i];T[i]=Array.isArray(v)&&v.every(Number.isFinite)?[v[0]||0,v[1]||0]:[0,0]}store.steamtype=T;dirty=true;inSist=0}inVent=nå+6e4}catch{inVent=nå+36e5}finally{inHenter=false}
 }
 function renskIndeks(s){

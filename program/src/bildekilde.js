@@ -14,7 +14,7 @@ module.exports=d=>{
   // Er det flere med samme navn, tas det nesten alle spiller. Er det ikke klart hvilket det er, tas ingen, for et feil bilde er verre enn ikke noe bilde.
   const klart=L=>{const S=[...L].sort((a,b)=>b[2]-a[2]);return!S.length?'':S.length===1||S[0][2]>=500&&S[0][2]>=S[1][2]*10?S[0][0]:''};
   // Wikidata svarer med «for mange kall» når spørsmålene kommer tett, så de går ett om gangen med litt pause.
-  let wNeste=0;const w=async p=>{const v=wNeste-Date.now();wNeste=Math.max(Date.now(),wNeste)+(d.takt??1500);if(v>0)await new Promise(r=>setTimeout(r,v));return nettJson('www.wikidata.org','/w/api.php?'+new URLSearchParams({format:'json',...p}))};
+  let wNeste=0;const w=async p=>{const n=performance.now(),v=wNeste-n;wNeste=Math.max(n,wNeste)+(d.takt??1500);if(v>0)await new Promise(r=>setTimeout(r,v));return nettJson('www.wikidata.org','/w/api.php?'+new URLSearchParams({format:'json',...p}))};
   // Bare oppføringer med en id på Steam: [[navnene, id]].
   const wiki=async q=>{const I=((await w({action:'query',list:'search',srsearch:rot(q).replace(/["\\:]/g,' ').trim()+' haswbstatement:P1733',srlimit:'8'})).query?.search||[]).map(x=>x.title).filter(x=>/^Q\d+$/.test(x));if(!I.length)return[];
     const E=(await w({action:'wbgetentities',ids:I.join('|'),props:'claims|labels|aliases',languages:'en|mul'})).entities||{},id=e=>(e.claims?.P1733||[]).filter(x=>x.rank!=='deprecated').sort((a,b)=>(b.rank==='preferred')-(a.rank==='preferred')).map(x=>String(x.mainsnak?.datavalue?.value||'')).find(x=>/^\d{1,10}$/.test(x));

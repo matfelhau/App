@@ -121,7 +121,7 @@ function tnTid(E,nå){
 // tnG[dager]={t, d: [[dagen, {networth, strength …}]], feil}. Hentes bare når siden er åpen, og ligger i minnet. Programmet husker punktene i sin egen fil, så hvert punkt hentes én gang.
 let tnG={},tnGH=false;const tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
-  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Date.now()-g.t<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
+  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
   try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:g?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){

@@ -46,7 +46,7 @@ async function stHentFolk(){
 }
 function stTikk(){
   if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
-  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if(nå>=stNeste&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
