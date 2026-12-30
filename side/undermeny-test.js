@@ -41,7 +41,7 @@ async()=>{ // Tilbake og fram
   await p.goBack();await p.vent();q=await p.stil();ok('Back går til undersiden du var på',lik(q.merket,['okter/aar']),q);await p.goBack();await p.vent();ok('og til den før',lik((await p.stil()).merket,['okter/vaner']),await p.stil());await p.goForward();await p.vent();ok('Forward går fram igjen',lik((await p.stil()).merket,['okter/aar']));
   ok('uten oversikt er navnet foran streken bare tekst',!await p.locator('#head .tvei button').count()&&(await p.stil()).vei==='Sessions');await p.trykk('[data-nk="challenges/market"]');await p.trykk('#head .tvei button');ok('ellers går det til oversikten',lik((await p.stil()).merket,['challenges']));await p.context().close()},
 async()=>{ // AI: undersidene står rett i kolonnen
-  const p=await apne(1440);await p.til('ai');for(const k of['aisak','aipro','aiide','aitid','ainaa']){await p.trykk(`#nav [data-nk="ai/${k}"]`);const q=await p.stil();ok('AI '+k,lik(q.merket,['ai/'+k])&&q.vei==='AI'&&!q.faner,q)}ok('AI har ingen pil i kolonnen',!await p.locator('.undpil').count());await p.context().close()},
+  const p=await apne(1440);await p.til('ai');for(const k of['aipro','aitid','ainaa']){await p.trykk(`#nav [data-nk="ai/${k}"]`);const q=await p.stil();ok('AI '+k,lik(q.merket,['ai/'+k])&&q.vei==='AI'&&!q.faner,q)}ok('AI har ingen pil i kolonnen',!await p.locator('.undpil').count());await p.context().close()},
 async()=>{ // Et valg i toppfanene skal også huskes av sidemenyen.
   const p=await apne(1400);await p.til('okter');await p.trykk('[data-nk="okter/mnd"]');
   await p.setViewportSize({width:900,height:900});const f='#head [data-do=oktvis2][data-id=vaner]';await p.trykk(f);

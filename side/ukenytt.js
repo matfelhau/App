@@ -51,4 +51,4 @@ function upFmeny(id){
 function upFbruk(){
   const P=upF&&upForslag(upF.u);if(!P)return;upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k in P)for(const[n,m]of P[k])if(planPutt(k,n))planSettTid(k,n,m);return()=>{store.spilldag=g;store.spilltid=t}},'The plan for next week is saved.');
 }
-const UKNDO={ukalle:u=>{ukAlle=ukAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=w;if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};
+const UKNDO={ukalle:u=>{ukAlle=ukAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=aiVId(w);if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};

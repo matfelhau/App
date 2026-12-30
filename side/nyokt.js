@@ -3,7 +3,7 @@
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 // Et prosjekt der mappen er borte fra PC-en, er ikke med (IDEMAPPE i ideer.js). Det kommer tilbake av seg selv når mappen gjør det.
-const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:IDEMAPPE.get(p.w)||aiEgne(p.O).reduce((a,b)=>b.e>a.e?b:a).id}));
+const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:aiProOkt(p)}));
 const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
 async function nyApne(fra){
@@ -14,11 +14,11 @@ let nyUtkast='';
 function nyLukk(){if(!NY)return;nyUtkast=$('nyf')?.value||'';NY=null;nyTegn();$('aiveny')?.focus({preventScroll:true})}
 function nyTegn(){
   let e=$('nyo');if(!NY){e?.remove();return}
-  if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New session');e.innerHTML=`<header><h2>New session</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p>${sfHtml('nyf','nysend','Your first message')}</footer>`;document.body.append(e);acPlass();$('nyf').value=nyUtkast;nyUtkast='';sfHoyde('nyf',260)}
-  const P=nyProsjekter(),med=P.some(p=>p.w===NY.w),n=aiProg(NY.k),mangler=!nyFinnes(NY.k),f=document.activeElement?.dataset,h=`<section><h3>Project</h3><div class="nyp">${(med||!NY.w?P:[{w:NY.w,id:NY.fra},...P]).slice(0,8).map(p=>`<button data-do="nypro" data-id="${esc(p.id)}" aria-pressed="${p.w===NY.w}">${aiMerke(p.w)}<span class="el">${esc(p.w)}</span></button>`).join('')}<button data-do="nymappe">${ic('folder-open')}<span class="el">Another folder…</span></button></div></section>
+  if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New chat');e.innerHTML=`<header><h2>New chat</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p>${sfHtml('nyf','nysend','Your first message')}</footer>`;document.body.append(e);acPlass();$('nyf').value=nyUtkast;nyUtkast='';sfHoyde('nyf',260)}
+  const P=nyProsjekter(),med=P.some(p=>p.w===NY.w),n=aiProg(NY.k),mangler=!nyFinnes(NY.k),f=document.activeElement?.dataset,h=`<section><h3>Project</h3><div class="nyp">${(med||!NY.w?P:[{w:NY.w,id:NY.fra},...P]).slice(0,8).map(p=>`<button data-do="nypro" data-id="${esc(p.id)}" aria-pressed="${p.w===NY.w}"${aiStiHint(p.w)}>${aiMerke(p.w)}<span class="el">${esc(aprNavn(p.w))}</span></button>`).join('')}<button data-do="nymappe">${ic('folder-open')}<span class="el">Another folder…</span></button></div></section>
    <section><h3>With</h3><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button data-do="nyk" data-id="${k}" aria-pressed="${NY.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}</div>${mangler?`<p class="m">${n} wasn’t found on this PC. <a class="under" href="${NY.k==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">How to install it</a></p>`:''}</section>`,R=e.querySelector('.acr');
   if(R.acH!==h){R.acH=h;R.innerHTML=h;if(f?.do)[...R.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true})}
-  const T=$('nyf');T.placeholder=NY.w?`What should ${n} do in ${NY.w}?`:'Choose a project first';T.readOnly=NY.sender;$('nyer').textContent=NY.feil;
+  const T=$('nyf');T.placeholder=NY.w?`What should ${n} do in ${aprNavn(NY.w)}?`:'Choose a project first';T.readOnly=NY.sender;$('nyer').textContent=NY.feil;
   const spill=!!playing(),vindu=/^[cx][0-9a-f]{12}$/.test(NY.fra||'')?'<button class="sfu" data-do="nyvindu">Open in a window instead</button>':'',plan=vindu||mangler?null:sfForst(NY.k);
   sfTegn('nyf',{t:'Start',spill,av:spill||NY.sender||mangler||!NY.fra||!T.value.trim(),v:NY.sender?sfV(aySpinn,`Starting ${n}`):spill?sfV('','Close the game to start'):vindu?sfV('','',{k:vindu}):plan});
 }
@@ -34,7 +34,7 @@ async function nySend(){
 }
 // Skyøktene ligger i Claude-appen, og assistenten din i ChatGPT-appen. Nettleseren brukes bare når appen ikke finnes, og du sier ja.
 const nyNett=(n,u,t)=>box(`${n} isn’t on this PC`,`<p class="m">${t}</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="nynett" data-id="${u}">Open in the browser</button></div>`);
-async function nySky(hva){let s='feil';try{s=await desk.fs.writeFile('aiapp:','sky')}catch{}if(s==='ok')say(hva==='app'?'Opening the Claude app.':'Opening the Claude app. Your cloud sessions are in the list there.');else if(s==='uten')nyNett('The Claude app','https://claude.ai/code','Cloud sessions run at Anthropic, so MAYA can’t show them itself.');else say('Windows couldn’t open the Claude app. Try to open it yourself first.')}
+async function nySky(hva){let s='feil';try{s=await desk.fs.writeFile('aiapp:','sky')}catch{}if(s==='ok')say(hva==='app'?'Opening the Claude app.':'Opening the Claude app. Your cloud chats are in the list there.');else if(s==='uten')nyNett('The Claude app','https://claude.ai/code','Cloud chats run at Anthropic, so MAYA can’t show them itself.');else say('Windows couldn’t open the Claude app. Try to open it yourself first.')}
 // Den nye ChatGPT-appen heter «ChatGPT» og har id-en til Codex. Den gamle heter ChatGPT Classic.
 const nyGpt=()=>start.find(a=>a.id.startsWith('OpenAI.Codex_')&&/^chatgpt$/i.test(a.n))||start.find(a=>/^chatgpt$/i.test(a.n))||start.find(a=>/^chatgpt classic$/i.test(a.n));
 function nyGptApne(){const a=nyGpt();if(a)launch({n:'ChatGPT',u:'app:'+a.id});else nyNett('The ChatGPT app','https://chatgpt.com','MAYA didn’t find it among your programs.')}

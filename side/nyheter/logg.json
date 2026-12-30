@@ -1,5 +1,62 @@
 [
  {
+  "v": "0.180.0",
+  "d": "2026-12-30T10:32Z",
+  "n": [],
+  "r": [
+   "Recording: turning off Microphone, Sound from Discord or Camera now stops it at once, also in the middle of a recording",
+   "Recording: if the download MAYA needs fails, it waits longer between tries",
+   "Two folders with the same name no longer get mixed up on the AI page",
+   "Undo after Choose another folder brings back the folder you had before",
+   "Games that were gray on Events have a color of their own"
+  ]
+ },
+ {
+  "v": "0.179.0",
+  "d": "2026-12-30T09:36Z",
+  "n": [],
+  "r": [
+   "A new month or year is compared only after seven days, on Time and stats, PC time and Music",
+   "League gives no points before something is played in the week",
+   "Sessions says “Went on into 2027” when a streak continues after New Year",
+   "Cards round hours down, and Race says who gets there first until someone has",
+   "Your week, Most used and Spending leave out numbers that mean nothing until you have played or used something",
+   "Projects whose folder is gone are under Moved folders in the menu with three dots"
+  ]
+ },
+ {
+  "v": "0.178.0",
+  "d": "2026-12-30T08:19Z",
+  "n": [
+   "A new AI page: Now shows what needs you, what is working and what is your turn",
+   "Projects are colored cards. Open one for its Chats, Ideas, Issues and Time, or give it your own name, icon and color",
+   "Small folders are kept together under Other folders, and you can hide a project without deleting anything"
+  ],
+  "r": [
+   "Your projects are in the menu, without the long list of sessions",
+   "Board, Tree and Timeline are under Change view",
+   "Game Market on Arcade shows the games that are moving",
+   "On weekends in All stats is empty until Saturday"
+  ]
+ },
+ {
+  "v": "0.177.0",
+  "d": "2026-12-30T07:50Z",
+  "n": [
+   "The menu has new colors, from violet to pink, with a white button that glides to the page you open. If you picked a color before, choose Violet to pink under Look",
+   "Home shows your shortcuts with their names",
+   "Maya asks which game, song or artist you meant when it doesn’t catch the name"
+  ],
+  "r": [
+   "The timeline on Events moves together with the panel, and long names are no longer cut off",
+   "List, Calendar and Live stay in the same place on Up next",
+   "Arcade and War show whole names of games",
+   "The date on Overview is readable in high windows too",
+   "Escape in a menu no longer ends editing Overview",
+   "Ask Maya counts AI time the same way as the AI page"
+  ]
+ },
+ {
   "v": "0.176.0",
   "d": "2026-12-30T07:00Z",
   "n": [

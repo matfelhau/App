@@ -1,7 +1,7 @@
 /* Fortsett en økt i Claude Code eller Codex, og beskjeden når en økt har stoppet. Settes inn foran start.js av build.py. */
 // Siden kjenner bare id-en økta har i listen (c eller x, og de tolv siste tegnene). Hele id-en og mappen leser core.js selv, og de kommer aldri hit.
 // store.aistille=[prosjekter det ikke skal sies fra om]. store.aistopp=[{id, w: prosjektet, t: når, m: minutter, sp: under et spill}] er øktene i raden under bjella, nyeste først.
-const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>w||'No folder';
+const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>aprNavn(w);
 let aiMelding=null;const aiSagt=new Map;let aiSpurt0=0,aiVaaken=0; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
 // Det kan bare ta en stund å åpne vinduet første gang, så et nytt trykk imens gjør ingenting.
 let aiVent=false;
@@ -9,8 +9,8 @@ async function aiGjor(id,hva,velg){
   if(aiVent||!own)return;aiVent=true;let s='feil';try{s=await desk.fs.readFile(`aiokt:${id}|${hva}${velg?'|velg':''}`)}catch{}aiVent=false;aiMelding=null;
   const w=aiAlleOkter().find(o=>o.id===id)?.w||'';
   if(s==='ok'&&(hva==='husk'||hva==='glem')){ideMapT=0;await ideMapper();if(hva==='husk'){undone=()=>{aiGjor(id,'glem')};say(`MAYA uses that folder for ${aiW(w)} from now on.`,true)}}
-  else if(s==='ok'){if(hva!=='mappe')say(hva.startsWith('ny')?`Opening a new session in ${velg?'the folder':aiW(w)}.`:`Opening the session in ${velg?'the folder':aiW(w)}.`)}
-  else if(s==='opptatt')say('This session is still working, or it stopped less than two minutes ago.');
+  else if(s==='ok'){if(hva!=='mappe')say(hva.startsWith('ny')?`Opening a new chat in ${velg?'the folder':aiW(w)}.`:`Opening the chat in ${velg?'the folder':aiW(w)}.`)}
+  else if(s==='opptatt')say('This chat is still working, or it stopped less than two minutes ago.');
   else if(s!=='avbrutt'){aiMelding={id,hva,s,w};if(page!=='ai')AIDO.ais()}
   if(page==='ai')draw();
 }
@@ -21,13 +21,13 @@ const aiAlleOkter=()=>aiOkter(Math.max(0,aiAlder()),0);
 // Hva som mangler, over øktene i prosjektet det gjelder.
 function aiMangler(L){
   const f=aiMelding;if(!f||!L.some(o=>o.id===f.id))return'';const andre=L.find(o=>o.id!==f.id&&o.id[0]===f.id[0]&&Date.now()-o.e<12096e5),P=aiProg(/^ny[cx]$/.test(f.hva)?f.hva[2]:f.id);
-  const[i,t,k,c]=f.s==='flyttet'?['folder-x',`Can’t find the folder for ${esc(aiW(f.w))}. It may have been moved.`,`<button class="bt" data-do="aivelg">Choose the folder</button>`,'or']:f.s.startsWith('borte')?['terminal',`${P} has deleted its log of this session, so it can’t be opened again.`,andre||f.s==='bortemappe'?`<button class="bt" data-do="ainy" data-id="${f.s==='bortemappe'?f.id:andre.id}">New session here</button>`:'','bl']:f.s==='uten'?['download',`${P} wasn’t found on this PC.`,`<a class="bt" href="${f.id[0]==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">${ic('arrow-up-right')}How to install it</a>`,'or']:['triangle-alert','Windows couldn’t open it. Try again in a moment.','','or'];
+  const[i,t,k,c]=f.s==='flyttet'?['folder-x',`Can’t find the folder for ${esc(aiW(f.w))}. It may have been moved.`,`<button class="bt" data-do="aivelg">Choose the folder</button>`,'or']:f.s.startsWith('borte')?['terminal',`${P} has deleted its log of this chat, so it can’t be opened again.`,andre||f.s==='bortemappe'?`<button class="bt" data-do="ainy" data-id="${f.s==='bortemappe'?f.id:andre.id}">New chat here</button>`:'','bl']:f.s==='uten'?['download',`${P} wasn’t found on this PC.`,`<a class="bt" href="${f.id[0]==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">${ic('arrow-up-right')}How to install it</a>`,'or']:['triangle-alert','Windows couldn’t open it. Try again in a moment.','','or'];
   return`<div class="aimg ${c}" role="status">${ic(i)}<span>${t}</span>${k}<button class="bt liten ikon" data-do="ailukk" aria-label="Close" title="Close">${ic('x')}</button></div>`;
 }
-const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this session" title="More for this session">${ic('ellipsis')}</button>`:'';
+const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.id}" aria-haspopup="menu" aria-label="More for this chat" title="More for this chat">${ic('ellipsis')}</button>`:'';
 function aiMeny(id){
   const o=aiAlleOkter().find(o=>o.id===id);if(!o)return;const W=aiW(o.w),st=(store.aistille||[]).includes(o.w||''),opp=aiNaa(o),r=document.querySelector(`[data-do=aimer][data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
-  meny([['message-circle',opp?'Open this session':'Continue this session',()=>acApne(id)],['plus',o.w?`New session in ${W}`:'New session here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),...aiVekkValg(id),
+  meny([['message-circle',opp?'Open this chat':'Continue this chat',()=>acApne(id)],['plus',o.w?`New chat in ${W}`:'New chat here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),...aiVekkValg(id),
     ...(o.w!==null&&vValg('ai').m?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
 }
 /* ---------- Beskjeden når en økt har stoppet ---------- */
@@ -53,7 +53,7 @@ function aiSjekk(nå=Date.now()){
 function aiRad(L,ny,angret){
   const før=(store.varsler||[]).find(v=>v.id==='ai')||angret;store.aistopp=L.length?L:undefined;dirty=true;varselBorte(id=>id==='ai');if(!L.length||!ny&&!før)return;
   const P=[...new Set(L.map(s=>aiW(aiS(s.w))))],K=[...new Set(L.map(s=>aiProg(s.id)))],n=K.length>1?'AI':K[0],sp=L.every(s=>s.sp),ko=S=>S.length>3?[...S.slice(0,2),`${S.length-2} more`]:S;
-  const T=sp?`${n==='AI'?'Your AI sessions':n} stopped while you played`:L.length>1?`${L.length} ${n} sessions have stopped`:`${n} has stopped`;
+  const T=sp?`${n==='AI'?'Your AI chats':n} stopped while you played`:L.length>1?`${L.length} ${n} chats have stopped`:`${n} has stopped`;
   varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(aiS(s.w))} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(aiS(L[0].w))}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
   if(!ny){const v=(store.varsler||[]).find(v=>v.id==='ai');if(v){v.at=før.at;v.l=før.l;store.varsler=[...store.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}}
 }

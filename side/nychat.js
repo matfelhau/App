@@ -31,7 +31,7 @@ const ncTit=r=>{if(r.id[0]!=='x')return'';const m=ncMor(r.id);if(m?.[1].tittel)r
 // Et spill bak et annet vindu teller også.
 const ncSpill=()=>!!playing()||synlige().some(spillApent),ncTegn=()=>{acTegn();if(page==='ai')soft()};
 async function ncApne(id){
-  const x=ncO.get(id);if(!x||ncGaar.has(id)||ncSpill())return;{const e=[...document.querySelectorAll('.ayk .ncl [data-do=ncapne]')].find(b=>b.dataset.id===id)?.closest('.ncl').querySelector('span');if(e)ncHoy.set(id,e.offsetHeight)}const videre=fmNeste(),sted=document.activeElement?.closest('#aich')?'#aich .ncl button':`.ayk[data-ay="${id}"] .ncl button`;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
+  const x=ncO.get(id);if(!x||ncGaar.has(id)||ncSpill())return;{const e=[...document.querySelectorAll(':is(.ayk,.aprc) .ncl [data-do=ncapne]')].find(b=>b.dataset.id===id)?.closest('.ncl').querySelector('span');if(e)ncHoy.set(id,e.offsetHeight)}const videre=fmNeste(),sted=document.activeElement?.closest('#aich')?'#aich .ncl button':`:is(.ayk,.aprc)[data-ay="${id}"] .ncl button`;ncGaar.add(id);ncTegn();let s='feil';try{s=await desk.fs.writeFile('ainyapne:',id)}catch{}
   // Et svar som ble hentet før trykket, skal ikke legge seg over det nye.
   acSporK=++acKall;acHenter=false;acSist=0;await acHent();ncGaar.delete(id);ncTegn();videre(document.querySelector(sted));
   if(s==='brukt')say(`#${x.nr} already has a chat.`);else if(s==='spill')say('MAYA doesn’t open anything while a game is open.');else if(!has(NCU,s)&&s!=='opptatt')say('This can’t be opened from here any more.');
