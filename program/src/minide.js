@@ -33,9 +33,11 @@ module.exports=d=>{
   // Det som ikke er framme ennå: svar som ikke er lagret i git, eller som ikke er sendt.
   const usendt=async()=>{const a=await git(M,['status','--porcelain','--',...MINE]);if(a.t.trim())return true;return+(await git(M,['rev-list','--count','@{upstream}..HEAD'])).t>0};
   const egne=async()=>{const u=path.join(M,'own');if(!await mappe(u))return[];const ut=[];for(const f of(await P.readdir(u)).filter(f=>/\.json$/.test(f)).slice(0,MAKS)){const id=f.slice(0,-5),o=ID.test(id)&&await les(path.join(u,f)),n=ren(o?.title,200);if(n)ut.push({id,n,t:Date.parse(o.at)||0})}return ut.sort((a,b)=>b.t-a.t)};
+  // maya.json er frivillig: {project: lenken til prosjektet ditt på claude.ai}, så telefonen ved bjella finner den selv.
+  const ring=async()=>{const u=(await les(path.join(M,'maya.json')))?.project;return typeof u==='string'&&/^https:\/\/claude\.ai\/(code\/)?project\/[\w-]{8,80}$/.test(u)?u:''};
   const liste=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const o=await les(path.join(M,'todo.json')),sett=new Set,T=[];
     for(const x of(Array.isArray(o?.items)?o.items:[]).slice(0,2000)){const id=String(x?.id||''),n=ren(x?.n,200);if(!ID.test(id)||!n||sett.has(id))continue;sett.add(id);T.push({id,n,a:ren(x.area,40),st:STEG.includes(x.st)?x.st:'planned',q:ren(x.q,300),fra:ID.test(x.from||'')?x.from:''})}
-    return JSON.stringify({st:'ok',T,E:await egne(),usendt:await usendt(),sist,feil})};
+    return JSON.stringify({st:'ok',T,E:await egne(),usendt:await usendt(),ring:await ring(),sist,feil})};
   // En idé du skriver selv. Tom tekst tar den bort igjen (Undo).
   const egen=async t=>{const o=JSON.parse(t);if(!ID.test(o.id||''))throw Error('EINVAL: idea');if(!await koblet())return'uten';const u=path.join(M,'own');await klargjor(M);if(!await mappe(u))return'feil';const f=path.join(u,o.id+'.json'),n=ren(o.n,200);try{if(!n){await P.rm(f,{force:true});return'ok'}const ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,JSON.stringify({title:n,at:new Date().toISOString()},null,1),{flag:'wx'});await P.rename(ny,f);return'ok'}catch{return'feil'}};
   return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen},FRA,mappe:async()=>await koblet()?ROT:''};
