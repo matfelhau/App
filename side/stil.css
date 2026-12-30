@@ -1815,3 +1815,6 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(min-width:641px){.skl>li{content-visibility:auto;contain-intrinsic-size:auto 48px}}
 /* Den første økten i et spill, mens den er i gang (spillside.js). */
 .sgfo{display:grid;gap:4px}.sgfo h2{display:flex;align-items:center;gap:10px;margin:0 0 6px}.sgfo>b{font-size:40px;line-height:46px;font-weight:500;letter-spacing:-.02em}.sgfo p{margin:0}
+/* Toppen på siden for et spill er like høy som på de andre sidene, og plassen står på linje med navnet. */
+@media(min-width:601px){#head:not(.hbi):has(>div>.tvnavn){min-height:84px;padding-block:0}}.tvnavn.over~.sgpl{align-self:flex-end;margin-bottom:3px}
+@media(max-width:600px){.ss button{justify-content:center;text-align:center}}

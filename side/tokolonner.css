@@ -42,3 +42,5 @@
 @media(max-width:480px){#app[data-meny=mob] #top:has(#brk:not([hidden])) #mobk{padding-left:14px}}
 /* Kolonnen med farge skyver tallene øverst litt til høyre, så søkefeltet er litt smalere der det er trangest. */
 @container style(--rv:1){@media(min-width:1280px) and (max-width:1360px){#app #top:has(#tpt:not([hidden]))>#sf:not(.stor){width:400px}}}
+/* I et smalt vindu går navnet på siden foran luften mellom knappene, så det ikke kuttes. */
+@media(max-width:480px){#app[data-meny=mob] #top{gap:1px}#app[data-meny=mob] #top::after{width:0}#app[data-meny=mob] #top>#where{flex:0 1 auto;min-width:0;max-width:none}#app[data-meny=mob] #mobk{max-width:100%}#app[data-meny=mob] #mobk .el{max-width:none}}
