@@ -21,12 +21,14 @@ const aprErMaya=w=>!!w&&(w===APRMAYA||w===aprMayaW()),aprMed=()=>own&&!demo&&(ap
 const aprNavn=w=>aprS(w).n||(w===APRMAYA||w&&w===aprMappe?'MAYA':w||'No folder'),aprIkon=w=>aprS(w).i||(w===APRMAYA||w&&w===aprMappe?'sparkles':w?'folder':'terminal');
 // Lilla er MAYA sin. De andre får en farge ingen av prosjektene har, så lenge det finnes en, og beholder den på denne PC-en. Det du velger selv, går foran.
 let aprF={};try{const x=JSON.parse(localStorage.getItem('altmulig-prosjektfarge'));if(loggObj(x))for(const w in x)if(x[w]>0&&x[w]<8)aprF[w]=x[w]}catch{}
+// Eksemplene i demoen får farger i minnet, så de aldri tar fargene til dine egne prosjekter.
+let aprFD={};
 function aprNr(w){
-  const s=aprS(w).f;if(s!==undefined)return s;if(w===APRMAYA||w&&w===aprMappe)return 0;if(has(aprF,w))return aprF[w];const F=aiFarger();
+  const s=aprS(w).f;if(s!==undefined)return s;if(w===APRMAYA||w&&w===aprMappe)return 0;const ekte=own&&!demo,H=ekte?aprF:aprFD;if(has(H,w))return H[w];const F=aiFarger();
   const P=aprAlle().filter(aprEr).filter(p=>!aprErMaya(p.w)).sort((a,b)=>(F.get(a.w)??1/0)-(F.get(b.w)??1/0));if(!P.some(p=>p.w===w))return 1+(F.get(w)??0)%7;
-  const N=[0,0,0,0,0,0,0,0],brukt=p=>aprS(p.w).f??aprF[p.w];for(const p of P)if(brukt(p)!==undefined)N[brukt(p)]++;
-  for(const p of P)if(brukt(p)===undefined){let m=1;for(let i=2;i<8;i++)if(N[i]<N[m])m=i;aprF[p.w]=m;N[m]++}
-  try{localStorage.setItem('altmulig-prosjektfarge',JSON.stringify(aprF))}catch{}return aprF[w];
+  const N=[0,0,0,0,0,0,0,0],brukt=p=>aprS(p.w).f??H[p.w];for(const p of P)if(brukt(p)!==undefined)N[brukt(p)]++;
+  for(const p of P)if(brukt(p)===undefined){let m=1;for(let i=2;i<8;i++)if(N[i]<N[m])m=i;H[p.w]=m;N[m]++}
+  if(ekte)try{localStorage.setItem('altmulig-prosjektfarge',JSON.stringify(H))}catch{}return H[w];
 }
 const aprFlis=w=>`<i class="aim" style="--f:${APRPAL[aprNr(w)]}">${ic(aprIkon(w))}</i>`;
 /* ---------- Hva som er et prosjekt ---------- */
