@@ -19,8 +19,8 @@ setInterval(skHent,6e4);
 // Sakene i de fire prosjektene du brukte sist, hentes også mens du er et annet sted i MAYA, så de er klare når du kommer. Sier GitHub nei, venter vi en time, og et lager vi ikke får lese, står over et døgn.
 const SKBAK=new Map;let skBakT=0,skBaker=false;
 async function skBak(){
-  if(skBaker||!own||demo||!loaded||playing()||Date.now()<skBakT)return;skBaker=true;
-  try{await skRep();const v=skVelg()?.r,L=[...new Set([v,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4);for(const r of L){if(Date.now()<(SKBAK.get(r)||0)||playing())continue;SKBAK.set(r,Date.now()+18e5);try{if(!SKD.has(r))await skLes(r,'');await skLes(r,'|ny')}catch(e){if(/404/.test(e?.message))SKBAK.set(r,Date.now()+864e5);else{skBakT=Date.now()+36e5;break}}}if(page==='ai'&&skVises())soft()}
+  if(skBaker||!own||demo||!loaded||playing()||iVente(skBakT,36e5))return;skBaker=true;
+  try{await skRep();const v=skVelg()?.r,L=[...new Set([v,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4);for(const r of L){if(iVente(SKBAK.get(r)||0,864e5)||playing())continue;SKBAK.set(r,Date.now()+18e5);try{if(!SKD.has(r))await skLes(r,'');await skLes(r,'|ny')}catch(e){if(/404/.test(e?.message))SKBAK.set(r,Date.now()+864e5);else{skBakT=Date.now()+36e5;break}}}if(page==='ai'&&skVises())soft()}
   catch{skBakT=Date.now()+36e5}finally{skBaker=false}
 }
 setTimeout(skBak,2e4);setInterval(skBak,3e5);
