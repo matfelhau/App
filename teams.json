@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T06:24:21Z",
+ "updated": "2026-12-30T06:36:27Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "The menu only unfolds the page you are on, and it is approved",
-   "updated": "2026-12-30T05:51:22Z",
+   "status": "waiting",
+   "doing": "New menu colours and Home menu are with Test",
+   "updated": "2026-12-30T06:36:26Z",
    "log": [
+    [
+     "idle",
+     "The menu only unfolds the page you are on, and it is approved",
+     "2026-12-30T05:51:22Z"
+    ],
     [
      "working",
      "Menyen folder bare ut siden du er på. Hos Test, sammen med Ask Maya og Music",
@@ -112,11 +117,6 @@
      "waiting",
      "Old sessions for games that were first counted as programs, with Test. 0.172.0 checked with a year of data",
      "2026-12-30T02:35:07Z"
-    ],
-    [
-     "working",
-     "Finding out why Longest shows too little on some games",
-     "2026-12-30T01:52:46Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
