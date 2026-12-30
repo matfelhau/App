@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T13:51:19Z",
+ "updated": "2026-12-30T13:51:35Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "Eight fixes for AI chats are ready for the next version",
-   "updated": "2026-12-30T12:35:06Z",
+   "status": "working",
+   "doing": "Looking through all notifications",
+   "updated": "2026-12-30T13:51:34Z",
    "log": [
+    [
+     "idle",
+     "Eight fixes for AI chats are ready for the next version",
+     "2026-12-30T12:35:06Z"
+    ],
     [
      "idle",
      "Saving and backup fixes tested on Windows, ready for 0.182.0",
@@ -592,11 +597,6 @@
      "working",
      "Building the new AI page",
      "2026-12-30T06:02:11Z"
-    ],
-    [
-     "working",
-     "Testing projects that follow a moved folder, and Call Maya",
-     "2026-12-30T05:51:22Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
