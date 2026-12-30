@@ -31,7 +31,7 @@ const krFarge=r=>`linear-gradient(135deg,${r[3]})`;
 // Hvor langt det er fra rammen du har til den neste.
 function krStrek(x){const o=over(x.m),f=rang(x.m)[1]*60,r=o||RANG[0];return`<span class="kzb" style="--w:${o?Math.max(0,Math.min(100,(x.m-f)/(o[1]*60-f)*100)).toFixed(1):100}%;--q:linear-gradient(90deg,${r[3].slice(0,o?2:4)});--p:${krFarge(r)}"><u></u>${o?'<i></i>':''}</span>`}
 // Er en ramme du ikke har, valgt i raden, gjelder streken og teksten den. Ellers den neste.
-const krMot=(x,v)=>{const m=v[1]*60,f=rang(x.m)[1]*60;return x.m>=m||v===over(x.m)||v===TOM?krStrek(x)+krIgjen(x):`<span class="kzb" style="--w:${Math.max(0,(x.m-f)/(m-f)*100).toFixed(1)}%;--q:linear-gradient(90deg,${v[3].slice(0,2)});--p:${krFarge(v)}"><u></u><i></i></span><span class="kzg"><b>${dur(m-Math.round(x.m))}</b> to ${v[0]}</span>`};
+const krMot=(x,v)=>{const m=v[1]*60,f=rang(x.m)[1]*60;return Math.round(x.m)>=m||v===over(x.m)||v===TOM?krStrek(x)+krIgjen(x):`<span class="kzb" style="--w:${Math.max(0,(x.m-f)/(m-f)*100).toFixed(1)}%;--q:linear-gradient(90deg,${v[3].slice(0,2)});--p:${krFarge(v)}"><u></u><i></i></span><span class="kzg"><b>${dur(m-Math.round(x.m))}</b> to ${v[0]}</span>`};
 const krIgjen=x=>{const o=over(x.m);return`<span class="kzg">${o?`<b>${kvIgjen(x)}</b> to ${o[0]}`:'Every frame'}</span>`};
 const krKort=y=>kortSynlig(serieKort(y)).filter(x=>x.m>=1);
 const krVises=(y,K=krKort(y))=>{const F=krRamme&&K.filter(x=>rang(x.m)[0]===krRamme);return krSorter(F&&F.length?F:K,y)};
@@ -96,11 +96,12 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(e.target.matches?.('.kv,.kzi'))krLukk()});
 addEventListener('hashchange',()=>{if(!/^#samlekort/.test(location.hash)){valgt='';krVis='';kvFane='';motN=''}});
 /* ---------- Alle kortene i ett bilde ---------- */
+// Alle kortene er med. Over 30 blir det flere i bredden, og over 145 blir de mindre, så bildet ikke blir for stort å lagre.
 async function krLagre(){
-  const y=valgtSerie(),V=krVises(y).slice(0,30);if(!V.length)return;const n=Math.min(6,V.length),W=300,g=26,H=Math.round(W*1.42),R=Math.ceil(V.length/n),e=document.createElement('canvas');e.width=n*W+(n+1)*g;e.height=R*H+(R+1)*g+70;
+  const y=valgtSerie(),V=krVises(y);if(!V.length)return;const n=V.length>30?Math.ceil(Math.sqrt(V.length*2)):Math.min(6,V.length),W=Math.min(300,Math.round(5200/n)),g=Math.round(W/11.5),H=Math.round(W*1.42),R=Math.ceil(V.length/n),e=document.createElement('canvas');e.width=n*W+(n+1)*g;e.height=R*H+(R+1)*g+70;
   const c=e.getContext('2d'),farge=f=>{const q=document.createElement('i');q.style.color=f;document.body.append(q);const v=getComputedStyle(q).color;q.remove();return v};
   c.fillStyle=farge('var(--card)');c.fillRect(0,0,e.width,e.height);c.fillStyle=farge('var(--ink)');c.font='500 34px Geist,"Segoe UI",sans-serif';c.textBaseline='middle';c.fillText(y==='alle'?'Cards':'Cards '+y,g,g+26);
-  try{V.forEach((x,i)=>c.drawImage(tegn(x,W*2,true),g+i%n*(W+g),70+g+Math.floor(i/n)*(H+g),W,H));await desk.fs.writeFile('bilde:Cards'+(y==='alle'?'':' '+y),e.toDataURL('image/png'));say('The picture is in Downloads.')}catch(f){say('Couldn’t save the picture: '+grunn(f))}
+  const T=document.createElement('canvas');try{V.forEach((x,i)=>c.drawImage(tegn(x,W*2,true,T),g+i%n*(W+g),70+g+Math.floor(i/n)*(H+g),W,H));await desk.fs.writeFile('bilde:Cards'+(y==='alle'?'':' '+y),e.toDataURL('image/png'));say('The picture is in Downloads.')}catch(f){say('Couldn’t save the picture: '+grunn(f))}
 }
 const krLagreKnapp=()=>own&&!demo&&krKort(valgtSerie()).length?`<button class="bt" data-do="krlagre">${ic('download')}<span>Save as picture</span></button>`:'';
 const KORTAPDO={kort:krAapne,kstlukk:krLukk,kstbla:krBla,krvis:krVelg,kvfane:krFane,krramme:k=>{krRamme=k;draw()},krsort:k=>{store.kortsort=k;if(loaded)save();draw()},krlagre:krLagre,

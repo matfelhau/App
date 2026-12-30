@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.170.0",
+  "d": "2026-12-30T01:09Z",
+  "n": [],
+  "r": [
+   "Cards and Frames count a session past New Year in both years",
+   "Frames saves your goals for the year when the year ends",
+   "A card you hide is also gone from the top of Frames and from Your next card",
+   "The picture of your cards has all of them, however many you have"
+  ]
+ },
+ {
   "v": "0.169.0",
   "d": "2026-12-30T00:38Z",
   "n": [
