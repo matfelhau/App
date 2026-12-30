@@ -12,7 +12,7 @@ function ukedager(f){
 let dhVis='spill';try{const v=localStorage.getItem('altmulig-doegn');if(['spill','bolger','idag'].includes(v))dhVis=v}catch{}
 // De tre spillene med mest tid de siste tolv ukene, og minst fem økter.
 function dhSpill(){
-  const a=+dayAt(84),SK=skjulteNavn(),N=new Map;for(const s of gameSess())if(s.e>a&&!uten.has(s.n)&&!SK.has(likt(s.n)))(N.get(s.n)||N.set(s.n,{n:s.n,o:0,m:0}).get(s.n),N.get(s.n).o++,N.get(s.n).m+=s.m);
+  const a=+dayAt(84),N=new Map;for(const s of gameSess())if(s.e>a&&!uten.has(s.n))(N.get(s.n)||N.set(s.n,{n:s.n,o:0,m:0}).get(s.n),N.get(s.n).o++,N.get(s.n).m+=s.m);
   return[...N.values()].filter(x=>x.o>=5&&x.m>=60).sort((p,q)=>q.m-p.m).slice(0,3).map(x=>({...x,T:doegnTimer(x.n)}));
 }
 const dhBiter=v=>{const til=v.fra+v.n;return til>24?[[0,til-24],[v.fra,24]]:[[v.fra,til]]},dhKl=v=>v.n===24?'All day':`${p2(v.fra)}:00 to ${p2((v.fra+v.n)%24)}:00`,dhAkse=()=>'<div class="dgk" aria-hidden="true">'+[0,6,12,18,24].map(x=>`<span>${p2(x)}</span>`).join('')+'</div>';
@@ -28,7 +28,7 @@ function doegnet(){
 }
 // Øktene i dag på det vanlige døgnet. De tre første dagene finnes ikke noe vanlig ennå.
 function dhIdag(v){
-  const a=+dayAt(0),SK=skjulteNavn(),nå=Date.now(),S=gameSess().filter(s=>s.e>a&&!uten.has(s.n)&&!SK.has(likt(s.n))),p=t=>{const d=new Date(t);return t<=a?0:t>=+dayAt(-1)?100:(d.getHours()*60+d.getMinutes()+d.getSeconds()/60)/14.4},vanlig=age()>=3,F=new Map(ulikeFarger([...new Set(S.map(s=>s.n))]).map((f,i)=>[[...new Set(S.map(s=>s.n))][i],f]));
+  const a=+dayAt(0),nå=Date.now(),S=gameSess().filter(s=>s.e>a&&!uten.has(s.n)),p=t=>{const d=new Date(t);return t<=a?0:t>=+dayAt(-1)?100:(d.getHours()*60+d.getMinutes()+d.getSeconds()/60)/14.4},vanlig=age()>=3,F=new Map(ulikeFarger([...new Set(S.map(s=>s.n))]).map((f,i)=>[[...new Set(S.map(s=>s.n))][i],f]));
   const tekst=(vanlig?'The usual time. ':'')+(S.length?`Today you ${S.some(pagar)?'have played':'played'} from ${klok(Math.max(a,S[0].s))} to ${S.some(pagar)?'now':klok(S.at(-1).e)}`:'No games yet today');
   return`<div class="dgv dhi"><b>${vanlig?dhKl(v):S.length?`${klok(Math.max(a,S[0].s))} to ${klok(S.at(-1).e)}`:'Today'}</b><span class="m">${tekst}</span><div class="dgb">${vanlig?dhBiter(v).map(([x,y])=>`<i style="left:${x/24*100}%;width:${(y-x)/24*100}%"></i>`).join(''):''}${S.map(s=>`<u style="left:${p(s.s)}%;width:${Math.max(.7,p(s.e)-p(s.s))}%;--q:${F.get(s.n)}" data-tip="${esc(`${vis(s.n)}\t${dur(s.m)}\n${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`)}"></u>`).join('')}<s style="left:${p(nå)}%"></s></div>${dhAkse()}<div class="dhl">${S.slice(-3).map(s=>`<span>${ico(s.n)}${klok(Math.max(a,s.s))} to ${pagar(s)?'now':klokE(s)}</span>`).join('')}<span class="m">Line: now</span></div></div>`;
 }

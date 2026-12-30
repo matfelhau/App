@@ -3,11 +3,11 @@
 let lnSpill='',lnValgt=-1,lnAlle=false;
 const LNG=[[15,'Under 15 min'],[30,'15 to 30 min'],[60,'30 min to 1 h'],[90,'1 h to 1 h 30'],[120,'1 h 30 to 2 h'],[Infinity,'Over 2 h']],LNTITTEL=['Under 15 minutes','15 to 30 minutes','30 to 60 minutes','1 hour to 1 h 30 min','1 h 30 min to 2 hours','Over 2 hours'];
 // Det hele minuttet du ser i listen, avgjør hvilken søyle økta ligger i.
-const lnNr=x=>LNG.findIndex(g=>Math.round(x.m)<g[0]);
+const lnNr=x=>LNG.findIndex(g=>visMin(x.m)<g[0]);
 // Tallet der en så stor del av øktene er kortere. S er sortert etter lengde.
 const lnDel=(S,d)=>{const p=(S.length-1)*d,a=Math.floor(p),b=Math.min(S.length-1,a+1);return S[a]+(S[b]-S[a])*(p-a)};
-// En økt som pågår, er ikke ferdig, og har ingen lengde ennå.
-const lnOkter=()=>{const fra=+dayAt(83),S=skjulteNavn(),V=page==='okter'?valgteS:[];return gameSess().filter(x=>x.s>=fra&&(!V.length||V.includes(x.n))&&!pagar(x)&&!S.has(likt(x.n)))};
+// En økt som pågår, er ikke ferdig, og har ingen lengde ennå. Skjulte spill telles med, som «Hidden game».
+const lnOkter=()=>{const fra=+dayAt(83),V=page==='okter'?valgteS:[];return gameSess().filter(x=>x.s>=fra&&(!V.length||V.includes(x.n))&&!pagar(x))};
 function lengder(){
   const A=lnOkter();if(A.length<5)return'';const N=rank(new Map([...new Set(A.map(x=>x.n))].map(n=>[n,A.filter(x=>x.n===n).length]))).map(x=>x[0]);if(!N.includes(lnSpill))lnSpill='';
   const S=lnSpill?A.filter(x=>x.n===lnSpill):A,T=LNG.map((_,i)=>S.filter(x=>lnNr(x)===i)),M=Math.max(...T.map(t=>t.length));if(lnValgt>=0&&!T[lnValgt].length)lnValgt=-1;
