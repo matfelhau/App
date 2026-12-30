@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T11:43:11Z",
+ "updated": "2026-12-30T11:51:24Z",
  "teams": [
   {
    "id": "development",
@@ -603,11 +603,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Review of saving and backups is done",
-   "updated": "2026-12-30T11:09:18Z",
-   "next": "The next review when it is ready",
+   "status": "working",
+   "doing": "Reviewing how MAYA updates itself",
+   "updated": "2026-12-30T11:51:23Z",
    "log": [
+    [
+     "idle",
+     "Review of saving and backups is done",
+     "2026-12-30T11:09:18Z"
+    ],
     [
      "working",
      "Reviewing saving and backups",
@@ -652,11 +656,6 @@
      "idle",
      "Five fixes for Cards and Frames are out and checked",
      "2026-12-30T01:47:35Z"
-    ],
-    [
-     "idle",
-     "Safer saving and fourteen fixes are out and checked",
-     "2026-12-29T22:49:19Z"
     ]
    ]
   },
