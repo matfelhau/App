@@ -37,7 +37,7 @@ function kveldFelt(S,x=null,tittel='The evening'){
 /* ---------- Minuttet under musa, og piltastene ---------- */
 function afVis(b,t){
   const u=b?.querySelector('.afs');if(!u||!afNaa)return;const{S,L,Z}=afNaa;if(t===null||t===undefined){u.hidden=true;return}
-  const y=S.find(y=>t>=y.s&&t<=y.e),q=L.find(q=>t>=q.s&&t<q.e),x=Z.p(t);u.hidden=false;u.style.left=x+'%';const l=u.firstElementChild;l.textContent=[klok(t),y&&vis(y.n),q&&`${q.t}, ${q.a}`].filter(Boolean).join('   ');
+  const y=S.findLast(y=>t>=y.s&&t<=y.e),q=L.find(q=>t>=q.s&&t<q.e),x=Z.p(t);u.hidden=false;u.style.left=x+'%';const l=u.firstElementChild;l.textContent=[klok(t),y&&vis(y.n),q&&`${q.t}, ${q.a}`].filter(Boolean).join('   ');
   const B=b.getBoundingClientRect(),w=l.offsetWidth,r=b.parentElement.getBoundingClientRect(),px=B.left+x/100*B.width;l.style.translate=Math.max(r.left-px,Math.min(-w/2,r.right-px-w))+'px 0';
 }
 document.addEventListener('pointermove',e=>{const b=e.target.closest?.('[data-aften]');for(const o of document.querySelectorAll('[data-aften]'))if(o!==b&&!o.contains(document.activeElement))afVis(o,null);if(!b||!afNaa)return;const r=b.getBoundingClientRect();afVis(b,afNaa.Z.tid(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))))});

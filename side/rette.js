@@ -25,10 +25,12 @@ function trekk(n,fra,til,m,b){bibGlemTid();
 function leggTilbake(n,R){bibGlemTid();for(const[k,r,ut,H]of R){const d=day(+from(k));d.a[n]=(has(d.a,n)?d.a[n]:0)+r;H.forEach((x,i)=>d.h[i]+=x);if(ut){const T=(d.t||={})[n]||={};ut.forEach((x,i)=>{if(x)T[i]=(T[i]||0)+x})}}}
 // Klokkeslettet slik folk skriver det: 21:30, 21.30, 2130, 21, 9:30 pm.
 function lesKlokke(t){const m=/^\s*(\d{1,2})(?:[:. ]?(\d{2}))?\s*(?:([ap])\.?m\.?)?\s*$/i.exec(t);if(!m)return null;let h=+m[1];const q=+(m[2]||0);if(m[3]){if(h<1||h>12)return null;h=h%12+(/p/i.test(m[3])?12:0)}return h<24&&q<60?[h,q]:null}
-// Tidspunktet inne i økta med dette klokkeslettet, eller null. Går økta over midnatt, prøves begge dagene.
-function inniOkta(x,[h,q]){for(let d=from(key(x.e));key(+d)>=key(x.s);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){const t=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,q);if(klok(t)===klok(x.e)&&Math.abs(t-x.e)<6e4)return x.e;if(t<x.e&&t>x.s)return t}return null}
+// Tidspunktet inne i økta med dette klokkeslettet, eller null. Går økta over midnatt, prøves begge dagene. Natten klokka stilles tilbake, kommer en time to ganger, og da gjelder den siste.
+function inniOkta(x,[h,q]){for(let d=from(key(x.e));key(+d)>=key(x.s);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)){const t0=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,q);for(const t of[t0+36e5,t0]){if(t!==t0&&klok(t)!==klok(t0))continue;if(klok(t)===klok(x.e)&&Math.abs(t-x.e)<6e4)return x.e;if(t<x.e&&t>x.s)return t}}return null}
 // Tiden mellom to tidspunkter i økta, uten pausene. x.b er pausene, [fra, til], når de er kjent.
 const aktiv=(x,a,b)=>Math.max(0,b-a)-add((Array.isArray(x.b)?x.b:[]).map(([p,q])=>Math.max(0,Math.min(b,q)-Math.max(a,p))));
+// Den delen av økta som ligger mellom to tidspunkter, i minutter.
+const delAv=(x,a,b)=>x.s>=a&&x.e<=b?x.m:x.m*aktiv(x,Math.max(a,x.s),Math.min(b,x.e))/Math.max(1,aktiv(x,x.s,x.e));
 const pagar=x=>playing()?.n===x.n&&Date.now()-x.e<GAP&&store.sess.findLast(y=>y.s<=Date.now()&&y.n===x.n)===x;
 function rettSlutt(x,t){
   const k=lesKlokke(t);if(!k)return'Write the time like 21:30.';const e=inniOkta(x,k);if(e===x.e)return'';
@@ -49,11 +51,13 @@ function angreSlett(){
 }
 const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klokE(x)}</button>`;
 const slettKnapp=x=>`<button class="slb" data-do="slett" data-id="${mid(x)}" aria-label="Delete ${esc(visX(x))}, ${dur(x.m)}" title="Delete">${ic('trash-2')}</button>`;
-const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(slettet.x.n)}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
+const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(visX(slettet.x))}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
 const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('[data-do=rett]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})};
 const RETTDO={
   rett:id=>{rettV=id;draw();$('rett')?.select()},
   rettok:()=>{const i=$('rett'),x=i&&merkOkt(rettV);if(!x)return;const f=rettSlutt(x,i.value);if(f){say(f);i.focus();i.select()}else rettAv()},
-  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);draw();document.querySelector('[data-do=slettangre]')?.focus({preventScroll:true})},
+  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);draw();const k=document.querySelector('[data-do=slettangre]'),S=slettet;if(k)return k.focus({preventScroll:true});
+    // Der dagen ikke står, som i All og Longest, står Undo i beskjeden nederst.
+    undone=()=>{if(store.sess.includes(S.x))return;slettet=S;angreSlett()};say(`${visX(x)}, ${dur(x.m)}, deleted`,true)},
   slettangre:()=>{angreSlett();draw()}};
 document.addEventListener('keydown',e=>{if(e.target.id!=='rett')return;if(e.key==='Enter'){e.preventDefault();if(!venterPåFil())RETTDO.rettok()}else if(e.key==='Escape'){e.preventDefault();rettAv()}});
