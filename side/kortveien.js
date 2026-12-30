@@ -2,7 +2,7 @@
 // Timene er de samme som i kvLop, og farten er de siste 28 dagene. veiDag er hvor mange dager fram du har dratt.
 const VEIMAKS=365,VEIMIN=7,VEIFART=28,VEISMAA=5;let veiDag=0,veiAf=0;
 // Veien er rader med en halvsirkel mellom. En stasjon er [rad, hvor langt ut i raden]. Den siste er enden, 2000 timer.
-const VEIMAL={bred:{W:1000,L:85,R:915,r:80,y0:106,rader:4,kort:68,gap:34,st:[[0,.22],[0,.7],[1,.1],[2,.08],[3,.08],[3,.45],[3,.82],[3,1]]},smal:{W:400,L:82,R:318,r:70,y0:92,rader:5,kort:54,gap:24,st:[[0,.55],[1,.12],[1,.88],[2,.5],[3,.12],[3,.88],[4,.5],[4,1]]}};
+const VEIMAL={bred:{W:1000,L:85,R:915,r:80,y0:106,rader:4,kort:68,gap:34,st:[[0,.22],[0,.7],[1,.1],[2,.08],[3,.08],[3,.45],[3,.82],[3,1]]},smal:{W:400,L:104,R:296,r:70,y0:92,rader:5,kort:54,gap:62,st:[[0,.55],[1,.12],[1,.88],[2,.5],[3,.12],[3,.88],[4,.5],[4,1]]}};
 const veiSteder=()=>[0,...[...RANG].reverse().map(r=>r[1]),2000];
 function veiPunkt(M,s){
   const rad=M.R-M.L,bue=Math.PI*M.r,ett=rad+bue,i=Math.min(M.rader-1,Math.floor(s/ett)),q=Math.min(s-i*ett,i===M.rader-1?rad:1/0),h=i%2===0,y=M.y0+i*2*M.r;
