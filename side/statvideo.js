@@ -28,15 +28,22 @@ async function svBHent(){
 }
 // Neverness to Everness: det offisielle ikonet går foran bildet fra opptaket, som blir stående når det ikke finnes noe ikon eller nettet er borte.
 const svBNFil=(id,s)=>`${DIR}/ikon-${id}${s?'-stor':''}.txt`;
+// Hovedkarakteren står med navnet du ga den selv, så det finnes ikke i listen. Den er Cosmos og Solid. Er det flere slike uten et kjent navn, kan de ikke skilles, og da brukes bildet fra opptaket.
+const svBMeg=async navn=>{const L=[...new Set(gkAlle().filter(x=>/^nt/.test(x.id)&&x.element==='Cosmos'&&x.art==='Solid').map(x=>x.navn))];if(!L.includes(navn))return false;for(const n of L)if(n!==navn&&!await desk.fs.readFile('ntebilde:'+n,'utf8'))return false;return true};
 async function svBNte(k,id,s,navn){
   try{const u=await desk.fs.readFile(svBNFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}
-  try{const r=await desk.fs.readFile(`ntebilde:${navn}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();
+  try{const spor=n=>desk.fs.readFile(`ntebilde:${n}${s?'|stor':''}`,'utf8');let r=await spor(navn);if(!r&&await svBMeg(navn))r=await spor('Zero');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();
     // Det store er hele figuren i høyden. Toppen er med hodet og overkroppen, i samme form som bildene fra opptakene.
     const h=s?Math.min(i.naturalHeight,Math.round(i.naturalWidth*.5625)):i.naturalHeight,m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(h*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,i.naturalWidth,h,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.9);if(svBOk(u)){await desk.fs.writeFile(svBNFil(id,s),u,'utf8').catch(()=>{});svB[k]=u;return true}}}catch(e){console.warn(e)}
   try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}return false;
 }
 // Bildene gjøres klare når MAYA starter og når et opptak er lest, så de står der når du åpner siden.
-function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent()}
+function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent();svIkoner()}
+// Ikonene til filtrene, våpen, talenter og relics også: delene regnes ut én gang, og da melder hvert ikon seg selv. De hentes bare én gang, og aldri mens et spill er foran.
+function svIkoner(){
+  for(const[n,D]of gkM)if(D)for(const x of D.P){for(const[f,v]of[['element',x.element],['vaapen',x.vtype],['arc',x.art]])if(v)tkVerdier(n,f,[v]);for(const g of[x.vaapen,x.talenter,x.artifakter].some(Boolean)?gkKarakter(x,n).grupper:[])if(g.eget)g.eget()}
+  if(svM)for(const x of svM.P){const F=svF[x.id];if(F){tkVerdier(svM.n,'element',[F[1]].filter(Boolean));tkVerdier(svM.n,'path',[F[2]].filter(Boolean))}for(const g of kabgGrupper(x))if(g.eget)g.eget()}
+}
 const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill')soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
