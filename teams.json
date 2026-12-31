@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:52:35Z",
+ "updated": "2026-12-31T05:52:40Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.195.0 is out",
-   "updated": "2026-12-31T05:52:31Z",
+   "status": "working",
+   "doing": "Putting together 0.197.0, where pages open without loading",
+   "updated": "2026-12-31T05:52:40Z",
+   "next": "Send out 0.196.0 when testing says yes",
+   "version": "0.197.0",
    "log": [
+    [
+     "idle",
+     "0.195.0 is out",
+     "2026-12-31T05:52:31Z"
+    ],
     [
      "working",
      "Packing 0.196.0 with sharper character icons and one long list of fights",
@@ -53,11 +60,6 @@
      "idle",
      "0.193.0 is out",
      "2026-12-30T20:26:42Z"
-    ],
-    [
-     "waiting",
-     "0.193.0 is tested and waiting to go out",
-     "2026-12-30T20:04:28Z"
     ]
    ]
   },
