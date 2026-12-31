@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T17:54:04Z",
+ "updated": "2026-12-31T18:51:29Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Waiting for the next changes",
-   "updated": "2026-12-31T17:54:03Z",
+   "status": "idle",
+   "doing": "0.203.0 is out",
+   "updated": "2026-12-31T18:51:25Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next changes",
+     "2026-12-31T17:54:03Z"
+    ],
     [
      "idle",
      "0.203.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "Collecting changes for the next release",
      "2026-12-31T10:07:19Z"
-    ],
-    [
-     "idle",
-     "0.201.0 is out",
-     "2026-12-31T10:07:15Z"
     ]
    ]
   },
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "idle",
-   "doing": "The character page fits narrow windows, out in 0.202.0",
-   "updated": "2026-12-31T12:51:18Z",
+   "doing": "Speed of 0.203.0 measured, no page is slower",
+   "updated": "2026-12-31T18:51:25Z",
    "log": [
+    [
+     "idle",
+     "The character page fits narrow windows, out in 0.202.0",
+     "2026-12-31T12:51:18Z"
+    ],
     [
      "idle",
      "Fixed the width of the top fields on the character page",
@@ -112,11 +117,6 @@
      "waiting",
      "Hover på boksene på Stats er rettet, hos Test",
      "2026-12-31T04:39:51Z"
-    ],
-    [
-     "idle",
-     "Checked the speed of the newest version. No page is slower.",
-     "2026-12-30T18:33:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.203.0",
-   "updated": "2026-12-31T17:53:30Z",
-   "version": "0.203.0",
+   "status": "waiting",
+   "doing": "0.203.0 is approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T18:51:25Z",
    "log": [
+    [
+     "idle",
+     "Approved 0.203.0",
+     "2026-12-31T17:53:30Z"
+    ],
     [
      "working",
      "Testing 0.203.0 on Windows",
@@ -173,11 +177,6 @@
      "waiting",
      "0.200.0 is approved. Checking the New Year badge on January 1",
      "2026-12-31T08:51:24Z"
-    ],
-    [
-     "idle",
-     "Approved 0.200.0",
-     "2026-12-31T08:39:57Z"
     ]
    ]
   },
@@ -422,10 +421,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Library pictures stay on the PC, coming in 0.203.0",
-   "updated": "2026-12-31T17:51:36Z",
+   "status": "working",
+   "doing": "Making the saving of Library pictures continue where it stopped",
+   "updated": "2026-12-31T18:51:25Z",
+   "next": "Send it to testing",
    "log": [
+    [
+     "idle",
+     "Library pictures stay on the PC, coming in 0.203.0",
+     "2026-12-31T17:51:36Z"
+    ],
     [
      "waiting",
      "Library pictures stay on the PC, with Test",
@@ -470,11 +475,6 @@
      "idle",
      "Went through Overview, Sessions and PC time, 11 mistakes fixed",
      "2026-12-30T18:52:37Z"
-    ],
-    [
-     "waiting",
-     "Session fixes are ready for testing",
-     "2026-12-30T18:15:51Z"
     ]
    ]
   },
@@ -483,8 +483,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T17:51:19Z",
-   "you": "2026-12-31T17:51:19Z",
+   "updated": "2026-12-31T18:51:25Z",
+   "you": "2026-12-31T18:51:25Z",
    "log": [
     [
      "idle",
