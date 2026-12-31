@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T16:51:24Z",
+ "updated": "2026-12-31T16:57:06Z",
  "teams": [
   {
    "id": "development",
@@ -421,11 +421,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making the pictures in Library show at once, every time",
-   "updated": "2026-12-31T16:51:19Z",
-   "next": "Send it to testing",
+   "status": "waiting",
+   "doing": "Library pictures stay on the PC, with Test",
+   "updated": "2026-12-31T16:57:06Z",
    "log": [
+    [
+     "working",
+     "Making the pictures in Library show at once, every time",
+     "2026-12-31T16:51:19Z"
+    ],
     [
      "idle",
      "Official icons for NTE, Genshin and Star Rail are out in 0.199.0",
@@ -470,11 +474,6 @@
      "working",
      "Reviewing Overview, Sessions and PC time",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "working",
-     "Checking Overview, Sessions and PC time",
-     "2026-12-30T17:51:27Z"
     ]
    ]
   },
