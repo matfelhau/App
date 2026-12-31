@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:52:16Z",
+ "updated": "2026-12-31T07:58:19Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.199.0",
-   "updated": "2026-12-31T07:51:42Z",
-   "version": "0.199.0",
+   "status": "working",
+   "doing": "Testing 0.200.0 on Windows",
+   "updated": "2026-12-31T07:58:18Z",
+   "version": "0.200.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.199.0",
+     "2026-12-31T07:51:42Z"
+    ],
     [
      "working",
      "Checking one last test for 0.199.0, and cloud copies of clips",
@@ -173,11 +178,6 @@
      "working",
      "Testing 0.196.0 on Windows",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "working",
-     "Testing 0.196.0 on every page and on Windows",
-     "2026-12-31T05:36:08Z"
     ]
    ]
   },
