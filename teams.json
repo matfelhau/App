@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-31T17:30:05Z",
+ "updated": "2026-12-31T17:51:28Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.203.0, where Library pictures stay on the PC",
-   "updated": "2026-12-31T17:23:34Z",
+   "status": "waiting",
+   "doing": "0.203.0 is with Test. Library pictures stay on the PC",
+   "updated": "2026-12-31T17:51:19Z",
+   "version": "0.203.0",
    "log": [
+    [
+     "working",
+     "Testing 0.203.0, where Library pictures stay on the PC",
+     "2026-12-31T17:23:34Z"
+    ],
     [
      "idle",
      "0.202.0 is out",
@@ -53,11 +59,6 @@
      "waiting",
      "Waiting for the last Windows tests of 0.201.0",
      "2026-12-31T09:21:38Z"
-    ],
-    [
-     "idle",
-     "0.200.0 is out",
-     "2026-12-31T08:51:24Z"
     ]
    ]
   },
@@ -126,7 +127,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.203.0 on Windows",
-   "updated": "2026-12-31T17:30:04Z",
+   "updated": "2026-12-31T17:51:19Z",
+   "next": "The New Year badge on January 1",
    "version": "0.203.0",
    "log": [
     [
@@ -483,8 +485,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T16:51:19Z",
-   "you": "2026-12-31T16:51:19Z",
+   "updated": "2026-12-31T17:51:19Z",
+   "you": "2026-12-31T17:51:19Z",
    "log": [
     [
      "idle",
