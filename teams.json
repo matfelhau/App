@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T17:54:00Z",
+ "updated": "2026-12-31T17:54:04Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.203.0 is out",
-   "updated": "2026-12-31T17:53:58Z",
+   "status": "waiting",
+   "doing": "Waiting for the next changes",
+   "updated": "2026-12-31T17:54:03Z",
    "log": [
+    [
+     "idle",
+     "0.203.0 is out",
+     "2026-12-31T17:53:58Z"
+    ],
     [
      "waiting",
      "0.203.0 is with Test. Library pictures stay on the PC",
@@ -53,11 +58,6 @@
      "idle",
      "0.201.0 is out",
      "2026-12-31T10:07:15Z"
-    ],
-    [
-     "waiting",
-     "0.201.0 with three small fixes is in testing",
-     "2026-12-31T09:51:25Z"
     ]
    ]
   },
