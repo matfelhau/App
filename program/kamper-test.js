@@ -13,10 +13,13 @@ const sp=(L,s)=>K.skillpoints(rad(L,'sp'),s);
 ok('skill points brukt',sp([5,5,4,4,3,3,5,5,2,2]),5);ok('også over ni',sp([12,12,10,10,11,11]),2);
 ok('endret mens det var skjult: null, ikke et gjettet tall',sp([5,5,...Array(40).fill(n),2,2]),null);ok('uendret mens det var skjult er greit',sp([5,5,...Array(40).fill(n),5,5,4,4]),1);ok('ingenting lest er null, ikke 0',sp([n,n,n]),null);
 const av=L=>K.turverdi(rad(L,'av'));ok('action value',av([1500,1500,1480,1480,1410,1410]),90);ok('går den opp, er noe lest feil',av([1500,1500,1400,1400,1450,1450]),null);ok('ikke lest er null',av([]),null);
+const medSp=R=>R.map((r,i)=>({...r,sp:r.sp||[String(i%3+1),1]})); // Skill points som skifter hele tiden, er lest, men sier ikke hvor mange som ble brukt.
 const finn=t=>({Slag:{hvem:'Ada',navn:'Slag'},Sving:{hvem:'Bo',navn:'Sving'}})[t]||null;
 {const R=rad([n,n,4000,4000,...Array(30).fill(n),6000,6000]);R[0].navn=['Slag',.99];const A=K.hvem(R,K.angrep(R),finn);ok('angrepet får navnet som sto rett før',[A[0].hvem,A[0].v],['Ada',4000]);ok('et gammelt navn gjelder ikke neste angrep',A[1].hvem,undefined)}
-{const R=[...rad([4000,4000,n,n,n,n,n,3000,3000]),...rad([7000,7000],'tot',1,60)],L=K.kamper(R,finn);ok('to kamper med pause mellom',L.map(k=>[k.angrep.length,k.skade]),[[2,7000],[1,7000]]);ok('det som ikke er lest, er null',[L[0].sp,L[0].av],[null,null])}
+{const R=[...rad([4000,4000,n,n,n,n,n,3000,3000]),...rad([7000,7000,7000],'tot',1,60)],L=K.kamper(medSp(R),finn);ok('to kamper med pause mellom',L.map(k=>[k.angrep.length,k.skade]),[[2,7000],[1,7000]]);ok('det som ikke er lest, er null',[L[0].sp,L[0].av],[null,null])}
 {const R=rad([...Array(60).fill(4000)]);[5,5,4,4].forEach((x,i)=>R[i].sp=[String(x),1]);ok('skill points som er borte på slutten: null, ikke et for lavt tall',K.kamper(R,finn)[0].sp,null)}
+ok('en side uten skill points er ingen kamp',K.kamper(rad([4000,4000,4000,4000])),[]);ok('et navn med et lite tall etter er ikke skade',K.kamper(medSp(rad(Array(9).fill('Test Reactor Core 102')))),[]);
+ok('men små treff teller, og store tall med noe lest foran',[v(['Hit 102','Hit 102','Hit102']),v(['nconquerable"20724','nconquerable 20724','20724'])],[[102],[20724]]);
 ok('uten kamp er listen tom',K.kamper(rad([n,n,n])),[]);
 // Teksten rundt kampen. Navnene er funnet på.
 const l=(t,x,y,h=36,p=.98)=>({t,x,y,h,b:t.length*14,p});
