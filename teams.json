@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:25:40Z",
+ "updated": "2026-12-31T07:51:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Packing 0.199.0 with official game icons",
-   "updated": "2026-12-31T07:18:42Z",
+   "status": "waiting",
+   "doing": "0.198.0 is out. 0.199.0 with official game icons is in testing",
+   "updated": "2026-12-31T07:51:16Z",
+   "next": "0.200.0 with cloud copies of clips",
+   "version": "0.199.0",
    "log": [
+    [
+     "working",
+     "Packing 0.199.0 with official game icons",
+     "2026-12-31T07:18:42Z"
+    ],
     [
      "idle",
      "0.198.0 is out",
@@ -53,11 +60,6 @@
      "idle",
      "0.195.0 is out",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "working",
-     "Packing 0.196.0 with sharper character icons and one long list of fights",
-     "2026-12-31T05:29:41Z"
     ]
    ]
   },
@@ -125,11 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.199.0 on Windows",
-   "updated": "2026-12-31T07:25:40Z",
-   "next": "Next release",
-   "version": "0.199.0",
+   "doing": "Checking one last test for 0.199.0, and cloud copies of clips",
+   "updated": "2026-12-31T07:51:16Z",
+   "next": "0.200.0 on Windows",
    "log": [
+    [
+     "working",
+     "Testing 0.199.0 on Windows",
+     "2026-12-31T07:25:40Z"
+    ],
     [
      "idle",
      "Approved 0.198.0",
@@ -174,11 +180,6 @@
      "idle",
      "Approved 0.195.0",
      "2026-12-31T05:29:07Z"
-    ],
-    [
-     "working",
-     "Testing 0.195.0 on Windows",
-     "2026-12-31T05:07:33Z"
     ]
    ]
   },
@@ -305,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.197.0 is out. Next up is 0.198.0",
-   "updated": "2026-12-31T06:51:39Z",
+   "doing": "0.198.0 is out. Next up are 0.199.0 and 0.200.0",
+   "updated": "2026-12-31T07:51:16Z",
    "log": [
+    [
+     "waiting",
+     "0.197.0 is out. Next up is 0.198.0",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "waiting",
      "0.195.0 is out. Next up are 0.196.0 and 0.197.0",
@@ -352,22 +358,21 @@
      "working",
      "Handing out new tasks while 0.123.0 is being tested",
      "2026-12-28T16:51:45Z"
-    ],
-    [
-     "working",
-     "Everyone is tidying one page each after the design review",
-     "2026-12-28T15:51:50Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Game Market shows who owns and trades each game. Waiting for testing.",
-   "updated": "2026-12-31T06:51:39Z",
-   "version": "0.198.0",
+   "status": "idle",
+   "doing": "Torn on Game Market and faster streamer pages are out in 0.198.0",
+   "updated": "2026-12-31T07:51:16Z",
    "log": [
+    [
+     "waiting",
+     "Game Market shows who owns and trades each game. Waiting for testing.",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "working",
      "Testing two fixes: a game missing from Game Market, and slow streamer pages",
@@ -412,11 +417,6 @@
      "working",
      "Reviewing how MAYA counts time",
      "2026-12-30T10:52:08Z"
-    ],
-    [
-     "idle",
-     "Checked January again in 0.179.0, no new problems",
-     "2026-12-30T09:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -425,9 +425,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Official icons for NTE and Genshin are with Test",
-   "updated": "2026-12-31T06:48:38Z",
+   "doing": "Official icons for NTE and Genshin are in testing",
+   "updated": "2026-12-31T07:51:16Z",
+   "version": "0.199.0",
    "log": [
+    [
+     "waiting",
+     "Official icons for NTE and Genshin are with Test",
+     "2026-12-31T06:48:38Z"
+    ],
     [
      "waiting",
      "Pages show what was saved last at once. Waiting for testing.",
@@ -472,22 +478,22 @@
      "waiting",
      "Ten Library and Events fixes delivered, waiting for testing",
      "2026-12-30T16:29:07Z"
-    ],
-    [
-     "working",
-     "Checking how games are found and shown in Library",
-     "2026-12-30T15:52:08Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Testing cloud upload and better reading of recordings on Windows",
-   "updated": "2026-12-31T06:51:39Z",
-   "next": "Silver Palace and Wuthering Waves recordings",
+   "status": "waiting",
+   "doing": "Cloud copies and reading of three more games are in testing",
+   "updated": "2026-12-31T07:51:16Z",
+   "version": "0.200.0",
    "log": [
+    [
+     "working",
+     "Testing cloud upload and better reading of recordings on Windows",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "working",
      "Testing how Star Rail recordings are read, and cloud upload of clips",
@@ -532,11 +538,6 @@
      "working",
      "Reviewing the AI part of the app",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "idle",
-     "Turning off the microphone now stops it right away, comes in 0.180.0",
-     "2026-12-30T10:51:31Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
