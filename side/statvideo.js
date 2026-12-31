@@ -45,8 +45,22 @@ const svHel=t=>({html:`<span class="svh">${esc(t)}</span>`}),svKort=v=>v>=1e6?nf
 const svPers=(D,id)=>({navn:svFolk(id),bilde:svBilde(id),gaa:svAdr(D.n,'characters',id)});
 // Nye tall hentes når du går til siden, og ellers høyst én gang i minuttet mens den brukes.
 // Bildet av karakteren. Finnes det ikke, står forbokstavene, aldri et annet bilde.
-const svBilde=id=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?`<img src="${esc(svB[id])}" alt="" decoding="sync">`:`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
-const svLag=k=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
+// Små ruter får en kopi i akkurat den størrelsen skjermen viser. Nettleseren krymper 256 punkter til 30 ganske grovt, så her tas snittet av alle punktene under hvert nye punkt.
+const svSm=new Map;let svSmGang=false;
+const svLiten=(id,n)=>{const u=svB[id],p=Math.min(256,Math.round(n*(devicePixelRatio||1))),k=id+'|'+p;if(!u)return'';let x=svSm.get(k);if(x?.fra!==u){svSm.delete(k);svSm.set(k,x={fra:u,til:'',p});if(!svSmGang){svSmGang=true;setTimeout(svSmaa)}}return x.til||u};
+function svKrymp(D,W,H,n){
+  const S=Math.min(W,H),ox=(W-S)/2,oy=(H-S)/2,f=S/n,ut=new Uint8ClampedArray(n*n*4),del=(o,M)=>Array.from({length:n},(_,i)=>{const a=o+i*f,b=a+f,L=[];for(let q=Math.floor(a+1e-9);q<Math.min(M,Math.ceil(b-1e-9));q++)L.push([q,Math.min(q+1,b)-Math.max(q,a)]);return L}),X=del(ox,W),Y=del(oy,H);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let r=0,g=0,b=0,a=0,v=0;for(const[q,h]of Y[y])for(const[z,w]of X[x]){const o=(q*W+z)*4,A=D[o+3]*w*h;r+=D[o]*A;g+=D[o+1]*A;b+=D[o+2]*A;a+=A;v+=w*h}const o=(y*n+x)*4;if(a){ut[o]=r/a;ut[o+1]=g/a;ut[o+2]=b/a}ut[o+3]=a/v}
+  return ut;
+}
+async function svSmaa(){
+  let nytt=0;try{for(const x of svSm.values()){if(x.til||x.feil)continue;try{const i=new Image;i.src=x.fra;await i.decode();const W=i.naturalWidth,H=i.naturalHeight,n=x.p,c=document.createElement('canvas');if(Math.min(W,H)<=n){x.til=x.fra;continue}c.width=W;c.height=H;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const P=svKrymp(g.getImageData(0,0,W,H).data,W,H,n);c.width=c.height=n;g=c.getContext('2d');g.putImageData(new ImageData(P,n,n),0,0);x.til=c.toDataURL('image/png');nytt++}catch(e){console.warn(e);x.feil=1}}}finally{svSmGang=false}
+  if(nytt)svBTegn();
+}
+const SVLITEN=30,SVLAG=48,SVRAD=36; // Rutene i kampene, i Teams og i listene. Tallene står også i statvideo.css.
+const svImg=(id,n)=>`<img src="${esc(n?svLiten(id,n):svB[id])}" alt="" decoding="sync">`;
+const svBilde=(id,n)=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?svImg(id,n):`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
+const svLag=(k,n=SVLITEN)=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id,n)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
 const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<button class="lnk" data-do="oqfra" data-id="${esc(k.id)}|${Math.round(k.t*10)/10||0}">Watch</button>`};
 /* ---------- Gruppene ---------- */
 const svKamper=(D,L,id)=>{const m=id?k=>add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):null;return{hode:['Time','Fight','Team','Damage',m?'Share':'Attacks','Length','Score',''],rader:L.map(k=>[svKl(k.s),k.hva,svLag(k)?{html:svLag(k)}:null,k.angrep.length&&(m?m(k):k.skade)?nf(m?m(k):k.skade):null,m?(m(k)?Math.round(m(k)/k.skade*100)+'%':null):k.angrep.length?String(k.angrep.length):null,svHel(svVar(k.sekunder)),k.poeng!==null?nf(k.poeng):k.sum!==null?nf(k.sum):k.runde||k.modus?null:'',svSe(k)])}};
@@ -99,9 +113,9 @@ function svKarakter(D,x){
 // Undersidene til ett spill: [{id, navn, antall, grupper, under}], eller null når det ikke er lest noe.
 function statVideo(n){
   if(gkSpill(n))return gkSider(n);const D=svData(n);if(!D)return null;const K=D.K,ut=[],P=D.P,G=(id,navn,x)=>({id,navn,rader:[],...x}),med=P.filter(x=>x.skade),lag=svLagene(D);
-  const mest=L=>L.map(x=>({navn:svFolk(x.id),ikon:svBilde(x.id),v:x.skade,f:svKort})),sterk=L=>L.map(a=>({navn:a.navn||'Move not read',under:svFolk(a.hvem),ikon:a.hvem?svBilde(a.hvem):'',v:a.v,f:'tall',...(a.hvem?{gaa:svAdr(D.n,'characters',a.hvem)}:{})}));
+  const mest=L=>L.map(x=>({navn:svFolk(x.id),ikon:svBilde(x.id,SVRAD),v:x.skade,f:svKort})),sterk=L=>L.map(a=>({navn:a.navn||'Move not read',under:svFolk(a.hvem),ikon:a.hvem?svBilde(a.hvem,SVRAD):'',v:a.v,f:'tall',...(a.hvem?{gaa:svAdr(D.n,'characters',a.hvem)}:{})}));
   const ukjent=add(D.A.filter(a=>!a.hvem).map(a=>a.v)),typer=new Map;for(const a of D.A)typer.set(a.type||'Move not read',(typer.get(a.type||'Move not read')||0)+a.v);
-  ut.push({id:'overview',navn:'Overview',grupper:[...svEndgame(D,true),G('alt','All time',{stor:true,kilde:'From your recordings',rader:svAlt(D).filter(r=>['skade','topp','poeng','kamper'].includes(r.id)).map(({uke,...r})=>r.id==='skade'?{...r,f:svKort,naar:{tekst:'Since '+fmt(new Date(`${r.siden}T12:00`),{day:'numeric',month:'long'})}}:r)}),G('mest','Most damage',{soyler:mest(med.slice(0,6))}),...(lag.length?[G('lagene','Teams',{soyler:[...lag].sort((a,b)=>(b.best?.poeng||0)-(a.best?.poeng||0)).slice(0,5).map(x=>({navn:'',ikon:svLag({lag:x.F.map(id=>({id}))}),v:x.best?x.best.poeng:x.skade,f:v=>x.best?nf(v)+' best score':svKort(v)+' damage'}))})]:[]),G('siste','Latest fights',{tabell:svKamper(D,K.slice(0,5))})]});
+  ut.push({id:'overview',navn:'Overview',grupper:[...svEndgame(D,true),G('alt','All time',{stor:true,kilde:'From your recordings',rader:svAlt(D).filter(r=>['skade','topp','poeng','kamper'].includes(r.id)).map(({uke,...r})=>r.id==='skade'?{...r,f:svKort,naar:{tekst:'Since '+fmt(new Date(`${r.siden}T12:00`),{day:'numeric',month:'long'})}}:r)}),G('mest','Most damage',{soyler:mest(med.slice(0,6))}),...(lag.length?[G('lagene','Teams',{soyler:[...lag].sort((a,b)=>(b.best?.poeng||0)-(a.best?.poeng||0)).slice(0,5).map(x=>({navn:'',ikon:svLag({lag:x.F.map(id=>({id}))},SVLAG),v:x.best?x.best.poeng:x.skade,f:v=>x.best?nf(v)+' best score':svKort(v)+' damage'}))})]:[]),G('siste','Latest fights',{tabell:svKamper(D,K.slice(0,5))})]});
   if(P.length)ut.push({id:'characters',navn:'Characters',antall:P.length,grupper:[G('alle','Characters',{kort:P.map(x=>({id:x.id,navn:svFolk(x.id),ikon:svBilde(x.id),under:x.skade?svKort(x.skade):fl(x.kamper.length,'fight'),gaa:svAdr(D.n,'characters',x.id),f:{element:svF[x.id]?.[1]||'',path:svF[x.id]?.[2]||'',rarity:svF[x.id]?.[3]?svF[x.id][3]+' stars':''},s:{skade:x.skade,topp:x.topp?.v||0,kamper:x.kamper.length,navn:svFolk(x.id)}})),
     filtre:[['element','Element',1],['path','Path',2],['rarity','Rarity',3]].map(([id,navn,i])=>({id,navn,verdier:[...new Set(P.map(x=>svF[x.id]?.[i]).filter(Boolean))].sort().map(v=>i===3?v+' stars':v)})).filter(f=>f.verdier.length>1),sortering:[{id:'skade',navn:'Most damage'},{id:'topp',navn:'Strongest attack'},{id:'kamper',navn:'Most fights'},{id:'navn',navn:'Name'}]})],under:P.map(x=>svKarakter(D,x))});
   const E=svEndgame(D);if(E.length)ut.push({id:'endgame',navn:'Endgame',grupper:E});

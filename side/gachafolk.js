@@ -18,8 +18,8 @@ function gkData(n){
   const hvem=([niva,hp])=>{const N=new Set(E.filter(e=>e.type==='karakter'&&e.d.niva===niva&&e.d.hp===hp).map(e=>e.k));return N.size===1?P.find(x=>x.navn===[...N][0]):null},K=E.filter(e=>e.type==='kamp'&&Array.isArray(e.d.hvem)).map(e=>{const H=e.d.hvem.filter(Array.isArray).map(hvem);return{...e,s:e.kl-(e.d.sek||0)*1e3,folk:[...new Set(H.filter(Boolean))],ukjent:H.some(x=>!x)}}).sort((a,b)=>b.kl-a.kl);
   setTimeout(svBHent);const D={n,P,K};gkM.set(n,D);return D;
 }
-const gkKamper=(K,dato)=>({hode:[dato?'Date':'Time','Fight','Length','On the field','Enemies',''],rader:K.map(k=>[dato?gkFikk(key(k.s),'short'):svKl(k.s),k.k,Number.isFinite(k.d.sek)?svHel(svVar(k.d.sek)):null,{html:`<span class="svlag">${k.folk.length?k.folk.map(x=>`<span data-tip="${esc(x.navn)}">${gkBilde(x)}</span>`).join(''):'<span class="m">Not recorded</span>'}</span>`},k.d.fiender?String(k.d.fiender):null,svSe(k)])});
-const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="" decoding="sync">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
+const gkKamper=(K,dato)=>({hode:[dato?'Date':'Time','Fight','Length','On the field','Enemies',''],rader:K.map(k=>[dato?gkFikk(key(k.s),'short'):svKl(k.s),k.k,Number.isFinite(k.d.sek)?svHel(svVar(k.d.sek)):null,{html:`<span class="svlag">${k.folk.length?k.folk.map(x=>`<span data-tip="${esc(x.navn)}">${gkBilde(x,SVLITEN)}</span>`).join(''):'<span class="m">Not recorded</span>'}</span>`},k.d.fiender?String(k.d.fiender):null,svSe(k)])});
+const gkBilde=(x,n)=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?svImg(x.id,n):`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
 const gkFikk=(d,month)=>fmt(from(d),{day:'numeric',month,year:'numeric'});
 const gkTal=['Normal Attack','Elemental Skill','Elemental Burst'];
 function gkKarakter(x,n){

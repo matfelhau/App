@@ -1,6 +1,6 @@
 /* Små deler i tallene fra opptakene: karakterene, laget på én linje og stolpen for stjernene. */
 .svb{display:grid;place-items:center;width:100%;height:100%;min-height:24px;aspect-ratio:1;background:var(--fill);overflow:hidden}.svb img{width:100%;height:100%;object-fit:cover}.svb i{font-style:normal;font-weight:500;font-size:28px;color:var(--mut)}
-.svlag{display:inline-flex;gap:4px;vertical-align:middle}.svlag>span{width:30px;height:30px;border-radius:5px;overflow:hidden;flex:none}:is(.svlag,.alsmu,.alsli) .svb i{font-size:11.5px}:is(.alsmu,.alsli) .svb{width:26px;height:26px;border-radius:5px}
+.svlag{display:inline-flex;gap:4px;vertical-align:middle}.svlag>span{width:30px;height:30px;border-radius:5px;overflow:hidden;flex:none}:is(.svlag,.alsmu,.alsli) .svb i{font-size:11.5px}:is(.alsmu,.alsli) .svb{width:36px;height:36px;border-radius:5px}:is(.alsmu,.alsli) .svb img{width:100%!important;height:100%!important;border-radius:0!important}
 .svm{display:block;width:100%;min-width:70px;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}.svm i{display:block;height:100%;background:var(--acc)}.svh{white-space:nowrap}
 .stttb:has(.svh,.svlag) table{table-layout:auto}.stttb:has(.svh,.svlag) td{padding-right:18px;font-variant-numeric:tabular-nums}
 .alsli>*>em+span.svb{grid-column:2!important}
@@ -14,7 +14,7 @@
 .alsR section[data-alsg=endgame-na] :is(table,tbody,tr,td){display:block;width:100%;padding:0;border:0;height:auto}.alsR section[data-alsg=endgame-na] thead{display:none}
 .sveg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:6px 0 14px}.sveg>div{display:grid;gap:7px;padding:16px;border:1px solid var(--line);border-radius:var(--d-hjorne);align-content:start}.sveg b{font-weight:500}.sveg>div>span:not(.svst){color:var(--mut);font-size:13.5px}.sveg>div>span.svok{color:light-dark(#157a3c,#5fcf8a)}
 .svru{display:grid;gap:2px;padding:10px 14px;border-radius:var(--d-hjorne);background:light-dark(#fdf1d6,#3a3018)}.svru.alt{background:light-dark(#e3f4e8,#1c3527)}.svru.na{box-shadow:inset 0 0 0 2px var(--acc)}.svru.tom{background:var(--fill);color:var(--mut)}.svru>span:not(.svst){color:var(--mut);font-size:13px}.alsR section[data-alsg=runder] td{padding-top:6px;padding-bottom:6px;border:0}
-.stto section[data-alsg=lagene] .alsmu>div{grid-template-columns:auto minmax(0,1fr)!important;min-height:52px}.stto section[data-alsg=lagene] .alsmu>div>:is(.el,u,.alsti){display:none}.stto section[data-alsg=lagene] .svlag>span{width:38px;height:38px}.stto section[data-alsg=lagene] .svlag .svb{width:100%;height:100%}
+.stto section[data-alsg=lagene] .alsmu>div{grid-template-columns:auto minmax(0,1fr)!important;min-height:62px}.stto section[data-alsg=lagene] .alsmu>div>:is(.el,u,.alsti){display:none}.stto section[data-alsg=lagene] .svlag>span{width:48px;height:48px}.stto section[data-alsg=lagene] .svlag .svb{width:100%;height:100%}.stto .alsmu>div:has(>.svb){grid-template-columns:36px minmax(0,130px) minmax(0,1fr) auto}:is(.alsmu,.alsli)>:has(>.svb){min-height:50px}
 .stttb:has(.svse,.svlag) :is(th,td):first-child{width:auto}.stttb:has(.svlag) :is(th,td):nth-child(2):not(:has(.svlag)){min-width:150px}
 /* Smalt: kortene brytes, rundene får plass ved siden av hverandre, og Watch står alltid fremme */
 .alsR section:is([data-alsg=endgame-na],[data-alsg=runder]) table{min-width:0}
