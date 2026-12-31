@@ -1,5 +1,24 @@
 [
  {
+  "v": "0.195.0",
+  "d": "2026-12-31T04:51Z",
+  "n": [],
+  "r": [
+   "Stats: lines and squares stay easy to see when you point at a box",
+   "Names of holidays sit under the right day at the left edge of a graph"
+  ]
+ },
+ {
+  "v": "0.194.0",
+  "d": "2026-12-31T04:36Z",
+  "n": [
+   "Codex helpers now show the name of their task instead of a nickname"
+  ],
+  "r": [
+   "The check mark on voice command messages is back in its box"
+  ]
+ },
+ {
   "v": "0.193.0",
   "d": "2026-12-30T19:21Z",
   "n": [],
