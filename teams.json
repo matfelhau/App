@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T10:07:16Z",
+ "updated": "2026-12-31T10:07:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.201.0 is out",
-   "updated": "2026-12-31T10:07:15Z",
+   "status": "waiting",
+   "doing": "Collecting changes for the next release",
+   "updated": "2026-12-31T10:07:19Z",
    "log": [
+    [
+     "idle",
+     "0.201.0 is out",
+     "2026-12-31T10:07:15Z"
+    ],
     [
      "waiting",
      "0.201.0 with three small fixes is in testing",
@@ -53,11 +58,6 @@
      "working",
      "Packing 0.199.0 with official game icons",
      "2026-12-31T07:18:42Z"
-    ],
-    [
-     "idle",
-     "0.198.0 is out",
-     "2026-12-31T07:18:38Z"
     ]
    ]
   },
