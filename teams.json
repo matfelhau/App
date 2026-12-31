@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T08:48:47Z",
+ "updated": "2026-12-31T08:51:28Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Waiting for the next changes",
-   "updated": "2026-12-31T08:40:43Z",
+   "status": "idle",
+   "doing": "0.200.0 is out",
+   "updated": "2026-12-31T08:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next changes",
+     "2026-12-31T08:40:43Z"
+    ],
     [
      "idle",
      "0.200.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Packing 0.198.0 with more life on Game Market",
      "2026-12-31T06:45:39Z"
-    ],
-    [
-     "idle",
-     "0.197.0 is out",
-     "2026-12-31T06:45:34Z"
     ]
    ]
   },
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.200.0",
-   "updated": "2026-12-31T08:39:57Z",
-   "version": "0.200.0",
+   "status": "waiting",
+   "doing": "0.200.0 is approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T08:51:24Z",
    "log": [
+    [
+     "idle",
+     "Approved 0.200.0",
+     "2026-12-31T08:39:57Z"
+    ],
     [
      "working",
      "Testing 0.200.0 on Windows",
@@ -173,11 +177,6 @@
      "working",
      "Testing 0.197.0 on Windows",
      "2026-12-31T06:22:58Z"
-    ],
-    [
-     "idle",
-     "Approved 0.196.0",
-     "2026-12-31T06:14:26Z"
     ]
    ]
   },
@@ -304,9 +303,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.198.0 is out. Next up are 0.199.0 and 0.200.0",
-   "updated": "2026-12-31T07:51:16Z",
+   "doing": "0.200.0 is out. Next up is the New Year check",
+   "updated": "2026-12-31T08:51:24Z",
    "log": [
+    [
+     "waiting",
+     "0.198.0 is out. Next up are 0.199.0 and 0.200.0",
+     "2026-12-31T07:51:16Z"
+    ],
     [
      "waiting",
      "0.197.0 is out. Next up is 0.198.0",
@@ -351,11 +355,6 @@
      "working",
      "Sharing out small fixes, and planning 0.126.0",
      "2026-12-28T17:51:33Z"
-    ],
-    [
-     "working",
-     "Handing out new tasks while 0.123.0 is being tested",
-     "2026-12-28T16:51:45Z"
     ]
    ]
   },
@@ -422,11 +421,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Official icons for NTE and Genshin are in testing",
-   "updated": "2026-12-31T07:51:16Z",
-   "version": "0.199.0",
+   "status": "idle",
+   "doing": "Official icons for NTE, Genshin and Star Rail are out in 0.199.0",
+   "updated": "2026-12-31T08:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Official icons for NTE and Genshin are in testing",
+     "2026-12-31T07:51:16Z"
+    ],
     [
      "waiting",
      "Official icons for NTE and Genshin are with Test",
@@ -471,22 +474,21 @@
      "idle",
      "Ten fixes for Library and Events are in 0.189.0",
      "2026-12-30T16:51:32Z"
-    ],
-    [
-     "waiting",
-     "Ten Library and Events fixes delivered, waiting for testing",
-     "2026-12-30T16:29:07Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Cloud copies and reading of three more games are in testing",
-   "updated": "2026-12-31T07:51:16Z",
-   "version": "0.200.0",
+   "status": "idle",
+   "doing": "Cloud copies and reading of three more games are out in 0.200.0",
+   "updated": "2026-12-31T08:51:24Z",
    "log": [
+    [
+     "waiting",
+     "Cloud copies and reading of three more games are in testing",
+     "2026-12-31T07:51:16Z"
+    ],
     [
      "working",
      "Testing cloud upload and better reading of recordings on Windows",
@@ -531,11 +533,6 @@
      "idle",
      "Found and fixed eight errors in AI chats",
      "2026-12-30T12:52:36Z"
-    ],
-    [
-     "working",
-     "Reviewing the AI part of the app",
-     "2026-12-30T11:52:05Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
