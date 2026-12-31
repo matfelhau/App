@@ -1,5 +1,5 @@
 /* Boksen når du peker på en karakter: bildet, navnet og det MAYA har lest fra opptakene. Samme form som for en artist, men uten stolper (Mathias, 31.12.2026). Et trykk åpner karakteren. Settes inn foran start.js av build.py. */
-const KPFARGE={Fire:'#e4684f',Pyro:'#e4684f',Ice:'#4aa8dc',Cryo:'#4aa8dc',Hydro:'#4a90e2',Wind:'#3fb58a',Anemo:'#3fb58a',Lightning:'#a765dd',Electro:'#a765dd',Physical:'#9a9a9a',Quantum:'#6a62d6',Imaginary:'#d9b33c',Dendro:'#6aa82f',Geo:'#d9a13c'};
+const KPFARGE={Fire:'#e4684f',Pyro:'#e4684f',Ice:'#4aa8dc',Cryo:'#4aa8dc',Hydro:'#4a90e2',Wind:'#3fb58a',Anemo:'#3fb58a',Lightning:'#a765dd',Electro:'#a765dd',Physical:'#9a9a9a',Quantum:'#6a62d6',Imaginary:'#d9b33c',Dendro:'#6aa82f',Geo:'#d9a13c',Cosmos:'#7fb394',Lakshana:'#c9af3a',Incantation:'#b53a63',Psyche:'#238db1',Anima:'#1fb87c',Chaos:'#8e42c2'};
 // To spill kan ha en karakter med samme navn. Spillet du ser på, går foran.
 function kpFinn(id){
   const D=[...(svM?[svM]:[]),...gkM.values()].filter(D=>D.P.some(x=>x.id===id)),her=D.find(d=>location.hash.startsWith('#'+svAdr(d.n)))||D[0];return her&&[her,her.P.find(x=>x.id===id)];
