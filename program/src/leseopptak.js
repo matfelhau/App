@@ -44,7 +44,7 @@ module.exports=d=>{
     c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'leseren stoppet'))});
     c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK})+'\n'+JSON.stringify(o)+'\n')});
 
-  const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;const S=O.finnSpill(x.n);let A=les(fil(x.id,1));if(A?.v!==O.VERSJON||!Array.isArray(A.R))A={v:O.VERSJON,til:0,R:[]};
       await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
@@ -54,7 +54,7 @@ module.exports=d=>{
       const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
       skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
-  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
+  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
