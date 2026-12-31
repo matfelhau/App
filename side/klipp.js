@@ -93,7 +93,7 @@ function skyRader(row,sw,btn){
     row('Camera in the cloud','',sw('skkam',!!s.kam),'skkam')];
 }
 // Har opptaket en kopi i skyen, spør dialogen om den skal slettes også. Valget gjelder bare denne gangen.
-const skyKryss=I=>{const n=I.filter(id=>OQS?.ids?.includes(id)).length,e=$('dlg').querySelector('.end');if(n&&e)e.insertAdjacentHTML('beforebegin',`<label class="ha"><input type="checkbox" id="skyogsaa"> Delete ${n===1?'the copy':`the ${nf(n)} copies`} in the cloud too</label>`)},skyOgsaa=()=>!!$('skyogsaa')?.checked,
+const skyKryss=I=>{const n=I.filter(id=>OQS?.ids?.includes(id)).length,e=$('dlg').querySelector('.end');if(n&&e)e.insertAdjacentHTML('beforebegin',`<label class="skyha"><input type="checkbox" id="skyogsaa"> Delete ${n===1?'the copy':`the ${nf(n)} copies`} in the cloud too</label>`)},skyOgsaa=()=>!!$('skyogsaa')?.checked,
   skySlett=I=>{I=I.filter(id=>OQS?.ids?.includes(id));if(I.length)desk.fs.writeFile('skyslett:',I.join()).catch(e=>say('The copy in the cloud is still there. '+(SKYFEIL[skyKode(e)]||SKYFEIL.nett)))};
 function skySkjema(){
   if(demo||!own)return say('Available in the app on your PC.');
