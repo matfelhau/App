@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:18:05Z",
+ "updated": "2026-12-31T07:18:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.198.0 with Torn on Game Market and faster streamer pages",
-   "updated": "2026-12-31T06:51:39Z",
-   "version": "0.198.0",
+   "status": "idle",
+   "doing": "0.198.0 is out",
+   "updated": "2026-12-31T07:18:38Z",
    "log": [
+    [
+     "working",
+     "Testing 0.198.0 with Torn on Game Market and faster streamer pages",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "idle",
      "0.197.0 is out",
@@ -54,11 +58,6 @@
      "idle",
      "0.195.0 is out",
      "2026-12-31T05:29:36Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the last Windows tests of 0.195.0",
-     "2026-12-31T05:08:43Z"
     ]
    ]
   },
