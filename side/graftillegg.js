@@ -71,7 +71,7 @@ const gtSum=B=>{let s=0;return B.map(b=>s+=b.no?0:b.m)};
 function gtPynt(B,D,y){
   if(page!=='spill'||iGraf.length||B.some(b=>b.l===''))return'';const T=k=>gtPaa(D,k),n=B.length,smal=innerWidth<=600,[a,b0]=gtSpenn(B);let h='';const hd=gtHellig(B,D);
   if(T('x'))h+=hd.map(s=>{const v=Math.max(0,D.x(s.i)-D.br/2),e=Math.min(100,D.x(s.j)+D.br/2);return`<i class="ghf" style="left:${v}%;width:${e-v}%"><b>${esc(s.s)}</b></i>`}).join('');
-  if(n<=31)h+=hd.map(s=>{const m=(D.x(s.i)+D.x(s.j))/2;return`<span class="ghn ${m>88?'h':m<12?'v':''}" style="left:${m}%">${esc(s.N.length===1&&(s.j-s.i||n<=14)?s.N[0]:s.s)}</span>`}).join('');
+  if(n<=31)h+=hd.map(s=>{const m=(D.x(s.i)+D.x(s.j))/2;return`<span class="ghn ${m>88?'h':m<12?'vkant':''}" style="left:${m}%">${esc(s.N.length===1&&(s.j-s.i||n<=14)?s.N[0]:s.s)}</span>`}).join('');
   if(T('g')){const s=gtDrar?.s||gtStrekk(B,D.f,D.G.strekk);if(s){const v=Math.max(0,gtX(B,D,s.a)),e=Math.min(100,gtX(B,D,s.b));h+=`<i class="gsf" style="left:${v}%;width:${Math.max(.5,e-v)}%"></i>${[['v',v],['h',e]].map(([k,x])=>`<b class="gsh" style="left:${x}%" data-gst="${k}" tabindex="0" role="slider" aria-label="Days in a row" aria-valuemin="2" aria-valuemax="${Math.max(2,a-b0)}" aria-valuenow="${s.a-s.b+1}" aria-valuetext="${fl(s.a-s.b+1,'day')}, ${dur(s.m)}" data-tip="Drag to choose how many days"></b>`).join('')}`}}
   const plass=T('t')||T('s')||T('p')||T('n')||T('4')||T('e')||D.dg!==1||n>(smal?7:14);
   if(!plass)h+=B.map((b,i)=>{const w=b.no?'':gtVinner(b,D.f);return w?`<span class="gvi" style="left:${D.x(i)}%;top:${y(D.val(b))}%">${ico(w)}</span>`:''}).join('');
