@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.196.0",
+  "d": "2026-12-31T05:29Z",
+  "n": [
+   "Stats: point at a character to see a card with their picture and results",
+   "Stats: Fights is one long list with the date on each fight",
+   "Neverness to Everness: characters use their official icons",
+   "Characters: the Element and Path filters have icons",
+   "New Star Rail characters and Paths appear by themselves"
+  ],
+  "r": [
+   "Stats: character icons are bigger and sharper",
+   "Achievements, icons and the Torn graph are ready when you open the page"
+  ]
+ },
+ {
   "v": "0.195.0",
   "d": "2026-12-31T04:51Z",
   "n": [],
