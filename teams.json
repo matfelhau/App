@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T08:40:44Z",
+ "updated": "2026-12-31T08:48:47Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Trying New Year's Eve on the newest version",
-   "updated": "2026-12-31T07:51:28Z",
+   "status": "idle",
+   "doing": "New Year's Eve works on 0.200.0, no mistakes found",
+   "updated": "2026-12-31T08:48:46Z",
    "log": [
+    [
+     "working",
+     "Trying New Year's Eve on the newest version",
+     "2026-12-31T07:51:28Z"
+    ],
     [
      "idle",
      "Cards, Frames and Achievements are checked, seven mistakes fixed",
@@ -591,11 +596,6 @@
      "idle",
      "Ten fixes for notifications are with testing",
      "2026-12-30T14:31:50Z"
-    ],
-    [
-     "working",
-     "Looking through all notifications",
-     "2026-12-30T13:51:34Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
