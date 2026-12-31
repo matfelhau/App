@@ -1,5 +1,5 @@
 // Funn i skylagringen. Kjør: node program/skybevis-test.js. Bruker liksom-tjeneren i sky-test.js.
-const fs0=require('fs'),K=fs0.readFileSync(__dirname+'/sky-test.js','utf8'),i=K.indexOf('(async()=>{\n'),A=Object.getPrototypeOf(async()=>{}).constructor;if(i<0)throw Error('sky-test.js er endret');
+const fs0=require('fs'),K=fs0.readFileSync(__dirname+'/sky-test.js','utf8').replace(/\r\n/g,'\n'),i=K.indexOf('(async()=>{\n'),A=Object.getPrototypeOf(async()=>{}).constructor;if(i<0)throw Error('sky-test.js er endret');
 const hode=K.slice(0,i).replace("fetch:tjener,","fetch:async(u,o)=>{const r=await tjener(u,o),op=new URL(u).pathname.split('/').pop();if(mistet?.(op))throw Error('ECONNRESET');return r},").replace('let F=[]','let mistet=null,F=[]');
 const PR=String.raw`
 const J1=async()=>(await sky.jobb.finn())[0],kjor=async(j,s=new AbortController().signal)=>sky.jobb.kjor(j,{stopp:s,pst(){}}).then(()=>'ok',e=>e.message),igjen2=async()=>{igjen();const j=await J1();return j?kjor(j):'ingen'},ligger=()=>F.reduce((a,y)=>a+y.contentLength,0)+Object.values(S).reduce((a,h)=>a+h.del.reduce((x,b)=>x+(b?.length||0),0),0);
