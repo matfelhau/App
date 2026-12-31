@@ -6,8 +6,8 @@ on:
     paths: ['.github/workflows/ytelse-to.yml']
 permissions:
   contents: read
-# foer og naa er 0.178.0 og 0.189.0. raw.githubusercontent.com er sperret mens det måles, ellers henter den gamle utgaven den nye.
-env: { FOER: 9ab533c9, NAA: 8e8722ff }
+# foer er 0.193.0, og naa er 0.200.0 med rettelsene i 0fccd29b2. raw.githubusercontent.com er sperret mens det måles, ellers henter den gamle utgaven den nye.
+env: { FOER: a769ff51, NAA: 0fccd29b2 }
 jobs:
   windows:
     strategy: { fail-fast: false, matrix: { utgave: [foer, naa], maskin: [2, 3, 4, 5] } }
