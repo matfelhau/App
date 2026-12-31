@@ -4,6 +4,8 @@
 let klarT=0;
 function klarStart(){
   clearTimeout(klarT);if(!own||demo)return;
+  // Åpnet du AI-siden før dataene var lest, ventet chattene ellers på neste runde, i opptil seks sekunder.
+  if(page==='ai')setTimeout(aiHent);
   klarT=setTimeout(async()=>{
     if(playing())return klarSenere();if((store.opptak||OQ)&&!OQL)oqLes();klarIkoner();hentSkjerm(3e5);klarSaker();
     klarT=setTimeout(klarPrest,4e4)
