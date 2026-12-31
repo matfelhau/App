@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T12:23:29Z",
+ "updated": "2026-12-31T12:51:21Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Waiting for the next changes",
-   "updated": "2026-12-31T12:23:29Z",
+   "status": "idle",
+   "doing": "0.202.0 is out",
+   "updated": "2026-12-31T12:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next changes",
+     "2026-12-31T12:23:29Z"
+    ],
     [
      "idle",
      "0.202.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "Waiting for the next changes",
      "2026-12-31T08:40:43Z"
-    ],
-    [
-     "idle",
-     "0.200.0 is out",
-     "2026-12-31T08:40:31Z"
     ]
    ]
   },
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "idle",
-   "doing": "Fixed the width of the top fields on the character page",
-   "updated": "2026-12-31T09:51:25Z",
+   "doing": "The character page fits narrow windows, out in 0.202.0",
+   "updated": "2026-12-31T12:51:18Z",
    "log": [
+    [
+     "idle",
+     "Fixed the width of the top fields on the character page",
+     "2026-12-31T09:51:25Z"
+    ],
     [
      "idle",
      "The new page for each character is out in 0.197.0",
@@ -112,11 +117,6 @@
      "idle",
      "Checked the speed of the newest version. No page is slower.",
      "2026-12-30T18:33:24Z"
-    ],
-    [
-     "idle",
-     "Nine fixes for Spending and League are in 0.190.0",
-     "2026-12-30T17:51:30Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.202.0",
-   "updated": "2026-12-31T12:23:01Z",
-   "version": "0.202.0",
+   "status": "waiting",
+   "doing": "0.202.0 is approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T12:51:18Z",
    "log": [
+    [
+     "idle",
+     "Approved 0.202.0",
+     "2026-12-31T12:23:01Z"
+    ],
     [
      "working",
      "Testing 0.202.0 on Windows",
@@ -173,11 +177,6 @@
      "idle",
      "Approved 0.199.0",
      "2026-12-31T07:51:42Z"
-    ],
-    [
-     "working",
-     "Checking one last test for 0.199.0, and cloud copies of clips",
-     "2026-12-31T07:51:16Z"
     ]
    ]
   },
@@ -304,9 +303,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.201.0 is out. Next up is 0.202.0",
-   "updated": "2026-12-31T10:51:26Z",
+   "doing": "0.202.0 is out",
+   "updated": "2026-12-31T12:51:18Z",
    "log": [
+    [
+     "waiting",
+     "0.201.0 is out. Next up is 0.202.0",
+     "2026-12-31T10:51:26Z"
+    ],
     [
      "waiting",
      "0.200.0 is out. 0.201.0 is in testing",
@@ -351,11 +355,6 @@
      "working",
      "Handing out side panels for Music and Sessions",
      "2026-12-28T20:51:59Z"
-    ],
-    [
-     "working",
-     "Sharing out the last fixes from the check of every page",
-     "2026-12-28T19:52:04Z"
     ]
    ]
   },
@@ -722,9 +721,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Startup and page checks done, fixes are with Test",
-   "updated": "2026-12-31T11:22:18Z",
+   "doing": "Faster startup is out in 0.202.0",
+   "updated": "2026-12-31T12:51:18Z",
    "log": [
+    [
+     "idle",
+     "Startup and page checks done, fixes are with Test",
+     "2026-12-31T11:22:18Z"
+    ],
     [
      "working",
      "Measuring speed and memory after making every page appear at once",
@@ -769,11 +773,6 @@
      "idle",
      "MAYA opens where the window was last time, out in 0.187.0",
      "2026-12-30T15:51:35Z"
-    ],
-    [
-     "waiting",
-     "Fixes for bigger screens and window position are with the test team",
-     "2026-12-30T14:51:52Z"
     ]
    ]
   }
