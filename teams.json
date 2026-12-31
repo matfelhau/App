@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T12:23:02Z",
+ "updated": "2026-12-31T12:23:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing the package for 0.202.0",
-   "updated": "2026-12-31T11:51:16Z",
-   "next": "Hand it to testing",
-   "version": "0.202.0",
+   "status": "idle",
+   "doing": "0.202.0 is out",
+   "updated": "2026-12-31T12:23:24Z",
    "log": [
+    [
+     "working",
+     "Testing the package for 0.202.0",
+     "2026-12-31T11:51:16Z"
+    ],
     [
      "idle",
      "0.201.0 is out",
@@ -55,11 +58,6 @@
      "working",
      "Packing 0.200.0 with cloud copies of clips",
      "2026-12-31T07:52:15Z"
-    ],
-    [
-     "idle",
-     "0.199.0 is out",
-     "2026-12-31T07:52:12Z"
     ]
    ]
   },
