@@ -17,6 +17,7 @@ const tekst=(p,s='.alsR')=>p.locator(s).innerText().then(t=>t.replace(/\\s+/g,' 
 const grp=p=>p.locator('.alsR section[data-alsg]').evaluateAll(L=>L.map(e=>e.dataset.alsg).join());
 b=await chromium.launch();
 await Promise.all([
+async()=>{const p=await apne(D(),{hash:'oversikt',F:{'lestkamper:':JSON.stringify({kamper,folk}),'lestrunder:':'[]','lestsider:':JSON.stringify([...ALT(),...G()]),'lestfolk:':JSON.stringify({Furina:['Furina','Hydro','Sword',5]}),'srnye:':'0','typeikon:gi|vaapenet|testblade':PNG,'typeikon:gi|element|Hydro':PNG,'typeikon:sr|path|Remembrance':PNG,...IK}});await p.waitForFunction(()=>Object.keys(__F).filter(k=>/ikon-type-(gi-vaapenet|gi-element|sr-path|sr-lys)/.test(k)).length===4,null,{timeout:3e4}).catch(()=>{});ok('ikonene ligger klare før siden er åpnet',await p.e("Object.keys(__F).filter(k=>/ikon-type-(gi-vaapenet|gi-element|sr-path|sr-lys)/.test(k)).length")===4&&!p.feil.length,[await p.e("Object.keys(__F).filter(k=>/ikon-type/.test(k)).join()"),p.feil]);await p.context().close()},
 async()=>{const p=await side(SR+'/characters/1407');await p.vent(1200);const t=await tekst(p);
  ok('alt som er lest står først, så kampene',await grp(p)==='naa,vaapen,talenter,relics,alt,trekk,hver,sammen',await grp(p));
  ok('det nyeste tallet gjelder',(await tekst(p,'[data-alsg=naa]')).endsWith('80 Level 2 Eidolon 9,123 HP 2,222 ATK 999 DEF 97 SPD 61.2% CRIT Rate 182.4% CRIT DMG'),await tekst(p,'[data-alsg=naa]'));
