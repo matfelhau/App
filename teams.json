@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T16:51:10Z",
+ "updated": "2026-12-31T16:51:24Z",
  "teams": [
   {
    "id": "development",
@@ -126,7 +126,7 @@
    "name": "Testing",
    "status": "waiting",
    "doing": "0.202.0 is approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T15:51:09Z",
+   "updated": "2026-12-31T16:51:19Z",
    "log": [
     [
      "idle",
@@ -421,10 +421,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Official icons for NTE, Genshin and Star Rail are out in 0.199.0",
-   "updated": "2026-12-31T08:51:24Z",
+   "status": "working",
+   "doing": "Making the pictures in Library show at once, every time",
+   "updated": "2026-12-31T16:51:19Z",
+   "next": "Send it to testing",
    "log": [
+    [
+     "idle",
+     "Official icons for NTE, Genshin and Star Rail are out in 0.199.0",
+     "2026-12-31T08:51:24Z"
+    ],
     [
      "waiting",
      "Official icons for NTE and Genshin are in testing",
@@ -469,21 +475,22 @@
      "working",
      "Checking Overview, Sessions and PC time",
      "2026-12-30T17:51:27Z"
-    ],
-    [
-     "idle",
-     "Ten fixes for Library and Events are in 0.189.0",
-     "2026-12-30T16:51:32Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Cloud copies and reading of three more games are out in 0.200.0",
-   "updated": "2026-12-31T08:51:24Z",
+   "status": "waiting",
+   "doing": "Needs a recording to learn to read one more game",
+   "updated": "2026-12-31T16:51:19Z",
+   "you": "2026-12-31T16:51:19Z",
    "log": [
+    [
+     "idle",
+     "Cloud copies and reading of three more games are out in 0.200.0",
+     "2026-12-31T08:51:24Z"
+    ],
     [
      "waiting",
      "Cloud copies and reading of three more games are in testing",
@@ -528,11 +535,6 @@
      "waiting",
      "Thirteen fixes for starting games are with the test team",
      "2026-12-30T14:51:52Z"
-    ],
-    [
-     "idle",
-     "Found and fixed eight errors in AI chats",
-     "2026-12-30T12:52:36Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
