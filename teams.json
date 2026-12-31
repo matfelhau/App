@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T10:51:30Z",
+ "updated": "2026-12-31T11:22:19Z",
  "teams": [
   {
    "id": "development",
@@ -720,11 +720,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Measuring speed and memory after making every page appear at once",
-   "updated": "2026-12-31T10:51:26Z",
-   "next": "Send the fixes to testing",
+   "status": "idle",
+   "doing": "Startup and page checks done, fixes are with Test",
+   "updated": "2026-12-31T11:22:18Z",
    "log": [
+    [
+     "working",
+     "Measuring speed and memory after making every page appear at once",
+     "2026-12-31T10:51:26Z"
+    ],
     [
      "working",
      "Making every page appear at once after a restart, and measuring speed",
@@ -769,11 +773,6 @@
      "waiting",
      "Fixes for bigger screens and window position are with the test team",
      "2026-12-30T14:51:52Z"
-    ],
-    [
-     "idle",
-     "Waiting for a check of sharper pictures and window position on every screen",
-     "2026-12-30T14:13:04Z"
     ]
    ]
   }
