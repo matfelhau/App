@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:44:52Z",
+ "updated": "2026-12-31T06:45:35Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.197.0 with a new page for each character",
-   "updated": "2026-12-31T06:16:49Z",
+   "status": "idle",
+   "doing": "0.197.0 is out",
+   "updated": "2026-12-31T06:45:34Z",
    "log": [
+    [
+     "working",
+     "Testing 0.197.0 with a new page for each character",
+     "2026-12-31T06:16:49Z"
+    ],
     [
      "idle",
      "0.196.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
      "2026-12-30T21:51:11Z"
-    ],
-    [
-     "idle",
-     "0.193.0 is out",
-     "2026-12-30T20:51:46Z"
     ]
    ]
   },
