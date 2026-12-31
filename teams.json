@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:39:38Z",
+ "updated": "2026-12-31T05:52:35Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Packing 0.196.0 with sharper character icons and one long list of fights",
-   "updated": "2026-12-31T05:29:41Z",
+   "status": "idle",
+   "doing": "0.195.0 is out",
+   "updated": "2026-12-31T05:52:31Z",
    "log": [
+    [
+     "working",
+     "Packing 0.196.0 with sharper character icons and one long list of fights",
+     "2026-12-31T05:29:41Z"
+    ],
     [
      "idle",
      "0.195.0 is out",
@@ -53,21 +58,27 @@
      "waiting",
      "0.193.0 is tested and waiting to go out",
      "2026-12-30T20:04:28Z"
-    ],
-    [
-     "waiting",
-     "0.191.0 and 0.192.0 are tested and waiting to go out",
-     "2026-12-30T19:51:29Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Listen over kamper i en lang tabell er bygget, hos Test",
-   "updated": "2026-12-31T05:25:37Z",
+   "status": "working",
+   "doing": "Drawing the character page with stats, relics and Eidolons",
+   "updated": "2026-12-31T05:52:31Z",
+   "next": "Build it",
    "log": [
+    [
+     "waiting",
+     "Sharper character icons and one long list of fights are in testing",
+     "2026-12-31T05:52:31Z"
+    ],
+    [
+     "waiting",
+     "Listen over kamper i en lang tabell er bygget, hos Test",
+     "2026-12-31T05:25:37Z"
+    ],
     [
      "waiting",
      "Ikonene og kortet for karakterer er hos Test. Listen over kamper venter på svar",
@@ -107,16 +118,6 @@
      "idle",
      "Wide and narrow window fixes are out in 0.187.0",
      "2026-12-30T15:51:34Z"
-    ],
-    [
-     "working",
-     "Making three pages look right on very wide and narrow windows",
-     "2026-12-30T14:51:52Z"
-    ],
-    [
-     "waiting",
-     "Newer tools for the tests on GitHub are with the test team",
-     "2026-12-30T13:51:16Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -125,11 +126,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.196.0 on every page and on Windows",
-   "updated": "2026-12-31T05:36:08Z",
-   "next": "Give a yes or a no",
+   "doing": "Testing 0.196.0 on Windows",
+   "updated": "2026-12-31T05:52:31Z",
+   "next": "0.197.0 on Windows",
    "version": "0.196.0",
    "log": [
+    [
+     "working",
+     "Testing 0.196.0 on every page and on Windows",
+     "2026-12-31T05:36:08Z"
+    ],
     [
      "idle",
      "Approved 0.195.0",
@@ -174,11 +180,6 @@
      "working",
      "Testing 0.193.0 on Windows, every page is checked",
      "2026-12-30T19:51:29Z"
-    ],
-    [
-     "working",
-     "Testing 0.193.0 on every page and on Windows",
-     "2026-12-30T19:34:01Z"
     ]
    ]
   },
@@ -305,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.193.0 is out and the full review of MAYA is done",
-   "updated": "2026-12-30T20:51:46Z",
+   "doing": "0.195.0 is out. Next up are 0.196.0 and 0.197.0",
+   "updated": "2026-12-31T05:52:31Z",
    "log": [
+    [
+     "waiting",
+     "0.193.0 is out and the full review of MAYA is done",
+     "2026-12-30T20:51:46Z"
+    ],
     [
      "waiting",
      "0.190.0 is out, 0.191.0 is tested and waiting to go out",
@@ -352,21 +358,22 @@
      "working",
      "Sharing out the clean-up of the pages",
      "2026-12-28T15:51:15Z"
-    ],
-    [
-     "working",
-     "0.119.0 is out, ready for New Year. Everyone has tasks",
-     "2026-12-28T14:51:28Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "The numbers in Game Market add up after 2,000 random trades",
-   "updated": "2026-12-30T17:51:30Z",
+   "status": "working",
+   "doing": "Testing two fixes: a game missing from Game Market, and slow streamer pages",
+   "updated": "2026-12-31T05:52:31Z",
+   "next": "Send them to testing",
    "log": [
+    [
+     "idle",
+     "The numbers in Game Market add up after 2,000 random trades",
+     "2026-12-30T17:51:30Z"
+    ],
     [
      "working",
      "Running the last page tests after fixing Game Market",
@@ -411,11 +418,6 @@
      "idle",
      "Checked every page as if it were January",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "idle",
-     "Fixed three small things for 0.177.0",
-     "2026-12-30T07:51:41Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -425,7 +427,8 @@
    "name": "Game pages",
    "status": "waiting",
    "doing": "Pages show what was saved last at once. Waiting for testing.",
-   "updated": "2026-12-31T05:39:37Z",
+   "updated": "2026-12-31T05:52:31Z",
+   "version": "0.197.0",
    "log": [
     [
      "waiting",
@@ -483,10 +486,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Cleaning up Characters: right names, constellations and simpler cards",
-   "updated": "2026-12-31T04:51:19Z",
-   "next": "The whole party in fights",
+   "doing": "Testing how Star Rail recordings are read, and cloud upload of clips",
+   "updated": "2026-12-31T05:52:31Z",
+   "next": "Artifacts in Genshin",
    "log": [
+    [
+     "working",
+     "Cleaning up Characters: right names, constellations and simpler cards",
+     "2026-12-31T04:51:19Z"
+    ],
     [
      "idle",
      "Went through Gacha and Characters, 13 mistakes fixed",
@@ -531,11 +539,6 @@
      "idle",
      "Recording waits longer between tries when a download fails",
      "2026-12-30T09:51:24Z"
-    ],
-    [
-     "working",
-     "Running the last tests that never ran on Windows",
-     "2026-12-30T08:51:18Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
