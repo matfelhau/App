@@ -1,12 +1,13 @@
 [
  {
   "v": "0.194.0",
-  "d": "2026-12-31T04:36Z",
+  "d": "2026-12-31T04:44Z",
   "n": [
    "Codex helpers now show the name of their task instead of a nickname"
   ],
   "r": [
-   "The check mark on voice command messages is back in its box"
+   "The check mark on voice command messages is back in its box",
+   "Stats: lines and squares stay easy to see when you point at a box"
   ]
  },
  {
