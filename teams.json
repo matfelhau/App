@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:10:55Z",
+ "updated": "2026-12-31T05:25:38Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Ikonene og kortet for karakterer er hos Test. Listen over kamper venter på svar",
-   "updated": "2026-12-31T05:10:54Z",
+   "doing": "Listen over kamper i en lang tabell er bygget, hos Test",
+   "updated": "2026-12-31T05:25:37Z",
    "log": [
+    [
+     "waiting",
+     "Ikonene og kortet for karakterer er hos Test. Listen over kamper venter på svar",
+     "2026-12-31T05:10:54Z"
+    ],
     [
      "working",
      "Making the character icons on Stats bigger and sharper",
@@ -112,11 +117,6 @@
      "waiting",
      "Newer tools for the tests on GitHub are with the test team",
      "2026-12-30T13:51:16Z"
-    ],
-    [
-     "waiting",
-     "Nyere verktøy i prøvene på GitHub er sendt til Test",
-     "2026-12-30T12:56:45Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
