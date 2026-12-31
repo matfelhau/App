@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:22:58Z",
+ "updated": "2026-12-31T06:44:52Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.197.0 on Windows",
-   "updated": "2026-12-31T06:22:58Z",
+   "status": "idle",
+   "doing": "Approved 0.197.0",
+   "updated": "2026-12-31T06:44:51Z",
+   "next": "Testing who owns what on Game Market",
    "version": "0.197.0",
    "log": [
+    [
+     "working",
+     "Testing 0.197.0 on Windows",
+     "2026-12-31T06:22:58Z"
+    ],
     [
      "idle",
      "Approved 0.196.0",
@@ -173,11 +179,6 @@
      "idle",
      "Checked the task names for Codex helpers",
      "2026-12-30T21:51:12Z"
-    ],
-    [
-     "working",
-     "Testing task names for Codex helpers on Windows",
-     "2026-12-30T20:51:46Z"
     ]
    ]
   },
