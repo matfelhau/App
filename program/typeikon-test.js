@@ -8,7 +8,10 @@ const sti=(n,i)=>({text:n,name:n,icon:`icon/path/${i}.png`}),trekk=(name,type_te
 V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Finality','Finality'),Uten:sti('Nowhere','Nowhere'),Rar:sti('Odd','../../hemmelig')}),[SR+'icon/path/HuntMiddle.png']:PNG,[SR+'icon/path/Hunt.png']:PNG,[SR+'icon/path/Finality.png']:PNG,
  [SR+'index_new/en/elements.json']:ord({Thunder:{name:'Lightning',icon:'icon/element/Thunder.png'},Ice:{name:'Ice',icon:'icon/element/Ice.png'}}),[SR+'icon/element/Thunder.png']:PNG,[SR+'icon/element/Ice.png']:ord('<html>feil side</html>'.repeat(3)),
  [GI+'assets/src/assets/icon_bow.png']:PNG,[GI+'svgicons/src/icons/Element/PyroIcon.tsx']:ord(`export const PyroIcon = createSvgIcon(\n <path d="${tegn}" />,\n 'Pyro')`),[GI+'svgicons/src/icons/Element/GeoIcon.tsx']:ord(`<path d="${tegn}"/><script>alert(1)</script><path d="x onload=1 ${tegn}"/>`),
- '/Waifus-Grace/NTE_Assets/main/UI/CloneSystem/UI_YH_FB_Icon_6.png':PNG,
+ '/Waifus-Grace/NTE_Assets/main/UI/yisefanying/YH_UI_yisefanying_icon_2.png':PNG,'/Waifus-Grace/NTE_Assets/main/UI/Player/YH_UI_icon_boson.png':PNG,
+ [GI+'dm-localization/assets/locales/en/weaponNames_gen.json']:ord({TestersBlade:"Tester's Blade",Nyest:'Newest One',Rar:{}}),[GI+'dm-localization/assets/locales/en/artifactNames_gen.json']:ord({TestSet:'Test of Sets'}),
+ [GI+'assets/src/gen/weapons/TestersBlade/index.ts']:ord("import icon from './UI_A.png'\nimport awakenIcon from './UI_B.png'"),[GI+'assets/src/gen/weapons/TestersBlade/UI_B.png']:PNG,[GI+'assets/src/gen/artifacts/TestSet/index.ts']:ord("import flower from './UI_F.png'"),[GI+'assets/src/gen/artifacts/TestSet/UI_F.png']:PNG,
+ [GI+'assets/src/gen/chars/Ada/index.ts']:ord("import skill from './Skill_S.png'\nimport burst from './../../x.png'"),[GI+'assets/src/gen/chars/Ada/Skill_S.png']:PNG,
  [SR+'index_new/en/characters.json']:ord({1001:kar('Ada','Rogue','Ice',[]),1003:kar('Nyeste','Ny','Thunder',['a','b','c','d','a']),1004:kar('Bo','Ny','Ice',['a']),1005:kar('Tvilling','Ny','Ice',['a']),1006:kar('Tvilling','Ny','Thunder',['a']),8001:kar('{NICKNAME}','Ny','Ice',['a']),1007:kar('Halv','Mangler','Ice',['a']),1008:kar('<b>Fæl</b>','Ny','Ice',['a'])}),
  [SR+'index_new/en/character_skills.json']:ord({a:trekk('Last Blow','Basic ATK'),b:trekk('End Song','Finality Skill'),c:trekk('Sneak','Technique'),d:trekk('Attack','')})};
 (async()=>{
@@ -23,6 +26,9 @@ V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Fina
   spurt=[];ok('en rar adresse i listen hentes ikke',await i('sr|path|Odd')===''&&!spurt.length,spurt);
   ok('en side som ikke er et bilde, brukes ikke',await i('sr|element|Ice')==='');
   ok('NTE og våpen',png.test(await i('nte|element|Chaos'))&&png.test(await i('gi|vaapen|Bow')));
+  ok('Arc i NTE, også Condensate',png.test(await i('nte|arc|Condensate'))&&await i('nte|arc|Ukjent')===''&&await i('nte|arc|constructor')==='');
+  ok('Genshin: våpenet, settet og Skill på navnet',png.test(await i('gi|vaapenet|testersblade'))&&png.test(await i('gi|sett|testofsets'))&&png.test(await i('gi|trekk|Ada skill')));
+  ok('Genshin: ukjent, uten mappe eller med rar fil gir tomt',[await i('gi|vaapenet|ukjent'),await i('gi|vaapenet|newestone'),await i('gi|sett|ukjent'),await i('gi|trekk|Ada burst'),await i('gi|trekk|Bo skill')].join('')==='');
   const svg=async n=>Buffer.from((await i('gi|element|'+n)).split(',')[1],'base64').toString();ok('Genshin: bare strekene blir med',/^<svg [^>]+><g fill="#ef7938"><path d="M 1 2[^"]+"\/><\/g><\/svg>$/.test(await svg('Pyro'))&&!/script|onload/.test(await svg('Geo')),await svg('Geo'));
   ok('andre spørsmål avvises',/EINVAL/.test(await feil(i('sr|path|../x')))&&/EINVAL/.test(await feil(i('sr|annet|Fire')))&&/EINVAL/.test(await feil(i('constructor|x|Fire'))));
   const U=lag();nede='NETT: nett';ok('uten nett er det en feil, ikke et nei',/NETT/.test(await feil(U.LES['typeikon:']('sr|path|The Hunt'))));nede='';ok('og det går bra når nettet er tilbake',png.test(await U.LES['typeikon:']('sr|path|The Hunt')));

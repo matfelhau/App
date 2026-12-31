@@ -1,5 +1,5 @@
 // Karakterene i Neverness to Everness: navnet slik spillet skriver det på engelsk, med små bokstaver og uten mellomrom, til [ikonet, det store bildet] i NTE_Assets. Bare navn og adresser, ingen bilder.
-// Kilde: github.com/Waifus-Grace/NTE_Assets, hentet 31.12.2026. Zero er ikke med, for det er to av dem med samme navn. Den, og de som er nyere enn listen, får bildet fra opptaket.
+// Kilde: github.com/Waifus-Grace/NTE_Assets, hentet 31.12.2026. De som er nyere enn listen, får bildet fra opptaket. Zero er hovedkarakteren, som finnes som kvinne (1051) og mann (1046) med samme navn. Her er det kvinnen.
 module.exports={
 "adler":["UI_Icon/AvatarImage/256/player_015_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_adele"],
 "akane":["UI_Icon/AvatarImage/256/player_mingyin_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_mingyin"],
@@ -27,5 +27,6 @@ module.exports={
 "sakiri":["UI_Icon/AvatarImage/256/player_003_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_zaowu"],
 "shinku":["UI_Icon/AvatarImage/256/player_zhenhong_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_zhenhong"],
 "skia":["UI_Icon/AvatarImage/256/player_008_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_yi"],
-"zankou":["UI_Icon/AvatarImage/256/player_canhong_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_canhong"]
+"zankou":["UI_Icon/AvatarImage/256/player_canhong_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_canhong"],
+"zero":["UI_Icon/AvatarImage/256/player_009_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_nvzhu"]
 };
