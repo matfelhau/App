@@ -1,5 +1,17 @@
 [
  {
+  "v": "0.198.0",
+  "d": "2026-12-31T06:45Z",
+  "n": [
+   "Game Market: see which other players own a game, and their biggest trades on the graph",
+   "Game Market: Torn gets a price from the day you add it",
+   "Streamers: names, plans and pictures are there as soon as MAYA opens"
+  ],
+  "r": [
+   "Neverness to Everness: Elyms uses the official icon"
+  ]
+ },
+ {
   "v": "0.197.0",
   "d": "2026-12-31T06:06Z",
   "n": [
