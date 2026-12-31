@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:51:42Z",
+ "updated": "2026-12-31T06:59:58Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing Game Market for 0.198.0",
-   "updated": "2026-12-31T06:51:39Z",
-   "next": "Official icons for gacha characters and items",
+   "doing": "Testing 0.198.0 on Windows",
+   "updated": "2026-12-31T06:59:58Z",
+   "next": "New game icons",
    "version": "0.198.0",
    "log": [
+    [
+     "working",
+     "Testing Game Market for 0.198.0",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "idle",
      "Approved 0.197.0",
@@ -175,11 +180,6 @@
      "working",
      "Testing 0.194.0 on Windows, every page is checked",
      "2026-12-31T04:51:19Z"
-    ],
-    [
-     "working",
-     "Testing 0.194.0 on every page and on Windows",
-     "2026-12-31T04:41:29Z"
     ]
    ]
   },
