@@ -30,7 +30,7 @@ function yRekke(d){let r=0,b=0,fra='',bf='';for(let i=-until(d.start);i>=-until(
 function yUker(d){const U=new Map;for(let u=mandag(+from(d.start));u<=d.slutt;u=pluss(u,7))U.set(u,0);for(const[k,q]of d.D){const u=mandag(+from(k));U.set(u,(U.get(u)||0)+q.m)}return[...U]}
 // Prestasjonene har dato i Steam, så de gjelder hele året, også før MAYA. Bare spillene som er hentet, er med.
 function yPrest(d){
-  if(!prPaa||!PR)return null;const ok=nSkjult(),B=bibliotek(),L=[];for(const id in PR){if(!prHar(PR[id]))continue;const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(!x||ok(x.n)||ok(x.m||x.n))continue;for(const o of prFaatt(PR[id]))if(o.t&&key(o.t).startsWith(d.y))L.push({x,k:key(o.t)})}
+  if(!prPaa||!PR)return null;const ok=nSkjult(),B=prSpill(bibliotek()),L=[];for(const id in PR){if(!prHar(PR[id]))continue;const x=B.get(id);if(!x||ok(x.n)||ok(x.m||x.n))continue;for(const o of prFaatt(PR[id]))if(o.t&&key(o.t).startsWith(d.y))L.push({x,k:key(o.t)})}
   if(!L.length)return null;const T=f=>{const M=new Map;for(const q of L)M.set(f(q),(M.get(f(q))||0)+1);return[...M].sort((a,b)=>b[1]-a[1])};return{n:L.length,S:T(q=>q.x),D:T(q=>q.k),M:T(q=>q.k.slice(0,7))};
 }
 const yFoer=(d,ok)=>d.sen&&d.start.startsWith(d.y)?Object.entries(store.foer||{}).filter(([n,m])=>m>=1&&ok(n)).map(([n,m])=>({x:medNavn(n),m,steam:(store.steam||[]).includes(n)&&haand(n)<1})).sort((a,b)=>b.m-a.m):[];

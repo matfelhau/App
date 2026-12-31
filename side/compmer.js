@@ -7,7 +7,7 @@ const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},cmSs=(navn,
 const cmDato=(k,aar=false)=>fmt(dayAt(k),{day:'numeric',month:'short',...(aar&&dayAt(k).getFullYear()!==dayAt(0).getFullYear()?{year:'numeric'}:{})});
 /* ---------- Hvem leder i dag, denne uka, denne måneden og i alt ---------- */
 function cmNaa(V){
-  const a=Math.max(0,age()),P={dag:[0,'today'],uke:[(dayAt(0).getDay()+6)%7,'this week'],mnd:[dayAt(0).getDate()-1,'this month'],alt:[a,'in total']},[k,t]=P[CMV.peri]||P.uke,L=V.map(n=>({n,m:k?span(Math.min(a,k),0,toFilter(n)):mins(0,toFilter(n))})).sort((x,y)=>y.m-x.m),d=L[0].m-L[1].m,spilt=L[0].m>=1;
+  const a=Math.max(0,age()),P={dag:[0,'today'],uke:[(dayAt(0).getDay()+6)%7,'this week'],mnd:[dayAt(0).getDate()-1,'this month'],alt:[a,'in total']},[k,t]=P[CMV.peri]||P.uke,L=V.map(n=>({n,m:k?span(Math.min(a,k),0,toFilter(n)):mins(0,toFilter(n))})).sort((x,y)=>y.m-x.m),d=visDiff(L[0].m,L[1].m),spilt=L[0].m>=1;
   return`<div class="cnn">${spilt&&d>=1?hvIko(L[0].n):`<span class="sy">${ic('swords')}</span>`}<div><b>${!spilt?'Nothing yet':d<1?'Level':`${dur(cmSkiller(L[0].m,L[1].m))} ahead`}</b><span class="m">${!spilt?`${V.length>2?'None':'Neither'} of them ${V.every(hvOkt)?'played':'used'} ${t}`:d<1?`${hvE(L[0].n)} and ${hvE(L[1].n)} ${t}`:`${hvE(L[0].n)} ${n1(L[0].n)==='are'?'lead':'leads'} ${hvE(L[1].n)} ${t}`}</span></div>${cmSs('Who leads','peri',[['dag','Today'],['uke','Week'],['mnd','Month'],['alt','Total']])}</div>`;
 }
 /* ---------- Tallene i alt, eller regnet om per dag, uke eller måned ---------- */
@@ -68,7 +68,7 @@ const CMMER=[
   ['lengst','Longest sessions',(V)=>V.some(n=>cmLange(n).length<5)?'Needs five sessions of each in the last 30 days':'',(V,F)=>{
     const to=V.length===2,b=CMV.lengst==='b'||!to,ctl=to?cmSs('Show','lengst',[['a','Five each'],['b','Top ten']]):'';
     if(b){const L=V.flatMap(n=>cmLange(n)).sort((x,y)=>y.m-x.m).slice(0,10),A=V.map(n=>[n,L.filter(s=>hvMed(n,s.n)).length]).sort((x,y)=>y[1]-x[1]);return[`Last 30 days. ${hvE(A[0][0])} ${n1(A[0][0])==='are'?'have':'has'} ${A[0][1]} of the 10 longest`,ctl,`<ol class="cl10">${L.map((s,i)=>`<li><span class="m">${i+1}</span>${ico(s.n)}<span><b>${dur(s.m)}</b><small class="m">${cmDato(-until(key(s.s)))}</small></span></li>`).join('')}</ol>`]}
-    const L=V.map(n=>cmLange(n).slice(0,5)),mx=Math.max(...L.flat().map(s=>s.m)),v=L[0].filter((s,i)=>Math.round(s.m)>Math.round(L[1][i].m)).length,w=L[1].filter((s,i)=>Math.round(s.m)>Math.round(L[0][i].m)).length,s=(x,q,tapte)=>`<div class="${q?'b':''} ${tapte?'tapte':''}"><p><b>${dur(x.m)}</b><span class="m">${cmDato(-until(key(x.s)))}</span></p><i style="width:${x.m/mx*100}%;background:${F[q]}"></i></div>`;
+    const L=V.map(n=>cmLange(n).slice(0,5)),mx=Math.max(...L.flat().map(s=>s.m)),v=L[0].filter((s,i)=>visMin(s.m)>visMin(L[1][i].m)).length,w=L[1].filter((s,i)=>visMin(s.m)>visMin(L[0][i].m)).length,s=(x,q,tapte)=>`<div class="${q?'b':''} ${tapte?'tapte':''}"><p><b>${dur(x.m)}</b><span class="m">${cmDato(-until(key(x.s)))}</span></p><i style="width:${x.m/mx*100}%;background:${F[q]}"></i></div>`;
     return[`Last 30 days. ${v===w?`${v} rounds each`:`${hvE(V[v>w?0:1])} wins ${Math.max(v,w)} of 5 rounds`}`,ctl,`<div class="cl5">${L[0].map((x,i)=>s(x,0,x.m<L[1][i].m)+`<span class="m">${i+1}</span>`+s(L[1][i],1,L[1][i].m<x.m)).join('')}</div>`]}],
   ['uker','Weeks won',(V,a)=>a<6?'Ready after a week of tracking':'',cmUker],
   ['time','Hours of the day',()=>'',cmTimer],

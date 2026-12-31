@@ -47,9 +47,9 @@ function pcFarge(id){
 // Feltet mellom kurvene har fargen til den som er øverst.
 function pcMotGraf(){
   const[x,y]=pcMot,e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),F=[x,y].map(pcTypeF),N=[x,y].map(pcTypeN),P=punkter(a,e,31),S=[x,y].map((c,i)=>({n:N[i],t:c,f:`var(--${hueC(c)})`,D:P.map(p=>span(p.a,p.b,F[i])/(p.a-p.b+1))})),V=[0,0];let brukt=0;
-  for(let k=a;k>=e;k--){const[p,q]=F.map(f=>Math.round(span(k,k,f)));if(p||q)brukt++;if(p>q)V[0]++;else if(q>p)V[1]++}
+  for(let k=a;k>=e;k--){const[p,q]=F.map(f=>visMin(span(k,k,f)));if(p||q)brukt++;if(p>q)V[0]++;else if(q>p)V[1]++}
   const v=V[1]>V[0]?1:0,under=!brukt?'Neither was used in this period':V[0]===V[1]?`${V[0]} ${V[0]===1?'day':'days'} each`:`${esc(N[v])} won ${V[v]} of ${fl(brukt,'day')}`,lukk=`<button class="bt ikon" data-do="pcmotbort" aria-label="Stop comparing" title="Stop comparing">${ic('x')}</button>`;
-  const L=P.map((p,i)=>{const d=Math.round(S[0].D[i])-Math.round(S[1].D[i]);return{...p,full:p.full+(d?`: ${N[d>0?0:1]} by ${dur(Math.abs(d))}`:'')+(p.a>p.b?' a day':'')}});
+  const L=P.map((p,i)=>{const d=visMin(S[0].D[i])-visMin(S[1].D[i]);return{...p,full:p.full+(d?`: ${N[d>0?0:1]} by ${dur(Math.abs(d))}`:'')+(p.a>p.b?' a day':'')}});
   if(P.length<2)return hdr(`${esc(N[0])} or ${esc(N[1])}?`,under,lukk)+empty('Pick a period with two days or more to see them against each other.');
   const[,Y]=linjeAkse(Math.max(20,...S.flatMap(s=>s.D)),true),b=S.map(s=>curve(s.D.map((m,i)=>[i/(P.length-1)*100,100-m/Y*100]))),felt=`<defs>${b.map((d,i)=>`<clipPath id="pcm${i}"><path d="${d}L100 0L0 0Z"/></clipPath>`).join('')}</defs>${b.map((d,i)=>`<path class="pcmf" style="fill:${S[i].f}" clip-path="url(#pcm${1-i})" d="${d}L100 100L0 100Z"/>`).join('')}`;
   return hdr(`${esc(N[0])} or ${esc(N[1])}?`,under,`<div class="ctl"><div class="aileg">${S.map(s=>`<span><i style="background:${s.f}"></i>${esc(s.n)}</span>`).join('')}</div>${lukk}</div>`)+linjer(S,L,{kl:'pcmo'}).replace('aria-hidden="true">',m=>m+felt);

@@ -5,13 +5,13 @@ let pviValgt='',pviEl=null,pviNaa=null,pviStart=false,pviMer=0,pviBorte='';const
 const pviOpptak=(x,t)=>t&&own?(OQL||[]).filter(r=>r.type!=='bilde'&&(r.n===x.m||r.n===x.n)&&t>=r.s&&t<=r.s+r.l*1e3).sort((a,b)=>(b.type==='okt')-(a.type==='okt')||b.l-a.l)[0]||null:null;
 const pviId=(x,o)=>prId(x)+'|'+o.id,pviTid=t=>Date.now()-t>300*864e5?prNaar(t):`${lav(nearT(t))}, ${klok(t)}`;
 const pviKnapp=(x,o)=>o.t&&pviOpptak(x,o.t)?`<button class="bt" data-do="pvispill" data-id="${esc(pviId(x,o))}">${ic('play')}Watch it</button>`:'';
-const pviRute=(q,r)=>{const T=(q.o.t-r.s)/1e3,a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:pviId(q.x,q.o)}};
+const pviRute=(q,r)=>{const T=(q.o.t-r.s)/1e3,a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:q.id+'|'+q.o.id}};
 function pviSide({L}){
   oqLes();if(!L.length)return pqTom('No achievements yet',pqVenter());
-  const S=new Map;for(const q of L){const r=pviOpptak(q.x,q.o.t);if(r)S.set(q,r)}const har=[...S.keys()],v=har.find(q=>pviId(q.x,q.o)===pviValgt)||har[0]||null;pviNaa=v&&pviRute(v,S.get(v));
+  const S=new Map;for(const q of L){const r=pviOpptak(q.x,q.o.t);if(r)S.set(q,r)}const har=[...S.keys()],v=har.find(q=>q.id+'|'+q.o.id===pviValgt)||har[0]||null;pviNaa=v&&pviRute(v,S.get(v));
   // Er den valgte lenger nede enn listen viser, tas den med.
   const V=L.slice(0,PVIVIS*(pviMer+1));if(v&&!V.includes(v))V.push(v);
-  const rad=q=>{const id=pviId(q.x,q.o),r=S.has(q);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m">${esc(vis(q.x.n))}, ${pviTid(q.o.t)}</span></span>${r?ic('play'):''}</button>`};
+  const rad=q=>{const id=q.id+'|'+q.o.id,r=S.has(q);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m">${esc(vis(q.x.n))}, ${pviTid(q.o.t)}</span></span>${r?ic('play'):''}</button>`};
   const N=pviNaa,hoyre=N?`<div class="pvavis${pviBorte===N.r.id?' borte':''}"><div id="pvap"></div><div class="pvakn"><button class="pvasp" data-do="pvipause" id="pvasp" aria-label="Play">${ic('play')}</button><span id="pvat">${oqLen(N.a)}</span><label class="pvalin" style="--m:${((N.T-N.a)/Math.max(1,N.b-N.a)*100).toFixed(2)}%"><i></i><em>${ic('trophy')}</em><input type="range" id="pvar" min="${N.a}" max="${N.b}" step="0.1" value="${N.a}" aria-label="Position in the video"></label><span>${oqLen(N.b)}</span></div><div class="pvatx"><div><b>${esc(v.o.n)}</b>${v.o.d?`<span class="m">${esc(v.o.d)}</span>`:''}</div><button class="bt" data-do="oqvis" data-id="${N.r.id}">${ic('video')}${N.r.type==='okt'?'Open the whole recording':'Open the clip'}</button></div></div>`:'';
   return`<div class="pva${N?'':' uten'}"><div class="pvali">${V.map(rad).join('')}${L.length>V.length?'<button class="bt pvamer" data-do="pvimer">Show more</button>':''}</div>${hoyre}</div>`;
 }

@@ -35,7 +35,7 @@ function svPeriode({t,n}){
   const x=dagerSiden(t.a<først?først:t.a),y=dagerSiden(b),m=span(x,y,f),G=rank(group(x,y,'c:Spill','a')).filter(g=>g[1]>=1&&svSpill(g[0])),H=[];let ved='played',fig='';
   if(n){let d=0;for(let k=x;k>=y;k--)if(mins(k,f)>=1)d++;ved=t.slag==='dag'?m>=1?'played':'Not played that day':m>=1?`played on ${fl(d,'day')}`:'Not played then'}
   else if(t.slag==='uke'&&t.na&&age()>=13){const v=span(13,7,f),p=v>=1?Math.round((m-v)/v*100):0;ved=v>=1&&Math.abs(p)<1000?p?`${Math.abs(p)}% ${p>0?'more':'less'} than the week before`:'the same as the week before':'played'}
-  else if(t.slag==='mnd'&&!pag){const p=svTid(SVM[(+t.a.slice(5,7)+10)%12]+' '+(t.a.slice(5,7)==='01'?+t.a.slice(0,4)-1:t.a.slice(0,4)));if(p.a>=først){const v=span(dagerSiden(p.a),dagerSiden(p.b),f),d=Math.round(m)-Math.round(v);ved=`played, ${Math.abs(d)<1?'the same as':`${dur(Math.abs(d))} ${d>0?'more':'less'} than`} ${mn(p.a,{month:'long'})}`}}
+  else if(t.slag==='mnd'&&!pag){const p=svTid(SVM[(+t.a.slice(5,7)+10)%12]+' '+(t.a.slice(5,7)==='01'?+t.a.slice(0,4)-1:t.a.slice(0,4)));if(p.a>=først){const v=span(dagerSiden(p.a),dagerSiden(p.b),f),d=visMin(m)-visMin(v);ved=`played, ${Math.abs(d)<1?'the same as':`${dur(Math.abs(d))} ${d>0?'more':'less'} than`} ${mn(p.a,{month:'long'})}`}}
   else if(m<1)ved=t.slag==='dag'&&t.a===idag?'No games yet today':'No games';
   if(m>=1){if(!n)fig=t.slag==='aar'?svSoyler(G,10)+sqvAar(t.a.slice(0,4)):svSoyler(G);if(t.slag==='uke'||n&&t.slag==='mnd')fig+=svDager(t.a,t.b,n)}
   if(t.slag==='mnd'){ved+=sqbPiler(t.m,n);fig+=sqbAar(t.m,n)}

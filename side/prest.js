@@ -4,9 +4,13 @@
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
 let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
-// Id-en i Steam, enten spillet ligger på PC-en eller har gjort det.
-const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x):'';
-const prListe=(L,n)=>(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q.length>=n);
+// Id-en i Steam, enten spillet ligger på PC-en eller har gjort det. Er det avinstallert, huskes id-en sammen med tiden (bid). To spill med samme navn er ett spill i MAYA, med hver sin id.
+const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[],prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x)||(prBid(x).find(id=>prHar(PR?.[id]))||prBid(x)[0]||''):'';
+const prIder=x=>{const L=x.k.filter(e=>e.b==='Steam').map(e=>e.id);return L.length?[...new Set(L)]:[prId(x)].filter(Boolean)};
+// Spillet en id hører til. Det som ligger på PC-en, går foran det MAYA husker.
+const prSpill=B=>{const M=new Map;for(const x of B)for(const e of x.k)if(e.b==='Steam'&&!M.has(e.id))M.set(e.id,x);for(const x of B)if(!x.k.some(e=>e.b==='Steam')){const id=prId(x);if(id&&!M.has(id))M.set(id,x)}return M};
+// Det samme to ganger i et svar teller én gang.
+const prListe=(L,n)=>{const S=new Set;return(Array.isArray(L)?L:[]).filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&q.length>=n&&!S.has(q[0])&&S.add(q[0]))};
 // Filene ved siden av data.json. Er filen låst, prøves den igjen, og går det fortsatt ikke, kastes feilen: da må ingen tro at den er tom og skrive over den. Er den ødelagt, tas den vare på først.
 async function lesEgenFil(f){
   let t='';for(let i=0;;i++)try{t=await desk.fs.readFile(f,'utf8');break}catch(e){if(gone(e))return{};if(i>=3)throw e;await new Promise(r=>setTimeout(r,250<<i))}
@@ -20,8 +24,11 @@ async function prLes(){
 const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
 const prHent=id=>prKo=prKo.then(async()=>{
-  if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde,navn=!g?.s?.length||alderNaa(g.st||0,nå)>30*864e5;PRTID.set(id,nå);
-  try{const r=JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));if(runde!==prRunde)return 0;prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen&&!g?.s?.length&&!g?.tall?.length?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
+  if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde;let navn=!g?.s?.length||alderNaa(g.st||0,nå)>30*864e5;PRTID.set(id,nå);
+  try{const spør=async()=>JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));let r=await spør();if(runde!==prRunde)return 0;
+    // Har spillet fått nye prestasjoner, og du har klart en av dem, mangler navnet. Da hentes navnene med en gang, høyst én gang i døgnet.
+    if(!navn&&alderNaa(g.st||0,nå)>864e5&&prListe(r.p,2).some(q=>!g.s.some(k=>k[0]===q[0]))){navn=true;try{r=await spør()}catch{navn=false}if(runde!==prRunde)return 0}
+    prFeil={};if(r.ingen||r.nekt){PR[id]={...g,t:nå,t0:g?.t0||g?.t,ingen:r.ingen&&!g?.s?.length&&!g?.tall?.length?1:undefined,nekt:r.nekt?1:undefined,p:g?.p||[],s:g?.s||[],n:g?.n||[],tall:g?.tall||[],h:g?.h||[]};prSkriv();return 0}
     // Det Steam ikke svarte på, eller ikke har med lenger, beholdes slik det var.
     const med=(ny,gml=[])=>{const K=new Set(ny.map(q=>q[0]));return[...ny,...gml.filter(q=>!K.has(q[0]))]},p=med(prListe(r.p,2),g?.p),tall=med(prListe(r.t,2),g?.tall),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?med(prListe(r.s,5),g?.s?.filter(q=>p.some(k=>k[0]===q[0]))):g.s,n:navn?med(prListe(r.n,2),g?.n):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
@@ -102,7 +109,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.targ
 document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.target.value;const x=medNavn(sideNavn),g=prStand(x)?.g;if(g&&$('prl')){$('prl').innerHTML=prRader(x,g);prIkoner();settSkjerm()}});
 // Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
 function prTreff(m){
-  if(!PR)return[];const S=nSkjult(),B=bibliotek(),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>o.i)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
+  if(!PR)return[];const S=nSkjult(),B=prSpill(bibliotek()),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>o.i)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
   return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,3).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
 }
 // Ikonene hentes ett om gangen når de trengs, og huskes av hovedprogrammet.

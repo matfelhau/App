@@ -14,8 +14,8 @@ function eoPrest(x){
 const eoBilder=x=>{if(!SB?.length)return[];const n=likt(navnEkte(x.n));return sbListe().L.filter(b=>b.t>=x.s&&b.t<=x.e+6e4&&likt(b.n)===n)};
 // Tallene for én økt: plassen, dagene siden sist, timene i spillet etterpå, og delen av dagens spilling.
 function eoTall(x){
-  const E=gameSess().filter(y=>y.n===x.n).sort((a,b)=>a.s-b.s),i=E.indexOf(x),k=key(x.s),plassen=1+E.filter(y=>Math.round(y.m)>Math.round(x.m)).length,forrige=E[i-1]||null,D=gameSess().filter(y=>key(y.s)===k);
-  let før=foer(x.n)+add(E.filter(y=>y.s<x.s&&key(y.s)===k).map(y=>y.m));for(const d in store.days)if(d<k&&has(store.days[d].a,x.n))før+=store.days[d].a[x.n];
+  const E=gameSess().filter(y=>y.n===x.n).sort((a,b)=>a.s-b.s),i=E.indexOf(x),k=key(x.s),plassen=1+E.filter(y=>visMin(y.m)>visMin(x.m)).length,forrige=E[i-1]||null,D=gameSess().filter(y=>key(y.s)===k);
+  let før=foer(x.n)+add(E.filter(y=>y.s<x.s&&key(y.e)>=k).map(y=>delAv(y,+from(k),Infinity)));for(const d in store.days)if(d<k&&has(store.days[d].a,x.n))før+=store.days[d].a[x.n];
   return{E,i,plassen,forrige,dager:forrige?until(k)-until(key(forrige.s)):null,før,etter:før+x.m,dag:add(D.map(y=>y.m)),D};
 }
 const eoSiden=t=>t.dager===null?'First time':t.dager<1?'Same day':fl(t.dager,'day');
@@ -48,16 +48,16 @@ function eoKveld(x,t){
 }
 // Øktene i samme spill: de siste tolv fram til denne, eller de lengste i måneden.
 function eoSiste(x,t){
-  const mndE=t.E.filter(y=>mkey(y.s)===mkey(x.s)).sort((a,b)=>Math.round(b.m)-Math.round(a.m)||b.s-a.s),harMnd=mndE.length>1,mnd=eoRad==='mnd'&&harMnd,til=Math.min(t.E.length,Math.max(t.i+1,12));let V=mnd?mndE.slice(0,12):t.E.slice(Math.max(0,til-12),til);if(!V.includes(x))V=[...V.slice(0,11),x];
-  const M=Math.max(1,...V.map(y=>y.m)),kl=m=>{m=Math.round(m);return m<60?String(m):`${Math.floor(m/60)}:${p2(m%60)}`},n=esc(vis(x.n)),siste=t.i===t.E.length-1;
+  const mndE=t.E.filter(y=>mkey(y.s)===mkey(x.s)).sort((a,b)=>visMin(b.m)-visMin(a.m)||b.s-a.s),harMnd=mndE.length>1,mnd=eoRad==='mnd'&&harMnd,til=Math.min(t.E.length,Math.max(t.i+1,12));let V=mnd?mndE.slice(0,12):t.E.slice(Math.max(0,til-12),til);if(!V.includes(x))V=[...V.slice(0,11),x];
+  const M=Math.max(1,...V.map(y=>y.m)),kl=m=>{m=visMin(m);return m<60?String(m):`${Math.floor(m/60)}:${p2(m%60)}`},n=esc(vis(x.n)),siste=t.i===t.E.length-1;
   return hdr(mnd?`Longest in ${mnavn(mkey(x.s),{month:'long'})}`:V.length<2?`Your first session in ${n}`:siste?`Your last ${V.length} sessions in ${n}`:`Your sessions in ${n}`,V.length<2?'The next ones show up here':'',`<div class="ctl">${harMnd?`<div class="ss" role="group" aria-label="Which sessions">${[['siste','Latest'],['mnd','Longest this month']].map(([k,l])=>`<button data-do="eorad" data-id="${k}" aria-pressed="${(mnd?'mnd':'siste')===k}">${k==='mnd'&&mkey(x.s)!==mkey(Date.now())?'Longest that month':l}</button>`).join('')}</div>`:''}${t.E.length>12?`<button class="bt" data-do="eoalle" data-id="${esc(x.n)}">See all</button>`:''}</div>`)
     +`<div class="eos" style="--q:${spillfarge(x.n)};--k:${V.length}">${V.map((y,i)=>`<${y===x?'div class="na"':`button data-do="eogaa" data-id="${mid(y)}"`} aria-label="${mnd?plass(i+1)+', ':''}${eoDagNavn(y)}, ${dur(y.m)}"><span>${kl(y.m)}</span><i style="height:${Math.max(3,y.m/M*112).toFixed(0)}px"></i><em>${fmt(y.s,SH)}</em></${y===x?'div':'button'}>`).join('')}</div>`;
 }
 /* ---------- Compare ---------- */
-const eoLengst=(t,x)=>t.E.reduce((a,y)=>!a||Math.round(y.m)>Math.round(a.m)||Math.round(y.m)===Math.round(a.m)&&y===x?y:a,null);
+const eoLengst=(t,x)=>t.E.reduce((a,y)=>!a||visMin(y.m)>visMin(a.m)||visMin(y.m)===visMin(a.m)&&y===x?y:a,null);
 function eoSammen(x,t){
   const y=eoMot==='før'?t.forrige:eoMot==='lengst'?eoLengst(t,x):merkOkt(eoMot);if(!y||y===x||y.n!==x.n){eoMot='';return eoVanlig(x,t,eoBilder(x),pagar(x))}
-  const u=eoTall(y),d=Math.round(x.m)-Math.round(y.m),navn=eoMot==='før'?'The session before':eoMot==='lengst'?'Your longest':'Another session',rad=(a,o,b,v)=>`<div><b class="${v>0?'up':''}">${a}</b><span class="m">${o}</span><b class="${v<0?'up':''}">${b}</b></div>`;
+  const u=eoTall(y),d=visMin(x.m)-visMin(y.m),navn=eoMot==='før'?'The session before':eoMot==='lengst'?'Your longest':'Another session',rad=(a,o,b,v)=>`<div><b class="${v>0?'up':''}">${a}</b><span class="m">${o}</span><b class="${v<0?'up':''}">${b}</b></div>`;
   const hode=(z,n)=>`<div><h3>${eoDagNavn(z)}</h3><span class="m">${n}</span></div>`,h=z=>dagTime(from(key(z.s)),z.s),fra=Math.floor(Math.min(h(x),h(y))),til=Math.ceil(Math.max(dagTime(from(key(x.s)),x.e),dagTime(from(key(y.s)),y.e))),linje=z=>{const a=from(key(z.s));return eoLinje([z],z,dagPunkt(a,fra),Math.max(z.e,dagPunkt(a,Math.max(fra+1,til))),eoPrest(z),true)};
   return`<section>${hdr('Compare',d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than ${eoMot==='før'?'the session before':eoMot==='lengst'?'your longest session':'the other one'}`:'Just as long',`<div class="ctl"><div class="ss" role="group" aria-label="Compare with">${[['før','Session before',t.forrige],['lengst','Your longest',eoLengst(t,x)!==x]].map(([k,l,kan])=>`<button data-do="eomot" data-id="${k}" aria-pressed="${eoMot===k}" ${kan?'':sperret(l,k==='før'?'This was the first one':'This one is your longest')}>${l}</button>`).join('')}</div><span class="kalw eov"><button class="bt" id="eovelg" data-do="eovelg" aria-expanded="${eoVelg}">Pick another${ic('chevron-down')}</button>${eoVelg?`<div class="kal meny gvl" role="group" aria-label="Sessions">${[...t.E].reverse().filter(z=>z!==x).slice(0,60).map(z=>`<button data-do="eomot" data-id="${mid(z)}" aria-pressed="${z===y}"><i>${ic('check')}</i><b class="el">${eoDagNavn(z)}</b><span class="m">${dur(z.m)}</span></button>`).join('')}</div>`:''}</span></div>`)}
   <div class="eoc"><div>${hode(x,'This session')}<span></span>${hode(y,navn)}</div>${rad(dur(x.m),'Length',dur(y.m),d)}${rad(plass(t.plassen),`Of ${fl(t.E.length,'session')}`,plass(u.plassen),u.plassen-t.plassen)}${rad(fsT(t.etter),'In the game by then',fsT(u.etter),0)}${rad(eoSiden(t),'Since the time before',eoSiden(u),0)}</div></section><div class="r lik"><section><h2>${fmt(x.s,{day:'numeric',month:'long'})}</h2>${linje(x)}</section><section><h2>${fmt(y.s,{day:'numeric',month:'long',...(key(y.s).startsWith(iAar())?{}:{year:'numeric'})})}</h2>${linje(y)}</section></div>`;
@@ -92,7 +92,7 @@ function eoDelVindu(x){
 /* ---------- Merket på en økt i listen ---------- */
 // Høyst ett merke per økt: ny ramme først, så prestasjonene med antall. Øktene med ny ramme finnes én gang per tegning.
 function eoRammer(S){
-  const R=new Map,A=new Set(S.map(x=>x.n+'|'+key(x.s).slice(0,4)));for(const a of A){const i=a.lastIndexOf('|'),n=a.slice(0,i),{nar}=kvLop(n,a.slice(i+1));for(const r of RANG){const d=nar[r[0]];if(!d||d[2]||rang(d[1])!==r)continue;const o=S.findLast(x=>x.n===n&&(key(x.e)===d[0]||key(x.s)===d[0]));if(o)R.set(o,r)}}return R;
+  const R=new Map,A=new Set(S.map(x=>x.n+'|'+key(x.s).slice(0,4)));for(const a of A){const i=a.lastIndexOf('|'),n=a.slice(0,i),{nar}=kvLop(n,a.slice(i+1));for(const r of RANG){const d=nar[r[0]];if(!d||d[2]||rang(d[1])!==r)continue;const Q=S.filter(x=>x.n===n&&(key(x.e)===d[0]||key(x.s)===d[0])),o=Q.length<2?Q[0]:Q.find(x=>nyttIOkta(x).ramme===r);if(o)R.set(o,r)}}return R;
 }
 const eoMerke=(x,R)=>{const r=R.get(x);if(r)return`<u class="eoq ra" data-tip="New frame\n${r[0]}, ${esc(vis(x.n))}">${ic('layers')}</u>`;const P=eoPrest(x);return P.length?`<u class="eoq" data-tip="${esc(P.slice(0,6).map(o=>o.n).join('\n')+(P.length>6?`\nand ${P.length-6} more`:''))}">${P.length>1?P.length:ic('trophy')}</u>`:''};
 /* ---------- Alt annet den dagen ---------- */

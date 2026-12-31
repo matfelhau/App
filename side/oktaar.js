@@ -79,7 +79,7 @@ const OADO={oalinje:k=>{oaLinje=!!k;bsHusk('oalinje',k);draw()},oabla:d=>{const 
 // Måneden mot den før, fram til like mange dager og timer når den ikke er over.
 function motMnd(L,m,sum){
   const f=mndFlytt(m,-1),F=Object.keys(store.days).sort()[0],nå=mkey(Date.now())===m,a=+from(f+'-01');if(!F||F>f+'-01')return'';
-  const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=Math.round(sum)-Math.round(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
+  const b=Math.min(+from(m+'-01'),nå?a+Date.now()-+from(m+'-01'):Infinity),v=add(L.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b))),d=visMin(sum)-visMin(v),n=mnavn(f,{month:'long'})+(nå?' by now':'');
   return`<span class="mdmot ${d>=10?'mdopp':''}" data-tip="${n}\t${dur(v)}">${Math.abs(d)<10?`About the same as ${n}`:`${dur(Math.abs(d))} ${d>0?'more':'less'} than ${n}`}</span>`;
 }
 /* ---------- På dagslinjene i Weeks: når PC-en var på, og når du pleier å begynne ---------- */
@@ -88,7 +88,7 @@ let opFor='',opL=[];
 function oktPc(k,a,b){
   if(store.oktpc===false||!store.pcti||k<=store.pcti)return'';const P=store.pc||[],id=P.length+'|'+P.at(-1);
   if(id!==opFor){opFor=id;opL=[];for(const[s,e]of P.filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const f=opL.at(-1);if(f&&s-f[1]<18e5)f[1]=Math.max(f[1],e);else opL.push([s,e])}}
-  return opL.filter(x=>x[1]>a&&x[0]<b).map(([s,e])=>{const f=Math.max(a,s),t=Math.min(b,e);return t-f<6e4?'':`<u class="opc" style="left:${((f-a)/(b-a)*100).toFixed(2)}%;width:${((t-f)/(b-a)*100).toFixed(2)}%"></u>`}).join('');
+  return opL.filter(x=>x[1]>a&&x[0]<b).map(([s,e])=>{const f=Math.max(a,s),t=Math.min(b,e),v=dagTime(from(k),f),w=dagTime(from(k),t)-v;return t-f<6e4?'':`<u class="opc" style="left:${(v/24*100).toFixed(2)}%;width:${((w>0?w:(t-f)/36e5)/24*100).toFixed(2)}%"></u>`}).join('');
 }
 // Klokka du pleier å begynne: den midterste av første økt hver dag de siste åtte ukene. Døgnet skifter kl. 05, så en sen kveld ikke blir en tidlig morgen. L er øktene som vises.
 let pbFor=null,pbSvar=null;

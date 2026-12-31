@@ -23,7 +23,7 @@ const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function vanligUke(u,A){
   const F=forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
-  const nå=dagerSiden(u)<7,lengde=Date.now()-+from(u),sum=k=>{const a=+from(k),b=nå?a+lengde:+from(pluss(k,7));return add(A.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b)))},W=U.map(k=>[k,sum(k)]),v=add(W.map(w=>w[1]))/U.length,m=sum(u);return{W,v,m,nå,d:Math.round(m)-Math.round(v)};
+  const nå=dagerSiden(u)<7,lengde=Date.now()-+from(u),sum=k=>{const a=+from(k),b=nå?a+lengde:+from(pluss(k,7));return add(A.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b)))},W=U.map(k=>[k,sum(k)]),v=add(W.map(w=>w[1]))/U.length,m=sum(u);return{W,v,m,nå,d:visMin(m)-visMin(v)};
 }
 let UKA=[];
 function motVanlig(u,A){
@@ -43,7 +43,7 @@ function uker(L,A=L){
   const uM=new Map;for(const x of L){const u=mandag(x.s);uM.has(u)||uM.set(u,[]);uM.get(u).push(x)}
   // Dagen står åpen fra start bare når det er den første dagen med spill.
   if(apen===null)apen=D.size===1&&A.length===L.length?[...D.keys()][0]:'';else if(apen&&!D.get(apen)?.length&&slettet?.k!==apen)apen='';
-  const første=[mandag(+from([...D.keys()].sort()[0])),...(ukeKun?[ukeKun]:[])].sort()[0],denne=mandag(Date.now()),U=[];for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);while(U.length>1&&!uM.has(U[0])&&slettet?.u!==U[0]&&!harMaalt(U[0]))U.shift();
+  const første=[mandag(+from([...D.keys()].sort()[0])),...(ukeKun?[ukeKun]:[])].sort()[0],denne=mandag(Date.now()),U=[];for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);while(U.length>1&&!uM.has(U[0])&&!(slettet&&mandag(+from(slettet.k))===U[0])&&!harMaalt(U[0]))U.shift();
   const til=Math.max(NUKER(),apen?U.indexOf(mandag(+from(apen)))+1:0,ukeKun?U.indexOf(ukeKun)+1:0),V=U.slice(0,til),pg=L.find(pagar),na=x=>x===pg,rek=rekorder();
   const ramR=eoRammer(V.filter(ukeErOp).flatMap(u=>uM.get(u)||[]));
   return V.map(u=>{const S=uM.get(u)||[],sum=delSum(S);
@@ -56,8 +56,8 @@ function uker(L,A=L){
 }
 const maaltDag=k=>!!store.days[k]&&add(Object.values(store.days[k].a))>=1,harMaalt=u=>[0,1,2,3,4,5,6].some(i=>maaltDag(pluss(u,i)));
 function ukeRad(k,S,L,D,na,rek,pg,ramR){
-  const a=+from(k),b=+from(pluss(k,1)),P=t=>(Math.max(a,Math.min(b,t))-a)/(b-a)*100,q=dagerSiden(k),op=k===apen,I=L.filter(x=>x.e>a&&x.s<b).sort((x,y)=>(y.e-y.s)-(x.e-x.s)),sum=delSum(S),SP=perSpill(S).map(x=>x[0]),v=delTid();
-  const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)-P(s)}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
+  const a=+from(k),b=+from(pluss(k,1)),P=t=>dagTime(from(k),Math.max(a,Math.min(b,t)))/24*100,q=dagerSiden(k),op=k===apen,I=L.filter(x=>x.e>a&&x.s<b).sort((x,y)=>(y.e-y.s)-(x.e-x.s)),sum=delSum(S),SP=perSpill(S).map(x=>x[0]),v=delTid();
+  const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)>P(s)?P(e)-P(s):(Math.min(b,e)-Math.max(a,s))/864e3}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
   const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
   // Knappen for én ukedag ligger ved siden av raden, rett oppå navnet. En knapp inni en annen leses som én.
   urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${ukedagV===null?`Only ${fmt(a,{weekday:'long'})}s`:'Every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})})}</small></b>`;

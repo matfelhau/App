@@ -5,7 +5,8 @@ const DKLNAER=14,DKLUKE=7,DKLSYN=new Map;let dklN=null,dklDrar=null,dklRull=0,dk
 const dklNr=(fra,k)=>Math.round((from(k)-from(fra))/864e5),dklDag=i=>pluss(dklN.fra,i),dklKl=t=>{const d=new Date(t);return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600};
 // Stykkene som tegnes: en økt over midnatt blir ett på hver dag. Tiden telles bare på dagen økta begynte, som ellers på Sessions.
 function dklStykker(S,fra,N){
-  const B=[];for(const x of S){let i=dklNr(fra,key(x.s)),a=dklKl(x.s);const j=dklNr(fra,key(x.e)),z=dklKl(x.e);for(;i<=j;i++,a=0){const e=i===j?z:24;if(i>=0&&i<N&&e>a)B.push({x:heleOkt(x),i,a,e})}}return B.sort((p,q)=>p.i-q.i||p.a-q.a);
+  const B=[];for(const x of S){let i=dklNr(fra,key(x.s)),a=dklKl(x.s);const j=dklNr(fra,key(x.e));let z=dklKl(x.e);if(i===j&&z<=a&&x.e>x.s)z=Math.min(24,a+(x.e-x.s)/36e5); // klokka ble stilt tilbake underveis
+    for(;i<=j;i++,a=0){const e=i===j?z:24;if(i>=0&&i<N&&e>a)B.push({x:heleOkt(x),i,a,e})}}return B.sort((p,q)=>p.i-q.i||p.a-q.a);
 }
 // Klokka langs siden: fra den tidligste til den seneste timen, på hele partall, og minst åtte timer.
 function dklTimer(B,del){
@@ -64,8 +65,8 @@ function dklKart(k,F){
 }
 /* ---------- Mus og tastatur ---------- */
 const dklVed=(e,f=$('dklf'))=>{const r=f.getBoundingClientRect();return[dklN.a+(e.clientX-r.left)/r.width*(dklN.b-dklN.a),dklN.t0+(e.clientY-r.top)/r.height*(dklN.t1-dklN.t0),r]};
-// Økta under musa, med litt slingring så de tynne strekene kan treffes.
-function dklTreff(e){const[d,t,r]=dklVed(e),px=r.width/(dklN.b-dklN.a),py=r.height/(dklN.t1-dklN.t0);let best=null,n=7;for(const s of dklN.B){const x=Math.max(0,Math.abs(s.i+.5-d)*px-Math.min(13,px*.34)),y=Math.max(0,(s.a-t)*py,(t-s.e)*py),q=Math.hypot(x,y);if(q<n){n=q;best=s.x}}return best}
+// Økta under musa, med litt slingring så de tynne strekene kan treffes. Ligger to oppå hverandre, gjelder den øverste.
+function dklTreff(e){const[d,t,r]=dklVed(e),px=r.width/(dklN.b-dklN.a),py=r.height/(dklN.t1-dklN.t0);let best=null,n=7;for(const s of dklN.B){const x=Math.max(0,Math.abs(s.i+.5-d)*px-Math.min(13,px*.34)),y=Math.max(0,(s.a-t)*py,(t-s.e)*py),q=Math.hypot(x,y);if(q<=n){n=q;best=s.x}}return best}
 const dklUkeVed=e=>{const i=Math.max(0,Math.min(dklN.N-1,Math.floor(dklVed(e)[0]))),m=dklNr(dklN.fra,mandag(+from(dklDag(i))));return[Math.max(0,m),Math.min(dklN.N,m+7)]};
 // Uka eller økta under musa. Kalles også når utsnittet flytter seg og musa står stille.
 function dklPek(e){
