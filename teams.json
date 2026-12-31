@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:29:07Z",
+ "updated": "2026-12-31T05:29:37Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Waiting for the last Windows tests of 0.195.0",
-   "updated": "2026-12-31T05:08:43Z",
+   "status": "idle",
+   "doing": "0.195.0 is out",
+   "updated": "2026-12-31T05:29:36Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the last Windows tests of 0.195.0",
+     "2026-12-31T05:08:43Z"
+    ],
     [
      "idle",
      "0.194.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.191.0 is tested and waiting to go out",
      "2026-12-30T18:46:44Z"
-    ],
-    [
-     "working",
-     "Testing 0.191.0 on Windows",
-     "2026-12-30T17:54:39Z"
     ]
    ]
   },
