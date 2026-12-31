@@ -80,9 +80,10 @@ function ayLinje(L){
 // Navn, hvor ofte og neste gang kommer fra listene til Claude-appen og Codex (aifaste:). Mangler de, står navnet fra loggen.
 let ayPanel=false,ayJobber={L:[],R:{},feil:[]},ayJobbN='',ayJobbH=false,ayJobbT=0,ayJobbLest=false;
 const ayJobbTil=r=>ayJobber.L.some(j=>j.paa&&j.til&&j.til===r.id),ayFast=r=>!!r.fast&&aiKol(r)!=='vent'&&!ayJobbTil(r);
+function ayTa(o){const S=x=>typeof x==='string'?x:'';ayJobber={L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&S(x.id)&&/^[cx]$/.test(x.k)).map(x=>({k:x.k,id:x.id,n:S(x.n),w:S(x.w),ofte:S(x.ofte),paa:x.paa!==false,neste:+x.neste||0,til:S(x.til)})),R:o.R&&typeof o.R==='object'?o.R:{},feil:Array.isArray(o.feil)?o.feil.filter(k=>k==='c'||k==='x'):[]};ayJobbLest=true}
 async function ayHentJobber(tving){
   const n=(AINAA?.L||[]).filter(r=>r.fast).map(r=>r.id).sort().join()||'0';if(ayJobbH||!own||demo||document.hidden||playing()||!tving&&n===ayJobbN&&Date.now()-ayJobbT<3e5)return;ayJobbH=true;ayJobbN=n;ayJobbT=Date.now();
-  try{const o=JSON.parse(await desk.fs.readFile('aifaste:')),S=x=>typeof x==='string'?x:'';ayJobber={L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&S(x.id)&&/^[cx]$/.test(x.k)).map(x=>({k:x.k,id:x.id,n:S(x.n),w:S(x.w),ofte:S(x.ofte),paa:x.paa!==false,neste:+x.neste||0,til:S(x.til)})),R:o.R&&typeof o.R==='object'?o.R:{},feil:Array.isArray(o.feil)?o.feil.filter(k=>k==='c'||k==='x'):[]};ayJobbLest=true}catch{if(!playing())ayJobber.feil=['c','x']}finally{ayJobbH=false}if(page==='ai'&&aiFane==='ainaa')soft();
+  try{const o=JSON.parse(await desk.fs.readFile('aifaste:'));ayTa(o);if(!ayJobber.feil.length)sistGjem('faste',o)}catch{if(!playing())ayJobber.feil=['c','x']}finally{ayJobbH=false}if(page==='ai'&&aiFane==='ainaa')soft();
 }
 // Codex på Windows lager noen ganger økta uten å starte den. Da har loggen bare den første linjen.
 const ayGikkGalt=r=>!!r.galt||r.fast==='codex'&&!r.ferdig&&!(r.steg||[]).length&&!add(r.tok||[])&&r.e-r.s<2e3&&Date.now()-r.e>6e5;
