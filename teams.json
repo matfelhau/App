@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T17:51:28Z",
+ "updated": "2026-12-31T17:51:37Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Library pictures stay on the PC, with Test",
-   "updated": "2026-12-31T16:57:06Z",
+   "status": "idle",
+   "doing": "Library pictures stay on the PC, coming in 0.203.0",
+   "updated": "2026-12-31T17:51:36Z",
    "log": [
+    [
+     "waiting",
+     "Library pictures stay on the PC, with Test",
+     "2026-12-31T16:57:06Z"
+    ],
     [
      "working",
      "Making the pictures in Library show at once, every time",
@@ -472,11 +477,6 @@
      "waiting",
      "Session fixes are ready for testing",
      "2026-12-30T18:15:51Z"
-    ],
-    [
-     "working",
-     "Reviewing Overview, Sessions and PC time",
-     "2026-12-30T17:51:30Z"
     ]
    ]
   },
