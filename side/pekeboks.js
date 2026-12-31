@@ -37,7 +37,7 @@ let pekFra=null;
 const pekDekker=r=>{if(!pekFra?.isConnected)return false;const f=pekFra.getBoundingClientRect();return[...document.querySelectorAll('#view [data-spill]')].some(e=>{if(e===pekFra||e.className!==pekFra.className)return false;const q=e.getBoundingClientRect(),y=q.top+q.height/2;return q.width&&Math.abs(q.left-f.left)<4&&q.left<r.right&&q.right>r.left&&y>r.top&&y<r.bottom})};
 function pekHold(b,m,t){
   if(b.id==='tip'&&t)pekFra=t;
-  const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>:is([data-pek],[data-artpek])');if(!k||k.dataset.pek&&pekHer(k.dataset.pek))return pekSlipp(b),false;
+  const k=!b.hidden&&!b.matches('#titt.under')&&b.querySelector(':scope>:is([data-pek],[data-artpek],[data-karpek])');if(!k||k.dataset.pek&&pekHer(k.dataset.pek))return pekSlipp(b),false;
   // Er musa fortsatt i raden boksen hører til, blir den stående.
   if(m&&(b.contains(m)||b.id==='titt'&&!t&&tittRad?.contains(m)))return true;
   const r=b.getBoundingClientRect(),d=pekAvstand(r,pekX,pekY),før=pekSist?.b===b?pekSist.d:1e9;if(t||b.classList.contains('inne'))return pekSlipp(b),t&&(pekSist={b,d}),false;

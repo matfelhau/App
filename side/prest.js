@@ -113,13 +113,18 @@ function prTreff(m){
   if(!PR)return[];const S=nSkjult(),B=prSpill(bibliotek()),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>o.i)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
   return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,3).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
 }
-// Ikonene hentes ett om gangen når de trengs, og huskes av hovedprogrammet.
-let prGang=false;
-async function prIkoner(){
-  const E=()=>[...document.querySelectorAll('.pri[data-pri]')];for(const e of E())if(PRI.get(e.dataset.pri))prFyll(e);if(prGang)return;prGang=true;
-  try{for(let e;!playing()&&(e=E().find(e=>!PRI.has(e.dataset.pri)));){const u=e.dataset.pri;PRI.set(u,await desk.fs.readFile('prikon:'+u,'utf8').catch(()=>''));for(const q of E())if(q.dataset.pri===u&&PRI.get(u))prFyll(q)}}finally{prGang=false}
+// Ikonene hentes når de trengs, seks om gangen, og huskes av hovedprogrammet. PRI={adressen: ferdig Image}, og null når det er på vei eller ikke finnes.
+let prJobb=0,PRKO=[];const PRIKSAMT=6;
+function prIkoner(){
+  const E=[...document.querySelectorAll('.pri[data-pri]')];for(const e of E)if(PRI.get(e.dataset.pri))prFyll(e);prVarm(E.map(e=>e.dataset.pri),true);
 }
-const prFyll=e=>{const i=new Image;i.alt='';i.src=PRI.get(e.dataset.pri);e.replaceChildren(i);delete e.dataset.pri};
+// Det som er på skjermen, går foran det som bare gjøres klart.
+function prVarm(U,foran=false){U=[...new Set(U)].filter(u=>u&&!PRI.has(u));if(!U.length&&!PRKO.length)return;PRKO=foran?[...U,...PRKO.filter(u=>!U.includes(u))]:[...PRKO,...U.filter(u=>!PRKO.includes(u))];prIkonNeste()}
+function prIkonNeste(){
+  while(prJobb<PRIKSAMT&&PRKO.length&&!playing()){const u=PRKO.shift();if(PRI.has(u))continue;PRI.set(u,null);prJobb++;
+    (async()=>{const b=await desk.fs.readFile('prikon:'+u,'utf8');if(!b)return;const i=new Image;i.src=b;await i.decode().catch(()=>{});PRI.set(u,i);for(const e of document.querySelectorAll('.pri[data-pri]'))if(e.dataset.pri===u)prFyll(e)})().catch(e=>{if(/BUSY/.test(e?.message))PRI.delete(u)}).finally(()=>{prJobb--;prIkonNeste()})}
+}
+const prFyll=e=>{const i=new Image;i.alt='';i.decoding='sync';i.src=PRI.get(e.dataset.pri).src;e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
 const prNullstill=()=>{prRunde++;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};
