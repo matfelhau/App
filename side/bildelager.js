@@ -1,21 +1,42 @@
 /* Bildene av spillene og de store ikonene ligger på PC-en fra gang til gang, så de er der fra første tegning, også etter at MAYA er startet på nytt. Settes inn foran samlekort.js av build.py. */
-// Lageret er i nettleserens egen database: [nøkkel, bilde, sist brukt]. Bare det som kan hentes på nytt, ligger her, så det kan slettes når som helst.
-const BILN='altmulig-bildelager',BILMAKS=260,BILSTOR=9e5,BILSUM=4e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde|app):/;
-let bilDb=null,bilNy=new Map,bilT=0,bilBrukt=new Set;
+// Lageret er i nettleserens egen database: [nøkkel, bilde]. Bare det som kan hentes på nytt, ligger her, så det kan slettes når som helst.
+// Det skal være plass til to eller tre bilder av hvert spill i et stort bibliotek. Var det for lite, ble hele Library lest på nytt hver gang. Derfor pakkes store bilder tettere, i samme størrelse.
+const BILN='altmulig-bildelager',BILMAKS=1200,BILSTOR=9e5,BILSUM=9e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde|app):/,BILPAKK=/^(steam|staa|vare|epic|app):/,BILUKE=6048e5;
+let bilDb=null,bilNy=new Map,bilT=0,bilBrukt=new Set,bilEndret=false,bilGaar=false,bilGang=0;
 const BILI=new Map; // bildene fra lageret, lest inn. De pakkes ut først når de tegnes, for et bilde på 1280 punkter tar 3 MB da
+const BILX=new Map; // hva som ligger i lageret: nøkkelen til [lengden, sist brukt, sist sett etter et nytt, merket på bildet slik det kom]
 const bilAapne=()=>bilDb||=new Promise((ja,nei)=>{const r=indexedDB.open(BILN,1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'k'});r.onsuccess=()=>ja(r.result);r.onerror=()=>nei(r.error)});
 const bilSpor=r=>new Promise((ja,nei)=>{r.onsuccess=()=>ja(r.result);r.onerror=()=>nei(r.error)});
-// Leses med en gang siden lastes, mens dataene også leses.
+const bilMerke=u=>{let h=5381;for(let i=0;i<u.length;i+=7)h=(h*33^u.charCodeAt(i))>>>0;return u.length+'.'+h.toString(36)};
+// Leses med en gang siden lastes, mens dataene også leses. Når hvert bilde sist ble brukt, står i en egen liten rad, så bildene ikke må skrives på nytt.
 const bilKlar=(async()=>{
-  try{if(localStorage.getItem(BILN)!=='1')return;const L=await bilSpor((await bilAapne()).transaction('b').objectStore('b').getAll());
-    await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image;if(await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u}))BILI.set(r.k,i)}))}catch{}
+  try{if(localStorage.getItem(BILN)!=='1')return;const L=await bilSpor((await bilAapne()).transaction('b').objectStore('b').getAll()),T=L.find(r=>r?.k==='__t')?.T||{};
+    await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image,m=Array.isArray(T[r.k])?T[r.k]:[];if(await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u})){BILI.set(r.k,i);BILX.set(r.k,[r.u.length,+m[0]||+r.t||0,+m[1]||0,String(m[2]||'')])}}))}catch{}
 })();
-function bilGjem(k,u){if(!own||demo||!BILSLAG.test(k)||u.length>BILSTOR)return;bilNy.set(k,u);if(!bilT)bilT=setTimeout(bilSkriv,4e3)}
-async function bilSkriv(){
-  bilT=0;const N=bilNy;bilNy=new Map;try{const d=await bilAapne(),t=d.transaction('b','readwrite').objectStore('b'),nå=Date.now();for(const[k,u]of N)t.put({k,u,t:nå});localStorage.setItem(BILN,'1');
-    // Er det blitt mye, ryker det som er brukt for lengst siden, men aldri bildene av spill du følger eller har i køen. Er et spill tatt ut derfra, ryker bildet, om det ikke er vist i denne økten.
-    const F=bilFast(),L=(await bilSpor(t.getAll())).sort((a,b)=>F.has(b.k)-F.has(a.k)||b.t-a.t);let sum=0;L.forEach((r,i)=>{sum+=r.u.length;if(i>=BILMAKS||sum>BILSUM||r.k.startsWith('vare:')&&!F.has(r.k)&&!BIL.has(r.k))t.delete(r.k)})}catch{}
+const bilSnart=(ms=4e3)=>{if(!bilT)bilT=setTimeout(bilSkriv,ms)};
+function bilGjem(k,u){if(!own||demo||!BILSLAG.test(k)||u.length>BILSTOR*3)return;bilNy.set(k,u);bilSnart()}
+// Et bilde i samme størrelse, men tettere pakket. Gjøres utenfor siden, så den ikke hakker.
+async function bilPakk(u){
+  if(u.length<6e4||typeof OffscreenCanvas!=='function')return u;
+  try{const i=new Image;i.src=u;await i.decode();const m=Math.min(1,1920/i.naturalWidth),c=new OffscreenCanvas(Math.round(i.naturalWidth*m),Math.round(i.naturalHeight*m)),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);
+    const b=await c.convertToBlob({type:'image/webp',quality:.86}),n=await new Promise((ja,nei)=>{const r=new FileReader;r.onload=()=>ja(r.result);r.onerror=()=>nei(r.error);r.readAsDataURL(b)});return/^data:image\/webp;base64,/.test(n)&&n.length<u.length*.9?n:u}catch{return u}
 }
+async function bilSkriv(){
+  bilT=0;if(bilGaar)return;if(playing())return bilSnart(6e4);bilGaar=true;const gang=bilGang;
+  try{const d=await bilAapne(),lager=()=>d.transaction('b','readwrite').objectStore('b');
+    // Ett bilde om gangen. Lukkes MAYA imens, er det som er lagret, der neste gang.
+    for(const[k,u]of bilNy){if(playing())break;bilNy.delete(k);const p=BILPAKK.test(k)?await bilPakk(u):u;if(gang!==bilGang)return;if(p.length>BILSTOR)continue;const nå=Date.now();await bilSpor(lager().put({k,u:p,t:nå}));if(gang!==bilGang)return;localStorage.setItem(BILN,'1');BILX.set(k,[p.length,nå,nå,bilMerke(u)]);bilEndret=true;await new Promise(r=>setTimeout(r,15))}
+    // Er det blitt mye, ryker det som er brukt for lengst siden, men aldri bildene av spill du følger eller har i køen. Er et spill tatt ut derfra, ryker bildet, om det ikke er vist i denne økten.
+    if(bilEndret){bilEndret=false;const t=lager(),F=bilFast();let sum=0,i=0;for(const[k,x]of[...BILX].sort((a,b)=>F.has(b[0])-F.has(a[0])||b[1][1]-a[1][1])){sum+=x[0];if(++i>BILMAKS||sum>BILSUM||k.startsWith('vare:')&&!F.has(k)&&!BIL.has(k)){t.delete(k);BILX.delete(k)}}
+      await bilSpor(t.put({k:'__t',u:'',t:Date.now()*2,T:Object.fromEntries([...BILX].map(([k,x])=>[k,x.slice(1)]))}))}
+  }catch{}finally{bilGaar=false;if(bilNy.size||bilEndret)bilSnart(playing()?6e4:4e3)}
+}
+// «Delete everything»: bildene og numrene på spillene går også, og et bilde som var på vei inn, skrives ikke etterpå.
+async function bilTom(){bilGang++;bilNy.clear();BILI.clear();BILX.clear();bilEndret=false;try{if(localStorage.getItem(BILN)!=='1')return;localStorage.removeItem(BILN);const t=(await bilAapne()).transaction('b','readwrite').objectStore('b');await bilSpor(t.clear())}catch{}}
 const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})].filter(x=>x?.s).map(x=>'vare:'+x.s));
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
-function bilFra(k){const i=BILI.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);bilGjem(k,i.src)}return i||null}
+function bilFra(k){const i=BILI.get(k),x=BILX.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);if(x){x[1]=Date.now();bilEndret=true;bilSnart()}}return i||null}
+// Har bildet ligget her i mindre enn en uke, vises det uten å spørre på nytt. Spørres det en gang til i samme økt, er det fordi noen ba om et nytt.
+const bilFersk=k=>BILPAKK.test(k)&&!bilBrukt.has(k)&&!!BILX.get(k)?.[3]&&alderNaa(BILX.get(k)[2])<BILUKE;
+// Svaret er det samme bildet som ligger her fra før. Da byttes ingenting, og det går en uke til neste gang.
+function bilLikt(k,u){const x=BILX.get(k);if(!x)return false;const lik=x[3]?x[3]===bilMerke(u):BILI.get(k)?.src===u;if(lik&&!x[3]&&u.length>=6e4&&BILPAKK.test(k)){bilGjem(k,u);return true}if(lik){x[2]=Date.now();x[3]=bilMerke(u);bilEndret=true;bilSnart()}return lik}

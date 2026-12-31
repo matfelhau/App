@@ -24,9 +24,9 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
 // Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
 const BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
-  if(BIL.has(k))return BIL.get(k);const før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(!før)BVENT.add(k);
+  if(BIL.has(k))return BIL.get(k);const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
   const ferdig=()=>{if(BVENT.delete(k)){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}},borte=()=>{ferdig();if(nett)setTimeout(()=>BIL.delete(k),18e5)};
-  Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();if(før?.src===u)return;const i=new Image;i.onerror=borte;i.onload=()=>{BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte);return før};
+  Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();if(før&&bilLikt(k,u))return;const i=new Image;i.onerror=borte;i.onload=()=>{BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte);return før};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
   for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
