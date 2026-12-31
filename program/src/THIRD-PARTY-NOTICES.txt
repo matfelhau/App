@@ -219,6 +219,12 @@ Pictures of characters are fetched from there to your PC when you open their
 stats. They are not part of MAYA. Honkai: Star Rail and its characters belong
 to HoYoverse (COGNOSPHERE).
 
+==== Neverness to Everness names and pictures ====
+Names of characters come from https://github.com/Waifus-Grace/NTE_Assets.
+Pictures of characters are fetched from there to your PC when you open their
+stats. They are not part of MAYA. Neverness to Everness and its characters
+belong to Hotta Studio and Perfect World Games.
+
 ==== Genshin Impact names and pictures ====
 Names of characters come from genshin-db (https://github.com/theBowja/genshin-db)
 and genshin-optimizer (https://github.com/frzyc/genshin-optimizer). Pictures of

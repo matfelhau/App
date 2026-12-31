@@ -19,11 +19,21 @@ const svBIder=()=>{const h=svBHer();return[...(h?[h+'S']:[]),...(svM?.P||[]).map
 async function svBHent(){
   if(svBGang||!own||demo||!loaded||!svM&&!gkM.size)return;svBGang=true;const del=k=>{const s=k===svBHer()+'S';return[s?k.slice(0,-1):k,s]};
   try{for(let L;(L=svBIder()).length;){
-    const naa=L.map(k=>[k,...del(k)]),lest=await Promise.all(naa.map(async([k,id,s])=>{try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u))return svB[k]=u}catch{}})),M=naa.filter((_,i)=>!lest[i]);if(M.length<naa.length)svBTegn();if(!M.length)continue;if(playing())break;
+    const naa=L.map(k=>[k,...del(k)]),lest=await Promise.all(naa.map(async([k,id,s])=>{try{const u=await desk.fs.readFile(id.startsWith('nt')?svBNFil(id,s):svBFil(id,s),'utf8');if(svBOk(u))return svB[k]=u}catch{}})),M=naa.filter((_,i)=>!lest[i]);if(M.length<naa.length)svBTegn();if(!M.length)continue;if(playing())break;
     let nytt=0;const en=async()=>{for(let x;x=M.shift();){if(playing())return;const[k,id,s]=x,gi=gkBildeId.test(id)?gkAlle().find(x=>x.id===id)?.navn:'';
+      if(id.startsWith('nt')&&gi&&await svBNte(k,id,s,gi)){nytt++;if(s)svBTegn();continue}
       try{const r=await desk.fs.readFile(`${gi?(id.startsWith('nt')?'lestbilde:':'gibilde:')+gi:'srbilde:'+id}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();const m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(i.naturalHeight*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.86);await desk.fs.writeFile(svBFil(id,s),u,'utf8').catch(()=>{});if(svBOk(u)){svB[k]=u;nytt++;if(s)svBTegn()}}svBProvd.set(k,0)}catch(e){console.warn(e);svBProvd.set(k,Date.now())}}};
     await Promise.all([en(),en(),en(),en()]);if(nytt)svBTegn();if(playing())break}}
   finally{svBGang=false}
+}
+// Neverness to Everness: det offisielle ikonet går foran bildet fra opptaket, som blir stående når det ikke finnes noe ikon eller nettet er borte.
+const svBNFil=(id,s)=>`${DIR}/ikon-${id}${s?'-stor':''}.txt`;
+async function svBNte(k,id,s,navn){
+  try{const u=await desk.fs.readFile(svBNFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}
+  try{const r=await desk.fs.readFile(`ntebilde:${navn}${s?'|stor':''}`,'utf8');if(svBOk(r)){const i=new Image;i.src=r;await i.decode();
+    // Det store er hele figuren i høyden. Toppen er med hodet og overkroppen, i samme form som bildene fra opptakene.
+    const h=s?Math.min(i.naturalHeight,Math.round(i.naturalWidth*.5625)):i.naturalHeight,m=Math.min(1,(s?1280:256)/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*m);c.height=Math.round(h*m);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,i.naturalWidth,h,0,0,c.width,c.height);const u=c.toDataURL('image/webp',.9);if(svBOk(u)){await desk.fs.writeFile(svBNFil(id,s),u,'utf8').catch(()=>{});svB[k]=u;return true}}}catch(e){console.warn(e)}
+  try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}return false;
 }
 // Bildene gjøres klare når MAYA starter og når et opptak er lest, så de står der når du åpner siden.
 function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent()}
