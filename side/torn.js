@@ -122,7 +122,9 @@ function tnTid(E,nå){
 let tnG={},tnGH=false;const tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
   const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
-  try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:g?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
+  // Punktene fra sist vises med en gang, mens dagens hentes.
+  if(!g)try{const d=JSON.parse(await desk.fs.readFile(`torngraf:${k}|lager`,'utf8'));if(gang===tnInfo&&Array.isArray(d)&&d.length>1){tnG[k]={t:0,d};if(page==='torn')soft()}}catch{}
+  try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:tnG[k]?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){
   const P=(tnG[tnDager()]?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;

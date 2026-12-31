@@ -18,8 +18,8 @@ function gkData(n){
   const hvem=([niva,hp])=>{const N=new Set(E.filter(e=>e.type==='karakter'&&e.d.niva===niva&&e.d.hp===hp).map(e=>e.k));return N.size===1?P.find(x=>x.navn===[...N][0]):null},K=E.filter(e=>e.type==='kamp'&&Array.isArray(e.d.hvem)).map(e=>{const H=e.d.hvem.filter(Array.isArray).map(hvem);return{...e,s:e.kl-(e.d.sek||0)*1e3,folk:[...new Set(H.filter(Boolean))],ukjent:H.some(x=>!x)}}).sort((a,b)=>b.kl-a.kl);
   setTimeout(svBHent);const D={n,P,K};gkM.set(n,D);return D;
 }
-const gkKamper=(K,dato)=>({hode:[dato?'Date':'Time','Fight','Length','On the field','Enemies',''],rader:K.map(k=>[dato?gkFikk(key(k.s),'short'):svKl(k.s),k.k,Number.isFinite(k.d.sek)?svHel(svVar(k.d.sek)):null,{html:`<span class="svlag">${k.folk.length?k.folk.map(x=>`<span data-tip="${esc(x.navn)}">${gkBilde(x)}</span>`).join(''):'<span class="m">Not recorded</span>'}</span>`},k.d.fiender?String(k.d.fiender):null,svSe(k)])});
-const gkBilde=x=>`<span class="svb" data-el="${esc(x.element)}">${svB[x.id]?`<img src="${esc(svB[x.id])}" alt="" decoding="sync">`:`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
+const gkKamper=(K,dato)=>({hode:[dato?'Date':'Time','Fight','Length','On the field','Enemies',''],rader:K.map(k=>[dato?svNaar(k.s):svKl(k.s),k.k,Number.isFinite(k.d.sek)?svHel(svVar(k.d.sek)):null,{html:`<span class="svlag">${k.folk.length?k.folk.map(x=>`<span role="img" aria-label="${esc(x.navn)}">${gkBilde(x,SVLITEN)}</span>`).join(''):'<span class="m">Not recorded</span>'}</span>`},k.d.fiender?String(k.d.fiender):null,svSe(k)])});
+const gkBilde=(x,n)=>`<span class="svb" data-svk="${esc(x.id)}" data-el="${esc(x.element)}">${svB[x.id]?svImg(x.id,n):`<i>${esc(x.navn.split(/\s+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span>`;
 const gkFikk=(d,month)=>fmt(from(d),{day:'numeric',month,year:'numeric'});
 const gkTal=['Normal Attack','Elemental Skill','Elemental Burst'];
 function gkKarakter(x,n){
@@ -27,14 +27,14 @@ function gkKarakter(x,n){
   if(k)G.push({id:'naa',navn:'Stats',stor:true,kilde:'From your recordings',rader:[...rad('niva','Level',k.niva,k.maks?`Of ${k.maks}, read ${svDato(k.kl)}`:lest(k)),...rad('atk','ATK',k.atk),...rad('hp','Max HP',k.hp),...rad('def','DEF',k.def),...rad('krit','CRIT Rate',k.krit,'','pst2'),...rad('kritskade','CRIT DMG',k.kritskade,'','pst2'),...rad('dmg','Universal DMG Bonus',k.dmg,'','pst2'),...rad('em','Elemental Mastery',k.em),...rad('venn','Friendship',k.vennskap)].map(r=>r.naar.tekst?r:(delete r.naar,r))});
   if(v)G.push({id:'vaapen',navn:'Weapon',rader:[],tabell:{hode:['Weapon','Level','Refinement','Read'],rader:[[v.navn,`${v.niva} of ${v.maks}`,String(v.rang),svDato(v.kl)]]}});
   if(t)G.push({id:'talenter',navn:'Talents',rader:[],tabell:{hode:['Talent','Level','Read'],rader:t.nivaer.map((n,i)=>[gkTal[i]||'Talent',String(n),svDato(t.kl)])}});
-  const K=(gkM.get(n)?.K||[]).filter(k=>k.folk.includes(x));if(K.length)G.push({id:'hver',navn:'Fights',rader:[],tabell:gkKamper(K,true)});
+  const K=(gkM.get(n)?.K||[]).filter(k=>k.folk.includes(x));if(K.length)G.push({id:'hver',navn:'Fights',rader:[],tabell:svKampliste(K,L=>gkKamper(L,true))});
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Arc',x.art],['Role',x.rolle],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'long'):'',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'short'):''],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi,kort])=>({navn,verdi,kort})),grupper:G};
 }
 function gkSider(n){
   const D=gkData(n);if(!D)return null;const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
   const ut=[{id:'characters',navn:'Characters',antall:P.length,grupper:[{id:'alle',navn:'Characters',rader:[],kort:P.map(x=>({id:x.id,navn:x.navn,ikon:gkBilde(x),under:x.niva?`Level ${x.niva}`:'',gaa:svAdr(n,'characters',x.id),f:{element:x.element,vaapen:x.vtype,arc:x.art,rolle:x.rolle,rarity:x.stj?x.stj+' stars':''},s:{niva:x.niva,sist:x.sist,navn:x.navn}})),
-    filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded'},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
-  if(!P.length)ut.pop();if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[...svPerDag(D.K)].map(([d,L])=>({id:'dag'+d,navn:alsDato(d),rader:[],tabell:gkKamper(L)}))});return ut;
+    filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier:tkVerdier(n,id,verdier)})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded'},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
+  if(!P.length)ut.pop();if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[{id:'kamper',navn:'All fights',rader:[],tabell:svKampliste(D.K,L=>gkKamper(L,true))}]});return ut;
 }
 function gkKort(n){
   const D=gkData(n);if(!D)return null;const kol=(navn,L,f)=>L.length?[{navn,kort:L.slice(0,3).map(x=>({navn:x.navn,ikon:svB[x.id]||'',verdi:f(x),til:svAdr(n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(n,'characters')}}]:[];
