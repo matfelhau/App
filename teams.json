@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T15:51:13Z",
+ "updated": "2026-12-31T16:51:10Z",
  "teams": [
   {
    "id": "development",
@@ -302,10 +302,15 @@
   {
    "id": "planning",
    "name": "Planning",
-   "status": "waiting",
-   "doing": "0.202.0 is out",
-   "updated": "2026-12-31T12:51:18Z",
+   "status": "working",
+   "doing": "Coordinating the next release",
+   "updated": "2026-12-31T16:51:09Z",
    "log": [
+    [
+     "waiting",
+     "0.202.0 is out",
+     "2026-12-31T12:51:18Z"
+    ],
     [
      "waiting",
      "0.201.0 is out. Next up is 0.202.0",
@@ -350,11 +355,6 @@
      "waiting",
      "Keeping the order of the next versions",
      "2026-12-29T00:52:29Z"
-    ],
-    [
-     "working",
-     "Handing out side panels for Music and Sessions",
-     "2026-12-28T20:51:59Z"
     ]
    ]
   },
