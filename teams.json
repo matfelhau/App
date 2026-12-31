@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T08:40:32Z",
+ "updated": "2026-12-31T08:40:44Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.200.0 is out",
-   "updated": "2026-12-31T08:40:31Z",
+   "status": "waiting",
+   "doing": "Waiting for the next changes",
+   "updated": "2026-12-31T08:40:43Z",
    "log": [
+    [
+     "idle",
+     "0.200.0 is out",
+     "2026-12-31T08:40:31Z"
+    ],
     [
      "working",
      "Packing 0.200.0 with cloud copies of clips",
@@ -53,11 +58,6 @@
      "idle",
      "0.197.0 is out",
      "2026-12-31T06:45:34Z"
-    ],
-    [
-     "working",
-     "Testing 0.197.0 with a new page for each character",
-     "2026-12-31T06:16:49Z"
     ]
    ]
   },
