@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T21:51:23Z",
+ "updated": "2026-12-31T22:51:18Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Fixing the last layout check that fails only on GitHub",
-   "updated": "2026-12-31T21:51:19Z",
+   "status": "idle",
+   "doing": "All three layout checks are fixed, no mistakes found in MAYA",
+   "updated": "2026-12-31T22:51:15Z",
    "log": [
+    [
+     "working",
+     "Fixing the last layout check that fails only on GitHub",
+     "2026-12-31T21:51:19Z"
+    ],
     [
      "working",
      "Finding out why three layout checks fail only on GitHub",
@@ -112,11 +117,6 @@
      "waiting",
      "Listen over kamper i en lang tabell er bygget, hos Test",
      "2026-12-31T05:25:37Z"
-    ],
-    [
-     "waiting",
-     "Ikonene og kortet for karakterer er hos Test. Listen over kamper venter på svar",
-     "2026-12-31T05:10:54Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,7 +126,7 @@
    "name": "Testing",
    "status": "waiting",
    "doing": "The layout check fixes are approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T21:51:19Z",
+   "updated": "2026-12-31T22:51:15Z",
    "log": [
     [
      "waiting",
@@ -482,8 +482,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T21:51:19Z",
-   "you": "2026-12-31T21:51:19Z",
+   "updated": "2026-12-31T22:51:15Z",
+   "you": "2026-12-31T22:51:15Z",
    "log": [
     [
      "idle",
