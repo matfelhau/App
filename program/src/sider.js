@@ -169,6 +169,31 @@ module.exports=()=>{
   ];
   // De små tallene på en relic, som «4», blir av og til oversett på en hel side, og navnet får feil bokstaver. Derfor leses det feltet en gang til i større bilde.
   const srNaer=L=>L.some(x=>x.y<62&&x.x<200&&/^\W*relic\s*switch\W*$/i.test(x.t))?[1470,135,430,355]:null;
+  /* ---------- Arknights: Endfield ---------- */
+  // Øverst til venstre står «navn/side». «Preview» øverst betyr at karakteren vises frem og ikke er din, og da leses ingenting.
+  // Tallene på siden har små tegn rett foran seg, som leses som siffer på en hel side. Derfor leses de én gang til, hver for seg, der efLinjer sier de står (felt).
+  const efHode=(L,side)=>{if(har(L,/^\W*q?\s*preview\W*$/i,x=>x.y>45&&x.y<90&&x.x>800&&x.x<1100))return null;const T=L.filter(x=>x.y<62&&x.x<130&&x.x+x.b<560).map(x=>/^(.{2,40}?)\s*\/\s*([a-z]+)\W*$/i.exec(x.t)).filter(Boolean),h=en1(T),n=h&&h[2].toLowerCase()===side&&navn(h[1]);return n&&/\p{L}{2}/u.test(n)?n:null},efFelt=(L,f,re)=>{const x=en1(L.filter(x=>x.felt===f)),m=x&&re.exec(x.t.replace(/\s/g,''));return m?m[1]:null};
+  const EFEGEN=[['styrke',/^\W*strength\W*$/i,0],['smidighet',/^\W*agility\W*$/i,92],['intellekt',/^\W*intellect\W*$/i,169],['vilje',/^\W*wi[l1i]{2}\W*$/i,270]],efRad=L=>{const s=en1(L.filter(x=>EFEGEN[0][1].test(x.t)&&x.x<110&&x.y>440&&x.y<560));return s&&EFEGEN.every(([,re,dx])=>en1(L.filter(x=>re.test(x.t)&&Math.abs(x.x-s.x-dx)<12&&Math.abs(midt(x)-midt(s))<8)))?s:null};
+  const efLinjer=L=>{if(efHode(L,'overview')){const s=efRad(L);return s?{niva:[1505,230,155,102],hp:[s.x+25,midt(s)+50,90,36],atk:[s.x+148,midt(s)+50,95,36],def:[s.x+286,midt(s)+50,50,36]}:null}
+    const f=efHode(L,'potential')&&en1(L.filter(x=>/^\W*current\s*potential\s*phase\W*$/i.test(x.t)&&x.x>1400));if(f)return{fase:[f.x+238,f.y-10,75,70]};
+    const a=en1(L.filter(x=>/^\W*authority\s*level\W*$/i.test(x.t)&&x.y>850&&x.x<560));if(a)return{rang:[a.x-114,a.y-5,95,75]};
+    const t=en1(L.filter(x=>/^\W*pass\s*level\b.*time\s*left/i.test(x.t)&&x.y<330));return t?{passniva:[t.x-66,t.y-7,72,80]}:null};
+  const endfield=[
+    function figur(L){const n=efHode(L,'overview'),s=n&&efRad(L);if(!s||!L.some(x=>x.h>40&&x.y>235&&x.y<285&&x.x<180&&fold(x.t)===fold(n)))return[];const tak=en1(L.filter(x=>x.x>1500&&x.y>305&&x.y<345).map(x=>/^\W*level\s*\/\s*(\d{2})\W*$/i.exec(x.t)).filter(Boolean)),niva=+efFelt(L,'niva',/^(\d{1,2})$/),hp=tall(efFelt(L,'hp',/^(\d{2,6})$/)||''),atk=tall(efFelt(L,'atk',/^(\d{2,5})$/)||'');if(!tak||!niva||niva>+tak[1]||+tak[1]>90||+tak[1]%10||!hp||!atk)return[];
+      const d={niva,maks:+tak[1],hp,atk};for(const[k,,dx]of EFEGEN){const v=en1(L.filter(x=>Math.abs(x.x-s.x-dx-(k==='vilje'?0:14))<18&&x.y>s.y+10&&x.y<s.y+36).map(x=>tall(x.t)).filter(x=>x!==null));if(v===null)return[];d[k]=v}
+      // Forsvaret er 0 uten utstyr, og én enkelt null er lett å overse. Den står for seg, så resten er sikkert også når den ikke ble lest.
+      const ut=[{type:'karakter',k:n,d}],def=tall(efFelt(L,'def',/^(\d{1,4})$/)||'');if(def!==null)ut.push({type:'forsvar',k:n,d:{v:def}});
+      // De fire ferdighetene i spillets rekkefølge: Basic Attack, Battle Skill, Combo Skill, Ultimate.
+      const R=L.map(x=>({x,m:/^\W*rank\s*(\d{1,2})\W*$/i.exec(x.t)})).filter(o=>o.m&&o.x.x<360&&o.x.y>s.y+190&&o.x.y<s.y+260).sort((a,b)=>a.x.x-b.x.x);if(R.length===4&&R.every((o,i)=>+o.m[1]>0&&+o.m[1]<=12&&Math.abs(o.x.x-R[0].x.x-i*82)<10))ut.push({type:'talenter',k:n,d:{nivaer:R.map(o=>+o.m[1])}});return ut},
+    function vaapen(L){const h=efHode(L,'weapons'),b=h&&en1(L.filter(x=>/^\W*base\s*atk\W*$/i.test(x.t)&&x.x>1450));if(!b||!har(L,/^\W*essence\W*$/i,x=>x.x>1600))return[];const n=en1(L.filter(x=>x.x>1470&&x.x<1540&&x.y>125&&x.y<155&&x.h>38)),t=en1(L.filter(x=>x.x>1600&&x.y>160&&x.y<195&&/^\W*[a-z][a-z ]{3,}\W*$/i.test(x.t))),lv=en1(L.filter(x=>x.x>1460&&x.x<1540&&x.y>165&&x.y<225).map(x=>/^\W*(\d{1,2})\s*\/\s*(\d{2})\s*(?:lv\W*)?$/i.exec(x.t)).filter(Boolean)),a=en1(L.filter(x=>x!==b&&x.x>b.x+b.b&&Math.abs(midt(x)-midt(b))<14).map(x=>tall(x.t)).filter(x=>x!==null));
+      const N=n&&navn(n.t.replace(/^\W*[I1l|](?=\p{Lu}\p{Ll})/u,''));return N&&N.length>2&&t&&lv&&a&&+lv[1]>0&&+lv[1]<=+lv[2]&&+lv[2]<=90&&+lv[2]%10===0?[{type:'vaapen',k:h,d:{navn:N,niva:+lv[1],maks:+lv[2],slag:navn(t.t),atk:a}}]:[]},
+    // Potential går fra 0 til 5. Nullen har en strek i seg og leses som en O.
+    function potensial(L){const n=efHode(L,'potential'),v=n&&efFelt(L,'fase',/^([Oo0-5])$/);return v?[{type:'constellation',k:n,d:{v:/[o0]/i.test(v)?0:+v}}]:[]},
+    // Hovedmenyen: energien, nivået på kontoen og Oroberyl. Hele menyen følger musen litt, så alt måles fra det som står ved siden av.
+    function meny(L){const a=en1(L.filter(x=>/^\W*authority\s*level\W*$/i.test(x.t)&&x.y>850&&x.x<560));if(!a||!har(L,/^\W*operators\W*$/i,x=>x.x<330)||!har(L,/^\W*headhunt\W*$/i,x=>x.x<250))return[];const ut=[],e=en1(L.filter(x=>x.x>590&&x.x<730&&x.y>120&&x.y<190).map(x=>({x,v:brok(x.t)})).filter(o=>o.v&&o.v[1]>=80&&o.v[1]<=600&&o.v[0]<=1999));if(e)ut.push({type:'dag',k:'Sanity',d:{v:e.v[0],tak:e.v[1]}});
+      const r=efFelt(L,'rang',/^(\d{1,2})$/);if(+r)ut.push({type:'rang',k:'Authority Level',d:{v:+r}});const o=e&&en1(L.filter(x=>x.x-e.x.x>300&&x.x-e.x.x<390&&e.x.y-x.y>60&&e.x.y-x.y<130&&x.h>32).map(x=>tall(x.t)).filter(x=>x!==null));if(o!==null&&e)ut.push({type:'valuta',k:'Oroberyl',d:{v:o}});return ut},
+    function pass(L){if(!har(L,/^\W*pass\s*rewards\W*$/i,x=>x.y<60)||!har(L,/^\W*protocol\s*pass\W*$/i))return[];const t=en1(L.filter(x=>x.y<330).map(x=>/^\W*pass\s*level\b.*?time\s*left\W*(.+)$/i.exec(x.t)).filter(Boolean)),m=t&&kortTid(t[1]),n=efFelt(L,'passniva',/^(\d{1,2})$/),p=en1(L.filter(x=>x.x>1250&&x.x<1500&&x.y>265&&x.y<315).map(x=>brok(x.t)).filter(b=>b&&b[1]===1000&&b[0]<1000));return m&&+n>0&&+n<=60&&p?[{type:'pass',k:'Protocol Pass',d:{v:+n,tak:60,poeng:p[0],avPoeng:1000,igjenMin:m}}]:[]}
+  ];
   // Kampene. «Enemies Left» står til venstre så lenge kampen varer, og «Challenge Successful» midt på når den er vunnet. Helsen nederst sier hvem som er på banen, for den høyeste helsen er den samme som på siden til karakteren.
   // Skaden leses aldri: tallene ligger oppå hverandre og flytter seg.
   const NTEKAMP={felt:{merke:[80,298,186,38],teller:[80,336,64,40],hp:[896,996,130,34],niva:[762,998,48,32]},midt:[560,150,800,300]};
@@ -188,7 +213,7 @@ module.exports=()=>{
       if(!k)return null;
       if(/challenge\s*successful/i.test(x.midt||'')){const F=[...k.F].filter(f=>f[1]>1).sort((a,b)=>b[1]-a[1]),hvem=[...k.H].filter(h=>h[1]>1).map(h=>h[0].split('|').map(Number)),d={...(k.hel?{sek:Math.round(k.sist-k.fra)}:{}),...(F.length?{fiender:F[0][0]}:{}),hvem},ut={type:'kamp',k:'Fight',d,ett:true,fra:k.fra};k=null;return hvem.length?ut:null}
       if(t-k.sist>6){k=null;tapt=t}return null}}};
-  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP},{re:/honkai:?\s*star\s*rail|^\W*starrail\W*$/i,navn:'Honkai: Star Rail',les:starrail,naer:srNaer}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
+  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP},{re:/honkai:?\s*star\s*rail|^\W*starrail\W*$/i,navn:'Honkai: Star Rail',les:starrail,naer:srNaer},{re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:endfield,linjer:efLinjer}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   // px(x,y,fra,til) er lysstyrken i en ring rundt et punkt.
   const bilde=(S,L,px)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}return ut};
@@ -221,6 +246,7 @@ module.exports=()=>{
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{const spill=finnSpill(o.n)?.navn,S=o.e.filter(e=>e.sikker);
     if(spill==='Neverness to Everness')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'&&e.k==='Participation'?F('daglig'):e.type==='dag'&&e.k==='Character Pixels'?F('energi'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
+    if(spill==='Arknights: Endfield')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'&&e.k==='Sanity'?F('energi'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
     if(spill!=='Genshin Impact')return[];const fire=S.filter(e=>e.d.v===4&&e.d.tak===4&&(e.type==='dag'&&e.k==='Commissions'||e.type==='oppdrag'&&/^claim daily commission rewards/i.test(e.k))),h=S.filter(e=>e.type==='dagferdig');
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
   // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.

@@ -47,7 +47,7 @@ module.exports=d=>{
   const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;const S=O.finnSpill(x.n);let A=les(fil(x.id,1));if(A?.v!==O.VERSJON||!Array.isArray(A.R))A={v:O.VERSJON,til:0,R:[]};
-      await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
+      if(S.les.some(o=>!o.fra))await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
       if(!opptak.liste().some(y=>y.id===x.id)||funn().get(x.id)?.slettet){await P.rm(fil(x.id,1),{force:true});return}
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       // Det samme gjelder et tall som ikke var der.
