@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T19:55:05Z",
+ "updated": "2026-12-31T20:19:51Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.204.0 on Windows",
-   "updated": "2026-12-31T19:55:04Z",
+   "status": "idle",
+   "doing": "Approved 0.204.0",
+   "updated": "2026-12-31T20:19:50Z",
    "version": "0.204.0",
    "log": [
+    [
+     "working",
+     "Testing 0.204.0 on Windows",
+     "2026-12-31T19:55:04Z"
+    ],
     [
      "waiting",
      "The Library picture fix is approved. Checking the New Year badge on January 1",
@@ -173,11 +178,6 @@
      "waiting",
      "0.201.0 is approved. Checking the New Year badge on January 1",
      "2026-12-31T10:51:26Z"
-    ],
-    [
-     "idle",
-     "Approved 0.201.0",
-     "2026-12-31T10:06:47Z"
     ]
    ]
   },
