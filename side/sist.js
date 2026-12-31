@@ -15,6 +15,6 @@ const sistTom=()=>{clearTimeout(sistT);sistT=0;sistD=new Map};
 // Når dataene er lest, settes det som manglet. Er noe ødelagt, hentes det som om det var første gang.
 function sistInn(){
   const inn=(k,mangler,f,maks)=>{if(!mangler)return;const v=sistTa(k,maks);if(v)try{f(v)}catch{sistGlem(k)}};
-  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});
+  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('utenmappe',!IDEMAPPE.size,v=>{for(const w of v.w)IDEMAPPE.set(String(w),'')});inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});
   inn('torn',!tnD&&tnHar!==false&&tnVent(),v=>{if(!(v.t>0)||!loggObj(v.b))throw 0;tnEst(v);tnD=v;tnSist=v.t;tnGml=true},1728e5);
 }
