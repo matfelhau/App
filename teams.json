@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:07:33Z",
+ "updated": "2026-12-31T05:08:40Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.194.0 is with the test team",
-   "updated": "2026-12-31T04:51:19Z",
-   "next": "0.195.0 with the hover fix on Stats",
-   "version": "0.194.0",
+   "status": "idle",
+   "doing": "0.194.0 is out",
+   "updated": "2026-12-31T05:08:39Z",
    "log": [
+    [
+     "waiting",
+     "0.194.0 is with the test team",
+     "2026-12-31T04:51:19Z"
+    ],
     [
      "idle",
      "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
@@ -55,11 +58,6 @@
      "idle",
      "0.190.0 is out",
      "2026-12-30T17:54:36Z"
-    ],
-    [
-     "working",
-     "Testing 0.191.0 while 0.190.0 gets its last checks",
-     "2026-12-30T17:51:30Z"
     ]
    ]
   },
