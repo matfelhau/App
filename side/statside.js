@@ -52,15 +52,15 @@ function sttTopp(n,G){
   }else{const plass=[...S].sort((a,b)=>b.m-a.m).findIndex(x=>x.n===n)+1,t=medNavn(n).sist;L.push([`No. ${plass}`,'Of all your games']);if(t)L.push([alsDato(key(t)),'Last played'])}
   return L;
 }
-// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn}]. Kortene har verdiene sine i f og tallene i s. En verdi kan være en liste, og et valg kan være [id, navn].
+// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn}]. Kortene har verdiene sine i f og tallene i s. En verdi kan være en liste, og et valg kan være [id, navn, ikon]. Ikonet er en nøkkel til typeikon.js.
 // Valgene huskes til MAYA lukkes, også når du har vært inne på et kort.
 const STTVIS=new Map,sttVis=(v,g)=>{const k=v+'/'+g;STTVIS.has(k)||STTVIS.set(k,{f:{},s:''});return STTVIS.get(k)},sttPar=x=>Array.isArray(x)?x:[x,String(x)];
 function sttKort(v,g,a,hode){
-  const V=sttVis(v,g.id),F=g.filtre||[],O=g.sortering||[],s=O.find(o=>o.id===V.s)||O[0],på=F.filter(f=>V.f[f.id]!==undefined&&f.verdier.some(x=>sttPar(x)[0]===V.f[f.id])),kn=(f,t,valgt)=>`<button class="bt${valgt?' sttpa':''}" data-do="sttvelg" data-id="${esc([g.id,f].join('/'))}" aria-haspopup="menu">${esc(t)}${ic('chevron-down')}</button>`;
+  const V=sttVis(v,g.id),F=g.filtre||[],O=g.sortering||[],s=O.find(o=>o.id===V.s)||O[0],på=F.filter(f=>V.f[f.id]!==undefined&&f.verdier.some(x=>sttPar(x)[0]===V.f[f.id])),kn=(f,t,valgt,ikon)=>`<button class="bt${valgt?' sttpa':''}" data-do="sttvelg" data-id="${esc([g.id,f].join('/'))}" aria-haspopup="menu">${tkIkon(ikon)}${esc(t)}${ic('chevron-down')}</button>`;
   let L=g.kort.filter(k=>på.every(f=>[k.f?.[f.id]].flat().includes(V.f[f.id])));
   if(s)L=L.map((k,i)=>[k,i]).sort(([a,i],[b,j])=>{const x=a.s?.[s.id],y=b.s?.[s.id],ux=x===undefined||x===null,uy=y===undefined||y===null;return ux||uy?ux-uy||i-j:(typeof x==='string'?x.localeCompare(y,'en'):y-x)||i-j}).map(x=>x[0]);
   // Rekkefølgen står ved overskriften når det er en, så den aldri blir alene på en rad.
-  const sort=O.length>1?kn('',s.navn):'',oppe=!!(sort&&g.navn&&!g.kilde),valg=F.length||sort&&!oppe?`<div class="sttvg">${F.map(f=>{const x=på.includes(f)&&sttPar(f.verdier.find(x=>sttPar(x)[0]===V.f[f.id]));return kn(f.id,x?x[1]:f.navn,!!x)}).join('')}${på.length?`<button class="lnk" data-do="sttnull" data-id="${esc(g.id)}">Clear</button>`:''}${sort&&!oppe?`<span>${sort}</span>`:''}</div>`:'';
+  const sort=O.length>1?kn('',s.navn):'',oppe=!!(sort&&g.navn&&!g.kilde),valg=F.length||sort&&!oppe?`<div class="sttvg">${F.map(f=>{const x=på.includes(f)&&sttPar(f.verdier.find(x=>sttPar(x)[0]===V.f[f.id]));return kn(f.id,x?x[1]:f.navn,!!x,x?.[2])}).join('')}${på.length?`<button class="lnk" data-do="sttnull" data-id="${esc(g.id)}">Clear</button>`:''}${sort&&!oppe?`<span>${sort}</span>`:''}</div>`:'';
   return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length?`<div class="sttko">${L.map(k=>`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${k.under?`<span class="m">${esc(k.under)}</span>`:''}</a>`).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
 }
 function sttGruppe(v,g){
@@ -105,6 +105,6 @@ function sttListe(H,v,u=[]){
 const STTDO={sttvelg:id=>{
     const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};
     if(!f)return meny(['Sort by',...g.sortering.map((o,i)=>['',o.navn,sett(o.id),{valgt:V.s?V.s===o.id:!i}])],r.right-210,r.bottom+6);
-    const F=g.filtre.find(x=>x.id===f);meny([['','All',sett(undefined),{valgt:V.f[f]===undefined}],...F.verdier.map(sttPar).map(([k,t])=>['',t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
+    const F=g.filtre.find(x=>x.id===f),P=F.verdier.map(sttPar),med=P.some(x=>x[2]),foran=(valgt,ikon)=>med?`${valgt?ic('check'):'<i></i>'}${ikon?tkIkon(ikon):'<span class="tkik"></span>'}`:'';meny([[foran(V.f[f]===undefined),'All',sett(undefined),{valgt:V.f[f]===undefined}],...P.map(([k,t,ikon])=>[foran(V.f[f]===k,ikon),t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
   sttnull:gr=>{sttVis(alsHer().v,gr).f={};draw()},
   sttprest:n=>{const x=medNavn(n),g=PR?.[prId(x)],o=g&&prFaatt(g)[0];if(!o)return;prGaa={...o,n:''};location.hash=sideAdr(sideFor(x))}};

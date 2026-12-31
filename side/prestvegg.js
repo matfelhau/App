@@ -4,7 +4,7 @@ let pqVis='siste',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set
 // Best days (dag) og Two games (to) er skjult etter ønske fra Mathias 28.12.2026. Koden er der.
 const PQV=[['siste','Newest'],['mnd','By month'],['vegg','Wall']],PQSORT=[['ny','Newest first'],['naer','Closest to all'],['flest','Most unlocked'],['navn','A to Z']],PQTAK=300;
 const pqFaner=()=>sideFaner('Achievements','pqfane',pqVis,PQV);
-const pqTom=(b,t)=>`<section><div class="zbn"><i>${ic('trophy')}</i><div><b>${b}</b><p class="m">${t}</p></div></div></section>`,pqVenter=()=>pqGang?'MAYA is asking Steam, one game at a time.':'Steam has none for your games.';
+const pqTom=(b,t)=>`<section><div class="zbn"><i>${ic('trophy')}</i><div><b>${b}</b><p class="m">${t}</p></div></div></section>`,pqVenter=()=>pqNy()?'MAYA is asking Steam, one game at a time.':'Steam has none for your games.';
 const pqBilde=x=>{VIST.set(x.id,x);return`<span class="pqbi">${osBilde(x)}</span>`};
 // Timene du hadde i spillet på et tidspunkt. null når MAYA ikke har målt alt: noe kom fra Steam, er skrevet inn, eller er fra før målingen begynte.
 function pqTimer(x){

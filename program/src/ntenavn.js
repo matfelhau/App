@@ -1,0 +1,30 @@
+// Karakterene i Neverness to Everness: navnet slik spillet skriver det på engelsk, med små bokstaver og uten mellomrom, til [ikonet, det store bildet] i NTE_Assets. Bare navn og adresser, ingen bilder.
+// Kilde: github.com/Waifus-Grace/NTE_Assets, hentet 31.12.2026. Zero er ikke med, for det er to av dem med samme navn. Den, og de som er nyere enn listen, får bildet fra opptaket.
+module.exports={
+"adler":["UI_Icon/AvatarImage/256/player_015_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_adele"],
+"akane":["UI_Icon/AvatarImage/256/player_mingyin_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_mingyin"],
+"akanerin":["UI_Icon/AvatarImage/256/player_mingyin_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_mingyin"],
+"aurelia":["UI_Icon/AvatarImage/256/player_haiyue_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_haiyue"],
+"baicang":["UI_Icon/AvatarImage/256/player_028_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_baizang"],
+"blackbird":["UI_Icon/AvatarImage/256/player_heiyu_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_heiyu"],
+"chaos":["UI_Icon/AvatarImage/256/player_kaesi1_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_kaesi1"],
+"chiz":["UI_Icon/AvatarImage/256/player_073_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_xiaozhi"],
+"daffodill":["UI_Icon/AvatarImage/256/player_005_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_dafudier"],
+"edgar":["UI_Icon/AvatarImage/256/player_021_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_aidejia"],
+"exe":["UI_Icon/Appearance/1074/Fashion_1074_0/256_Fashion_1074_0", "UI_Icon/Appearance/1074/Fashion_1074_0/2560_Fashion_1074_0"],
+"fadia":["UI_Icon/AvatarImage/256/player_027_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_fadiya"],
+"haniel":["UI_Icon/AvatarImage/256/player_020_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_naniya"],
+"hathor":["UI_Icon/AvatarImage/256/player_012_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_hasuoer"],
+"hotori":["UI_Icon/AvatarImage/256/player_013_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_xun"],
+"iroi":["UI_Icon/AvatarImage/256/player_yiluoyi_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_yiluoyi"],
+"jiuyuan":["UI_Icon/AvatarImage/256/player_104_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_jiuyuan"],
+"lacrimosa":["UI_Icon/AvatarImage/256/player_004_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_anhunqu"],
+"linko":["UI_Icon/AvatarImage/256/player_lingke_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_lingke"],
+"mint":["UI_Icon/AvatarImage/256/player_019_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_bohe"],
+"nanally":["UI_Icon/AvatarImage/256/player_010_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_nanali"],
+"nitsa":["UI_Icon/Appearance/1078/Fashion_1078_0/256_Fashion_1078_0", "UI_Icon/Appearance/1078/Fashion_1078_0/2560_Fashion_1078_0"],
+"sakiri":["UI_Icon/AvatarImage/256/player_003_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_zaowu"],
+"shinku":["UI_Icon/AvatarImage/256/player_zhenhong_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_zhenhong"],
+"skia":["UI_Icon/AvatarImage/256/player_008_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_yi"],
+"zankou":["UI_Icon/AvatarImage/256/player_canhong_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_canhong"]
+};
