@@ -16,6 +16,10 @@ const side=async(h='stats/games/'+encodeURIComponent(N),{w=1440,k=K(),r=runder()
 const T=(p,s)=>p.locator(s).allInnerTexts().then(L=>L.map(t=>t.replace(/\\s+/g,' ').trim())),gaa=async(p,...a)=>{await p.e("location.hash='"+['stats/games/'+encodeURIComponent(N),...a].join('/')+"';0");await p.vent(300)},bilde=async(p,n)=>{if(BM){await p.evaluate(()=>scrollTo(0,0));const h=await p.evaluate(()=>{const r=document.querySelector('.alsR');return Math.min(2600,r.scrollHeight+300)}),w=p.viewportSize();await p.setViewportSize({width:w.width,height:h});await p.vent(200);await p.screenshot({path:BM+'/sv-'+n+'.png'});await p.setViewportSize(w)}},tekst=p=>p.locator('.alsR').innerText().then(t=>t.replace(/\\s+/g,' '));
 b=await chromium.launch();
 await Promise.all([
+async()=>{ // Mange kamper: de femti nyeste først, og femti til for hvert trykk
+  const p=await side('stats/games/'+encodeURIComponent(N)+'/fights',{k:Array.from({length:120},(_,i)=>kamp('okt'+i,i>>2,String(8+i%4*3).padStart(2,'0')+':10',lag('ABCE'),ang([1000*(i+1),'A','Big Wave','Basic ATK'])))});await p.vent(900);
+  const n=()=>p.locator('.alsR tbody tr').count(),k=()=>p.locator('[data-do=svflere]').allInnerTexts().then(L=>L.join()),R=[await n(),await k()];await p.locator('[data-do=svflere]').click();await p.vent(200);R.push(await n(),await k());await p.locator('[data-do=svflere]').click();await p.vent(200);R.push(await n(),await k());
+  ok('listen vokser med femti om gangen',R.join('|')==='50|Show 50 more|100|Show 20 more|120|',R);await gaa(p,'overview');await gaa(p,'fights');ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
 async()=>{
   const p=await side();await p.vent(900);const M=await T(p,'.sttun a');ok('undersidene står under spillet',/^Overview,Characters ?5,Endgame,Damage,Teams ?2,Fights ?4,Time,Sessions,Habits$/.test(M.join()),M);
   let t=await tekst(p);ok('total skade er summen av kampene',t.includes('87.5 M'),t.slice(0,900));ok('runden nå vises med stjerner og når den nullstilles',/Apocalyptic Shadow 12 of 12.*Resets in 2[45] days/.test(t),t.slice(0,500));ok('en runde som er over, er ikke nå',!/30 of 36/.test(t));await bilde(p,'oversikt');
@@ -24,7 +28,7 @@ async()=>{
   await gaa(p,'endgame');t=await tekst(p);ok('endgame har poeng, noder og lag',/7,000/.test(t)&&/3,200/.test(t)&&/3,800/.test(t)&&/Starward Mode/.test(t)&&/87,000,000 Damage Node 1 and 2/.test(t)&&/Test Giant/.test(t),t);ok('de gamle rundene er med',/All your rounds.*9 of 12.*30 of 36.*Not recorded/.test(t),t);await bilde(p,'endgame');
   await gaa(p,'damage');t=await tekst(p);ok('angrep uten navn sies det om, og gjettes ikke',/Move not read/.test(t)&&/1.5 M/.test(t),t);await bilde(p,'skade');
   await gaa(p,'teams');ok('lagene',(await T(p,'.alsR section h2')).length===2,await T(p,'.alsR h2'));await bilde(p,'lag');
-  await gaa(p,'fights');t=await tekst(p);ok('kampene per dag, med stedet spillet selv skrev',/Calyx \\(Golden\\): Bud of Testing/.test(t)&&/Apocalyptic Shadow, node 1/.test(t)&&/Not recorded/.test(t),t);await bilde(p,'kamper');
+  await gaa(p,'fights');t=await tekst(p);ok('kampene i én liste, med stedet spillet selv skrev',/Calyx \\(Golden\\): Bud of Testing/.test(t)&&/Apocalyptic Shadow, node 1/.test(t)&&/Not recorded/.test(t),t);ok('én tabell med dato og klokkeslett',await p.locator('.alsR table').count()===1&&/^28 Dec 06:22.*28 Dec 05:56.*25 Dec 20:30/.test((await T(p,'.svnaar')).join(' ')),await T(p,'.svnaar'));await bilde(p,'kamper');
   // Watch går rett til kampen, også når flere ligger i det samme opptaket.
   ok('Watch har opptaket og sekundet kampen begynte',(await p.locator('[data-do=oqfra]').evaluateAll(L=>L.map(e=>e.dataset.id))).includes('okt00002|754.2'),await p.locator('[data-do=oqfra]').evaluateAll(L=>L.map(e=>e.dataset.id)));ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
 async()=>{ // Tomt, ødelagt og eldre program
