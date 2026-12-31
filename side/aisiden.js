@@ -70,9 +70,10 @@ const iDagAi=k=>{const d=aiDag(k);return d?.akt?aiMin(loggSlaaI(Object.values(d.
 const aiMill=n=>n>=1e6?`${(n/1e6).toFixed(1)} million`:nf(Math.round(n));
 // Hver agent har samme nøkkel hele tiden, så raden kan gli fra «Working now» til «Done» (bevegelse.js).
 // Loggen til Codex gir bare et kallenavn, ikke oppgaven. Da står kallenavnet, og vi gjetter ikke.
+const aiKal=a=>a.k&&a.k!==a.n?`Codex calls it ${esc(a.k)}`:'',aiKalT=a=>aiKal(a)?` data-tip="${esc(a.n)}\n${aiKal(a)}"`:'';
 const aiOkRad=a=>`data-okn="${esc(a.s+'-'+a.n)}" data-ferdig="${a.st==='jobber'?0:1}"`,
-  aiOkNaa=a=>`<div class="aior" ${aiOkRad(a)}><i>${aySpinn}</i><div><b class="el">${esc(a.n||'Agent')}</b><small class="el">${aiGjorNaa(a.naa)}</small></div>${a.r?`<em class="el">${esc(a.r)}</em>`:''}<span>${aiAgT(a)}</span></div>`,
-  aiOkFerdig=a=>`<div class="aior lav" ${aiOkRad(a)}><i class="${a.st}">${ic(a.st==='ferdig'?'check':'circle-x')}</i><div><b class="el" title="${esc(a.n||'Agent')}">${esc(a.n||'Agent')}</b></div>${a.st==='stoppet'?'<em>Stopped</em>':a.r?`<em class="el">${esc(a.r)}</em>`:''}<span>${aiAgT(a)}</span></div>`;
+  aiOkNaa=a=>`<div class="aior" ${aiOkRad(a)}><i>${aySpinn}</i><div><b class="el"${aiKalT(a)}>${esc(a.n||'Agent')}</b><small class="el">${aiGjorNaa(a.naa)}</small></div>${a.r?`<em class="el">${esc(a.r)}</em>`:''}<span>${aiAgT(a)}</span></div>`,
+  aiOkFerdig=a=>`<div class="aior lav" ${aiOkRad(a)}><i class="${a.st}">${ic(a.st==='ferdig'?'check':'circle-x')}</i><div><b class="el"${aiKalT(a)||` title="${esc(a.n||'Agent')}"`}>${esc(a.n||'Agent')}</b></div>${a.st==='stoppet'?'<em>Stopped</em>':a.r?`<em class="el">${esc(a.r)}</em>`:''}<span>${aiAgT(a)}</span></div>`;
 const aiVisFlere=(k,L,n,alle)=>L.length>n?`<button class="bt liten" data-do="aiflere" data-id="${k}">${aiFlere.has(k)?'Show fewer':alle||`Show ${L.length-n} more`}</button>`:'';
 // De som er ferdige, står på én rad per dag, den siste øverst. Raden er foldet inn til du trykker, og blir stående slik du lot den når siden tegnes på nytt.
 function aiOkDag(id,d,L){
