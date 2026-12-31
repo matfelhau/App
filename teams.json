@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:18:39Z",
+ "updated": "2026-12-31T07:18:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.198.0 is out",
-   "updated": "2026-12-31T07:18:38Z",
+   "status": "working",
+   "doing": "Packing 0.199.0 with official game icons",
+   "updated": "2026-12-31T07:18:42Z",
    "log": [
+    [
+     "idle",
+     "0.198.0 is out",
+     "2026-12-31T07:18:38Z"
+    ],
     [
      "working",
      "Testing 0.198.0 with Torn on Game Market and faster streamer pages",
@@ -53,11 +58,6 @@
      "working",
      "Packing 0.196.0 with sharper character icons and one long list of fights",
      "2026-12-31T05:29:41Z"
-    ],
-    [
-     "idle",
-     "0.195.0 is out",
-     "2026-12-31T05:29:36Z"
     ]
    ]
   },
