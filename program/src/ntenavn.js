@@ -11,6 +11,7 @@ module.exports={
 "chiz":["UI_Icon/AvatarImage/256/player_073_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_xiaozhi"],
 "daffodill":["UI_Icon/AvatarImage/256/player_005_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_dafudier"],
 "edgar":["UI_Icon/AvatarImage/256/player_021_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_aidejia"],
+"elyms":["UI_Icon/Appearance/1090/Fashion_1090_0/256_Fashion_1090_0", "UI_Icon/Appearance/1090/Fashion_1090_0/2560_Fashion_1090_0"],
 "exe":["UI_Icon/Appearance/1074/Fashion_1074_0/256_Fashion_1074_0", "UI_Icon/Appearance/1074/Fashion_1074_0/2560_Fashion_1074_0"],
 "fadia":["UI_Icon/AvatarImage/256/player_027_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_fadiya"],
 "haniel":["UI_Icon/AvatarImage/256/player_020_256", "UI/Appearance/Fashion/2160/YH_UI_shizhuang_big_naniya"],

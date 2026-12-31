@@ -82,7 +82,7 @@ const gmsNav=()=>sideFaner('Game Market','mvis',mvis==='p'?'t':mvis,[['t','Marke
 function gmsSide(K,G){
   const pr=mvis==='p',M=[...K.keys()].filter(g=>gmsHører(K,g,pr));
   return`<div class="gms"><section class="gmsa"><div class="gmsq"><label class="sfl">${ic('search')}<input id="gmsq" class="in" autocomplete="off" spellcheck="false" placeholder="Search the market" aria-label="Search the market" value="${esc(gmsQ)}"></label><button class="bt ikon" data-do="gmsny" aria-label="Add a game" data-tip="Add a game">${ic('plus')}</button><div class="ss" role="group" aria-label="Market">${[['t','Games'],['p','Programs']].map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}</div>${M.length>1?`<div class="gmso2" ${gmsQ?'hidden':''}><span class="m">Sort by</span>${sel('gmssort',gmsSort(M),Object.entries(GMSSORT).filter(([k])=>k!=='eier'||M.some(g=>eier(g)>0)),'Sort by')}</div>`:''}</div><div class="gmsi" id="gmsi">${gmsListe(K)}</div></section>
-  <section class="gmsd">${aksje?`${gmsTopp(K,G)}${gmsFire?gmsRuter(K,G):gmsHode(K)+knLinje(K,aksje)+`<div id="bsfelt">${bsFelt(K,aksje)}</div>`}${gmsHandel(K,aksje)}<div class="gmsu">${autoKnapp()}${bnkKnapp()}</div>`:tomSide('coins','No prices yet',pr?'Prices appear when you have used a program or a website.':'Prices appear when you have played.',pr?'':seSpill)}</section></div>`;
+  <section class="gmsd">${aksje?`${gmsTopp(K,G)}${gmsFire?gmsRuter(K,G):gmsHode(K)+knLinje(K,aksje)+`<div id="bsfelt">${bsFelt(K,aksje)}</div>`}${gmsFire?'':lvEiere(K,aksje)}${gmsHandel(K,aksje)}<div class="gmsu">${autoKnapp()}${bnkKnapp()}</div>`:tomSide('coins','No prices yet',pr?'Prices appear when you have used a program or a website.':'Prices appear when you have played.',pr?'':seSpill)}</section></div>`;
 }
 /* ---------- Kjøp og salg med et trykk i grafen ---------- */
 // Under prisen nå kjøper du når den faller dit. Over selger du når den stiger dit. Det er de samme reglene som i Automatic.
@@ -131,5 +131,5 @@ function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(a
 const GMSDO={ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
   gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsHusk('fire','0');MDO.maksje(g)},
   gmsny:()=>NTDO.ntapne(),
-  gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);say(`${vis(g)} is on the market.`)},
+  gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
