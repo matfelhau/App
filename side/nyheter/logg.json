@@ -1,5 +1,20 @@
 [
  {
+  "v": "0.197.0",
+  "d": "2026-12-31T06:06Z",
+  "n": [
+   "Pages show what they fetched last right away, also after a restart",
+   "Honkai: Star Rail: stats, light cones, traces, relics and Eidolons are read from your recordings and saved",
+   "Genshin Impact: Constellations and artifact sets are read from your recordings",
+   "Stats: a new page for each character"
+  ],
+  "r": [
+   "Genshin Impact: Vesna is one character again, with the right name and picture",
+   "Arknights: Endfield opens its launcher",
+   "Recordings MAYA hasn’t read are never deleted to make space. All recordings are read again after this update, so the folder can grow past your limit for a while"
+  ]
+ },
+ {
   "v": "0.196.0",
   "d": "2026-12-31T05:29Z",
   "n": [
