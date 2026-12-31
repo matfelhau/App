@@ -3,8 +3,10 @@
 // Et tall som ikke kan leses sikkert, blir null. Det gjettes aldri.
 const TOM=4,PAUSE=25;
 // TOTAL DAMAGE teller oppover gjennom ett angrep. Faller tallet, eller har feltet vært tomt en stund, er det et nytt angrep. Er pausen kort, slås de sammen, så summen heller blir litt for lav enn for høy.
+// Bakgrunnen kan bli lest som bokstaver foran et stort tall. Et tall på tre sifre etter et ord er derimot noe annet, som «Dragon Reactor Core 102» på siden Traces.
+const skadetall=x=>{const s=x?.[1]>=.85?String(x[0]).replace(/[\s,.]/g,''):'',m=/(\d{3,9})$/.exec(s);return m&&!(m[1].length<4&&/[a-z]{2}/i.test(s.replace(/(crit)?hit/i,'')))?+m[1]:null};
 function angrep(R){
-  const V=R.map(r=>{const m=/(\d{3,9})$/.exec((r.tot?.[0]||'').replace(/[\s,.]/g,''));return{t:r.t,v:m&&r.tot[1]>=.85?+m[1]:null}}),S=[];let c=null,tom=0;
+  const V=R.map(r=>({t:r.t,v:skadetall(r.tot)})),S=[];let c=null,tom=0;
   for(let i=0;i<V.length;i++){const{t,v}=V[i];if(v===null){tom++;continue}
     const n=[1,2,3].map(j=>V[i+j]?.v).filter(x=>x),igjen=n.includes(v);
     if(c&&v===c.v){c.til=t;c.n++;tom=0;continue}
@@ -26,10 +28,10 @@ function turverdi(R){
 function hvem(R,A,finn){
   const N=[];for(const r of R){if(!r.navn||r.navn[1]<.8)continue;const s=finn(r.navn[0]);if(!s)continue;const c=N.at(-1);if(c&&c.navn===s.navn&&c.hvem===s.hvem&&r.t-c.til<1.2)c.til=r.t;else N.push({...s,t:r.t,til:r.t})}
   return A.map(a=>{const n=N.filter(n=>n.t<=a.t+.6).at(-1);return n&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn,...(n.type?{type:n.type}:{})}:a})}
-// Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund.
+// Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund. Skill points står nederst gjennom hele kampen, så uten dem er det en annen side i spillet, og ingen kamp.
 function kamper(R,finn=()=>null){
-  const ut=[];let K=null;for(const r of R){if(!(r.tot?.[1]>=.85&&/\d{3}$/.test(r.tot[0].replace(/[\s,.]/g,''))||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
-  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L,6,k.til),av:turverdi(L)}}).filter(k=>k.angrep.length)}
+  const ut=[];let K=null;for(const r of R){if(!(skadetall(r.tot)!==null||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
+  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L,6,k.til),av:turverdi(L),poeng:L.filter(r=>r.sp?.[1]>=.95&&/^\d{1,2}$/.test(r.sp[0])).length}}).filter(k=>k.angrep.length&&k.poeng>2).map(({poeng,...k})=>k)}
 // Det samme feltet står ofte likt i mange bilder. Da lagres teksten én gang, med nummeret på det første bildet og hvor mange det gjaldt. Usikker tekst tas ikke med.
 const FELT={tot:.85,sp:.95,av:.95,hp:.95,navn:.8};
 function pakk(R,fps=5){
@@ -43,6 +45,12 @@ const RE_MODUS=lin(`(${MODUS})\\s*:\\s*([A-Z][\\w' -]{3,40})`),RE_GRAD=lin(`([A-
 function sted(L){const s={};for(const{t,p}of L){if(p<.93)continue;let m;if(m=RE_STED.exec(t))s.sted=ren(m[1]);else if(m=RE_MODUS.exec(t)){s.modus=ren(m[1]);s.runde=ren(m[2])}else if(m=RE_GRAD.exec(t)){s.runde=ren(m[1]);s.grad=+m[2]}else if(m=RE_NODE.exec(t)){s.node=+m[1];s.mot=ren(m[2])}}return Object.keys(s).length?s:null}
 // Laget står i en rad til høyre: tre eller fire navn under hverandre. Et navn kan gå over to linjer.
 const lagnavn=L=>{const N=L.filter(l=>l.p>=.9&&l.x>1590&&l.x<1790&&l.y>285&&l.y<650&&/[a-z]{3}|^\W*\d{2,4}\W*$/i.test(l.t)&&l.t.length<26).sort((a,b)=>a.y-b.y),ut=[];for(const l of N){const f=ut.at(-1);if(f&&l.y-f.y<=52)f.t+=' '+l.t,f.y=l.y;else if(/[a-z]{3}/i.test(l.t))ut.push({t:l.t,y:l.y})}return ut.length>2&&ut.length<5?ut.map(x=>ren(x.t)):null};
+// Siden der laget velges før en kamp («Start Challenge»): navnet under hver av de fire, og veien rett under navnet. Mangler det ene av de to, er bildet på vei inn eller ut, og svaret er null.
+const PLASS=[169,620,1117,1465],lagside=L=>{
+  if(!L.some(l=>/challenge\W*$/i.test(l.t)&&l.x>1540&&l.x<1620&&l.y>940&&l.y<1000)||!L.some(l=>/^quick lineup$/i.test(l.t.trim())&&l.y>940))return null;const ut=[];
+  for(const x of PLASS){const N=L.filter(l=>Math.abs(l.x-x)<=14&&l.y>715&&l.y<870&&/[a-z]{3}/i.test(l.t)).sort((a,b)=>a.y-b.y);if(!N.length)continue;if(N.length!==2||N[1].y-N[0].y<24||N[1].y-N[0].y>52||N.some(l=>l.p<.9))return null;
+    const v=L.find(l=>l.x<x&&l.x>x-75&&Math.abs(l.y+l.h/2-(N[0].y+N[1].y+N[1].h)/2)<26&&/^\d{1,2}$/.test(l.t)&&l.p>=.97);ut.push({n:ren(N[0].t),vei:ren(N[1].t),...(v&&+v.t>0&&+v.t<=80?{niva:+v.t}:{})})}
+  return ut.length?ut:null};
 // Resultatet etter en kamp i endgame. Poengene for hver node må gå opp med summen, ellers er det ikke sikkert og tas ikke med.
 function resultat(L){
   if(!L.some(l=>/challenge\s*(ended|failed|complete)/i.test(l.t)&&l.h>50))return null;const s={};let m;
@@ -59,4 +67,4 @@ function navneverk(SR){
   const let_=(M,k,min)=>{if(M.has(k))return M.get(k);if(k.length<min)return null;const maks=Math.max(1,Math.floor(k.length*.15));let b=null,d=9,likt=false;for(const[q,x]of M){if(Math.abs(q.length-k.length)>maks)continue;const v=av(q,k);if(v<d){d=v;b=x;likt=false}else if(v===d)likt=true}return d<=maks&&!likt?b:null};
   const med=(f,t)=>{if(!husk.has(f+t)){if(husk.size>5e3)husk.clear();husk.set(f+t,f==='a'?let_(A,u(t.replace(/^U(?=[A-Z])/,'').replace(/\d+%?$/,'')),6)||let_(A,u(t),6):let_(C,u(t),5))}return husk.get(f+t)};
   return{angrep:t=>med('a',t),karakter:t=>med('k',t)}}
-module.exports={navneverk,sted,lagnavn,resultat,pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};
+module.exports={navneverk,sted,lagnavn,lagside,resultat,pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};

@@ -1,0 +1,26 @@
+name: Prøv samtalene og loggene på Windows
+on:
+  push:
+    branches: ['claude/project-thread-h4btm9']
+    paths: ['program/src/aichat.js', 'program/aiproses-test.js', 'program/ailes-test.js', 'program/nyokt-test.js', '.github/workflows/ai-prosesser.yml']
+permissions: { contents: read }
+jobs:
+  ai:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        working-directory: program
+        run: |
+          feil=0
+          for t in aiproses ailes ainaa aichat aisok aisoner nyokt oktmappe; do echo "== $t"; node $t-test.js || feil=1; done
+          exit $feil
+      # De ekte programmene, mot liksom-modeller på denne maskinen. Ingen konto.
+      - if: always()
+        shell: bash
+        run: |
+          mkdir ../ekte && cd ../ekte && npm init -y >/dev/null && npm i --no-audit --no-fund @anthropic-ai/claude-code @openai/codex >/dev/null
+          cd "$GITHUB_WORKSPACE/program" && EKTEBIN="$(cygpath -w "$PWD/../../ekte/node_modules/.bin")" node styr-ekte-test.js

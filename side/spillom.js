@@ -10,6 +10,8 @@ const omSteam=x=>{const i=sgErSpill(x)?String(bildeSteam(x)?.id||prId(x)||''):''
 const omAapen=()=>page==='spill'&&!!sideNavn&&sgFane==='om';
 async function omHent(id){
   const h=OMV.get(id);if(!own||demo||h&&!(h.feil&&Date.now()-h.t>OMIGJEN))return;OMV.set(id,{venter:1});
+  // Det som ligger på PC-en, vises med en gang, også når det er så gammelt at det hentes på nytt.
+  try{const g=JSON.parse(await desk.fs.readFile(`omspill:${id}|lager`,'utf8'));if(g&&g.t>0&&!g.tom){OMV.set(id,g);if(omAapen())soft()}}catch{}
   try{const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));OMV.set(id,r&&typeof r==='object'?r:{tom:1})}catch(e){const spill=/NETT: spill/.test(e?.message);OMV.set(id,{feil:spill?'spill':'nett',t:Date.now()-(spill?OMIGJEN-6e4:0)})}if(omAapen())soft();
 }
 async function omHentLik(I){

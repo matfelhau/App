@@ -3,10 +3,10 @@ const fs=require('fs'),os=require('os'),path=require('path'),KM=require('./src/k
 const sjekk=(n,b,m='')=>{b?ok++:feil++;console.log(b?'ok  ':'FEIL',n,b?'':m)};
 const SR='Honkai: Star Rail',ROT=fs.mkdtempSync(path.join(os.tmpdir(),'kampjobb-')),V=path.join(ROT,'v.mp4');fs.writeFileSync(V,'x');
 const bilde=(t,v)=>({t,...(v?{tot:[String(v),.99]}:{})}),video=(t0,L)=>L.flatMap((v,i)=>Array.from({length:v?4:6},(_,j)=>[v,i,j])).map(([v],i)=>bilde(+(t0+i/5).toFixed(2),v));
-const K=(t0,L)=>({...KM.pakk(video(t0,L)),lag:[]}),S=Date.UTC(2027,0,5,18);
+const K=(t0,L)=>({...KM.pakk(video(t0,L).map((r,i)=>({...r,sp:[String(i%3+1),1]}))),lag:[]}),S=Date.UTC(2027,0,5,18);
 let liste=[{id:'aaaaaa',n:SR,type:'okt',s:S,l:600,f:V},{id:'bbbbbb',n:'Genshin Impact',type:'okt',s:S,l:600,f:V}],paa=true,borte=new Set,kjor;
 const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(o))};
-const lag=()=>require('./src/kampjobb.js')({fs,path,ROT,KM,opptak:{exe:'ff',klar:async()=>{},liste:()=>liste},klar:async()=>{},kjor:(...a)=>kjor(...a),les,skriv,iro:f=>f(),slettet:i=>borte.has(i),dekket:()=>false,paa:()=>paa,logg(){}});
+const lag=x=>require('./src/kampjobb.js')({...x,fs,path,ROT,KM,opptak:{exe:'ff',klar:async()=>{},liste:()=>liste},klar:async()=>{},kjor:(...a)=>kjor(...a),les,skriv,iro:f=>f(),slettet:i=>borte.has(i),dekket:()=>false,paa:()=>paa,logg(){}});
 const F=(id,d='')=>path.join(ROT,'kamper',id+d+'.json');
 (async()=>{
   let J=lag();const finn=()=>J.jobb.finn().map(x=>x.for).join();
@@ -37,6 +37,10 @@ const F=(id,d='')=>path.join(ROT,'kamper',id+d+'.json');
   liste=[];fs.writeFileSync(F('jjjjjj'),'{"v":1,');J=lag();J.slett(x=>x.n==='Genshin Impact');const enda=fs.existsSync(F('jjjjjj'));J.slett(()=>true,true);sjekk('en skadet fil går når alt slettes, men ikke når et annet spill slettes',enda&&!fs.existsSync(F('jjjjjj'))&&!fs.readdirSync(path.join(ROT,'kamper')).length);
   // Et skadet resultat tar ikke med seg kampen.
   J.hent({kkkkkk:{...g,k:[{...g.k[0],res:[{t:20,noder:123,poeng:123,runde:'Example'},{t:21,noder:[60,63],poeng:123,runde:'Example'}]}]}});{const k=J.alt().kkkkkk?.k[0];sjekk('en skadet nodeliste utelates, og resten av kampen står',k?.res.length===1&&k.res[0].noder.length===2&&J.kamper().length>0,JSON.stringify(k?.res))}
+  // Laget fra siden før kampen gjelder bare når de som angriper, er med i det.
+  {const SR={1:['Ada','','',5,{'Skill':['Paper Storm']}],2:['Bobby','','',5,{'Skill':['Glass Rain']}],3:['Catox','','',5,{'Skill':['Slow Clock']}]},J2=lag({SR}),R=video(10,[1000,0,2500]).map((r,i)=>({...r,sp:[String(i%3+1),1]}));R[0].navn=['Paper Storm',.95];const k=(side,lag=side.map(x=>x.n))=>({...KM.pakk(R),lag,side});
+    const prov=L=>{J2.slett(()=>true);J2.hent({nnnnnn:{...g,s:g.s+864e5,k:[k(L.map(n=>({n,vei:'Hunt'})))]}});return J2.kamper().find(x=>x.id==='nnnnnn')?.lag.map(x=>x.id).join()};
+    sjekk('laget fra siden før kampen vises',prov(['Ada','Bobby'])==='1,2',prov(['Ada','Bobby']));sjekk('angriper en annen, vises ikke laget',prov(['Bobby','Catox'])==='',prov(['Bobby','Catox']))}
   // Pakkingen skal gi de samme lesingene tilbake, uten de usikre.
   const R=[{t:3,tot:['100',.9],av:['80',.99]},{t:3.2,tot:['100',.9]},{t:3.4,tot:['1OO',.2]},{t:3.6},{t:3.8,tot:['100',.9],navn:['Move',.9]}],P=KM.pakk(R),U=KM.utvid(JSON.parse(JSON.stringify(P)));
   sjekk('pakk og utvid gir det samme',U.length===5&&U[1].tot?.[0]==='100'&&!U[2].tot&&!U[3].tot&&U[4].navn?.[0]==='Move'&&U[0].av?.[0]==='80'&&U[4].t===3.8,JSON.stringify(U));sjekk('det samme feltet lagres én gang',P.f.tot.length===2,JSON.stringify(P.f.tot));sjekk('tomt opptak',KM.utvid(KM.pakk([])).length===0);

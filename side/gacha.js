@@ -38,7 +38,7 @@ function gqSpill(){
 }
 // Et spill som følger klokken et sted, får tiden den neste dagen begynner. Den er en annen når klokken stilles der i natt.
 const gqNt=v=>{const a=gsNyDag(v);if(!Array.isArray(v))return a;const b=gsNyDag(v,gqNyDag(a));return gqDag(b)===gqDag(a)?b:a};
-function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{},e=c.e===undefined?g?.[1]:c.e;const nt=c.nt??gqNt(g?.[2]);return{nt:nt??180,vet:nt!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
+function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{};let e=c.e===undefined?g?.[1]:c.e;const nt=c.nt??gqNt(g?.[2]),l=gqLestI(n)?.energi,tak=(l?.sikker?l:l?.forrige)?.tak;/* I noen spill går taket opp med nivået på kontoen. Da gjelder det som sto i det siste opptaket. */if(e&&!c.e)e=tak>0||e[1]?[e[0],tak>0?tak:e[1],e[2]]:null;return{nt:nt??180,vet:nt!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
 // Det nyeste sikre tallet gjelder, enten du skrev det eller det ble lest fra et opptak. Er det nyeste usikkert, vises det ved siden av.
 function gqEnergi(n,x=gqX(n),I=gqValg(n,x)){
   const l=gqLestI(n)?.energi,E=I.e;if(!E)return null;const sikker=l&&(l.sikker?l:l.forrige)||null;let v=null;
@@ -191,7 +191,7 @@ function gqTider(n){
   skjema(esc(vis(n)),`${fire?`<label>Server<select class="in" id="gqs">${GSERVER.map(([v,t])=>`<option value="${v}" ${v===I.nt?'selected':''}>${t}</option>`).join('')}${GSERVER.some(s=>s[0]===I.nt)?'':'<option value="" selected>Another time</option>'}</select></label>`:''}<div class="to2"><label>New day, your time<input class="in" id="gqk" type="time" required value="${gqLokal(I.nt)}"></label><label>New week<select class="in" id="gqu"><option value="">Don’t show weeklies</option>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((t,i)=>`<option value="${i}" ${I.uk===i?'selected':''}>${t}</option>`).join('')}</select></label></div>
     <label>What fills up over time, optional<input class="in" id="gqi" maxlength="40" placeholder="For example Stamina" value="${esc(e?.navn||'')}"></label><div class="to2"><label>Full at<input class="in" id="gqt" type="number" min="1" max="9999" step="1" value="${e?.tak||''}"></label><label>Minutes for one<input class="in" id="gqm" type="number" min="0.1" max="1440" step="any" value="${e?.min||''}"></label></div><p class="fm" id="gqf1" role="alert" hidden></p>`,'Save',()=>{
     const navn=$('gqi').value.trim(),tak=+$('gqt').value,min=+$('gqm').value,E=navn?[navn,tak,min]:false;if(E&&!gqErE(E)){$('gqf1').hidden=false;$('gqf1').textContent='Fill in when it is full, and how many minutes one takes.';return}
-    const nt=$('gqk').value===gqLokal(I.nt)?I.nt:gqUtc($('gqk').value),uk=$('gqu').value===''?null:+$('gqu').value,c={};const gn=gqNt(g?.[2]);if(gn!==nt)if(gn!==null||I.vet||nt!==I.nt)c.nt=nt;if((g?.[3]??null)!==uk)c.uk=uk;if(JSON.stringify(E||null)!==JSON.stringify(g?.[1]||null))c.e=E;
+    const nt=$('gqk').value===gqLokal(I.nt)?I.nt:gqUtc($('gqk').value),uk=$('gqu').value===''?null:+$('gqu').value,c={};const gn=gqNt(g?.[2]);if(gn!==nt)if(gn!==null||I.vet||nt!==I.nt)c.nt=nt;if((g?.[3]??null)!==uk)c.uk=uk;const S=gqValg(n,{}).e;if(JSON.stringify(E||null)!==JSON.stringify(S&&[S.navn,S.tak,S.min]))c.e=E;
     gqEndre(n,x=>{if(Object.keys(c).length)x.c=c;else delete x.c},`${vis(n)} is changed.`)});
   if($('gqs'))$('gqs').onchange=()=>{if($('gqs').value)$('gqk').value=gqLokal(+$('gqs').value)};
 }

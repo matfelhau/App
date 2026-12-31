@@ -4,7 +4,7 @@
 let skProT=0,skProN='',SKR=null,skId=0,skSak=null;const SKD=new Map,skHenter=new Set,skFeil=new Map,skS=()=>loggObj(store.sakrep)?store.sakrep:{},SKRE=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i;
 const skAlle=()=>{const M=new Map;for(const[w,r]of[...(SKR||[]),...(skS().egne||[]).map(r=>[r.split('/')[1],r])])if(!M.has(r.toLowerCase()))M.set(r.toLowerCase(),{w,r});return[...M.values()]};
 const skVises=()=>aiFane==='aisak'||pjsI(),skVelg=()=>{if(pjsI())return pjsLager();const L=skAlle(),v=skS().r;return L.find(x=>x.r===v)||L[0]||null};
-const skRep=async()=>{const o=JSON.parse(await desk.fs.readFile('airepoer:'));SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]])};
+const skRep=async()=>{const o=JSON.parse(await desk.fs.readFile('airepoer:'));skTa(o);sistGjem('lagrene',SKR)},skTa=o=>{SKR=(Array.isArray(o)?o:[]).filter(x=>Array.isArray(x)&&SKRE.test(x[1])).map(x=>[String(x[0]),x[1]])};
 const skLes=async(r,x)=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+r+x));if(o)SKD.set(r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
 // Hvert lager har sin egen henting og sin egen feil, så ett som er tregt eller borte, ikke stopper et annet.
 async function skHent(){

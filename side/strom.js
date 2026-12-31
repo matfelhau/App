@@ -1,7 +1,7 @@
 /* Streamers: hvem av dem du har valgt som sender på Twitch nå, når de pleier å sende, og beskjed når noen starter. Settes inn foran start.js av build.py. */
 // Alt kommer fra det offisielle API-et til Twitch, gjennom program/src/twitch.js. Innloggingen har ingen tillatelser, så MAYA ser ikke hvem du følger.
 // store.strom={L: [[navnet i adressen, det du skrev]], av: {navn: true} uten beskjed, ov: false når raden på Overview er av, m: {navn: [da sendingen startet, sist sett direkte]}}.
-// Twitch lar oss ta vare på svarene i høyst ett døgn. Titler, tall og bilder ligger bare i minnet, og m og varslene slettes etter et døgn.
+// Twitch lar oss ta vare på svarene i høyst ett døgn. Navn, planer, tidligere sendinger og profilbilder ligger kryptert i twitch.js så lenge, og vises med en gang MAYA er åpen. Titler, tall og bilder av sendingene ligger bare i minnet, og m og varslene slettes etter et døgn.
 const STFRA=[['xqc','xQc'],['caedrel','Caedrel'],['thebausffs','Thebausffs']],STMAKS=20,STPAUSE=18e5,STDOGN=864e5;
 // Tilbake 29.12.2026 («I want the streamer stuff»). Live i Up next vises først når Twitch er koblet til. Raden på Overview ble tatt bort i gjennomgangen 28.12.2026, og stOver() kalles ikke.
 let stInfo=null,stLive=null,stFolk={},stFolkT=0,stBilde=new Map,stFeil='',stHenter=false,stHenterFolk=false,stSist=0,stNeste=0,stTry=0,stRunde=0,stSkriver='';
@@ -39,27 +39,34 @@ let stSpilt=false;
 const stAapen=()=>page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
 async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
-  try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først)}
+  try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først);for(const s of stSender())if(!stBilde.has('rute:'+s.l))stBildet('rute',s.l)}
   catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(18e5,6e4*2**stTry);if(k==='igjen'||k==='mangler'){stInfo={paa:false};stLive=null}}}
   finally{if(g===stRunde)stHenter=false}soft();
 }
-// Navn, sendeplan og tidligere sendinger. Bare når listen er åpen, og høyst hver tredje time.
+// Det som ble hentet sist, ligger på PC-en og vises med en gang. Det nye hentes bak.
+async function stHentSist(){
+  const g=stRunde;if(stL().length)try{const x=JSON.parse(await stLes('twitchsist:'+stL().map(x=>x[0]).join()));if(g!==stRunde)return;stFolk={...x.folk,...stFolk};for(const[l,u]of Object.entries(x.hoder))if(!stBilde.has('hode:'+l)&&stBILDE.test(u))stBilde.set('hode:'+l,{t:0,u});soft()}catch{}
+}
+// Navn, sendeplan og tidligere sendinger. Høyst hver tredje time, også når listen er lukket, så den er klar når du åpner den.
 async function stHentFolk(){
   if(stHenterFolk||!stInfo?.paa||!stL().length||playing())return;stHenterFolk=true;const g=stRunde;stFolkT=Date.now();
-  try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde)stFolk=f}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{if(g===stRunde)stHenterFolk=false}if(g===stRunde)soft();
+  try{const f=JSON.parse(await stLes('twitchfolk:'+stL().map(x=>x[0]).join()));if(g===stRunde){stFolk=f;for(const l in f)if(f[l])stBildet('hode',l)}}catch(e){if(g===stRunde)stFolkT=Date.now()-3*36e5+3e5}finally{if(g===stRunde)stHenterFolk=false}if(g===stRunde)soft();
 }
 function stTikk(){
-  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa)stHent();soft()}).catch(()=>{});return}
-  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(stAapen()&&Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa){stHent();stHentSist().then(stHentFolk)}soft()}).catch(()=>{});return}
+  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
+// Første gang så snart dataene er lest, ikke ti sekunder etter.
+const stFørst=setInterval(()=>{if(!own||demo||!loaded)return;clearInterval(stFørst);if(!stInfo)stTikk()},300);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
-const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa){stHent();if(stAapen())stHentFolk()}};
+const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(stInfo?.paa){stHent();stHentFolk()}};
 /* ---------- Bildene ---------- */
 // slag er «rute» (bildet av sendingen) eller «hode». Ruten hentes på nytt hvert femte minutt.
+const stBILDE=/^data:image\/(png|jpeg);base64,[\w+/]+=*$/;
 function stBildet(slag,l){
   if(demo||!stInfo?.paa)return'';const n=slag+':'+l,b=stBilde.get(n);
-  if(!playing()&&(!b||!b.gaar&&Date.now()-b.t>(slag==='rute'?3e5:b.u?432e5:3e5))){stBilde.set(n,{t:Date.now(),u:b?.u||'',gaar:true});stLes(`twitch${slag}:${l}`).then(u=>{const ok=/^data:image\/(png|jpeg);base64,[\w+/]+=*$/.test(u);stBilde.set(n,{t:Date.now(),u:ok?u:b?.u||''});if(ok&&u!==b?.u)soft()}).catch(()=>stBilde.set(n,{t:Date.now(),u:b?.u||''}))}
+  if(!playing()&&(!b||!b.gaar&&Date.now()-b.t>(slag==='rute'?3e5:b.u?432e5:3e5))){stBilde.set(n,{t:Date.now(),u:b?.u||'',gaar:true});stLes(`twitch${slag}:${l}`).then(u=>{const ok=stBILDE.test(u);stBilde.set(n,{t:Date.now(),u:ok?u:b?.u||''});if(ok&&u!==b?.u)soft()}).catch(()=>stBilde.set(n,{t:Date.now(),u:b?.u||''}))}
   return b?.u||'';
 }
 const stHode=l=>{const u=stOm(l)?stBildet('hode',l):'';return`<i class="sth">${u?`<img src="${u}" alt="">`:ic('radio')}</i>`};
@@ -76,7 +83,7 @@ function stVanlig(F){
 const stDag=t=>{const d=until(key(t));return d<0?lav(near(-d)):d===0?'today':d===1?'tomorrow':fmt(t,d<7?{weekday:'long'}:{weekday:'long',day:'numeric',month:'long'})};
 function stLinje(l,s){
   if(s)return`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}${s.sp?`, ${esc(s.sp)}`:''}`;const o=stOm(l);if(o===null)return'Not found on Twitch. Check the name';if(!o)return stPaa()?'Not live':'';
-  const nå=Date.now(),p=o.plan.find(x=>x[0]>nå),v=stVanlig(o.for),sist=o.for[0];if(o.ferie)return o.ferie>1?`On a break until ${fmt(o.ferie,SH)}`:'On a break';
+  const nå=Date.now(),p=o.plan.find(x=>x[0]>nå),v=stVanlig(o.for),sist=o.for[0];if(o.ferie===1||o.ferie>nå)return o.ferie>1?`On a break until ${fmt(o.ferie,SH)}`:'On a break';
   return[p?`Next: ${stDag(p[0])} at ${klok(p[0])}${p[2]?`, ${esc(p[2])}`:''}`:v,sist?`Last live ${stDag(sist[0]+sist[1]*1e3)}`:''].filter(Boolean).join('. ')||'No plan and no past streams on Twitch';
 }
 function stStripe(l){
@@ -115,7 +122,7 @@ async function stVent(r){
     if(s!=='1')continue;stInfo={id:true,paa:true};stFeil='';stTry=0;stLive=null;stFolk={};stBilde=new Map;if(her())$('dlg').close();stNytt();draw();say('Twitch is connected.');return}
 }
 async function stGlem(){await desk.fs.writeFile('twitchglem:','','utf8');stRunde++;stInfo={paa:false};stLive=null;stFolk={};stBilde=new Map;stFeil='';stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(store.strom)store.strom={...store.strom,m:{}};varselBorte(i=>i.startsWith('live-'))}
-const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What MAYA asks for','Who of the streamers you picked is live, their plan, their past streams and their pictures.'],['What it can’t see','Who you follow, your chat, your email and your password. The sign-in has no permissions.'],['What is stored','The sign-in, encrypted on this PC. When someone was last seen live is deleted after a day. The rest is only in memory.'],['Who gets it','Nobody. MAYA talks straight to Twitch, and there is no server in between.'],['How to delete it','Disconnect in Settings. MAYA then signs out and deletes all of it. The names you picked stay until you remove them.']].map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</div>`);
+const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What MAYA asks for','Who of the streamers you picked is live, their plan, their past streams and their pictures.'],['What it can’t see','Who you follow, your chat, your email and your password. The sign-in has no permissions.'],['What is stored','The sign-in, their plans, past streams and profile pictures, encrypted on this PC. All but the sign-in is deleted after a day. The rest is only in memory.'],['Who gets it','Nobody. MAYA talks straight to Twitch, and there is no server in between.'],['How to delete it','Disconnect in Settings. MAYA then signs out and deletes all of it. The names you picked stay until you remove them.']].map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</div>`);
 /* ---------- Legge til ---------- */
 // Navnet, @navnet eller hele adressen på Twitch.
 const stFinnNavn=t=>{const l=t.trim().replace(/^(https?:\/\/)?((www|m)\.)?twitch\.tv\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'').toLowerCase();return/^[a-z0-9_]{1,25}$/.test(l)?l:''};

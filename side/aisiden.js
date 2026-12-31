@@ -28,7 +28,7 @@ async function aiHent(meny){
 }
 setInterval(aiHent,6e3);
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.
-setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(!document.hidden||Date.now()-aiSpurt>3e5)aiHent('stille')},6e4);setTimeout(()=>{if(!AINAA)aiHent('stille')},1e4);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
+setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(!document.hidden||Date.now()-aiSpurt>3e5)aiHent('stille')},6e4);setTimeout(()=>{if(!AINAA)aiHent('stille')},3e3);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
 /* ---------- Hvor økta hører hjemme ---------- */
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. Uten sikker status sier vi aldri at den venter.
 // lagt = satt på pause, selv = en fast jobb i økta var det siste som skjedde, lest = du har sett svaret, og det spør ikke om noe (aipause.js).
