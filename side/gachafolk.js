@@ -1,6 +1,6 @@
 /* Karakterene i gacha-spill som leses side for side fra opptakene. De får den samme siden Characters som Honkai: Star Rail (statvideo.js). Settes inn foran start.js av build.py. */
 // Bare det spillet selv viste, vises. En side som ikke er åpnet i et opptak, mangler, og regnes aldri ut. Alt er det siste som ble lest.
-let gkL=[],gkF={},gkM=new Map;const GKTYPER=['kamp','karakter','talenter','constellation','vaapen','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
+let gkL=[],gkF={},gkM=new Map;const GKTYPER=['kamp','karakter','talenter','constellation','vaapen','relikk','artifakter','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
 // Det faste om en karakter finnes bare for Genshin. Bildene derfra har gi først i navnet, og de fra Neverness to Everness, som klippes ut av opptakene, har nt. gkAlle er alle karakterene som er regnet ut, i alle spill.
 const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt)[A-Za-z0-9]{2,40}$/;
 // Kalles når de andre tallene fra opptakene leses. Svarer om noe er nytt.
@@ -24,10 +24,10 @@ const gkBilde=(x,n)=>`<span class="svb" data-svk="${esc(x.id)}" data-el="${esc(x
 const gkFikk=(d,month)=>fmt(from(d),{day:'numeric',month,year:'numeric'});
 const gkTal=['Normal Attack','Elemental Skill','Elemental Burst'];
 function gkKarakter(x,n){
-  const c=x.constellation,k=x.karakter||(c?{}:null),t=x.talenter,v=x.vaapen,G=[],rad=(id,navn,v,tekst,f='tall')=>Number.isFinite(v)?[{id,navn,v,f,naar:{tekst}}]:[];
+  const spill=gkSpill(n),c=x.constellation,k=x.karakter||(c?{}:null),t=x.talenter,v=x.vaapen,G=[],rad=(id,navn,v,tekst,f='tall')=>Number.isFinite(v)?[{id,navn,v,f,naar:{tekst}}]:[];
   if(k)G.push({id:'naa',navn:'Stats',stor:true,kilde:'From your recordings',rader:[...rad('niva','Level',k.niva),...rad('stjerner','Constellation',c?.v),...rad('atk','ATK',k.atk),...rad('hp','Max HP',k.hp),...rad('def','DEF',k.def),...rad('krit','CRIT Rate',k.krit,'','pst2'),...rad('kritskade','CRIT DMG',k.kritskade,'','pst2'),...rad('dmg','Universal DMG Bonus',k.dmg,'','pst2'),...rad('em','Elemental Mastery',k.em),...rad('venn','Friendship',k.vennskap)].map(r=>r.naar.tekst?r:(delete r.naar,r))});
-  if(v)G.push({id:'vaapen',navn:'Weapon',rader:[],tabell:{hode:['Weapon','Level','Refinement'],rader:[[v.navn,String(v.niva),String(v.rang)]]}});
-  if(t)G.push({id:'talenter',navn:'Talents',rader:[],tabell:{hode:['Talent','Level'],rader:t.nivaer.map((n,i)=>[gkTal[i]||'Talent',String(n)])}});
+  if(v)G.push(kabgTing('Weapon',v.navn,[`Level ${v.niva}`,`Refinement ${v.rang}`],spill==='Genshin Impact'&&x.vtype?'gi|vaapen|'+x.vtype:''));
+  if(t)G.push(kabgTrekk('Talents',t.nivaer.map((n,i)=>[gkTal[i]||'Talent',n])));G.push(...kabgArt(x.artifakter));
   const K=(gkM.get(n)?.K||[]).filter(k=>k.folk.includes(x));if(K.length)G.push({id:'hver',navn:'Fights',rader:[],tabell:svKampliste(K,L=>gkKamper(L,true))});
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Arc',x.art],['Role',x.rolle],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'long'):'',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'short'):''],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi,kort])=>({navn,verdi,kort})),grupper:G};
 }
