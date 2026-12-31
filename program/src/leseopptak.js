@@ -127,7 +127,8 @@ module.exports=d=>{
   // nr er det kontrollsiden viser til: f for tallene øverst på skjermen, s for sidene i spillet og k for kampene.
   const kontrollrett=async t=>{const{id,nr,v}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
   return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])],// En økt som ikke er lest, slettes aldri for plassgrensen, heller ikke når oppskriftene er nye og den skal leses om igjen. Er lesingen slått av, eller ga MAYA opp opptaket, gjelder grensen. Er selve disken full, stopper opptaket.
-    venter:x=>paa&&(ugjort().some(y=>y.id===x.id)&&!d.gittOpp?.(`les|${x.id}|${O.VERSJON}`)||!!KJ?.ugjort(x.id)&&!d.gittOpp?.(`kamp|${x.id}|${KJ.VERSJON}`)||!!KS?.ugjort(x.id)&&!d.gittOpp?.(`side|${x.id}|${KS.versjon(x.n)}`)),
+    // Kampene leses etter tallene, og sidene etter begge. Er det første som mangler gitt opp, kommer resten aldri i gang, og da holder de ikke på opptaket.
+    venter:x=>{if(!paa)return false;for(const[n,u,v]of[['les',()=>ugjort().some(y=>y.id===x.id),()=>O.VERSJON],['kamp',()=>KJ?.ugjort(x.id),()=>KJ.VERSJON],['side',()=>KS?.ugjort(x.id),()=>KS.versjon(x.n)]])if(u())return!d.gittOpp?.(`${n}|${x.id}|${v()}`);return false},
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.

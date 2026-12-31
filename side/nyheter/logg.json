@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.201.0",
+  "d": "2026-12-31T09:12Z",
+  "n": [],
+  "r": [
+   "Recordings MAYA couldn’t read after three tries can be deleted to make space again, so the disk doesn’t fill up",
+   "Delete everything also removes what MAYA was fetching at that moment",
+   "A missing picture at Steam no longer stops the rest from being fetched"
+  ]
+ },
+ {
   "v": "0.200.0",
   "d": "2026-12-31T07:52Z",
   "n": [

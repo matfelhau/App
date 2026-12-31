@@ -20,17 +20,20 @@ const klarHusk=()=>{const o=sistTa('klart');return{i:{...loggObj(o?.i)?o.i:{}},o
 let klarGaar=false;const KLARMAKS=800;
 // Ikonene til alle prestasjonene, det nyeste spillet først. Hvert ikon hentes én gang noensinne. Svarer ikke Steam, prøves resten ved neste start.
 async function klarDisk(){
-  if(klarGaar||!PR||!prPaa)return;klarGaar=true;const mine=PR;let n=0,feil=0;
+  if(klarGaar||!PR||!prPaa)return;klarGaar=true;const mine=PR,st=store;let n=0,feil=0;
   try{const nyest=o=>o.p.reduce((a,q)=>Math.max(a,+q[1]||0),0);
     for(const[id,o]of Object.entries(PR).filter(x=>x[1].s?.length).sort((a,b)=>nyest(b[1])-nyest(a[1]))){
       const U=[...new Set(o.s.map(q=>q[4]).filter(Boolean))];if(klarHusk().i[id]===U.length)continue;let mangler=0;
       for(const u of U){if(playing()||!loaded||PR!==mine||n>=KLARMAKS||feil>2)return;if(PRI.get(u))continue;n++;try{await desk.fs.readFile('prikon:'+u,'utf8');feil=0}catch{feil++;mangler++}await klarRo(60)}
-      if(mangler||PR!==mine)continue;const H=klarHusk();H.i[id]=U.length;sistGjem('klart',H)}
+      if(mangler||PR!==mine||st!==store)continue;const H=klarHusk();H.i[id]=U.length;sistGjem('klart',H)}
   }catch(e){console.warn(e)}finally{klarGaar=false}
 }
-// About til de åtte spillene du spilte sist, og siden til dem du venter på: teksten og bildene fra Steam.
+// About til de åtte spillene du spilte sist, og siden til dem du venter på: teksten og bildene fra Steam. Mangler et bilde hos Steam, hentes resten likevel, men etter tre feil på rad ventes det til neste start.
 async function klarOm(){
   const st=store,H=klarHusk(),S=skjulteNavn(),L=[...new Set(gameSess().slice(-300).reverse().map(s=>s.n))].filter(n=>!S.has(likt(n))).map(n=>omSteam(medNavn(n))).filter((i,j,A)=>i&&A.indexOf(i)===j).slice(0,8).filter(i=>!H.o.includes(i));
-  try{for(const id of L){if(playing()||!loaded||st!==store)return;const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));for(const b of r?.s||[]){if(playing()||st!==store)return;await desk.fs.readFile('ombilde:'+b,'utf8')}const N=klarHusk();N.o=[...N.o,id].slice(-60);sistGjem('klart',N);await klarRo(3e3)}
+  let feil=0;const les=async k=>{try{const r=await desk.fs.readFile(k,'utf8');feil=0;return r}catch(e){if(++feil>2)throw e;return null}};
+  try{for(const id of L){if(playing()||!loaded||st!==store)return;const t=await les('omspill:'+id);let hel=t!==null;for(const b of(hel&&JSON.parse(t)?.s)||[]){if(playing()||st!==store)return;if(await les('ombilde:'+b)===null)hel=false}
+      // Ble alt slettet mens svaret var underveis, skal ikke spillet skrives opp igjen.
+      if(st!==store)return;if(hel){const N=klarHusk();N.o=[...N.o,id].slice(-60);sistGjem('klart',N)}await klarRo(3e3)}
     for(const x of(store.slipp||[]).slice(0,12)){if(playing()||!loaded||st!==store)return;if(!x.s||KOMV.has(x.s)||sistTa('kom:'+x.s,6048e5))continue;await hentKom(x.s);await klarRo(3e3)}}catch{}
 }
