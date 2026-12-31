@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:29:37Z",
+ "updated": "2026-12-31T05:29:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.195.0 is out",
-   "updated": "2026-12-31T05:29:36Z",
+   "status": "working",
+   "doing": "Packing 0.196.0 with sharper character icons and one long list of fights",
+   "updated": "2026-12-31T05:29:41Z",
    "log": [
+    [
+     "idle",
+     "0.195.0 is out",
+     "2026-12-31T05:29:36Z"
+    ],
     [
      "waiting",
      "Waiting for the last Windows tests of 0.195.0",
@@ -53,11 +58,6 @@
      "waiting",
      "0.191.0 and 0.192.0 are tested and waiting to go out",
      "2026-12-30T19:51:29Z"
-    ],
-    [
-     "waiting",
-     "0.191.0 is tested and waiting to go out",
-     "2026-12-30T18:46:44Z"
     ]
    ]
   },
