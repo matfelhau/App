@@ -2,6 +2,10 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const rot=path.dirname(__dirname),win=process.platform==='win32',start=Date.now();
+// Prøvene legger siden i mappen for midlertidige filer. Skriften til MAYA ligger klar ved siden av, så teksten er like bred her som i appen, på alle maskiner.
+const BASE=fs.mkdtempSync(path.join(os.tmpdir(),'alle-')),TMP=path.join(BASE,'t');
+for(const m of[BASE,TMP]){const til=path.join(m,'program/src/web');fs.mkdirSync(til,{recursive:true});fs.copyFileSync(path.join(rot,'program/src/web/geist.woff2'),path.join(til,'geist.woff2'))}
+process.on('exit',()=>{try{fs.rmSync(BASE,{recursive:true,force:true,maxRetries:3})}catch{}});
 const tid=t=>((Date.now()-t)/1000).toFixed(1)+' s';
 function velg(){
   const ord=[];let endret=false,del=null,jobber=Math.max(1,Math.min(4,os.availableParallelism()-1));
@@ -29,7 +33,7 @@ function velg(){
 }
 function prøv(f){
   return new Promise(ferdig=>{
-    const t=Date.now(),p=spawn(process.execPath,[path.join(__dirname,f)],{cwd:rot,detached:!win,stdio:['ignore','pipe','pipe']});
+    const t=Date.now(),p=spawn(process.execPath,[path.join(__dirname,f)],{cwd:rot,env:{...process.env,TMPDIR:TMP,TEMP:TMP,TMP},detached:!win,stdio:['ignore','pipe','pipe']});
     let ut='',stopp=false,vakt,sist=0;
     for(const r of [p.stdout,p.stderr])r.setEncoding('utf8').on('data',s=>{ut+=s;if(!stopp)vent()});
     p.on('error',e=>ut+=e.message);
