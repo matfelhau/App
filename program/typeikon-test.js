@@ -16,6 +16,9 @@ V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Fina
   ok('Path, den lille utgaven',png.test(await i('sr|path|The Hunt'))&&spurt.includes(SR+'icon/path/HuntMiddle.png'),spurt);
   ok('en ny Path kommer med av seg selv, også uten den lille utgaven',png.test(await i('sr|path|Finality')));
   ok('Lightning heter Thunder i kilden',png.test(await i('sr|element|Lightning')));
+  V[SR+'index_new/en/light_cones.json']=ord({20001:{name:'Woof! Test Time!',icon:'icon/light_cone/20001.png'}});V[SR+'index_new/en/relics.json']=ord({1:{name:"Tester's Star-Hat",icon:'icon/relic/101_0.png'},2:{name:'!!!',icon:'icon/relic/101_1.png'}});for(const p of['light_cone/20001','relic/101_0','skill/1001_basic_atk'])V[SR+`icon/${p}.png`]=PNG;
+  ok('Light cone, relic og angrep',png.test(await i('sr|lys|wooftesttime'))&&png.test(await i('sr|relikk|testersstarhat'))&&png.test(await i('sr|trekk|1001 basic_atk')),spurt);
+  ok('en ukjent ting har ikke noe ikon, og andre angrep avvises',await i('sr|lys|ukjent')===''&&await i('sr|relikk|ukjent')===''&&await i('sr|trekk|1002 talent')===''&&/EINVAL/.test(await feil(i('sr|trekk|1001 ../x'))));
   ok('uten ikon er svaret tomt',[await i('sr|path|Nowhere'),await i('sr|path|Ukjent'),await i('nte|element|Ukjent'),await i('gi|element|Ukjent'),await i('gi|vaapen|Spoon')].join('')==='');
   spurt=[];ok('en rar adresse i listen hentes ikke',await i('sr|path|Odd')===''&&!spurt.length,spurt);
   ok('en side som ikke er et bilde, brukes ikke',await i('sr|element|Ice')==='');

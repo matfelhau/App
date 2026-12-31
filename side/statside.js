@@ -68,14 +68,15 @@ function sttGruppe(v,g){
   if(g.stor)return`<section ${a}>${hode()}<div class="sttst">${g.rader.map(r=>`<div data-alsr="${esc(['games',v,r.id].join('/'))}"><b>${esc(alsT(r.v,r.f))}</b><span>${esc(r.navn)}</span><small>${[r.uke>0||r.uke===0&&!r.pluss?`${r.pluss&&r.uke>0?'+':''}${esc(alsT(r.uke,r.f))} this week`:'',r.naar?alsNaar(r,''):''].filter(Boolean).join(', ')}</small></div>`).join('')}</div>${alsLister(g)[0]}${sttTabell(g)}</section>`;
   if(g.punkter)return`<section ${a}>${hode(`<button class="lnk" data-do="sttprest" data-id="${esc(v)}">Show all ${nf(g.alle)}</button>`)}<div class="sttmp">${g.punkter.map(p=>`<div data-alsn="${esc(p.navn)}">${p.bilde}<b>${esc(p.navn)}</b><span>${alsDato(p.k)}</span><span>${p.timer}</span></div>`).join('')}</div></section>`;
   if(g.kort)return sttKort(v,g,a,m=>g.navn?hode(m):'');
+  if(g.eget)return`<section ${a}>${hode(g.mer)}${g.eget()}</section>`;
   if(g.tabell)return`<section ${a}>${hode()}${sttTabell(g)}</section>`;
   return kilde&&!g.rader.length?alsGruppe('games',v,g).replace('</h2>','</h2>'+kilde):alsGruppe('games',v,g);
 }
 // En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
-const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
 // To og to lister ved siden av hverandre, resten i full bredde.
 function sttInnhold(v,G){
-  let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&g.soyler&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
+  let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&(g.soyler||g.side)&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
 }
 const sttAdr=(n,...u)=>[alsAdr('games',n),...u.filter(Boolean).map(encodeURIComponent)].join('/');
 // En side under en underside, som en karakter: bildet med navnet på, eller bare navnet når det ikke er noe bilde. Fakta uten verdi vises ikke. En dato har en kortere form (kort) til når det er trangt.

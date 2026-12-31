@@ -93,10 +93,14 @@ const BIBSORT={lenge:(a,b)=>a.sist-b.sist||a.n.localeCompare(b.n,'en'),sist:(a,b
 // Neverness to Everness må startes fra sin egen launcher, ellers blir det feil i spillet (Mathias 29.12.2026). Steam og Epic åpner launcheren selv. Ellers brukes snarveien, filen Windows kjenner, eller filen ytterst i mappen til spillet, og aldri spillfilen (htgame).
 const erNte=n=>likt(n||'').endsWith('nevernesstoeverness'),NTELF=/\\nte(?:global)?launcher\.exe$/i,NTELN=/^(?:nte(?:global)?|(?:nte\W*)?neverness to everness)(?: ?launcher)?$/i;
 const nteStart=e=>{const a=start.find(a=>NTELF.test(a.id))||start.find(a=>NTELN.test(a.n.trim())&&!/htgame\.exe$/i.test(a.id)&&!/^steam:|^com\.epic/i.test(a.id)),p=STIER.find(p=>NTELF.test(p)),r=/^([a-z]:\\.+?)\\Client\\WindowsNoEditor\\/i.exec(e.p||'')?.[1];return a?['explorer.exe',['shell:AppsFolder\\'+a.id]]:p||r?['explorer.exe',[p||r+'\\NTEGlobalLauncher.exe']]:null};
+// Arknights skal også alltid åpne launcheren (Mathias 31.12.2026). Endfield har GRYPHLINK, som ligger to mapper over spillet, og det første Arknights har sin egen fra Yostar.
+// Kommer spillet fra Steam eller Epic, åpner butikken launcheren selv. Finnes ikke launcheren, sier MAYA fra, og spillfilen startes aldri.
+const ARKNAVN={arknightsendfield:'GRYPHLINK',endfield:'GRYPHLINK',arknights:'the Arknights launcher'},arkL=n=>has(ARKNAVN,likt(n||''))?ARKNAVN[likt(n)]:'',GRYPHLF=/\\gryphlink\\launcher\.exe$/i,ARKLF=/\\arknights[^\\]*launcher\.exe$/i;
+const arkStart=e=>{const g=arkL(e.n)==='GRYPHLINK',F=g?GRYPHLF:ARKLF,a=start.find(a=>F.test(a.id))||g&&start.find(a=>/^gryphlink$/i.test(a.n.trim())&&!/endfield\.exe$/i.test(a.id)),d=e.p||(has(store.apps,e.n)&&store.apps[e.n].p)||(e.d||'')+'\\',r=g&&/^([a-z]:\\(?:.+\\)?gryphlink)\\games\\/i.exec(d)?.[1],p=STIER.find(p=>F.test(p))||(F.test(e.p||'')?e.p:'')||(r?r+'\\Launcher.exe':'');return a?['explorer.exe',['shell:AppsFolder\\'+a.id]]:p?['explorer.exe',[p]]:null};
 // Launcheren der du selv trykker Start, eller tom når spillet åpnes rett.
-const launcherFor=(x,e=x?.v)=>!e?'':e.b==='HoYoPlay'?'HoYoPlay':!e.u&&erNte(x.n)?'the NTE launcher':'';
+const launcherFor=(x,e=x?.v)=>!e?'':e.b==='HoYoPlay'?'HoYoPlay':e.u?'':erNte(x.n)?'the NTE launcher':e.b?'':arkL(x.n);
 function startKommando(e){
-  if(!e||e.s!=='ok')return null;if(!e.b&&erNte(e.n))return nteStart(e);const app=id=>['explorer.exe',['shell:AppsFolder\\'+id]],url=u=>['rundll32.exe',['url.dll,FileProtocolHandler',u]];
+  if(!e||e.s!=='ok')return null;if(!e.b&&erNte(e.n))return nteStart(e);if(!e.b&&arkL(e.n))return arkStart(e);const app=id=>['explorer.exe',['shell:AppsFolder\\'+id]],url=u=>['rundll32.exe',['url.dll,FileProtocolHandler',u]];
   if(e.b==='Steam')return url('steam://rungameid/'+e.id);if(e.b==='Epic')return url(`com.epicgames.launcher://apps/${e.id.split(':').join('%3A')}?action=launch&silent=true`);
   if(!e.b&&!e.id)return e.p?['explorer.exe',[e.p]]:null;if(e.b==='Xbox'||!e.b)return app(e.id);const h=start.find(a=>/^hoyoplay$/i.test(a.n));return h?app(h.id):null;
 }
