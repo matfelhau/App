@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T09:51:29Z",
+ "updated": "2026-12-31T10:06:47Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.201.0 on Windows",
-   "updated": "2026-12-31T09:51:25Z",
-   "next": "The New Year badge on January 1",
+   "status": "idle",
+   "doing": "Approved 0.201.0",
+   "updated": "2026-12-31T10:06:47Z",
    "version": "0.201.0",
    "log": [
+    [
+     "working",
+     "Testing 0.201.0 on Windows",
+     "2026-12-31T09:51:25Z"
+    ],
     [
      "waiting",
      "0.200.0 is approved. Checking the New Year badge on January 1",
@@ -175,11 +179,6 @@
      "working",
      "Testing Game Market for 0.198.0",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "idle",
-     "Approved 0.197.0",
-     "2026-12-31T06:44:51Z"
     ]
    ]
   },
