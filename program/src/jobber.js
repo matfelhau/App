@@ -13,7 +13,7 @@ module.exports=d=>{
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(D.spill.some(s=>N.has(s)))})});
   const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
-  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
+  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});/* Et opptak som aldri er lest, går foran dem som bare leses på nytt med en bedre oppskrift. */ut.sort((a,b)=>(a.omigjen||0)-(b.omigjen||0));return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
   const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;

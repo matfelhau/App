@@ -12,12 +12,16 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     // De små utgavene av Path-ikonene er laget for å være små. En ny Path kan mangle den.
     'sr|path':n=>srIkon('paths',n,async i=>await eller(()=>png(SR+i.replace(/\.png$/,'Middle.png')))||await eller(()=>png(SR+i))),
     'sr|element':n=>srIkon('elements',n,i=>eller(()=>png(SR+i))),
+    'sr|egenskap':n=>srIkon('properties',n,i=>eller(()=>png(SR+i))),
+    // Light cones og relics finnes på navnet, der bare bokstavene teller, for tegnene leses av og til feil i opptakene.
+    'sr|lys':n=>srIkon('light_cones',n,i=>eller(()=>png(SR+i)),bokst),
+    'sr|relikk':n=>srIkon('relics',n,i=>eller(()=>png(SR+i)),bokst),
     'nte|element':n=>{const i=NTEL.indexOf(n);return i<0?'':png(`${NTE}${i+1}.png`)},
     'gi|vaapen':n=>/^(Bow|Catalyst|Claymore|Polearm|Sword)$/.test(n)?png(`${GI}assets/src/assets/icon_${n.toLowerCase()}.png`):'',
     // Tegningen ligger som kode. Bare selve strekene brukes.
     'gi|element':async n=>{if(!Object.hasOwn(GIEL,n))return'';const t=(await bufr(`${GI}svgicons/src/icons/Element/${n}Icon.tsx`)).toString('utf8'),D=[...t.matchAll(/\sd="([MmLlHhVvCcSsQqTtAaZz0-9\s.,+-]{20,60000})"/g)].map(m=>m[1]);return D.length?`data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${GIEL[n]}">${D.map(d=>`<path d="${d.replace(/\s+/g,' ')}"/>`).join('')}</g></svg>`).toString('base64')}`:''}};
-  const srIkon=async(f,n,hent)=>{const x=Object.values(await indeks(f)).find(x=>[x?.text,x?.name].includes(n)),i=x?.icon;return typeof i==='string'&&/^icon\/[a-z]+\/[A-Za-z0-9]+\.png$/.test(i)?hent(i):''};
-  const typeikon=async t=>{const m=/^([a-z]+\|[a-z]+)\|([A-Za-z][A-Za-z' -]{1,30})$/.exec(t);if(!m||!Object.hasOwn(HENT,m[1]))throw Error('EINVAL: icon');return HENT[m[1]](m[2])};
+  const bokst=t=>String(t).toLowerCase().replace(/[^a-z]/g,''),srIkon=async(f,n,hent,lik=x=>x)=>{const x=Object.values(await indeks(f)).find(x=>n&&[x?.text,x?.name].some(t=>t&&lik(t)===n)),i=x?.icon;return typeof i==='string'&&/^icon\/[a-z_]+\/[A-Za-z0-9_]+\.png$/.test(i)?hent(i):''};
+  const typeikon=async t=>{const s=/^sr\|trekk\|(\d{4}) (basic_atk|skill|ultimate|talent)$/.exec(t);if(s)return eller(()=>png(`${SR}icon/skill/${s[1]}_${s[2]}.png`));const m=/^([a-z]+\|[a-z]+)\|([A-Za-z][A-Za-z' -]{1,80})$/.exec(t);if(!m||!Object.hasOwn(HENT,m[1]))throw Error('EINVAL: icon');return HENT[m[1]](m[2])};
 
   // Nye karakterer i Star Rail. Lagres på PC-en og brukes fra neste gang MAYA starter. Det som står i MAYA, vinner alltid.
   const FAST=hentJs('srnavn.js'),ord=(x,l=60)=>typeof x==='string'&&x.length>1&&x.length<=l&&!/[<>{}]/.test(x),TREKK=new Set(Object.values(FAST).flatMap(x=>Object.keys(x[4]))),likt=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');

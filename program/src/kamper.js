@@ -43,6 +43,12 @@ const RE_MODUS=lin(`(${MODUS})\\s*:\\s*([A-Z][\\w' -]{3,40})`),RE_GRAD=lin(`([A-
 function sted(L){const s={};for(const{t,p}of L){if(p<.93)continue;let m;if(m=RE_STED.exec(t))s.sted=ren(m[1]);else if(m=RE_MODUS.exec(t)){s.modus=ren(m[1]);s.runde=ren(m[2])}else if(m=RE_GRAD.exec(t)){s.runde=ren(m[1]);s.grad=+m[2]}else if(m=RE_NODE.exec(t)){s.node=+m[1];s.mot=ren(m[2])}}return Object.keys(s).length?s:null}
 // Laget står i en rad til høyre: tre eller fire navn under hverandre. Et navn kan gå over to linjer.
 const lagnavn=L=>{const N=L.filter(l=>l.p>=.9&&l.x>1590&&l.x<1790&&l.y>285&&l.y<650&&/[a-z]{3}|^\W*\d{2,4}\W*$/i.test(l.t)&&l.t.length<26).sort((a,b)=>a.y-b.y),ut=[];for(const l of N){const f=ut.at(-1);if(f&&l.y-f.y<=52)f.t+=' '+l.t,f.y=l.y;else if(/[a-z]{3}/i.test(l.t))ut.push({t:l.t,y:l.y})}return ut.length>2&&ut.length<5?ut.map(x=>ren(x.t)):null};
+// Siden der laget velges før en kamp («Start Challenge»): navnet under hver av de fire, og veien rett under navnet. Mangler det ene av de to, er bildet på vei inn eller ut, og svaret er null.
+const PLASS=[169,620,1117,1465],lagside=L=>{
+  if(!L.some(l=>/challenge\W*$/i.test(l.t)&&l.x>1540&&l.x<1620&&l.y>940&&l.y<1000)||!L.some(l=>/^quick lineup$/i.test(l.t.trim())&&l.y>940))return null;const ut=[];
+  for(const x of PLASS){const N=L.filter(l=>Math.abs(l.x-x)<=14&&l.y>715&&l.y<870&&/[a-z]{3}/i.test(l.t)).sort((a,b)=>a.y-b.y);if(!N.length)continue;if(N.length!==2||N[1].y-N[0].y<24||N[1].y-N[0].y>52||N.some(l=>l.p<.9))return null;
+    const v=L.find(l=>l.x<x&&l.x>x-75&&Math.abs(l.y+l.h/2-(N[0].y+N[1].y+N[1].h)/2)<26&&/^\d{1,2}$/.test(l.t)&&l.p>=.97);ut.push({n:ren(N[0].t),vei:ren(N[1].t),...(v&&+v.t>0&&+v.t<=80?{niva:+v.t}:{})})}
+  return ut.length?ut:null};
 // Resultatet etter en kamp i endgame. Poengene for hver node må gå opp med summen, ellers er det ikke sikkert og tas ikke med.
 function resultat(L){
   if(!L.some(l=>/challenge\s*(ended|failed|complete)/i.test(l.t)&&l.h>50))return null;const s={};let m;
@@ -59,4 +65,4 @@ function navneverk(SR){
   const let_=(M,k,min)=>{if(M.has(k))return M.get(k);if(k.length<min)return null;const maks=Math.max(1,Math.floor(k.length*.15));let b=null,d=9,likt=false;for(const[q,x]of M){if(Math.abs(q.length-k.length)>maks)continue;const v=av(q,k);if(v<d){d=v;b=x;likt=false}else if(v===d)likt=true}return d<=maks&&!likt?b:null};
   const med=(f,t)=>{if(!husk.has(f+t)){if(husk.size>5e3)husk.clear();husk.set(f+t,f==='a'?let_(A,u(t.replace(/^U(?=[A-Z])/,'').replace(/\d+%?$/,'')),6)||let_(A,u(t),6):let_(C,u(t),5))}return husk.get(f+t)};
   return{angrep:t=>med('a',t),karakter:t=>med('k',t)}}
-module.exports={navneverk,sted,lagnavn,resultat,pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};
+module.exports={navneverk,sted,lagnavn,lagside,resultat,pakk,utvid,uten,angrep,skillpoints,turverdi,hvem,kamper};

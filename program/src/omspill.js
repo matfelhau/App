@@ -10,8 +10,9 @@ module.exports=d=>{
   const lagre=async(f,b)=>{try{await fs.promises.mkdir(mappe,{recursive:true});await fs.promises.writeFile(path.join(mappe,f+'.tmp'),b);await fs.promises.rename(path.join(mappe,f+'.tmp'),path.join(mappe,f))}catch{}};
   const BILDE=/^steam\/apps\/(\d{1,10})\/(?:[0-9a-f]{40}\/)?ss_([0-9a-f]{40})\.1920x1080\.jpg$/;
   // gml: det som ble hentet sist, fordi Steam ikke svarer nå.
-  const om=async id=>{
-    if(!/^\d{1,10}$/.test(id))throw Error('EINVAL: app');const f=id+'.json',sist=await les(f);if(sist&&Date.now()-sist.t<UKE&&Date.now()>=sist.t)return JSON.stringify(sist);
+  // Med «|lager» svares det bare med det som ligger her fra før.
+  const om=async t=>{
+    const[id,lager]=t.split('|');if(!/^\d{1,10}$/.test(id))throw Error('EINVAL: app');const f=id+'.json',sist=await les(f);if(lager)return JSON.stringify(sist);if(sist&&Date.now()-sist.t<UKE&&Date.now()>=sist.t)return JSON.stringify(sist);
     if(spiller()){if(sist)return JSON.stringify(sist);throw Error(SPERRE)}
     let s;try{s=(await nettJson('store.steampowered.com',`/api/appdetails?appids=${id}&cc=no&l=english`))?.[id];if(!s||typeof s!=='object')throw Error('NETT: svar')}catch(e){if(sist)return JSON.stringify({...sist,gml:1});throw e}
     const x=s.success&&s.data;if(!x&&sist&&!sist.tom)return JSON.stringify({...sist,gml:1});

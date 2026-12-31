@@ -1,11 +1,11 @@
 /* Ikonene spillene selv bruker for elementer, Paths og våpen, foran teksten i filtrene på Characters. Settes inn foran start.js av build.py. */
 // Nøkkelen er spill|slag|navn, som «sr|path|Elation». Hvert ikon hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en.
 // Mangler ikonet, står bare teksten. En ny Path får ikonet sitt av seg selv når kilden har det. Derfor spørres det igjen neste gang MAYA åpnes.
-const tkI={},tkProvd=new Map,tkSlag={sr:['element','path'],gi:['element','vaapen'],nte:['element']},tkHvit=/^(sr\|path|gi\|vaapen)\|/;let tkGang=false,tkNye=0;
+const tkI={},tkProvd=new Map,tkSlag={sr:['element','path'],gi:['element','vaapen'],nte:['element']},tkHvit=/^(sr\|(?:path|egenskap|trekk)|gi\|vaapen)\|/;let tkGang=false,tkNye=0;
 const tkSpill=n=>SVSPILL.test(n)?'sr':{'Genshin Impact':'gi','Neverness to Everness':'nte'}[gkSpill(n)]||'';
 // Verdiene i et filter, med nøkkelen til ikonet når spillet har ikoner for det.
 const tkVerdier=(n,slag,V)=>{const s=tkSpill(n);if(!tkSlag[s]?.includes(slag))return V;for(const v of V)tkTrengs.add([s,slag,v].join('|'));setTimeout(tkHent);return V.map(v=>[v,v,[s,slag,v].join('|')])},tkTrengs=new Set;
-const tkFil=k=>`${DIR}/ikon-type-${k.toLowerCase().replace(/[^a-z]+/g,'-')}.txt`,tkOk=u=>typeof u==='string'&&/^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(u);
+const tkFil=k=>`${DIR}/ikon-type-${k.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.txt`,tkOk=u=>typeof u==='string'&&/^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(u);
 // De hvite ikonene får fargen til teksten, så de synes både lyst og mørkt.
 const tkInni=k=>!tkI[k]?'':tkHvit.test(k)?`<i style="--tk:url(${tkI[k]})"></i>`:`<img src="${tkI[k]}" alt="" decoding="sync">`;
 const tkIkon=k=>k?`<span class="tkik" data-tk="${esc(k)}">${tkInni(k)}</span>`:'';

@@ -26,6 +26,12 @@ ok('modus, runde og node',K.sted([l('Pure Fiction: Copper Moon',600,400),l('Node
 ok('annen tekst på skjermen tas aldri med',K.sted([l('Bob: hello there',60,800),l('Quest: Find the cat',60,300),l('UID:700000001',38,1000)]),null);
 ok('laget, med et navn over to linjer',K.lagnavn([l('Ada',1670,304),l('Bo',1690,399),l('Bob',1690,399),l('Cato',1668,490),l('Lunar',1660,578),l('Dina',1660,610),l('View Details',69,300)])?.at(-1),'Lunar Dina');
 ok('to navn er ikke et lag',K.lagnavn([l('Adam',1670,304),l('Berit',1690,399)]),null);
+// Siden der laget velges. Navnene er funnet på.
+const side=(...N)=>[l('Quick Lineup',1231,964),l('Start Challenge',1577,965),l('Most Used Teams',175,972),...N.flatMap(([i,n,v,y=760])=>[l(n,[169,620,1117,1465][i],y),...(v?[l(v,[170,621,1116,1466][i],y+35)]:[])])],fire=[[0,'Ada','Destruction',736],[1,'Bob · Berit','Elation',802],[2,'Cato','Newpath',762],[3,'Dina','Abundance',796]];
+ok('laget fra siden før kampen',K.lagside(side(...fire)),[{n:'Ada',vei:'Destruction'},{n:'Bob · Berit',vei:'Elation'},{n:'Cato',vei:'Newpath'},{n:'Dina',vei:'Abundance'}]);
+ok('nivået tas med når det er lest',K.lagside([...side(...fire),l('80',566,820,40)])?.[1].niva,80);
+ok('et navn uten vei under er et bilde på vei bort',K.lagside(side(...fire.slice(0,3),[3,'Dina','',796])),null);
+ok('uten knappen er det ikke den siden',K.lagside(side(...fire).filter(x=>x.t!=='Start Challenge')),null);
 const res=(v,...m)=>[l('Challenge Ended',689,266,92),l('Copper Moon: Difficulty',805,244,33),l('4',1131,250,21),l('Score: '+v,847,337,53),l('1200',1298,446,52),l('Node 1',524,450,43),l('2300',1307,492,49),l('Node 2',524,496,43),...m];
 ok('resultatet med poeng per node',K.resultat(res(3500,l('Starward Mode',862,192),l('New Record!',1094,218,29),l('Return to Apocalyptic Shadow',1042,932))),{poeng:3500,starward:true,rekord:true,modus:'Apocalyptic Shadow',runde:'Copper Moon',grad:4,noder:[1200,2300]});
 ok('går ikke nodene opp med summen, tas de ikke med',K.resultat(res(3600)).noder,undefined);ok('uten overskriften er det ikke et resultat',K.resultat(res(3500).slice(1)),null);ok('uten poeng er det ikke noe resultat',K.resultat([l('Challenge Ended',689,266,92)]),null);
