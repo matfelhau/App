@@ -102,11 +102,11 @@ async function oqHold(L,v){
   for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }
 async function oqSlettFlere(){
-  $('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;
+  const sky=skyOgsaa();$('dlg').close();const V=oqValgte(),bort=[],borte=[];let feil=null;
   // Mange tar tid. De er ikke valgt lenger mens de slettes, så et nytt trykk ikke sletter dem en gang til. Det som ikke gikk, blir valgt igjen.
   oqTom();if(V.length>9)say(`Deleting ${nf(V.length)} recordings…`);for(const x of V)try{await desk.fs.writeFile('opptakslett:',x.id);bort.push(x.id)}catch(e){/no such recording/.test(e.message)?bort.push(x.id):/FRAKOBLET/.test(e.message)?borte.push(x):feil=e}
   if(feil&&!borte.length)for(const x of V)if(!bort.includes(x.id))oqValgt.add(x.id);
-  OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
+  if(sky)skySlett(bort);OQL=OQL.filter(x=>!bort.includes(x.id));for(const id of bort)oqValgt.delete(id);oqVent=Date.now();glBort();draw();if(feil)say(`Couldn’t delete ${fl(V.length-bort.length-borte.length,'recording')}: ${grunn(feil)}`);else if(bort.length)say(`${fl(bort.length,'recording')} deleted.`);
   if(borte.length){oqValgt=new Set(borte.map(x=>x.id));draw();bekreft('The disk or folder isn’t there',`MAYA can’t delete ${borte.length===1?'one of the files':`${nf(borte.length)} of the files`} now. You can still remove ${borte.length===1?'it':'them'} from Clips. If the disk comes back, the files are still on it.`,'Remove from Clips','oqglemv')}
 }
 async function oqGlemFlere(){
@@ -125,7 +125,7 @@ const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFil
   oqvis:id=>oqValgt.size&&oqPaaSiden()?oqKryss(id):oqVis(id),
   oqhold:id=>{const x=oqFinn(id);if(x)oqHold([x],!x.hold)},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
   oqmappev:()=>oqGjor('opptakvis:',oqValgte()[0].id,'Couldn’t find it').catch(()=>{}),
-  oqslettv:()=>{const V=oqValgte(),o=V.filter(x=>x.type==='okt').length,n=V.length;bekreft(n===1?o?'Delete this session?':'Delete this clip?':`Delete ${nf(n)} recordings?`,`${n===1?`${oqNavn(V[0])}, ${oqTid(V[0])}. `:o?`${o===n?'All of them are whole sessions':`${fl(o,'whole session')} ${o===1?'is':'are'} included`}. `:''}${oqGB(add(V.map(x=>x.b)))} goes to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'oqslettvja')},
+  oqslettv:()=>{const V=oqValgte(),o=V.filter(x=>x.type==='okt').length,n=V.length;bekreft(n===1?o?'Delete this session?':'Delete this clip?':`Delete ${nf(n)} recordings?`,`${n===1?`${oqNavn(V[0])}, ${oqTid(V[0])}. `:o?`${o===n?'All of them are whole sessions':`${fl(o,'whole session')} ${o===1?'is':'are'} included`}. `:''}${oqGB(add(V.map(x=>x.b)))} goes to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'oqslettvja');skyKryss(V.map(x=>x.id))},
   oqslettvja:oqSlettFlere,oqglemv:oqGlemFlere};
 document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqTreffene(A,L);settOpptak();settSkjerm()});
 /* ---------- Stripen på siden for et spill ---------- */

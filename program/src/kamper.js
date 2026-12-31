@@ -3,8 +3,10 @@
 // Et tall som ikke kan leses sikkert, blir null. Det gjettes aldri.
 const TOM=4,PAUSE=25;
 // TOTAL DAMAGE teller oppover gjennom ett angrep. Faller tallet, eller har feltet vært tomt en stund, er det et nytt angrep. Er pausen kort, slås de sammen, så summen heller blir litt for lav enn for høy.
+// Bakgrunnen kan bli lest som bokstaver foran et stort tall. Et tall på tre sifre etter et ord er derimot noe annet, som «Dragon Reactor Core 102» på siden Traces.
+const skadetall=x=>{const s=x?.[1]>=.85?String(x[0]).replace(/[\s,.]/g,''):'',m=/(\d{3,9})$/.exec(s);return m&&!(m[1].length<4&&/[a-z]{2}/i.test(s.replace(/(crit)?hit/i,'')))?+m[1]:null};
 function angrep(R){
-  const V=R.map(r=>{const m=/(\d{3,9})$/.exec((r.tot?.[0]||'').replace(/[\s,.]/g,''));return{t:r.t,v:m&&r.tot[1]>=.85?+m[1]:null}}),S=[];let c=null,tom=0;
+  const V=R.map(r=>({t:r.t,v:skadetall(r.tot)})),S=[];let c=null,tom=0;
   for(let i=0;i<V.length;i++){const{t,v}=V[i];if(v===null){tom++;continue}
     const n=[1,2,3].map(j=>V[i+j]?.v).filter(x=>x),igjen=n.includes(v);
     if(c&&v===c.v){c.til=t;c.n++;tom=0;continue}
@@ -26,10 +28,10 @@ function turverdi(R){
 function hvem(R,A,finn){
   const N=[];for(const r of R){if(!r.navn||r.navn[1]<.8)continue;const s=finn(r.navn[0]);if(!s)continue;const c=N.at(-1);if(c&&c.navn===s.navn&&c.hvem===s.hvem&&r.t-c.til<1.2)c.til=r.t;else N.push({...s,t:r.t,til:r.t})}
   return A.map(a=>{const n=N.filter(n=>n.t<=a.t+.6).at(-1);return n&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn,...(n.type?{type:n.type}:{})}:a})}
-// Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund.
+// Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund. Skill points står nederst gjennom hele kampen, så uten dem er det en annen side i spillet, og ingen kamp.
 function kamper(R,finn=()=>null){
-  const ut=[];let K=null;for(const r of R){if(!(r.tot?.[1]>=.85&&/\d{3}$/.test(r.tot[0].replace(/[\s,.]/g,''))||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
-  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L,6,k.til),av:turverdi(L)}}).filter(k=>k.angrep.length)}
+  const ut=[];let K=null;for(const r of R){if(!(skadetall(r.tot)!==null||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
+  return ut.map(k=>{const L=R.filter(r=>r.t>=k.t-4&&r.t<=k.til),A=hvem(L,angrep(L),finn);return{...k,angrep:A,skade:A.reduce((s,a)=>s+a.v,0),sp:skillpoints(L,6,k.til),av:turverdi(L),poeng:L.filter(r=>r.sp?.[1]>=.95&&/^\d{1,2}$/.test(r.sp[0])).length}}).filter(k=>k.angrep.length&&k.poeng>2).map(({poeng,...k})=>k)}
 // Det samme feltet står ofte likt i mange bilder. Da lagres teksten én gang, med nummeret på det første bildet og hvor mange det gjaldt. Usikker tekst tas ikke med.
 const FELT={tot:.85,sp:.95,av:.95,hp:.95,navn:.8};
 function pakk(R,fps=5){
