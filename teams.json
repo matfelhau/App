@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T10:07:20Z",
+ "updated": "2026-12-31T10:51:30Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Collecting changes for the next release",
-   "updated": "2026-12-31T10:07:19Z",
+   "status": "idle",
+   "doing": "0.201.0 is out",
+   "updated": "2026-12-31T10:51:26Z",
    "log": [
+    [
+     "waiting",
+     "Collecting changes for the next release",
+     "2026-12-31T10:07:19Z"
+    ],
     [
      "idle",
      "0.201.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.198.0 is out. 0.199.0 with official game icons is in testing",
      "2026-12-31T07:51:16Z"
-    ],
-    [
-     "working",
-     "Packing 0.199.0 with official game icons",
-     "2026-12-31T07:18:42Z"
     ]
    ]
   },
@@ -124,11 +124,15 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.201.0",
-   "updated": "2026-12-31T10:06:47Z",
-   "version": "0.201.0",
+   "status": "waiting",
+   "doing": "0.201.0 is approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T10:51:26Z",
    "log": [
+    [
+     "idle",
+     "Approved 0.201.0",
+     "2026-12-31T10:06:47Z"
+    ],
     [
      "working",
      "Testing 0.201.0 on Windows",
@@ -173,11 +177,6 @@
      "working",
      "Testing 0.198.0 on Windows",
      "2026-12-31T06:59:58Z"
-    ],
-    [
-     "working",
-     "Testing Game Market for 0.198.0",
-     "2026-12-31T06:51:39Z"
     ]
    ]
   },
@@ -304,10 +303,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.200.0 is out. 0.201.0 is in testing",
-   "updated": "2026-12-31T09:51:25Z",
-   "version": "0.201.0",
+   "doing": "0.201.0 is out. Next up is 0.202.0",
+   "updated": "2026-12-31T10:51:26Z",
    "log": [
+    [
+     "waiting",
+     "0.200.0 is out. 0.201.0 is in testing",
+     "2026-12-31T09:51:25Z"
+    ],
     [
      "waiting",
      "0.200.0 is out. Next up is the New Year check",
@@ -352,11 +355,6 @@
      "working",
      "Sharing out the last fixes from the check of every page",
      "2026-12-28T19:52:04Z"
-    ],
-    [
-     "working",
-     "Sharing out small mistakes found on every page",
-     "2026-12-28T18:52:13Z"
     ]
    ]
   },
@@ -723,10 +721,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Making every page appear at once after a restart, and measuring speed",
-   "updated": "2026-12-31T09:51:25Z",
+   "doing": "Measuring speed and memory after making every page appear at once",
+   "updated": "2026-12-31T10:51:26Z",
    "next": "Send the fixes to testing",
    "log": [
+    [
+     "working",
+     "Making every page appear at once after a restart, and measuring speed",
+     "2026-12-31T09:51:25Z"
+    ],
     [
      "idle",
      "Fixed the check mark on voice command messages",
@@ -771,11 +774,6 @@
      "idle",
      "Waiting for a check of sharper pictures and window position on every screen",
      "2026-12-30T14:13:04Z"
-    ],
-    [
-     "idle",
-     "Less power use when MAYA is closed is out in 0.182.0",
-     "2026-12-30T12:52:36Z"
     ]
    ]
   }
