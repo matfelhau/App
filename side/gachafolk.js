@@ -33,7 +33,7 @@ function gkKarakter(x,n){
 function gkSider(n){
   const D=gkData(n);if(!D)return null;const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
   const ut=[{id:'characters',navn:'Characters',antall:P.length,grupper:[{id:'alle',navn:'Characters',rader:[],kort:P.map(x=>({id:x.id,navn:x.navn,ikon:gkBilde(x),under:x.niva?`Level ${x.niva}`:'',gaa:svAdr(n,'characters',x.id),f:{element:x.element,vaapen:x.vtype,arc:x.art,rolle:x.rolle,rarity:x.stj?x.stj+' stars':''},s:{niva:x.niva,sist:x.sist,navn:x.navn}})),
-    filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded'},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
+    filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier:tkVerdier(n,id,verdier)})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded'},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
   if(!P.length)ut.pop();if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[...svPerDag(D.K)].map(([d,L])=>({id:'dag'+d,navn:alsDato(d),rader:[],tabell:gkKamper(L)}))});return ut;
 }
 function gkKort(n){
