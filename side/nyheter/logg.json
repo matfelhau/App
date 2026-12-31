@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.204.0",
+  "d": "2026-12-31T19:51Z",
+  "n": [],
+  "r": [
+   "Library: MAYA goes on saving game pictures where it left off if you close it early"
+  ]
+ },
+ {
   "v": "0.203.0",
   "d": "2026-12-31T17:23Z",
   "n": [],
