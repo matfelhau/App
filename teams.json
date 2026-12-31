@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T09:17:06Z",
+ "updated": "2026-12-31T09:21:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.200.0 is out",
-   "updated": "2026-12-31T08:51:24Z",
+   "status": "waiting",
+   "doing": "Waiting for the last Windows tests of 0.201.0",
+   "updated": "2026-12-31T09:21:38Z",
    "log": [
+    [
+     "idle",
+     "0.200.0 is out",
+     "2026-12-31T08:51:24Z"
+    ],
     [
      "waiting",
      "Waiting for the next changes",
@@ -53,11 +58,6 @@
      "idle",
      "0.197.0 is out",
      "2026-12-31T06:51:38Z"
-    ],
-    [
-     "working",
-     "Packing 0.198.0 with more life on Game Market",
-     "2026-12-31T06:45:39Z"
     ]
    ]
   },
