@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T20:51:19Z",
+ "updated": "2026-12-31T20:51:32Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,16 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "Speed of 0.203.0 measured, no page is slower",
-   "updated": "2026-12-31T18:51:25Z",
+   "status": "working",
+   "doing": "Finding out why three layout checks fail only on GitHub",
+   "updated": "2026-12-31T20:51:31Z",
+   "next": "Fix it and send it to testing",
    "log": [
+    [
+     "idle",
+     "Speed of 0.203.0 measured, no page is slower",
+     "2026-12-31T18:51:25Z"
+    ],
     [
      "idle",
      "The character page fits narrow windows, out in 0.202.0",
@@ -112,11 +118,6 @@
      "working",
      "Making the character icons on Stats bigger and sharper",
      "2026-12-31T04:51:19Z"
-    ],
-    [
-     "waiting",
-     "Hover på boksene på Stats er rettet, hos Test",
-     "2026-12-31T04:39:51Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
