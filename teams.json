@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T08:51:28Z",
+ "updated": "2026-12-31T08:51:50Z",
  "teams": [
   {
    "id": "development",
@@ -600,11 +600,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "The review of the cloud storage code is delivered",
-   "updated": "2026-12-31T06:09:48Z",
-   "next": "The next review when it is ready",
+   "status": "working",
+   "doing": "Reading today's seven versions of MAYA together",
+   "updated": "2026-12-31T08:51:49Z",
    "log": [
+    [
+     "idle",
+     "The review of the cloud storage code is delivered",
+     "2026-12-31T06:09:48Z"
+    ],
     [
      "working",
      "Reading the cloud storage code before it is tested",
@@ -649,11 +653,6 @@
      "working",
      "Reviewing how MAYA updates itself",
      "2026-12-30T12:12:02Z"
-    ],
-    [
-     "working",
-     "Reviewing the new way MAYA updates itself",
-     "2026-12-30T11:52:05Z"
     ]
    ]
   },
