@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:16:45Z",
+ "updated": "2026-12-31T06:16:50Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.196.0 is out",
-   "updated": "2026-12-31T06:16:44Z",
+   "status": "working",
+   "doing": "Testing 0.197.0 with a new page for each character",
+   "updated": "2026-12-31T06:16:49Z",
    "log": [
+    [
+     "idle",
+     "0.196.0 is out",
+     "2026-12-31T06:16:44Z"
+    ],
     [
      "working",
      "Putting together 0.197.0, where pages open without loading",
@@ -53,11 +58,6 @@
      "idle",
      "0.193.0 is out",
      "2026-12-30T20:51:46Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next finished pieces",
-     "2026-12-30T20:26:46Z"
     ]
    ]
   },
