@@ -9,6 +9,8 @@ module.exports=d=>{
   // Det brukeren endrer mens noe lastes opp, gjelder med en gang: frakobling, kameraet, stjernen og taket. naa={k: nøkkelen i opp, c: bryteren}.
   const bryt=vil=>{if(naa&&vil(naa.k))naa.c.abort()};
   try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));if(x&&typeof x==='object')D={...D,...x,opp:x.opp||{},halv:x.halv||{}}}catch{}
+  // Feil brukeren retter hos Backblaze. MAYA spør igjen ved start og høyst hver time, og da logges det inn på nytt og bøtta sjekkes før noe sendes.
+  const RETTES=['aapen','lov','bok'];if(RETTES.includes(D.feil))D.neste=0;
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('sky.json: '+e.message)}};
   const har=()=>fs.existsSync(NOKKEL),feil=k=>Object.assign(Error('SKY: '+k),{sky:k}),iVente=(t,maks)=>{const n=t-Date.now();return n>0&&n<=maks};
   // Det som er halvveis, betaler man også for. Det regnes med til det er ferdig eller avbrutt.
@@ -49,21 +51,21 @@ module.exports=d=>{
   const rang=x=>x.type==='klipp'?x.hold?0:1:2,skal=x=>x.type==='klipp'||x.type==='okt'&&x.hold,filer=x=>[['f',x.f],...(D.kam&&x.k?[['k',x.k]]:[])];
   async function finn(){
     vent=[];full=0;if(!har()){return[]}
-    if(['nokkel','laast','bok','lov','aapen'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
+    if(['nokkel','laast'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
     const L=opptak.liste(),finnes=new Set(L.filter(skal).map(x=>x.id)),ut=[];let ledig=D.tak*GB*.99-brukt();
     for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true;break}mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
       if(borte||!mangler)continue;if(b>ledig){full++;continue}ledig-=b;ut.push({for:x.id,v:1,vis:{n:x.n,s:x.s},omigjen:.5})}
     // Noe som var halvveis, og som er slettet eller har mistet stjernen, skal ikke fortsette.
     const rydd=Object.keys(D.halv).filter(k=>!finnes.has(k.split('|')[0])||k.endsWith('|k')&&!D.kam);
-    vent=ut;si();if(!ut.length&&(rydd.length||Math.abs(Date.now()-D.lest)>30*DOGN))return[{for:'sky',v:1,vis:{n:'',s:0},omigjen:.5}];return ut}
+    vent=ut;si();if(!ut.length&&(rydd.length||RETTES.includes(D.feil)||Math.abs(Date.now()-D.lest)>30*DOGN))return[{for:'sky',v:1,vis:{n:'',s:0},omigjen:.5}];return ut}
   // En feil som går over av seg selv, skal ikke brukes opp av de tre forsøkene i køen. Da ventes det lenger og lenger, høyst seks timer.
-  const kjor=async(j,{stopp:ytre,pst})=>{const g=gang,c=new AbortController,stopp=AbortSignal.any([ytre,c.signal]);naa={k:'',c};try{
+  const kjor=async(j,{stopp:ytre,pst})=>{const g=gang,c=new AbortController,stopp=AbortSignal.any([ytre,c.signal]);naa={k:'',c};try{const igjen=RETTES.includes(D.feil);if(igjen)okt=null;
       for(const k of Object.keys(D.halv)){const x=opptak.liste().find(x=>x.id===k.split('|')[0]);if(!x||!skal(x)||k.endsWith('|k')&&!D.kam){await avbryt(D.halv[k].id,stopp);delete D.halv[k];lagre()}}
-      if(!D.lest||Math.abs(Date.now()-D.lest)>DOGN||D.usikker||j.for==='sky')await les(stopp);
+      if(!D.lest||Math.abs(Date.now()-D.lest)>DOGN||D.usikker||igjen||j.for==='sky')await les(stopp);
       const x=opptak.liste().find(x=>x.id===j.for);if(x&&skal(x)){const F=filer(x).filter(([k])=>!D.opp[x.id+'|'+k]);for(const[i,[k,f]]of F.entries()){naa.k=x.id+'|'+k;await last(x,k,f,stopp,p=>pst((i+p)/F.length*100))}naa.k=''}
       if(D.feil||D.forsok){D.feil='';D.neste=D.forsok=0;lagre()}}
     catch(e){if(!ytre.aborted&&(c.signal.aborted||g!==gang))return; // Køen regner ut på nytt hva som skal opp.
-      if(ytre.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${D.feil}`)}finally{naa=null;si()}};
+      if(ytre.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(RETTES.includes(D.feil)?36e5:216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${D.feil}`)}finally{naa=null;si()}};
   /* ---------- Én fil ---------- */
   const navnFor=(x,f)=>`${x.n.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'').trim().slice(0,80)||'Game'}/${path.basename(f.replace(/\\/g,'/')).replace(/[\x00-\x1f\x7f]/g,'')}`,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
   // Adressen for opplasting gjelder til den feiler. Da hentes en ny, slik Backblaze ber om, høyst fem ganger.
@@ -96,6 +98,6 @@ module.exports=d=>{
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
   const slett=async t=>{for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
-  const valg=t=>{const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}lagre();si();d.runde?.();return true};
+  const valg=t=>{const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
   return{LES:{'sky:':()=>status()},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',finn,kjor}};
 };
