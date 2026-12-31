@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T11:54:58Z",
+ "updated": "2026-12-31T12:23:02Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.202.0 on Windows",
-   "updated": "2026-12-31T11:54:57Z",
+   "status": "idle",
+   "doing": "Approved 0.202.0",
+   "updated": "2026-12-31T12:23:01Z",
    "version": "0.202.0",
    "log": [
+    [
+     "working",
+     "Testing 0.202.0 on Windows",
+     "2026-12-31T11:54:57Z"
+    ],
     [
      "waiting",
      "The faster start is approved. Waiting for 0.202.0",
@@ -175,11 +180,6 @@
      "working",
      "Checking one last test for 0.199.0, and cloud copies of clips",
      "2026-12-31T07:51:16Z"
-    ],
-    [
-     "working",
-     "Testing 0.199.0 on Windows",
-     "2026-12-31T07:25:40Z"
     ]
    ]
   },
