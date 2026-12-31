@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-31T09:21:39Z",
+ "updated": "2026-12-31T09:51:29Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "Waiting for the last Windows tests of 0.201.0",
-   "updated": "2026-12-31T09:21:38Z",
+   "doing": "0.201.0 with three small fixes is in testing",
+   "updated": "2026-12-31T09:51:25Z",
+   "version": "0.201.0",
    "log": [
+    [
+     "waiting",
+     "Waiting for the last Windows tests of 0.201.0",
+     "2026-12-31T09:21:38Z"
+    ],
     [
      "idle",
      "0.200.0 is out",
@@ -53,11 +59,6 @@
      "working",
      "Testing 0.198.0 with Torn on Game Market and faster streamer pages",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "idle",
-     "0.197.0 is out",
-     "2026-12-31T06:51:38Z"
     ]
    ]
   },
@@ -65,9 +66,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "idle",
-   "doing": "The new page for each character is out in 0.197.0",
-   "updated": "2026-12-31T06:51:39Z",
+   "doing": "Fixed the width of the top fields on the character page",
+   "updated": "2026-12-31T09:51:25Z",
    "log": [
+    [
+     "idle",
+     "The new page for each character is out in 0.197.0",
+     "2026-12-31T06:51:39Z"
+    ],
     [
      "waiting",
      "Siden for en karakter med stats og relics er bygget, hos Test",
@@ -112,11 +118,6 @@
      "idle",
      "Nine fixes for Spending and League are in 0.190.0",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "waiting",
-     "Spending, Arcade og League er gjennomgått. Ni feil er rettet og ligger hos Test.",
-     "2026-12-30T17:24:01Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,7 +127,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing 0.201.0 on Windows",
-   "updated": "2026-12-31T09:17:05Z",
+   "updated": "2026-12-31T09:51:25Z",
+   "next": "The New Year badge on January 1",
    "version": "0.201.0",
    "log": [
     [
@@ -304,9 +306,15 @@
    "id": "planning",
    "name": "Planning",
    "status": "waiting",
-   "doing": "0.200.0 is out. Next up is the New Year check",
-   "updated": "2026-12-31T08:51:24Z",
+   "doing": "0.200.0 is out. 0.201.0 is in testing",
+   "updated": "2026-12-31T09:51:25Z",
+   "version": "0.201.0",
    "log": [
+    [
+     "waiting",
+     "0.200.0 is out. Next up is the New Year check",
+     "2026-12-31T08:51:24Z"
+    ],
     [
      "waiting",
      "0.198.0 is out. Next up are 0.199.0 and 0.200.0",
@@ -351,11 +359,6 @@
      "working",
      "Sharing out small mistakes found on every page",
      "2026-12-28T18:52:13Z"
-    ],
-    [
-     "working",
-     "Sharing out small fixes, and planning 0.126.0",
-     "2026-12-28T17:51:33Z"
     ]
    ]
   },
@@ -721,11 +724,16 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Fixed the check mark on voice command messages",
-   "updated": "2026-12-31T04:51:19Z",
-   "version": "0.194.0",
+   "status": "working",
+   "doing": "Making every page appear at once after a restart, and measuring speed",
+   "updated": "2026-12-31T09:51:25Z",
+   "next": "Send the fixes to testing",
    "log": [
+    [
+     "idle",
+     "Fixed the check mark on voice command messages",
+     "2026-12-31T04:51:19Z"
+    ],
     [
      "idle",
      "Codex helpers show their task name, checked by the test team",
@@ -770,11 +778,6 @@
      "idle",
      "Less power use when MAYA is closed is out in 0.182.0",
      "2026-12-30T12:52:36Z"
-    ],
-    [
-     "waiting",
-     "Less power use when MAYA is closed, with Testing",
-     "2026-12-30T11:52:05Z"
     ]
    ]
   }
