@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:52:13Z",
+ "updated": "2026-12-31T07:52:16Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.199.0 is out",
-   "updated": "2026-12-31T07:52:12Z",
+   "status": "working",
+   "doing": "Packing 0.200.0 with cloud copies of clips",
+   "updated": "2026-12-31T07:52:15Z",
    "log": [
+    [
+     "idle",
+     "0.199.0 is out",
+     "2026-12-31T07:52:12Z"
+    ],
     [
      "waiting",
      "0.198.0 is out. 0.199.0 with official game icons is in testing",
@@ -53,11 +58,6 @@
      "idle",
      "0.196.0 is out",
      "2026-12-31T06:16:44Z"
-    ],
-    [
-     "working",
-     "Putting together 0.197.0, where pages open without loading",
-     "2026-12-31T05:52:40Z"
     ]
    ]
   },
