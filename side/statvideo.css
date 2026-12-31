@@ -34,3 +34,5 @@
 .svlag>.m{width:auto;height:auto;border-radius:0;overflow:visible;white-space:nowrap}
 /* Smalt vindu: tallet i Teams går over to linjer i stedet for ut av boksen. */
 .stto section[data-alsg=lagene] .alsmu>div>b{white-space:normal;min-width:0;line-height:20px}
+/* Alle kampene i én liste: datoen over klokkeslettet. Siden heter alt Fights, så listen trenger ikke egen overskrift. */
+.svnaar{display:grid;white-space:nowrap;line-height:19px}.svnaar small{font-size:13px;color:var(--mut)}.alsR section[data-alsg=kamper] .alshd{display:none}@container alsr (max-width:640px){.svnaar{display:flex;gap:8px;align-items:baseline}}
