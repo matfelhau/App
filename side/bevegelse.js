@@ -3,7 +3,7 @@
 // Er verdien lik, skjer det ingenting. Tegnes siden på nytt midt i en bevegelse, leses det som står på skjermen da, så den fortsetter derfra og begynner aldri forfra.
 const GLK='cubic-bezier(.22,.8,.24,1)',GLSTOR='cubic-bezier(.32,.72,0,1)',GLID=220;
 // Helt stille når Windows ber om mindre bevegelse, når vinduet ikke vises, og mens du er i et spill.
-const glRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||roBorte()||!!playing()&&!document.hasFocus();
+const glRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||roBorte()||document.body.classList.contains('lesinn')||!!playing()&&!document.hasFocus();
 let glTid=-1e4,glPil=null,glKilde=null,glVar={h:'',b:null},glMin=0,glBja=0,glTopp=null;
 const glNaa=()=>performance.now(),glFersk=()=>glNaa()-glTid<900,glSpill=(e,k,o={})=>e.animate(k,{id:'glid',duration:GLID,easing:GLK,...o});
 const glAlle=(s,rot=document)=>[...rot.querySelectorAll(s)],glSynlig=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;

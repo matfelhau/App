@@ -13,12 +13,14 @@ const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l)
 // Tegnes ikke på nytt mens du skriver en kommentar.
 const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
 /* ---------- Mappene ---------- */
-// IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare i minnet, og bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
+// IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
+// Hvilke mapper som var borte, huskes til neste start (sist.js). Ellers sto de i menyen i et halvt sekund hver gang, og forsvant.
 // IDEDOBLE={prosjekt: mappen som brukes} når det er flere mapper med samme navn. Bare i minnet, til hintet.
 const IDEMAPPE=new Map,IDEFLYTTET=new Map,IDEDOBLE=new Map;let ideMapT=0,ideMapG=false;
 // Den ene økten som sier hvilken mappe et prosjekt bruker: New chat, Open folder, Delete folder, Ideas og endringene. Det er den siste der mappen finnes, ellers den siste.
 const aiMapOkter=p=>{const E=aiEgne(p.O),s=aiSisteOkt(E);return[s,...E.filter(o=>o!==s).sort((a,b)=>b.e-a.e)].slice(0,400).map(o=>o.id)},aiProOkt=p=>{const id=IDEMAPPE.get(p.w);return id&&aiEgne(p.O).some(o=>o.id===id)?id:aiHjemOkt(p).id};
 const aiProSti=w=>own&&!demo&&IDEDOBLE.get(w)||'',aiStiHint=w=>aiProSti(w)?` title="${esc(aiProSti(w))}"`:'';
+const ideHusk=()=>{const w=[...IDEMAPPE].filter(x=>x[1]==='').map(x=>x[0]).sort();if(w.join('\n')!==(sistTa('utenmappe')?.w||[]).join('\n'))sistGjem('utenmappe',{w})};
 async function ideMapper(){
   if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
   const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
@@ -30,7 +32,7 @@ async function ideMapper(){
     // Prosjektene der programmet bruker en annen mappe enn den i loggen. De kan få en annen under «…» på prosjektet.
     try{const F=new Set(JSON.parse(await desk.fs.readFile('aiflyttede:'+R.filter(x=>typeof x==='string'&&x).join())));IDEFLYTTET.clear();P.forEach((p,i)=>{if(F.has(R[i]))IDEFLYTTET.set(p.w,R[i])})}catch{}
     try{const D=JSON.parse(await desk.fs.readFile('aidoble:'+Q));if(Array.isArray(D)&&D.length===P.length)P.forEach((p,i)=>{if(typeof D[i]==='string'&&D[i]!==(IDEDOBLE.get(p.w)||'')){D[i]?IDEDOBLE.set(p.w,D[i]):IDEDOBLE.delete(p.w);nytt=true}})}catch{}
-    if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
+    ideHusk();if(nytt){if(ideVises())draw();else soft();if(NY)nyTegn()}
   }catch{}finally{ideMapG=false}
 }
 // Er en mappe nettopp blitt borte, leter programmet etter den, så siden spør igjen om litt.

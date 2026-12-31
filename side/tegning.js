@@ -18,7 +18,9 @@ function tegnEkstra(){
   const b=page==='oversikt'&&hodeSpill();
   return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o),oktKortet(b.o)].join()].join():null;
 }
-function tegnAlt(rolig=false){fmHusk();roDag=key(Date.now());spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
+// Til dataene er lest første gang, står bare rammen og tittelen. Ellers viser hver start «First day of tracking» og null minutter i nesten ett sekund.
+const lesInn=()=>(own||location.protocol==='app:')&&!demo&&!loaded&&!feilet;
+function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());fmHusk();roDag=key(Date.now());spn=0;const inn=document.activeElement,car=inn?.matches?.('#main input.in,#bsok')&&inn.selectionStart!==null?[inn.selectionStart,inn.selectionEnd]:null;
   status();GRAF=null;const[t,s,c,h,H0=t,p='']=medBuf(V[page]),H=undTittel()?.[0]||H0,a=document.activeElement,f=!$('main').contains(a)?'':a.dataset?.do?`[data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+a.id:a.dataset?.app!==undefined?`[data-app="${CSS.escape(a.dataset.app)}"]`:a.hash?`a[href="${a.hash}"]`:'',fNr=f?[...document.querySelectorAll('#main '+f)].indexOf(a):0;
   // Linjen under tittelen vises ikke lenger, men skjermlesere får den fortsatt.
   const okt=page==='ai'&&aiHer()&&AINAA?.L.find(r=>r.id===aiHer()),topp=`<div><h1${okt?` class="lang"${aiTitHel(okt,34)}`:String(H).length>34?` class="lang" title="${esc(H)}"`:''}>${esc(H)}</h1>${(u=>u||page==='spill'&&sideNavn&&!komHer()?`<p class="m">${u}</p>`:typeof s==='string'&&s?`<span class="skjul">${s}</span>`:'')(underTittel(page==='spill'&&sideNavn&&s&&!s.maa?maa(s):s,p))}</div><div class="ctl">${c}</div>`;
