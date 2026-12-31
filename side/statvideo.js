@@ -59,8 +59,8 @@ async function svSmaa(){
 }
 const SVLITEN=30,SVLAG=48,SVRAD=36; // Rutene i kampene, i Teams og i listene. Tallene står også i statvideo.css.
 const svImg=(id,n)=>`<img src="${esc(n?svLiten(id,n):svB[id])}" alt="" decoding="sync">`;
-const svBilde=(id,n)=>`<span class="svb" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?svImg(id,n):`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
-const svLag=(k,n=SVLITEN)=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span data-tip="${esc(svFolk(x.id))}">${svBilde(x.id,n)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
+const svBilde=(id,n)=>`<span class="svb" data-svk="${esc(id)}" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?svImg(id,n):`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
+const svLag=(k,n=SVLITEN)=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span role="img" aria-label="${esc(svFolk(x.id))}">${svBilde(x.id,n)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
 const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<button class="lnk" data-do="oqfra" data-id="${esc(k.id)}|${Math.round(k.t*10)/10||0}">Watch</button>`};
 /* ---------- Gruppene ---------- */
 const svKamper=(D,L,id)=>{const m=id?k=>add(k.angrep.filter(a=>a.hvem===id).map(a=>a.v)):null;return{hode:['Time','Fight','Team','Damage',m?'Share':'Attacks','Length','Score',''],rader:L.map(k=>[svKl(k.s),k.hva,svLag(k)?{html:svLag(k)}:null,k.angrep.length&&(m?m(k):k.skade)?nf(m?m(k):k.skade):null,m?(m(k)?Math.round(m(k)/k.skade*100)+'%':null):k.angrep.length?String(k.angrep.length):null,svHel(svVar(k.sekunder)),k.poeng!==null?nf(k.poeng):k.sum!==null?nf(k.sum):k.runde||k.modus?null:'',svSe(k)])}};
