@@ -9,6 +9,10 @@ const ntDager=()=>{const i=key(Date.now());return new Map([...Object.entries(sto
 const ntSpilt=K=>g=>!K.uspilt?.has(g);
 // Et spill som var på børsen før du spilte det, finnes ikke for de andre spillerne før dagen etter at du spilte det første gang. Ellers byttes handlene deres bakover i tid. Det som ble notert før denne datoen, er regnet uten, og står.
 const NTSP='2026-12-29';
+// Et nettspill (Torn) får bare pris når du selv legger det til, og bare fra den dagen. Tiden før teller ikke. Det kunne velges før det virket, så de andre spillerne handler ikke i det før denne datoen. Ellers byttes handlene deres bakover i tid.
+const NETTFRA='2027-01-02';
+// Sier bare fra når spillet faktisk har fått en pris.
+const ntSagt=g=>{const ok=kurser().has(g);say(ok?`${vis(g)} is on the market.`:`${vis(g)} can’t be on the market.`,false,'Undo',ok?undefined:{slag:'feil'});return ok};
 const ntNoter=N=>{const i=key(Date.now());for(const g of N)if(ntProv.has(g)&&!has(store.notert||{},g))(store.notert||={})[g]=i;ntProv=new Set};
 // Alt i biblioteket, også uten spilletid: [{g: navnet på børsen, x: spillet}]. Skjulte spill er ikke med.
 function ntAlle(){
@@ -36,6 +40,6 @@ const ntUnder=e=>e.x.min>=1?`Played ${dur(e.x.min)}`:e.x.k.some(k=>k.s==='ok')?'
 let ntQ='',ntL=[];
 const ntListe=K=>{const L=ntTreff(ntL,ntQ);return L.slice(0,ntQ?20:40).map(e=>`<button type="button" class="ntr" data-do="ntinn" data-id="${esc(e.g)}">${ico(e.g)}<span><b class="el">${esc(vis(e.g))}</b><span class="m">${ntUnder(e)}</span></span><b>${ett(naa(K,e.g))}</b></button>`).join('')||`<p class="m ntt">No game with that name.</p>`};
 const NTDO={ntapne:()=>{const K0=kurser();ntQ='';ntL=ntAlle().filter(e=>!K0.has(e.g));if(!ntL.length)return say('Every game you have is on the market.');ntVelg(ntL);const h=`<div class="ntv"><label class="sfl">${ic('search')}<input class="in" id="ntq" autocomplete="off" placeholder="Find a game" aria-label="Find a game" autofocus></label><div id="ntl">${ntListe(kurser())}</div></div>`;box('Add a game to the market',h);$('ntq')?.focus()},
-  ntinn:g=>{ntNoter([g]);if(loaded)save();$('dlg').close();MDO.maksje(g);say(`${vis(g)} is on the market.`)}};
+  ntinn:g=>{ntNoter([g]);if(loaded)save();$('dlg').close();MDO.maksje(g);ntSagt(g)}};
 document.addEventListener('input',e=>{if(e.target.id==='ntq'){ntQ=e.target.value;$('ntl').innerHTML=ntListe(kurser())}});
 document.addEventListener('close',e=>{if(e.target.id==='dlg'&&ntL.length){ntL=[];if(!fnRed)ntProv=new Set}},true);

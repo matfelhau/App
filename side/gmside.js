@@ -131,5 +131,5 @@ function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(a
 const GMSDO={ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
   gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsHusk('fire','0');MDO.maksje(g)},
   gmsny:()=>NTDO.ntapne(),
-  gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);say(`${vis(g)} is on the market.`)},
+  gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
