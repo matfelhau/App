@@ -1,10 +1,10 @@
 // Jobben som leser sidene i spillene: karakterer, oppdrag, belønninger, valuta og hvor langt du er kommet. Den går etter de andre tallene, i den samme køen, og stopper når et spill starter.
 // Funnene ligger i opptak/sider/<id>.json. Bare feltene i sider.js lagres, aldri annen tekst fra skjermen. I Neverness to Everness klippes bildet av karakteren ut av opptaket når siden Characters trenger det, og blir på PC-en.
 const tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x),ID=/^[0-9a-z]{6,24}$/;
-module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si,GI})=>{
+module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si,GI,SN})=>{
   const V=SD.VERSJON,MAPPE=path.join(ROT,'sider'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
   // Et navn som er lest litt feil, rettes også i det som alt er lagret, så karakteren ikke står flere ganger.
-  const RN=SD.navnerett?.(GI),folk=(n,e)=>RN&&SD.finnSpill(n)?.navn==='Genshin Impact'?RN(e):e;
+  const RN=SD.navnerett?.(GI),SR=SN&&SD.navnerett?.(Object.fromEntries(Object.values(SN).map(x=>[x[0],['',x[2]]]))),folk=(n,e)=>{const s=SD.finnSpill(n)?.navn,R=s==='Genshin Impact'?RN:s==='Honkai: Star Rail'?SR:null;return R?R(e):e};
   const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.e)&&o.e.every(e=>erO(e)&&tall(e.t)&&tall(e.til)&&typeof e.type==='string'&&typeof e.k==='string'&&e.k.length<=80&&erO(e.d));
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
     for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;o.e=folk(o.n,o.e);M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};

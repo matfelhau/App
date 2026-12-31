@@ -2,7 +2,7 @@
 // Utsnittene lages av opptaket når du åpner raden, bare når ingen spill er åpne. De ligger i minnet, aldri i en fil, og sendes aldri ut.
 const tall=Number.isFinite,ID=/^[0-9a-z]{6,24}$/;
 // Feltet med tallet, for sidene i spillet. Alle andre har det i v. Det som bare er navn eller tid, er ikke med.
-const FELT={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'},MED=new Set(['karakter','vaapen','talenter','constellation','kort','utforsk','valuta','dag','uke','oppdrag','lager','rang','garanti','pass','kafe']);
+const FELT={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'},MED=new Set(['karakter','vaapen','talenter','constellation','kort','utforsk','valuta','dag','uke','oppdrag','lager','rang','garanti','pass','kafe','samling']);
 const verdi=e=>e.d[FELT[e.type]||'v'],gyldig=v=>tall(v)&&v>=0||Array.isArray(v)&&v.length>0&&v.every(tall);
 // Det nyeste av hvert tall. Et usikkert tall er bare med når det ikke finnes et sikkert etter det.
 const nyest=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
