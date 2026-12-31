@@ -14,7 +14,7 @@ const NXKILDER=[
   ['feil','Problems','When MAYA can’t track or save',()=>(store.varsler||[]).filter(v=>v.t==='feil'&&['maaling','lagre','kopi','opptak'].includes(v.id)).map(v=>({id:'feil-'+v.id,i:nxtIkon('triangle-alert','ro'),T:v.T,s:v.s,v:0,k:['Fix','vgjor',v.id]}))],
   ['ai','AI sessions','When one waits for an answer',()=>nxtSamle((AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,aiKol(r)),v:1,k:['Open session','nxtaapne','ai/'+r.id]})),L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
   ['torn','Torn','Full bars and organized crime',()=>{
-    if(!tnHar||!tnD)return[];const E=tnEst(tnD),F=E.hjemme?TNBAR.filter(([k])=>tnPaa(k)&&E.B[k]&&E.B[k].c>=E.B[k].x).map(x=>x[1]):[],L=[];
+    if(!tnHar||!tnD||tnGml)return[];const E=tnEst(tnD),F=E.hjemme?TNBAR.filter(([k])=>tnPaa(k)&&E.B[k]&&E.B[k].c>=E.B[k].x).map(x=>x[1]):[],L=[];
     if(F.length)L.push(`${ogListe(F.map((n,i)=>i?n.toLowerCase():n))} ${F.length>1?'are':'is'} ready`);if(E.ocKlar&&tnPaa('oc'))L.push('Your organized crime is ready');
     return L.length?[{id:'torn',i:nxtIkon('swords','bl'),T:L[0],s:L[1]||'Torn',v:2,k:['Open Torn','nxtaapne','torn']}]:[]}],
   ['daglig','Dailies','Until you have done them',()=>nxtGacha('d')],

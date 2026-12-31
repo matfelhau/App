@@ -7,8 +7,9 @@ const atInnst=(row,sw)=>row('Cloud teams','Show them on the AI page',sw('skyteam
 const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 async function atHent(){
   if(atHenter||page!=='ai'||document.hidden||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
-  try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
+  try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){atTa(o);sistGjem('teamene',{L:o.L,opp:o.opp,J:o.J,jopp:o.jopp})}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
 }
+function atTa(o){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}
 // Oppgavene som går av seg selv i skyen, under Scheduled. Neste gang regnes ut herfra når listen er fersk nok til at det stemmer.
 const atJobber=()=>{if(!own||demo)return[];setTimeout(atHent);return atMed()?atJobb:[]},atOfte=m=>!m?'':m%10080===0?m===10080?'Every week':`Every ${m/10080} weeks`:m%1440===0?m===1440?'Every day':`Every ${m/1440} days`:m%60===0?m===60?'Every hour':`Every ${m/60} hours`:`Every ${m} min`;
 function atSkyliste(){

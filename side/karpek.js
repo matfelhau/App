@@ -8,7 +8,7 @@ function kpBoks(id){
   const[D,x]=kpFinn(id)||[];if(!x)return'';const sr=D===svM,navn=sr?svFolk(id):x.navn;if(!navn)return'';
   const element=sr?svF[id]?.[1]||'':x.element,K=sr?x.kamper:D.K.filter(k=>k.folk.includes(x)),sist=Math.max(x.sist||0,...K.map(k=>k.s)),adr=svAdr(D.n,'characters',id);
   const under=(sr?[element,svF[id]?.[2]]:[element,x.vtype||x.art,x.rolle]).filter(Boolean).join(', '),linje=sr?x.topp?.navn&&'Strongest attack: '+x.topp.navn:x.vaapen?.navn&&'Weapon: '+x.vaapen.navn;
-  const T=[...(sr?[x.skade&&['Damage',svKort(x.skade)],x.topp&&['Strongest',svKort(x.topp.v)]]:[x.niva&&['Level',nf(x.niva)]]),K.length&&['Fights',nf(K.length)],sist&&['Last seen',near(-until(key(sist)))]].filter(Boolean).slice(0,3);
+  const T=[...(sr?[!x.skade&&x.bygg?.karakter&&['Level',nf(x.bygg.karakter.niva)],x.skade&&['Damage',svKort(x.skade)],x.topp&&['Strongest',svKort(x.topp.v)]]:[x.niva&&['Level',nf(x.niva)]]),K.length&&['Fights',nf(K.length)],sist&&['Last seen',near(-until(key(sist)))]].filter(Boolean).slice(0,3);
   return`<div class="pekb karpek" data-karpek="${esc(adr)}"><span class="pekb-b" style="--t:${KPFARGE[element]||'#5b7fd6'}">${svB[id]?svImg(id,118):`<i>${esc(navn.split(/[\s•★]+/).filter(Boolean).slice(0,2).map(t=>t[0]).join(''))}</i>`}</span><div class="pekb-n"><b><span class="el">${esc(navn)}</span>${ic('chevron-right')}</b>${under?`<span class="el">${esc(under)}</span>`:''}</div>${T.length?`<dl>${T.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}${linje?`<p class="el">${esc(linje)}</p>`:''}</div>`;
 }
 // Bare de små ikonene. De store kortene på Characters og Teams sier det samme selv.

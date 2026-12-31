@@ -45,7 +45,9 @@ module.exports=({battlepass})=>{
     {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]},
     {re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,ny:144e5,fra:'sider'},{felt:'pass',fra:'sider'}]},
     // Alt i Endfield leses i sider.js. Taket på energien går opp med nivået på kontoen, og den fylles i andre steg enn ti, så her er det nok at tallet er lest to ganger (fri).
-    {re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:[{felt:'energi',min:7.2,fri:true,ny:324e5,fra:'sider'},{felt:'pass',ny:324e5,fra:'sider'}]}];
+    {re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:[{felt:'energi',min:7.2,fri:true,ny:324e5,fra:'sider'},{felt:'pass',ny:324e5,fra:'sider'}]},
+    {re:/silver\s*palace/i,navn:'Silver Palace',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'},{felt:'pass',fra:'sider'}]},
+    {re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:[{felt:'daglig',fullt:true,fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
   const nyDag=o=>o.ny||108e5;
   // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.

@@ -1,5 +1,5 @@
 /* Siden for et spill som ikke er ute ennå, på samme adresse som siden for et spill. Settes inn foran start.js av build.py. */
-// KOMV={Steam-id: det butikksiden sier}. Hentes når siden åpnes, og ligger bare i minnet. Kommer spillet på PC-en, viser adressen den vanlige siden.
+// KOMV={Steam-id: det butikksiden sier}. Hentes når siden åpnes, og det som kom sist, vises til svaret er her. Kommer spillet på PC-en, viser adressen den vanlige siden.
 const KOMV=new Map,komSpill=n=>(store.slipp||[]).find(x=>likt(x.n)===likt(n));
 function komHer(){
   const x=komSpill(sideNavn);if(!x)return null;const y=medNavn(sideNavn);if(y.m||y.k.length)return null;
@@ -7,7 +7,7 @@ function komHer(){
   const z=x.s&&bibliotek().find(z=>z.k.some(e=>e.b==='Steam'&&e.id===x.s));if(z){sideNavn=sideFor(z);return null}return x;
 }
 async function hentKom(s){
-  if(!s||KOMV.has(s)||!own||demo||playing())return;KOMV.set(s,{});try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+s,'utf8'));KOMV.set(s,r&&typeof r==='object'?r:{})}catch{setTimeout(()=>KOMV.delete(s),6e5);return}soft();
+  if(!s||KOMV.has(s)||!own||demo||playing())return;KOMV.set(s,sistTa('kom:'+s)||{});try{const r=JSON.parse(await desk.fs.readFile('steamvare:'+s,'utf8'));KOMV.set(s,r&&typeof r==='object'?r:{});if(r&&Object.keys(r).length)sistGjem('kom:'+s,r)}catch{setTimeout(()=>KOMV.delete(s),6e5);return}if(page==='spill')soft();
 }
 // Spillet før i serien, når det ligger i Library: «Hades II» kommer etter «Hades», og «Frostpunk 3» etter «Frostpunk 2».
 const ROMER=['','i','ii','iii','iv','v','vi','vii','viii','ix','x'];

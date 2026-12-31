@@ -1,13 +1,34 @@
 /* Gjør sidene klare like etter start, så de ikke må laste inn når du åpner dem. Settes inn foran start.js av build.py. */
-// Først det som ligger på PC-en: listen over opptak og ikonene til de nyeste prestasjonene. Så, stille, prestasjonene i spill som aldri er hentet. Aldri mens et spill er foran.
+// Først det som ligger på PC-en: listen over opptak og bilder, sakene i prosjektene dine og ikonene til de nyeste prestasjonene.
+// Så, stille og ett om gangen, det som aldri er hentet: prestasjonene i spill, alle ikonene deres, og About til spillene du bruker. Aldri mens et spill er foran.
 let klarT=0;
 function klarStart(){
   clearTimeout(klarT);if(!own||demo)return;
   klarT=setTimeout(async()=>{
-    if(playing())return klarSenere();if((store.opptak||OQ)&&!OQL)oqLes();klarIkoner();
+    if(playing())return klarSenere();if((store.opptak||OQ)&&!OQL)oqLes();klarIkoner();hentSkjerm(3e5);klarSaker();
     klarT=setTimeout(klarPrest,4e4)
   },3e3);
 }
 const klarSenere=()=>{klarT=setTimeout(klarStart,6e4)};
 const klarIkoner=()=>{if(loaded&&PR&&!playing())prVarm(medBuf(()=>pqData().L.slice(0,PVIVIS).map(q=>q.o.i)))};
-async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner()}
+async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner();await klarDisk();await klarOm()}
+async function klarSaker(){try{if(!SKR?.length)await skRep();for(const r of[...new Set([skVelg()?.r,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4))if(!SKD.has(r))await skLes(r,'')}catch{}}
+// Det som er lagt på PC-en før, huskes, så det ikke leses en gang til ved hver start. sistTa('klart')={i: {Steam-id: antall ikoner}, o: [Steam-id]}.
+const klarHusk=()=>{const o=sistTa('klart');return{i:{...loggObj(o?.i)?o.i:{}},o:Array.isArray(o?.o)?o.o:[]}},klarRo=ms=>new Promise(r=>setTimeout(r,ms));
+let klarGaar=false;const KLARMAKS=800;
+// Ikonene til alle prestasjonene, det nyeste spillet først. Hvert ikon hentes én gang noensinne. Svarer ikke Steam, prøves resten ved neste start.
+async function klarDisk(){
+  if(klarGaar||!PR||!prPaa)return;klarGaar=true;const mine=PR;let n=0,feil=0;
+  try{const nyest=o=>o.p.reduce((a,q)=>Math.max(a,+q[1]||0),0);
+    for(const[id,o]of Object.entries(PR).filter(x=>x[1].s?.length).sort((a,b)=>nyest(b[1])-nyest(a[1]))){
+      const U=[...new Set(o.s.map(q=>q[4]).filter(Boolean))];if(klarHusk().i[id]===U.length)continue;let mangler=0;
+      for(const u of U){if(playing()||!loaded||PR!==mine||n>=KLARMAKS||feil>2)return;if(PRI.get(u))continue;n++;try{await desk.fs.readFile('prikon:'+u,'utf8');feil=0}catch{feil++;mangler++}await klarRo(60)}
+      if(mangler||PR!==mine)continue;const H=klarHusk();H.i[id]=U.length;sistGjem('klart',H)}
+  }catch(e){console.warn(e)}finally{klarGaar=false}
+}
+// About til de åtte spillene du spilte sist, og siden til dem du venter på: teksten og bildene fra Steam.
+async function klarOm(){
+  const st=store,H=klarHusk(),S=skjulteNavn(),L=[...new Set(gameSess().slice(-300).reverse().map(s=>s.n))].filter(n=>!S.has(likt(n))).map(n=>omSteam(medNavn(n))).filter((i,j,A)=>i&&A.indexOf(i)===j).slice(0,8).filter(i=>!H.o.includes(i));
+  try{for(const id of L){if(playing()||!loaded||st!==store)return;const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));for(const b of r?.s||[]){if(playing()||st!==store)return;await desk.fs.readFile('ombilde:'+b,'utf8')}const N=klarHusk();N.o=[...N.o,id].slice(-60);sistGjem('klart',N);await klarRo(3e3)}
+    for(const x of(store.slipp||[]).slice(0,12)){if(playing()||!loaded||st!==store)return;if(!x.s||KOMV.has(x.s)||sistTa('kom:'+x.s,6048e5))continue;await hentKom(x.s);await klarRo(3e3)}}catch{}
+}
