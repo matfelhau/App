@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.202.0",
+  "d": "2026-12-31T11:45Z",
+  "n": [],
+  "r": [
+   "MAYA no longer shows empty numbers for a moment when it starts, and your AI chats and the Torn graph are ready sooner",
+   "Stats: the facts at the top of a character page fit in a narrow window"
+  ]
+ },
+ {
   "v": "0.201.0",
   "d": "2026-12-31T09:12Z",
   "n": [],
