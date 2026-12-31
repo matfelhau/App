@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T19:51:21Z",
+ "updated": "2026-12-31T19:51:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Packing 0.204.0 with the Library picture fix",
-   "updated": "2026-12-31T19:51:21Z",
-   "next": "Hand it to testing",
-   "version": "0.204.0",
+   "doing": "Testing 0.204.0 with a small fix for Library pictures",
+   "updated": "2026-12-31T19:51:24Z",
    "log": [
+    [
+     "working",
+     "Packing 0.204.0 with the Library picture fix",
+     "2026-12-31T19:51:21Z"
+    ],
     [
      "waiting",
      "Collecting more for 0.204.0 before it goes out",
@@ -55,11 +58,6 @@
      "idle",
      "0.202.0 is out",
      "2026-12-31T12:23:24Z"
-    ],
-    [
-     "working",
-     "Testing the package for 0.202.0",
-     "2026-12-31T11:51:16Z"
     ]
    ]
   },
