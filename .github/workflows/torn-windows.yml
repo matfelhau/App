@@ -1,0 +1,38 @@
+name: Nyttår Torn
+# Hele programmet over nyttår på Windows, med klokken i Windows stilt. Kjøres bare fra grenen til Game Market, så den aldri står foran en utgave.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions:
+  contents: read
+concurrency: { group: "nyttaar-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  windows:
+    strategy: { fail-fast: false, matrix: { del: [natt, mandag, lukket, dvale] } }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm ci && node node_modules/electron/install.js
+        shell: bash
+      - run: npm i --no-save playwright@1.66.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - name: Norsk tid, og ingen som stiller klokken tilbake
+        shell: powershell
+        run: |
+          tzutil /s 'W. Europe Standard Time'
+          foreach($t in 'w32time','vmictimesync'){ Stop-Service $t -Force -ErrorAction SilentlyContinue; Set-Service $t -StartupType Disabled -ErrorAction SilentlyContinue }
+          Get-Date
+      # MAYA fra denne grenen, pakket med en nøkkel som bare finnes her
+      - shell: bash
+        run: |
+          mkdir nokkel && openssl genpkey -algorithm ed25519 -out nokkel/privat.pem && openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - run: node nyttaar-test.js ${{ matrix.del }}
+      - if: always() && matrix.del == 'dvale'
+        uses: actions/upload-artifact@v5
+        with: { name: bilder, path: program/bilder, if-no-files-found: ignore }
