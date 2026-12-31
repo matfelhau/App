@@ -166,7 +166,7 @@ function tlkInni(){
   if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),'',T.h||(T.velg.length>1?'Which one?':'Did you mean this?'),T.u,lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${x.ik||''}${esc(x.b)}</button>`).join(''));
   if(T.t==='spor')return rad(ic('trash-2'),'',T.b,T.u)+under('<button class="bt red" data-do="tlkslett">Delete</button><button class="bt" data-do="tlkut">Cancel</button>');
   if(T.t==='hent'){const h=taSt?.hv==='kommando'&&taSt.M.kommando?.st==='henter',f=taSt?.hv==='kommando'&&TAF[taSt.feil]||'',mb=taSt?.M.kommando?.mb||0;return rad(ic('mic'),'',h?`Downloading, ${taSt.pst}%`:T.igjen?'Download it again':'Speak to Maya',h?'You can close this. It goes on by itself':f||`Needs a download of ${mb} MB, once. Your voice never leaves this PC`,lk)+(h?`<div class="tlkp"><i style="width:${taSt.pst}%"></i></div>`:under(`<button class="bt bk" data-do="tlkhent">Download</button><button class="bt" data-do="tlkut">Not now</button>`))}
-  return rad(T.venter?aySpinn:ic('check'),T.venter?'':'ok',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);
+  return rad(T.venter?aySpinn:ic('check'),T.venter?'':'gjort',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);
 }
 function tlkPlass(){const e=$('tlk');if(!e||e.hidden)return;const l=$('slin');e.style.bottom=(l.hidden?0:l.offsetHeight)+16+'px'}
 let tlkVekst=null;
