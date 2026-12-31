@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2026-12-31T18:51:29Z",
+ "updated": "2026-12-31T19:51:14Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.203.0 is out",
-   "updated": "2026-12-31T18:51:25Z",
+   "status": "waiting",
+   "doing": "Collecting more for 0.204.0 before it goes out",
+   "updated": "2026-12-31T19:51:10Z",
+   "version": "0.204.0",
    "log": [
+    [
+     "idle",
+     "0.203.0 is out",
+     "2026-12-31T18:51:25Z"
+    ],
     [
      "waiting",
      "Waiting for the next changes",
@@ -53,11 +59,6 @@
      "idle",
      "0.201.0 is out",
      "2026-12-31T10:51:26Z"
-    ],
-    [
-     "waiting",
-     "Collecting changes for the next release",
-     "2026-12-31T10:07:19Z"
     ]
    ]
   },
@@ -125,9 +126,14 @@
    "id": "testing",
    "name": "Testing",
    "status": "waiting",
-   "doing": "0.203.0 is approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T18:51:25Z",
+   "doing": "The Library picture fix is approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T19:51:11Z",
    "log": [
+    [
+     "waiting",
+     "0.203.0 is approved. Checking the New Year badge on January 1",
+     "2026-12-31T18:51:25Z"
+    ],
     [
      "idle",
      "Approved 0.203.0",
@@ -172,11 +178,6 @@
      "working",
      "Testing 0.201.0 on Windows",
      "2026-12-31T09:51:25Z"
-    ],
-    [
-     "waiting",
-     "0.200.0 is approved. Checking the New Year badge on January 1",
-     "2026-12-31T08:51:24Z"
     ]
    ]
   },
@@ -421,11 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making the saving of Library pictures continue where it stopped",
-   "updated": "2026-12-31T18:51:25Z",
-   "next": "Send it to testing",
+   "status": "idle",
+   "doing": "Library pictures pick up where they stopped, coming in 0.204.0",
+   "updated": "2026-12-31T19:51:11Z",
    "log": [
+    [
+     "working",
+     "Making the saving of Library pictures continue where it stopped",
+     "2026-12-31T18:51:25Z"
+    ],
     [
      "idle",
      "Library pictures stay on the PC, coming in 0.203.0",
@@ -470,11 +475,6 @@
      "working",
      "Achievements opens without loading every time, and real character icons",
      "2026-12-31T04:51:19Z"
-    ],
-    [
-     "idle",
-     "Went through Overview, Sessions and PC time, 11 mistakes fixed",
-     "2026-12-30T18:52:37Z"
     ]
    ]
   },
@@ -483,8 +483,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T18:51:25Z",
-   "you": "2026-12-31T18:51:25Z",
+   "updated": "2026-12-31T19:51:11Z",
+   "you": "2026-12-31T19:51:11Z",
    "log": [
     [
      "idle",
