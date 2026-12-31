@@ -78,13 +78,14 @@ module.exports=()=>{
   const ganger=t=>navn(t.replace(/\s*[*×]\s*(\d)/g,' x$1')),en1=L=>L.length===1?L[0]:null,ved=(L,a,b)=>en1(L.filter(x=>x.x>a.x+a.b*.8&&x.x<a.x+a.b+b&&Math.abs(midt(x)-midt(a))<16));
   const nte=[
     // Siden Info for én karakter. Sidene glir inn og ut, så alt må stå der samtidig: navnet, elementet, typen, rollen, nivået og de seks tallene. Prosenten må ha komma, ellers kan 5.00 bli lest som 500.
-    function figur(L){if(!har(L,/^\W*info\W*$/i,x=>x.x<200&&x.y<90)||!har(L,/^\W*attributes\W*$/i,x=>x.x>1250&&x.y>370&&x.y<450))return[];const H=L.filter(x=>x.x>1270&&x.x<1740),en=(re,a,b)=>en1(H.filter(x=>x.y>a&&x.y<b).map(x=>re.exec(x.t)).filter(Boolean));
+    function figur(L,px){if(!har(L,/^\W*info\W*$/i,x=>x.x<200&&x.y<90)||!har(L,/^\W*attributes\W*$/i,x=>x.x>1250&&x.y>370&&x.y<450))return[];const H=L.filter(x=>x.x>1270&&x.x<1740),en=(re,a,b)=>en1(H.filter(x=>x.y>a&&x.y<b).map(x=>re.exec(x.t)).filter(Boolean));
       const n=en1(H.filter(x=>x.x<1330&&x.y>175&&x.y<235&&x.h>24&&navn(x.t).length>2)),e=en(/^\W*(incantation|chaos|anima|lakshana|psyche|cosmos)\W*$/i,175,235),a=en(/^\W*(gas|liquid|plasma|solid|condensate)\W*$/i,240,295),r=en(/^\W*(damage|buff|survival)\W*$/i,240,295),l=en(/^\W*l[vy]l\W{0,3}(\d{1,3})\s*\/\s*(\d{2,3})\W*$/i,300,350);if(!n||!e||!a||!r||!l||+l[1]<1||+l[1]>+l[2]||+l[2]>100||+l[2]%10)return[];
       // De seks radene står alltid i samme rekkefølge, 48 fra hverandre. Tegnet foran navnet gjør at et navn av og til ikke leses. Da holder det at minst fire av navnene står på sin plass, og at ingen står feil.
       const d={element:stor(e[1]),art:stor(a[1]),rolle:stor(r[1]),niva:+l[1],maks:+l[2]},y0=midt(har(H,/^\W*attributes\W*$/i))+50;let treff=0;for(const[i,[k,re,pst]]of[['hp',/^.{0,2}\bhp\W*$/i],['atk',/^.{0,2}\W?atk\W*$/i],['def',/^.{0,2}\W?def\W*$/i],['krit',/^\W*crit\s*r/i,1],['kritskade',/^\W*crit\s*d/i,1],['dmg',/^\W*universal\s*dmg/i,1]].entries()){
         const rad=H.filter(x=>Math.abs(midt(x)-y0-i*48)<14),N=rad.filter(x=>x.x<1480&&/[a-z]{2}/i.test(x.t)),v=en1(rad.filter(x=>x.x>1590&&x.x+x.b>1690)),m=v&&(pst?/^(\d{1,3}\.\d{2})\s*%$/.exec(v.t.trim())?.[1]:tall(v.t));if(!m&&m!==0||N.some(x=>!re.test(x.t)))return[];treff+=N.length?1:0;d[k]=+m}
       if(treff<4)return[];
-      return[{type:'karakter',k:navn(n.t),d}]},
+      // Det lille bildet av den som er valgt til høyre. Med det kjennes laget igjen i kampene.
+      const m=px?.merke?.();return[{type:'karakter',k:navn(n.t),d},...(m?[{type:'merke',k:navn(n.t),d:{m}}]:[])]},
     // Kortet viser seg første gang du er i spillet den dagen. Dagene er alle du har igjen, også når flere er kjøpt på forhånd.
     function kort(L){const h=har(L,/^\W*riftcrystal\s*mining\s*permit\W*$/i,x=>x.y<220),t=h&&en1(L.map(x=>/^\W*remaining\W*(\d{1,3})\s*d\W*$/i.exec(x.t)).filter(Boolean));return t&&+t[1]<=400?[{type:'kort',k:'Riftcrystal Mining Permit',d:{igjen:+t[1]}}]:[]},
     // Energien står øverst til høyre på kartet og ved inngangen til en kamp, og under belønningen etterpå. City Stamina står til venstre for den på kartet, og fylles bare én gang i uken.
@@ -196,24 +197,41 @@ module.exports=()=>{
   ];
   // Kampene. «Enemies Left» står til venstre så lenge kampen varer, og «Challenge Successful» midt på når den er vunnet. Helsen nederst sier hvem som er på banen, for den høyeste helsen er den samme som på siden til karakteren.
   // Skaden leses aldri: tallene ligger oppå hverandre og flytter seg.
-  const NTEKAMP={felt:{merke:[80,298,186,38],teller:[80,336,64,40],hp:[896,996,130,34],niva:[762,998,48,32]},midt:[560,150,800,300]};
+  // De små, runde bildene. Mathias kan ha på en drakt, så de lignes med bildet fra siden Info og aldri med noe utenfra. Et merke er ruter midt i sirkelen med snittet av fargen i hver. Kanten er ikke med, for der har siden en gullring og kampen en rød bue.
+  const RUTER=[];for(let j=0;j<14;j++)for(let i=0;i<14;i++){const x=(i+.5)/7-1,y=(j+.5)/7-1;if(Math.hypot(x,y)<.8)RUTER.push([x,y])}
+  const punkt=(d,W,H,x,y,k)=>{x=Math.max(0,Math.min(W-1.001,x));y=Math.max(0,Math.min(H-1.001,y));const i=x|0,j=y|0,a=x-i,b=y-j,p=(j*W+i)*4+k,q=p+W*4;return(d[p]*(1-a)+d[p+4]*a)*(1-b)+(d[q]*(1-a)+d[q+4]*a)*b};
+  // En mal er 20 ganger 20 ruter og går litt utenfor sirkelen, så den kan flyttes litt når den lignes med.
+  const MAL=[];for(let j=0;j<20;j++)for(let i=0;i<20;i++)MAL.push([(i+.5)*.12-1.2,(j+.5)*.12-1.2]);
+  const merke=(d,W,H,x,y,r,P=RUTER)=>{const ut=Buffer.alloc(P.length*3);P.forEach(([a,b],n)=>{for(let k=0;k<3;k++){let v=0;for(const i of[-1,0,1])for(const j of[-1,0,1])v+=punkt(d,W,H,x+(a+i/21)*r,y+(b+j/21)*r,k);ut[n*3+k]=Math.round(v/9)}});return ut};
+  // Den som er valgt på siden, har en lysende ring rundt seg. Lyser flere omtrent like mye, er den på vei over fra en annen, og da er det ikke sikkert hvem det er.
+  const valgtMerke=(d,W,H,s=1)=>{const lys=(y,r)=>{const V=[];for(let i=0;i<72;i++){const a=i/36*Math.PI,X=(1842+r*Math.cos(a))*s,Y=(y+r*Math.sin(a))*s;V.push(Math.max(punkt(d,W,H,X,Y,0),punkt(d,W,H,X,Y,1),punkt(d,W,H,X,Y,2)))}V.sort((a,b)=>a-b);return(V[35]+V[36])/2};
+    const R=[];for(let y=176;y<826;y+=2){const a=lys(y,53);R.push([a>lys(y,60)+20?Math.min(a,2*lys(y,56)):0,y])}const b=R.reduce((a,x)=>x[0]>a[0]?x:a),n=Math.max(...R.filter(x=>Math.abs(x[1]-b[1])>60).map(x=>x[0]));return b[0]>=70&&n<=.9*b[0]?merke(d,W,H,1842*s,b[1]*s,37*s,MAL).toString('base64'):null};
+  // Hvor lik en mal er et merke fra en kamp, eller en annen mal, fra -1 til 1. I kampen er bildene litt gjennomsiktige, så bare forskjellene inne i hver farge teller. Malen prøves litt til siden, opp og ned.
+  const GROVT=[-.08,0,.08],FINT=[-.12,-.04,.04,.12],PAR=(A,B)=>A.flatMap(x=>B.map(y=>[x,y])),FORST=PAR(GROVT,GROVT),RESTEN=[...PAR(FINT,[...GROVT,...FINT]),...PAR(GROVT,FINT)],retta=new Map,rettet=(v,n)=>{let q=0;for(let k=0;k<3;k++){let s=0;for(let i=k;i<n;i+=3)s+=v[i];for(let i=k;i<n;i+=3)q+=(v[i]-=s/n*3)**2}if(q)for(let i=0;i<n;i++)v[i]/=Math.sqrt(q);return v};
+  const rettM=(m,X=0,Y=0)=>{const i=m+X+'|'+Y;if(!retta.has(i)){const b=Buffer.from(m,'base64'),n=RUTER.length*3,v=new Float32Array(n);if(b.length===n)v.set(b);else if(b.length===MAL.length*3)RUTER.forEach(([x,y],r)=>{const p=(x+X+1.2)/.12-.5,q=(y+Y+1.2)/.12-.5,i=Math.min(18,p|0),j=Math.min(18,q|0),a=p-i,c=q-j;for(let k=0;k<3;k++){const o=(j*20+i)*3+k;v[r*3+k]=(b[o]*(1-a)+b[o+3]*a)*(1-c)+(b[o+60]*(1-a)+b[o+63]*a)*c}});if(retta.size>2e4)retta.clear();retta.set(i,rettet(v,n))}return retta.get(i)};
+  const likhet=(mal,m)=>{const y=rettM(m);let best=-1;const se=P=>{for(const[X,Y]of P){const x=rettM(mal,X,Y);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*y[i];if(s>best)best=s}};se(FORST);if(best>.5)se(RESTEN);return best};
+  // Malene som kan brukes, {navn: [maler]}. Skifter siden akkurat idet bildet tas, kan navnet være til en annen. Et bilde hører derfor bare til det navnet det er sett oftest med, og står det likt, brukes det ikke.
+  const rensMaler=M=>{const G=[];for(const n in M)for(const m of M[n]){const g=G.find(g=>likhet(g.m,m)>.85);if(g)g.N[n]=(g.N[n]||0)+1;else G.push({m,N:{[n]:1}})}const ut={};for(const g of G){const[a,b]=Object.entries(g.N).sort((x,y)=>y[1]-x[1]);if(!b||a[1]>b[1])(ut[a[0]]||=[]).push(g.m)}return ut};
+  // Navnene på laget, i rekkefølgen på skjermen. Et navn står bare når bildet ligner mye mer på det enn på noen andre, ellers null.
+  const lagnavn=(maler,lag)=>{const N=Object.entries(maler),ut=lag.map(m=>{const L=N.map(([n,A])=>[Math.max(...A.map(x=>likhet(x,m))),n]).sort((a,b)=>b[0]-a[0]);return L[0]?.[0]>=.75&&L[0][0]-(L[1]?.[0]??0)>=.12?L[0][1]:null});return ut.map(n=>ut.filter(x=>x===n).length>1?null:n)};
+  const NTEKAMP={lag:[248,378,508,638].map(y=>[1799,y,25]),felt:{merke:[80,298,186,38],teller:[80,336,64,40],hp:[896,996,130,34],niva:[762,998,48,32]},midt:[560,150,800,300]};
   // Skilletegnet mellom de to tallene leses ikke alltid. Da må begge halvdelene være like lange, og det første tallet kan aldri være størst.
   const helse=t=>{const s=t.replace(/[\s,.:]/g,''),m=/^(\d{3,6})\D+(\d{3,6})$/.exec(s),h=/^\d{6,12}$/.test(s)&&s.length%2===0?[0,s.slice(0,s.length/2),s.slice(s.length/2)]:null,[,a,b]=m||h||[];return b&&!/^0/.test(a+'')&&!/^0/.test(b)&&+a<=+b?+b:null};
   // Får det som sto i hvert bilde, og svarer med en kamp når den er vunnet. Tiden er med bare når kampen er sett fra begynnelsen til slutten uten opphold.
   const kampvakt=(K,fra=0)=>{let k=null,neste=0,tapt=-1e9;const tell=(M,x)=>M.set(x,(M.get(x)||0)+1);return{
     // Hva som skal leses nå. Utenfor en kamp holder det å se etter ordene to ganger i sekundet.
-    vil(t){if(t<neste)return k?['hp','niva']:[];neste=t+(k?.18:.45);return k?t-k.sist>.3?['merke','midt','hp','niva']:['merke','teller','hp','niva']:['merke']},
+    vil(t){if(t<neste)return k?['hp','niva']:[];neste=t+(k?.18:.45);return k?t-k.sist>.3?['merke','midt','hp','niva']:['merke','teller','hp','niva',...(K.lag?['lag']:[])]:['merke']},
     // Tiden det er trygt å begynne på igjen fra, om lesingen blir avbrutt.
     til:t=>k?Math.min(t,Math.max(0,k.fra-1.5)):t,
     // En som bare var på banen et øyeblikk, står der i noen få bilder. Derfor leses helsen i alle bildene, også i de siste før kampen er vunnet.
     se(t,x){
       const inn=()=>{const hp=helse(x.hp||''),n=/^\W*(\d{1,3})\W*$/.exec(x.niva||'');if(hp&&n&&+n[1]>0&&+n[1]<=100)tell(k.H,n[1]+'|'+hp)};if(k)inn();if(x.merke===undefined)return null;
-      if(/enem(y|ies)\s*left/i.test(x.merke||'')){if(!k)k={fra:t,sist:t,hel:t-fra>1&&t-tapt>600,F:new Map,H:new Map};else if(t-k.sist>2)k.hel=false;k.sist=t;
+      if(/enem(y|ies)\s*left/i.test(x.merke||'')){if(!k)k={fra:t,sist:t,hel:t-fra>1&&t-tapt>600,F:new Map,H:new Map,P:[],pt:-9};else if(t-k.sist>2)k.hel=false;k.sist=t;if(x.lag&&t-k.pt>=.8&&k.P.length<90){k.pt=t;k.P.push(x.lag)}
         const f=/^\D*(\d{1,2})\s*\/\s*(\d{1,2})\D*$/.exec(x.teller||'');if(f&&+f[1]<=+f[2]&&+f[2]>0)tell(k.F,+f[2]);return null}
       if(!k)return null;
-      if(/challenge\s*successful/i.test(x.midt||'')){const F=[...k.F].filter(f=>f[1]>1).sort((a,b)=>b[1]-a[1]),hvem=[...k.H].filter(h=>h[1]>1).map(h=>h[0].split('|').map(Number)),d={...(k.hel?{sek:Math.round(k.sist-k.fra)}:{}),...(F.length?{fiender:F[0][0]}:{}),hvem},ut={type:'kamp',k:'Fight',d,ett:true,fra:k.fra};k=null;return hvem.length?ut:null}
+      if(/challenge\s*successful/i.test(x.midt||'')){const F=[...k.F].filter(f=>f[1]>1).sort((a,b)=>b[1]-a[1]),hvem=[...k.H].filter(h=>h[1]>1).map(h=>h[0].split('|').map(Number)),d={...(k.hel?{sek:Math.round(k.sist-k.fra)}:{}),...(F.length?{fiender:F[0][0]}:{}),hvem,...(k.P.length>3?{lag:k.P[0].map((m,i)=>Buffer.from(m.map((_,j)=>k.P.map(p=>p[i][j]).sort((a,b)=>a-b)[k.P.length>>1])).toString('base64'))}:{})},ut={type:'kamp',k:'Fight',d,ett:true,fra:k.fra};k=null;return hvem.length?ut:null}
       if(t-k.sist>6){k=null;tapt=t}return null}}};
-  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP},{re:/honkai:?\s*star\s*rail|^\W*starrail\W*$/i,navn:'Honkai: Star Rail',les:starrail,naer:srNaer},{re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:endfield,linjer:efLinjer}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;
+  const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP,v:7},{re:/honkai:?\s*star\s*rail|^\W*starrail\W*$/i,navn:'Honkai: Star Rail',les:starrail,naer:srNaer},{re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:endfield,linjer:efLinjer}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null,versjon=n=>finnSpill(n)?.v||VERSJON; // v står når bare opptakene av ett spill skal leses på nytt.
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   // px(x,y,fra,til) er lysstyrken i en ring rundt et punkt.
   const bilde=(S,L,px)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}return ut};
@@ -223,7 +241,7 @@ module.exports=()=>{
     for(const g of G){const M=new Map;for(const x of g.L)for(const[k,v]of Object.entries(x.d)){const n=k+'|'+v;M.set(n,(M.get(n)||0)+1)}const d={},best={};for(const[n,c]of M){const i=n.lastIndexOf('|'),k=n.slice(0,i);if(c>1&&c>(best[k]||0)){best[k]=c;d[k]=+n.slice(i+1)}}if(Object.keys(d).length)ut.push({t:g.t,til:g.til,type:'fikk-ting',k:g.L.some(x=>x.k==='Domain')?'Domain':'Reward',d,n:g.L.length,sikker:true})}// Knappen «Leave Domain» rakk ikke alltid å komme frem. De samme tingene som i en annen runde er samme domene.
     const N=x=>Object.keys(x.d).sort().join('|'),D=new Set(ut.filter(x=>x.k==='Domain').map(N));for(const x of ut)if(D.has(N(x)))x.k='Domain';return ut};
   // Én bokstav feil i et navn («Testna» for «Testina») er en lesefeil når det rette står minst tre ganger så ofte i det samme opptaket. Romertall og nivåer røres ikke, for der er én bokstav et annet sted.
-  const en=(a,b)=>{if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<6)return false;let i=0,j=0;while(i<a.length&&a[i]===b[i])i++;while(j<a.length-i&&j<b.length-i&&a.at(-1-j)===b.at(-1-j))j++;return Math.max(a.length,b.length)-i-j===1},FOLK=/^(karakter|talenter|constellation|artifakter|vaapen|eier|fikk)$/;
+  const en=(a,b)=>{if(Math.abs(a.length-b.length)>1||Math.min(a.length,b.length)<6)return false;let i=0,j=0;while(i<a.length&&a[i]===b[i])i++;while(j<a.length-i&&j<b.length-i&&a.at(-1-j)===b.at(-1-j))j++;return Math.max(a.length,b.length)-i-j===1},FOLK=/^(karakter|merke|talenter|constellation|artifakter|vaapen|eier|fikk)$/;
   const rett=R=>{const M={folk:new Map,utforsk:new Map},legg=(g,n)=>M[g].set(n,(M[g].get(n)||0)+1);for(const{e}of R)for(const x of e)x.type==='lag'?x.d.navn.forEach(n=>legg('folk',n)):FOLK.test(x.type)?legg('folk',x.k):x.type==='utforsk'&&legg('utforsk',x.k);
     const N=(g,n)=>{let ut=n,c=M[g].get(n)*3;for(const[m,k]of M[g])if(m!==n&&k>=c&&en(m,n)){ut=m;c=k+1}return ut};
     return R.map(r=>({t:r.t,e:r.e.map(x=>x.type==='lag'?{...x,d:{navn:x.d.navn.map(n=>N('folk',n))}}:FOLK.test(x.type)?{...x,k:N('folk',x.k)}:x.type==='utforsk'?{...x,k:N('utforsk',x.k)}:x)}))};
@@ -232,17 +250,21 @@ module.exports=()=>{
   // flere betyr at navnet sto på flere linjer i Data Bank. Da kan det første være navnet på en drakt, som i «Plumblossom Letter / Ruan Mei», og bare slutten er karakteren.
   const navnerett=GI=>{const K=Object.keys(GI||{}).map(n=>[fold(n),n,GI[n][1]]),M=new Map(K.map(([f,n])=>[f,n])),H=new Map,en=(k,el='',flere)=>{const i=k+'|'+el+'|'+(flere||'');if(!H.has(i)){const f=fold(k);let n=M.get(f);if(!n&&flere){const W=k.split(' ');for(let j=1;j<W.length&&!n;j++)n=M.get(fold(W.slice(j).join(' ')))}if(!n&&f.length>=(el?4:6)){const L=K.filter(x=>(!el||x[2]===el)&&ett(f,x[0]));if(L.length===1)n=L[0][1]}H.set(i,n||k)}return H.get(i)};
     return e=>e.map(x=>{if(x.type==='lag'&&Array.isArray(x.d.navn))return{...x,d:{...x.d,navn:x.d.navn.map(n=>en(String(n)))}};if(x.type==='relikk'&&typeof x.d.hvem==='string'){const k=en(x.d.hvem);return k===x.d.hvem?x:{...x,k:k+' | '+x.d.plass,d:{...x.d,hvem:k}}}if(!FOLK.test(x.type))return x;const k=en(x.k,x.d.element||x.d.vei,x.d.flere);if(x.d.flere){const{flere,...d}=x.d;return{...x,k,d}}return k===x.k?x:{...x,k}})};
+  // Når du bytter karakter på siden, skifter ikke navnet og ringen helt samtidig. Da kan navnet stå sammen med bildet av en annen i opptil to sekunder. Sto det samme bildet ved to navn på rad, gjelder det som sto lengst, og er de like, det siste. Skifter bildet mens navnet står, gjelder det første.
+  const bytter=F=>{const L=F.filter(f=>f.type==='merke').sort((a,b)=>a.t-b.t),varte=f=>f.til-f.t,bort=new Set;L.forEach((f,i)=>{const n=L[i+1];if(n&&n.k!==f.k&&n.t-f.til<10&&likhet(f.d.m,n.d.m)>.85)bort.add(varte(f)>varte(n)?n:f);
+      for(let j=i-1;j>=0&&L[j].k===f.k&&L[j+1].t-L[j].til<10;j--)if(varte(L[j])>=.9&&likhet(L[j].d.m,f.d.m)<=.85)bort.add(f)});return F.filter(f=>!bort.has(f))};
   function samle(R0){
     R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
     // Samme figur kan stå på flere rader i bildet. Hvert kast har sin egen tid.
     for(const{t,e}of R)for(const x of e){
       const s=JSON.stringify(x.d),n=x.type+'|'+x.k+(x.type==='kast'?'|'+s:x.type==='kamp'?'|'+x.fra:''),f=siste.get(n);
-      if(f&&f.s===s&&t-f.til<=(x.ett?20:120)){if(t!==f.til)f.n++;f.til=t}
+      // Det samme lille bildet er aldri helt likt i to bilder av opptaket. Se bytter.
+      if(f&&(f.s===s||x.type==='merke'&&likhet(f.d.m,x.d.m)>.95)&&t-f.til<=(x.ett?20:120)){if(t!==f.til)f.n++;f.til=t}
       else{const y={t:x.fra??t,til:t,type:x.type,k:x.k,d:x.d,n:1,s,ett:x.ett};F.push(y);siste.set(n,y)}
     }
     // Kampen får navnet på stedet du gikk inn, også når du tar den om igjen med en gang.
     let sted=null;for(const f of F.filter(f=>f.type==='domene'||f.type==='kamp').sort((a,b)=>a.t-b.t))if(f.type==='domene')sted=f;else if(sted&&f.t-sted.til<120){f.k=sted.k;sted={k:f.k,til:f.til}}
-    return[...F.map(({s,ett,...f})=>({...f,sikker:f.n>1||!!ett})),...ting(R0)].sort((a,b)=>a.t-b.t)}
+    return[...bytter(F).map(({s,ett,...f})=>({...f,sikker:f.type==='merke'?f.n>1&&f.til-f.t>=.9:f.n>1||!!ett})),...ting(R0)].sort((a,b)=>a.t-b.t)}
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{const spill=finnSpill(o.n)?.navn,S=o.e.filter(e=>e.sikker);
     if(spill==='Neverness to Everness')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'&&e.k==='Participation'?F('daglig'):e.type==='dag'&&e.k==='Character Pixels'?F('energi'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
@@ -259,5 +281,5 @@ module.exports=()=>{
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},
     svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
-  return{VERSJON,SPILL,finnSpill,bilde,samle,navnerett,daglig,vakt,kampvakt};
+  return{VERSJON,SPILL,finnSpill,bilde,samle,navnerett,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
 };
