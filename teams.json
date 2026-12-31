@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:45:39Z",
+ "updated": "2026-12-31T06:48:39Z",
  "teams": [
   {
    "id": "development",
@@ -425,10 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Pages show what was saved last at once. Waiting for testing.",
-   "updated": "2026-12-31T05:52:31Z",
-   "version": "0.197.0",
+   "doing": "Official icons for NTE and Genshin are with Test",
+   "updated": "2026-12-31T06:48:38Z",
    "log": [
+    [
+     "waiting",
+     "Pages show what was saved last at once. Waiting for testing.",
+     "2026-12-31T05:52:31Z"
+    ],
     [
      "waiting",
      "Character icons, filter icons and faster achievements are with Test",
@@ -473,11 +477,6 @@
      "working",
      "Checking how games are found and shown in Library",
      "2026-12-30T15:52:08Z"
-    ],
-    [
-     "idle",
-     "Safer updates are out in 0.183.0",
-     "2026-12-30T13:51:16Z"
     ]
    ]
   },
