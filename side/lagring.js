@@ -592,7 +592,7 @@ async function load(){
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
   for(const g of Object.keys(s.apps)){const a=s.apps[g],n=has(GAMES,g.toLowerCase())?GAMES[g.toLowerCase()]:'';if(a?.c==='Annet'&&!a.u&&n&&n!==g){flyttSpill(s,g,n);if(s.apps[n]&&!s.apps[n].u)s.apps[n].c='Spill'}}
-  ksRens(s);store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();oktMangler();prLes();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;verdenStart();
+  ksRens(s);store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();oktMangler();prLes();klarStart();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;verdenStart();
   setTimeout(()=>hverFor(stTikk,tnTikk)); // Tilkoblingene leses med en gang. Ellers sto de som ikke koblet til i opptil ti sekunder, til den første runden.
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
