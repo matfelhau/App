@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T07:51:20Z",
+ "updated": "2026-12-31T07:51:29Z",
  "teams": [
   {
    "id": "development",
@@ -545,10 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "Cards, Frames and Achievements are checked, seven mistakes fixed",
-   "updated": "2026-12-30T18:33:52Z",
+   "status": "working",
+   "doing": "Trying New Year's Eve on the newest version",
+   "updated": "2026-12-31T07:51:28Z",
    "log": [
+    [
+     "idle",
+     "Cards, Frames and Achievements are checked, seven mistakes fixed",
+     "2026-12-30T18:33:52Z"
+    ],
     [
      "working",
      "Reviewing Cards, Frames, Road and Achievements",
@@ -593,11 +598,6 @@
      "working",
      "Looking through all notifications",
      "2026-12-30T13:51:34Z"
-    ],
-    [
-     "idle",
-     "Eight fixes for AI chats are ready for the next version",
-     "2026-12-30T12:35:06Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
