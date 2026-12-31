@@ -1,22 +1,24 @@
 // Jobben som leser sidene i spillene: karakterer, oppdrag, belønninger, valuta og hvor langt du er kommet. Den går etter de andre tallene, i den samme køen, og stopper når et spill starter.
 // Funnene ligger i opptak/sider/<id>.json. Bare feltene i sider.js lagres, aldri annen tekst fra skjermen. I Neverness to Everness klippes bildet av karakteren ut av opptaket når siden Characters trenger det, og blir på PC-en.
 const tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x),ID=/^[0-9a-z]{6,24}$/;
-module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si})=>{
+module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg,si,GI,SN})=>{
   const V=SD.VERSJON,MAPPE=path.join(ROT,'sider'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
+  // Et navn som er lest litt feil, rettes også i det som alt er lagret, så karakteren ikke står flere ganger.
+  const RN=SD.navnerett?.(GI),SR=SN&&SD.navnerett?.(Object.fromEntries(Object.values(SN).map(x=>[x[0],['',x[2]]]))),folk=(n,e)=>{const s=SD.finnSpill(n)?.navn,R=s==='Genshin Impact'?RN:s==='Honkai: Star Rail'?SR:null;return R?R(e):e};
   const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.e)&&o.e.every(e=>erO(e)&&tall(e.t)&&tall(e.til)&&typeof e.type==='string'&&typeof e.k==='string'&&e.k.length<=80&&erO(e.d));
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
-    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
+    for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;o.e=folk(o.n,o.e);M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
   const borte=id=>slettet(id)||alle().get(id)?.slettet;
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}/* En økt som er lest og så slettet, dekker fortsatt klippene fra den. */const A=[...L,...alle().values()];return L.filter(x=>SD.finnSpill(x.n)&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=V)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
-  const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:V,vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:V,...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for),T0=Date.now();if(!x)return;let A=les(fil(x.id,1));if(A?.v!==V||!Array.isArray(A.R))A={v:V,til:0,R:[]};
       if(A.til<x.l)await kjor({gjor:'sider',ff:opptak.exe,fil:x.f,spill:x.n,l:x.l,fra:A.til},stopp,m=>{A.R.push(...m.R);A.til=Math.max(A.til,m.til);if(m.antall)A.n=m.antall;pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});
       // Det som bare sto i ett bilde, leses om igjen til to lesinger er enige.
-      const T=[...new Set(SD.samle(A.R).filter(e=>!e.sikker).map(e=>e.t))].filter(t=>!(A.om||=[]).includes(t));if(T.length)await kjor({gjor:'siderom',ff:opptak.exe,fil:x.f,spill:x.n,T},stopp,m=>{if(m.ferdig)return;A.R=A.R.filter(r=>Math.abs(r.t-m.om)>.01||!m.R.length).concat(m.R);A.om.push(m.om);skriv(fil(x.id,1),A)});
+      const samle=()=>SD.samle(A.R.map(r=>({...r,e:folk(x.n,r.e)}))),T=[...new Set(samle().filter(e=>!e.sikker).map(e=>e.t))].filter(t=>!(A.om||=[]).includes(t));if(T.length)await kjor({gjor:'siderom',ff:opptak.exe,fil:x.f,spill:x.n,T},stopp,m=>{if(m.ferdig)return;A.R=A.R.filter(r=>Math.abs(r.t-m.om)>.01||!m.R.length).concat(m.R);A.om.push(m.om);skriv(fil(x.id,1),A)});
       if(!opptak.liste().some(y=>y.id===x.id)||borte(x.id))return void fs.rmSync(fil(x.id,1),{force:true});
       // Det Mathias har rettet, står, også når opptaket leses på nytt.
-      const gamle=(alle().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...SD.samle(A.R).filter(n=>!gamle.some(g=>g.type===n.type&&g.k===n.k&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read in ${Math.round((Date.now()-T0)/1e3)} s`);si?.()}};
+      const gamle=(alle().get(x.id)?.e||[]).filter(e=>e.rettet),e=[...samle().filter(n=>!gamle.some(g=>g.type===n.type&&g.k===n.k&&g.t<=n.til+20&&g.til>=n.t-20)),...gamle].sort((a,b)=>a.t-b.t),o={v:V,n:x.n,type:x.type,s:x.s,l:x.l,e};skriv(fil(x.id),o);alle().set(x.id,o);fs.rmSync(fil(x.id,1),{force:true});logg(`pages in ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain, ${A.n||0} pictures read in ${Math.round((Date.now()-T0)/1e3)} s`);si?.()}};
   // Dagens oppdrag i den samme formen som de andre tallene, så dagen hukes av på samme måte.
   const daglig=id=>{const o=alle().get(id);return o&&!o.slettet?SD.daglig(o):[]};
   // Alt som er sikkert, eldste først, med spillet, når det sto der, og hvilket opptak det er fra.
@@ -31,7 +33,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
       const r=STAAR.test(e.type)&&R.findLast(r=>r.kl<=e.kl);if(!r||r.feil===undefined||over.has(r))return e;if(lik(r.feil,e.d[f]))return gir(r);if(!lik(r.d[f],e.d[f]))over.add(r);return e})};
   const funn=()=>enKamp(rettede([...alle()].flatMap(([id,o])=>o.slettet?[]:o.e.filter(e=>e.sikker).map(e=>({id,spill:SD.finnSpill(o.n)?.navn||o.n,type:e.type,k:e.k,d:e.d,t:e.t,kl0:o.s+e.t*1e3,kl:Math.round(o.s+e.til*1e3),rettet:e.rettet,feil:e.feil}))).sort((a,b)=>a.kl-b.kl)));
   // Et tall som er rettet, er sikkert. Nivåer kan ikke gå over taket.
-  const rett=(id,type,k,t,v)=>{const o=alle().get(id),e=o?.e.find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const f=FELT[type]||'v',maks=e.d.maks||(type==='utforsk'?100:type==='pass'||type==='oppdrag'||type==='dag'?e.d.tak:0)||1e10,god=v=>Number.isInteger(v)&&v>=0&&v<=maks;
+  const rett=(id,type,k,t,v)=>{const o=alle().get(id),e=o?.e.find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const f=FELT[type]||'v',maks=e.d.maks||(type==='utforsk'?100:type==='pass'||type==='oppdrag'||type==='dag'?e.d.tak:type==='constellation'?6:0)||1e10,god=v=>Number.isInteger(v)&&v>=0&&v<=maks;
     if(Array.isArray(e.d[f])?!(Array.isArray(v)&&v.length===e.d[f].length&&v.every(god)):!god(v))throw Error('EINVAL: number');if(e.feil===undefined&&!lik(e.d[f],v))e.feil=e.d[f];e.d={...e.d,[f]:v};e.sikker=true;e.rettet=1;skriv(fil(id),o);si?.()};
   // Bildet av en karakter fra siden Info i Neverness to Everness. Bare karakteren midt på skjermen er med, aldri menyen, tallene eller UID-en. Siden snur karakteren når den åpnes, så det bildet der siden hadde stått lengst, er best.
   const bilde=async t=>{const[navn,stor]=t.split('|'),L=opptak.liste(),E=[...alle()].flatMap(([id,o])=>{const x=!o.slettet&&!slettet(id)&&SD.finnSpill(o.n)?.navn==='Neverness to Everness'&&L.find(x=>x.id===id);return x&&fs.existsSync(x.f)?o.e.filter(e=>e.type==='karakter'&&e.sikker&&e.k===navn).map(e=>({f:x.f,t:e.til,varte:e.til-e.t})):[]}).sort((a,b)=>b.varte-a.varte)[0];
@@ -46,6 +48,6 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
       for(const x of L)if(SD.finnSpill(x.n)&&med(x)&&!alle().has(x.id))alle().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
       for(const[id,o]of[...alle()])if(med(o)){fs.rmSync(fil(id,1),{force:true});if(L.some(x=>x.id===id)){const t={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),t);alle().set(id,t)}else{fs.rmSync(fil(id),{force:true});alle().delete(id)}}},
     // Fra en sikkerhetskopi, eller når du angrer. Det som er her, står. Angrer du, leses også de opptakene som ikke var lest da du slettet.
-    hent:(K,angre)=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(ID.test(id)&&SD.finnSpill(o?.n||'')&&gyldig(o)&&!o.slettet&&(!alle().has(id)||alle().get(id).slettet)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,e:o.e};skriv(fil(id),x);alle().set(id,x)}
+    hent:(K,angre)=>{for(const[id,o]of Object.entries(erO(K)?K:{}))if(ID.test(id)&&SD.finnSpill(o?.n||'')&&gyldig(o)&&!o.slettet&&(!alle().has(id)||alle().get(id).slettet)){const x={v:o.v,n:o.n,type:o.type==='klipp'?'klipp':'okt',s:o.s,l:o.l,e:folk(o.n,o.e)};skriv(fil(id),x);alle().set(id,x)}
       if(angre)for(const[id,o]of[...alle()])if(o.slettet&&angre(o)){fs.rmSync(fil(id),{force:true});alle().delete(id)}}};
 };

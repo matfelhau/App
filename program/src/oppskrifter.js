@@ -2,7 +2,7 @@
 // Mål er oppgitt for et bilde på 1920 x 1080 og skaleres med vinduet. Menyene følger den korteste veien, og «hoyre» betyr at utsnittet måles fra høyre kant.
 // Passer ikke alt i oppskriften, blir svaret «ikke sikker» eller ingenting. Det gjettes aldri. Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 // BAND er det øverste som energi og Battle Pass trenger. HEL er resten av skjermen, unntatt nederst, der spillet viser UID-en. Den hentes aldri.
-const VERSJON=4,BAND=340,HEL=1030,RUNDER={hall:'Forgotten Hall',fiksjon:'Pure Fiction',skygge:'Apocalyptic Shadow'};
+const VERSJON=5,BAND=340,HEL=1030,RUNDER={hall:'Forgotten Hall',fiksjon:'Pure Fiction',skygge:'Apocalyptic Shadow'};
 module.exports=({battlepass})=>{
   // «tall/tak» øverst til høyre. Teksten kan ha et pluss etter seg, og ikonet foran kan bli lest som et tegn.
   const energi=(tak,reserve)=>L=>{
@@ -69,7 +69,9 @@ module.exports=({battlepass})=>{
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){
     if(!f||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return passMulig({...f,kl:f.til*1e3},{...F,kl:F.til*1e3,kl0:F.t*1e3});const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
-    const ventet=f.v+min/o.min;if(ventet>=f.tak)return true;const rest=((F.v-ventet)%10+10)%10;return rest<=1.1||rest>=8.9||f.res!==undefined&&F.res!==undefined&&F.res<f.res&&F.v>f.v}
+    const ventet=f.v+min/o.min;if(ventet>=f.tak)return true;const rest=((F.v-ventet)%10+10)%10;
+    // Quick Farm i Star Rail tar det siste som mangler fra reserven, og da står det 0 igjen. Med 238 og 3 i reserve går det an å kjøre 24 ganger.
+    if(F.v===0&&f.res!==undefined&&Math.ceil(ventet/10)*10-ventet<=f.res+.1)return true;return rest<=1.1||rest>=8.9||f.res!==undefined&&F.res!==undefined&&F.res<f.res&&F.v>f.v}
   // Nivået i Battle Pass går bare ned når et nytt pass har begynt. Det vet vi når tiden på det forrige er ute, eller når det nye slutter mye senere. Et pass varer i seks uker.
   // Et hopp langt over det en uke gir, og det du kan kjøpe på én gang, er også et tegn på at tallet er lest feil.
   function passMulig(a,b){
