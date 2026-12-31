@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T20:51:32Z",
+ "updated": "2026-12-31T21:51:23Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Finding out why three layout checks fail only on GitHub",
-   "updated": "2026-12-31T20:51:31Z",
-   "next": "Fix it and send it to testing",
+   "doing": "Fixing the last layout check that fails only on GitHub",
+   "updated": "2026-12-31T21:51:19Z",
    "log": [
+    [
+     "working",
+     "Finding out why three layout checks fail only on GitHub",
+     "2026-12-31T20:51:31Z"
+    ],
     [
      "idle",
      "Speed of 0.203.0 measured, no page is slower",
@@ -113,11 +117,6 @@
      "waiting",
      "Ikonene og kortet for karakterer er hos Test. Listen over kamper venter på svar",
      "2026-12-31T05:10:54Z"
-    ],
-    [
-     "working",
-     "Making the character icons on Stats bigger and sharper",
-     "2026-12-31T04:51:19Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,9 +125,14 @@
    "id": "testing",
    "name": "Testing",
    "status": "waiting",
-   "doing": "0.204.0 is approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T20:51:16Z",
+   "doing": "The layout check fixes are approved. Checking the New Year badge on January 1",
+   "updated": "2026-12-31T21:51:19Z",
    "log": [
+    [
+     "waiting",
+     "0.204.0 is approved. Checking the New Year badge on January 1",
+     "2026-12-31T20:51:16Z"
+    ],
     [
      "idle",
      "Approved 0.204.0",
@@ -173,11 +177,6 @@
      "working",
      "Testing 0.202.0 on Windows",
      "2026-12-31T11:54:57Z"
-    ],
-    [
-     "waiting",
-     "The faster start is approved. Waiting for 0.202.0",
-     "2026-12-31T11:51:16Z"
     ]
    ]
   },
@@ -483,8 +482,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T20:51:16Z",
-   "you": "2026-12-31T20:51:16Z",
+   "updated": "2026-12-31T21:51:19Z",
+   "you": "2026-12-31T21:51:19Z",
    "log": [
     [
      "idle",
