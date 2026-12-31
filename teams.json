@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-30T21:51:15Z",
+ "updated": "2026-12-31T04:39:52Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "Checked the speed of the newest version. No page is slower.",
-   "updated": "2026-12-30T18:33:24Z",
+   "status": "waiting",
+   "doing": "Hover på boksene på Stats er rettet, hos Test",
+   "updated": "2026-12-31T04:39:51Z",
    "log": [
+    [
+     "idle",
+     "Checked the speed of the newest version. No page is slower.",
+     "2026-12-30T18:33:24Z"
+    ],
     [
      "idle",
      "Nine fixes for Spending and League are in 0.190.0",
@@ -113,11 +118,6 @@
      "working",
      "Moving the tests on GitHub to newer tools",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "idle",
-     "Put together the New Year fixes for 0.179.0",
-     "2026-12-30T09:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
