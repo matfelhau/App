@@ -5,7 +5,9 @@
 module.exports=d=>{
   const{fs,path,DIR,crypto,laas,opptak}=d,P=fs.promises,NOKKEL=path.join(DIR,'sky.bin'),FIL=path.join(DIR,'opptak','sky.json'),logg=t=>opptak.logg('cloud: '+t),DEL=d.del||2e7,DOGN=864e5,GB=1e9;
   // opp={'id|f' eller 'id|k': [filnavn, fileId, byte]}, halv={samme nøkkel: {id, navn, b, mt, sha: [én per del som er kommet fram], del}}. andre er byte i bøtta som ikke er fra MAYA.
-  let D={bok:'',bid:'',tak:10,kam:false,opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0},okt=null,gang=0,vent=[],full=0;
+  let D={bok:'',bid:'',tak:10,kam:false,opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0,usikker:false},okt=null,gang=0,vent=[],full=0,naa=null;
+  // Det brukeren endrer mens noe lastes opp, gjelder med en gang: frakobling, kameraet, stjernen og taket. naa={k: nøkkelen i opp, c: bryteren}.
+  const bryt=vil=>{if(naa&&vil(naa.k))naa.c.abort()};
   try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));if(x&&typeof x==='object')D={...D,...x,opp:x.opp||{},halv:x.halv||{}}}catch{}
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('sky.json: '+e.message)}};
   const har=()=>fs.existsSync(NOKKEL),feil=k=>Object.assign(Error('SKY: '+k),{sky:k}),iVente=(t,maks)=>{const n=t-Date.now();return n>0&&n<=maks};
@@ -39,8 +41,8 @@ module.exports=d=>{
       if(!r.nextFileName)break;fra={startFileName:r.nextFileName,startFileId:r.nextFileId}}
     // Halve filer fra MAYA som ingen lenger fortsetter på, tar plass uten å være til noe.
     const K=new Set(Object.values(D.halv).map(h=>h.id)),u=await kall('b2_list_unfinished_large_files',o=>({bucketId:o.bid,maxFileCount:100}),stopp);for(const f of u.files||[])if(f.fileInfo?.maya&&!K.has(f.fileId))await avbryt(f.fileId,stopp);
-    for(const k in D.halv)if(opp[k])delete D.halv[k];
-    if(g!==gang)throw Error('STOPPET');Object.assign(D,{opp,andre,lest:Date.now(),bok:b.bucketName||D.bok,bid:b.bucketId||D.bid});lagre();si()}
+    for(const k in D.halv)if(opp[k]){await avbryt(D.halv[k].id,stopp);delete D.halv[k]}
+    if(g!==gang)throw Error('STOPPET');Object.assign(D,{opp,andre,usikker:false,lest:Date.now(),bok:b.bucketName||D.bok,bid:b.bucketId||D.bid});lagre();si()}
   const avbryt=(id,stopp)=>kall('b2_cancel_large_file',()=>({fileId:id}),stopp).then(()=>true,e=>{if(e.message==='STOPPET'||e.sky==='nett'&&!e.status)throw e;return false});
   /* ---------- Hva som skal opp ---------- */
   // Klipp med stjerne først, så resten av klippene, så øktene med stjerne. De nyeste først i hver gruppe.
@@ -55,41 +57,45 @@ module.exports=d=>{
     const rydd=Object.keys(D.halv).filter(k=>!finnes.has(k.split('|')[0])||k.endsWith('|k')&&!D.kam);
     vent=ut;si();if(!ut.length&&(rydd.length||Math.abs(Date.now()-D.lest)>30*DOGN))return[{for:'sky',v:1,vis:{n:'',s:0},omigjen:.5}];return ut}
   // En feil som går over av seg selv, skal ikke brukes opp av de tre forsøkene i køen. Da ventes det lenger og lenger, høyst seks timer.
-  const kjor=async(j,{stopp,pst})=>{try{
+  const kjor=async(j,{stopp:ytre,pst})=>{const g=gang,c=new AbortController,stopp=AbortSignal.any([ytre,c.signal]);naa={k:'',c};try{
       for(const k of Object.keys(D.halv)){const x=opptak.liste().find(x=>x.id===k.split('|')[0]);if(!x||!skal(x)||k.endsWith('|k')&&!D.kam){await avbryt(D.halv[k].id,stopp);delete D.halv[k];lagre()}}
-      if(!D.lest||Math.abs(Date.now()-D.lest)>DOGN||j.for==='sky')await les(stopp);
-      const x=opptak.liste().find(x=>x.id===j.for);if(x&&skal(x)){const F=filer(x).filter(([k])=>!D.opp[x.id+'|'+k]);for(const[i,[k,f]]of F.entries())await last(x,k,f,stopp,p=>pst((i+p)/F.length*100))}
+      if(!D.lest||Math.abs(Date.now()-D.lest)>DOGN||D.usikker||j.for==='sky')await les(stopp);
+      const x=opptak.liste().find(x=>x.id===j.for);if(x&&skal(x)){const F=filer(x).filter(([k])=>!D.opp[x.id+'|'+k]);for(const[i,[k,f]]of F.entries()){naa.k=x.id+'|'+k;await last(x,k,f,stopp,p=>pst((i+p)/F.length*100))}naa.k=''}
       if(D.feil||D.forsok){D.feil='';D.neste=D.forsok=0;lagre()}}
-    catch(e){if(stopp.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${D.feil}`)}finally{si()}};
+    catch(e){if(!ytre.aborted&&(c.signal.aborted||g!==gang))return; // Køen regner ut på nytt hva som skal opp.
+      if(ytre.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${D.feil}`)}finally{naa=null;si()}};
   /* ---------- Én fil ---------- */
   const navnFor=(x,f)=>`${x.n.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'').trim().slice(0,80)||'Game'}/${path.basename(f.replace(/\\/g,'/')).replace(/[\x00-\x1f\x7f]/g,'')}`,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
   // Adressen for opplasting gjelder til den feiler. Da hentes en ny, slik Backblaze ber om, høyst fem ganger.
-  async function send(ny,b,hoder,stopp,fra){let feilen;for(let i=0;i<5;i++){let a=fra?.a;try{a=a||await ny();if(fra)fra.a=a;return await hent(a.uploadUrl,{headers:{authorization:a.authorizationToken,'content-type':'application/octet-stream',...hoder},body:b},stopp,6e5)}catch(e){if(fra)fra.a=null;if(!e.sky||!['nett','utlopt'].includes(e.sky)||e.status===400)throw e;feilen=e;await new Promise(r=>setTimeout(r,(d.pause??1e3)*2**i));if(stopp.aborted)throw Error('STOPPET')}}throw feilen.sky==='utlopt'?feil('nett'):feilen}
+  async function send(ny,b,hoder,stopp,fra){let feilen;for(let i=0;i<5;i++){let a=fra?.a;try{a=a||await ny();if(fra){fra.a=a;fra.n=i}return await hent(a.uploadUrl,{headers:{authorization:a.authorizationToken,'content-type':'application/octet-stream',...hoder},body:b},stopp,6e5)}catch(e){if(fra)fra.a=null;if(!e.sky||!['nett','utlopt'].includes(e.sky)||e.status===400||fra?.en&&a&&!e.status)throw e;feilen=e;await new Promise(r=>setTimeout(r,(d.pause??1e3)*2**i));if(stopp.aborted)throw Error('STOPPET')}}throw feilen.sky==='utlopt'?feil('nett'):feilen}
   async function last(x,k,f,stopp,pst){
     const n=x.id+'|'+k,h=await P.open(f,'r');try{
       const s=await h.stat(),navn=navnFor(x,f);if(!s.size)throw Error('EINVAL: empty');
       let H=D.halv[n];if(H&&(H.b!==s.size||H.mt!==Math.round(s.mtimeMs)||H.navn!==navn)){await avbryt(H.id,stopp);delete D.halv[n];lagre();H=null}
-      if(brukt()-(H?halvt(H):0)+s.size>D.tak*GB)return; // Taket er senket imens. Neste runde regner på nytt.
+      const plass=()=>brukt()-(H?halvt(H):0)+s.size<=D.tak*GB;if(!plass())return; // Taket er senket imens. Neste runde regner på nytt.
+      const sjekk=()=>{const y=opptak.liste().find(y=>y.id===x.id);if(!y||!skal(y)||k==='k'&&!D.kam||!plass())naa?.c.abort();if(stopp.aborted)throw Error('STOPPET')};sjekk();
       const lesDel=async(fra,til)=>{const b=Buffer.allocUnsafe(til-fra);let i=0;while(i<b.length){const{bytesRead:r}=await h.read(b,i,b.length-i,fra+i);if(!r)throw Error('EINVAL: the file changed');i+=r}return b};
-      if(s.size<=DEL){const b=await lesDel(0,s.size),r=await send(()=>kall('b2_get_upload_url',o=>({bucketId:o.bid}),stopp),b,{'x-bz-file-name':navn.split('/').map(encodeURIComponent).join('/'),'content-type':'video/mp4','x-bz-content-sha1':sha(b),'x-bz-info-maya':encodeURIComponent(n)},stopp);return ferdig(n,r,navn,s.size)}
+      if(s.size<=DEL){const b=await lesDel(0,s.size),en={en:true};usikker();const r=await send(()=>kall('b2_get_upload_url',o=>({bucketId:o.bid}),stopp),b,{'x-bz-file-name':navn.split('/').map(encodeURIComponent).join('/'),'content-type':'video/mp4','x-bz-content-sha1':sha(b),'x-bz-info-maya':encodeURIComponent(n)},stopp,en);return ferdig(n,r,navn,s.size,en.n>0)}
       if(!H){const r=await kall('b2_start_large_file',o=>({bucketId:o.bid,fileName:navn,contentType:'video/mp4',fileInfo:{maya:n}}),stopp);H=D.halv[n]={id:r.fileId,navn,b:s.size,mt:Math.round(s.mtimeMs),sha:[],del:DEL};lagre()}
       const antall=Math.ceil(s.size/H.del),url={};
-      try{while(H.sha.length<antall){const i=H.sha.length,b=await lesDel(i*H.del,Math.min(s.size,(i+1)*H.del)),q=sha(b);if(stopp.aborted)throw Error('STOPPET');await send(()=>kall('b2_get_upload_part_url',()=>({fileId:H.id}),stopp),b,{'x-bz-part-number':String(i+1),'x-bz-content-sha1':q},stopp,url);H.sha.push(q);lagre();pst(H.sha.length/antall);si()}
-        const efter=await h.stat();if(efter.size!==s.size||Math.round(efter.mtimeMs)!==H.mt)throw Error('EINVAL: the file changed');
+      try{while(H.sha.length<antall){sjekk();const i=H.sha.length,b=await lesDel(i*H.del,Math.min(s.size,(i+1)*H.del)),q=sha(b);if(stopp.aborted)throw Error('STOPPET');await send(()=>kall('b2_get_upload_part_url',()=>({fileId:H.id}),stopp),b,{'x-bz-part-number':String(i+1),'x-bz-content-sha1':q},stopp,url);H.sha.push(q);lagre();pst(H.sha.length/antall);si()}
+        const efter=await h.stat();if(efter.size!==s.size||Math.round(efter.mtimeMs)!==H.mt)throw Error('EINVAL: the file changed');sjekk();usikker();
         ferdig(n,await kall('b2_finish_large_file',()=>({fileId:H.id,partSha1Array:H.sha}),stopp),navn,s.size)}
       catch(e){if(e.status===400||e.status===404||/^EINVAL/.test(e.message)){/* Den halve filen finnes ikke lenger der, eller klippet er endret. Begynn på nytt neste gang. */delete D.halv[n];lagre()}throw e}
     }finally{await h.close()}}
+  // Kommer ikke svaret fram, kan filen likevel ligge der. Da hentes listen først neste gang, så den ikke lastes opp én gang til og går over taket.
+  const usikker=()=>{D.usikker=true;lagre()};
   // Først når Backblaze svarer med samme størrelse, regnes filen som kopiert.
-  const ferdig=(n,r,navn,b)=>{if(!r.fileId||+r.contentLength!==b)throw feil('nett');delete D.halv[n];D.opp[n]=[navn,r.fileId,b];lagre();logg(`copied ${n.split('|')[0]}, ${(b/1e6).toFixed(0)} MB`);si()};
+  const ferdig=(n,r,navn,b,flere=false)=>{if(!r.fileId||+r.contentLength!==b)throw feil('nett');delete D.halv[n];D.opp[n]=[navn,r.fileId,b];D.usikker=flere;lagre();logg(`copied ${n.split('|')[0]}, ${(b/1e6).toFixed(0)} MB`);si()};
   /* ---------- Fra Settings og Clips ---------- */
   const settNokkel=async t=>{
-    if(!t){gang++;okt=null;laas.slett(NOKKEL);D={...D,bok:'',bid:'',opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0};lagre();vent=[];full=0;si();d.runde?.();return true}
+    if(!t){gang++;bryt(()=>true);okt=null;laas.slett(NOKKEL);D={...D,bok:'',bid:'',opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0};lagre();vent=[];full=0;si();d.runde?.();return true}
     let n;try{n=JSON.parse(t)}catch{}if(!Array.isArray(n)||!n.every(s=>typeof s==='string')||!gyldig(JSON.stringify(n)))throw feil('form');if(!await laas.kan())throw feil('kryptering');
-    const o=await logginn(n),g=++gang,gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;throw e}if(g!==gang)throw feil('nett');
+    const o=await logginn(n),g=++gang;bryt(()=>true);const gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;throw e}if(g!==gang)throw feil('nett');
     if(!await laas.lagre(NOKKEL,JSON.stringify(n)))throw feil('nett');if(D.bid!==o.bid)Object.assign(D,{opp:{},halv:{},andre:0});Object.assign(D,{bok:b.bucketName,bid:o.bid,lest:0,feil:'',neste:0,forsok:0});lagre();
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
   const slett=async t=>{for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
-  const valg=t=>{const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined)D.kam=o.kam===true;if(D.feil==='tak'){D.feil='';D.neste=0}lagre();si();d.runde?.();return true};
+  const valg=t=>{const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}lagre();si();d.runde?.();return true};
   return{LES:{'sky:':()=>status()},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',finn,kjor}};
 };
