@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T17:51:37Z",
+ "updated": "2026-12-31T17:53:31Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.203.0 on Windows",
-   "updated": "2026-12-31T17:51:19Z",
-   "next": "The New Year badge on January 1",
+   "status": "idle",
+   "doing": "Approved 0.203.0",
+   "updated": "2026-12-31T17:53:30Z",
    "version": "0.203.0",
    "log": [
+    [
+     "working",
+     "Testing 0.203.0 on Windows",
+     "2026-12-31T17:51:19Z"
+    ],
     [
      "waiting",
      "0.202.0 is approved. Checking the New Year badge on January 1",
@@ -175,11 +179,6 @@
      "idle",
      "Approved 0.200.0",
      "2026-12-31T08:39:57Z"
-    ],
-    [
-     "working",
-     "Testing 0.200.0 on Windows",
-     "2026-12-31T07:58:18Z"
     ]
    ]
   },
