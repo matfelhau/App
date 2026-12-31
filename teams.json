@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T04:51:23Z",
+ "updated": "2026-12-31T05:05:21Z",
  "teams": [
   {
    "id": "development",
@@ -426,11 +426,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Achievements opens without loading every time, and real character icons",
-   "updated": "2026-12-31T04:51:19Z",
-   "next": "Hand it to testing",
+   "status": "waiting",
+   "doing": "Character icons, filter icons and faster achievements are with Test",
+   "updated": "2026-12-31T05:05:21Z",
    "log": [
+    [
+     "working",
+     "Achievements opens without loading every time, and real character icons",
+     "2026-12-31T04:51:19Z"
+    ],
     [
      "idle",
      "Went through Overview, Sessions and PC time, 11 mistakes fixed",
@@ -475,11 +479,6 @@
      "waiting",
      "Update fixes delivered, waiting for testing",
      "2026-12-30T12:54:30Z"
-    ],
-    [
-     "working",
-     "Running the last Windows tests of safer updates",
-     "2026-12-30T12:52:36Z"
     ]
    ]
   },
