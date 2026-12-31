@@ -5,7 +5,8 @@
 let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det. Er det avinstallert, huskes id-en sammen med tiden (bid). To spill med samme navn er ett spill i MAYA, med hver sin id.
-const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[],prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x)||(prBid(x).find(id=>prHar(PR?.[id]))||prBid(x)[0]||''):'';
+const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[];
+const prId=x=>x?.k?x.k.find(e=>e.b==='Steam')?.id||steamId(x)||(prBid(x).find(id=>prHar(PR?.[id]))||prBid(x)[0]||''):'';
 const prIder=x=>{const L=x.k.filter(e=>e.b==='Steam').map(e=>e.id);return L.length?[...new Set(L)]:[prId(x)].filter(Boolean)};
 // Spillet en id hører til. Det som ligger på PC-en, går foran det MAYA husker.
 const prSpill=B=>{const M=new Map;for(const x of B)for(const e of x.k)if(e.b==='Steam'&&!M.has(e.id))M.set(e.id,x);for(const x of B)if(!x.k.some(e=>e.b==='Steam')){const id=prId(x);if(id&&!M.has(id))M.set(id,x)}return M};
