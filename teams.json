@@ -1,15 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-31T04:41:29Z",
+ "updated": "2026-12-31T04:51:23Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
-   "updated": "2026-12-30T21:51:11Z",
+   "status": "waiting",
+   "doing": "0.194.0 is with the test team",
+   "updated": "2026-12-31T04:51:19Z",
+   "next": "0.195.0 with the hover fix on Stats",
    "version": "0.194.0",
    "log": [
+    [
+     "idle",
+     "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
+     "2026-12-30T21:51:11Z"
+    ],
     [
      "idle",
      "0.193.0 is out",
@@ -54,21 +60,22 @@
      "working",
      "Testing 0.191.0 while 0.190.0 gets its last checks",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "working",
-     "Putting together 0.190.0 with fixes for Spending and League",
-     "2026-12-30T17:25:12Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Hover på boksene på Stats er rettet, hos Test",
-   "updated": "2026-12-31T04:39:51Z",
+   "status": "working",
+   "doing": "Making the character icons on Stats bigger and sharper",
+   "updated": "2026-12-31T04:51:19Z",
+   "next": "Hand it to testing",
    "log": [
+    [
+     "waiting",
+     "Hover på boksene på Stats er rettet, hos Test",
+     "2026-12-31T04:39:51Z"
+    ],
     [
      "idle",
      "Checked the speed of the newest version. No page is slower.",
@@ -113,11 +120,6 @@
      "waiting",
      "Newer tools for the tests on GitHub are with the test team",
      "2026-12-30T12:52:35Z"
-    ],
-    [
-     "working",
-     "Moving the tests on GitHub to newer tools",
-     "2026-12-30T11:52:05Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing 0.194.0 on every page and on Windows",
-   "updated": "2026-12-31T04:41:29Z",
-   "next": "Give a yes or a no",
+   "doing": "Testing 0.194.0 on Windows, every page is checked",
+   "updated": "2026-12-31T04:51:19Z",
+   "next": "0.195.0",
    "version": "0.194.0",
    "log": [
+    [
+     "working",
+     "Testing 0.194.0 on every page and on Windows",
+     "2026-12-31T04:41:29Z"
+    ],
     [
      "idle",
      "Checked the task names for Codex helpers",
@@ -175,11 +182,6 @@
      "idle",
      "Approved 0.191.0",
      "2026-12-30T18:39:25Z"
-    ],
-    [
-     "idle",
-     "Approved 0.190.0",
-     "2026-12-30T17:52:18Z"
     ]
    ]
   },
@@ -424,11 +426,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Went through Overview, Sessions and PC time, 11 mistakes fixed",
-   "updated": "2026-12-30T18:52:37Z",
-   "version": "0.192.0",
+   "status": "working",
+   "doing": "Achievements opens without loading every time, and real character icons",
+   "updated": "2026-12-31T04:51:19Z",
+   "next": "Hand it to testing",
    "log": [
+    [
+     "idle",
+     "Went through Overview, Sessions and PC time, 11 mistakes fixed",
+     "2026-12-30T18:52:37Z"
+    ],
     [
      "waiting",
      "Session fixes are ready for testing",
@@ -473,22 +480,22 @@
      "working",
      "Running the last Windows tests of safer updates",
      "2026-12-30T12:52:36Z"
-    ],
-    [
-     "waiting",
-     "Safer updates are ready for testing",
-     "2026-12-30T11:43:05Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Went through Gacha and Characters, 13 mistakes fixed",
-   "updated": "2026-12-30T18:52:37Z",
-   "version": "0.192.0",
+   "status": "working",
+   "doing": "Cleaning up Characters: right names, constellations and simpler cards",
+   "updated": "2026-12-31T04:51:19Z",
+   "next": "The whole party in fights",
    "log": [
+    [
+     "idle",
+     "Went through Gacha and Characters, 13 mistakes fixed",
+     "2026-12-30T18:52:37Z"
+    ],
     [
      "idle",
      "Six fixes for recordings and Clips are out in 0.189.0",
@@ -533,11 +540,6 @@
      "working",
      "Running the last tests that never ran on Windows",
      "2026-12-30T08:51:18Z"
-    ],
-    [
-     "idle",
-     "All 44 test parts on Windows pass",
-     "2026-12-30T07:51:41Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -726,10 +728,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Codex helpers show their task name, checked by the test team",
-   "updated": "2026-12-30T21:51:12Z",
+   "doing": "Fixed the check mark on voice command messages",
+   "updated": "2026-12-31T04:51:19Z",
    "version": "0.194.0",
    "log": [
+    [
+     "idle",
+     "Codex helpers show their task name, checked by the test team",
+     "2026-12-30T21:51:12Z"
+    ],
     [
      "idle",
      "Codex helpers now show their task name, with the test team",
@@ -774,11 +781,6 @@
      "waiting",
      "Less power use when MAYA is closed, with Testing",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "idle",
-     "Waiting for a Windows check of a small fix",
-     "2026-12-30T11:41:30Z"
     ]
    ]
   }
