@@ -10,4 +10,4 @@
 @container alsr (max-width:640px){.alsR section[data-alsg=naa]:has([data-alsr$=stjerner]) .sttst{grid-template-columns:1fr 1fr}.alsR section[data-alsg=naa]:has([data-alsr$=stjerner]) .sttst b{font-size:26px;line-height:34px}.kabgr>div{grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding:12px}.kabgr .tkik,.kabgr .tkik img{width:44px;height:44px}}
 @container alsr (max-width:400px){.kabgr{grid-template-columns:minmax(0,1fr)}.kabgn{grid-template-columns:minmax(0,1fr)}}
 /* Tre fakta ved siden av hverandre i et smalt vindu: et langt ord som Remembrance får plass. */
-@container alsr (max-width:480px){.sttop:has(>:last-child:nth-child(3))>div{padding-inline:10px 4px}.sttop:has(>:last-child:nth-child(3)) b{font-size:clamp(14px,4.2cqw,17px);letter-spacing:-.01em}}
+@container alsr (max-width:480px){.sttop:has(>:last-child:nth-child(3)){grid-template-columns:repeat(3,minmax(min-content,1fr))}.sttop:has(>:last-child:nth-child(3))>div{padding-inline:10px 4px}.sttop:has(>:last-child:nth-child(3)) b{font-size:clamp(14px,4.2cqw,17px);letter-spacing:-.01em}}
