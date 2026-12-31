@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-31T06:45:35Z",
+ "updated": "2026-12-31T06:45:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.197.0 is out",
-   "updated": "2026-12-31T06:45:34Z",
+   "status": "working",
+   "doing": "Packing 0.198.0 with more life on Game Market",
+   "updated": "2026-12-31T06:45:39Z",
    "log": [
+    [
+     "idle",
+     "0.197.0 is out",
+     "2026-12-31T06:45:34Z"
+    ],
     [
      "working",
      "Testing 0.197.0 with a new page for each character",
@@ -53,11 +58,6 @@
      "waiting",
      "0.194.0 is with the test team",
      "2026-12-31T04:51:19Z"
-    ],
-    [
-     "idle",
-     "Task names for Codex helpers are in 0.194.0, collecting more before it goes out",
-     "2026-12-30T21:51:11Z"
     ]
    ]
   },
