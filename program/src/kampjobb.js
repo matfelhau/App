@@ -1,15 +1,15 @@
 // Jobben som henter kampene fra ferdige opptak av Honkai: Star Rail. Den går etter at de andre tallene i opptaket er lest, i den samme køen, og stopper når et spill starter.
 // Lesingene ligger i opptak/kamper/<id>.json, slik de sto på skjermen. Ingen bilder lagres. Tallene regnes ut av kamper.js når noen spør.
-const VERSJON=1,SPILL=/star ?rail/i,tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const VERSJON=2,SPILL=/star ?rail/i,tall=Number.isFinite,erO=x=>x&&typeof x==='object'&&!Array.isArray(x);
 module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket,paa,logg})=>{
   const MAPPE=path.join(ROT,'kamper'),fil=(id,del)=>path.join(MAPPE,id+(del?'.del':'')+'.json');let cache=null,skadet=new Set;
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
     for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;M.set(m[1],vask(o))}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}return cache=M};
   // Er et resultat skadet, utelates det, og resten av kampen står.
   const erRes=r=>erO(r)&&tall(r.t)&&(r.noder===undefined||Array.isArray(r.noder)&&r.noder.every(tall))&&['poeng','grad'].every(n=>r[n]===undefined||tall(r[n]))&&['runde','modus'].every(n=>r[n]===undefined||typeof r[n]==='string'),vask=o=>({...o,k:o.k.map(k=>k.res===undefined?k:{...k,res:k.res.filter(erRes)})});
-  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string'))&&(k.lag===undefined||Array.isArray(k.lag)&&k.lag.every(t=>typeof t==='string'))&&(k.sted===undefined||erO(k.sted))&&(k.res===undefined||Array.isArray(k.res)));
+  const gyldig=o=>erO(o)&&tall(o.v)&&tall(o.s)&&tall(o.l)&&typeof o.n==='string'&&Array.isArray(o.k)&&o.k.every(k=>erO(k)&&tall(k.t0)&&k.fps>0&&k.fps<=30&&Number.isInteger(k.n)&&k.n>=0&&k.n<1e6&&erO(k.f)&&Object.values(k.f).every(L=>Array.isArray(L)&&L.every(x=>Array.isArray(x)&&x.length===3&&Number.isInteger(x[0])&&x[0]>=0&&Number.isInteger(x[1])&&typeof x[2]==='string'))&&(k.lag===undefined||Array.isArray(k.lag)&&k.lag.every(t=>typeof t==='string'))&&(k.side===undefined||Array.isArray(k.side)&&k.side.every(erO))&&(k.sted===undefined||erO(k.sted))&&(k.res===undefined||Array.isArray(k.res)));
   const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}/* En økt som er lest og så slettet, dekker fortsatt klippene fra den. */const A=[...L,...alle().values()];return L.filter(x=>SPILL.test(x.n)&&fs.existsSync(x.f)&&!slettet(x.id)&&!((alle().get(x.id)?.v||0)>=VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
-  const jobb={navn:'kamp',etter:['les'],finn:()=>ugjort().map(x=>({for:x.id,v:VERSJON,vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'kamp',etter:['les'],finn:()=>ugjort().map(x=>({for:x.id,v:VERSJON,...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;let A=les(fil(x.id,1));if(A?.v!==VERSJON||!Array.isArray(A.k))A={v:VERSJON,V:null,nr:0,k:[]};
       await kjor({gjor:'kamper',ff:opptak.exe,fil:x.f,l:x.l,V:A.V,fra:A.nr},stopp,m=>{if(m.V)A.V=m.V;if(m.nr!==undefined){A.nr=m.nr+1;if(m.K)A.k.push(m.K)}if(m.pst!==undefined)pst(m.pst);if(m.V||m.nr!==undefined)skriv(fil(x.id,1),A)});
@@ -23,7 +23,9 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
   const finnRett=(o,felt,t)=>(Array.isArray(o.rett)?o.rett:[]).filter(r=>r?.felt===felt&&Number.isInteger(r.v)&&Math.abs(r.t-t)<.05).at(-1),rettPoeng=(o,r)=>{const q=finnRett(o,'poeng',r.t);if(!q)return r;const{noder,...x}=r;return{...x,poeng:q.v,rettet:1}};
   const rettet=(o,x)=>{if(!o.rett?.length)return x;const angrep=x.angrep.map(a=>{const q=finnRett(o,'skade',a.t);return q?{...a,v:q.v,rettet:1}:a});return{...x,angrep,skade:angrep.reduce((s,a)=>s+a.v,0)}};
   const rett=(id,felt,t,v)=>{const o=alle().get(id);if(!o||!['skade','poeng'].includes(felt)||!tall(t))throw Error('ENOENT: no such reading');if(!Number.isInteger(v)||v<0||v>1e10)throw Error('EINVAL: number');o.rett=[...(o.rett||[]).filter(r=>!(r.felt===felt&&Math.abs(r.t-t)<.05)),{felt,t,v}];skriv(fil(id),o)};
-  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(x=>rettet(o,x)).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null})),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).map(r=>rettPoeng(o,r)).at(-1)||null,...x})))));
+  // Laget fra siden før kampen må stemme med angrepene i den. Angrep noen som ikke er med der, ble laget byttet etterpå, og da vises det ikke.
+  const lagAv=(k,x)=>{const L=(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null}));return k.side&&L.every(l=>l.id)&&x.angrep.some(a=>a.hvem&&!L.some(l=>l.id===a.hvem))?[]:L};
+  const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(x=>rettet(o,x)).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:lagAv(k,x),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).map(r=>rettPoeng(o,r)).at(-1)||null,...x})))));
   return{jobb,VERSJON,kamper,rett,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries(alle()),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),

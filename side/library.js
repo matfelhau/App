@@ -58,7 +58,7 @@ function spillKnapp(x,stor=false){
   if(steamId(x)&&(!x.v?.d||info?.disks?.some(d=>x.v.d.toLowerCase().startsWith(String(d[0]).toLowerCase()))))return b('installer',ic('download')+'Install',`aria-label="Install ${esc(visX(x))} from Steam"`);if(x.s!=='ok')return ro(ikkeT(x));
   const t=START.get(x.id),s=t?(Date.now()-t)/1e3:1e9;if(kjorer(x)){if(START.delete(x.id))stFerdig.set(x.id,Date.now());return ro('Running')}
   if(x.v&&!x.v.b&&!x.v.u&&!startKommando(x.v))return''; // lagt til for hånd eller funnet på navnet, uten noe å starte
-  if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?H==='HoYoPlay'?'Open HoYoPlay':'Open launcher':ic('play')+'Play',`aria-label="Open ${H} for ${esc(visX(x))}" title="Opens ${H}, where you start the game"`)}
+  if(H){if(s<5)return b('spillstart','Opening','disabled');return b('spillstart',stor?H.startsWith('the ')?'Open launcher':'Open '+H:ic('play')+'Play',`aria-label="Open ${H} for ${esc(visX(x))}" title="Opens ${H}, where you start the game"`)}
   if(s<(child?30:10))return b('spillstart','Starting','disabled');
   if(child&&s<120&&has(HJEM,x.v.b)&&start.some(a=>HJEM[x.v.b].test(a.n)))return b('butikk',`Check ${x.v.b}`,`title="Still starting. ${x.v.b} may be updating the game, or Windows may be asking for permission."`);
   return b('spillstart',ic('play')+'Play',`aria-label="Play ${esc(visX(x))}"`);
@@ -83,7 +83,7 @@ function startSpill(x,e=x.v,nei){
   if(!e.u&&kjorer(x))return say(`${visX(x)} is already running.`),false;if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return true;
   if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},false,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});if(!e.u&&erNte(x.n)&&!drnGaar())say('Press Start in the NTE launcher.');draw();return true;
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
