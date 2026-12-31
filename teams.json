@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T04:39:52Z",
+ "updated": "2026-12-31T04:41:29Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Checked the task names for Codex helpers",
-   "updated": "2026-12-30T21:51:12Z",
-   "next": "The new year badge on January 1",
+   "status": "working",
+   "doing": "Testing 0.194.0 on every page and on Windows",
+   "updated": "2026-12-31T04:41:29Z",
+   "next": "Give a yes or a no",
+   "version": "0.194.0",
    "log": [
+    [
+     "idle",
+     "Checked the task names for Codex helpers",
+     "2026-12-30T21:51:12Z"
+    ],
     [
      "working",
      "Testing task names for Codex helpers on Windows",
@@ -174,11 +180,6 @@
      "idle",
      "Approved 0.190.0",
      "2026-12-30T17:52:18Z"
-    ],
-    [
-     "working",
-     "Running the last Windows tests of 0.190.0",
-     "2026-12-30T17:51:30Z"
     ]
    ]
   },
