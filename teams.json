@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T05:36:08Z",
+ "updated": "2026-12-31T05:39:38Z",
  "teams": [
   {
    "id": "development",
@@ -424,9 +424,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Character icons, filter icons and faster achievements are with Test",
-   "updated": "2026-12-31T05:05:21Z",
+   "doing": "Pages show what was saved last at once. Waiting for testing.",
+   "updated": "2026-12-31T05:39:37Z",
    "log": [
+    [
+     "waiting",
+     "Character icons, filter icons and faster achievements are with Test",
+     "2026-12-31T05:05:21Z"
+    ],
     [
      "working",
      "Achievements opens without loading every time, and real character icons",
@@ -471,11 +476,6 @@
      "idle",
      "Safer updates are out in 0.183.0",
      "2026-12-30T13:51:16Z"
-    ],
-    [
-     "waiting",
-     "Update fixes delivered, waiting for testing",
-     "2026-12-30T12:54:30Z"
     ]
    ]
   },
