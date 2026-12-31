@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-31T11:22:19Z",
+ "updated": "2026-12-31T11:51:19Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.201.0 is out",
-   "updated": "2026-12-31T10:51:26Z",
+   "status": "working",
+   "doing": "Testing the package for 0.202.0",
+   "updated": "2026-12-31T11:51:16Z",
+   "next": "Hand it to testing",
+   "version": "0.202.0",
    "log": [
+    [
+     "idle",
+     "0.201.0 is out",
+     "2026-12-31T10:51:26Z"
+    ],
     [
      "waiting",
      "Collecting changes for the next release",
@@ -53,11 +60,6 @@
      "idle",
      "0.199.0 is out",
      "2026-12-31T07:52:12Z"
-    ],
-    [
-     "waiting",
-     "0.198.0 is out. 0.199.0 with official game icons is in testing",
-     "2026-12-31T07:51:16Z"
     ]
    ]
   },
@@ -125,9 +127,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "waiting",
-   "doing": "0.201.0 is approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T10:51:26Z",
+   "doing": "The faster start is approved. Waiting for 0.202.0",
+   "updated": "2026-12-31T11:51:16Z",
+   "next": "The New Year badge on January 1",
+   "version": "0.202.0",
    "log": [
+    [
+     "waiting",
+     "0.201.0 is approved. Checking the New Year badge on January 1",
+     "2026-12-31T10:51:26Z"
+    ],
     [
      "idle",
      "Approved 0.201.0",
@@ -172,11 +181,6 @@
      "idle",
      "Approved 0.198.0",
      "2026-12-31T07:18:04Z"
-    ],
-    [
-     "working",
-     "Testing 0.198.0 on Windows",
-     "2026-12-31T06:59:58Z"
     ]
    ]
   },
