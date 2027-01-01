@@ -3,14 +3,25 @@
 // Feltet er hele bunnlinjen (tegnStatus i ramme.js). Spiller ingenting, står den siste sangen der. MUS er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re: 'None'|'List'|'Track', bilde: Image eller null}, eller null når ingenting spilles.
 let MUS=null,musGang=false,musN='',musVil={},musByttT=0,musSett=false;try{musSett=localStorage.getItem('altmulig-mussett')==='1'}catch{}
 const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks()};
-const musTid=()=>MUS?Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0)):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
-const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null].join('\n');
+const musTid=()=>MUS?Math.max(0,Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0))):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
+const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null,Math.round(m.d)].join('\n');
+// Det Windows sa sist, før noe ble rettet her: {t, a, p, d, s, at}. musTomT er når navnet ble borte, musVent når lesingen sist ikke var i gang, og musBak er hvor lenge plassen kan være den forrige sangens.
+let musRaa=null,musBak=0,musTomT=0,musVent=0;
 async function musHent(){
   if(musGang||!own||!document.querySelector('[data-musikk]')||document.hidden)return;musGang=true;let straks=false;
   // Kjernen svarer når noe er nytt (n er nummeret på svaret), så da spør vi igjen med en gang. En eldre kjerne har ikke nummer, og spørres hvert andre sekund.
-  try{const o=JSON.parse(await desk.fs.readFile('musikk:'+musN,'utf8'));musN=Number.isSafeInteger(o.n)?o.n:'';straks=musN!=='';if(o.s==='venter')return;const før=MUS&&musNk(MUS);
+  try{const o=JSON.parse(await desk.fs.readFile('musikk:'+musN,'utf8'));musN=Number.isSafeInteger(o.n)?o.n:'';straks=musN!=='';if(o.s==='venter'){musVent=Date.now();return}const før=MUS&&musNk(MUS);
+    // Midt i et bytte kan navnet være tomt et øyeblikk. Da står den forrige, så linjen ikke blinker. Er det borte i halvannet sekund, er sangen det også.
+    if(['spiller','pause'].includes(o.s)&&!o.t&&MUS){if(!musTomT){musTomT=Date.now();setTimeout(()=>{if(musTomT&&MUS){MUS=null;musVed()}},1500)}return}musTomT=0;
     if(!['spiller','pause'].includes(o.s)||!o.t){if(MUS){MUS=null;musVed()}return}
-    const ny={s:o.s,t:String(o.t),a:String(o.a||''),al:String(o.al||''),p:+o.p||0,d:+o.d||0,k:Array.isArray(o.k)?o.k.map(Boolean):[],sh:o.sh===true,re:['List','Track'].includes(o.re)?o.re:'None',at:+o.at||Date.now(),nr:+o.nr||0,v:Number.isFinite(o.v)?Math.max(0,Math.min(100,o.v)):null,vm:o.vm===true,n:musN,bilde:MUS&&MUS.nr===o.nr?MUS.bilde:null};if(!lstSpurt){lstSpurt=true;lstSjekk()}else if(lstKo())Object.assign(ny,lstOver(ny));
+    const ny={s:o.s,t:String(o.t),a:String(o.a||''),al:String(o.al||''),p:+o.p||0,d:+o.d||0,k:Array.isArray(o.k)?o.k.map(Boolean):[],sh:o.sh===true,re:['List','Track'].includes(o.re)?o.re:'None',at:+o.at||Date.now(),nr:+o.nr||0,v:Number.isFinite(o.v)?Math.max(0,Math.min(100,o.v)):null,vm:o.vm===true,n:musN,bilde:MUS&&MUS.nr===o.nr&&MUS.t===String(o.t)?MUS.bilde:null};if(!lstSpurt){lstSpurt=true;lstSjekk()}else if(lstKo())Object.assign(ny,lstOver(ny));
+    // Windows kan gi det nye navnet før den nye plassen. Går tiden videre der den forrige var, eller står den på slutten, begynner den nye på null til plassen er her, i høyst halvannet sekund.
+    const f=musRaa,samme=!!f&&f.t===ny.t&&f.a===ny.a,gikk=f?Math.min(f.d||1/0,f.p+(f.s==='spiller'?(ny.at-f.at)/1e3:0)):0;musRaa={t:ny.t,a:ny.a,p:ny.p,d:ny.d,s:ny.s,at:ny.at};
+    if(f&&MUS&&ny.p>3&&(Math.abs(ny.p-gikk)<1.5||!samme&&ny.p>=ny.d-.5&&ny.d>0)&&(!samme||Date.now()<musBak)){if(samme){ny.p=musTid();ny.at=Date.now()}else{ny.p=0;if(Date.now()>=musBak)musBak=Date.now()+1500}}else musBak=0;
+    // Rett etter en pause kan hele pausen være regnet med i plassen. Da gjelder vår egen tid en liten stund, som etter spoling.
+    if(samme&&f.s==='pause'&&ny.s==='spiller'&&ny.at-f.at<5e3&&!musHold)musHold={til:Date.now()+2500};
+    // Starter lesingen på nytt, kommer volumet et par sekunder etter sangen. Det står imens.
+    if(ny.v===null&&MUS&&MUS.v!==null&&Date.now()-musVent<8e3){ny.v=MUS.v;ny.vm=MUS.vm}
     // Det du nettopp trykket på, står til Spotify har svart, i høyst 2,5 sekunder. Sier Spotify noe annet da, gjelder det.
     for(const k in musVil){const[v,til]=musVil[k];if(Date.now()>til)delete musVil[k];else if(ny[k]!==v){ny[k]=v;if(k==='s'&&MUS){ny.p=musTid();ny.at=Date.now()}}else if(k!=='v')delete musVil[k]}
     if(musByttT&&MUS&&(ny.t!==MUS.t||ny.a!==MUS.a))musByttT=0;
@@ -46,9 +57,11 @@ function musFelt(e,maalere='',sier=''){
   // Tre deler: sangen til venstre, knappene over tiden i midten, og teksten, lyden og PC-en til høyre.
   return`<div class="mzz" role="group" aria-label="Playing now"><span class="mzb" data-nk="mzb${M.nr}">${M.bilde?.naturalWidth?'':ico('Spotify')}</span><div class="mzt"><b class="el" title="${esc(M.t)}">${esc(M.t)}</b>${M.a?`<button class="el mza" data-do="musartist" title="Open ${esc(M.a)}">${esc(M.a)}</button>`:''}</div>${M.bilde?.naturalWidth?`<button class="mzo" data-do="musapne" aria-label="Open Spotify" title="Open Spotify">${ico('Spotify')}</button>`:''}${M.a?`<button class="mzk lstn" data-do="lstnaa" aria-label="Add to playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button>`:''}</div><div class="mzm" role="group" aria-label="Spotify"><div class="mzn">${M.k[4]?b('shuffle','mustilf','Shuffle',true,'valg',M.sh):''}${b('skip-back','musforrige','Previous song',M.k[0])}${b(sp?'pause':'play','muspause',sp?'Pause':'Play',M.k[1],'stor')}${b('skip-forward','musneste','Next song',M.k[2])}${M.k[5]?b(M.re==='Track'?'repeat-1':'repeat','musgjenta',{None:'Repeat',List:'Repeat: all',Track:'Repeat: this song'}[M.re],true,'valg',M.re!=='None'):''}</div>${M.d>0?`<div class="mzl"><span></span><u ${M.k[3]?`class="spol" id="musspol" role="slider" tabindex="0" aria-label="Where you are in the song" aria-valuemin="0" aria-valuemax="${Math.round(M.d)}"`:''}><i></i>${M.k[3]?'<s aria-hidden="true"></s>':''}</u><span></span></div>`:''}</div><div class="mzh"><button class="mzy" id="lyrk" data-do="lyr" aria-pressed="${lyrApen}" aria-label="Lyrics" title="Lyrics">${ic('mic-vocal')}<span>Lyrics</span></button>${musVolum(M)}${sier}${maalere}</div>`;
 }
+// Sangen skulle vært slutt for en stund siden, og Windows er ikke spurt etter det, som når et spill har dekket MAYA. Da er navnet svakere til det nye er her.
+const musGammel=()=>MUS.s==='spiller'&&MUS.d>0&&Date.now()-MUS.at>(MUS.d-MUS.p)*1e3+8e3;
 // Bildet og tiden settes inn etterpå, så linjen ikke tegnes på nytt hvert sekund.
 function musFyll(){
-  if(!MUS)return;musVolFyll();document.querySelector('#slin .mzz')?.classList.toggle('byttes',!!musByttT&&Date.now()-musByttT<3e3);const b=document.querySelector('#slin .mzb'),t=document.querySelector('#slin .mzl');if(b&&MUS.bilde?.naturalWidth&&b.firstChild!==MUS.bilde)b.replaceChildren(MUS.bilde);
+  if(!MUS)return;musVolFyll();document.querySelector('#slin .mzz')?.classList.toggle('byttes',!!musByttT&&Date.now()-musByttT<3e3||musGammel());const b=document.querySelector('#slin .mzb'),t=document.querySelector('#slin .mzl');if(b&&MUS.bilde?.naturalWidth&&b.firstChild!==MUS.bilde)b.replaceChildren(MUS.bilde);
   if(t){const n=musDra??musTid(),u=t.children[1];if(u.id){u.setAttribute('aria-valuenow',Math.round(n));u.setAttribute('aria-valuetext',`${musKlokke(n)} of ${musKlokke(MUS.d)}`)}t.children[0].textContent=musKlokke(n);t.children[2].textContent=musKlokke(MUS.d);t.querySelector('i').style.width=Math.min(100,n/MUS.d*100)+'%'}
 }
 // Spoling: dra eller trykk på linjen, eller bruk piltastene. Det sendes først når du slipper.
@@ -75,6 +88,6 @@ document.addEventListener('input',e=>{if(e.target.id!=='musvol')return;if(volDra
 document.addEventListener('pointerdown',e=>{if(e.target.id==='musvol'&&MUS){volHusk();volDra=volNaa()}});for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{if(volDra!==null){volDra=null;volRort=0;if(MUS?.v>0)volHusk();tegnStatus()}});
 document.addEventListener('wheel',e=>{if(!MUS||MUS.v===null||!e.deltaY||e.ctrlKey||!e.target.closest?.('.mzv'))return;e.preventDefault();volSett(volNaa()+(e.deltaY<0?5:-5))},{passive:false});
 // Klokkene går bare mens det er noe å spørre om, og bare mens sangen vises.
-let musT1=0,musT2=0;
+let musT1=0,musT2=0;addEventListener('focus',()=>musHent());document.addEventListener('visibilitychange',()=>musHent()); // tilbake i MAYA spørres det med en gang
 const musKlokker=(spor,vis)=>{if(spor&&!musT1)musT1=setInterval(musHent,2e3);else if(!spor&&musT1)musT1=clearInterval(musT1)||0;if(vis&&!musT2)musT2=setInterval(musFyll,1e3);else if(!vis&&musT2)musT2=clearInterval(musT2)||0};
 const musHint=()=>!musSett&&own&&!demo&&store.musikk!==false&&musApen()&&!MUS?`<button data-do="mushjelp">${ic('music')}<span>No music from Spotify</span></button>`:'';
