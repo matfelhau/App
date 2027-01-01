@@ -378,9 +378,9 @@ module.exports=d=>{
   // Codex stopper når MAYA lukkes, og loggen sier bare at svaret ble avbrutt. Derfor husker MAYA hvilke som var i gang, og ber dem gå videre når den er åpen igjen (Mathias 1.1.2027).
   // ai-gaar.json har bare id, tid og tall: {id:{t: sist sett i gang, s: fra AI-sjefen, l: bare lesing, n: ganger tatt opp igjen, b: avbrutt}}. Aldri tekst.
   const GFIL=path.join(DIR,'ai-gaar.json'),BRUTT=new Map,GJENOPPTA='MAYA restarted while you were working on this, and that stopped you. Look at what is already done, and continue from there. Don’t do anything twice.';let lukker=false,gaarSist='';
-  try{for(const[id,g]of Object.entries(JSON.parse(fs.readFileSync(GFIL,'utf8'))))if(ID.test(id)&&g&&Number.isFinite(g.t)&&Date.now()-g.t<6048e5&&BRUTT.size<100)BRUTT.set(id,{t:g.t,s:g.s===true,l:g.l===true,n:Number.isInteger(g.n)?g.n:0,b:g.b===true})}catch{}
+  try{for(const[id,g]of Object.entries(JSON.parse(fs.readFileSync(GFIL,'utf8'))))if(ID.test(id)&&g&&Number.isFinite(g.t)&&Date.now()-g.t<6048e5&&BRUTT.size<100)BRUTT.set(id,{t:g.t,s:g.s===true,l:g.l===true,n:Number.isInteger(g.n)?g.n:0,b:g.b===true})}catch(e){if(e.code==='ENOENT')gaarSist='{}'/* Ingenting å skrive før noe er i gang. */}
   function gaarSkriv(){if(lukker)return;const nå=Date.now(),ut={};for(const[id,g]of BRUTT)ut[id]=g;for(const[id,g]of G)if(g.p&&!g.stoppet&&!g.ko&&!g.slutta&&g.id===id)ut[id]={t:nå,s:g.fraSjef===true,l:g.les===true,n:g.igjen||0};
-    const t=JSON.stringify(ut);if(t===gaarSist||t==='{}'&&!gaarSist&&!fs.existsSync(GFIL))return;try{fs.writeFileSync(GFIL+'.tmp',t,{mode:0o600});fs.renameSync(GFIL+'.tmp',GFIL);gaarSist=t}catch{}}
+    const t=JSON.stringify(ut);if(t===gaarSist)return;try{fs.writeFileSync(GFIL+'.tmp',t,{mode:0o600});fs.renameSync(GFIL+'.tmp',GFIL);gaarSist=t}catch{}}
   setInterval(gaarSkriv,d.gaarHvert||3e4).unref?.();
   // En gang etter start. Er det over en halvtime siden, eller har den alt blitt tatt opp igjen to ganger, står den bare som avbrutt, så kvoten ikke brukes uten at du vet det.
   const gjenoppta=async()=>{const fra=Date.now(),L=[...BRUTT].filter(([,g])=>!g.b);for(const[,g]of L)if(fra-g.t>18e5||g.n>=2)g.b=true;
