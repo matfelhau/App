@@ -87,9 +87,9 @@ const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')
 function startSpill(x,e=x.v,nei){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`),true;
   if(!e.u&&kjorer(x))return say(`${visX(x)} is already running.`),false;if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return true;
-  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},false,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
+  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},true,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(lnFeil(visX(x),f,c[1].at(-1)));nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
