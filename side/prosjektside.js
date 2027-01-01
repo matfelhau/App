@@ -1,6 +1,6 @@
 /* Siden for ett prosjekt på AI-siden: Chats (aprChats i aiprosjekt.js), Ideas, Issues og Time. Settes inn foran start.js av build.py.
    Ideas og Issues er de samme fanene som på AI-siden, men låst til dette prosjektet (ideP i ideer.js og skVelg i saker.js spør pjsI). */
-const PJSFANER={naa:['Chats','message-circle'],ideer:['Ideas','lightbulb'],saker:['Issues','git-branch'],tid:['Time','trending-up']};
+const PJSFANER={naa:['Chats','message-circle'],frem:['Progress','layout-grid'],ideer:['Ideas','lightbulb'],saker:['Issues','git-branch'],tid:['Time','trending-up']};
 // PJSE={prosjekt: {st, L: [[nummer, når, teksten]]}} fra core.js. Teksten er skrevet av andre og vises som ren tekst.
 let pjsFane='naa',pjsW='',pjsMer=false;const PJSE=new Map,pjsHenter=new Set;
 const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer()&&!beT(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=false;ideBilderBort()}return pjsFane};
@@ -40,9 +40,9 @@ function pjsTid(v){
 /* ---------- Siden ---------- */
 function aiProSide(v){
   const f=pjsF();if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&v.w!==APRMAYA&&!PJSE.has(v.w))setTimeout(pjsHent);
-  const maya=aprErMaya(v.w),lager=pjsLager(),ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
+  const maya=aprErMaya(v.w),lager=pjsLager(),ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>k==='frem'?maya:v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
   return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}"${k==='ideer'?aiStiHint(v.w):''}>${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
-   (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):aprChats(v));
+   (f==='frem'&&maya?frFane():f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):aprChats(v));
 }
 const pjsCtl=()=>({tid:pcPeriode,ideer:ideKnapp})[pjsF()]?.()||'';
-const PJSDO={pjsfane:k=>{if(!has(PJSFANER,k))return;pjsF();pjsFane=k;skLukkAlt();ideApen='';draw();if(k==='saker')skHent();if(k==='naa')pjsHent()},pjsmer:()=>{pjsMer=!pjsMer;draw()}};
+const PJSDO={pjsfane:k=>{if(!has(PJSFANER,k))return;pjsF();pjsFane=k;skLukkAlt();ideApen='';draw();if(k==='saker')skHent();if(k==='naa')pjsHent();if(k==='frem')miSe()},pjsmer:()=>{pjsMer=!pjsMer;draw()}};
