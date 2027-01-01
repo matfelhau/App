@@ -175,9 +175,14 @@ function lstKoble(l){
 function lstFlytt(l,fra,til){if(til<0||til>=l.s.length||fra===til)return;const S=[...l.s];S.splice(til,0,...S.splice(fra,1));l.s=S;save();draw()}
 // Fra menyen: markøren følger sangen ett hakk opp eller ned, og blir ellers på plassen den sto på.
 const lstMenyFlytt=(l,i,til)=>{lstFlytt(l,i,til);const q=k=>document.querySelector(`[data-lstd="${k}"]`);(Math.abs(til-i)===1&&q(til)||q(i))?.focus({preventScroll:true})};
+// Drar du en av flere valgte sanger, går alle samlet, i den rekkefølgen de står. Plassen er mellomrommet du slipper i.
+function lstFlyttFlere(l,I,plass){
+  const V=new Set(I),S=l.s.filter((_,i)=>!V.has(i));S.splice(plass-I.filter(i=>i<plass).length,0,...I.map(i=>l.s[i]));if(S.every((x,i)=>x===l.s[i]))return;const før=l.s.map(lstNk);l.s=S;
+  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){const P=new Map(før.map((k,i)=>[k,i])),p=x=>P.get(lstNk(x))??1e9;q.s=[...q.s].sort((a,b)=>p(a)-p(b))}};save();draw();say(`${fl(I.length,'song')} moved.`,true);
+}
 const lstMaal=y=>{const R=[...document.querySelectorAll('.lstl>li')];let i=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(i<0)i=R.length;return{R,i}};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;lstDra={fra:+b.dataset.lstd,y:e.clientY,nå:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
-const lstMerkes=()=>{const{R,i}=lstMaal(lstDra.nå);lstDra.i=i;R.forEach((r,j)=>{r.classList.toggle('dras',j===lstDra.fra);r.classList.toggle('her',j===i);r.classList.toggle('sist',i===R.length&&j===i-1)})};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;const I=lvgHer();lstDra={fra:+b.dataset.lstd,med:I.length>1&&I.includes(+b.dataset.lstd)?I:null,y:e.clientY,nå:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
+const lstMerkes=()=>{const{R,i}=lstMaal(lstDra.nå);lstDra.i=i;R.forEach((r,j)=>{r.classList.toggle('dras',lstDra.med?lstDra.med.includes(j):j===lstDra.fra);r.classList.toggle('her',j===i);r.classList.toggle('sist',i===R.length&&j===i-1)})};
 // Nær kanten ruller listen av seg selv, fortere jo nærmere, men bare den veien du har dratt.
 function lstKant(){
   const d=lstDra;if(!d||d.i===null)return;const b=$('main').getBoundingClientRect(),ned=d.nå-Math.min(b.bottom,innerHeight)+60,opp=b.top+60-d.nå,v=ned>0&&d.nå>d.y?ned:opp>0&&d.nå<d.y?-opp:0;if(v)$('main').scrollTop+=Math.sign(v)*Math.ceil(Math.min(60,Math.abs(v))/4);d.takt=requestAnimationFrame(lstKant);
@@ -185,7 +190,7 @@ function lstKant(){
 document.addEventListener('pointermove',e=>{if(!lstDra)return;lstDra.nå=e.clientY;if(lstDra.i===null&&Math.abs(e.clientY-lstDra.y)<5)return;lstMerkes();if(!lstDra.takt)lstDra.takt=requestAnimationFrame(lstKant)});
 // Ruller siden mens du holder en sang, står musa over en annen rad.
 document.addEventListener('scroll',()=>{if(lstDra&&lstDra.i!==null)lstMerkes()},{capture:true,passive:true});
-const lstSlipp=e=>{const d=lstDra;lstDra=null;if(!d||d.i===null)return;cancelAnimationFrame(d.takt);if(e.type==='pointerup')d.i=lstMaal(e.clientY).i;for(const r of document.querySelectorAll('.lstl>li'))r.classList.remove('dras','her','sist');lstSist=d.fra;setTimeout(()=>lstSist='',0);const l=lstHer();if(l&&e.type==='pointerup')lstFlytt(l,d.fra,d.i>d.fra?d.i-1:d.i)};
+const lstSlipp=e=>{const d=lstDra;lstDra=null;if(!d||d.i===null)return;cancelAnimationFrame(d.takt);if(e.type==='pointerup')d.i=lstMaal(e.clientY).i;for(const r of document.querySelectorAll('.lstl>li'))r.classList.remove('dras','her','sist');lstSist=d.fra;setTimeout(()=>lstSist='',0);const l=lstHer();if(l&&e.type==='pointerup')d.med?lstFlyttFlere(l,d.med,d.i):lstFlytt(l,d.fra,d.i>d.fra?d.i-1:d.i)};
 document.addEventListener('pointerup',lstSlipp);document.addEventListener('pointercancel',lstSlipp);
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-lstd]'),l=b&&lstHer(),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!l||!d||venterPåFil()||$('smeny'))return;e.preventDefault();const i=+b.dataset.lstd;lstFlytt(l,i,i+d);document.querySelector(`[data-lstd="${Math.max(0,Math.min(l.s.length-1,i+d))}"]`)?.focus()});
 
