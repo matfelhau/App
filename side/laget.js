@@ -5,9 +5,9 @@
 const LTVIS={B:['Wheel','gauge'],A:['Circle','locate-fixed'],C:['Tree','network']};
 const LT=(()=>{
   const X=h=>h.replace(/class="([^"]*)"/g,(m,c)=>`class="${c.split(/\s+/).filter(Boolean).map(x=>x[0]==='~'?x.slice(1):x==='i'||x==='aysp'||x==='el'?x:'lt-'+x).join(' ')}"`),R=()=>$('lagr'),q=(s,r=R())=>r?.querySelector(s),Q=(s,r=R())=>[...r?.querySelectorAll(s)||[]];
-  const NV={c:'Claude',x:'Codex',d:'You'},FARGER=['#2f6df0','#7347d9','#0f8a9d','#c77700','#1c8a55','#d1356f','#d8601b','#148272','#c2409c','#5a6b85'],SVART='light-dark(#1b1b1f,#55565f)';
+  const NV={c:'Claude',x:'Codex',d:'You'},FARGER=['#2f6df0','#7347d9','#0f8a9d','#c77700','#1c8a55','#d1356f','#d8601b','#148272','#c2409c','#5a6b85','#647a12'],SVART='light-dark(#1b1b1f,#55565f)';
   // Teamene til MAYA i skyen har faste tegn. Et nytt team får et felles tegn.
-  const TEAM={development:['hammer',0],'ai page':['sparkles',1],planning:['map',2],ideas:['lightbulb',3],codex:['logo-codex',-1],testing:['circle-check',4],improvement:['gauge',5],clips:['video',6],'game pages':['gamepad-2',1],animation:['zap',8],sessions:['history',7],voice:['mic',5],'music and voice':['music',5],music:['music',5],research:['search',9],'torn and pc time':['clock',2],'pc time':['clock',2]};
+  const TEAM={development:['hammer',0],'ai page':['sparkles',1],planning:['map',2],ideas:['lightbulb',3],codex:['logo-codex',-1],testing:['circle-check',4],improvement:['gauge',5],clips:['video',6],'game pages':['gamepad-2',1],animation:['zap',8],sessions:['history',7],voice:['mic',5],'music and voice':['music',5],music:['music',5],research:['search',9],'torn and pc time':['clock',10],'pc time':['clock',10]};
   /* ---------- Sjefen ---------- */
   let S=[],henter=false,lest=false;const ID=/^[cx][0-9a-f]{12}$/;
   const sjef=w=>S.find(p=>p.w===w)||null,erSjef=id=>S.find(p=>p.id===id||p.G.includes(id))||null;
@@ -52,6 +52,8 @@ const LT=(()=>{
     if(ordW!==v.w){ordW=v.w;ORD=[]}for(const x of[...N].sort((a,b)=>nær(b)-nær(a)||b.t-a.t))if(!ORD.includes(x.k))ORD.push(x.k);ORD=ORD.filter(k=>N.some(x=>x.k===k));
     const med=new Set([...N].sort((a,b)=>nær(b)-nær(a)||b.t-a.t).slice(0,18).map(x=>x.k));return ORD.filter(k=>med.has(k)).map(k=>N.find(x=>x.k===k));
   }
+  // «4 working, 1 needs you»: den som venter på deg, telles ikke som i arbeid.
+  const talt=L=>{const w=L.filter(x=>x.st==='work').length,d=L.filter(x=>x.st==='deg').length;return[w?`${w} working`:'',d?`${d} need${d<2?'s':''} you`:''].filter(Boolean).join(', ')};
   const nær=x=>x.st==='work'||x.st==='deg'?1:0;
   // Chatten sjefen ser på eller ga en oppgave, og alt annet i dag.
   const SIER={start:()=>'Started as the boss',ser:n=>`Looked at ${n}`,oppgave:n=>`Gave ${n} a task`,ferdig:n=>`Checked ${n}, and it is done`,spurte:n=>`Asked you about ${n}`,ikkesendt:n=>`Couldn’t send a task to ${n}`,feil:n=>`Couldn’t check ${n}`,stopp:()=>'Stopped'};
@@ -83,25 +85,28 @@ const LT=(()=>{
   const bue=([x,y],m)=>{const d=Math.hypot(x,y)||1,b=m?8:22,fra=Math.min(.45,(m?37:54)/d),til=Math.max(.55,1-(m?24:31)/d);let o='';for(let i=0;i<=14;i++){const t=fra+(til-fra)*i/14,w=2*t*(1-t)*b;o+=(i?'L':'M')+(t*x-y/d*w).toFixed(1)+' '+(t*y+x/d*w).toFixed(1)}return o};
   const måne=x=>x.H.length?`<span class="hj" style="--n:${x.H.length}">${x.H.map((h,j)=>`<i class="${h[1]}" style="--j:${j}"></i>`).join('')}</span>`:'';
   const node=(x,[a,b,i])=>`<button class="nd ${i?'inne':'ute'} ${nær(x)?'work':''}" ${nid(x)} style="transform:translate(${a.toFixed(1)}px,${b.toFixed(1)}px)" aria-label="${lab(x)}">${ti(x)}${i?måne(x):''}<span class="tx"><b class="el">${esc(x.n)}</b>${i?`<small>${x.s}</small>`:''}</span></button>`;
-  const krets=()=>{C0=[0,0];if(fo&&T(fo))return inni();fo='';const P=PO=plass(),s=smal();return ramme('kA',svg(`<g class="rng">${s?'<circle r="92"/><circle r="153"/>':'<ellipse rx="330" ry="176" cy="8"/><ellipse rx="478" ry="238" cy="4"/>'}</g>${D.N.map(x=>`<path data-l="${esc(x.k)}" class="${nær(x)?'work':''}" d="${bue(P[x.k],s)}"/>`).join('')}`)+bo()+D.N.map(x=>node(x,P[x.k])).join(''))};
+  // Streken til et stille team tegnes ikke når den går bak et team som jobber, eller navnet under det.
+  const bak=(p,P,s)=>W().some(x=>{const q=P[x.k];for(let i=2;i<19;i++){const a=p[0]*i/20-q[0],b=p[1]*i/20-q[1];if(s?Math.hypot(a,b)<28:Math.abs(a)<78&&b>-34&&b<94)return true}return false});
+  const krets=()=>{C0=[0,0];if(fo&&T(fo))return inni();fo='';const P=PO=plass(),s=smal();return ramme('kA',svg(`<g class="rng">${s?'<circle r="92"/><circle r="153"/>':'<ellipse rx="330" ry="176" cy="8"/><ellipse rx="478" ry="238" cy="4"/>'}</g>${D.N.map(x=>`<path data-l="${esc(x.k)}" class="${nær(x)?'work':bak(P[x.k],P,s)?'bak':''}" d="${bue(P[x.k],s)}"/>`).join('')}`)+bo()+D.N.map(x=>node(x,P[x.k])).join(''))};
   const inni=()=>{const x=T(fo),H=x.H,s=smal(),t=s?[0,-136]:[0,-206],n=H.length,f=s?m=>{const a=(20+140*m)*Math.PI/180;return[-Math.cos(a)*118,Math.sin(a)*112+14]}:jevn(2,360,150,172,8,26),P=H.map((h,i)=>f(n===1?.5:i/(n-1)));PO={[fo]:t};
     return ramme('kA inni',svg(`<path data-l="${esc(fo)}" class="work" d="M0 0L${t[0]} ${t[1]}"/>${P.map((p,i)=>`<path class="${H[i][1]==='ok'?'':'work'}" d="${bue(p,s)}"/>`).join('')}`)+`<button class="nd opp" data-do="lagut" style="transform:translate(${t[0]}px,${t[1]}px)" aria-label="Back to everyone"><span class="ti">${lg(D.b)}</span><span class="tx"><b>${D.navn}</b></span></button><div class="bo mid${x.st==='deg'?' deg':''}" id="ltbo"><span>${ti(x)}</span><b>${esc(x.n)}</b><small>${x.s}</small></div>${H.map((h,i)=>`<div class="nd hjn ${h[1]}" style="transform:translate(${P[i][0].toFixed(1)}px,${P[i][1].toFixed(1)}px)"><span class="ti">${h[1]==='ok'?ic('check'):jo}</span><span class="tx"><b>${esc(h[0])}</b><small>${h[1]==='ok'?'Done':'Working'}</small></span></div>`).join('')}<div class="bnn"><button class="~bt" data-do="lagut">${ic('arrow-left')}Everyone</button>${apne(x)}</div>`)};
   /* B: Wheel */
   const stykke=(a,b,r,Ro,g=1.1)=>{if(b-a>=359.9)return`M0 ${-Ro}A${Ro} ${Ro} 0 1 1 -.1 ${-Ro}ZM0 ${-r}A${r} ${r} 0 1 0 .1 ${-r}Z`;const p=(v,x)=>{const t=(v-90)*Math.PI/180;return(Math.cos(t)*x).toFixed(1)+' '+(Math.sin(t)*x).toFixed(1)},i=g*120/r/2,u=g*120/Ro/2,f=b-a>180?1:0;return`M${p(a+u,Ro)}A${Ro} ${Ro} 0 ${f} 1 ${p(b-u,Ro)}L${p(b-i,r)}A${r} ${r} 0 ${f} 0 ${p(a+i,r)}Z`};
+  const merke=(a,b)=>{const t=((a+b)/2-90)*Math.PI/180;return[Math.cos(t)*204,Math.sin(t)*204].map(x=>x.toFixed(1))};
   const hjul=()=>{const s=smal(),z=s?.62:1,cx=s?0:-235;C0=[cx,0];if(vH&&!T(vH))vH='';const w=W(),L=D.N,tot=L.reduce((n,x)=>n+(nær(x)?2.5:1),0)||1;let a=w.length&&L.length>1?-360/tot*1.25:0;PO={};const bitene=L.map(x=>{const b=a+360/tot*(nær(x)?2.5:1),m=(a+b)/2,t=(m-90)*Math.PI/180;PO[x.k]=[cx+Math.cos(t)*150*z,Math.sin(t)*150*z,nær(x),a,b];
-      const o=`<g ${nid(x)} class="sg ${nær(x)?'work':''}${vH&&vH!==x.k?' dim':''}${x.st==='deg'?' deg':''}" style="--q:${x.q}"><path d="${stykke(a,b,92,206)}"/>${nær(x)?x.H.map((h,i)=>{const u=(b-a)/x.H.length;return`<path class="hs ${h[1]}" d="${stykke(a+u*i,a+u*(i+1),213,236)}"/>`}).join(''):''}</g>`;a=b;return o}).join(''),y=vH&&T(vH),V=w.length?w:O().slice(0,6);
+      const o=`<g ${nid(x)} class="sg ${nær(x)?'work':''}${vH&&vH!==x.k?' dim':''}${x.st==='deg'?' deg':''}" style="--q:${x.q}"><path d="${stykke(a,b,92,206)}"/>${nær(x)?x.H.map((h,i)=>{const u=(b-a)/x.H.length;return`<path class="hs ${h[1]}" d="${stykke(a+u*i,a+u*(i+1),213,236)}"/>`}).join(''):''}${x.st==='deg'?`<circle class="mrk" r="10" cx="${merke(a,b)[0]}" cy="${merke(a,b)[1]}"/>`:''}</g>`;a=b;return o}).join(''),y=vH&&T(vH),V=w.length?w:O().slice(0,6);
     return ramme('kC',svg(`<g transform="translate(${cx} 0) scale(${z})"><circle class="nav" r="80"/>${bitene}</g>`)+bo(cx)+L.map(x=>{const p=PO[x.k],bred=p[4]-p[3];return`<button class="nd hn ${p[2]?'inne':'ute'}${bred<26?' trang':''}" ${nid(x)} style="--q:${x.q};--b:${Math.min(230,Math.max(88,bred*1.9)).toFixed()}px;transform:translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)" aria-label="${lab(x)}" title="${esc(x.n)}">${ic(x.i)}${p[2]&&!s&&bred>=40?`<b class="el">${esc(x.n)}</b>`:''}</button>`}).join('')+
       (s?'':`<section class="hl">${y?`<button class="htb" data-do="lagta" data-id="${esc(vH)}">${ic('arrow-left')}<span><b>${esc(y.n)}</b><small>${y.s}</small></span></button>${y.H.map(hr).join('')}${apne(y)}`:V.map(x=>`<button ${nid(x)}>${ti(x,'sm1')}<span><b class="el">${esc(x.n)}</b><small class="el">${x.s}</small></span></button>`).join('')}</section>`))};
   /* C: Tree */
   const kort=x=>{const w=nær(x);return`<button class="tk${w?'':' ro'}${x.st==='deg'?' deg':''}" ${nid(x)}>${ti(x,'sm1')}<span><b>${esc(x.n)}</b><small>${x.s}</small></span>${w&&x.H.length?`<ul>${x.H.map(h=>`<li class="${h[1]}"><i></i>${esc(h[0])}</li>`).join('')}</ul>`:''}</button>`};
   const tre=()=>{const G=[['c',D.N.some(x=>x.k[0]==='t')?'Claude teams':'Claude'],['x','Codex']].map(([g,n])=>[g,n,D.N.filter(x=>x.e===g)]).filter(g=>g[2].length);
-    return`<div class="te${lek()?' hvil':''} g${G.length}" id="ltte"><div class="bk${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo"><button data-do="lagsjef">${lg(D.b)}<span><b>${D.navn}</b><small>${D.sier}</small></span></button></div><div class="gs">${G.map(([g,n,L])=>{const w=L.filter(nær),o=L.filter(x=>!nær(x));return`<section class="g${g}"><h3>${n}<small>${w.length?w.length+' working':'Quiet'}</small></h3><div class="ar">${w.map(kort).join('')}</div>${o.length?`<div class="st">${o.map(x=>`<button ${nid(x)}>${ti(x,'xs')}<span class="el">${esc(x.n)}</span></button>`).join('')}</div>`:''}</section>`}).join('')}</div></div>`};
+    return`<div class="te${lek()?' hvil':''} g${G.length}" id="ltte"><div class="bk${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo"><button data-do="lagsjef">${lg(D.b)}<span><b>${D.navn}</b><small>${D.sier}</small></span></button></div><div class="gs">${G.map(([g,n,L])=>{const w=L.filter(nær),o=L.filter(x=>!nær(x));return`<section class="g${g}"><h3>${n}<small>${talt(L)||'Quiet'}</small></h3><div class="ar">${w.map(kort).join('')}</div>${o.length?`<div class="st">${o.map(x=>`<button ${nid(x)}>${ti(x,'xs')}<span class="el">${esc(x.n)}</span></button>`).join('')}</div>`:''}</section>`}).join('')}</div></div>`};
   // Strekene måles etter at alt har fått plass. offset er i sidens egne mål, også når MAYA er forstørret.
   const pos=(e,r)=>{let x=0,y=0;for(let a=e;a&&a!==r;a=a.offsetParent){x+=a.offsetLeft;y+=a.offsetTop}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
   const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
   function les(v){
-    const p=sjef(v.w),paa=!!p?.paa,N=lag(v),n=N.filter(nær).length,deg=paa&&p.spor;D={w:v.w,p,N,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=NV[D.b];
-    D.sier=!har(p)?n?`${n} working`:'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](p.k):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:n?`${n} working`:'Waits for an answer';D.L=dagen(D.b==='d'?null:p,N);
+    const p=sjef(v.w),paa=!!p?.paa,N=lag(v),deg=paa&&p.spor;D={w:v.w,p,N,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=NV[D.b];
+    D.sier=!har(p)?talt(N)||'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](p.k):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:talt(N)||'Waits for an answer';D.L=dagen(D.b==='d'?null:p,N);
   }
   const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
   function inn(){return D.N.length?TEGN[vis()]()+dagHtml():empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
@@ -152,7 +157,7 @@ const LT=(()=>{
     if(!L.length)return;if(rolig()){for(const[k,,,,,t]of L)settA(k,[t[0],t[1]]);return}const t0=performance.now(),steg=n=>{if(id!==TW||!q('.lt-kA'))return;const u=rolig()?1:Math.max(0,Math.min(1,(n-t0)/950)),e=bl(u);for(const[k,a,d,q0,s]of L)settA(k,[Math.cos(a+d*e)*(q0+s*e),Math.sin(a+d*e)*(q0+s*e)/f]);if(u<1)requestAnimationFrame(steg)};steg(t0);
   }
   // Hjulet: bitene vokser og krymper i stedet for å bytte plass.
-  const settB=G=>{VA=G;const s=smal(),z=s?.62:1,cx=s?0:-235;for(const k in G){const[a,b]=G[k],g=nd(k,'.lt-sg');if(!g)continue;g.firstElementChild.setAttribute('d',stykke(a,b,92,206));const H=[...g.querySelectorAll('.lt-hs')];H.forEach((e,i)=>{const u=(b-a)/H.length;e.setAttribute('d',stykke(a+u*i,a+u*(i+1),213,236))});const t=((a+b)/2-90)*Math.PI/180,n=nd(k,'.lt-hn');if(n)n.style.transform=`translate(${(cx+Math.cos(t)*150*z).toFixed(1)}px,${(Math.sin(t)*150*z).toFixed(1)}px)`}};
+  const settB=G=>{VA=G;const s=smal(),z=s?.62:1,cx=s?0:-235;for(const k in G){const[a,b]=G[k],g=nd(k,'.lt-sg');if(!g)continue;g.firstElementChild.setAttribute('d',stykke(a,b,92,206));const H=[...g.querySelectorAll('.lt-hs')];H.forEach((e,i)=>{const u=(b-a)/H.length;e.setAttribute('d',stykke(a+u*i,a+u*(i+1),213,236))});const M=g.querySelector('.lt-mrk');if(M){const[x,y]=merke(a,b);M.setAttribute('cx',x);M.setAttribute('cy',y)}const t=((a+b)/2-90)*Math.PI/180,n=nd(k,'.lt-hn');if(n)n.style.transform=`translate(${(cx+Math.cos(t)*150*z).toFixed(1)}px,${(Math.sin(t)*150*z).toFixed(1)}px)`}};
   function vri(){
     const G=Object.fromEntries(Object.entries(PO).map(([k,p])=>[k,[p[3],p[4]]])),F=VA;VA=G;const id=++TW;if(!F||rolig()||!Object.keys(G).every(k=>F[k])||!Object.keys(G).some(k=>Math.abs(G[k][0]-F[k][0])+Math.abs(G[k][1]-F[k][1])>.3))return;
     const t0=performance.now(),steg=n=>{if(id!==TW||!q('.lt-kC'))return;const u=rolig()?1:Math.max(0,Math.min(1,(n-t0)/850)),e=bl(u),o={};for(const k in G)o[k]=[0,1].map(i=>F[k][i]+(G[k][i]-F[k][i])*e);settB(u<1?o:G);if(u<1)requestAnimationFrame(steg)};steg(t0);
@@ -193,12 +198,12 @@ const LT=(()=>{
   }
   async function lys(k,inn){
     if(rolig()||!R()||!D||!T(k)||fo||performance.now()-lysT<LYSRO)return;lysT=performance.now();const c=inn?GRØ:BLÅ,s=vis();if(s==='B')return hjulLys(k,inn,c);
-    const kr=$('ltkr')||$('ltte'),b=$('ltbo'),e=nd(k,s==='C'?'.lt-tk,.lt-st>button':'.lt-nd');let K;if(!kr||!e)return;
+    const kr=$('ltkr')||$('ltte'),b=$('ltbo'),e=nd(k,s==='C'?'.lt-tk,.lt-st>button':'.lt-nd');let K,skjult=false;if(!kr||!e)return;
     if(s==='C')K=rund(sti(e.closest('.lt-st')?.querySelector('button')||e));
-    else{const l=Q('path[data-l]').find(x=>x.dataset.l===k),P=PO[k];if(!l||!P)return;const n=l.getTotalLength();K=Array.from({length:41},(_,i)=>{const p=l.getPointAtLength(n*i/40);return[p.x,p.y]});
+    else{const l=Q('path[data-l]').find(x=>x.dataset.l===k),P=PO[k];if(!l||!P)return;skjult=l.classList.contains('lt-bak');const n=l.getTotalLength();K=Array.from({length:41},(_,i)=>{const p=l.getPointAtLength(n*i/40);return[p.x,p.y]});
       // Navnet under et stille team ligger over enden av streken. Lyset stopper før det.
       if(!smal()&&!P[2]&&P[1]<-20)K=K.filter(p=>Math.hypot(p[0]-P[0],p[1]-P[1])>62)}
-    if(inn)K.reverse();(inn?e.querySelector('.lt-ti'):b.querySelector('span'))?.animate([{scale:1},{scale:1.06},{scale:1}],{duration:320,easing:'ease-in-out'});await vent(160);if(!kr.isConnected)return;await glimt(kr,K,c,true,s==='A',s==='A'?b:null);
+    if(inn)K.reverse();(inn?e.querySelector('.lt-ti'):b.querySelector('span'))?.animate([{scale:1},{scale:1.06},{scale:1}],{duration:320,easing:'ease-in-out'});await vent(160);if(!kr.isConnected)return;if(!skjult)await glimt(kr,K,c,true,s==='A',s==='A'?b:null);
     if(s==='C')kant(inn?b:e,c);else ring(inn?b.querySelector('span'):e.querySelector('.lt-ti'),c);
   }
   // Uten en AI som sjef er det et svar fra en chat, eller noe et team har levert, som sender lyset. Det leses av tidene, og gjettes ikke.
