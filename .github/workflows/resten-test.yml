@@ -4,7 +4,7 @@ name: Prøvene som ikke går noe annet sted, på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/vent-app-test.js', 'program/sprang-test.js', 'program/ideer-test.js', 'program/saker*-test.js', 'program/sangko*-test.js', 'program/spillfiler-test.js', 'program/omspill-test.js', 'program/nylogg-test.js', 'program/nyokt-test.js', 'program/twitch-test.js', 'program/verktoy-test.js', '.github/workflows/resten-test.yml']
+    paths: ['program/vent-app-test.js', 'program/sprang-test.js', 'program/ideer-test.js', 'program/saker*-test.js', 'program/sangko*-test.js', 'program/spillfiler-test.js', 'program/omspill-test.js', 'program/nylogg-test.js', 'program/nyokt-test.js', 'program/twitch-test.js', 'program/verktoy-test.js', 'program/lesnett-test.js', '.github/workflows/resten-test.yml']
 permissions: { contents: read }
 # Utgavene som er sendt ut, med commiten hver ligger på.
 env:
@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           cd program; ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"; r=0
-          for t in ideer saker sakerrunde sangko sangkorunde spillfiler omspill nylogg nyokt twitch verktoy; do echo "--- $t"; node $t-test.js || { r=1; echo "::error::$t er rød"; }; done; exit $r
+          for t in ideer saker sakerrunde sangko sangkorunde spillfiler omspill nylogg nyokt twitch verktoy lesnett; do echo "--- $t"; node $t-test.js || { r=1; echo "::error::$t er rød"; }; done; exit $r
       - if: startsWith(matrix.del, 'vent-')
         shell: bash
         run: |

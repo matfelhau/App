@@ -20,7 +20,7 @@ const apne=async(t,o={},x={})=>{
   p.stille=async()=>{for(let n=0;n<4;n++){if(q.gaar)n=-1;await new Promise(r=>setTimeout(r,15));await require('./testhjelp.js').ro(p)}};
   p.i=async(n,min=0)=>{for(let i=0;i<=min*12;i++){await p.evaluate(n=>__send({k:'t',n,p:'',d:n==='valheim'?'Valheim':'Notepad',t:'',i:0}),n);await new Promise(r=>setTimeout(r,min>2?0:15));if(i<min*12)await p.clock.runFor(5000)}await p.stille();await p.clock.runFor(50);await p.stille()};
   p.hopp=async ms=>{await p.clock.fastForward(ms);await p.clock.runFor(50)};
-  p.filer=n=>fs.readdirSync(M[n]).filter(f=>f.endsWith('.json')).map(f=>f.slice(5,15)).sort().join();p.kort=n=>p.locator(`.dks [data-id="${S[n].replaceAll('\\','\\\\')}"]`);p.inn=async()=>{await p.evaluate(()=>location.hash='innstillinger');await p.clock.runFor(500)};p.st=()=>p.e('({a:store.diskkopi,m:store.diskmer,T:store.diskkopiT})');p.vent=async()=>{await p.stille();await p.clock.runFor(300);await p.stille()};p.q=q;p.M=M;return p};
+  p.filer=n=>fs.readdirSync(M[n]).filter(f=>f.endsWith('.json')).map(f=>f.slice(5,15)).sort().join();p.kort=n=>p.locator(`.dks [data-id="${S[n].replaceAll('\\','\\\\')}"]`);p.inn=async()=>{await p.evaluate(()=>location.hash='innstillinger');await p.clock.runFor(500)};p.st=()=>p.e('({a:store.diskkopi,m:store.diskmer,T:store.diskkopiT})');p.vent=async()=>{await p.stille();await p.clock.runFor(300);await p.stille()};p.q=q;p.M=M;p.K=K;return p};
 const G='2026-12-31',N='2027-01-01';
 await Promise.all([
 async()=>{ // To steder, og ett er låst.
@@ -56,5 +56,16 @@ async()=>{ // «D:» og «D:\MAYA backup» er samme mappe.
   ok('ingen sideveis rulling, og teksten går ikke under haken '+w,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('.dks [aria-pressed=true]')].every(b=>{const i=b.querySelector('i').getBoundingClientRect();return[...b.children].filter(x=>x.tagName!=='I').every(x=>x.getBoundingClientRect().right<=i.left+.5)})));
   if(BILDER){await p.locator('.dkv').scrollIntoViewIfNeeded();await p.screenshot({path:`${BILDER}/flere-steder-${w}.png`,animations:'disabled'});if(w===420){await p.e("velgTema('dark'),1");await p.screenshot({path:BILDER+'/flere-steder-420-mork.png',animations:'disabled'})}}
   if(w===1400){await p.e(`store.diskkopi='G:',store.diskmer=undefined,draw(),1`);ok('men er G: valgt fra før, står den der',(await p.locator('.dks button').evaluateAll(B=>B.map(b=>b.dataset.id||''))).includes('G:'))}await p.context().close()}),
+...['alt','spill'].flatMap(hva=>['går','laast','beholdt'].map(svar=>async()=>{ // Kopien er av mens tiden slettes. Slås den på igjen, kommer første kopi samme dag, uten det slettede. Kopier som ikke ble slettet, røres ikke.
+  if(hva==='spill'&&svar==='beholdt')return;const navn=`av, ${hva}, ${svar}: `,p=await apne(lokal(G+'T18:00:00'));await p.inn();await p.e('diskKopi(true),1');await p.vent();ok(navn+'dagens kopi finnes',p.filer(0)===G&&p.filer(1)===G,[p.filer(0),p.filer(1)]);
+  await p.exposeFunction('__slett',async d=>{const n=S.indexOf(d);if(svar==='laast'&&n===1)return'EBUSY: locked';try{await p.K.SKRIV['slett-diskkopier:'](p.M[n]);return''}catch(e){return e.message}});
+  await p.e(`(()=>{const w=desk.fs.writeFile;desk.fs.writeFile=async(f,...a)=>{if(f!=='slett-diskkopier:')return w(f,...a);const x=await __slett(a[0]);if(x)throw Error(x)};return 1})()`);
+  const les=n=>fs.readFileSync(path.join(p.M[n],fs.readdirSync(p.M[n]).find(f=>f.endsWith('.json'))),'utf8'),gml=[les(0),les(1)];await p.e('kopiBryter(false),1');await p.vent();
+  await p.e(hva==='alt'?`$('dlg').innerHTML='<input type="checkbox" id="wdk"${svar==='beholdt'?'':' checked'}>',$('dlg').showModal(),DO.wipeyes(),1`:`store=slettMaalt(store,['Valheim'],true),slettFraKopier(['Valheim'],'Valheim',true),1`);await p.vent();await p.vent();
+  ok(navn+'ingen kopi mens den er av',p.filer(0)===(svar==='beholdt'?G:'')&&p.filer(1)===(svar==='går'?'':G)&&!await p.e('kopiSted().length'),[p.filer(0),p.filer(1)]);
+  await p.hopp(5*MIN);await p.e('kopiBryter(true),1');await p.vent();await p.vent();
+  for(const n of[0,1])if(svar==='beholdt'||svar==='laast'&&n)ok(navn+'den gamle kopien står urørt '+n,p.filer(n)===G&&les(n)===gml[n]);else ok(navn+'første kopi kommer samme dag, uten det slettede '+n,p.filer(n)===G&&!/"Valheim":60/.test(les(n)),p.filer(n));
+  if(svar!=='går'){await p.hopp(7*TIME);await p.e('diskKopi(),1');await p.vent();ok(navn+'neste dag får alle stedene en ny ved siden av',p.filer(1)===G+','+N&&p.filer(0)===G+','+N,[p.filer(0),p.filer(1)])}
+  await p.context().close()})),
 ].map(f=>f().catch(e=>{feil++;console.log('FAIL krasj '+e.stack.slice(0,700))})));
 ok('ingen feil på siden',!errs.filter(e=>!/network error/.test(e)).length,errs);await b.close();fs.rmSync(rot,{recursive:true,force:true});console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)})();

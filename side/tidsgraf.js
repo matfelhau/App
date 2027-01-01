@@ -109,11 +109,13 @@ function mestSort(L,I){
   const s=grafValg().sort,A=n=>I.filter(x=>x.n===n),snitt=n=>{const a=A(n);return a.length?add(a.map(x=>x.m))/a.length:0},v={o:x=>A(x[0]).length,l:x=>snitt(x[0]),e:x=>Math.abs(x[1]-x[2]),s:x=>gameSess().findLast(y=>y.n===x[0])?.s||0,n:x=>Math.abs(tsLenge(x[0])||0)}[s];if(!v)return L;const V=new Map(L.map(x=>[x,v(x)]));return[...L].sort((a,b)=>V.get(b)-V.get(a)||b[1]-a[1]);
 }
 // Under tretti dager er streken delt i øktene. De som er for korte til å ses, slås sammen med den neste. Ellers vises ukedagene.
-function mestStrek(n,m,mest,I){
-  const e=pB(),N=len();if(N>=30||peri?.m||/^(mnd|aar)$/.test(peri?.v||'')){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0);for(let k=a;k>=e;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
+// Tiden spillet bare var åpent, står lysere bakerst.
+const strekUker=()=>len()>=30||!!peri?.m||/^(mnd|aar)$/.test(peri?.v||''),mestBare=x=>x>=AAPENTMIN?x:0;
+function mestStrek(n,m,mest,I,bare=0){
+  const e=pB(),N=len();if(strekUker()){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0);for(let k=a;k>=e;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
     return`<u class="tsu" role="img" aria-label="Most on ${fmt(new Date(2024,0,1+M.indexOf(Math.max(...M))),{weekday:'long'})}s">${M.map((v,i)=>`<i style="--u:${Math.round(12+v/T*88)}%"${v/T>.8?' class="m"':''} data-tip="${fmt(new Date(2024,0,1+i),{weekday:'long'})}s\n${v>=1?dur(v):'Nothing'}\ton average"><s aria-hidden="true">${WD[i][0]}</s></i>`).join('')}</u>`}
   const S=I.filter(x=>x.n===n).sort((a,b)=>a.s-b.s),R=[];let rest=m;for(const x of S){const v=Math.min(rest,x.m);if(v<=0)break;rest-=v;const s=R.at(-1);if(s&&(s.v/mest<.017||v/mest<.017)){s.v+=v;s.L.push(x)}else R.push({v,L:[x]})}
-  return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klokE(r.L[0])}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}</u>`;
+  return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klokE(r.L[0])}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}${bare?`<i class="tsbg" style="width:${(bare/mest*100).toFixed(2)}%" data-tip="Open in the background\t${dur(bare)}"></i>`:''}</u>`;
 }
 const sortKnapp=()=>`<button class="bt ikon" data-do="tssort" aria-haspopup="menu" aria-label="Sort" title="Sort">${ic('sorter')}</button>`;
 function tsMeny(e,V){

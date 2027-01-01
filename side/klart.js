@@ -7,7 +7,7 @@ function klarStart(){
   // Åpnet du AI-siden før dataene var lest, ventet chattene ellers på neste runde, i opptil seks sekunder.
   if(page==='ai')setTimeout(aiHent);
   klarT=setTimeout(async()=>{
-    if(playing())return klarSenere();if((store.opptak||OQ)&&!OQL)oqLes();klarIkoner();hentSkjerm(3e5);klarSaker();
+    if(playing())return klarSenere();if((store.opptak||OQ)&&!OQL)oqLes();klarIkoner();hentSkjerm(3e5);klarSaker();klarMusikk();
     klarT=setTimeout(klarPrest,4e4)
   },3e3);
 }
@@ -15,6 +15,15 @@ const klarSenere=()=>{klarT=setTimeout(klarStart,6e4)};
 const klarIkoner=()=>{if(loaded&&PR&&!playing())prVarm(medBuf(()=>pqData().L.slice(0,PVIVIS).map(q=>q.o.i)))};
 async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner();await klarDisk();await klarOm()}
 async function klarSaker(){try{if(!SKR?.length)await skRep();for(const r of[...new Set([skVelg()?.r,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4))if(!SKD.has(r))await skLes(r,'')}catch{}}
+// Artistene og albumene du har hørt mest på, leses inn fra PC-en, så bildene står der når Music åpnes. Nye hentes ikke her.
+let klarMusT=false;
+async function klarMusikk(){
+  if(klarMusT||!loaded||!lyPaa()||!store.lytt?.length)return;klarMusT=true;const st=store,A=new Map,B=new Map;
+  for(const x of msAlle()){A.set(x.ar,(A.get(x.ar)||0)+x.m);if(x.al){const k=albKey(x.a,x.al),r=B.get(k)||{q:[x.a,x.al],m:0};r.m+=x.m;B.set(k,r)}}
+  const nei=()=>playing()||!loaded||store!==st;
+  for(const[k]of[...A].sort((a,b)=>b[1]-a[1]).slice(0,48)){if(nei()){klarMusT=false;return}const id=artId(k);if(id&&!ARTB.has(id)){await artFra(id);await klarRo(30)}}
+  for(const[k,{q}]of[...B].sort((a,b)=>b[1].m-a[1].m).slice(0,80)){if(nei()){klarMusT=false;return}if(!KOPI.has(k))await kopiLes(...q).catch(()=>{});if(!KOPI.get(k)&&!ALBUM.has(k)&&artId(sjNokkel(q[0])))await albFra(...q,k);await klarRo(30)}
+}
 // Det som er lagt på PC-en før, huskes, så det ikke leses en gang til ved hver start. sistTa('klart')={i: {Steam-id: antall ikoner}, o: [Steam-id]}.
 const klarHusk=()=>{const o=sistTa('klart');return{i:{...loggObj(o?.i)?o.i:{}},o:Array.isArray(o?.o)?o.o:[]}},klarRo=ms=>new Promise(r=>setTimeout(r,ms));
 let klarGaar=false;const KLARMAKS=800;

@@ -1,5 +1,47 @@
 [
  {
+  "v": "0.208.0",
+  "d": "2027-01-01T03:47Z",
+  "n": [
+   "Stats: see both the time you played a game and the time it was open, in Most played and on the page for a game"
+  ],
+  "r": [
+   "MAYA uses less memory for the saved game pictures"
+  ]
+ },
+ {
+  "v": "0.207.0",
+  "d": "2027-01-01T02:41Z",
+  "n": [
+   "Brown Dust 2: MAYA reads missions, pulls, costumes, characters and teams from your recordings, with its own page under Stats",
+   "Daily run: take a game out of the run and put it back later",
+   "HoYoPlay now opens on the game you picked. You still press Start yourself"
+  ],
+  "r": [
+   "Road and Cards: finished cards and icons are ready as soon as you open the page",
+   "If MAYA takes a while to start, a small spinner next to the title shows that it is working, also in small windows",
+   "Habits: the hint stays when you move with the arrow keys or Tab",
+   "Recordings: no internet no longer counts as a failed try at reading one",
+   "Turn backups back on after deleting your time, and the first copy comes the same day"
+  ]
+ },
+ {
+  "v": "0.206.0",
+  "d": "2027-01-01T02:28Z",
+  "n": [],
+  "r": [
+   "Cloud storage: MAYA connects to Backblaze after the key is accepted, and the form tells you what is missing in a key"
+  ]
+ },
+ {
+  "v": "0.205.0",
+  "d": "2027-01-01T01:36Z",
+  "n": [],
+  "r": [
+   "Music: songs no longer count while the sound is off, either for the music app or for the whole PC"
+  ]
+ },
+ {
   "v": "0.204.0",
   "d": "2026-12-31T19:51Z",
   "n": [],

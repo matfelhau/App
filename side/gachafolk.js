@@ -1,16 +1,17 @@
 /* Karakterene i gacha-spill som leses side for side fra opptakene. De får den samme siden Characters som Honkai: Star Rail (statvideo.js). Settes inn foran start.js av build.py. */
 // Bare det spillet selv viste, vises. En side som ikke er åpnet i et opptak, mangler, og regnes aldri ut. Alt er det siste som ble lest.
-let gkL=[],gkF={},gkM=new Map;const GKTYPER=['kamp','karakter','talenter','constellation','vaapen','relikk','artifakter','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
-// Det faste om en karakter finnes bare for Genshin. Bildene derfra har gi først i navnet, og de fra Neverness to Everness, som klippes ut av opptakene, har nt. gkAlle er alle karakterene som er regnet ut, i alle spill.
-const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt)[A-Za-z0-9]{2,40}$/;
+let gkL=[],gkF={},gkM=new Map;const GKTYPER=['kamp','karakter','talenter','constellation','vaapen','relikk','artifakter','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness'],[/^brown\s*dust\s*(?:2|ii)\b/i,'Brown Dust 2']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
+// Det faste om en karakter finnes bare for Genshin. Bildene derfra har gi først i navnet, de fra Neverness to Everness, som klippes ut av opptakene, har nt, og de fra Brown Dust 2 (browndust.js) har bd. gkAlle er alle karakterene som er regnet ut, i alle spill.
+const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt|bd)[A-Za-z0-9]{2,40}$/;
 // Kalles når de andre tallene fra opptakene leses. Svarer om noe er nytt.
-function gkTaImot(L,F){
-  const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&GKTYPER.includes(e.type)&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]);
-  gkL=l;gkF=f;gkM=new Map;return ny;
+function gkTaImot(L,F,N){
+  const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&(GKTYPER.includes(e.type)||e.spill===BRUSPILL&&BRUTYPER.includes(e.type))&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]),bd=bruTaImot(N);
+  gkL=l;gkF=f;gkM=new Map;return ny||bd;
 }
 const gkLik=k=>likt(k.normalize('NFD').replace(/\p{M}/gu,'')),gkC=x=>Number.isInteger(x.constellation?.v)?'C'+x.constellation.v:'';
 function gkData(n){
   const spill=gkSpill(n);if(!spill||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(gkM.has(n))return gkM.get(n);
+  if(spill===BRUSPILL){const D=bruData(n);if(D)gkM.set(n,D);return D}
   // «HuTao» og «Hu Tao» er den samme, og «Testiña» er «Testina». Navnet i listen til spillet gjelder, ellers det som ble lest med flest mellomrom.
   const L=gkL.filter(e=>e.spill===spill),R=new Map,kjent=k=>spill==='Genshin Impact'&&gkF[k]?1:0,rang=k=>kjent(k)*100+(/\p{M}/u.test(k.normalize('NFD'))?0:50)+k.split(' ').length;for(const{k,type}of L)if(type!=='kamp'){const l=gkLik(k),f=R.get(l);if(!f||rang(k)>rang(f))R.set(l,k)}
   const M=new Map,E=L.map(e=>{const k=e.type==='kamp'?e.k:R.get(gkLik(e.k));return k===e.k?e:{...e,k}});for(const e of E)if(e.type!=='kamp'){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl};x.sist=Math.max(x.sist,e.kl)}
@@ -34,12 +35,12 @@ function gkKarakter(x,n){
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Arc',x.art],['Role',x.rolle],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'long'):'',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'short'):''],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi,kort])=>({navn,verdi,kort})),grupper:G};
 }
 function gkSider(n){
-  const D=gkData(n);if(!D)return null;const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
+  const D=gkData(n);if(!D)return null;if(D.drakter)return bruSider(n,D);const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
   const ut=[{id:'characters',navn:'Characters',antall:P.length,grupper:[{id:'alle',navn:'Characters',rader:[],kort:P.map(x=>({id:x.id,navn:x.navn,ikon:gkBilde(x),under:[x.niva?`Level ${x.niva}`:'',gkC(x)].filter(Boolean).join(', '),gaa:svAdr(n,'characters',x.id),f:{element:x.element,vaapen:x.vtype,arc:x.art,rolle:x.rolle,rarity:x.stj?x.stj+' stars':''},s:{niva:x.niva,sist:x.sist,navn:x.navn}})),
     filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier:tkVerdier(n,id,verdier)})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded'},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
   if(!P.length)ut.pop();if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[{id:'kamper',navn:'All fights',rader:[],tabell:svKampliste(D.K,L=>gkKamper(L,true))}]});return ut;
 }
 function gkKort(n){
-  const D=gkData(n);if(!D)return null;const kol=(navn,L,f)=>L.length?[{navn,kort:L.slice(0,3).map(x=>({navn:x.navn,ikon:svB[x.id]||'',verdi:f(x),til:svAdr(n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(n,'characters')}}]:[];
+  const D=gkData(n);if(!D)return null;if(D.drakter)return bruKort(n,D);const kol=(navn,L,f)=>L.length?[{navn,kort:L.slice(0,3).map(x=>({navn:x.navn,ikon:svB[x.id]||'',verdi:f(x),til:svAdr(n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(n,'characters')}}]:[];
   const K=[...kol('Highest level',D.P.filter(x=>x.niva),x=>`Level ${x.niva}`),...kol('Highest ATK',D.P.filter(x=>x.karakter?.atk).sort((a,b)=>b.karakter.atk-a.karakter.atk),x=>nf(x.karakter.atk))];return K.length?{navn:`${vis(n)} stats`,til:svAdr(n),kolonner:K}:null;
 }
