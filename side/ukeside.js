@@ -67,9 +67,14 @@ function ukeside(){
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
   return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):'')];
 }
+// Boksen med øktene kommer og går som de andre boksene ved en knapp, fra siden av søylen den hører til.
+function ukPanel(tegn){
+  const er=()=>document.querySelector('#view .ukp'),nr=e=>glAlle('#view .ukc').indexOf(e.closest('.ukc')),g=glRolig()?null:er(),i=g?nr(g):-1;tegn();if(page!=='uka'||glRolig())return;
+  const e=er(),j=e?nr(e):-1;if(j===i)return;if(e)glInn(e,e.parentElement.getBoundingClientRect().left);const C=glAlle('#view .ukc')[i];if(g&&C)glUt(g,C);
+}
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=pluss(mandag(Date.now()),7)){uke=u;ukdag='';draw()}},
-  uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>{ukdag=ukdag===k?'':k;draw()},
+  uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>ukPanel(()=>{ukdag=ukdag===k?'':k;draw()}),
   ukokt:k=>{svUt=null;apen=k;mnd='';oktV='';oktMrk='';valgteS=[];delV='';shown=30;ukeBare(k);location.hash='okter';setTimeout(()=>document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'center'}),60)}};
-document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.ukvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')draw()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';draw();document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
+document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.ukvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')ukPanel(draw)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';ukPanel(draw);document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
 addEventListener('hashchange',()=>{uvApen=false;ukdag=''});
