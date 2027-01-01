@@ -1,7 +1,7 @@
 /* Visningen av sangteksten: et lite felt over bunnlinjen, eller hele høyresiden. Settes inn foran start.js av build.py. */
 // Skissene: alt-mulig/skisser/sangtekst. Teksten hentes i sangtekst.js, bare mens visningen er åpen, og lagres aldri. store.lyrside er satt når den skal stå på høyresiden.
 let lyrApen=false,lyrFri=false,lyrNaa=-2,lyrT=0,lyrVist='';
-const LYRB=368,lyrPlass=()=>innerWidth>=1200,lyrSide=()=>!!store.lyrside&&lyrPlass(),lyrTar=()=>lyrApen&&!!MUS&&lyrSide();
+const LYRB=368,lyrPlass=()=>innerWidth>=1200,lyrSide=()=>!!store.lyrside&&lyrPlass();
 // Så bred siden er å regne med. Med sangteksten ved siden av er den smalere enn vinduet.
 const sideB=()=>innerWidth-(document.body.classList.contains('medlyr')?LYRB:0);
 // Reglene for smale vinduer måler vinduet, ikke siden. Når teksten tar plass til høyre, flyttes grensene like mye. Rammen rundt siden har fortsatt hele vinduet, og får beholde sine.

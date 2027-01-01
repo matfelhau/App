@@ -1,7 +1,7 @@
 /* PC time, Through the day: hvem som tar hver time, når du setter deg og gir deg, hverdag mot helg, og det du bruker rundt spillene. Settes inn foran start.js av build.py. */
 // pdR er timene du har valgt i grafen, [fra, til og med], og pdU er ukedagen (0 er mandag), eller -1 for alle.
 let pdR=null,pdU=-1,pdAlleSpill=false,pdAlleProg=false;
-const PDVENT=7,PDRUNDT=1800,PDOKTER=5,PDUKER=8,UKED=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],pdUkedag=k=>(dayAt(k).getDay()+6)%7;
+const PDVENT=7,PDOKTER=5,PDUKER=8,UKED=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],pdUkedag=k=>(dayAt(k).getDay()+6)%7;
 // Døgnet begynner kl. 06, så en kveld som går over midnatt, henger sammen. pdJ gir plassen til en time, og pdT klokkeslettet på en plass.
 const PDNATT=6,pdJ=h=>(h+24-PDNATT)%24,pdT=j=>p2((j+PDNATT)%24),PDDELER=['Morning','Afternoon','Evening','Night'];
 // De siste åtte av ukedagen du har valgt, også fra før perioden.
@@ -56,15 +56,6 @@ function pdHelg(a,e){
   const H=G.map(L=>{const S=Array(24).fill(0);for(const k of L)hver(k).forEach((m,i)=>S[pdJ(i)]+=m/L.length);return S}),g=H.flat().some(m=>m>=5)?5:1,F=Math.min(...H.map(S=>S.findIndex(m=>m>=g)).filter(i=>i>=0)),L=Math.max(...H.map(S=>S.findLastIndex(m=>m>=g))),f=Math.max(0,Math.min(F,L-5)),l=Math.max(L,Math.min(23,f+5)),P=Array.from({length:l-f+1},(_,i)=>({l:pdT(f+i),full:`${pdT(f+i)}:00 to ${pdT(f+i+1)}:00`})),FA=['var(--bl)','var(--or)'],NV=['Weekdays','Weekends'];
   const typer=[...new Set(G.flat().flatMap(k=>Object.keys(store.days[key(dayAt(k))].a).map(catOf)))].filter(c=>c!==HIDE).map(c=>[c,...G.map(L=>add(L.map(k=>mins(k,'c:'+c)))/L.length)]).filter(x=>x[1]>=1||x[2]>=1).sort((x,y)=>y[1]+y[2]-x[1]-x[2]).slice(0,4),M=Math.max(1,...typer.flatMap(x=>x.slice(1)));
   return`${hdr(t,kort?e>1?`The 4 weeks to ${fmt(dayAt(e),{day:'numeric',month:'long'})}`:'Last 4 weeks':'',`<div class="aileg">${NV.map((n,i)=>`<span><i style="background:${FA[i]}"></i>${n}</span>`).join('')}</div>`)}${linjer(H.map((S,i)=>({n:NV[i],t:'',f:FA[i],D:S.slice(f,l+1)})),P,{kl:'pdl'})}<div class="pdu">${typer.map(([c,x,y])=>`<div><i class="pcr ${ringF(c)}"></i><b class="el">${esc(visT(c))}</b><span>${[x,y].map((m,i)=>`<u style="--q:${FA[i]};width:${m/M*100}%"></u>`).join('')}</span><em><span>${dur(x)}</span><span>${dur(y)}</span></em></div>`).join('')}</div>`;
-}
-/* ---------- Rundt spillene ---------- */
-// Tiden i andre programmer den siste halvtimen før og den første etter hver økt, lagt sammen. Bare økter fra dagen stykkene begynte å bli lagret.
-let pdMinne=['',null];
-function pdRundt(){
-  const F=Object.keys(store.days).filter(k=>store.days[k].f).sort()[0],id=[F,store.sess.length,key(Date.now()),new Date().getHours(),JSON.stringify(store.skjulte||[]),Object.keys(store.apps).map(n=>catOf(n)).join()].join('|');if(pdMinne[0]===id)return pdMinne[1];const G=new Map;if(F)for(const x of store.sess){
-    if(x.s<+from(F)||catOf(x.n)!=='Spill')continue;const g=G.get(x.n)||G.set(x.n,{n:x.n,a:0,F:new Map,E:new Map}).get(x.n);g.a++;
-    for(const[M,a,b]of[[g.F,x.s-PDRUNDT*1e3,x.s],[g.E,x.e,Math.min(Date.now(),x.e+PDRUNDT*1e3)]])for(const k of new Set([key(a),key(b)])){const T=+from(k),D=store.days[k]?.f||{};for(const n in D){if(n===x.n||catOf(n)===HIDE)continue;let s=0;const L=D[n];for(let i=0;i+1<L.length;i+=2)s+=Math.max(0,Math.min(b,T+L[i+1]*1e3)-Math.max(a,T+L[i]*1e3));if(s>0)M.set(n,(M.get(n)||0)+s/6e4)}}}
-  const SK=skjulteNavn(),R=[...G.values()].filter(g=>!SK.has(likt(g.n))).sort((x,y)=>y.a-x.a);pdMinne=[id,R];return R;
 }
 function pcdognside(){
   const N=len(),e=pB(),a=Math.min(e+N-1,Math.max(e,age())),S=pdU<0?'':(s=>s&&`<section>${s}</section>`)(pdStart()),H=pdU<0?`<section>${pdHelg(a,e)}</section>`:'';

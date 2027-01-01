@@ -35,10 +35,13 @@ const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return;try{await des
 const oqSett=o=>{store.opptak={...oq(),...o};save();oqSend().then(()=>{oqNr=-1;oqLes()});draw()};
 // Kalles for hver måling. Bare et spill som står foran akkurat nå, blir meldt, med navnet på programmet.
 // Sangen Spotify spiller, følger med til klippet når Music history er på. Målingen er den MAYA alt gjør.
-let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||'',lyAppen(m)].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
+let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||'',lyAppen(m)].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null;if(oqSang&&own&&oqPaa()&&m.dm!==1&&playing())desk.fs.writeFile('opptakhort:',JSON.stringify({v:oqSang.v,s:oqSang.t,f:oqSang.t-1e3*(+m.p||0)})).catch(()=>{})},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
 // Slettes musikkhistorikken, går sangene på klippene også. Svaret er det som må til for å angre.
 // A er musikkappene det gjelder, og uten A gjelder det alle.
-const oqSangBort=A=>{oqSang=null;if(!own)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{const L=JSON.parse(t||'{"l":[]}').l.filter(x=>x.sang&&(!A||A.includes(x.sang[2]||'Spotify')));if(!A)await skriv('');else if(L.length)await skriv(JSON.stringify(Object.fromEntries(L.map(x=>[x.id,null]))));return Object.fromEntries(L.map(x=>[x.id,x.sang]))});f.catch(e=>/ENOENT/.test(e.message)||say('Couldn’t remove the songs from your clips: '+grunn(e)));return()=>f.then(F=>Object.keys(F).length&&skriv(JSON.stringify(F))).catch(()=>{})};
+const oqSangBort=A=>{oqSang=null;if(!own)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),gjelder=v=>v&&(!A||A.includes(v[2]||'Spotify')),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{
+  // `sang` er den som gikk da klippet ble lagret, `sp` er alt som spilte i opptaket, med sekundene først.
+  const L=JSON.parse(t||'{"l":[]}').l.filter(x=>gjelder(x.sang)||x.sp?.some(h=>gjelder(h.slice(2)))),rest=x=>{const sang=gjelder(x.sang)?undefined:x.sang,sp=x.sp?.filter(h=>!gjelder(h.slice(2)));return sang||sp?.length?{sang,sp}:null};
+  if(!A)await skriv('');else if(L.length)await skriv(JSON.stringify(Object.fromEntries(L.map(x=>[x.id,rest(x)]))));return Object.fromEntries(L.map(x=>[x.id,x.sp?{sang:x.sang,sp:x.sp}:x.sang]))});f.catch(e=>/ENOENT/.test(e.message)||say('Couldn’t remove the songs from your clips: '+grunn(e)));return()=>f.then(F=>Object.keys(F).length&&skriv(JSON.stringify(F))).catch(()=>{})};
 function oqMaal(m){if(m.k!=='t'||!own||!oqPaa()&&!oq().bilde)return;const G=playing();if(G&&m.n&&!m.t)desk.fs.writeFile('opptakspill:',JSON.stringify({n:navnEkte(G.n),valg:G.n,exe:m.n,sang:oqSangNaa()})).catch(()=>{})}
 const oqIgjen=m=>`Room for about ${m} more minutes of recording`;
 function oqStatus(t){
