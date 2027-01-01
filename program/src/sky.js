@@ -24,7 +24,8 @@ module.exports=d=>{
   async function hent(u,o,stopp,ms=6e4){
     let r;try{r=await d.fetch(adresse(u),{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');throw e.sky?e:feil('nett')}
     let j={};try{j=await r.json()}catch{if(r.ok)throw feil('nett')}if(r.ok)return j;
-    const k=String(j?.code||'');logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}`);
+    const k=String(j?.code||'');// Forklaringen fra tjenesten tas med uten ord med tall i, for de kan være fra nøkkelen eller bøtta.
+    logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}${typeof j?.message==='string'&&j.message?': '+j.message.replace(/[^\s]*\d[^\s]*/g,'#').replace(/[^\w\s#=.,-]/g,'').slice(0,120):''}`);
     throw Object.assign(/cap_exceeded/.test(k)?feil('tak'):r.status===401&&/unauthorized/.test(k)||r.status===403?feil('lov'):r.status===401?feil('utlopt'):feil('nett'),{status:r.status,kode:k})}
   async function logginn(n,stopp){
     let j;try{j=await hent('https://api.backblazeb2.com/b2api/v4/b2_authorize_account',{method:'GET',headers:{authorization:'Basic '+Buffer.from(n.join(':')).toString('base64')}},stopp)}catch(e){throw e.status===401||e.status===400?feil('nokkel'):e}
@@ -93,7 +94,7 @@ module.exports=d=>{
   const settNokkel=async t=>{
     if(!t){gang++;bryt(()=>true);okt=null;laas.slett(NOKKEL);D={...D,bok:'',bid:'',opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0};lagre();vent=[];full=0;si();d.runde?.();return true}
     let n;try{n=JSON.parse(t)}catch{}if(!Array.isArray(n)||!n.every(s=>typeof s==='string')||!gyldig(JSON.stringify(n)))throw feil('form');if(!await laas.kan())throw feil('kryptering');
-    const o=await logginn(n),g=++gang;bryt(()=>true);const gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;throw e}if(g!==gang)throw feil('nett');
+    const o=await logginn(n),g=++gang;bryt(()=>true);const gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;/* Nøkkelen er godtatt, og nettet virker. */throw e.sky==='nett'&&e.status?feil('svar'):e}if(g!==gang)throw feil('nett');
     if(!await laas.lagre(NOKKEL,JSON.stringify(n)))throw feil('nett');if(D.bid!==o.bid)Object.assign(D,{opp:{},halv:{},andre:0});Object.assign(D,{bok:b.bucketName,bid:o.bid,lest:0,feil:'',neste:0,forsok:0});lagre();
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
