@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:17:30Z",
+ "updated": "2027-01-01T19:17:48Z",
  "teams": [
   {
    "id": "development",
@@ -247,9 +247,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Checking which pages and games to study next",
-   "updated": "2027-01-01T19:17:29Z",
+   "doing": "Studying the Torn, Arcade, Achievements and Music pages",
+   "updated": "2027-01-01T19:17:48Z",
    "log": [
+    [
+     "working",
+     "Checking which pages and games to study next",
+     "2027-01-01T19:17:29Z"
+    ],
     [
      "working",
      "Finding how codes are redeemed in four games",
@@ -294,11 +299,6 @@
      "idle",
      "Checked the second round of research answers",
      "2027-01-01T09:55:28Z"
-    ],
-    [
-     "working",
-     "Checking more research answers from Grok",
-     "2027-01-01T09:52:30Z"
     ]
    ]
   },
