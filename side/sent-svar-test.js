@@ -20,7 +20,7 @@ const fn=(n,f)=>{const s=les(n),i=s.indexOf('async function '+f+'(');return s.sl
 const lag=new Function('bytt',`
  const ny=()=>({slipp:[{s:'123',d:'2029'}],slippnei:['123'],aigrense:{c:1},mcokt:[1]});
  let store=ny(),slippProvd=0,dirty=false,vareGaar=false,agHenter=false,agT=0,agTomt=0,mcLeser=false,mcFeil=false;
- const spill={s:'123',n:'Spill',d:'2030'},own=true,loaded=true,demo=false,DOGN=1,DATO=/^20/,mcPaa=true,MC={},AGN={c:1},agSt={},agH={};
+ const sistGjem=()=>{},spill={s:'123',n:'Spill',d:'2030'},own=true,loaded=true,demo=false,DOGN=1,DATO=/^20/,mcPaa=true,MC={},AGN={c:1},agSt={},agH={};
  const desk={fs:{readFile:async k=>{if(bytt)store=ny();return JSON.stringify(k==='aigrense:'?{c:{st:'ut'}}:k.startsWith('steamvare:')?{gb:4}:k==='grokfunn:'?{F:[{slag:'event',i:'e-1'}]}:[spill])}}};
  const tom=()=>{},save=tom,soft=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
  const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[];
