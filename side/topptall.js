@@ -62,7 +62,7 @@ function tegnTopptall(){
   const uten=Array.isArray(store.topptall)&&TNKLAR&&!tpTorn()&&own&&tnHar===false&&A.some(id=>id.startsWith('tn:'))&&!mob;
   if(!L.length)tpApen=false;
   menySett(e,L.length||uten?`<div class="tpp">${mob?tpRing(...L[0]):(uten?`<button class="tpk" data-do="tnkoble" data-nk="tpkoble">${ic('swords')}<b>Connect Torn</b></button>`:'')+L.map(x=>tpKnapp(...x)).join('')}</div>${L.length?`<div class="tpv" role="dialog" aria-label="Numbers at the top" ${tpApen?'':'hidden'}>${tpApen?tpPanel(L):''}</div>`:''}`:'');
-  e.hidden=!(L.length||uten);tpTikk(L.some(l=>l[1].an));tpPlass();
+  document.body.classList.toggle('tpdrar',!!e.querySelector('.tpj.drar'));e.hidden=!(L.length||uten);tpTikk(L.some(l=>l[1].an));tpPlass();
 }
 // De som ikke får plass før søkefeltet, brytes ned på en linje som ikke synes, og er da ikke til å nå med tastaturet heller. På smal skjerm går navnet på siden foran ringen.
 function tpPlass(){
