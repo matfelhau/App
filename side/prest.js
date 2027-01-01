@@ -34,9 +34,9 @@ async function prLes(){
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
+// Svaret er feilen hvis filen ikke ble skrevet. Vanlig lagring prøver igjen neste gang, men sletting må vite det.
 // Mens mange spill hentes etter hverandre, skrives filen høyst hvert halve minutt (prSpar), og alltid til slutt.
 let prSpar=false,prSkrevet=0,prUskrevet=false;
-// Svaret er feilen hvis filen ikke ble skrevet. Vanlig lagring prøver igjen neste gang, men sletting må vite det.
 const prSkriv=()=>{if(prSpar&&Date.now()-prSkrevet<3e4&&Date.now()>=prSkrevet){prUskrevet=true;return prFilKo}prUskrevet=false;prSkrevet=Date.now();return prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).then(()=>null,e=>{console.warn(e);return e})},prSkrivRest=()=>{prSpar=false;if(prUskrevet)prSkriv()};
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran. prVei er dem som er på vei.
 const prVei=new Set;

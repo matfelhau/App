@@ -14,7 +14,7 @@ const kvOm=x=>`<div class="klvo" id="klvo"${kvMer?'':' hidden'}><div class="klvi
 let kvSK='',kvSL=[],kvHoyre='s';
 const kvLogg=x=>{const a=x.s/1e3,b=a+x.l,T=[];for(let k=key(x.s-864e5),i=0;i<9&&+from(k)/1e3<b;i++,k=key(+from(k)+36*36e5))T.push(...lyDag(k));return T.flatMap((p,i)=>{const n=T[i+1],s=store.lytt[p.opprinnelig];return n&&p.e>a&&p.s<b&&p.m>=5&&n.s-p.e<=6&&n.s-p.e>=-15?[[Math.max(0,p.s-a),Math.min(x.l,n.s-a,p.e-a),s[0],s[1],s[4]]]:[]})};
 function kvSanger(x){
-  const nk=x.id+'|'+lyNr+'|'+!!x.sp+(x.sang||'');if(kvSK===nk)return kvSL;kvSK=nk;const R=[],logg=()=>{try{return kvLogg(x)}catch{return[]}},L=x.sp||(x.sang?[[0,x.l,...x.sang]]:logg());
+  const nk=x.id+'|'+lyNr+'|'+(x.sp?.length??'')+'|'+(x.sang||'');if(kvSK===nk)return kvSL;kvSK=nk;const R=[],logg=()=>{try{return kvLogg(x)}catch{return[]}},L=x.sp||(x.sang?[[0,x.l,...x.sang]]:logg());
   for(const[a,b,t,ar,ap]of L){if(!t||catOf(ap||'Spotify')===HIDE||b-a<1)continue;const q=R.at(-1);if(q&&q[2]===t&&q[3]===ar&&a-q[1]<2)q[1]=b;else R.push([a,b,t,ar||'',''])}
   if(R.length){const M=new Map;for(const v of store.lytt||[])if(v?.[3]){const k=v[0].slice(0,120)+'\n'+v[1].slice(0,120);if(!M.has(k))M.set(k,v)}for(const v of R){const h=M.get(v[2]+'\n'+v[3]);if(h){v[2]=h[0];v[3]=h[1];v[4]=h[3]}}}
   return kvSL=R;
