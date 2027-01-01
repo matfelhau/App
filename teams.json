@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2027-01-01T13:51:13Z",
+ "updated": "2027-01-01T14:51:33Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "The next version is being tested on Windows",
-   "updated": "2027-01-01T13:47:45Z",
+   "doing": "0.214.0 is almost tested and goes out tomorrow",
+   "updated": "2027-01-01T14:51:22Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "waiting",
+     "The next version is being tested on Windows",
+     "2027-01-01T13:47:45Z"
+    ],
     [
      "waiting",
      "Collecting the next version for tomorrow",
@@ -53,11 +59,6 @@
      "working",
      "Collecting the next big version",
      "2027-01-01T07:40:37Z"
-    ],
-    [
-     "idle",
-     "0.211.0 is out",
-     "2027-01-01T07:40:33Z"
     ]
    ]
   },
@@ -125,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Checking 0.214.0 before release",
-   "updated": "2027-01-01T13:45:58Z",
-   "next": "Approval of 0.214.0",
+   "doing": "Finishing the last tests of 0.214.0, which goes out tomorrow",
+   "updated": "2027-01-01T14:51:22Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "working",
+     "Checking 0.214.0 before release",
+     "2027-01-01T13:45:58Z"
+    ],
     [
      "waiting",
      "Checked the first parts of 0.214.0",
@@ -173,11 +179,6 @@
      "waiting",
      "Approved two deliveries for 0.212.0, waiting for the AI boss fixes",
      "2027-01-01T07:48:00Z"
-    ],
-    [
-     "idle",
-     "Approved 0.211.0",
-     "2027-01-01T07:40:09Z"
     ]
    ]
   },
@@ -305,7 +306,8 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T13:51:09Z",
+   "updated": "2027-01-01T14:51:30Z",
+   "version": "0.214.0",
    "log": [
     [
      "working",
@@ -363,9 +365,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Prices stay right when an old day is removed, now with the testers",
-   "updated": "2027-01-01T13:51:09Z",
+   "doing": "Game Market opens faster, approved for 0.214.0",
+   "updated": "2027-01-01T14:51:29Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "waiting",
+     "Prices stay right when an old day is removed, now with the testers",
+     "2027-01-01T13:51:09Z"
+    ],
     [
      "waiting",
      "Game Market opens faster after midnight, now with the testers",
@@ -410,11 +418,6 @@
      "waiting",
      "A backup fix is with testing",
      "2027-01-01T02:51:21Z"
-    ],
-    [
-     "idle",
-     "Torn on Game Market and faster streamer pages are out in 0.198.0",
-     "2026-12-31T07:51:16Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -482,9 +485,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Recordings that were never read are kept, now with the testers",
-   "updated": "2027-01-01T13:51:09Z",
+   "doing": "Recordings that were never read are kept, approved for 0.214.0",
+   "updated": "2027-01-01T14:51:30Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "waiting",
+     "Recordings that were never read are kept, now with the testers",
+     "2027-01-01T13:51:09Z"
+    ],
     [
      "idle",
      "The song on each clip is out in 0.212.0",
@@ -529,11 +538,6 @@
      "waiting",
      "Needs a recording to learn to read one more game",
      "2027-01-01T00:51:07Z"
-    ],
-    [
-     "idle",
-     "Cloud copies and reading of three more games are out in 0.200.0",
-     "2026-12-31T08:51:24Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -721,9 +725,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "waiting",
-   "doing": "Small windows say what a slow start waits for, now with the testers",
-   "updated": "2027-01-01T13:51:09Z",
+   "doing": "Small windows say what a slow start waits for, approved for 0.214.0",
+   "updated": "2027-01-01T14:51:30Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "waiting",
+     "Small windows say what a slow start waits for, now with the testers",
+     "2027-01-01T13:51:09Z"
+    ],
     [
      "idle",
      "The nicer empty project pages are out in 0.212.0",
@@ -768,11 +778,6 @@
      "idle",
      "Startup and page checks done, fixes are with Test",
      "2026-12-31T11:22:18Z"
-    ],
-    [
-     "working",
-     "Measuring speed and memory after making every page appear at once",
-     "2026-12-31T10:51:26Z"
     ]
    ]
   }
