@@ -110,7 +110,9 @@ module.exports=d=>{
   const kilde=(w,s)=>{if(d.kilde)return d.kilde(w,KLOKKE,kvalFor(s));const[b,h]=kvalFor(s),gpu=/nvenc|amf/.test(koder);return['-filter_complex',`gfxcapture=hwnd=${w.hwnd}:max_framerate=60:width=${b}:height=${h}:resize_mode=scale_aspect:capture_cursor=1,${KLOKKE}${gpu?'':',hwdownload,format=bgra,format=nv12'}[v]`,'-map','[v]']};
 
   /* En økt: S={n, exe, m: arbeidsmappen, deler:[{p:'bilde'|'kamera', i, t0, seg:[[fil,a,b]]}], lyd:{navn:t0}, okt, vent:[[fra,til,kutt]], klipp:[{til,sang}], merker:[]}. Alle tider er millisekunder på klokka. */
-  const skrivOkt=s=>{const{n,exe,deler,lyd,okt,vent,klipp,merker,koder,ferdig,storr,hort}=s;try{skrivTrygt(path.join(s.m,'okt.json'),JSON.stringify({n,exe,deler:deler.map(({p,i,t0})=>({p,i,t0})),lyd,okt,vent,klipp,merker,koder,ferdig,storr,hort}))}catch(e){logg('okt.json: '+e.message)}};
+  // Musikk som slettes mens noe tas opp, eller venter på å bli lagret: [når, appene eller null for alle]. Selve notatene røres ikke før opptaket er lagret, så Undo virker, men de skrives aldri til disken igjen.
+  const hortBort=[],slettetSang=(til,v)=>hortBort.some(([t,A])=>til<=t&&(!A||A.includes(v[2]||'Spotify'))),utenSlettet=H=>(H||[]).filter(h=>!slettetSang(h[1],h.slice(2)));
+  const skrivOkt=s=>{const{n,exe,deler,lyd,okt,vent,merker,koder,ferdig,storr}=s,hort=utenSlettet(s.hort),klipp=s.klipp.map(({sang,...k})=>sang&&!slettetSang(k.til,sang)?{...k,sang}:k);try{skrivTrygt(path.join(s.m,'okt.json'),JSON.stringify({n,exe,deler:deler.map(({p,i,t0})=>({p,i,t0})),lyd,okt,vent,klipp,merker,koder,ferdig,storr,hort}))}catch(e){logg('okt.json: '+e.message)}};
   // Bitene som er skrevet ferdig, slik FFmpeg fører dem i listen sin.
   const lesBiter=(s,D)=>{let t='';try{t=fs.readFileSync(path.join(s.m,`${D.p}${D.i}.csv`),'utf8')}catch{}D.seg=t.split('\n').slice(0,-1).map(l=>l.trim().split(',')).filter(x=>x.length===3&&!D.bort?.has(x[0])).map(x=>[x[0],+x[1],+x[2]])};
   const ffstart=(s,p,i,args,ferdig)=>{const D={p,i,t0:0,seg:[]},c=spawn(exe,['-hide_banner','-y','-v','info','-stats_period','5',...args,...biter(p,i)],{cwd:s.m,windowsHide:true,stdio:['pipe','ignore','pipe']});let hale='',fart='';D.c=c;D.start=Date.now();s.deler.push(D);c.stdin.on('error',()=>{});
@@ -258,7 +260,7 @@ module.exports=d=>{
   // Siden sender hver måling av musikken. `s` er når den ble målt, `f` når sangen begynte etter plassen i den. Det som ligger mellom to målinger over HORTHULL fra hverandre, vet vi ikke, og da står det tomt.
   const HORTHULL=7e4,leggHort=(H,x)=>{const q=H.at(-1),nær=q&&x.s-q[1]<=HORTHULL;if(q&&x.s<q[1])return;if(nær&&x.v.length===q.length-2&&x.v.every((v,i)=>v===q[i+2])){q[1]=x.s;return}
     if(H.length>=2000)return;const a=Math.min(x.s,nær?Math.max(x.f,q[1]):q&&x.f<q[1]?x.s:Math.max(x.f,x.s-HORTHULL));if(nær)q[1]=a;H.push([a,x.s,...x.v])};
-  let hortFra=0;const hort=t=>{const x=JSON.parse(t);if(S&&erSang(x.v)&&[x.s,x.f].every(Number.isFinite)&&Math.abs(x.s-Date.now())<=HORTHULL){leggHort(S.hort,x);skrivOkt(S)}return true};
+  const hort=t=>{const x=JSON.parse(t);if(S&&erSang(x.v)&&[x.s,x.f].every(Number.isFinite)&&Math.abs(x.s-Date.now())<=HORTHULL){const q=S.hort.at(-1);if(q&&slettetSang(q[1],q.slice(2)))S.hort.push([x.s,x.s,...x.v]);else leggHort(S.hort,x);skrivOkt(S)}return true};
   const spilt=(H,a,l,e=1)=>{const R=v=>Math.round(v*e)/1e3;return(H||[]).filter(h=>h[1]>a&&h[0]<a+l).map(([f,t,...v])=>[R(Math.max(0,f-a)),R(Math.min(l,t-a)),...v])};
   async function bygg(s,D,fra,til,type,sang,kutt){
     if(!D.seg.length)lesBiter(s,D);const G=D.seg.filter(g=>D.t0+g[2]*1e3>fra&&D.t0+g[1]*1e3<til&&fs.existsSync(path.join(s.m,g[0])));if(!G.length)throw Error('KORT');
@@ -279,7 +281,7 @@ module.exports=d=>{
     if(kam)try{await flytt(kam[0],f+' camera.mp4')}catch(e){logg('camera: '+e.message);await borte(kam[0]);kam=null}try{await flytt(tmp,f+'.mp4')}catch(e){await borte(tmp);await borte(path.join(BILDER,id+'.jpg'));if(kam)await borte(f+' camera.mp4');throw e}
     if(kam)b+=kb;
     const SV=s.storr||[],v0=Math.max(0,SV.findLastIndex(v=>v[0]<=A)),vindu=SV.slice(v0).filter(v=>v[0]<A+L*1e3).map(([t,b,h])=>[Math.max(0,Math.round((t-A)/100)/10),b,h]);
-    const sp=spilt(s.hort?.filter(h=>h[1]>hortFra),A,L*1e3);
+    const sp=spilt(utenSlettet(s.hort),A,L*1e3);if(sang&&slettetSang(til,sang))sang=undefined;
     const x={id,type,n:s.n,s:Math.round(A),l:Math.round(L*100)/100,b,f:f+'.mp4',...(kam?{k:f+' camera.mp4',ka:Math.round(kam[1]*1e3)/1e3,ks:V.kamsted||'oh',kb:V.kamstr||'vanlig',...(V.kampos?{kp:V.kampos}:{})}:{}),spor,...(sang?{sang}:{}),...(sp.length?{sp}:{}),...(vindu.length?{vindu}:{}),m:type==='okt'?s.merker.filter(t=>t>A&&t<A+L*1e3).map(t=>Math.round((t-A)/1e3)):[]};lesListe().push(x);try{skrivListe()}catch(e){liste=liste.filter(y=>y!==x);await borte(f+'.mp4');await borte(path.join(BILDER,id+'.jpg'));if(kam)await borte(f+' camera.mp4');throw e}logg(`saved ${{klipp:'clip',okt:'session'}[type]||type}, ${Math.round(L)} s, ${Math.round(b/1e6)} MB, sound ${spor.join('+')||'none'}${kam?', camera':''}`);status();return id;
   }
   const lagBilde=async x=>{const f=path.join(BILDER,x.id+'.jpg');await P.mkdir(BILDER,{recursive:true});await kjor(exe,['-hide_banner','-y','-v','error','-ss',String(Math.max(0,x.type==='klipp'?x.l*.7:x.l/2)),'-i',x.f,'-frames:v','1','-vf','scale=640:-2','-q:v','4',f],6e4);return f};
@@ -351,7 +353,9 @@ module.exports=d=>{
       // Også når opptak er av, lages det som lå igjen etter et krasj, ferdig. Da lastes det aldri ned noe.
       if(!hentet)godkjent().then(j=>{if(j&&!V.paa&&!hentet){hentet=arbeid();return gjenopprett()}}).catch(()=>{})}else{klar().then(hentIgjen).catch(()=>{});if(sisteSpill)spill(sisteSpill);else fortsett()}if(['tast','okttast','bilde','bildetast'].some(k=>før[k]!==V[k]))d.taster();status();return true};
   // Sangen som gikk da klippet ble lagret, [sang, artist, app]. Siden sender den bare når Music history er på. Uten innhold slettes den fra alle klipp, {id: null} sletter fra ett, og {id: sang} setter den tilbake.
-  const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};if(Object.values(o).includes(null)||!t)hortFra=Date.now();if(S){S.sang=undefined;S.hort=[];for(const K of S.klipp)K.sang=undefined;skrivOkt(S)}
+  const erSang=x=>Array.isArray(x)&&(x.length===2||x.length===3)&&x.every(t=>typeof t==='string'&&t.length<121)&&!!x[0],sanger=t=>{const o=t?JSON.parse(t):{};const nå=o[''];delete o[''];
+    // Nøkkelen '' gjelder det som tas opp nå: navnene på appene som slettes, eller 'igjen' når det angres.
+    if(!t)hortBort.push([Date.now(),null]);else if(Array.isArray(nå)&&nå.every(a=>typeof a==='string'))hortBort.push([Date.now(),nå]);else if(nå==='igjen')hortBort.pop();if(S){if(S.sang&&slettetSang(Date.now(),S.sang))S.sang=undefined;skrivOkt(S)}
     // Verdien er null, en sang, eller {sang, sp} når noe av det som spilte, blir stående.
     const erSp=p=>Array.isArray(p)&&p.length<=2000&&p.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&Number.isFinite(h[1])&&erSang(h.slice(2))),bort=x=>!t||o[x.id]===null,uten=({sang,sp,...x})=>x;
     const sett=x=>{const v=o[x.id];if(bort(x))return x.sang||x.sp?uten(x):x;if(erSang(v))return{...x,sang:v};if(v&&typeof v==='object'&&!Array.isArray(v))return{...uten(x),...(erSang(v.sang)?{sang:v.sang}:{}),...(erSp(v.sp)&&v.sp.length?{sp:v.sp}:{})};return x};
