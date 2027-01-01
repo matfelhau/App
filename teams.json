@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:48:00Z",
+ "updated": "2027-01-01T07:48:24Z",
  "teams": [
   {
    "id": "development",
@@ -244,10 +244,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking research answers from Grok",
-   "updated": "2027-01-01T07:42:24Z",
+   "status": "idle",
+   "doing": "Checked the first research answers from Grok",
+   "updated": "2027-01-01T07:48:24Z",
    "log": [
+    [
+     "working",
+     "Checking research answers from Grok",
+     "2027-01-01T07:42:24Z"
+    ],
     [
      "idle",
      "Endgame research for Star Rail is finished",
@@ -292,11 +297,6 @@
      "idle",
      "The calendar for 2027 is ready",
      "2026-12-28T10:13:03Z"
-    ],
-    [
-     "working",
-     "Finding the dates in 2027 that affect what MAYA stores",
-     "2026-12-28T10:10:06Z"
     ]
    ]
   },
