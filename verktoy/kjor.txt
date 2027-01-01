@@ -1,6 +1,4 @@
-# Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen.
-idemapper-app-test
-prosjekt395-test
-nychat-app-test
-stille-test
+# Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen, eller side/navn-test for en prøve av siden.
+side/rotegn-test
+side/onskeliste-test
 sjefspill-test
