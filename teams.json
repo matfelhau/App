@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:24:47Z",
+ "updated": "2027-01-01T06:25:19Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.210.0 is being tested on Windows",
-   "updated": "2027-01-01T05:51:13Z",
-   "next": "0.211.0 with Progress and news from Grok",
-   "version": "0.210.0",
+   "status": "idle",
+   "doing": "0.210.0 is out",
+   "updated": "2027-01-01T06:25:19Z",
    "log": [
+    [
+     "waiting",
+     "0.210.0 is being tested on Windows",
+     "2027-01-01T05:51:13Z"
+    ],
     [
      "waiting",
      "The next version is being tested on Windows",
@@ -55,11 +58,6 @@
      "idle",
      "0.206.0 is out",
      "2027-01-01T03:10:00Z"
-    ],
-    [
-     "working",
-     "Shipping a fix for connecting Backblaze in 0.206.0",
-     "2027-01-01T02:51:21Z"
     ]
    ]
   },
