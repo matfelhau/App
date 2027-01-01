@@ -125,7 +125,8 @@ function tnTid(E,nå){
 /* ---------- Grafene ---------- */
 // tnG[dager]={t, d: [[dagen, {networth, strength …}]], feil}. Hentes bare når siden er åpen, og ligger i minnet. Programmet husker punktene i sin egen fil, så hvert punkt hentes én gang.
 // tnGP er periodene der vi har sett etter punktene fra sist. Til det er gjort, står plassen til grafen tom i stedet for at det blinker «Getting …».
-let tnG={},tnGH=false;const tnGP=new Set, tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
+// tnGV er perioden som ble tegnet sist. Den blir stående til den nye er hentet, så siden ikke blir kortere og knappene ikke flytter seg under musa.
+let tnG={},tnGH=false,tnGV=0;const tnGP=new Set, tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
   const k=tnDager(),gang=tnInfo;if(!tnHar||!tnInfo.h||!tnVilGraf()||playing())return;
   // Punktene fra sist vises med en gang, også uten nett og mens en annen periode hentes.
@@ -134,12 +135,13 @@ async function tnGraf(){
   try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:tnG[k]?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){
-  const G=tnG[tnDager()],P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
+  const k=tnDager(),G=tnG[k]||!tnFeil&&tnG[tnGV]||undefined,venter=!G&&!tnFeil&&!playing(),P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
   let g=`<p class="m tnn">${G?.feil?(TNFEIL[G.feil]||TNFEIL.svar)+(G.nr?` Error ${G.nr}.`:''):!G&&tnFeil?TNFEIL[tnFeil]||TNFEIL.svar:G?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
-  if(!G&&!tnGP.has(tnDager())&&!playing())g='<div class="tng"></div><div class="tngx m"><span>&nbsp;</span></div>';
-  if(P.length>1){const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120;
+  // Mens den første grafen hentes, holdes plassen dens av, også for tallet over.
+  if(venter||!G&&!tnGP.has(k)&&!playing())g=`<div class="tng m tnn">${tnGP.has(k)?'Getting the graph from Torn…':''}</div><div class="tngx m"><span>&nbsp;</span></div>`;
+  if(P.length>1){if(tnG[k])tnGV=k;const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120;
     g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to today">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>Today</span></div>`}
-  return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
+  return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?venter?'&nbsp;':'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
 }
 const tnGrafer=()=>{const D=tnD,s=(L,V)=>L.map((x,i)=>[...x,V[i]]),ut=[];
   if(tnPan('nw'))ut.push(tnGrafPanel('Networth',[['networth','Networth','bl']],null,true));
