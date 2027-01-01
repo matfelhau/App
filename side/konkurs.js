@@ -37,7 +37,7 @@ function knSjekk(nå=Date.now()){
     store.varselMinne={...store.varselMinne,kn:{...M,[g]:id}};ny=true;varsle('utfordring',{id,n:g,T:sist?`${mkVis(g)} is about to go bankrupt`:`${mkVis(g)} may go bankrupt`,s:`${mxEr(g)||catOf(g)==='Spill'?'Play':'Use'} it or sell, or you lose your ${krAnt(eier(g))}`,k:['Show','knvis']})}
   if(ny){dirty=true;save()}
 }
-const knKost=(g,t)=>{let n=0,k=0;for(const[s,h,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(h===g&&s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
+const knKost=(g,t)=>{let n=0,k=0;for(const[s,,a,p]of[...hrRad(g)].sort((a,b)=>a[0]-b[0]))if(s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
 /* ---------- Det du ser ---------- */
 const knMerke=(K,g)=>knFare(K,g)?'<span class="knm">At risk</span>':'';
 // Under prisen på et spill i fare, eller et som er borte.
