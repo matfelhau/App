@@ -117,6 +117,8 @@ function svRunder(D){
     if(R.length)ut.push({felt,navn,R:R.reverse()})}
   return ut;
 }
+// Når tallene på kortet ble tatt opp. Står ikke det, står bare hvor de kommer fra.
+const svFra=(...K)=>{const t=Math.max(...K.map(k=>+k?.kl||0));return t>0?'Recorded '+fmt(new Date(t),{day:'numeric',month:'long',...(Date.now()-t>300*864e5?{year:'numeric'}:{})}):'From your recordings'};
 const svIgjen=t=>{const n=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())},d=Math.round((n(t)-n(Date.now()))/864e5);return d>1?`Resets in ${fl(d,'day')}`:d===1?'Resets tomorrow':'Resets today'},svDato=t=>fmt(new Date(t),{day:'numeric',month:'long'});
 const svStj=r=>`<span class="svst">${ic('star')}${r.v} of ${r.tak}</span>`;
 const svRute=(r,na)=>({html:`<span class="svru${r.v>=r.tak?' alt':''}${na?' na':''}">${svStj(r)}<span>${svDato(r.kl)}</span></span>`});
