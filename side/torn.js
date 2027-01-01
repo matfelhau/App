@@ -62,13 +62,15 @@ async function tnHent(){
   try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnGml=false;sistGjem('torn',d);tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnTilTall(d);tnSjekk(tnEst(d));
     if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
   catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnBort()}}}
-  finally{tnHenter=false;tegnTopptall()}if(page==='torn')soft();
+  finally{tnHenter=false;tegnTopptall()}tnTegn();
 }
 function tnTikk(){
   if(!TNKLAR||demo||!own||!loaded)return;if(Math.abs(tnNeste-Date.now())>37e5)tnNeste=0;if(tnHar===null){if(tnLeser||Date.now()<tnNeste)return;tnLeser=true;desk.fs.readFile('torninfo:','utf8').then(v=>{if(tnHar!==null)return;const I=v?JSON.parse(v):{};tnHar=!!v;if(!v)tnBort();tnFeil='';tnTry=0;tnInfo=I;if(tnHar)tnHent()}).catch(e=>{if(tnHar!==null)return;tnFeil=tnKode(e);if(tnFeil==='laast'){tnTry++;tnNeste=Date.now()+tnPause('nett')}else tnHar=false}).finally(()=>{tnLeser=false;if(page==='torn'||page==='innstillinger'||tnHar)draw()});return}
   if(!tnHar)return;if(page==='torn'&&tnD)tnGraf();const nå=Date.now(),alder=tnD&&!tnGml?Math.abs(nå-tnSist):Infinity;if(playing()){if(tnD&&!tnGml)tnSjekk(tnEst(tnD));return}
-  if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else if(page==='torn')soft();
+  if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else tnTegn();
 }
+// Mens du skriver i søket, tegnes siden ikke på nytt, for da lukkes forslagene. Står markøren der mens du er i et annet vindu, som etter et søk med Enter, skal tallene likevel følge med.
+const tnTegn=()=>{if(page!=='torn')return;if(document.activeElement?.id==='tnsok'&&!document.hasFocus())medBuf(()=>tegnAlt(true));else soft()};
 setInterval(tnTikk,1e4);
 const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=false;tnInfo={};tnBort();tnG={};tnVarer=null;tnFeil='';tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();varselBorte(i=>i.startsWith('torn-'))};
 /* ---------- Koble til ---------- */
@@ -123,15 +125,16 @@ function tnTid(E,nå){
 // tnGP er periodene der vi har sett etter punktene fra sist. Til det er gjort, står plassen til grafen tom i stedet for at det blinker «Getting …».
 let tnG={},tnGH=false;const tnGP=new Set, tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
-  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
-  // Punktene fra sist vises med en gang, mens dagens hentes.
-  if(!g)try{const d=JSON.parse(await desk.fs.readFile(`torngraf:${k}|lager`,'utf8'));if(gang===tnInfo&&Array.isArray(d)&&d.length>1){tnG[k]={t:0,d};if(page==='torn')soft()}}catch{}finally{if(!tnGP.has(k)){tnGP.add(k);if(!tnG[k]&&page==='torn')soft()}}
+  const k=tnDager(),gang=tnInfo;if(!tnHar||!tnInfo.h||!tnVilGraf()||playing())return;
+  // Punktene fra sist vises med en gang, også uten nett og mens en annen periode hentes.
+  if(!tnG[k]&&!tnGP.has(k)){try{const d=JSON.parse(await desk.fs.readFile(`torngraf:${k}|lager`,'utf8'));if(gang===tnInfo&&!tnG[k]&&Array.isArray(d)&&d.length>1)tnG[k]={t:0,d}}catch{}tnGP.add(k);if(page==='torn')soft();if(gang!==tnInfo||!tnHar||k!==tnDager()||playing())return}
+  const g=tnG[k];if(tnGH||tnFeil||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;
   try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:tnG[k]?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){
-  const P=(tnG[tnDager()]?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
-  let g=`<p class="m tnn">${tnG[tnDager()]?.feil?(TNFEIL[tnG[tnDager()].feil]||TNFEIL.svar)+(tnG[tnDager()].nr?` Error ${tnG[tnDager()].nr}.`:''):tnG[tnDager()]?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
-  if(!tnG[tnDager()]&&!tnGP.has(tnDager())&&!playing())g='<div class="tng"></div><div class="tngx m"><span>&nbsp;</span></div>';
+  const G=tnG[tnDager()],P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
+  let g=`<p class="m tnn">${G?.feil?(TNFEIL[G.feil]||TNFEIL.svar)+(G.nr?` Error ${G.nr}.`:''):!G&&tnFeil?TNFEIL[tnFeil]||TNFEIL.svar:G?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
+  if(!G&&!tnGP.has(tnDager())&&!playing())g='<div class="tng"></div><div class="tngx m"><span>&nbsp;</span></div>';
   if(P.length>1){const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120;
     g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to today">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>Today</span></div>`}
   return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
