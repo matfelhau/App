@@ -1,8 +1,8 @@
 // Den private listen din: et privat lager på GitHub med huskelisten (todo.json), idéene og svarene dine. Ligger i utgaven og lastes av core.js.
 // Lageret hentes og sendes med git på PC-en. Windows holder innloggingen, og MAYA ser den aldri. Lenken limer du inn selv, og den ligger bare i mappen til lageret.
-// MAYA skriver bare i answers/ (ideer.js) og own/ (her). Alt annet i lageret er skrevet av andre: det leses som tekst, renses og kortes ned.
+// MAYA skriver bare i answers/ (ideer.js), own/ (her) og replies/ (skysjef.js). Alt annet i lageret er skrevet av andre: det leses som tekst, renses og kortes ned.
 module.exports=d=>{
-  const{fs,path,spawn,DIR,win32}=d,P=fs.promises,ROT=path.join(DIR,'minliste'),M=path.join(ROT,'.maya'),NY=path.join(DIR,'minliste-ny'),FRA='0'.repeat(16),MINE=['answers','own'],MAKS=500,STEG=['new','question','sketch','planned','testing','later','done'];
+  const{fs,path,spawn,DIR,win32}=d,P=fs.promises,ROT=path.join(DIR,'minliste'),M=path.join(ROT,'.maya'),NY=path.join(DIR,'minliste-ny'),FRA='0'.repeat(16),MINE=['answers','own','replies'],MAKS=500,STEG=['new','question','sketch','planned','testing','later','done'];
   const LENKE=/^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))\/([\w.-]{1,100}?)(?:\.git)?\/?$/i,ID=/^[a-z\d][a-z\d_-]{0,63}$/i;
   const ren=(x,n)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n).toWellFormed():'';
   // Lenker i listen åpnes i nettleseren når du trykker. Bare https, uten navn og passord i adressen.
@@ -49,5 +49,5 @@ module.exports=d=>{
       await P.rm(f+'.maya-ny',{force:true});await P.writeFile(f+'.maya-ny',JSON.stringify(ny,null,1),{flag:'wx'});await P.rename(f+'.maya-ny',f);return'ok'}catch{return'feil'}});
   // En idé du skriver selv. Tom tekst tar den bort igjen (Undo).
   const egen=async t=>{const o=JSON.parse(t);if(!ID.test(o.id||''))throw Error('EINVAL: idea');if(!await koblet())return'uten';const u=path.join(M,'own');await klargjor(M);if(!await mappe(u))return'feil';const f=path.join(u,o.id+'.json'),n=ren(o.n,200);try{if(!n){await P.rm(f,{force:true});return'ok'}const ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,JSON.stringify({title:n,at:new Date().toISOString()},null,1),{flag:'wx'});await P.rename(ny,f);return'ok'}catch{return'feil'}};
-  return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen,'minsvar:':svar},FRA,mappe:async()=>await koblet()?ROT:''};
+  return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen,'minsvar:':svar},FRA,mappe:async()=>await koblet()?ROT:'',hent,klar:async()=>{if(await koblet())await klargjor(M)}};
 };
