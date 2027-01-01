@@ -2,6 +2,25 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {execFileSync}=require('node:child_process'),kopi=require('../program/src/kopi.js');
 
+// GitHubs administrator kan skrive forbi en vanlig mappesperre.
+// Slå av særrettigheter bare i denne kortlivede Node-prøven.
+function utenSærrettigheter(){
+  execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',`
+    $ErrorActionPreference='Stop'
+    Add-Type -Name Rettigheter -Namespace Prove -MemberDefinition @'
+      [System.Runtime.InteropServices.DllImport("advapi32.dll")]
+      public static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+      [System.Runtime.InteropServices.DllImport("advapi32.dll")]
+      public static extern bool AdjustTokenPrivileges(IntPtr token, bool disableAll, IntPtr changes,
+        uint size, IntPtr previous, IntPtr length);
+'@
+    $p=Get-Process -Id ${process.pid}
+    $t=[IntPtr]::Zero
+    if(![Prove.Rettigheter]::OpenProcessToken($p.Handle,32,[ref]$t)){throw 'Mangler tilgang til egen prøve'}
+    if(![Prove.Rettigheter]::AdjustTokenPrivileges($t,$true,0,0,0,0)){throw 'Kunne ikke slå av særrettigheter'}
+  `]);
+}
+
 async function prøv(sak){
   a.equal(process.platform,'win32');
   a.equal(process.env.GITHUB_ACTIONS,'true','Kjøres bare på GitHub');
@@ -31,6 +50,7 @@ async function prøv(sak){
       fs.mkdirSync(mål,{recursive:true});
       a.deepEqual(JSON.parse(await LES['kopimappe:']()),{sti:mål,sky:sak==='sky'?'OneDrive':''});
       if(sak==='nektet'){
+        utenSærrettigheter();
         const tilgang=(...args)=>execFileSync('icacls.exe',[mål,...args]);
         const nektet=e=>['EPERM','EACCES'].includes(e.code);
         tilgang('/deny','*S-1-1-0:(OI)(CI)(W)');
