@@ -17,11 +17,21 @@ prove('#361 Utkast overlever lesefeil og avslutning',async(lag,p)=>{
   a.equal(await lag('utkast').LES['utkast:'](),s)
 });
 function laastFeil(e){a.match(e.message,/EBUSY/)}
+prove('#361 Utkast som er skrevet under lås, flettes med eldre tekst',async(lag,p)=>{
+  const f=p('utkast.json'),g={ny:'Før',ac:{x:'En',y:'To'}};
+  fs.writeFileSync(f,JSON.stringify(g));let låst=true;
+  const u=lag('utkast',{fs:{...fs,promises:{...fs.promises,readFile:async(...v)=>låst?laast():fs.promises.readFile(...v)}}});
+  await u.LES['utkast:']().catch(laastFeil);
+  await u.SKRIV['utkast:'](JSON.stringify({ny:'Etter',ac:{x:'Tre',z:'Fire'}}));
+  låst=false;await u.slutt();
+  a.deepEqual(JSON.parse(await lag('utkast').LES['utkast:']()),{ny:'Før\n\nEtter',ac:{x:'En\n\nTre',y:'To',z:'Fire'}})
+});
 prove('#362 Gamle mappevalg blir med når leselåsen slipper',async(lag,p)=>{
   const f=p('aiflytt.json'),par=[p('a'),p('b'),1];fs.writeFileSync(f,JSON.stringify([par]));
   let laas=true;
   const m=lag('mappeflytt',{fs:{...fs,readFileSync:(...x)=>laas?laast():fs.readFileSync(...x)},erMappe:x=>[p('b'),p('d')].includes(x),put:fs.writeFileSync});
-  try{m.naa(p('a'))}catch(e){laastFeil(e)}
+  a.equal(m.naa(p('a')),p('a'));a.equal(m.sett(p('c'),p('d'),true),false);a.equal(m.bort(p('b')),false);
+  a.deepEqual(JSON.parse(fs.readFileSync(f)),[par]);
   laas=false;a.ok(m.sett(p('c'),p('d'),true));
   a.ok(JSON.parse(fs.readFileSync(f)).some(x=>x[0]===par[0]&&x[1]===par[1]))
 });
@@ -51,11 +61,20 @@ prove('Gammel kopi, fil som forsvinner eller byttes etter stat',async(lag,p)=>{
 });
 prove('#363 Opptak beholder gode rader ved lås og leser samme klipp bare én gang',async(lag,p)=>{
   fs.mkdirSync(p('opptak'));const f=p('opptak','liste.json'),x={id:'abcdef',f:p('a.mp4'),type:'klipp',n:'Test',s:1,l:10,b:1};
-  fs.writeFileSync(x.f,'x');fs.writeFileSync(f,JSON.stringify([null,{f:2},x,x]));
+  fs.writeFileSync(x.f,'x');fs.writeFileSync(f,JSON.stringify([null,{f:2},{...x,id:x.id+'x1'},x,x]));
   let laas=true;
   const o=lag('opptak',{videoer:()=>p('.'),si(){},fs:{...fs,readFileSync:(n,...r)=>laas&&n===f?laast():fs.readFileSync(n,...r)}});
   const les=async()=>JSON.parse(await o.LES['opptakliste:']()).l;
-  await a.rejects(les(),/EBUSY/);laas=false;a.deepEqual((await les()).map(y=>y.id),[x.id])
+  await a.rejects(les(),/EBUSY/);laas=false;a.deepEqual((await les()).map(y=>y.id),[x.id]);
+  a.equal(fs.readFileSync(x.f,'utf8'),'x');
+  const y={...x,n:'Annet'},z={...x,f:p('b.mp4')};fs.writeFileSync(z.f,'z');
+  fs.writeFileSync(f,JSON.stringify([x,y,z]));
+  const ny=lag('opptak',{videoer:()=>p('.'),si(){}});
+  a.deepEqual(JSON.parse(await ny.LES['opptakliste:']()).l.map(r=>r.id).sort(),['abcdef','abcdefx1','abcdefx2']);
+  const id='a'.repeat(20),ids=[id+'x1',id+'x2'];
+  fs.writeFileSync(f,JSON.stringify([123456,[x.id],...ids].map(id=>({...x,id}))));
+  const flere=lag('opptak',{videoer:()=>p('.'),si(){}});
+  a.deepEqual(JSON.parse(await flere.LES['opptakliste:']()).l.map(r=>r.id).sort(),ids)
 });
 prove('Codex bytter fil midt i en tur',async lag=>{
   const svar=[],l=lag('nylogg',{svar:x=>svar.push(x)}),S={};

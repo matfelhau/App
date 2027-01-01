@@ -45,11 +45,31 @@ module.exports=d=>{
     // Et antivirus kan holde på filen et øyeblikk. Da går det som regel med en gang etterpå.
     for(let i=0;;i++)try{return fs.renameSync(f+'.tmp',f)}catch(e){if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
   // To klipp med samme id kunne før komme i listen (#112). Det siste av dem får en ny, ellers ville Delete ta feil fil.
-  const nyId=(id,L)=>{let q=id;for(let i=1;L.some(x=>x.id===q);i++)q=id.slice(0,20)+'x'+i.toString(36);return q},ulike=L=>L.reduce((U,x)=>{U.push({...x,id:nyId(x.id,U)});return U},[]);
+  const nyId=(id,L)=>{let q=id;for(let i=1;L.some(x=>x.id===q);i++)q=id.slice(0,20)+'x'+i.toString(36);return q};
+  // Gamle kopier kan alt ha fått x1. Sammenlign alle andre felt før id-kollisjoner rettes.
+  const ulike=L=>{
+    const filer=new Map,U=[],rader=[],lik=require('util').isDeepStrictEqual;
+    for(const {id,...rad} of L){
+      const R=filer.get(rad.f)||[];
+      if(R.some(x=>x.id===id&&lik(x.rad,rad)))continue;
+      const x={id,rad};R.push(x);rader.push(x);filer.set(rad.f,R)
+    }
+    for(const {id,rad} of rader){
+      const kopiAv=annen=>{
+        const start=annen.slice(0,20)+'x';
+        if(!id.startsWith(start)||!/^[1-9a-z][0-9a-z]*$/.test(id.slice(start.length)))return false;
+        // To forkortede id-er med samme start er ikke bevis på hvilken som er originalen.
+        return annen.length<=20||!/^x[1-9a-z][0-9a-z]*$/.test(annen.slice(20))
+      };
+      if(filer.get(rad.f).some(x=>kopiAv(x.id)&&lik(x.rad,rad)))continue;
+      U.push({...rad,id:nyId(id,U)})
+    }
+    return U
+  };
   // Går skrivingen galt, er listen i minnet igjen den som ligger på disken. Ellers ville neste forsøk tro at alt var lagret.
   // En fil som finnes, men ikke kan leses nå, er ikke en tom liste. Da sies det fra, ingenting huskes, og ingenting skrives før den er lest (#166).
   const lesFil=f=>{let t;for(let i=0;;i++)try{t=fs.readFileSync(f,'utf8');break}catch(e){if(e.code==='ENOENT')return null;if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw Object.assign(Error('LISTE: '+e.message),{code:e.code});Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}
-    try{return ulike(JSON.parse(t).filter(x=>x&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
+    try{return ulike(JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
   const lesListe=()=>{if(!liste){const L=lesFil(LISTE)||lesFil(LISTE+'.kopi')||[];liste=L;skrevet=JSON.stringify(L)}return liste},skrivListe=(ny=liste)=>{if(!ny)return;const t=JSON.stringify(ny);try{fs.mkdirSync(ROT,{recursive:true});skrivTrygt(LISTE,t)}catch(e){liste=JSON.parse(skrevet);throw e}liste=ny;skrevet=t;try{skrivTrygt(LISTE+'.kopi',t)}catch(e){logg('copy of the list: '+e.message)}nr++};
   // Det som er slettet, i MAYA eller utenfor, huskes i 90 dager. Hentes filen tilbake fra papirkurven, eller flyttes mappen tilbake, står opptaket i Clips igjen med navnet og stjernen.
   const BORTE=path.join(ROT,'borte.json');let vekk=null;const lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6),skrivVekk=L=>{L=L.slice(-1000);skrivTrygt(BORTE,JSON.stringify(L));vekk=L},
