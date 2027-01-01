@@ -29,7 +29,7 @@ const bilResten=async(d,T,gang)=>{
 const bilKlar=(async()=>{const gang=bilGang;
   try{if(!await bilFinnes()){bilHel=true;return}const d=await bilAapne(),les=f=>bilSpor(f(d.transaction('b').objectStore('b'))),t=await les(s=>s.get('__t')),T=t?.T||{};ikInn((await les(s=>s.get('__i')))?.L);
     for(const k of await les(s=>s.getAllKeys()))if(!k.startsWith('__'))BILK.add(k);
-    if(t?.F&&typeof t.F==='object')for(const n in t.F)if(Array.isArray(t.F[n]))BILF.set(n,new Set(t.F[n].slice(0,BILFMAKS)));const F=BILF.size?[...BILF.get(location.hash.slice(1).split('/')[0])||BILF.get(t.S)||[]].filter(k=>BILK.has(k)):null;if(F?.length)await bilLes(d,F,T,gang);const R=bilResten(d,T,gang);if(!F)await R;
+    const kjent=t?.F&&typeof t.F==='object';if(kjent)for(const n in t.F)if(Array.isArray(t.F[n]))BILF.set(n,new Set(t.F[n].slice(0,BILFMAKS)));const F=kjent?[...BILF.get(location.hash.slice(1).split('/')[0])||BILF.get(t.S)||[]].filter(k=>BILK.has(k)):null;if(F?.length)await bilLes(d,F,T,gang);const R=bilResten(d,T,gang);if(!F)await R;
   }catch{BILK.clear();bilHel=true}
 })();
 // Alle ikonene, skrevet samlet når noe er endret, aldri mens et spill er foran.
