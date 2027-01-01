@@ -60,7 +60,7 @@ const LT=(()=>{
   function dagen(p,N){
     const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,SIER[h.s](`<b>${esc(navn(h.id))}</b>`)])})}return L.sort((a,b)=>b[0]-a[0]).slice(0,smal()?4:6);
   }
-  const GRUNN={kvote:k=>`Waits, less than 20% left of ${NV[k]}`,kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play'};
+  const GRUNN={kvote:k=>`Waits, less than 20% left of ${NV[k]}`,kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`};
   /* ---------- Tegningen ---------- */
   let D=null,VK='',PO={},C0=[0,0],fo='',vH='',SLT={},br=0;
   const smal=()=>br<800,vis=()=>has(LTVIS,store.lagvis)?store.lagvis:'B',T=k=>D.N.find(x=>x.k===k),W=()=>D.N.filter(nær),O=()=>D.N.filter(x=>!nær(x)),lek=()=>!!playing();
