@@ -46,7 +46,7 @@ async function olnHent(bare){
 }
 // Ønskelisten fra Steam, fra det samme svaret som fyller Coming soon (onske.js). Kjenner Steam bare igjen noen få, blir de som mangler, stående.
 function olnInn(liste,alle=0){
-  if(!Array.isArray(liste))return;const R=liste.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]).slice(0,OLNMAKS),I=new Set(R.map(r=>r[0]));store.onsker??={t:0,l:[]};const L=olnL(),M=new Map(L.map(x=>[x.s,x]));
+  if(!Array.isArray(liste))return;const I=new Set,R=liste.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&!I.has(r[0])&&I.add(r[0])).slice(0,OLNMAKS);store.onsker??={t:0,l:[]};const L=olnL(),M=new Map(L.map(x=>[x.s,x]));
   if(R.length>=alle/2)for(const x of L)if(x.w&&!I.has(x.s))delete x.w;
   for(const[s,n,d]of R){const x=M.get(s);if(x)x.w=1;else L.push({s,n:n.slice(0,120),d:DATO.test(d)?d:'',w:1,p:null,f:null,til:0,h:[]})}
   if(L.some(x=>x.w&&x.p===null&&!x.h.length))store.onsker.t=0;olnProvd=0;setTimeout(()=>olnHent(),50);
