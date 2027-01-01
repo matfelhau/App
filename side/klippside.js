@@ -35,7 +35,7 @@ function oqLinje(A){
 }
 const oqTreffene=(A,L)=>oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
 // Uten opptak i det hele tatt sier siden hvordan du får det første. Er opptak av, står det, og skjermbildene er der likevel.
-const clTom=A=>!oqPaa()?A.some(x=>x.type!=='bilde')||oqType==='bilde'?'':`<p class="oqav">You have disabled recording. Turn it on in <button class="lnk" data-do="oqinn">Settings</button>.</p>`:A.length||oqType==='bilde'?'':OQL?tomSide('video','Nothing here yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):oqFeil?`<p class="oqav">Your clips can’t be read right now. ${esc(stor1(oqFeil))}</p>`:empty('Looking for your clips…');
+const clTom=A=>!oqPaa()?A.some(x=>x.type!=='bilde')||oqType==='bilde'?'':!A.length&&(demo||(OQL||oqFeil)&&SB)?tomSide('video','Recording is off','Turn it on, and your clips show up here.','<button class="bt bk" data-do="oqinn">Open Settings</button>'):`<p class="oqav">You have disabled recording. Turn it on in <button class="lnk" data-do="oqinn">Settings</button>.</p>`:A.length||oqType==='bilde'?'':OQL?tomSide('video','Nothing here yet',`Press ${oqTast(OQTAST,oq().tast)} while you play`):oqFeil?tomSide('video','Your clips can’t be read right now',esc(stor1(oqFeil))):empty('Looking for your clips…');
 function klippside(){
   oqLes();hentSkjerm();oqType=clTypeHer();const A=clAlt(),bilde=oqType==='bilde';sbSett(A.filter(x=>x.q).map(x=>x.q));if(bilde)oqValgt.clear();const kn=own&&!demo?`<button class="bt" data-do="oqapne">${ic('folder-open')}Open folder</button>`:'';
   const L=bilde?[]:oqUtvalg(A);

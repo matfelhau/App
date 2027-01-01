@@ -33,7 +33,7 @@ function hiTreff(){
   return`<section>${hdr(L.length?`${fl(L.length,'song')} for “${esc(hiQ.trim())}”`:`Nothing for “${esc(hiQ.trim())}”`,'',hiFelt())}</section><section id="hiu"${L.length?'':' hidden'}>${msListe(V.map(({x,n})=>`<li>${lstBi(x)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div><span class="m">${fl(n,'time')}</span><button class="bt" data-do="hitil" data-id="${x.k}|${x.s}">${near(-until(x.k))}, ${klok(x.s*1e3)}</button></li>`))}${L.length>V.length?`<button class="bt mqm" data-do="hiflere">Show ${Math.min(HITREFF,L.length-V.length)} more</button>`:''}</section>`;
 }
 function msHistorie(){
-  if(hiQ.trim().length>1)return hiTreff();const k=hiNaa();if(!k)return`<section>${empty('No songs yet.')}</section>`;
+  if(hiQ.trim().length>1)return hiTreff();const k=hiNaa();if(!k)return`<section>${tomSide('music','No songs yet',muKort)}</section>`;
   const L=msAlle().filter(x=>x.k===k),F=hiFull(L),A=hiMest(F),U=hiStunder(L).filter(s=>hiFull(s.L).length),b=-until(k);
   return`<section>${hdr(b<2?`${hiDato(k)}, ${fmt(from(k),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}`:hiDato(k),`${msTid(add(L.map(x=>x.m)))}, ${hiTekst(F,A,L)}`,hiFelt())}</section><div class="hil" id="hiu">${[...U].reverse().map(s=>hiStund(U,s,k,U.length===1)).join('')}</div>`;
 }
