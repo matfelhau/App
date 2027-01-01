@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2027-01-01T08:42:20Z",
+ "updated": "2027-01-01T08:51:16Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Collecting the next big version",
-   "updated": "2027-01-01T07:40:37Z",
+   "doing": "Putting together 0.212.0",
+   "updated": "2027-01-01T08:51:12Z",
+   "version": "0.212.0",
    "log": [
+    [
+     "working",
+     "Collecting the next big version",
+     "2027-01-01T07:40:37Z"
+    ],
     [
      "idle",
      "0.211.0 is out",
@@ -53,21 +59,22 @@
      "idle",
      "0.209.0 is out",
      "2027-01-01T05:19:24Z"
-    ],
-    [
-     "working",
-     "Testing 0.209.0, where you can ask Claude and Codex at once",
-     "2027-01-01T04:28:33Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Giving empty pages across MAYA a nicer look",
-   "updated": "2027-01-01T07:51:18Z",
+   "status": "waiting",
+   "doing": "The nicer empty pages are approved for 0.212.0",
+   "updated": "2027-01-01T08:51:12Z",
+   "version": "0.212.0",
    "log": [
+    [
+     "working",
+     "Giving empty pages across MAYA a nicer look",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "waiting",
      "Dailies message updates at once, with testers",
@@ -112,11 +119,6 @@
      "working",
      "Finding out why three layout checks fail only on GitHub",
      "2026-12-31T20:51:31Z"
-    ],
-    [
-     "idle",
-     "Speed of 0.203.0 measured, no page is slower",
-     "2026-12-31T18:51:25Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -304,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Giving Grok research tasks and keeping the overview up to date",
-   "updated": "2027-01-01T07:51:18Z",
+   "doing": "Handing out tasks and keeping the overview up to date",
+   "updated": "2027-01-01T08:51:12Z",
    "log": [
+    [
+     "working",
+     "Giving Grok research tasks and keeping the overview up to date",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "working",
      "Handing out tasks and keeping the overview up to date",
@@ -351,21 +358,22 @@
      "waiting",
      "0.200.0 is out. 0.201.0 is in testing",
      "2026-12-31T09:51:25Z"
-    ],
-    [
-     "waiting",
-     "0.200.0 is out. Next up is the New Year check",
-     "2026-12-31T08:51:24Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Running all tests on artists and songs in Game Market",
-   "updated": "2027-01-01T07:51:18Z",
+   "status": "waiting",
+   "doing": "Artists and songs in Game Market are approved for 0.212.0",
+   "updated": "2027-01-01T08:51:12Z",
+   "version": "0.212.0",
    "log": [
+    [
+     "working",
+     "Running all tests on artists and songs in Game Market",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "working",
      "Building artists and songs in Game Market",
@@ -410,11 +418,6 @@
      "idle",
      "The numbers in Game Market add up after 2,000 random trades",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "working",
-     "Running the last page tests after fixing Game Market",
-     "2026-12-30T16:51:32Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -482,9 +485,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "The song on each clip is built and with the testers",
-   "updated": "2027-01-01T07:51:18Z",
+   "doing": "The song on each clip is approved for 0.212.0",
+   "updated": "2027-01-01T08:51:12Z",
+   "version": "0.212.0",
    "log": [
+    [
+     "waiting",
+     "The song on each clip is built and with the testers",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "idle",
      "Reading Affinitive Eidolons in Star Rail is out in 0.209.0",
@@ -529,11 +538,6 @@
      "working",
      "Testing cloud upload and better reading of recordings on Windows",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "working",
-     "Testing how Star Rail recordings are read, and cloud upload of clips",
-     "2026-12-31T05:52:31Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -542,10 +546,16 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing the safer AI boss on Windows",
-   "updated": "2027-01-01T07:51:18Z",
-   "next": "Choose how much the boss can use",
+   "doing": "Testing the choice of how much the AI boss can use",
+   "updated": "2027-01-01T08:51:12Z",
+   "next": "Let Claude in the cloud be the boss",
+   "version": "0.212.0",
    "log": [
+    [
+     "working",
+     "Testing the safer AI boss on Windows",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "working",
      "Making it possible for Claude in the cloud to be the boss",
@@ -590,11 +600,6 @@
      "working",
      "Sketching how to answer Claude from a notification",
      "2027-01-01T02:39:19Z"
-    ],
-    [
-     "working",
-     "Showing both played and open time in Stats",
-     "2027-01-01T02:04:46Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -603,10 +608,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Codex is working on three tracks. Tests that open MAYA now run on GitHub",
-   "updated": "2027-01-01T07:52:56Z",
-   "next": "Review what the tracks deliver",
+   "doing": "Checking what Codex delivered in its three tracks",
+   "updated": "2027-01-01T08:51:13Z",
    "log": [
+    [
+     "working",
+     "Codex is working on three tracks. Tests that open MAYA now run on GitHub",
+     "2027-01-01T07:52:56Z"
+    ],
     [
      "working",
      "Checking the fixes from Codex in 0.211.0",
@@ -651,21 +660,21 @@
      "working",
      "Checking nine reports and four sets of tests from Codex",
      "2027-01-01T02:30:58Z"
-    ],
-    [
-     "waiting",
-     "A new round of reviews and tests is ready for Codex",
-     "2027-01-01T01:44:03Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Songs with featured artists count as one, now with the testers",
-   "updated": "2027-01-01T07:51:18Z",
+   "status": "idle",
+   "doing": "Checked music in Game Market against the music numbers",
+   "updated": "2027-01-01T08:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Songs with featured artists count as one, now with the testers",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "idle",
      "The tests now hold on any date of the year",
@@ -710,21 +719,21 @@
      "idle",
      "Voice input review done, waiting for release",
      "2026-12-30T16:05:19Z"
-    ],
-    [
-     "waiting",
-     "Eleven fixes for voice input and Performance are being tested",
-     "2026-12-30T15:51:35Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "The nicer empty project pages are with the testers",
-   "updated": "2027-01-01T07:51:18Z",
+   "status": "idle",
+   "doing": "The nicer empty project pages are approved for 0.212.0",
+   "updated": "2027-01-01T08:51:13Z",
    "log": [
+    [
+     "waiting",
+     "The nicer empty project pages are with the testers",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "idle",
      "Looked over the motion in the AI team views",
@@ -769,11 +778,6 @@
      "idle",
      "Fixed the check mark on voice command messages",
      "2026-12-31T04:51:19Z"
-    ],
-    [
-     "idle",
-     "Codex helpers show their task name, checked by the test team",
-     "2026-12-30T21:51:12Z"
     ]
    ]
   }
