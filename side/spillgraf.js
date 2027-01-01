@@ -97,7 +97,13 @@ const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];
   $('dlg').innerHTML=`<form id="sgl"><h2>${l?'Change the link':`Add a link to ${esc(vis(n))}`}</h2><label>Web address or folder<input class="in" id="sglu" required autocomplete="off" placeholder="https:// or C:\\Games" value="${esc(l?.u||'')}"></label><label>Name, optional<input class="in" id="sgln" maxlength="40" autocomplete="off" placeholder="For example Map" value="${esc(l?.n||'')}"></label><p class="fm" id="sgle" role="alert" hidden></p><div class="end">${l?'<button type="button" class="bt red" id="sglx">Remove</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
-  if(l)$('sglx').onclick=()=>{$('dlg').close();undone=()=>{store.sider={...store.sider,[n]:{...sgInfo(n),lenker:L}}};const u=undone;sgSett(n,{lenker:L.filter(o=>o.id!==l.id)});undone=u;say(`Removed ${l.n}.`,true)};
+  if(l)$('sglx').onclick=()=>{
+    $('dlg').close();const i=L.findIndex(o=>o.id===l.id);if(i<0)return;
+    sgSett(n,{lenker:L.filter(o=>o.id!==l.id)});
+    // Sett bare den fjernede lenken tilbake. Andre kan være endret eller lagt til siden.
+    undone=()=>{const info=sgInfo(n),lenker=[...info.lenker||[]];if(lenker.some(o=>o.id===l.id))return;lenker.splice(i,0,l);store.sider={...store.sider,[n]:{...info,lenker}}};
+    say(`Removed ${l.n}.`,true)
+  };
   $('sgl').onsubmit=e=>{e.preventDefault();let u=$('sglu').value.trim(),t=$('sgln').value.trim();if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;
     if(!/^https?:\/\/[^\s"]+$/i.test(u)&&!/^[a-z]:\\[^"<>|?*]*$/i.test(u)){$('sgle').hidden=false;$('sgle').textContent='Type a web address, or a folder like C:\\Games.';return}
     try{t||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}catch{$('sgle').hidden=false;$('sgle').textContent='That web address isn’t complete.';return}

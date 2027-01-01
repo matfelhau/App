@@ -33,8 +33,9 @@ let gqLest={},gqHend=[],gqRad=[],gqApen='',gqLiten=false;
 const gqL=()=>Array.isArray(store.gacha)?store.gacha:demo?gqProve():[],gqX=n=>gqL().find(x=>likt(x.n)===likt(n))||{n};
 // Kjente spill du har spilt, kommer av seg selv, bare med navnet de har hos deg. Et spill du har tatt bort, kommer ikke tilbake.
 function gqSpill(){
-  const L=gqL(),M=new Map(L.map(x=>[likt(x.n),x.n])),skjult=nSkjult();for(const n in store.apps)if(catOf(n)==='Spill'&&erGacha(n)&&!M.has(likt(n)))M.set(likt(n),n);
-  return[...M.values()].filter(n=>!gqX(n).av&&!skjult(n)&&(has(store.apps,n)||gqX(n).lagt||gsNavn(n)===n));
+  const M=new Map(gqL().map(x=>[likt(x.n),x])),skjult=nSkjult();
+  for(const n in store.apps)if(catOf(n)==='Spill'&&erGacha(n)){const k=likt(n);if(!M.has(k))M.set(k,{n})}
+  return[...M.values()].filter(({n,av,lagt})=>!av&&!skjult(n)&&(has(store.apps,n)||lagt||gsNavn(n)===n)).map(x=>x.n);
 }
 // Et spill som følger klokken et sted, får tiden den neste dagen begynner. Den er en annen når klokken stilles der i natt.
 const gqNt=v=>{const a=gsNyDag(v);if(!Array.isArray(v))return a;const b=gsNyDag(v,gqNyDag(a));return gqDag(b)===gqDag(a)?b:a};

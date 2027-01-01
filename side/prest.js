@@ -64,9 +64,9 @@ function prSe(x){
 function prEtter(e,nå){
   if(!prPaa||!PR)return;const n=nå-e.lukket,id=prId(medNavn(e.n));if(!id)return;if(!e.pr&&n>=3e4){e.pr=1;prHent(id).then(k=>{if(k)e.pr=2})}else if(e.pr===1&&n>=3e5){e.pr=2;prHent(id)}
 }
-const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>g.s.filter(q=>prKlar(g).has(q[0])).length,prKlar=g=>new Map(g.p);
+const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).length},prKlar=g=>new Map(g.p);
 // Klart, det nyeste først. Uten dato sist.
-const prFaatt=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).map(q=>({id:q[0],n:q[1]||q[0],d:q[2],i:q[4],t:K.get(q[0])*1e3})).sort((a,b)=>b.t-a.t)},prIgjen=g=>{const K=prKlar(g);return g.s.filter(q=>!K.has(q[0])).map(q=>({id:q[0],n:q[3]?'Hidden achievement':q[1]||q[0],d:q[3]?'':q[2],i:q[3]?'':q[4],t:0,igjen:true}))};
+const prFaatt=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).map(q=>({id:q[0],n:q[1]||q[0],d:q[2],i:q[4],t:K.get(q[0])*1e3})).sort((a,b)=>b.t-a.t)},prIgjen=g=>{const K=prKlar(g);return g.s.filter(q=>!K.has(q[0])).map(q=>({id:q[0],n:q[3]?'Hidden achievement':q[1]||q[0],d:q[3]?'':q[2],i:q[3]?'':q[4],t:0,igjen:true,skjult:!!q[3]}))};
 const prIkon=o=>`<i class="pri${o.igjen?' gra':''}"${o.i?` data-pri="${esc(o.i)}"`:''}>${ic('trophy')}</i>`;
 const prNaar=t=>t?fmt(t,{...SH,...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'Date unknown',prTimer=(x,t)=>t?sbTimer({n:x.n,t}):'';
 function prRader(x,g){
@@ -122,7 +122,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.targ
 document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.target.value;const x=medNavn(sideNavn),g=prStand(x)?.g;if(g&&$('prl')){$('prl').innerHTML=prRader(x,g);prIkoner();settSkjerm()}});
 // Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
 function prTreff(m){
-  if(!PR)return[];const S=nSkjult(),B=prSpill(bibliotek()),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>o.i)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
+  if(!PR)return[];const S=nSkjult(),B=prSpill(bibliotek()),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>!o.skjult)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
   return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,3).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
 }
 // Ikonene hentes når de trengs, seks om gangen, og huskes av hovedprogrammet. PRI={adressen: ferdig Image}, og null når det er på vei eller ikke finnes.
