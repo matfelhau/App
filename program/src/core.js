@@ -70,7 +70,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:motor?.klar()&&!spillApent?[{label:'Update MAYA',click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
+  let ventAi=0;
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?ventAi?[{label:`Updates to ${ready} when your AI chats are done`,enabled:false},{label:'Update now anyway',click:()=>apply(true,false,true)}]:[{label:`Update to ${ready}`,click:()=>apply(true)}]:motor?.klar()&&!spillApent?[{label:'Update MAYA',click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:avslutt}]));
   // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
   // Electron lager selv en snarvei for å få vise varsler. Den har id-en Windows trenger, så av to like snarveier er det den som beholdes.
   const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
@@ -94,11 +95,21 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
   const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
-  let busy=false;const apply=async(vis,selv)=>{
+  // En omstart stopper AI-chattene som jobber. Trykker du på Update imens, ventes det til de er ferdige, og så kommer utgaven av seg selv. «Update now anyway» venter ikke.
+  const slippVent=()=>{if(!ventAi)return;clearInterval(ventAi);ventAi=0;menu()};
+  const ventPaaAi=()=>{
+    if(!ventAi)ventAi=setInterval(()=>{if(!next||quitting)return slippVent();if(!(spillApent||spillBak||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()))apply(win.isVisible())},5e3);
+    menu();if(win.isVisible())side('oppvent');else api.note('MAYA updates when your AI chats are done.')};
+  // Windows som slås av, og installasjonsfilen, går ikke hit. De skal aldri stoppes av et spørsmål.
+  async function avslutt(){
+    if(aichat?.opptatt()&&(await dialog.showMessageBox({type:'question',title:'MAYA',message:'An AI chat is still working. Quit anyway?',detail:'The chat stops when MAYA quits.',buttons:['Keep MAYA open','Quit anyway'],defaultId:0,cancelId:0,noLink:true})).response!==1)return;
+    app.quit()
+  }
+  let busy=false;const apply=async(vis,selv,trass)=>{
     if(!next)return byttMotor(vis);
     if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
     // Et spill kan ha blitt åpnet mens det ble lagret.
-    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode())return restart(vis);
+    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode()){if(!trass&&aichat?.opptatt())return ventPaaAi();return restart(vis)}
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
     // En opptatt PC kan bruke lang tid én gang. Derfor prøves utgaven en gang til etter en omstart før main.js legger den bort.
     vakt(VAKT||30,()=>{state.trying=bundle.v;state.tries=1;lagreState();restart(win.isVisible())});
@@ -993,6 +1004,7 @@ while($true){
     if(p==='ramme:')return settRamme(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
     if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller){varselBort();varselBort(true)}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='oppdater:'){if(d!=='trass')throw Error('EINVAL: update');apply(true,false,true);return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));

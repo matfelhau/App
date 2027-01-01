@@ -126,6 +126,25 @@ const DELER={
   // MAYA ble stoppet mellom de to flyttingene: ny.json er borte, og utgaven som kjørte, ligger i forrige.json.
   M.legg('forrige.json',sign(opp(1)));M.legg('ny.json.tmp',sign(opp(2)));M.tilstand({ok:opp(1),data:opp(1),auto:false});M.svar=sign(opp(2));const{p}=await M.start();ok('stoppet mellom flyttingene: MAYA starter fra den samme utgaven',await til(()=>M.ver(p))===opp(1));ok('og den nye hentes igjen',await M.sjekk(p)===opp(2)&&utg(M.P+'ny.json')===opp(2)&&utg(M.P+'forrige.json')===opp(1),[utg(M.P+'ny.json'),utg(M.P+'forrige.json')]);
  },
+ async chat(M){
+  // En AI-chat jobber når du trykker på Update (Mathias 1.1.2027: oppdateringen til 0.211.0 stoppet tre). Programmet som kjører, sier at en chat jobber så lenge global.__chat er satt.
+  const jobber=F=>{F['aichat.js']=F['aichat.js'].replace('opptatt:()=>','opptatt:()=>!!global.__chat||')};
+  M.legg('ny.json',sign(opp(1),jobber));M.tilstand({ok:opp(1),data:opp(1)});M.svar=sign(opp(2),nyKode);const{a,p}=await M.start();await til(()=>M.ver(p));await M.fri(p);/* Siden tar ikke imot beskjeder før tallene er lest. */await wait(5e3);await a.evaluate(()=>{global.__chat=true});await M.sjekk(p);const h=M.hoved().join(),trykk=()=>p.evaluate(()=>{claude.use('desktop').then(d=>d.own.apply())}).catch(()=>{});
+  await trykk();await wait(7e3);ok('en chat jobber: Update starter ikke MAYA på nytt',M.hoved().join()===h&&await M.ver(p)===opp(1),[h,M.hoved(),await M.ver(p)]);ok('og MAYA sier hvorfor, med et valg',await p.evaluate(()=>/AI chats are done/.test(document.getElementById('msg').textContent)&&document.getElementById('undo').textContent==='Update now anyway'),await p.textContent('#msg').catch(()=>''));
+  await a.evaluate(()=>{global.__chat=false}).catch(()=>{});ok('når chatten er ferdig, kommer utgaven av seg selv',await til(()=>M.state().ok===opp(2)&&M.hoved().length===1&&M.hoved().join()!==h,25e3),[M.state(),M.hoved(),h]);
+ },
+ async trass(M){
+  const jobber=F=>{F['aichat.js']=F['aichat.js'].replace('opptatt:()=>','opptatt:()=>!!global.__chat||')};
+  M.legg('ny.json',sign(opp(1),jobber));M.tilstand({ok:opp(1),data:opp(1)});M.svar=sign(opp(2),nyKode);const{a,p}=await M.start();await til(()=>M.ver(p));await M.fri(p);/* Siden tar ikke imot beskjeder før tallene er lest. */await wait(5e3);await a.evaluate(()=>{global.__chat=true});await M.sjekk(p);const h=M.hoved().join();
+  await p.evaluate(()=>{claude.use('desktop').then(d=>d.own.apply())});await til(()=>p.evaluate(()=>document.getElementById('undo').textContent==='Update now anyway'));ok('trykket venter først',M.hoved().join()===h,M.hoved());await p.click('#undo').catch(()=>{});
+  ok('«Update now anyway»: MAYA oppdateres selv om en chat jobber',await til(()=>M.state().ok===opp(2)&&M.hoved().length===1&&M.hoved().join()!==h,25e3),[M.state(),M.hoved(),h]);
+ },
+ async avslutt(M){
+  const jobber=F=>{F['aichat.js']=F['aichat.js'].replace('opptatt:()=>','opptatt:()=>!!global.__chat||')};
+  M.legg('ny.json',sign(opp(1),jobber));M.tilstand({ok:opp(1),data:opp(1),auto:false});fs.appendFileSync(M.H+'/krok.js',`\n{const e=require('electron'),b=e.Menu.buildFromTemplate;e.Menu.buildFromTemplate=t=>{if(t.some(x=>x.label==='Quit'))global.__meny=t;return b.call(e.Menu,t)};e.dialog.showMessageBox=async(...x)=>{global.__spurt=(global.__spurt||0)+1;return{response:global.__svar||0}}}`);
+  const{a,p}=await M.start();await til(()=>M.ver(p));await a.evaluate(()=>{global.__chat=true});const quit=()=>a.evaluate(()=>{global.__meny.find(x=>x.label==='Quit').click()}).catch(()=>{});
+  await quit();await wait(4e3);ok('Quit mens en chat jobber: MAYA spør, og blir stående når du ombestemmer deg',M.hoved().length===1&&await a.evaluate(()=>global.__spurt)===1,M.hoved());await a.evaluate(()=>{global.__svar=1});await quit();ok('og avslutter når du sier det',await til(()=>!M.hoved().length,12e3),M.hoved());
+ },
  async tomt(M){
   // Rester fra en krasj: tom state.json, tom ny.json og en halv forrige.json.
   M.legg('state.json','');M.legg('ny.json','');M.legg('forrige.json',sign(opp(1)).slice(0,5e5));const{p}=await M.start();ok('tomme og halve filer: MAYA starter fra den innebygde',await til(()=>M.ver(p))===V0);M.svar=sign(opp(2));ok('og henter den nyeste',await M.sjekk(p)===opp(2)&&utg(M.P+'ny.json')===opp(2),utg(M.P+'ny.json'));
