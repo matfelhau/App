@@ -25,6 +25,15 @@ test('Slettes musikkhistorikken, går sangen på slettede klipp også',async t=>
   const{DIR,o,L,les,kurv}=start(t);o.SKRIV['opptaksang:'](JSON.stringify({prove0:['Sang','Artist']}));await o.SKRIV['opptakslett:']('prove0');o.SKRIV['opptaksang:']('');
   a.ok(!fs.existsSync(path.join(DIR,'opptak','borte.json'))||!fs.readFileSync(path.join(DIR,'opptak','borte.json'),'utf8').includes('Artist'));fs.renameSync(kurv(L[0]),L[0].f);a.equal((await les())[0].sang,undefined);
 });
+test('Sangene som spilte i et opptak: pause, hull og sletting',async t=>{
+  const{DIR,o,les}=start(t,['Alfa','Beta']),{leggHort,spilt}=o._,H=[],m=(s,f,...v)=>leggHort(H,{v,s:s*1e3,f:f*1e3}),A=['A','X','Spotify'],B=['B','Y','TIDAL'];
+  m(1030,1000,...A);m(1060,1000,...A);m(1090,1075,...B);a.deepEqual(H,[[1e6,1075e3,...A],[1075e3,109e4,...B]]);
+  // Pause i ti minutter, så fortsetter den samme sangen: pausen står tom
+  m(1690,1630,...B);m(1720,1630,...B);a.deepEqual(H.slice(2),[[163e4,172e4,...B]]);m(2500,1800,...B);a.deepEqual(H.at(-1),[243e4,25e5,...B]);m(3100,2450,...B);a.deepEqual(H.at(-1),[31e5,31e5,...B]);m(3000,2900,...A);a.equal(H.length,5);
+  a.deepEqual(spilt(H,107e4,3e4),[[0,5,...A],[5,20,...B]]);a.deepEqual(spilt([[0,5,...A],[5,20,...B]],4,6,1e3),[[0,1,...A],[1,6,...B]]);a.deepEqual(spilt(H,12e5,3e4),[]);a.deepEqual(spilt(undefined,0,9),[]);
+  const sp=[[0,5,...A],[5,15,...B]],W=x=>o.SKRIV['opptaksang:'](typeof x==='string'?x:JSON.stringify(x));W({prove0:{sang:A,sp}});a.deepEqual((await les())[0].sp,sp);W({prove0:{sp:[sp[1]]}});let x=(await les())[0];a.deepEqual([x.sang,x.sp,x.navn],[undefined,[sp[1]],'Navn 0']);
+  W({prove0:{sang:A,sp:[['feil']]}});x=(await les())[0];a.deepEqual([x.sang,x.sp],[A,undefined]);W({prove0:{sang:A,sp}});W('');a.ok(!fs.readFileSync(path.join(DIR,'opptak','liste.json'),'utf8').includes('Spotify'));W({prove0:{sang:A,sp}});W({prove0:null});x=(await les())[0];a.deepEqual([x.sang,x.sp],[undefined,undefined]);
+});
 test('Listen over slettede kan ikke skrives: klippet er slettet likevel',async t=>{
   const DIR0=[];const s=start(t,['Alfa'],{fs:{...fs,renameSync(f,g){if(path.basename(g)==='borte.json')throw Object.assign(Error('ENOSPC'),{code:'ENOSPC'});fs.renameSync(f,g)}}});await s.o.SKRIV['opptakslett:']('prove0');a.deepEqual(await s.les(),[]);
 });

@@ -40,7 +40,11 @@ function mmIgjen(){
   for(const s of gameSess()){if(s.m>=180-.005)T.okt.push([key(s.s),s.n,s.m]);best('okt',s.m/180)}
   const dato=(a,b)=>a[0]<b[0]?-1:1;for(const x of samling()){const Q=kvLop(x.n).nar;for(const[id,r,m]of[['holo','Holo',15000],['gull','Gold',6000]]){const q=Q[r];if(q&&!q[2])T[id].push([q[0],x.n,x.m]);best(id,x.m/m)}}T.holo.sort(dato);T.gull.sort(dato);
   // En natt teller én gang, med spillet du spilte lengst etter midnatt. Natten er fram til klokken fem, som på All stats.
-  const Nt=new Map;for(const s of gameSess()){const d=new Date(s.s);if(d.getHours()>4&&s.e<=+new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))continue;for(let t=+from(key(s.s));t<s.e;t=+from(pluss(key(t),1))){const a=Math.max(s.s,t),b=Math.min(s.e,+new Date(t).setHours(5)),m=b>a?aktiv(s,a,b)/6e4:0;if(m<1)continue;const k=key(t),q=Nt.get(k);if(!q||m>q[2])Nt.set(k,[k,s.n,m])}}T.natt=[...Nt.values()].sort(dato);
+  const Nt=new Map;for(const s of gameSess()){const d=new Date(s.s);if(d.getHours()>4&&s.e<=+new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))continue;for(let t=+from(key(s.s));t<s.e;t=+from(pluss(key(t),1))){
+    const a=Math.max(s.s,t),b=Math.min(s.e,+new Date(t).setHours(5)),m=b>a?aktiv(s,a,b)/6e4:0;if(!m)continue;
+    const k=key(t),spill=Nt.get(k)||new Map;spill.set(s.n,(spill.get(s.n)||0)+m);Nt.set(k,spill)
+  }}
+  for(const[k,spill]of Nt){let best=null;for(const[n,m]of spill)if(m>=1&&(!best||m>best[2]))best=[k,n,m];if(best)T.natt.push(best)}T.natt.sort(dato);
   const M2=mmMusikk(key(dayAt(mmDager()-1)));T.sang=M2.sang;best('sang',M2.mest/100);
   for(const f of synligFerdig())T.ferdig.push([f.d,f.n,f.m||0]);T.ferdig.sort((a,b)=>a[0]<b[0]?-1:1);
   return MMIGJEN.map(([id,navn,ikon,gruppe,tekst])=>({id,navn,ikon,gruppe,tekst,treff:T[id],naer:N[id]}));

@@ -58,7 +58,7 @@ function itSjekk(){if(demo||!own||!loaded||itSpill())return;itEnergi();itDaglig(
 function itEnergi(){
   const S=gqSpill();for(const n of S){const e=gqEnergi(n),id='energi-'+n;if(!e||e.v===null)continue;if(e.tvil||e.spilt||e.gammel){varselBorte(i=>i===id);continue}
     if(e.naa<e.tak*ITFULL-.5){varselBorte(i=>i===id);if(e.naa<e.tak*(ITFULL-.05))itGlem('e',n);continue}
-    const T=`${e.navn==='Stamina'?`Stamina in ${vis(n)}`:e.navn} is ${e.naa>=e.tak?'full':'almost full'}`,s=e.naa>=e.tak?`${nf(e.naa)} of ${nf(e.tak)}`:`${nf(e.naa)} of ${nf(e.tak)}, full at ${klok(e.full)}`;
+    const T=`${e.navn==='Stamina'?`Stamina in ${vis(n)}`:e.navn} is ${e.naa>=e.tak?'full':'almost full'}`,s=e.naa>=e.tak?`${nf(e.naa)} of ${nf(e.tak)}`:`${nf(e.naa)} of ${nf(e.tak)}, full ${e.ca?'around':'at'} ${klok(e.full)}`;
     if(itSagt('e',n)){itTekst(id,T,s);continue}itHusk('e',n);varsle('energi',{id,n,T,s,k:['Show','#gacha'],kort:true})}
   varselBorte(i=>i.startsWith('energi-')&&!S.includes(i.slice(7)));
 }

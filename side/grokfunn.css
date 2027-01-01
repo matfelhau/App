@@ -5,3 +5,5 @@
 #side .tkn a:has(.gnp){grid-auto-flow:column;justify-content:end;gap:7px;padding-inline:0 10px}#skinne .tkn .gnp{width:6px;height:6px;box-shadow:0 0 0 1px #fff}:is([data-meny=ikoner],[data-meny=fliser]) #nav .ml>a>.gnp{position:absolute;right:8px;top:8px}
 .olnp:has(.gkflk){flex-wrap:wrap}#view .gkflk{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:2px 0;border:0;background:none;color:var(--ink);font:inherit;font-weight:500;font-size:14px;line-height:20px;text-align:right;white-space:normal;cursor:pointer}#view .gkflk:hover{text-decoration:underline}.gkflk span{overflow-wrap:anywhere;min-width:0}.gkflk .gnp{flex:none}.gkflk svg.i{width:14px;height:14px;flex:none}
 .oln.olnny{border-radius:var(--d-hjorne);box-shadow:inset 0 0 0 1.5px var(--d-valgt)}
+/* I et smalt vindu får knappen plass på linjen til tittelen, så siden ikke flytter seg når den kommer og går. 420 er det smaleste vinduet MAYA har. */
+@media(max-width:600px){#head:has(.gkfny):not(.hbi):not(:has(>div>p)){column-gap:4px}#head .gkfny{padding:0 7px;margin-right:-4px;font-size:13.5px}}

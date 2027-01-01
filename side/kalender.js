@@ -12,7 +12,7 @@ function renskPlan(s){
 }
 // Øverst til venstre, på samme sted i alle visningene, som på Sessions, League og Clips.
 const koBytt=()=>`<section class="okv2"><div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],...(stPaa()||koVis==='live'?[['live','Live']]:[])].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div></section>`;
-const kalVises=k=>!(store.kalskjul||[]).includes(k),kortDag=(ym,d)=>ym+'-'+String(d).padStart(2,'0');
+const kalVises=k=>!(store.kalskjul||[]).includes(k);
 // Det som skjer på hver dag. Bare det som er kjent: slipp med eksakt dag, siste dag for gratisspill og battle pass, og nye kort.
 function kalHendelser(fra,til){
   const H=new Map,inn=(d,x)=>{if(d>=fra&&d<=til)H.set(d,[...(H.get(d)||[]),x])};

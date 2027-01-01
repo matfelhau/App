@@ -15,8 +15,9 @@ function aiOkter(a,b){
 }
 const aiMin=L=>{let s=0;for(let i=0;i+1<L.length;i+=2)s+=L[i+1]-L[i];return s/60};
 // Tiden på et prosjekt: jobber to økter samtidig, teller tiden én gang.
+// Sjekkene Codex starter selv («Guardian review») er ikke samtaler du har startet. Tiden teller, men de står ikke på listene.
 function aiProsjekter(a,b,O){
-  const P=new Map;for(const o of O)if(o.w!==null){const p=P.get(o.w)||{w:o.w,O:[],e:0,m:null};p.O.push(o);p.e=Math.max(p.e,o.e);P.set(o.w,p)}
+  const P=new Map;for(const o of O)if(o.w!==null){const p=P.get(o.w)||{w:o.w,O:[],e:0,m:null};if(!auHar(o.id))p.O.push(o);p.e=Math.max(p.e,o.e);P.set(o.w,p)}
   for(let k=a;k>=b;k--){const d=aiDag(k),S=new Map;for(const id in d?.akt||{})if(d.ak?.[id])S.set(d.ak[id][1],[...(S.get(d.ak[id][1])||[]),...d.akt[id]]);for(const[w,L]of S){const p=P.get(w);if(p)p.m=(p.m||0)+aiMin(loggSlaaI(L,1))}}
   return[...P.values()].sort((x,y)=>(y.m||0)-(x.m||0)||y.e-x.e);
 }

@@ -3,10 +3,10 @@
 let vaE='';
 const VAUKER=8,vaNavn=i=>fmt(new Date(2024,0,1+i),{weekday:'long'}),vaU=k=>(from(k).getDay()+6)%7,vaMidt=A=>{const B=[...A].sort((a,b)=>a-b);return B.length?B[Math.floor((B.length-1)/2)]:0},vaKv=t=>{const d=new Date(t);return(d.getHours()*60+d.getMinutes()+1140)%1440},vaKl=m=>tidTekst((Math.round(m/5)*5+300)%1440);
 // Dagen vanene kommer: fire uker etter den første dagen som er målt.
-const vaForst=()=>maalteDager().filter(maaltDag).sort()[0]||'',vaKlar=()=>{const f=vaForst();return f?pluss(f,28):''};
+const vaForst=()=>maalteDager().filter(maaltDag).sort()[0]||'';
 const vaSoyler=(V,på,navn,tekst,q='')=>{const top=Math.max(1,...V);return`<div class="vas" ${q?`style="--q:${q}"`:''}>${V.map((v,i)=>`<span class="${på(i)?'ja':''}"><em>${v>=.5?tekst(v,i):''}</em><i style="height:${Math.max(3,v/top*52).toFixed(0)}px"></i>${navn(i)||'&nbsp;'}</span>`).join('')}</div>`},vaKort=m=>dur(m).replace(/ min$/,m>=60?'':' min');
-function vaner(L){
-  const nå=key(Date.now()),a=pluss(nå,-7*VAUKER),A=L.filter(x=>key(x.s)>=a&&key(x.s)<nå),D=perDag(A),M=[];for(let k=a;k<nå;k=pluss(k,1))if((maaltDag(k)||store.days[k])&&k>=vaForst())M.push(k);const ut=[];if(!D.size)return ut;
+function vaner(L,første=vaForst()){
+  const nå=key(Date.now()),a=pluss(nå,-7*VAUKER),A=L.filter(x=>key(x.s)>=a&&key(x.s)<nå),D=perDag(A),M=[];for(let k=a;k<nå;k=pluss(k,1))if(store.days[k]&&k>=første)M.push(k);const ut=[];if(!D.size)return ut;
   const uD=[0,1,2,3,4,5,6].map(i=>M.filter(k=>vaU(k)===i)),nok=uD.every(K=>K.length>=4),sn=uD.map(K=>K.length?add(K.map(k=>delSum(D.get(k)||[])))/K.length:0);
   if(nok){const b=sn.indexOf(Math.max(...sn)),andre=add(sn.filter((_,i)=>i!==b))/6;if(sn[b]>=30&&sn[b]>=andre*1.25)ut.push({id:'dag',t:`${vaNavn(b)} is your biggest day`,u:`${dur(sn[b])} on average, the last ${uD[b].length}. Other days ${dur(andre)}`,fig:vaSoyler(sn,i=>i===b,i=>WD[i],vaKort),K:uD[b]})}
   // Å spille hver lørdag sier bare noe når du ikke spiller hver dag.
@@ -21,8 +21,8 @@ function vaner(L){
   return ut.map(v=>({...v,K:[...v.K].sort().reverse()}));
 }
 // Lengden på øktene de siste fire ukene mot de fire før.
-function vaEndring(L){
-  const nå=key(Date.now()),a=pluss(nå,-28),b=pluss(nå,-56),ut=[];if(vaForst()>b)return ut;const A=L.filter(x=>key(x.s)>=b&&!pagar(x)&&delMin(x)>=5);
+function vaEndring(L,første=vaForst()){
+  const nå=key(Date.now()),a=pluss(nå,-28),b=pluss(nå,-56),ut=[];if(første>b)return ut;const A=L.filter(x=>key(x.s)>=b&&!pagar(x)&&delMin(x)>=5);
   for(const[n]of perSpill(A)){const Q=A.filter(x=>x.n===n),N=Q.filter(x=>key(x.s)>=a),F=Q.filter(x=>key(x.s)<a);if(N.length<5||F.length<5)continue;const s=R=>add(R.map(x=>delMin(x)))/R.length,mn=s(N),mf=s(F),r=mn/mf;if(r<1.3&&r>.77)continue;
     const V=Array.from({length:8},(_,i)=>{const f=pluss(b,i*7),t=pluss(f,7),R=Q.filter(x=>key(x.s)>=f&&key(x.s)<t);return R.length?s(R):0});ut.push({id:'endr'+n,t:`${esc(vis(n))} sessions are getting ${r>1?'longer':'shorter'}`,u:`${dur(mn)} on average the last four weeks, ${dur(mf)} the four before`,fig:vaSoyler(V,i=>i>3,i=>i%2?'':fmt(from(pluss(b,i*7)),SH),vaKort,spillfarge(n)),K:[...new Set(N.map(x=>key(x.s)))].sort().reverse()})}
   return ut.slice(0,2);
@@ -52,9 +52,16 @@ function vaDagen(L){
 }
 /* ---------- Siden ---------- */
 function vaneSide(S,L){
-  const D=perDag(L),klar=vaKlar(),nå=key(Date.now()),ok=klar&&klar<=nå,A=ok?vaner(L):[],B=ok?vaEndring(L):[],tilb=`<button class="bt" data-do="vaapne" data-id="">${ic('arrow-left')}All habits</button>`;
+  const D=perDag(L),første=vaForst(),klar=første&&pluss(første,28),nå=key(Date.now()),ok=klar&&klar<=nå,A=ok?vaner(L,første):[],B=ok?vaEndring(L,første):[],tilb=`<button class="bt" data-do="vaapne" data-id="">${ic('arrow-left')}All habits</button>`;
   const v=[...A,...B].find(v=>v.id===vaE);if(v)return dagRekke(v.t,v.u,v.K,L,D,tilb);const r=vaE.startsWith('r|')&&vaRekker(L).find(r=>vaRId(r)===vaE);if(r)return dagRekke(`${fl(r[1].length,'day')} of ${esc(vis(r[0]))}`,`${dagSpenn(r[1])}, ${dur(vaRSum(L,r))}`,[...r[1]].reverse(),L.filter(x=>x.n===r[0]),perDag(L.filter(x=>x.n===r[0])),tilb);vaE='';
   const kort=V=>`<div class="vak">${V.map(v=>`<button data-do="vaapne" data-id="${esc(v.id)}"><b>${v.t}</b><span class="m">${v.u}</span>${v.fig}</button>`).join('')}</div>`;
   return(ok?(A.length?`<section>${hdr('Your habits','')}${kort(A)}</section>`:`<section>${hdr('Your habits','')}<p class="m vai">No clear habits in the last eight weeks.</p></section>`)+(B.length?`<section>${hdr('Changing now','')}${kort(B)}</section>`:''):`<section><p class="vnt">${ic('calendar')}<span>Your habits show up on <b>${fmt(from(klar||pluss(nå,28)),{day:'numeric',month:'long'})}</b></span></p></section>`)+rekkeSide(L)+vaDagen(L)+(delV?'':lengder());
 }
-const VADO={vaapne:id=>{vaE=id;dagN=12;apen='';draw();if(id)document.querySelector('.okud')?.scrollIntoView({block:'nearest'})}};
+// Samme rekke kan åpnes både fra grafen og fra kortet.
+let vaFraKort=false;
+const VADO={vaapne:id=>{
+  const fra=vaE;if(id)vaFraKort=!!document.activeElement?.closest('.vtl');
+  vaE=id;dagN=12;apen='';draw();if(id)document.querySelector('.okud')?.scrollIntoView({block:'nearest'});
+  const valg=`[data-do=vaapne][data-id="${CSS.escape(fra)}"]`;
+  (vaFraKort&&document.querySelector('.vtl '+valg)||document.querySelector(valg))?.focus()
+}};

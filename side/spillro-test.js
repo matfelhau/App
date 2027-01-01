@@ -102,7 +102,15 @@ async function fireTimer(b,skjult){
     console.log('Påbegynt lagring',tell(sent.disk),'sent nettsvar',tell(sent.svar),'sen logg',tell(sent.ai),'minutter på disk',sent.lagret);
     if(process.argv.includes('--alle'))console.log(JSON.stringify({r,sent}));
     const arbeid=await require('../program/stille-test.js')(r.under);
-    const andre=Object.keys(U).filter(k=>! /^(mkdir ~\/AppData\/Local\/AltMulig\/app|writeFile (spiller:|sang\.txt|gpu\.txt)|(?:readFile|writeFile|copyFile|rename) data(?:-kopi(?:-naa)?)?\.json(?:\.tmp)?(?: data(?:-kopi(?:-naa)?)?\.json(?:\.tmp)?)?)$/.test(k));
+    const lov=new Set;
+    // På en annen skjerm skal tallene være høyst ett minutt gamle. Alt en slik tegning gjør, gjøres høyst én gang i minuttet.
+    if(!skjult){
+      a.ok(U['tegn innstillinger']>=230&&U['tegn innstillinger']<=250,'tegnes én gang i minuttet: '+U['tegn innstillinger']);
+      for(const k of ['spør synlig:','spør aispor:','tegn innstillinger','tegn tegnMeny','DOM stat ','DOM th ','DOM SPAN '])if((U[k]||0)<=250)lov.add(k);
+      if(U['tegn tegnStatus']<=500)lov.add('tegn tegnStatus');
+      for(const k in U)if(/^readFile (storikon|ikon|naboikon|startikon):/.test(k)&&U[k]===1)lov.add(k)
+    }
+    const andre=Object.keys(U).filter(k=>!lov.has(k)&&! /^(mkdir ~\/AppData\/Local\/AltMulig\/app|writeFile (spiller:|sang\.txt|gpu\.txt)|(?:readFile|writeFile|copyFile|rename) data(?:-kopi(?:-naa)?)?\.json(?:\.tmp)?(?: data(?:-kopi(?:-naa)?)?\.json(?:\.tmp)?)?)$/.test(k));
     a.ok(Math.abs(sent.lagret-240)<1);a.ok(Math.abs(r.minutter-240)<.5);a.deepEqual(feil,[]);
     return [...andre,...underNett,...Object.keys(tell([...sent.ai,...sent.svar])),...(arbeid?['arbeid i hovedprogrammet']:[])]
   }finally{await c.close()}

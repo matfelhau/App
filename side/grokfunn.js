@@ -12,7 +12,7 @@ function gkfLik(x,y){
   if(x.y===y.y&&x.y!=='e'&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
   const[p,q]=[gkfOrd(x.n),gkfOrd(y.n)].sort((a,b)=>a.size-b.size);return p.size>0&&[...p].join('').length>3&&[...p].every(o=>q.has(o));
 }
-// «Version 7.3 Phase II: Nicole and Varka» heter «Nicole and Varka» her, som bannerne MAYA leser selv.
+// «Version 4.9 Phase II: Nova and Vale» heter «Nova and Vale» her, som bannerne MAYA leser selv.
 const gkfNavn=n=>n.replace(/^version \d+(?:\.\d+)*(?:,? phase (?:\d+|[ivx]+))?\s*[:–-]\s*(?=\S)/i,'');
 const gkfSamme=(a,b)=>likt(a)===likt(b)||!!gachaInfo(a)&&gachaInfo(a)[0]===gachaInfo(b)?.[0];
 const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i:'g:'+f.i,y:f.y,n:f.y==='b'?gkfNavn(f.n):f.n,a:f.at||gkfTid(f.a),b:f.bt||gkfTid(f.b,true),u:f.u,gf:f.i,dag:!(f.at&&f.bt),ny:gnNy(f)}));
