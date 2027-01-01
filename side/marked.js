@@ -6,8 +6,8 @@ let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k
 let pSist={g:'',v:0,t:0};
 // Minuttene av et spill som var spilt den dagen fram til et klokkeslett. Øktene gir formen, og dagens tall gir summen.
 // Med graf=true får også programmer formen sin. De har ingen økter, så uten den ligger alle minuttene på slutten av dagen. Bare for det som tegnes: handlene bruker prisen nå.
-function dagBit(g,k,S=store.sess.filter(x=>x.n===g),graf=false){
-  const a=+from(k),b=+from(pluss(k,1)),M=has(store.days[k]?.a||{},g)?store.days[k].a[g]:0,L=S.filter(x=>x.e>a&&x.s<b).map(x=>({x,v:x.m/Math.max(1,aktiv(x,x.s,x.e)),s:Math.max(a,x.s),e:Math.min(b,x.e)})),til=T=>L.reduce((s,o)=>s+(T>o.s?aktiv(o.x,o.s,Math.min(T,o.e))*o.v:0),0),tot=til(b),F=graf&&M&&!(tot>.01)?progForm(g,k):null;
+function dagBit(g,k,S=mkOkter(g),graf=false){
+  const a=+from(k),b=+from(pluss(k,1)),M=mkMin(k,g),L=S.filter(x=>x.e>a&&x.s<b).map(x=>({x,v:x.m/Math.max(1,aktiv(x,x.s,x.e)),s:Math.max(a,x.s),e:Math.min(b,x.e)})),til=T=>L.reduce((s,o)=>s+(T>o.s?aktiv(o.x,o.s,Math.min(T,o.e))*o.v:0),0),tot=til(b),F=graf&&M&&!mxEr(g)&&!(tot>.01)?progForm(g,k):null;
   return Object.assign(T=>F?M*F(T):tot>.01?M*Math.min(1,til(T)/tot):T>=Math.min(b,Date.now())?M:0,{okter:L.length,M});
 }
 // Hvor stor del av dagens minutter i et program som var brukt fram til et klokkeslett. days[k].t har minuttene i hver time, og days[k].f når det lå foran. Null når ingen av dem finnes.
@@ -26,7 +26,7 @@ const selgved=()=>store.selgved&&typeof store.selgved==='object'?store.selgved:{
 // Med de nye kursene sjekkes de samme tidspunktene, hvert 20. sekund etter klokka, enten MAYA har vært åpen eller tar igjen noe. Da gir de samme kursene samme handel.
 const SGSTEG=2e4,sgSjekket=nå=>nyKurs(key(nå))?Math.max(+from(key(nå)),Math.floor(nå/SGSTEG)*SGSTEG):nå;
 function selgNaar(o,g,K,nå=Date.now()){
-  const forbi=p=>o.opp?p>=o.p-1e-9:p<=o.p+1e-9,S=store.sess.filter(x=>x.n===g),fra=Math.max(o.t,nå-400*864e5),siste=naa(K,g);
+  const forbi=p=>o.opp?p>=o.p-1e-9:p<=o.p+1e-9,S=mkOkter(g),fra=Math.max(o.t,nå-400*864e5),siste=naa(K,g);
   if(fra<nå)for(let k=key(fra);k<=key(nå);k=pluss(k,1)){
     const B=prisBane(K,g,k,S),a=Math.max(fra,+from(k)),b=Math.min(nå,+from(pluss(k,1)));if(a===fra&&forbi(B(a)))return{t:nå,p:siste};
     if(!nyKurs(k)&&!B.okter&&!forbi(B(b-1)))continue; // uten spilling går prisen bare én vei
@@ -39,7 +39,7 @@ let selgSist=0;
 // Er klokka stilt tilbake, sjekkes det videre fra nå. h er hvor langt det alt var sjekket, så de dagene aldri sjekkes en gang til når klokka er riktig igjen.
 const sgKlokke=(o,nå)=>{if(o.t<=nå)return false;o.h=Math.max(o.h||0,o.t);o.t=nå;dirty=true;return true},sgFram=(o,nå)=>{if(o.h<=nå){o.t=Math.max(o.t,o.h);delete o.h}return o.t};
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);knSjekk(nå);
+  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);knSjekk(nå);mxSjekk(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;if(klBak(nå))return;const K=kurser();
   for(const g of Object.keys(selgved())){

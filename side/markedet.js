@@ -87,7 +87,7 @@ function lmKjor(K,GG,ny,n){
   if(iM<0)return;
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
   const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M)=>{let s=0;for(let i=0;i<n-1;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn,store.nykurs.t]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn,store.nykurs.t]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
     // Dagene før det levende markedet følger de gamle reglene, og handlene derfra blir stående.
