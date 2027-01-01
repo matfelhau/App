@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T02:39:19Z",
+ "updated": "2027-01-01T02:41:06Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Sketching how to answer Claude from a notification",
-   "updated": "2027-01-01T02:39:19Z",
+   "status": "waiting",
+   "doing": "Open time is being tested. Answering Claude from a notification waits for a yes",
+   "updated": "2027-01-01T02:41:05Z",
    "log": [
+    [
+     "working",
+     "Sketching how to answer Claude from a notification",
+     "2027-01-01T02:39:19Z"
+    ],
     [
      "working",
      "Showing both played and open time in Stats",
@@ -591,11 +596,6 @@
      "idle",
      "Ten fixes for notifications are out in 0.187.0",
      "2026-12-30T15:51:34Z"
-    ],
-    [
-     "working",
-     "Trying New Year's Eve on the newest version",
-     "2026-12-30T15:51:30Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
