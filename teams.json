@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:02:52Z",
+ "updated": "2027-01-01T06:24:47Z",
  "teams": [
   {
    "id": "development",
@@ -126,12 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.210.0 on Windows",
-   "updated": "2027-01-01T05:51:13Z",
-   "next": "Progress and news from Grok",
+   "status": "idle",
+   "doing": "Approved 0.210.0",
+   "updated": "2027-01-01T06:24:46Z",
    "version": "0.210.0",
    "log": [
+    [
+     "working",
+     "Testing 0.210.0 on Windows",
+     "2027-01-01T05:51:13Z"
+    ],
     [
      "working",
      "Testing the next version on Windows",
@@ -176,11 +180,6 @@
      "idle",
      "Approved 0.205.0",
      "2027-01-01T02:25:18Z"
-    ],
-    [
-     "working",
-     "Testing 0.205.0 on Windows",
-     "2027-01-01T01:32:45Z"
     ]
    ]
   },
