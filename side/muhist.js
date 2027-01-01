@@ -10,7 +10,7 @@ const hiMest=L=>{const M=new Map;for(const x of L)if(x.ar){const r=M.get(x.ar)||
 // Antallet artister er det samme som på Artists og All stats: alle du hørte, også der sangen ble hoppet over. alle er hele stunden eller dagen.
 const hiTekst=(L,A,alle)=>{const s=add(L.map(x=>x.m)),f=A[0],n=fl(L.length,'song');return!f?n:A.length===1?`${n}, all ${artLenke(f.n)}`:f.m/s>=.3?`${n}, mostly ${artLenke(f.n)}`:`${n}, ${hiMest(alle).length} artists`};
 const hiDato=k=>{const b=-until(k),t=fmt(from(k),{weekday:'long',day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})}).replace(',','');return b===0?'Today':b===1?'Yesterday':t};
-const hiFull=L=>L.filter(x=>x.m>=MSFULL),hiDager=()=>[...new Set(hiFull(msAlle()).map(x=>x.k))];
+const hiFull=L=>L.filter(x=>x.m>=MSFULL),hiDager=()=>[...msRegn('hi',msAlle(),()=>new Set,(D,P)=>{for(const x of P)if(x.m>=MSFULL)D.add(x.k);return D},D=>new Set(D))];
 const hiNaa=()=>{const D=hiDager();return hiDag&&D.includes(hiDag)?hiDag:D.at(-1)};
 function hiValg(){
   const D=hiDager(),k=hiNaa(),i=D.indexOf(k);if(!k)return'';
@@ -36,11 +36,11 @@ function hiTreff(){
 }
 function msHistorie(){
   if(hiQ.trim().length>1)return hiTreff();const k=hiNaa();if(!k)return`<section>${tomSide('music','No songs yet',muKort)}</section>`;
-  const L=msAlle().filter(x=>x.k===k),F=hiFull(L),A=hiMest(F),U=hiStunder(L).filter(s=>hiFull(s.L).length),b=-until(k);
+  const L=msInni({a:k,b:k}),F=hiFull(L),A=hiMest(F),U=hiStunder(L).filter(s=>hiFull(s.L).length),b=-until(k);
   return`<section>${hdr(b<2?`${hiDato(k)}, ${fmt(from(k),{weekday:'long',day:'numeric',month:'long'}).replace(',','')}`:hiDato(k),`${msTid(add(L.map(x=>x.m)))}, ${hiTekst(F,A,L)}`,hiFelt())}</section><div class="hil" id="hiu">${[...U].reverse().map(s=>hiStund(U,s,k,U.length===1)).join('')}</div>`;
 }
 const HIDO={hikal:()=>{hiKal=hiKal?'':hiNaa().slice(0,7);draw()},himnd:d=>{hiKal=mndFlytt(hiKal,+d);draw()},higaa:k=>{hiDag=k;hiKal='';hiQ='';draw()},hiapne:(k,e)=>{const b=document.querySelector(`[data-do=hiapne][data-id="${k}"]`);hiAapen.set(k,b.getAttribute('aria-expanded')!=='true');draw()},hialt:k=>{hiAlt.add(k);draw()},hiflere:()=>{hiSok++;draw()},
-  hitil:v=>{const[k,s]=v.split('|'),u=hiStunder(msAlle().filter(x=>x.k===k)).find(u=>u.a<=+s&&u.e>=+s);hiQ='';hiDag=k;if(u){const id=k+'|'+Math.round(u.a);hiAapen.set(id,true);hiAlt.add(id)}draw()}};
+  hitil:v=>{const[k,s]=v.split('|'),u=hiStunder(msInni({a:k,b:k})).find(u=>u.a<=+s&&u.e>=+s);hiQ='';hiDag=k;if(u){const id=k+'|'+Math.round(u.a);hiAapen.set(id,true);hiAlt.add(id)}draw()}};
 // Bare overskriften og listen byttes mens du skriver, så feltet beholder fokus og siden ikke tegnes for hver bokstav.
 document.addEventListener('input',e=>{if(e.target.id!=='hiq')return;hiQ=e.target.value;hiSok=1;const t=document.createElement('template'),h=$('hiu')?.previousElementSibling?.querySelector('.t>div');t.innerHTML=msHistorie();const ny=t.content.getElementById('hiu'),nh=t.content.querySelector('.t>div');if(!h||!ny||!nh)return draw();h.replaceWith(nh);$('hiu').replaceWith(ny)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hiKal&&!$('dlg').open){hiKal='';draw();$('hikal')?.focus()}});
