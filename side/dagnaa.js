@@ -1,23 +1,20 @@
-/* Overview, det som bare vises når det gjelder: linjen under datoen, streken mot i går, planen i menyen, Claude mens du var borte, prosjektet du bygger på, og runde dager. Settes inn foran start.js av build.py. */
-/* ---------- Linjen under datoen, høyst én ---------- */
-const nalRad=(i,t,k,u='')=>`<section class="nalin">${i}<div><b>${t}</b>${u?`<span class="m">${u}</span>`:''}</div>${k}</section>`;
+/* Overview, det som bare vises når det gjelder: nyhetene om dagen, streken mot i går, planen i menyen, Claude mens du var borte, prosjektet du bygger på, og runde dager. Settes inn foran start.js av build.py. */
+/* ---------- Til News: ligaen, et kort med ny ramme, og mest på lenge ---------- */
 // Ligaen de to siste dagene i uka.
 function nalLiga(){
-  const l=liga();if(!l||l.lag.length<3)return'';const d=until(pluss(l.uke,6));if(d>1||d<0)return'';const[a,b]=stilling(l,l.uke),SK=nSkjult();if(!a||!(a.min>=1)||SK(a.n))return'';
+  const l=liga();if(!l||l.lag.length<3)return[];const d=until(pluss(l.uke,6));if(d>1||d<0)return[];const[a,b]=stilling(l,l.uke),SK=nSkjult();if(!a||!(a.min>=1)||SK(a.n))return[];
   const diff=lHva(l)==='tid'?visMin(a.min)-visMin(b?.min||0):0;
-  {const o=sisteOkt();if(o&&oktKortet(o)&&oktTre(o).R.some(r=>r[0]==='liga'))return''} // kortet for den siste økta sier det samme
-  return nalRad(ic('trophy')+ico(a.n),`The league is decided ${d?'tomorrow':'tonight'}, and ${esc(vis(a.n))} leads${diff>=1?` by ${dur(diff)}`:''}`,'<button class="bt" data-do="seligaen">See the table</button>');
+  return[{i:ico(a.n),T:`The league is decided ${d?'tomorrow':'tonight'}`,s:`${vis(a.n)} leads${diff>=1?` by ${dur(diff)}`:''}`,gjor:['seligaen','']}];
 }
 // Et kort som fikk ny ramme i dag.
 function nalKort(){
   const SK=skjulteNavn(),x=aarets().filter(x=>!SK.has(likt(x.n))).map(x=>({x,r:rang(x.m),f:rang(Math.max(0,x.m-mins(0,'a:'+x.n)))})).filter(o=>o.r!==o.f&&o.r[1]>0&&mins(0,'a:'+o.x.n)>=1).sort((a,b)=>b.r[1]-a.r[1])[0];
-  return x?nalRad(ico(x.x.n),`${esc(vis(x.x.n))} became a ${x.r[0]} card today`,'<a class="bt" href="#samlekort">See your cards</a>'):'';
+  return x?[{i:ico(x.x.n),T:`${vis(x.x.n)} became a ${x.r[0]} card`,s:'Today',h:'#samlekort'}]:[];
 }
 function nalUtenom(){
-  if(age()+1<utMin)return'';const x=utRader(0,false).find(x=>x.en>=10&&(x.siden<0||x.siden>=14));if(!x)return'';
-  return nalRad(ico(x.n),`${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}, the most ${x.siden<0?'ever':'since '+otDag(x.siden)}`,'<a class="bt" href="#utenom">What stands out</a>');
+  if(age()+1<utMin)return[];const x=utRader(0,false).find(x=>x.en>=10&&(x.siden<0||x.siden>=14));if(!x)return[];
+  return[{i:ico(x.n),T:`${dur(x.m)} ${utMed(x.n)} ${vis(x.n)}`,s:`The most ${x.siden<0?'ever':'since '+otDag(x.siden)}`,h:'#utenom'}];
 }
-const naaLinje=()=>!loaded&&!demo?'':nalLiga()||nalKort()||nalUtenom();
 /* ---------- Mot gårsdagen, mens du spiller ---------- */
 function igarStrek(){
   if(!playing()||age()<1)return'';const y=mins(1,'c:Spill'),t=iDag('c:Spill');if(y<1||t>=Math.floor(y))return'';const n=Date.now()+(y-t)*6e4;
@@ -41,10 +38,10 @@ function aiPros(a,b){
 const aiIkoner=A=>{const L=['c','x'].filter(a=>A.has(a)).map(a=>ico(a==='c'?'Claude':'ChatGPT'));return L.length>1?`<span class="abto">${L.join('')}</span>`:L.join('')};
 /* ---------- Runde dager ---------- */
 let rdSett='';try{rdSett=localStorage.getItem('altmulig-runddag')||''}catch{}
-function rundFelt(){
-  const n=age()+1;if(n<100||n%100||rdSett===String(n))return'';const a=age(),SK=nSkjult(),L=rank(group(a,0,'c:Spill','a')).filter(x=>x[1]>=1&&!SK(x[0]));if(!L.length)return'';
-  const x=medNavn(L[0][0]),S=gameSess().filter(s=>s.m>=1).length,D=Array.from({length:n},(_,k)=>k).filter(k=>mins(k,'c:Spill')>=1).length,T=[[yTimer(span(a,1,'c:Spill')+iDagSum('c:Spill')),'played'],[nf(S),S===1?'session':'sessions'],[fl(D,'day'),'with a game'],[fl(streak()[1],'day'),'your longest streak']].filter(([v])=>!/^[01]( |$)/.test(v)||/ min$/.test(v));VIST.set(x.id,x);
-  return`<section class="hs rnd">${hdr(`Day ${nf(n)} with MAYA`,`Everything since ${fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`<button class="bt ikon" data-do="rdlukk" data-id="${n}" aria-label="Close" title="Close">${ic('x')}</button>`)}<div class="he lav ${hodeSpill()?'uflt':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${!hodeSpill()&&spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:''}<div class="byt">${T.map(([v,t])=>`<span><b>${v}</b>${t}</span>`).join('')}</div></div></section>`;
+function nyhRund(){
+  const n=age()+1;if(n<100||n%100||rdSett===String(n))return[];const a=age();if(span(a,0,'c:Spill')<1)return[];
+  const S=gameSess().length,D=Array.from({length:n},(_,k)=>k).filter(k=>mins(k,'c:Spill')>=1).length;
+  return[{i:nxtIkon('calendar-days','li'),T:`Day ${nf(n)} with MAYA`,s:[`${yTimer(span(a,1,'c:Spill')+iDagSum('c:Spill'))} played`,fl(S,'session'),`${fl(D,'day')} with a game`,`${fl(streak()[1],'day')} in a row at most`].join(', '),h:alsAdr('games'),lukk:['rdlukk',n]}];
 }
 // Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
 const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};

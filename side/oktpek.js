@@ -38,7 +38,7 @@ function oktMeny(e){
   const u=e.closest?.('.ukf>button,.uk>.t');if(!u||e.closest('[data-uspi]'))return null;const k=u.dataset.id||u.parentElement.dataset.uke,alle=v=>()=>{ukeKun='';const S=gameSess();for(let q=mandag(Date.now());S.length&&q>=mandag(S[0].s);q=pluss(q,-7))ukeOp.set(q,v);if(!v)apen='';draw()};
   return[['calendar','See the week',()=>UDO.uke(k)],null,['chevron-down','Expand all',alle(true)],['minus','Collapse all',alle(false)]];
 }
-function oktRett(x){oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag(x.s),true)}apen=key(x.s);oktMrk=oktId(x);if(erKort(x))korteVis=apen;RETTDO.rett(oktId(x))})}
+function oktRett(x){if(opnRett(x))return;oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag(x.s),true)}apen=key(x.s);oktMrk=oktId(x);if(erKort(x))korteVis=apen;RETTDO.rett(oktId(x))})}
 /* ---------- Boksene ved peking ---------- */
 function oktTitt(id,dag=''){
   const x=merkOkt(id);if(!x)return'';const N=nyttIOkta(x),R=[...(N.ramme?[`${N.ramme[0]} frame`]:[]),...(N.rekord?['Longest so far']:[]),...(eoPrest(x).length?[fl(eoPrest(x).length,'achievement')]:[]),...(x.k?[x.k]:[])];
@@ -69,18 +69,10 @@ document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.akl');i
 addEventListener('pointerup',()=>{if(!oktDrar)return;const[a,b]=[oktDrar.fra,oktDrar.til].sort((x,y)=>x-y);oktDrar=null;document.querySelector('.akv')?.remove();if(b-a<15)return;shown=30;delV=b-a===1440?'':b-a===360&&a%360===0?String(a/60):`${a}-${b}`;draw()});
 for(const t of['pointercancel','blur'])addEventListener(t,()=>{oktDrar=null;document.querySelector('.akv')?.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oktDrar){oktDrar=null;document.querySelector('.akv')?.remove()}});
-// Tilbake til Sessions er du der du var: samme visning, spill, uker og sted på siden. Det gjelder tilbakeknappen fra alle sider, og veien opp fra en økt eller en kveld.
-const oktSteder=new Map,oktNokkel=()=>globalThis.navigation?.currentEntry?.key||'';// oktNk er plassen i historikken du nettopp forlot. Visningene har hver sin, uten at adressen byttes.
-let oktNk='',oktSist=null;globalThis.navigation?.addEventListener('currententrychange',e=>{oktNk=e.from?.key||''});
-const oktStedet=()=>({V:JSON.stringify([oktV,valgteS,delV,mnd,apen,oaV]),sett:((a,b,c,d,e,f,g,h,i,j,k)=>()=>{oktV=a;valgteS=b;delV=c;mnd=d;apen=e;oaV=f;ukeOp=g;ukeKun=h;ukedagV=i;shown=j;oktMrk=k})(oktV,valgteS,delV,mnd,apen,oaV,ukeOp,ukeKun,ukedagV,shown,oktMrk),r:faRuller().scrollTop});
-addEventListener('hashchange',e=>{
-  oktDrar=null;const fra=new URL(e.oldURL||location.href).hash,til=location.hash,nk=oktNokkel(),under=h=>/^#(okt|kveld)\//.test(h);
-  if(fra==='#okter'&&til!=='#okter'&&page==='okter'){oktSist=oktStedet();if(oktNk)oktSteder.set(oktNk,oktSist)}
-  if(til==='#okter'&&fra!=='#okter'){const t=nk&&oktSteder.get(nk),s=t||under(fra)&&oktSist?.V===oktStedet().V&&oktSist;if(t)t.sett();if(s?.r)setTimeout(()=>{if(page==='okter')faRuller().scrollTo({top:s.r,behavior:'instant'})})}
-  else if(til!=='#okter'&&!under(til)){oktMrk='';ukeBare('');oktSist=null}
-});
+// Ukene du åpnet selv, står så lenge du er på Sessions eller i en økt eller kveld derfra. Tilbake hit går dit du var (sted.js).
+addEventListener('hashchange',()=>{oktDrar=null;if(!/^#(okter$|okt\/|kveld\/)/.test(location.hash)){oktMrk='';ukeBare('')}});
 const OKPDO={
   // Trykk på en økt på streken: dagen åpnes med økta markert. Trykk igjen lukker.
-  oktmrk:id=>{const x=merkOkt(id);if(!x)return;const k=key(x.s);if(oktMrk===id&&apen===k){apen='';oktMrk=''}else{apen=k;oktMrk=id;ukeOp.has(mandag(x.s))||ukeErOp(mandag(x.s))||ukeOp.set(mandag(x.s),true);if(erKort(x))korteVis=k}rettV='';draw();document.querySelector('.ovm')?.scrollIntoView({block:'nearest'})},
+  oktmrk:id=>{const x=merkOkt(id);if(!x)return;const k=key(x.s);if(oktMrk===id&&apen===k){apen='';oktMrk=''}else{apen=k;oktMrk=id;ukeOp.has(mandag(x.s))||ukeErOp(mandag(x.s))||ukeOp.set(mandag(x.s),true);if(erKort(x))korteVis=k}rettV='';draw();oktSyn(document.querySelector('.ovm'))},
   oktut:id=>{if(window.event?.target?.closest?.('a,input,label,.rtf'))return;eoGaa(merkOkt(id))},
   ukeapen:u=>{const op=!ukeErOp(u);ukeOp.set(u,op);if(!op&&apen&&mandag(+from(apen))===u)apen='';draw();document.querySelector(`[data-do=ukeapen][data-id="${u}"]`)?.focus({preventScroll:true})}};

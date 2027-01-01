@@ -79,9 +79,28 @@ const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i
   kalapne:()=>{kalMot=false;kal=kal?'':(dagV||key(Date.now())).slice(0,7);draw()},kalm:d=>{kal=mndFlytt(kal,+d);draw()},dagv:d=>{heVis='';dagNull();if(kalMot){kalMot=false;kal='';dagMot=d;draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true});return}dagV=d===key(Date.now())?'':d;kal='';timeV=-1;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}};
 // Trykk utenfor kalenderen, eller Escape, lukker den. Timene i grafen kan også velges med tastaturet.
 document.addEventListener('click',e=>{if(kal&&!e.target.closest?.('.kalw,#smeny')&&e.target.isConnected){kal='';kalMot=false;draw()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus()}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kal){kal='';kalMot=false;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}const c=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.col[data-do]');if(c){e.preventDefault();c.click();document.querySelector(`.col[data-id="${c.dataset.id}"]`)?.focus({preventScroll:true})}});
+/* ---------- Det du ser på, blir stående ---------- */
+// Starter eller lukkes et spill, kommer og går felt øverst mens du leser lenger nede. Åpnes en dag på Sessions, lukkes den over. Da blir det du ser på, stående: helst det du trykket på, ellers den øverste delen du ser hele overskriften til.
+// Merkes før siden bygges, og settes tilbake av hodeBilde når det nye står der. slag er visningen: er den en annen, er det en annen side, og da holdes ingenting.
+let bliSted=null,bliSlag='',bliNaa='';const BLIDEL={oversikt:'#view>*,#view .dgr>section,#view .dgr .mu>[data-mest]',okter:'#view .uk[data-uke],#view .urw[data-k],#view .okx[data-okt]'};
+const bliDeler=()=>glAlle(BLIDEL[page]||'.ingen').map(e=>[e.dataset.mest||e.dataset.okt||e.dataset.k||e.dataset.uke||e.querySelector('h2')?.textContent||e.className.split(' ')[0],e]),bliRuller=()=>{const m=faRuller();return m&&[m,m===document.scrollingElement?0:m.getBoundingClientRect().top]};
+const bliTrykk=()=>{const f=document.activeElement,a=f?.matches('#view :is(select,input)')?f:trykket;if(!glFersk()||!a?.isConnected||!a.closest('#view')||a.closest('.kal,.bpn'))return'';return a.dataset.do?`#view [data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+CSS.escape(a.id):''},bliFinn=s=>glAlle(s).find(e=>!e.closest('.kal,.bpn')&&e.getClientRects().length);
+function bliMerk(slag,egen){
+  const samme=bliSlag===(bliNaa=page+'|'+slag);bliSted=null;if(egen||!samme||tegnSist?.page!==page)return;const[m,o]=bliRuller()||[];if(!(m?.scrollTop>0))return;
+  const s=bliTrykk(),b=s&&bliFinn(s),D=bliDeler().map(([k,e])=>[k,e.getBoundingClientRect()]).filter(([,r])=>r.height&&r.bottom>o+8&&r.top<innerHeight).map(([k,r])=>[k,r.top]).sort((x,y)=>(x[1]<o)-(y[1]<o)||x[1]-y[1]);bliSted={m,s:b?s:'',y:b?b.getBoundingClientRect().top:0,D,f:glFersk()};
+}
+function bliTilbake(){
+  const S=bliSted,her=has(BLIDEL,page),ny=!her||bliSlag!==bliNaa;bliSted=null;bliSlag=her?bliNaa:'';if(!S||ny)return;
+  const N=new Map;for(const[k,e]of bliDeler())N.has(k)||N.set(k,e);const b=S.s&&bliFinn(S.s),d=b?[b,S.y]:S.D.map(([k,y])=>[N.get(k),y]).find(x=>x[0]);if(!d)return;
+  if(ssLuft)ssSett(0);const av=()=>d[0].getBoundingClientRect().top-d[1],rull=()=>S.m.scrollBy({top:av(),behavior:'instant'});if(Math.abs(av())>=1)rull();
+  // Ble siden for kort til det, får den luft nederst til du ruller opp, som i staarstille.js.
+  const r=av();if(S.f&&r>=1){ssSett(r);rull()}
+}
+let bliRed=false;
 function forsiden(){
+  bliMerk(heVis,oppRed&&bliRed);bliRed=oppRed; // I Edit flytter du delene selv, og da følger ikke siden etter.
   if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),u.h,u.t,u.u]}
-  const h=dlrRad()+nxtFelt()+naaLinje()+oppBygg();
+  const h=dlrRad()+nxtFelt()+oppBygg();
   return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),`<span class="dli">${esc(dagLinje())}</span>`];
 }

@@ -16,7 +16,7 @@ try{
    p.lagret=()=>p.evaluate(async()=>JSON.parse(await __lagret()).onsker.l);
    return p
  };
- {const p=await side([]);ok('tom liste',(await p.textContent('.olns')).includes('No games yet'));
+ {const p=await side([]);ok('tom liste',(await p.textContent('#view')).includes('No games yet'));
    await p.evaluate(()=>window.__les=[]);await p.fill('#olnsok','Test');await p.clock.runFor(450);await p.kn('[data-do=olnlegg]');
    await require('./testhjelp.js').til(p,()=>p.locator('.olnp strong').count(),{steg:500,ganger:30});
    ok('navn og pris etter søk',await p.textContent('.olnb b')==='Test <&🎮'&&await p.textContent('.olnp')==='-50%9849 kr',[await p.textContent('.olns'),await p.lagret(),await p.evaluate(()=>__les.filter(x=>x.startsWith('steampris:')))]);await p.context().close()}

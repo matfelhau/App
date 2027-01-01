@@ -20,7 +20,7 @@ const muSist=k=>{const t=near(-until(k));return lav(t)===t?'on '+t:lav(t)},muKor
 const muRad=(b,t,u,h)=>`<li>${b}<div>${t}${u?`<small>${u}</small>`:''}</div>${h}</li>`;
 function artistside(navn){
   const ar=sjNokkel(navn),alle=msAlle(),A=alle.filter(x=>x.ar===ar),n=A.at(-1)?.a||navn,f=artFarge(ar),foto=arbFoto(ar);
-  artSpilte=artNaa(ar);const spill=abSpill({k:ar,n,c:A.length},'topp'),hode=(under,plass)=>foto?arbTopp(f,foto,ar,n,under,plass,spill):muTopp(f,`<figure class="snft tom">${artBolge(ar,'kjempe')}${mbKnapp('a|'+ar)}</figure>`,'Artist',n,under,plass,'art',spill);
+  const ab=artInfo(ar);if(ab)artHusk(artId(ar),!ab.i);artSpilte=artNaa(ar);const spill=abSpill({k:ar,n,c:A.length},'topp'),hode=(under,plass)=>foto?arbTopp(f,foto,ar,n,under,plass,spill):muTopp(f+(arbLes(ar)?';min-height:clamp(384px,33vw,560px)':''),`<figure class="snft tom">${artBolge(ar,'kjempe')}${mbKnapp('a|'+ar)}</figure>`,'Artist',n,under,plass,'art',spill);
   if(!A.length)return[n,'','',hode('You haven’t heard them on this PC yet','')+`<section>${lyPaa()?tomSide('music','Nothing played yet',''):tomSide('music','Music is turned off','MAYA doesn’t remember what you listen to.','<button class="bt bk" data-do="lypaa">Turn on</button>')}</section>`];
   const start=alle[0].k,ny=-until(start)<7,per=has(ARPER,arPer)?arPer:'alt',p=msPeriode(per,0),I=msInni(p,A),alleI=msInni(p,alle),T=msSum(I),S=msSum(alleI),nr=S.A.findIndex(x=>x.k===ar)+1,g=sjFor(ar),iP=per==='alt'?'of all time':'in '+p.n,D=new Map;
   for(const x of I)D.set(x.k,(D.get(x.k)||0)+x.m);const topp=rank(D)[0],sist=A.at(-1),første=A[0];
