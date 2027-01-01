@@ -4,10 +4,10 @@ const test=require('node:test'),a=require('node:assert/strict'),fs=require('fs')
 const k=fs.readFileSync(path.join(__dirname,'src','aichat.js'),'utf8'),kode=k.slice(k.indexOf('  let bUlest='),k.indexOf(',lesSett=(id,paa)'));
 for(const [navn,ganger] of [['kort lås',1],['låst ved start',4],['hele tiden',1e9]])for(const code of ['EBUSY','EPERM','EACCES'])test('begge.json '+navn+' '+code,t=>{
   const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'begge-')),BFIL=path.join(DIR,'begge.json');t.after(()=>fs.rmSync(DIR,{recursive:true,force:true}));
-  const nå=Date.now(),gml={P:[{c:'c0123456789ab',x:'x0123456789ab',t:nå-5}],L:['x0123456789ab']},nytt={c:'c123456789abc',x:'x123456789abc',t:nå};fs.writeFileSync(BFIL,JSON.stringify(gml));
+  const nå=Date.now(),gml={P:[{c:'c0123456789ab',x:'x0123456789ab',t:nå-5}],L:['x0123456789ab'],R:{x0123456789ab:{approvalPolicy:'never',sandbox:{type:'dangerFullAccess'}}}},nytt={c:'c123456789abc',x:'x123456789abc',t:nå};fs.writeFileSync(BFIL,JSON.stringify(gml));
   let n=0;const F={...fs,readFileSync:(...v)=>{if(++n<=ganger)throw Object.assign(Error('låst'),{code});return fs.readFileSync(...v)}};
   const{B,bLagre}=new Function('fs','BFIL','ID',kode+';return{B,bLagre}')(F,BFIL,/^[cx][0-9a-f]{12}$/);B.P=[...B.P,nytt];bLagre();
-  const o=JSON.parse(fs.readFileSync(BFIL,'utf8'));a.deepEqual(o,ganger>100?gml:{P:[...gml.P,nytt],L:gml.L});a.ok(B.P.some(p=>p.t===nå))
+  const o=JSON.parse(fs.readFileSync(BFIL,'utf8'));a.deepEqual(o,ganger>100?gml:{P:[...gml.P,nytt],L:gml.L,R:gml.R});a.ok(B.P.some(p=>p.t===nå))
 })
 }
 // Kun midlertidige mapper. Les gammel verdi, legg til én, les resultatet fra disk.
