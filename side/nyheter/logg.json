@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.214.4",
+  "d": "2027-01-01T19:54Z",
+  "n": [],
+  "r": [
+   "AI boss: tasks from Claude in the cloud to Codex no longer stop to ask about a copy of your folder. Codex works in its own copy, and MAYA saves that one"
+  ]
+ },
+ {
   "v": "0.214.3",
   "d": "2027-01-01T19:27Z",
   "n": [],
