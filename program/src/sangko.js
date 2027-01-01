@@ -161,9 +161,11 @@ module.exports=d=>{
   }
   const bland=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L},sett=(k,j)=>{k.j=j;k.i=k.O[j];return true};
   // Den neste i rekkefølgen. false når det ikke er flere. Blandes lista på nytt, kommer ikke den som nettopp var, først.
+  const utAv=k=>{if(k.L[k.i].ute){k.O.splice(k.j,1);return true}};
   function frem(k){
+    if(utAv(k))k.j--;
     if(k.j+1<k.O.length)return sett(k,k.j+1);
-    if(k.re!=='None'){if(k.sh){const sist=k.i;bland(k.O);if(k.O[0]===sist)k.O.push(k.O.shift())}return sett(k,0)}
+    if(k.re!=='None'&&k.O.length){if(k.sh){const sist=k.i;bland(k.O);if(k.O[0]===sist)k.O.push(k.O.shift())}return sett(k,0)}
     if(!k.etter.length)return false;k.O=[...k.O,...k.etter.map((_,i)=>k.L.length+i)];k.L=[...k.L,...k.etter];k.etter=[];return sett(k,k.j+1);
   }
   const bytt=k=>{k.I=null;k.hørt=false;k.spolt=0;start(k)},videre=()=>{const k=K;return frem(k)?bytt(k):slutt('ferdig')};
@@ -171,14 +173,24 @@ module.exports=d=>{
   const forfra=k=>{k.spolt=k.null=Date.now();k.rest=1/0;d.trykk?.('seek 0')};
   // Er sangen ferdig av seg selv, gjelder også «gjenta denne».
   function ferdig(k,spiller){
-    const samme=k.re==='Track'||k.re==='List'&&k.O.length===1;if(!samme)return videre();if(spiller&&!k.spolt)return forfra(k);bytt(k);
+    const samme=k.re==='Track'||k.re==='List'&&k.O.length===1&&!k.L[k.i].ute;if(!samme)return videre();if(spiller&&!k.spolt)return forfra(k);bytt(k);
   }
   // Shuffle blander det som kommer etter sangen som spiller. Slås den av, går lista videre derfra i sin egen rekkefølge.
-  function blandet(k,paa){k.sh=paa;const alle=k.L.map((_,i)=>i);if(paa){k.O=[k.i,...bland(alle.filter(i=>i!==k.i))];k.j=0}else{k.O=alle;k.j=k.i}}
+  function blandet(k,paa){k.sh=paa;const alle=k.L.map((_,i)=>i).filter(i=>i===k.i||!k.L[i].ute);if(paa){k.O=[k.i,...bland(alle.filter(i=>i!==k.i))];k.j=0}else{k.O=alle;k.j=alle.indexOf(k.i)}}
+  // Lista ble endret mens den spiller. Sangen som er i gang, fortsetter, og resten følger den nye rekkefølgen. Er sangen tatt ut, kommer den som sto etter, og den utatte spilles ikke igjen (ute). Med shuffle beholdes rekkefølgen, og nye sanger kommer et tilfeldig sted etter denne.
+  function nyListe(k,o){
+    if(!o||!k.id||o.id!==k.id||!Array.isArray(o.L))return false;const N=o.L.slice(0,1000).map(sang).filter(Boolean),M=new Map,til=new Map,tatt=new Set,nk=s=>[s.id&&'i'+s.id,s.t&&'n'+nokkel(s)].filter(Boolean);
+    N.forEach((s,i)=>nk(s).forEach(n=>M.has(n)?M.get(n).push(i):M.set(n,[i])));const L=[...N],legg=i=>{til.set(i,L.length);L.push(k.L[i])};
+    k.L.forEach((s,i)=>{if(i>=k.egne&&!s.ute)return legg(i);if(!s.ute||i===k.i)for(const n of nk(s)){const x=M.get(n)?.find(x=>!tatt.has(x));if(x!==undefined){tatt.add(x);til.set(i,x);return}}if(i===k.i){s.ute=true;legg(i)}});
+    const i=til.get(k.i),egen=x=>x<N.length,resten=k.O.map(x=>til.get(x)).filter(x=>x!==undefined);let P;
+    if(k.sh){P=resten;N.forEach((_,x)=>{if(!tatt.has(x)){const j=P.indexOf(i);P.splice(j+1+(Math.random()*(P.length-j)|0),0,x)}})}
+    else{const ute=L[i].ute,før=resten.slice(0,resten.indexOf(i)).findLast(egen);P=[...N.keys(),...resten.filter(x=>!egen(x)&&!(ute&&x===i))];if(ute)P.splice(før===undefined?0:før+1,0,i)}
+    k.L=L;k.O=P;k.i=i;k.j=P.indexOf(i);k.egne=N.length;status={...status,i,n:L.length,egne:k.egne,id:egen(i)?k.id:''};if(k.hørt)neste1(k);return true;
+  }
   function styr(c){
     // Rett etter at sangen ble spolt til starten, svarer Windows med det gamle stedet en stund.
-    const k=K;if(!k||d.spiller())return false;const m=d.mus(),p=Date.now()-k.null<T.stille?0:m?.t&&k.hørt?(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0):0;
-    if(c==='neste'){if(!frem(k)){slutt('byttet');return false}bytt(k)}else if(c==='forrige'){if(p>3||k.j<1&&k.re!=='List'){if(k.hørt)forfra(k)}else{sett(k,k.j<1?k.O.length-1:k.j-1);bytt(k)}}
+    const k=K;if(!k||d.spiller())return false;if(c.startsWith('liste ')){let o=null;try{o=JSON.parse(c.slice(6))}catch{}return nyListe(k,o)}const m=d.mus(),p=Date.now()-k.null<T.stille?0:m?.t&&k.hørt?(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0):0;
+    if(c==='neste'){if(!frem(k)){slutt('byttet');return false}bytt(k)}else if(c==='forrige'){if(p>3||k.j<1&&k.re!=='List'){if(k.hørt)forfra(k)}else{const j=k.j;if(k.O.length>1)utAv(k);sett(k,j<1?k.O.length-1:j-1);bytt(k)}}
     else if(/^sh [01]$/.test(c)){blandet(k,c==='sh 1');status={...status,sh:k.sh}}else if(/^re (None|List|Track)$/.test(c)){k.re=c.slice(3);status={...status,re:k.re}}else throw Error('EINVAL: queue');if(/^[sr]/.test(c)&&k.hørt)neste1(k);return true;
   }
   // De fem neste slås opp mens denne spiller, så det ikke blir stille mellom dem, heller ikke når du trykker neste flere ganger.
