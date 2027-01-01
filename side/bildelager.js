@@ -23,9 +23,11 @@ const bilKlar=(async()=>{
 })();
 // Alle ikonene, skrevet samlet når noe er endret, aldri mens et spill er foran.
 let bilIkT=0;
-function bilIkoner(ms=2e3){if(!own||demo||bilIkT)return;bilIkT=setTimeout(async()=>{bilIkT=0;if(playing())return bilIkoner(6e4);const gang=bilGang,L=ikUtvalg(2500,3e7);if(!L.length)return;try{const d=await bilAapne();if(gang!==bilGang)return;await bilSpor(d.transaction('b','readwrite').objectStore('b').put({k:'__i',u:'',L}));if(gang===bilGang)localStorage.setItem(BILN,'1')}catch{}},ms)}
+function bilIkoner(ms=2e3){if(bilStopp||!own||demo||bilIkT)return;bilIkT=setTimeout(async()=>{bilIkT=0;if(playing())return bilIkoner(6e4);const gang=bilGang,L=ikUtvalg(2500,3e7);if(!L.length)return;try{const d=await bilAapne();if(gang!==bilGang)return;await bilSpor(d.transaction('b','readwrite').objectStore('b').put({k:'__i',u:'',L}));if(gang===bilGang)localStorage.setItem(BILN,'1')}catch{}},ms)}
 const bilSnart=(ms=4e3)=>{if(!bilT)bilT=setTimeout(bilSkriv,ms)};
-function bilGjem(k,u){if(!own||demo||!BILSLAG.test(k)||u.length>BILSTOR*3)return;bilNy.set(k,u);bilSnart()}
+// Etter «Delete everything» skrives ingen bilder før neste start. Ellers la de til spillene på skjermen seg rett inn igjen.
+let bilStopp=false;
+function bilGjem(k,u){if(bilStopp||!own||demo||!BILSLAG.test(k)||u.length>BILSTOR*3)return;bilNy.set(k,u);bilSnart()}
 // Et bilde i samme størrelse, men tettere pakket. Gjøres utenfor siden, så den ikke hakker.
 async function bilPakk(u){
   if(u.length<6e4||typeof OffscreenCanvas!=='function')return u;
@@ -45,7 +47,7 @@ async function bilSkriv(){
   }catch{}finally{bilGaar=false;if(bilNy.size||bilEndret)bilSnart(playing()?6e4:4e3)}
 }
 // «Delete everything»: bildene og numrene på spillene går også, og et bilde som var på vei inn, skrives ikke etterpå.
-async function bilTom(){bilGang++;clearTimeout(bilIkT);bilIkT=0;ikTom();kxlM=null;KXLKO.clear();bilNy.clear();BILI.clear();BILX.clear();bilEndret=false;try{if(!await bilFinnes())return;localStorage.removeItem(BILN);const t=(await bilAapne()).transaction('b','readwrite').objectStore('b');await bilSpor(t.clear())}catch{}}
+async function bilTom(){bilStopp=true;bilGang++;clearTimeout(bilIkT);bilIkT=0;ikTom();kxlM=null;KXLKO.clear();bilNy.clear();BILI.clear();BILX.clear();bilEndret=false;try{if(!await bilFinnes())return;localStorage.removeItem(BILN);const t=(await bilAapne()).transaction('b','readwrite').objectStore('b');await bilSpor(t.clear())}catch{}}
 const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})].filter(x=>x?.s).map(x=>'vare:'+x.s));
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
 function bilFra(k){const i=BILI.get(k),x=BILX.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);if(x){x[1]=Date.now();bilEndret=true;bilSnart()}}return i||null}

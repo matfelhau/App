@@ -11,7 +11,8 @@ const gnSak=x=>{if(!x||x.lukket||x.pr||!own||demo||gnErSett('issue-'+x.nr))retur
 const gnSaker=()=>own&&!demo&&aprMed()?(SKD.get(gnLager())?.L||[]).filter(gnSak).length:0,gnLager=()=>SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP,gnISak=x=>skVelg()?.r.toLowerCase()===ATREP&&gnSak(x);
 const gnPrikk=(n,t='')=>n?`<i class="gnp"${t?` role="img" aria-label="${t}"`:' aria-hidden="true"'}></i>`:'';
 // Det som ligger på PC-en fra sist, står klart så snart dataene er lest (regelen fra 31.12.2026).
-async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr);gnForste()}
+// Et svar som kommer etter at alt er slettet, gjelder ikke lenger.
+async function gnInn(){const s=store,o=JSON.parse(await desk.fs.readFile('grokfunn:'));if(s!==store)return;GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr);gnForste()}
 // Den aller første listen er alt som gjelder akkurat nå, ikke nyheter. Den regnes som sett, så bare det Grok finner etterpå, får prikk. Saker er unntaket, for de er feil du ikke har hørt om.
 function gnForste(){const L=GN.filter(x=>x.slag!=='issue');if(!L.length||store.grok?.f)return;const G=store.grok=loggObj(store.grok)?store.grok:{};G.f=1;G.s={...Object.fromEntries(L.map(x=>[x.i,Date.now()])),...(loggObj(G.s)?G.s:{})};save()}
 setTimeout(function f(){if(!loaded)return void setTimeout(f,250);if(own&&!demo&&!playing())gnInn().then(()=>{if(GN.length)soft()},()=>{})});
