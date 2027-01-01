@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:02:28Z",
+ "updated": "2027-01-01T18:10:52Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.214.1 is out",
-   "updated": "2027-01-01T17:58:34Z",
+   "status": "waiting",
+   "doing": "Collecting the next release",
+   "updated": "2027-01-01T18:10:52Z",
    "log": [
+    [
+     "idle",
+     "0.214.1 is out",
+     "2027-01-01T17:58:34Z"
+    ],
     [
      "working",
      "Getting an urgent fix out",
@@ -53,11 +58,6 @@
      "waiting",
      "Collecting the next version for this afternoon",
      "2027-01-01T09:51:29Z"
-    ],
-    [
-     "working",
-     "Collecting the next version",
-     "2027-01-01T09:41:18Z"
     ]
    ]
   },
