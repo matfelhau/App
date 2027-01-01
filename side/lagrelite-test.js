@@ -1,6 +1,6 @@
 // node side/lagrelite-test.js. Strømbrudd på hvert trinn, deretter oppdiktede ett, tre og fem år.
 process.env.TZ='Europe/Oslo';
-const fs=require('node:fs'),a=require('node:assert/strict'),historikk=require('../program/ytelse-data'),les=f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8'),rad=(f,p)=>les(f).split('\n').find(s=>s.startsWith(p));
+const fs=require('node:fs'),a=require('node:assert/strict'),historikk=require('../program/ytelse-data'),les=f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8'),rad=(f,p)=>require('./testhjelp.js').setning(les(f),p);
 const F='app/data.json',L='app/data-kopi-naa.json',J=JSON.stringify,start=+new Date('2026-12-31T12:00:00+01:00');
 const lag=new Function('store','desk','FILE','Date','document',`
 const DIR='app',own=true,playing=()=>document.spill,erObj=o=>o&&typeof o==='object'&&!Array.isArray(o),helFil=s=>Array.isArray(s.sess),gone=e=>e.message.startsWith('ENOENT'),fnAlle=()=>[],p2=x=>String(x).padStart(2,'0');

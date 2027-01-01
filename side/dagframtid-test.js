@@ -1,6 +1,6 @@
 // #185. Et fremtidig døgn vises først når klokken tar det igjen. Ingen lagring.
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const hent=(f,start)=>fs.readFileSync(__dirname+'/'+f+'.js','utf8').split('\n').find(l=>l.startsWith(start));
+const hent=(f,start)=>require('./testhjelp.js').setning(fs.readFileSync(__dirname+'/'+f+'.js','utf8'),start);
 const store={days:{'2027-01-02':{a:{Alfa:50}}}},før=JSON.stringify(store);
 let i='2027-01-01';
 const oppslag=new Function('store','mandag','from','maaltDag','maalteDager',

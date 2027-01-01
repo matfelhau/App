@@ -1,7 +1,7 @@
 // #185. Avspillinger skal dukke opp igjen når klokken tar dem igjen.
 process.env.TZ='Europe/Oslo';
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
-const del=(n,fra,til)=>{const s=les(n);return s.slice(s.indexOf(fra),s.indexOf(til))};
+const del=(n,fra,til)=>{const s=les(n);return require('./testhjelp.js').utsnitt(s,fra,til)};
 const lag=new Function('store','Date','from','key',[
   'const likN=String,sjNokkel=String,lyNr=0;',
   del('lytt','let LYKAN=','/* ---------- Av og på'),

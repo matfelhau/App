@@ -1,7 +1,7 @@
 // Kort med skadet dato skal ikke stanse listen over fullførte spill.
 process.env.TZ='Europe/Oslo';
-const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>les(n).split('\n').find(x=>x.startsWith(t));
-const del=(n,t)=>{const s=les(n),i=s.indexOf(t);return s.slice(i,s.indexOf('\n}',i)+2)};
+const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>require('./testhjelp.js').setning(les(n),t);
+const del=(n,t)=>require('./testhjelp.js').setning(les(n),t);
 const prøv=new Function('store',`
  const p2=x=>String(x).padStart(2,'0'),loggObj=o=>o&&typeof o==='object'&&!Array.isArray(o),obj2=o=>loggObj(o)?o:{};
  const demo=false,RANG=[['a']],jHvor=()=>true,mandag=()=>'';

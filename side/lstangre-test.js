@@ -1,6 +1,6 @@
 // #274. Lim inn en lenke til en sang som allerede står i listen. Ingen Spotify-konto.
 const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirname+'/spilleliste.js','utf8');
-const del=(fra,til)=>s.slice(s.indexOf(fra),s.indexOf(til,s.indexOf(fra)));
+const del=(fra,til)=>require('./testhjelp.js').utsnitt(s,fra,til);
 const lag=new Function('store','desk',`
   const own=true,demo=false,page='',lvgPaaVei=null,sjNokkel=x=>x,likN=x=>x,lyHel=x=>x;
   const save=()=>{},lstLenker=()=>{},say=()=>{},fl=()=>'',MUS=null,lstForan=()=>null,msAlle=()=>[],soft=()=>{},setTimeout=()=>0;

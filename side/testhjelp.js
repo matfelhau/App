@@ -75,3 +75,9 @@ const aiPro=async(p,w,f='')=>{await aiTil(p,'aipro');for(const s of[`:is(.aprk,.
 // Et valg i menyen bak de tre prikkene på AI-siden.
 const aiMeny=async(p,k)=>{for(const t of['',k]){if(!await p.evaluate(t=>{const e=t?[...document.querySelectorAll('#smeny button')].find(b=>b.textContent.trim().startsWith(t)):document.getElementById('aprmer');e?.click();return!!e},t))throw Error('finner ikke '+(t||'de tre prikkene'));await p.clock.runFor(300)}await ro(p)};
 Object.assign(module.exports,{aiPro,aiMeny});
+// Kode fra siden til en prøve som kjører den alene. Tåler at en const blir en function, og at den går over flere linjer. Er den borte, stopper prøven med navnet.
+// setning(s,'const NEI=') eller setning(s,'NEI') gir hele linjene den står på, og en annen start gir bare linjen. utsnitt(s,fra,til) gir koden fra og med fra, til til.
+const setning=(s,start)=>{s=s.replace(/\r/g,'');const navn=start.match(/^(?:(?:async )?function |const |let )?([\wæøåÆØÅ$]+)[=() ]*$/)?.[1],L=s.split('\n'),i=L.findIndex(l=>{if(!navn)return l.startsWith(start);const m=l.match(/^(?:(?:async )?function\*? |const |let )([\wæøåÆØÅ$]+)/);return m&&m[1]===navn});
+  if(i<0)throw Error('Fant ikke «'+start+'» i koden');if(!navn)return L[i];for(let j=i+1;j<=L.length;j++){const k=L.slice(i,j).join('\n');try{new Function(k);return k}catch{}}throw Error('Fant ikke slutten på «'+start+'»')};
+const utsnitt=(s,fra,til)=>{const i=s.indexOf(fra),j=i<0?-1:s.indexOf(til,i+fra.length);if(j<0)throw Error('Fant ikke «'+(i<0?fra:til)+'» i koden');return s.slice(i,j)};
+Object.assign(module.exports,{setning,utsnitt});
