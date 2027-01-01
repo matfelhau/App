@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:17:16Z",
+ "updated": "2027-01-01T21:17:57Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting for new answers to check and the next version to measure",
-   "updated": "2027-01-01T21:17:16Z",
+   "status": "working",
+   "doing": "Testing the January game updates before they arrive",
+   "updated": "2027-01-01T21:17:57Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for new answers to check and the next version to measure",
+     "2027-01-01T21:17:16Z"
+    ],
     [
      "working",
      "Sending the findings on clicks and messages to each team",
@@ -294,11 +299,6 @@
      "waiting",
      "36 findings handed over, checking new game codes next",
      "2027-01-01T19:29:37Z"
-    ],
-    [
-     "working",
-     "Studying the Torn, Arcade, Achievements and Music pages",
-     "2027-01-01T19:17:48Z"
     ]
    ]
   },
