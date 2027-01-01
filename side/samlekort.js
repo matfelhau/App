@@ -10,7 +10,7 @@ const kPeriode=y=>{const[Å,M]=y.split('-');return y?[+new Date(+Å,M?M-1:0,1),+
 const kOkter=(n,y='')=>{const[fra,til]=kPeriode(y);return gameSess().flatMap(s=>{if(s.n!==n||s.e<=fra||s.s>=til)return[];const m=kDel(s,fra,til);return m<1?[]:s.s>=fra&&s.e<=til?[s]:[{...s,s:Math.max(s.s,fra),e:Math.min(s.e,til),m}]})};
 function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   // Typen slås opp én gang per navn, og bare dagene i perioden leses.
-  const T={},C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
+  const T=Object.create(null),C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
   for(const k of datoRekke(y)){const a=store.days[k].a;let d;for(const n in a){const m=a[n];if(!(m>0)||!spill(n))continue;const x=T[n]||=nytt(n);x.m+=m;if(m>=1){d??=until(k);x.dg++;x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}}
   if(!y)for(const n in store.foer||{})if(spill(n))(T[n]||=nytt(n)).m+=store.foer[n] // timer fra før MAYA har ingen dato, og teller bare her
   const[fra,til]=kPeriode(y);
