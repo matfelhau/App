@@ -40,7 +40,7 @@ const aprFlis=w=>`<i class="aim" style="--f:${APRPAL[aprNr(w)]}">${ic(aprIkon(w)
 // Alle mappene med økter. Hele historikken er tung å lese for hver tegning av menyen, så svaret gjelder til noe er endret, og høyst et halvt minutt.
 let aprM=null,aprMN=[],aprMT=0;
 function aprAlle(){
-  const N=[store.days,store.aifor,store.aiforav,ais,store.aisam,Object.keys(store.days).length,key(Date.now())],nå=Date.now();if(aprM&&nå-aprMT>=0&&nå-aprMT<3e4&&N.every((x,i)=>x===aprMN[i]))return aprM;
+  const N=[store.days,store.aifor,store.aiforav,ais,store.aisam,store.aiunder,Object.keys(store.days).length,key(Date.now())],nå=Date.now();if(aprM&&nå-aprMT>=0&&nå-aprMT<3e4&&N.every((x,i)=>x===aprMN[i]))return aprM;
   aprMN=N;aprMT=nå;return aprM=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).sort((a,b)=>b.e-a.e);
 }
 // Et prosjekt er laget med New project, eller har minst så mange samtaler eller minutter. Det du velger selv, går alltid foran.
