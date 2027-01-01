@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:51:04Z",
+ "updated": "2027-01-01T21:51:31Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Merging finished parts into the next big release",
-   "updated": "2027-01-01T20:08:50Z",
+   "doing": "Trial merging Torn, Clips and Music, and checking all the numbers",
+   "updated": "2027-01-01T21:51:27Z",
+   "next": "Packing the next version tomorrow",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Merging finished parts into the next big release",
+     "2027-01-01T20:08:50Z"
+    ],
     [
      "idle",
      "0.214.4 is out",
@@ -53,11 +60,6 @@
      "waiting",
      "Collecting the next release",
      "2027-01-01T18:10:52Z"
-    ],
-    [
-     "idle",
-     "0.214.1 is out",
-     "2027-01-01T17:58:34Z"
     ]
    ]
   },
@@ -65,11 +67,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Fixing the last test failures in the second round of page improvements",
-   "updated": "2027-01-01T20:51:16Z",
-   "next": "Gacha order, dates on Events and zoom in War",
-   "version": "0.215.0",
+   "doing": "Building the chosen changes to Overview, Gacha, Time and stats and Sessions",
+   "updated": "2027-01-01T21:51:27Z",
    "log": [
+    [
+     "working",
+     "Fixing the last test failures in the second round of page improvements",
+     "2027-01-01T20:51:16Z"
+    ],
     [
      "working",
      "Building the new Overview and making Back return to the same place",
@@ -114,11 +119,6 @@
      "waiting",
      "Gacha energy is approved for 0.213.0",
      "2027-01-01T09:51:09Z"
-    ],
-    [
-     "waiting",
-     "Gacha energy is with the test team",
-     "2027-01-01T09:00:39Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -127,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing Codes, faster pages, Game Market and answers on the AI page",
-   "updated": "2027-01-01T20:51:17Z",
+   "doing": "Testing the new Overview, AI answers and Music for the next big version",
+   "updated": "2027-01-01T21:51:27Z",
    "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Testing Codes, faster pages, Game Market and answers on the AI page",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "working",
      "Testing deliveries for the next big version",
@@ -175,11 +180,6 @@
      "working",
      "Finishing the last tests of 0.214.0, which goes out tomorrow",
      "2027-01-01T14:51:22Z"
-    ],
-    [
-     "working",
-     "Checking 0.214.0 before release",
-     "2027-01-01T13:45:58Z"
     ]
    ]
   },
@@ -306,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Keeping every team's list full before tomorrow's big version",
-   "updated": "2027-01-01T20:51:17Z",
+   "doing": "Sorting the new choices into the next two versions",
+   "updated": "2027-01-01T21:51:28Z",
    "log": [
+    [
+     "working",
+     "Keeping every team's list full before tomorrow's big version",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "working",
      "Lining up tonight's small update and tomorrow's big version",
@@ -353,11 +358,6 @@
      "working",
      "Handing out tasks and keeping the overview up to date",
      "2027-01-01T04:51:23Z"
-    ],
-    [
-     "working",
-     "Handing out small fixes and following the next release",
-     "2027-01-01T01:46:20Z"
     ]
    ]
   },
@@ -365,9 +365,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Finding why PC stats got slower, and checking Game Market with five years of data",
-   "updated": "2027-01-01T20:51:17Z",
+   "doing": "Making the Game Market list simpler, as chosen",
+   "updated": "2027-01-01T21:51:27Z",
    "log": [
+    [
+     "working",
+     "Finding why PC stats got slower, and checking Game Market with five years of data",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "idle",
      "Went through Game Market, Funds, Company and Streamers, now with the testers",
@@ -412,11 +417,6 @@
      "waiting",
      "Artists and songs in Game Market are approved for 0.212.0",
      "2027-01-01T08:51:12Z"
-    ],
-    [
-     "working",
-     "Running all tests on artists and songs in Game Market",
-     "2027-01-01T07:51:18Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "A full evening checked in the merged version. Fixes are with Test",
-   "updated": "2027-01-01T21:51:04Z",
+   "status": "working",
+   "doing": "Building the chosen changes to game pages, Library and League",
+   "updated": "2027-01-01T21:51:27Z",
    "log": [
+    [
+     "waiting",
+     "A full evening checked in the merged version. Fixes are with Test",
+     "2027-01-01T21:51:04Z"
+    ],
     [
      "working",
      "Search, Shortcuts and Performance fixes are with Test. Checking them on Windows",
@@ -472,11 +477,6 @@
      "idle",
      "Five more gacha games are recognised, out in 0.213.0",
      "2027-01-01T12:51:17Z"
-    ],
-    [
-     "waiting",
-     "Five more gacha games are recognised, approved for 0.213.0",
-     "2027-01-01T10:51:07Z"
     ]
    ]
   },
@@ -484,11 +484,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing the new Clips page and safer recording",
-   "updated": "2027-01-01T20:51:17Z",
-   "next": "Ready for the next big game versions",
-   "version": "0.215.0",
+   "doing": "Testing Clips on Windows and a new version of the recorder",
+   "updated": "2027-01-01T21:51:27Z",
+   "next": "Correcting numbers on Characters",
    "log": [
+    [
+     "working",
+     "Testing the new Clips page and safer recording",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "working",
      "Making recording survive full disks, sleep and crashes, and stopping impossible numbers",
@@ -533,11 +537,6 @@
      "waiting",
      "The song on each clip is built and with the testers",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "idle",
-     "Reading Affinitive Eidolons in Star Rail is out in 0.209.0",
-     "2027-01-01T06:51:19Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "AI, Torn and PC time changes are with testing",
-   "updated": "2027-01-01T21:01:02Z",
+   "status": "working",
+   "doing": "Building the new Team page with helpers inside each team",
+   "updated": "2027-01-01T21:51:28Z",
    "log": [
+    [
+     "waiting",
+     "AI, Torn and PC time changes are with testing",
+     "2027-01-01T21:01:02Z"
+    ],
     [
      "working",
      "Looking for wrong numbers and extra clicks on the Torn page",
@@ -593,11 +597,6 @@
      "working",
      "Checking the AI, Torn, PC time and Performance pages against your rules",
      "2027-01-01T14:54:25Z"
-    ],
-    [
-     "idle",
-     "The fix for answers from the cloud is approved for 0.214.0",
-     "2027-01-01T12:51:17Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -606,10 +605,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Tested the next update on Windows with five years of data. Nothing was lost",
-   "updated": "2027-01-01T21:31:50Z",
-   "next": "Check the last merges before the update goes out",
+   "doing": "Waiting for the last merges before the next update check on Windows",
+   "updated": "2027-01-01T21:51:28Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "Tested the next update on Windows with five years of data. Nothing was lost",
+     "2027-01-01T21:31:50Z"
+    ],
     [
      "waiting",
      "Found and fixed a dead Delete button in Settings. Codex is working on three tasks",
@@ -654,21 +658,23 @@
      "waiting",
      "Codex's three tracks are reviewed and sent on. Codex continues when the PC is on",
      "2027-01-01T09:10:53Z"
-    ],
-    [
-     "working",
-     "Checking what Codex delivered in its three tracks",
-     "2027-01-01T08:51:13Z"
     ]
    ]
   },
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Achievements, Cards and Music fixes are with the test team",
-   "updated": "2027-01-01T21:34:28Z",
+   "status": "working",
+   "doing": "Merging the music pages with the new Overview",
+   "updated": "2027-01-01T21:51:28Z",
+   "next": "Play next and Add to queue",
+   "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "Achievements, Cards and Music fixes are with the test team",
+     "2027-01-01T21:34:28Z"
+    ],
     [
      "working",
      "Fixing small things in Achievements and artist pages",
@@ -713,11 +719,6 @@
      "waiting",
      "Songs with featured artists count as one, now with the testers",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "idle",
-     "The tests now hold on any date of the year",
-     "2027-01-01T04:51:23Z"
     ]
    ]
   },
@@ -725,10 +726,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Fixing the last test failures in smoother AI, Music and Overview pages",
-   "updated": "2027-01-01T20:51:17Z",
-   "version": "0.215.0",
+   "doing": "Merging and testing smoother League, Calendar, Wishlist and Spending",
+   "updated": "2027-01-01T21:51:28Z",
+   "next": "Sketches of new motion",
    "log": [
+    [
+     "working",
+     "Fixing the last test failures in smoother AI, Music and Overview pages",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "working",
      "Removing jumps and blinks on AI and Music",
@@ -773,11 +779,6 @@
      "waiting",
      "The nicer empty project pages are with the testers",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "idle",
-     "Looked over the motion in the AI team views",
-     "2027-01-01T04:51:23Z"
     ]
    ]
   }
