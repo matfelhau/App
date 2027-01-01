@@ -7,7 +7,7 @@ async function vern(gammel,ny){
  const f={v:JSON.stringify(gammel),g:JSON.stringify(ny)};
  const desk={fs:{readFile:async n=>f[n],writeFile:async(n,t)=>{f[n]=t},copyFile:async(n,m)=>{f[m]=f[n]},rename:async(n,m)=>{f[m]=f[n]}}};
  const k=new Function('desk',`const DIR='',KOPIER=['v'],FILE='g',tolk=JSON.parse,helFil=()=>true,p2=n=>String(n).padStart(2,'0');
- ${les('start').split('\n').find(l=>l.startsWith('const dayAt='))}
+ ${require('./testhjelp.js').setning(les('start'),'const dayAt=')}
  ${s.slice(s.indexOf('function ksMer'),s.indexOf('async function ksNeste'))}
  return ksVern`)(desk);
  a.ok(await k(ny,'g',f.g,()=>true));return JSON.parse(f.v)

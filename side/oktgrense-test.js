@@ -1,6 +1,6 @@
 // node side/oktgrense-test.js. En dag som er berørt av en tidligere økt, får bare tiden den har minutter til og ikke økter for.
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
-const rad=(n,k)=>les(n).split('\n').find(l=>l.startsWith('const '+k+'='));
+const rad=(n,k)=>require('./testhjelp.js').setning(les(n),'const '+k+'=');
 const hent=new Function('store',`let dirty=false;const p2=n=>String(n).padStart(2,'0'),has=Object.hasOwn;
 ${rad('start','dayAt')}
 ${rad('rette','aktiv')}

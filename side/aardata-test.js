@@ -7,7 +7,7 @@ const dag=t=>new Date(t+T).toISOString().slice(0,10),data=(nu,x={})=>({v:1,impor
  const les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),kode=les('aardata'),p=les('pctall');
  const kjør=new Function('store','day',`
  const has=Object.hasOwn,add=L=>L.reduce((a,b)=>a+b,0),catOf=()=> 'Spill',pauseMerk=()=>{},loggNavn=()=>new Map,utenPause=(a,b)=>[[a,b]],HIDE='Ikke mål',pxBruktT={},pxBrukt=new Map;let dirty=false;
- ${les('rette').split('\n').find(x=>x.startsWith('const aktiv='))}
+ ${require('./testhjelp.js').setning(les('rette'),'const aktiv=')}
  ${kode.slice(kode.indexOf('function adPrat'),kode.indexOf('/* ---------- Formuen'))}
  ${p.slice(p.indexOf('function pxBruk'),p.indexOf('\n}',p.indexOf('function pxBruk'))+2)}
  return pxBruk`);

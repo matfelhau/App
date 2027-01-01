@@ -6,7 +6,7 @@ module.exports=d=>{
   const RORER=['nothing','money','deleting','sending','plan'],AAPEN=['got','waiting','working'];
   // {id: {st, w, chat, k, t, base, mappe}}. Ingen tekst fra oppgaven eller svaret. Id-en blir stående, så en oppgave aldri kan brukes to ganger.
   let R={},ulest=false;const lesInn=()=>{let t;try{t=fs.readFileSync(FIL,'utf8')}catch(e){ulest=e.code!=='ENOENT';return}ulest=false;try{const o=JSON.parse(t);for(const[id,x]of Object.entries(o.R||{}))if(TID.test(id)&&x&&typeof x==='object')R[id]={st:String(x.st),w:String(x.w||''),chat:CHAT.test(x.chat)?x.chat:'',k:x.k==='c'?'c':'x',t:x.t>0?x.t:0,base:SHA.test(x.base)?x.base:'',mappe:String(x.mappe||'')}}catch{try{fs.copyFileSync(FIL,FIL+'.skadet')}catch{}}};lesInn();
-  const lagre=()=>{fs.mkdirSync(ROT,{recursive:true,mode:0o700});fs.writeFileSync(FIL+'.tmp',JSON.stringify({R}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL)};
+  const lagre=()=>{fs.mkdirSync(ROT,{recursive:true,mode:0o700});for(let n=0;;n++)try{fs.writeFileSync(FIL+'.tmp',JSON.stringify({R}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL);skitten=false;return}catch{skitten=true;if(n>=3)return;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)}};let skitten=false;
   const T=new Map,feil=t=>Error(t);
   const erTekst=(x,n)=>typeof x==='string'&&!!x.trim()&&x.length<=n&&!x.includes('\0');
   // Signaturen gjelder hele teksten i data, slik oppdateringene til MAYA gjør det.
@@ -14,12 +14,24 @@ module.exports=d=>{
   const lesOppgave=(t,fil)=>{let o;try{const y=JSON.parse(t);if(NOKKEL&&!signert(y.data,y.sig))return null;o=JSON.parse(y.data)}catch{return null}
     const at=Date.parse(o?.at),til=Date.parse(o?.until);if(o?.v!==1||o.id!==fil||!TID.test(o.id)||!['codex','claude'].includes(o.to)||!erTekst(o.title,200)||!erTekst(o.task,6000)||!(o.chat==='new'||TID.test(o.chat))||!GREN.test(o.base)||!(at<=Date.now()+6e5)||!(til>at)||til-at>7*864e5)return null;
     return{id:o.id,k:o.to==='codex'?'x':'c',navn:o.title.trim(),tekst:o.task.trim(),chat:o.chat,base:o.base,at,til,spor:!NOKKEL||o.touches!=='nothing'||!RORER.includes(o.touches)}};
+  // Gikk ikke lagringen, prøves den igjen neste gang listen hentes.
   const mappen=async n=>{const M=await d.minide.mappe();if(!M)return'';const m=path.join(M,'.maya',...n.split('/')),s=await P.lstat(m).catch(()=>null);return s?.isDirectory()&&!s.isSymbolicLink()?m:''};
   const fil=async(f,maks)=>{const s=await P.lstat(f).catch(()=>null);return s?.isFile()&&s.size<=maks?P.readFile(f,'utf8').catch(()=>''):''};
   const skjul=t=>{let s=String(t);for(const h of[HOME,HOME?.replace(/\\/g,'/')])if(h&&h.length>3)s=s.split(h).join('~');return s};
   // Svaret går bare til den private listen. Brukermappen på PC-en står aldri i det.
-  const svar=async(id,st,mer={},patch='')=>{const x=R[id];if(x){x.st=st;lagre()}await d.minide.klar?.();const m=await mappen('replies');if(!m)return;const skriv=async(n,t)=>{const f=path.join(m,n),ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,t,{flag:'wx'});await P.rename(ny,f)};
-    if(patch)await skriv(id+'.patch',patch);await skriv(id+'.json',JSON.stringify({v:1,id,st,why:'',answer:'',patch:patch?id+'.patch':'',base:x?.base||'',at:new Date().toISOString(),...mer},null,1));send()};
+  // Først skrives det i UT her, så settes tilstanden, og så legges det i listen. Er en fil låst, prøves det igjen til det er framme, også etter en omstart.
+  const UT=path.join(ROT,'ut'),SLUTT=['done','failed','no','stopped'],ro=ms=>new Promise(f=>setTimeout(f,ms)),ID2=/^([a-z\d][a-z\d-]{2,63})\.(patch|json)$/;
+  const trygt=async(f,t)=>{const ny=f+'.maya-ny';for(let n=0;;n++)try{await P.rm(ny,{force:true});await P.writeFile(ny,t,{flag:'wx'});await P.rename(ny,f);return}catch(e){if(n>=4||!['EBUSY','EPERM','EACCES','EEXIST'].includes(e.code))throw e;await ro(40<<n)}};
+  let svarKo=Promise.resolve(),lur=null;const etterTur=f=>{const p=svarKo.then(f);svarKo=p.catch(()=>{});return p};
+  const leverNaa=async()=>{const N=(await P.readdir(UT).catch(()=>[])).filter(n=>ID2.test(n));if(!N.length)return;let igjen=false;try{await d.minide.klar?.();const m=await mappen('replies');if(!m)throw feil('list');
+      for(const n of N.filter(n=>n.endsWith('.json')))try{const b=n.slice(0,-5);if(N.includes(b+'.patch')){await trygt(path.join(m,b+'.patch'),await P.readFile(path.join(UT,b+'.patch')));await P.rm(path.join(UT,b+'.patch'),{force:true})}await trygt(path.join(m,n),await P.readFile(path.join(UT,n)));await P.rm(path.join(UT,n),{force:true});send()}catch{igjen=true}}catch{igjen=true}
+    if(igjen){clearTimeout(lur);lur=setTimeout(lever,d.leverVent??15e3);lur.unref?.()}};
+  const lever=()=>etterTur(async()=>{if(!d.spiller())await leverNaa()}).catch(()=>{});
+  // Et endelig svar er på vei: oppgaven gis ikke, og du spørres ikke om den igjen, mens filen skrives.
+  const VEI=new Set,svar=(id,st,mer={},patch='')=>{const slutt=SLUTT.includes(st);if(slutt)VEI.add(id);return etterTur(async()=>{const x=R[id];await P.mkdir(UT,{recursive:true,mode:0o700});if(patch)await trygt(path.join(UT,id+'.patch'),patch);
+    await trygt(path.join(UT,id+'.json'),JSON.stringify({v:1,id,st,why:'',answer:'',patch:patch?id+'.patch':'',base:x?.base||'',at:new Date().toISOString(),...mer},null,1));if(x){x.st=st;lagre()}await leverNaa()}).finally(()=>{if(slutt)VEI.delete(id)})};
+  // Ble MAYA lukket før tilstanden var lagret, sier svaret at oppgaven er ferdig. Da gis den aldri på nytt.
+  const svart=async id=>{for(const m of[UT,await mappen('replies')])if(m)try{const o=JSON.parse(await fil(path.join(m,id+'.json'),1e5));if(SLUTT.includes(o.st))return o.st}catch{}return''};
   let sur=null;const send=()=>{clearTimeout(sur);sur=setTimeout(()=>d.minide.hent('').catch(()=>{}),d.sendVent??5e3);sur.unref?.()};
   /* ---------- Arbeidsmappen ---------- */
   // Lageret MAYA selv bruker, ligger utenfor mappen chatten kan skrive i. Da kan ikke noe der bestemme hva git gjør.
@@ -44,8 +56,8 @@ module.exports=d=>{
   const frist=o=>Date.now()>o.til;
   // Gjør mappen klar og starter chatten. Svarer som A.ny.
   const start=async(p,id,ja)=>{const o=T.get(id),x=R[id];if(!o||!x||!AAPEN.includes(x.st))return{st:'borte'};if(frist(o)){await svar(id,'failed',{why:'late'});return{st:'borte'}}
-    try{if(o.chat==='new'){Object.assign(x,await lagMappe(p,o));lagre();if(d.spiller()||!p.paa)return{st:'opptatt'};const r=await A.ny(o.k,x.mappe,innpakket(p,o,ja),false);if(r.st==='sender'&&r.id){x.chat=r.id;x.t=Date.now();await svar(id,'working')}return r}
-      const f=R[o.chat];if(!f?.chat||!f.mappe||f.w!==p.w||f.chat[0]!==o.k||!d.erMappe(f.mappe)){await svar(id,'failed',{why:'chat'});return{st:'borte'}}const st=await A.send(f.chat,innpakket(p,o,ja));if(st==='sender'){Object.assign(x,{chat:f.chat,mappe:f.mappe,base:f.base,t:Date.now()});await svar(id,'working')}return{st,id:f.chat}}
+    try{if(o.chat==='new'){Object.assign(x,await lagMappe(p,o));lagre();if(d.spiller()||!p.paa)return{st:'opptatt'};const r=await A.ny(o.k,x.mappe,innpakket(p,o,ja),false);if(r.st==='sender'&&r.id){x.chat=r.id;x.t=Date.now();x.st='working';lagre();await svar(id,'working').catch(()=>{})}return r}
+      const f=R[o.chat];if(!f?.chat||!f.mappe||f.w!==p.w||f.chat[0]!==o.k||!d.erMappe(f.mappe)){await svar(id,'failed',{why:'chat'});return{st:'borte'}}const st=await A.send(f.chat,innpakket(p,o,ja));if(st==='sender'){Object.assign(x,{chat:f.chat,mappe:f.mappe,base:f.base,t:Date.now(),st:'working'});lagre();await svar(id,'working').catch(()=>{})}return{st,id:f.chat}}
     catch(e){const why=['base','github','folder','git'].includes(e.message)?e.message:'setup';await svar(id,'failed',{why});return{st:'borte'}}};
   const nei=(id,t)=>svar(id,'no',{answer:String(t||'').slice(0,2000)}),sendtIkke=id=>svar(id,'failed',{why:'chat'});
   const HVORFOR={kvote:'quota',trykk:'quota',kvoteukjent:'quota',perbruk:'quota',spill:'game',person:'person',grense:'limit',av:'off'},SAGT=new Map;
@@ -54,10 +66,10 @@ module.exports=d=>{
       await svar(id,st==='ferdig'&&s?.svar?'done':st==='stoppet'?'stopped':'failed',{why,answer:skjul(s?.svar||'').slice(-12000)},patch&&skjul(patch)===patch?patch:patch&&skjul(patch));await rydd();return true}finally{FERDIG.delete(id)}};
   const eier=chat=>Object.values(R).some(x=>x.chat===chat);
   // Henter listen og svarer med det som er klart til å gis: [{id, k, chat, spor}], eldst først.
-  const se=async p=>{if(d.spiller())return[];/* Er listen over brukte oppgaver låst, gis ingenting før den er lest. */if(ulest){lesInn();if(ulest)return[]}const h=await d.minide.hent('').catch(()=>'feil');if(h==='spill')return[];const M=await mappen('boss/tasks');const stopp=await(async()=>{const m=await mappen('boss');try{const o=JSON.parse(await fil(path.join(m,'stop.json'),1e5));return new Set((Array.isArray(o.ids)?o.ids:[]).map(String))}catch{return new Set}})();
+  const se=async p=>{if(d.spiller())return[];/* Er listen over brukte oppgaver låst, gis ingenting før den er lest. */if(ulest){lesInn();if(ulest)return[]}if(skitten)lagre();await lever();for(const[id,x]of Object.entries(R))if(x.w===p.w&&AAPEN.includes(x.st)&&!(x.st==='working'&&A.travel(x.chat))){const st=await svart(id);if(st){x.st=st;lagre()}}const h=await d.minide.hent('').catch(()=>'feil');if(h==='spill')return[];const M=await mappen('boss/tasks');const stopp=await(async()=>{const m=await mappen('boss');try{const o=JSON.parse(await fil(path.join(m,'stop.json'),1e5));return new Set((Array.isArray(o.ids)?o.ids:[]).map(String))}catch{return new Set}})();
     for(const f of M?(await P.readdir(M)).filter(f=>/\.json$/.test(f)).slice(-500):[]){const id=f.slice(0,-5);if(!TID.test(id)||T.has(id)||R[id]&&!AAPEN.includes(R[id].st))continue;const o=lesOppgave(await fil(path.join(M,f),5e4),id);if(!o)continue;
       if(!R[id]){/* Er filen med de brukte id-ene borte, står de fortsatt i svarene. */const m=await mappen('replies');if(frist(o)||stopp.has(id)||m&&fs.existsSync(path.join(m,id+'.json')))continue;R[id]={st:'got',w:p.w,chat:'',k:o.k,t:Date.now(),base:'',mappe:''};T.set(id,o);await svar(id,'got')}else if(R[id].w===p.w)T.set(id,o)}
     for(const[id,x]of Object.entries(R)){if(x.w!==p.w)continue;if(['got','waiting'].includes(x.st)&&stopp.has(id))await svar(id,'stopped');/* MAYA ble lukket midt i, og chatten jobber ikke lenger. */else if(x.st==='working'&&!A.travel(x.chat)&&Date.now()-x.t>(d.etter??18e4))await ferdig(p,x.chat,'ferdig')}
-    const jobber=Object.values(R).filter(x=>x.st==='working').length;return Object.entries(R).filter(([id,x])=>x.w===p.w&&['got','waiting'].includes(x.st)&&T.has(id)).map(([id])=>T.get(id)).sort((a,b)=>a.at-b.at).slice(0,Math.max(0,3-jobber)).map(o=>({id:o.id,k:o.k,spor:o.spor}))};
-  return{klar,se,start,nei,sendtIkke,venter,ferdig,eier,sporsmal:id=>T.has(id)?sporsmal(T.get(id)):'',gyldig:id=>!!R[id]&&['got','waiting'].includes(R[id].st),_:{lesOppgave,R}};
+    const jobber=Object.values(R).filter(x=>x.st==='working').length;return Object.entries(R).filter(([id,x])=>x.w===p.w&&['got','waiting'].includes(x.st)&&!VEI.has(id)&&T.has(id)).map(([id])=>T.get(id)).sort((a,b)=>a.at-b.at).slice(0,Math.max(0,3-jobber)).map(o=>({id:o.id,k:o.k,spor:o.spor}))};
+  return{klar,se,start,nei,sendtIkke,venter,ferdig,eier,sporsmal:id=>T.has(id)?sporsmal(T.get(id)):'',gyldig:id=>!!R[id]&&!VEI.has(id)&&['got','waiting'].includes(R[id].st),_:{lesOppgave,R}};
 };
