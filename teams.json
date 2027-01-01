@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:19:25Z",
+ "updated": "2027-01-01T05:19:28Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.209.0 is out",
-   "updated": "2027-01-01T05:19:24Z",
+   "status": "working",
+   "doing": "Packing the next version, with the AI boss and five improvements",
+   "updated": "2027-01-01T05:19:28Z",
    "log": [
+    [
+     "idle",
+     "0.209.0 is out",
+     "2027-01-01T05:19:24Z"
+    ],
     [
      "working",
      "Testing 0.209.0, where you can ask Claude and Codex at once",
@@ -53,11 +58,6 @@
      "idle",
      "0.205.0 is out",
      "2027-01-01T02:26:09Z"
-    ],
-    [
-     "working",
-     "Testing 0.205.0, where muted music no longer counts",
-     "2027-01-01T01:50:42Z"
     ]
    ]
   },
