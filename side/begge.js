@@ -8,8 +8,8 @@ function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteg
 const beSvar=d=>(d?.S||[]).filter(m=>m[0]==='c'),beOver=d=>['ferdig','feil','stoppet','angret'].includes(d?.send?.st),beTok=d=>{const a=d.S.find(m=>m[0]==='m')?.[2],b=beSvar(d).at(-1)?.[2],s=Math.round((b-a)/1e3);return!(a&&b&&s>0)?'Done':s<60?`Took ${s} s`:`Took ${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
 // les, skriv, spor, ferdig eller stopp. Det første som leses, kan mangle svaret på om den er i gang. Da venter vi.
 function beSt(p,k){
-  const id=p[k],d=beD.get(id);if(!id)return'stopp';if(acSpor(id).length)return'spor';if(!d)return'les';const svar=beSvar(d).length;
-  if(!beOver(d)&&(['sender','ko','ser'].includes(d.kan)||d.iGang))return svar?'skriv':'les';return svar&&!['feil','stoppet','angret'].includes(d.send?.st)?'ferdig':'stopp';
+  const id=p[k],d=beD.get(id);if(!id)return'stopp';if(acSpor(id).length)return'spor';if(!d)return'les';const har=beSvar(d).length;
+  if(!beOver(d)&&(/^(sender|ko|ser)$/.test(d.kan)||d.iGang))return har?'skriv':'les';return har&&!['feil','stoppet','angret'].includes(d.send?.st)?'ferdig':'stopp';
 }
 const beStT=(p,k,st=beSt(p,k))=>st==='ferdig'?beTok(beD.get(p[k])):st==='stopp'?'Stopped':st==='spor'?'Needs your answer':`${aySpinn}${st==='skriv'?'Writing':'Reading the project'}`;
 // Spørsmålet slik du skrev det. Det ligger i samtalene, og bare i minnet her.

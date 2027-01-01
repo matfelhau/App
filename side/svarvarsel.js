@@ -60,7 +60,7 @@ setInterval(aspHent,3e3);
 /* ---------- Svarvalgene i samtalen ---------- */
 const aspS=(nr,n)=>{const S=aspValg.get(nr)||aspValg.set(nr,[]).get(nr);return S[n]||(S[n]={i:[],t:''})},aspKlar=q=>q.V.every((_,n)=>{const s=aspS(q.nr,n);return s.t.trim()||s.i.length});
 const aspSvarene=q=>q.V.map((_,n)=>{const s=aspS(q.nr,n);return s.t.trim()?{t:s.t.trim()}:{i:[...s.i].sort((a,b)=>a-b)}});
-const aspFelt=q=>q.V.map((x,n)=>`<fieldset class="svf"><legend>${esc(x.q)}</legend>${x.o.map(([t,b],i)=>`<label><input type="${x.fl?'checkbox':'radio'}" name="sv${q.nr}-${n}" data-sv="${q.nr}|${n}|${i}"><span><b>${esc(t)}</b>${b?`<small>${esc(b)}</small>`:''}</span></label>`).join('')}<input type="text" class="svt" data-svt="${q.nr}|${n}" maxlength="4000" placeholder="Or write your own answer" aria-label="Your own answer"></fieldset>`).join('');
+const aspFelt=q=>q.V.map((x,n)=>`<fieldset class="aqf"><legend>${esc(x.q)}</legend>${x.o.map(([t,b],i)=>`<label><input type="${x.fl?'checkbox':'radio'}" name="sv${q.nr}-${n}" data-sv="${q.nr}|${n}|${i}"><span><b>${esc(t)}</b>${b?`<small>${esc(b)}</small>`:''}</span></label>`).join('')}<input type="text" class="aqt" data-svt="${q.nr}|${n}" maxlength="4000" placeholder="Or write your own answer" aria-label="Your own answer"></fieldset>`).join('');
 // Avkryssingen ligger i minnet og settes på nytt når siden tegnes, så teksten du holder på med, aldri forsvinner.
 function aspMerk(){
   for(const e of document.querySelectorAll('[data-sv]')){const[nr,n,i]=e.dataset.sv.split('|').map(Number);e.checked=aspS(nr,n).i.includes(i)}
