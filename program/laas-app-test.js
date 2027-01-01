@@ -1,6 +1,6 @@
 // Låste og delte filer i Windows, med den ekte koden: å slette et klipp to rader deler (#192), å slette tall mens en funnfil er låst (#196), og kopien utenfor MAYA ved en kort lås (#207).
-// Bruk: node laas-app-test.js <program-mappen>. Bare på Windows. Alt er oppdiktet. #181 står i slettlaas-app-test.js.
-const fs=require('fs'),os=require('os'),path=require('path'),{spawn}=require('child_process'),SRC=path.resolve(process.argv[2])+'/src/',P=fs.promises,win32=process.platform==='win32';let feil=0;
+// Bruk: node laas-app-test.js [program-mappen]. Bare på Windows. Alt er oppdiktet. #181 står i slettlaas-app-test.js.
+const fs=require('fs'),os=require('os'),path=require('path'),{spawn}=require('child_process'),SRC=path.resolve(process.argv[2]||__dirname)+'/src/',P=fs.promises,win32=process.platform==='win32';let feil=0;
 const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':JSON.stringify(x))},vent=ms=>new Promise(r=>setTimeout(r,ms)),prov=async f=>{try{await f();return'gikk'}catch(e){return e.code||e.message}};
 // del: None = ingen får åpne den. Read = andre får lese, men ikke skrive over eller flytte den, slik et antivirus ofte holder en fil.
 const laas=async(f,del)=>{const p=spawn('powershell',['-NoProfile','-Command',`$ErrorActionPreference='Stop';$f=[IO.File]::Open('${f}','Open','Read',[IO.FileShare]::${del});if('${del}' -eq 'None'){$f.Lock(0,1)};'laast';Start-Sleep 9999`]);await new Promise((r,j)=>{p.stdout.once('data',r);p.once('exit',()=>j(Error('låsen kom ikke')))});return()=>{const u=new Promise(r=>p.once('exit',r));p.kill();return u}};

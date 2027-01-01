@@ -11,7 +11,7 @@ function soktHtml(x){
 // Alt som ikke er et spill, får navnet, hva det er, og det Tab ellers viser.
 function soktRad(h,i){
   if(h[4]?.titt)return h[4].titt();
-  const n=h[4]?.pluss?.n,har=n&&has(store.apps,n),u=har?span(6,0,'a:'+n):0,d=har?mins(0,'a:'+n):0,V=(h[4]?.valg?.()||[]).slice(1,3);soktF=[['arrow-right',h[4]?.bli?'Choose where':'Open',()=>pick(i),1],...V.map(v=>['chevron-right',v[1],v[3]])];
+  const n=h[4]?.pluss?.n,har=n&&has(store.apps,n),u=har?span(6,0,'a:'+n):0,d=har?mins(0,'a:'+n):0,V=(h[4]?.valg?.()||[]).slice(1,3);soktF=[['arrow-right',h[4]?.knapp||(h[4]?.bli?'Choose where':'Open'),()=>pick(i),1],...V.map(v=>['chevron-right',v[1],v[3]])];
   return`<div class="soki">${h[0]}</div><div class="sktb"><b class="el">${esc(h[1])}</b><p class="m">${esc(h[4]?.to||h[2]||'')}</p>${har?`<div class="skti">${[[dur(d),'today'],[dur(u),'last 7 days']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([k,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}">${ic(k)}${esc(t)}</button>`).join('')}</div></div>`;
 }
 // Feltet har samme bredde og høyde fra du åpner det til du lukker det. Før du skriver, står spillet du spilte sist der.

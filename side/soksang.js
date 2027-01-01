@@ -59,4 +59,4 @@ async function sosFinn(q){
   if(!Array.isArray(R))mitt.tom='Couldn’t look up songs. Try again in a moment.';else{const kjent=new Map(sosAlle().S.map(r=>[sjNokkel(r.a)+'\n'+likN(r.t),r]));mitt.H=R.filter(x=>Array.isArray(x)&&x[0]&&x[1]).slice(0,40).map(([t,a,al])=>sosRad(kjent.get(sjNokkel(a)+'\n'+likN(t))||{t:String(t),a:String(a),al:String(al||''),c:0,m:0,ny:1}));mitt.tom='No songs found'}
   sokGml='\0';find();
 }
-const sosFlere=q=>q.length<2||!lstKan()?[]:[[sokSy('music'),'Find more songs','ListenBrainz',()=>sosFinn(q),{bli:true}]];
+const sosFlere=q=>q.length<2||!lstKan()?[]:[[sokSy('music'),'Find more songs','ListenBrainz',()=>sosFinn(q),{bli:true,knapp:'Find songs'}]];
