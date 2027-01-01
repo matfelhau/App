@@ -229,7 +229,7 @@ module.exports=()=>{
   ];
   /* ---------- Brown Dust 2 ---------- */
   // Lange navn kortes av spillet med prikker. Bare disse er kjent hele, og et annet navn med prikker brukes ikke.
-  const BDLANGE=['Sacred Justia','Kyouka Uzen','Wilhelmina'],bdNavn=t=>{const m=/^(.*?)\s*(?:…|[.·]{2,})[.…·]*$/.exec(t);if(!m)return/^\p{Lu}\p{L}/u.test(t)?navn(t):'';const N=BDLANGE.filter(n=>m[1].length>4&&n.startsWith(m[1]));return N.length===1?N[0]:''};
+  const BDLANGE=['Anastasia','Angelica','Beatrice','Eleaneer','Goblin Slayer','Granadair','Granhildr','High Elf Archer','Kyouka Uzen','Lisianne','Lucrezia','Luvencia','Michaela','Nekyndalia','Priestess','Refithea','Ren Yamashiro','Rigenette','Sacred Justia','Scheherazade','Sword Maiden','Tenka Izumo','Wilhelmina','Yozakura'],bdNavn=t=>{const m=/^(.*?)\s*(?:…|[.·]{2,})[.…·]*$/.exec(t);if(!m)return/^\p{Lu}\p{L}/u.test(t)?navn(t):'';const N=BDLANGE.filter(n=>m[1].length>4&&n.startsWith(m[1]));return N.length===1?N[0]:''};
   const BDMND=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],bdMeny=L=>['info','costume','gear'].every(n=>L.some(x=>x.x>225&&x.x<255&&x.y<310&&x.t.trim().toLowerCase()===n));
   // Hvem siden til en karakter gjelder, står bare i listen til venstre, der en gul pil peker på den som er valgt. Ruller listen, kan pilen være utenfor, og da er det ikke sagt.
   const bdValgt=(L,px)=>{if(!px)return'';const N=L.filter(x=>x.x>100&&x.x<160&&Math.abs(mx(x)-163)<5&&x.b<112&&x.y>290&&x.y<1045).filter(x=>px(119,midt(x)-52,0,3)>150);return N.length===1?bdNavn(N[0].t):''};
