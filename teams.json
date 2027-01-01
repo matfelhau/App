@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T08:51:16Z",
+ "updated": "2027-01-01T08:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -547,9 +547,8 @@
    "name": "PC time",
    "status": "working",
    "doing": "Testing the choice of how much the AI boss can use",
-   "updated": "2027-01-01T08:51:12Z",
+   "updated": "2027-01-01T08:51:21Z",
    "next": "Let Claude in the cloud be the boss",
-   "version": "0.212.0",
    "log": [
     [
      "working",
