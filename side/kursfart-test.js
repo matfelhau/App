@@ -31,6 +31,11 @@ const MB={d:'2027-01-02',n:{[VH]:['2027-01-06','Velvet Harbor'],[NL]:['2027-01-1
  // Konkursen til Nora Lune er låst. Låsen endrer ingenting, og gir ikke ny regning for de andre.
  await p.e('delete store.nykurs.kn;1');const uten=await p.e(ALT);await p.e('__n=0;knSjekk();1');ok('låsen for en konkurs endrer ingenting',await p.e('!!store.nykurs.kn')&&await p.e(ALT)===uten&&await p.e('__n')<alt/30,await p.e('__n'));
  await p.e("store.nykurs={...store.nykurs,kn:{...store.nykurs.kn,'art:velvet harbor':['2027-04-01']}};1");const l=await p.e(ALT);ok('en annen lås regnes ut på nytt',l!==uten&&l===await nytt());await p.context().close()}
+// En hel gammel dag med bare programmer fjernes, fra før den nye balansen. Da hviler prisene den dagen, også for spillene. Og timer i et program i forrige uke gir lønn, selv om ingen spill er endret.
+{const d=data(hele,hver,{musbors:MB});d.nykurs.d=pl(D0,-30);d.nykurs.m=pl(D0,-29);d.hvile=pl(D0,-50);const G=pl(D0,-36);d.days[G].a={YouTube:20};d.sess=d.sess.filter(x=>new Date(x.s+36e5).toISOString().slice(0,10)!==G);d.mynt={d:pl(D0,-9),l:'2027-05-01',u:{}};
+ const p=await apne(d,T(hele,'21:00'));await p.clock.setFixedTime(T(hele,'21:00'));const nytt=()=>p.e('(()=>{lmHusk=null;lmEgen.clear();return '+ALT+'})()'),før=await p.e(ALT);
+ await p.e(`window.__g1=store.days['${G}'];delete store.days['${G}'];1`);const a=await p.e(ALT);ok('en fjernet dag med bare programmer når fram til spillene',a!==før&&a===await nytt());await p.e(`store.days['${G}']=__g1;1`);ok('og tilbake igjen med dagen',await p.e(ALT)===før);
+ await p.e("store.days['2027-05-12'].a.YouTube+=600;1");const l=await p.e(ALT);ok('mer tid i et program forrige uke gir lønn med en gang',l!==før&&l===await nytt());await p.context().close()}
 // Like etter start gjøres prisene klare i små biter, og det som sjekkes i bakgrunnen, venter.
 {const d=data(hele,hver,{musbors:MB}),p=await apne(d,T(hele,'21:00'),true);ok('det som sjekkes i bakgrunnen, venter imens',await p.e('roStart=-1e5;lmVarm();lmVarmer()&&!roKlar()'));await p.clock.runFor(4e3);
  ok('prisene er klare uten at siden er åpnet',await p.e('!!lmHusk&&lmEgen.size>1&&!lmVarmer()'));await p.e(TELL);await p.e(ALT);ok('da regnes bare dagen i dag når siden åpnes',await p.e('__n')<1e3,await p.e('__n'));

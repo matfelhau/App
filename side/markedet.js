@@ -92,17 +92,20 @@ function* lmGang(K,GG,ny,n,varm){
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
   const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M,m=n-1)=>{let s=0;for(let i=0;i<m;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
   const nyk=JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.t]),flagg=ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join('');
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),nyk,JSON.stringify(store.nykurs.kn),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,flagg,K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),nyk,JSON.stringify(store.nykurs.kn),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,K.hv.slice(0,-1),flagg,K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
+    const S=new Set(Sp);
     // Det som var kjent da dagene før plass m var ferdige. Er det likt, står de som de er.
-    const dag0=key(dayAt(n-1)),felles=m=>[dag0,ny.i0,iM,store.nykurs.f,nyk,store.nykurs.m,store.nykurs.d,store.hvile,store.mynt?.d,(store.pausedag||[]).length,flagg.slice(0,m-ny.i0)].join('~'),FE=new Map,fellesH=m=>{let v=FE.get(m);if(v===undefined)FE.set(m,v=felles(m));return v};
+    const dag0=key(dayAt(n-1)),felles=m=>[dag0,ny.i0,iM,store.nykurs.f,nyk,store.nykurs.m,store.nykurs.d,store.hvile,store.mynt?.d,(store.pausedag||[]).length,flagg.slice(0,m-ny.i0),K.hv.slice(0,m)].join('~'),FE=new Map,fellesH=m=>{let v=FE.get(m);if(v===undefined)FE.set(m,v=felles(m));return v};
     const egenNk=(g,G,m)=>fellesH(m)+(mxEr(g)?'~'+(K.mxAv||'').slice(0,m-ny.i0):'')+hale('~'+K.fra.get(g),G.MA,m);
+    // Lønnen for denne og forrige uke følger alt du har gjort på PC-en, også det de andre ikke handler.
+    const resten=m=>{const km=key(dayAt(n-1-m)),fra=Math.max(0,m-7-(dgSiden(mandag(+from(km)))-dgSiden(km)));let s='';for(const[g,G]of GG)if(!S.has(g)){let v=0;for(let i=fra;i<m;i++)v+=G.MA[i]*(i%997+1);if(v)s+=g+':'+v.toFixed(2)+'|'}return s};
     const spNk=m=>{const km=key(dayAt(n-1-m)),t=+from(km);let c=0,q=0;for(const x of store.sess)if(x.e<=t){c++;q+=x.s%1e7+x.e%1e5}
-      return[fellesH(m),a-n,lmNyFra(),Object.entries(store.mynt?.u||{}).filter(([w])=>w<km).map(([w,u])=>[w,u.s,u.v,u.b,u.h,...u.d.filter((_,j)=>pluss(w,j)<km)].join(':')).join(),c,q,...Sp.map(g=>hale(g+K.fra.get(g),GG.get(g).MA,m))].join('~')};
+      return[fellesH(m),a-n,lmNyFra(),resten(m),Object.entries(store.mynt?.u||{}).filter(([w])=>w<km).map(([w,u])=>[w,u.s,u.v,u.b,u.h,...u.d.filter((_,j)=>pluss(w,j)<km)].join(':')).join(),c,q,...Sp.map(g=>hale(g+K.fra.get(g),GG.get(g).MA,m))].join('~')};
     // En konkurs låses etter at den er regnet ut. Den låsen endrer ingenting, men alle andre endringer i låsene gjør det.
     const knLik=(g,h)=>{const L=knLaast(g);return h.lås.every(k=>L.includes(k))&&L.every(k=>h.lås.includes(k)||h.kon.some(([a])=>pluss(dag0,a)===k))};
-    const S=new Set(Sp);for(const g of lmEgen.keys())if(!GG.has(g)||S.has(g))lmEgen.delete(g);
+    for(const g of lmEgen.keys())if(!GG.has(g)||S.has(g))lmEgen.delete(g);
     const A=[];for(const[g,G]of GG){if(S.has(g))continue;const h=lmEgen.get(g),står=h&&h.m<n&&h.nk===egenNk(g,G,h.m)&&knLik(g,h);if(står)lmHent(K,G,g,iM,h);if(!står||h.m<n-1)A.push([g,G,står?h.m:iM])}
     yield;
     for(let b=0;b<A.length;b+=20){
