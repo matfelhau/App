@@ -4,8 +4,9 @@ const svRad=(i,t,f,h='')=>[`<span class="sy">${ic(i)}</span>`,t,h,f],svLang=k=>{
 const svSpill=n=>catOf(n)==='Spill'&&!nSkjult()(n);
 const SVM=['january','february','march','april','may','june','july','august','september','october','november','december'],SVU=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 // Tida som er spurt om: {a, b} er første og siste dag, slag er dag, uke, mnd eller aar. Det som ikke er kommet ennå, er sist gang det var.
+const SVNO={'i dag':'today','i går':'yesterday','i år':'this year','i fjor':'last year','denne uka':'this week','denne uken':'this week','forrige uke':'last week','forrige uka':'last week','denne måneden':'this month','forrige måned':'last month'};
 function svTid(t){
-  t=t.trim();const nå=new Date(),idag=key(nå),å=nå.getFullYear(),mnd=(y,m)=>({slag:'mnd',a:key(new Date(y,m,1)),b:key(new Date(y,m+1,0)),m:key(new Date(y,m,1)).slice(0,7)});
+  t=t.trim();t=SVNO[t]||t;const nå=new Date(),idag=key(nå),å=nå.getFullYear(),mnd=(y,m)=>({slag:'mnd',a:key(new Date(y,m,1)),b:key(new Date(y,m+1,0)),m:key(new Date(y,m,1)).slice(0,7)});
   if(/^(this week|past week|last 7 days|week)$/.test(t))return{slag:'uke',a:key(dayAt(6)),b:idag,na:true};if(t==='last week'){const m=pluss(mandag(+nå),-7);return{slag:'uke',a:m,b:pluss(m,6)}}
   if(/^(this month|month)$/.test(t))return mnd(å,nå.getMonth());if(t==='last month')return mnd(å,nå.getMonth()-1);
   if(/^(this year|year)$/.test(t))return{slag:'aar',a:å+'-01-01',b:å+'-12-31'};if(t==='last year')return{slag:'aar',a:å-1+'-01-01',b:å-1+'-12-31'};
