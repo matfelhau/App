@@ -56,5 +56,5 @@
 .sga>.sgah{flex-wrap:nowrap;align-items:flex-start}.sga .sgah h3{min-width:0;flex:1;overflow-wrap:anywhere;padding-top:5px}.sgah>.ss{flex:none}
 @media(min-width:801px){.sgth>.t{flex-wrap:nowrap}.sgth>.t>:first-child{min-width:0}.sgth>.t>.ctl{flex:none;flex-wrap:nowrap}}
 .sgms b{white-space:nowrap}
-@media(max-width:1240px){.ssd .sgo2{flex-wrap:wrap;gap:8px 18px}.ssd .sgo2>div:first-child{flex:1 1 calc(100% - 150px)}.ssd .sgo2>.sgy{display:contents}.ssd .sgo2>.sgy>.ss{order:1}.ssd .sgo2>.sgy>span{order:2;display:flex;align-items:center;gap:8px;font-size:13px}.ssd .sgo2{justify-content:flex-start}}
+@media(max-width:1500px){.ssd .sgo2{flex-wrap:wrap;gap:8px 18px}.ssd .sgo2>div:first-child{flex:1 1 calc(100% - 150px)}.ssd .sgo2>.sgy{display:contents}.ssd .sgo2>.sgy>.ss{order:1}.ssd .sgo2>.sgy>span{order:2;display:flex;align-items:center;gap:8px;font-size:13px}.ssd .sgo2{justify-content:flex-start}}
 .sgfl>div>b{min-width:0}.sgfl>div>:is(nav,.nst){flex:none}.sgfl>div>.m:not(.nst){flex:1 0 auto}.sgfl>div>button{flex:none}@media(min-width:1101px) and (max-width:1300px){#main:has(.sgfa) .kp h3{gap:6px;white-space:nowrap}}
