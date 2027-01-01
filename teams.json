@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:58:49Z",
+ "updated": "2027-01-01T21:01:03Z",
  "teams": [
   {
    "id": "development",
@@ -545,10 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Looking for wrong numbers and extra clicks on the Torn page",
-   "updated": "2027-01-01T20:51:17Z",
+   "status": "waiting",
+   "doing": "AI, Torn and PC time changes are with testing",
+   "updated": "2027-01-01T21:01:02Z",
    "log": [
+    [
+     "working",
+     "Looking for wrong numbers and extra clicks on the Torn page",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "waiting",
      "AI, Torn and PC time changes are with testing",
@@ -593,11 +598,6 @@
      "idle",
      "The fix for answers from the cloud is approved for 0.214.0",
      "2027-01-01T12:51:17Z"
-    ],
-    [
-     "waiting",
-     "The fix for answers from the cloud is ready for the next version",
-     "2027-01-01T12:28:41Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
