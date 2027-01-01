@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:51:20Z",
+ "updated": "2027-01-01T23:51:25Z",
  "teams": [
   {
    "id": "development",
@@ -211,10 +211,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Music, AI and Clips are checked with a lot in them",
-   "updated": "2027-01-01T22:54:45Z",
+   "status": "working",
+   "doing": "Checking that tonight's design fixes are in",
+   "updated": "2027-01-01T23:51:20Z",
    "log": [
+    [
+     "idle",
+     "Music, AI and Clips are checked with a lot in them",
+     "2027-01-01T22:54:45Z"
+    ],
     [
      "working",
      "Looking at Music, AI and Clips with a lot in them",
@@ -259,11 +264,6 @@
      "working",
      "Choosing the next improvements",
      "2027-01-01T18:46:35Z"
-    ],
-    [
-     "waiting",
-     "Improvements are drawn and ready for an answer",
-     "2027-01-01T17:44:28Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
