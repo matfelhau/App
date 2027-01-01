@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T02:04:47Z",
+ "updated": "2027-01-01T02:07:15Z",
  "teams": [
   {
    "id": "development",
@@ -186,9 +186,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Eight new ideas and the Grok sketch are ready for your answer",
-   "updated": "2027-01-01T01:58:59Z",
+   "doing": "Two sketches are ready: the Grok bots, and asking both AIs at once",
+   "updated": "2027-01-01T02:07:14Z",
    "log": [
+    [
+     "waiting",
+     "Eight new ideas and the Grok sketch are ready for your answer",
+     "2027-01-01T01:58:59Z"
+    ],
     [
      "working",
      "Drawing the Grok bots on the AI page",
@@ -233,11 +238,6 @@
      "waiting",
      "Torn bank steps are sent",
      "2026-12-30T06:21:31Z"
-    ],
-    [
-     "waiting",
-     "The chosen sketches are handed to the builders",
-     "2026-12-30T05:54:39Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
