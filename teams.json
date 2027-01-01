@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T01:50:43Z",
+ "updated": "2027-01-01T01:52:42Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,16 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "All three layout checks are fixed, no mistakes found in MAYA",
-   "updated": "2026-12-31T22:51:15Z",
+   "status": "working",
+   "doing": "Checking a hint on Habits that can go missing with the arrow keys",
+   "updated": "2027-01-01T01:52:37Z",
+   "next": "A fix, if the check fails",
    "log": [
+    [
+     "idle",
+     "All three layout checks are fixed, no mistakes found in MAYA",
+     "2026-12-31T22:51:15Z"
+    ],
     [
      "working",
      "Fixing the last layout check that fails only on GitHub",
@@ -112,11 +118,6 @@
      "waiting",
      "Sharper character icons and one long list of fights are in testing",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "waiting",
-     "Listen over kamper i en lang tabell er bygget, hos Test",
-     "2026-12-31T05:25:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -184,10 +185,16 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Found where Codex keeps the task name of each helper",
-   "updated": "2026-12-30T20:51:46Z",
+   "status": "working",
+   "doing": "Checking every idea against what is already out",
+   "updated": "2027-01-01T01:52:37Z",
+   "next": "New ideas on the Ideas page",
    "log": [
+    [
+     "idle",
+     "Found where Codex keeps the task name of each helper",
+     "2026-12-30T20:51:46Z"
+    ],
     [
      "idle",
      "Checked four new pages in 0.179.0 against the sketches",
@@ -232,11 +239,6 @@
      "waiting",
      "Checked the new pages against the chosen sketches",
      "2026-12-30T04:56:30Z"
-    ],
-    [
-     "idle",
-     "Looked over the pictures of Ask Maya and approved them",
-     "2026-12-30T04:51:25Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -422,10 +424,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Library pictures pick up where they stopped, out in 0.204.0",
-   "updated": "2026-12-31T20:51:16Z",
+   "status": "working",
+   "doing": "Checking that icons and cards on Road and other pages show right away",
+   "updated": "2027-01-01T01:52:37Z",
+   "next": "Taking a game out of Daily run",
    "log": [
+    [
+     "idle",
+     "Library pictures pick up where they stopped, out in 0.204.0",
+     "2026-12-31T20:51:16Z"
+    ],
     [
      "idle",
      "Library pictures pick up where they stopped, coming in 0.204.0",
@@ -470,22 +478,22 @@
      "waiting",
      "Pages show what was saved last at once. Waiting for testing.",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "waiting",
-     "Character icons, filter icons and faster achievements are with Test",
-     "2026-12-31T05:05:21Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Needs a recording to learn to read one more game",
-   "updated": "2027-01-01T00:51:07Z",
-   "you": "2027-01-01T00:51:07Z",
+   "status": "working",
+   "doing": "Checking on Windows that recordings wait when the internet is down",
+   "updated": "2027-01-01T01:52:37Z",
+   "next": "Reading Brown Dust 2 from recordings, in a later release",
    "log": [
+    [
+     "waiting",
+     "Needs a recording to learn to read one more game",
+     "2027-01-01T00:51:07Z"
+    ],
     [
      "idle",
      "Cloud copies and reading of three more games are out in 0.200.0",
@@ -530,11 +538,6 @@
      "waiting",
      "Fixes for starting games are being tested in 0.188.0",
      "2026-12-30T15:51:34Z"
-    ],
-    [
-     "waiting",
-     "Thirteen fixes for starting games are with the test team",
-     "2026-12-30T14:51:52Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -721,10 +724,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "Faster startup is out in 0.202.0",
-   "updated": "2026-12-31T12:51:18Z",
+   "status": "working",
+   "doing": "Checking whether small windows stay empty during a slow start",
+   "updated": "2027-01-01T01:52:37Z",
    "log": [
+    [
+     "idle",
+     "Faster startup is out in 0.202.0",
+     "2026-12-31T12:51:18Z"
+    ],
     [
      "idle",
      "Startup and page checks done, fixes are with Test",
@@ -769,11 +777,6 @@
      "working",
      "Measuring if today's changes made MAYA slower",
      "2026-12-30T16:51:32Z"
-    ],
-    [
-     "idle",
-     "MAYA opens where the window was last time, out in 0.187.0",
-     "2026-12-30T15:51:35Z"
     ]
    ]
   }
