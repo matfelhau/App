@@ -193,7 +193,7 @@ async function gaaTilbake(x){
   // Undo tar også bort sletteordren som kom med det som angres. Ellers ville tallene fra opptakene gå likevel. En ordre fra før det står.
   if(x.f===FOER&&Array.isArray(s.lestVenter)){s.lestVenter=x.d.lestVenter==='alt'?s.lestVenter:s.lestVenter.filter(n=>x.d.lestVenter?.includes(n));if(!s.lestVenter.length)delete s.lestVenter}
   try{
-    const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
+    const t=JSON.stringify(utenLive(s)),tmp=FILE+'.tmp',f=DIR+foerNy;
     await desk.fs.writeFile(tmp,t,'utf8');
     if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: restore');
     await desk.fs.copyFile(FILE,f);

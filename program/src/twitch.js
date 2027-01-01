@@ -6,24 +6,27 @@ module.exports=d=>{
   const{fs,path,DIR,hent,laas,spiller}=d,FIL=path.join(DIR,'twitch.bin'),SVAR=path.join(DIR,'twitchsvar.bin'),API=d.api||'https://api.twitch.tv/helix/',INN=d.inn||'https://id.twitch.tv/oauth2/',BILDE=d.bilde||'https://static-cdn.jtvnw.net/';
   const feil=k=>Error('TWITCH: '+k),nå=()=>Date.now(),kort=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),tid=x=>{const t=Date.parse(x);return Number.isFinite(t)?t:0};
   // gang teller opp når du kobler fra eller til, så et svar som er på vei, aldri skriver noe tilbake.
-  let gang=0,sjekket=0,stopp=0,fornyer=null,kode=null,svar=null,rutene=new Map,folk=new Map,bilder=new Map,lest=null,huskT=0,ulagret=null;
+  let gang=0,sjekket=0,stopp=0,fornyer=null,kode=null,svar=null,rutene=new Map,folk=new Map,bilder=new Map,lest=null,huskT=0,ulagret=null,husket={m:{},v:[]};
   // ulagret er en fornyet innlogging disken ikke tok imot. Den gamle er brukt opp, så den nye gjelder til den er skrevet.
   const les=async()=>{if(ulagret)return ulagret;const t=await laas.les(FIL,t=>typeof JSON.parse(t).id==='string');return t?JSON.parse(t):null};
   const skriv=async o=>{if(!await laas.kan())throw feil('kryptering');if(!await laas.lagre(FIL,JSON.stringify(o)))throw feil('mangler')};
   const skrivNy=async o=>{ulagret=o;await skriv(o).then(()=>{if(ulagret===o)ulagret=null},()=>{})};
-  const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map;lest=null;ulagret=null;clearTimeout(huskT);laas.slett(SVAR)};
+  const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map;lest=null;ulagret=null;husket={m:{},v:[]};clearTimeout(huskT);laas.slett(SVAR)};
   /* ---------- Det som vises med en gang neste gang MAYA starter ---------- */
   // Klokka på PC-en kan stilles. Et tidspunkt som ikke har vært ennå, er gammelt. Et kvarter før døgnet er gått, er det ute, så ryddingen hvert tiende minutt alltid rekker det.
   const yngre=(t,maks)=>Number.isFinite(t)&&nå()-t<maks&&nå()>=t-6e4,fersk=t=>yngre(t,DOGN-TIME/4),ferske=M=>[...M].filter(([,x])=>fersk(x.t));
+  // Hva det er sagt fra om: {m: {navn: [da sendingen startet, sist sett direkte]}, v: varslene}. Siden lager det, og det ligger her og ikke i data.json, så det aldri kommer med i en sikkerhetskopi.
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},rensHusk=o=>({m:Object.fromEntries(Object.entries(obj(obj(o).m)).filter(([l,x])=>LOGIN.test(l)&&Array.isArray(x)&&x.length===2&&Number.isFinite(x[0])&&fersk(x[1]))),v:(Array.isArray(obj(o).v)?o.v:[]).filter(v=>/^live-/.test(v?.id)&&fersk(v.at)).slice(0,60)}),harHusk=()=>husket.v.length+Object.keys(husket.m).length;
   // Leses én gang. Det som er eldre enn et døgn, og alt når Twitch ikke er koblet til, slettes med en gang.
   const minnes=()=>lest||=(async()=>{const g=gang,o=await les(),t=await laas.les(SVAR,t=>typeof JSON.parse(t).folk==='object');if(g!==gang)return;if(!t||!o?.a){laas.slett(SVAR);return}
     const j=JSON.parse(t),inn=(L,M,ok)=>{for(const x of Array.isArray(L)?L:[])if(Array.isArray(x)&&x[1]&&fersk(x[1].t)&&ok(x)&&!M.has(x[0]))M.set(x[0],x[1])};
     inn(j.folk,folk,([l,x])=>LOGIN.test(l)&&x.x&&Array.isArray(x.x.plan)&&Array.isArray(x.x.for)&&typeof x.b==='string');inn(j.hoder,bilder,([n,x])=>/^h[a-z0-9_]{1,25}$/.test(n)&&typeof x.b==='string');
-    if(folk.size+bilder.size<(j.folk?.length||0)+(j.hoder?.length||0))husk()})().catch(()=>{});
-  const husk=()=>{clearTimeout(huskT);const g=gang;huskT=setTimeout(async()=>{try{const F=ferske(folk).filter(([,x])=>x.x),H=ferske(bilder).filter(([n])=>n[0]==='h'&&folk.has(n.slice(1)));if(g!==gang)return;if(!F.length)laas.slett(SVAR);else if(await laas.kan()&&g===gang)await laas.lagre(SVAR,JSON.stringify({folk:F,hoder:H}))}catch{}},1500);huskT.unref?.()};
+    husket=rensHusk(j.husk);if(j.husk&&JSON.stringify(husket)!==JSON.stringify(j.husk)||folk.size+bilder.size<(j.folk?.length||0)+(j.hoder?.length||0))husk()})().catch(()=>{});
+  const husk=()=>{clearTimeout(huskT);const g=gang;huskT=setTimeout(async()=>{try{const F=ferske(folk).filter(([,x])=>x.x),H=ferske(bilder).filter(([n])=>n[0]==='h'&&folk.has(n.slice(1)));if(g!==gang)return;husket=rensHusk(husket);if(!F.length&&!harHusk())laas.slett(SVAR);else if(await laas.kan()&&g===gang)await laas.lagre(SVAR,JSON.stringify({folk:F,hoder:H,husk:husket}))}catch{}},1500);huskT.unref?.()};
   // Står MAYA åpen uten nett, eller har PC-en sovet, kommer det ikke noe nytt som tar over. Da må det gamle slettes her.
-  const rydd=()=>{let n=0;for(const M of[folk,bilder])for(const[k,x]of M)if(!fersk(x.t)){M.delete(k);n++}if(svar&&!yngre(svar.t,TIME)){svar=null;rutene=new Map}if(n)husk()};
+  const rydd=()=>{let n=0;for(const M of[folk,bilder])for(const[k,x]of M)if(!fersk(x.t)){M.delete(k);n++}if(svar&&!yngre(svar.t,TIME)){svar=null;rutene=new Map}const f=JSON.stringify(husket);husket=rensHusk(husket);if(n||f!==JSON.stringify(husket))husk()};
   setInterval(rydd,6e5).unref?.();
+  const settHusk=async t=>{const g=gang;if(!(await les())?.a)return true;await minnes();if(g!==gang)return true;const ny=rensHusk(JSON.parse(t));if(JSON.stringify(ny)!==JSON.stringify(husket)){husket=ny;husk()}return true};
   const sist=async t=>{const L=navn(t);await minnes();const F=new Map(ferske(folk)),B=new Map(ferske(bilder)),av=f=>Object.fromEntries(L.map(l=>[l,f(l)]).filter(x=>x[1]));return JSON.stringify({folk:av(l=>F.get(l)?.x),hoder:av(l=>B.get('h'+l)?.b)})};
   const spor=async(u,o={})=>{let r,j=null;try{r=await hent(u,o)}catch{throw feil('nett')}try{j=await r.json()}catch{}return{k:r.status,j,h:r.headers}};
   const post=(vei,q)=>spor(INN+vei,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:String(new URLSearchParams(q))});
@@ -74,5 +77,5 @@ module.exports=d=>{
   const bilde=async(u,maks)=>{if(!u.startsWith(BILDE))return'';let r;try{r=await hent(u,{})}catch{return''}if(!r.ok)return'';const b=Buffer.from(await r.arrayBuffer());if(b.length>2e6)return'';const t=b.length<9?'':b.readUInt16BE(0)===0xffd8?'jpeg':b.readUInt32BE(0)===0x89504e47?'png':'';return t?(d.liten?.(b,maks)||`data:image/${t};base64,${b.toString('base64')}`):''};
   const medBilde=async(n,u,maks,alder)=>{const g=gang,h=bilder.get(n);if(h&&yngre(h.t,alder))return h.b;if(spiller()||!(await les())?.a)return h?.b||'';const b=await bilde(u,maks);if(g===gang&&b){bilder.set(n,{t:nå(),b});if(n[0]==='h')husk()}return b};
   const rute=async l=>{const u=rutene.get(l);return u?medBilde('r'+l,u.replace('{width}','440').replace('{height}','248'),440,24e4):''},hode=async l=>{await minnes();const u=folk.get(l)?.b;return u?medBilde('h'+l,u,96,12*TIME):''};
-  return{LES:{'twitchinfo:':info,'twitchstart:':t=>start(t.trim()),'twitchvent:':vent,'twitchnaa:':naa,'twitchfolk:':omFolk,'twitchsist:':sist,'twitchrute:':rute,'twitchhode:':hode},SKRIV:{'twitchglem:':glem}};
+  return{LES:{'twitchinfo:':info,'twitchstart:':t=>start(t.trim()),'twitchvent:':vent,'twitchnaa:':naa,'twitchfolk:':omFolk,'twitchsist:':sist,'twitchhusket:':async()=>{await minnes();return JSON.stringify(husket=rensHusk(husket))},'twitchrute:':rute,'twitchhode:':hode},SKRIV:{'twitchglem:':glem,'twitchhusk:':settHusk}};
 };

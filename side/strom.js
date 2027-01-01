@@ -9,7 +9,7 @@ const STFEIL={form:'That doesn’t look like a Client ID. It is 30 letters and n
 const stKode=e=>/TWITCH: (\w+)/.exec(e?.message||'')?.[1]||'svar',stS=()=>store.strom||{},stL=()=>stS().L||STFRA,stLes=p=>desk.fs.readFile(p,'utf8'),stPaa=()=>demo||!!stInfo?.paa,stFersk=(t,maks)=>alderNaa(t)<=maks,stNavn=l=>stFolk[l]?.n||stLive?.L.find(x=>x.l===l)?.n||stL().find(x=>x[0]===l)?.[1]||l;
 function renskStrom(s){
   if(s.strom===undefined)return;const o=obj2(s.strom),sett=new Set,nå=Date.now(),L=Array.isArray(o.L)?o.L.filter(x=>Array.isArray(x)&&/^[a-z0-9_]{1,25}$/.test(x[0])&&!sett.has(x[0])&&sett.add(x[0])).slice(0,STMAKS).map(([l,n])=>[l,typeof n==='string'&&n?n.slice(0,40):l]):undefined;
-  s.strom={...(L?{L}:{}),av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>/^[a-z0-9_]{1,25}$/.test(k)&&v===true)),...(o.ov===false?{ov:false}:{}),m:Object.fromEntries(Object.entries(obj2(o.m)).filter(([k,v])=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&nå-v[1]<STDOGN))};
+  s.strom={...(L?{L}:{}),av:Object.fromEntries(Object.entries(obj2(o.av)).filter(([k,v])=>/^[a-z0-9_]{1,25}$/.test(k)&&v===true)),...(o.ov===false?{ov:false}:{}),m:Object.fromEntries(Object.entries(obj2(o.m)).filter(([k,v])=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&nå-v[1]<STDOGN&&v[1]-nå<6e4))};
 }
 const stSett=o=>{store.strom={...stS(),...o};if(loaded)save();draw()};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
@@ -23,7 +23,7 @@ const stSender=()=>{const x=stNaa();if(!x||!stPaa()||!demo&&!stFersk(x.t,12e5))r
 // Spiller de noe du har skjult, nevnes bare at de er i gang.
 const stTekst=L=>{const sp=s=>s.sp&&!nevnerSkjult(s.sp)?s.sp:'';return[`${ogListe(L.map(s=>s.n))} ${L.length>1?'are':'is'} live`,L.length>1?L.filter(sp).map(s=>`${s.n}: ${sp(s)}`).join(', '):sp(L[0])]};
 function stSjekk(x,først){
-  const F=obj2(stS().m),M={},nå=x.t,nye=[];for(const[k,v]of Object.entries(F))if(nå-v[1]<STDOGN)M[k]=v;
+  const F=obj2(stS().m),M={},nå=x.t,nye=[];for(const[k,v]of Object.entries(F))if(Math.abs(nå-v[1])<STDOGN)M[k]=v;
   for(const s of x.L){const f=F[s.l],samme=f&&(f[0]===s.fra||nå-f[1]<STPAUSE);if(!samme&&!stS().av?.[s.l]&&(!først||Math.abs(nå-s.fra)<12e5))nye.push(s);M[s.l]=[s.fra,nå]}
   const inne=new Set(x.L.map(s=>s.l));varselBorte(i=>i.startsWith('live-')&&!i.split('-')[1].split('+').some(l=>inne.has(l)));
   // Er én av flere ferdig, står bare de andre igjen.
@@ -31,7 +31,28 @@ function stSjekk(x,først){
   if(JSON.stringify(M)!==JSON.stringify(F)){store.strom={...stS(),m:M};dirty=true}
   if(nye.length)varsle('live',{id:`live-${nye.map(s=>s.l).join('+')}-${nå}`,T:stTekst(nye)[0],s:stTekst(nye)[1],k:['Show','strom']});
 }
-const stGamle=()=>{const G=(store.varsler||[]).filter(v=>v.id.startsWith('live-')&&Date.now()-v.at>STDOGN).map(v=>v.id);if(G.length)varselBorte(i=>G.includes(i))};
+// Det som er eldre enn et døgn, eller som er fra før klokka ble stilt tilbake, slettes, også når nettet er borte og ingenting nytt kommer. Uten innlogging skal ingenting være igjen.
+function stGamle(){
+  const gammel=t=>alderNaa(t)>=STDOGN,G=(store.varsler||[]).filter(v=>v.id.startsWith('live-')&&gammel(v.at)).map(v=>v.id);varselBorte(i=>G.includes(i)||i.startsWith('live-')&&gammel(+i.split('-').at(-1)));
+  const m=Object.entries(obj2(stS().m)),B=m.filter(([,v])=>!gammel(v[1]));if(B.length<m.length){store.strom={...stS(),m:Object.fromEntries(B)};dirty=true}
+  if(stLive&&gammel(stLive.t))stLive=null;for(const[n,b]of stBilde)if(n[0]==='r'&&b.u&&gammel(b.f))stBilde.delete(n);if(alderNaa(stRyddT)>=6e5)stRydd();
+}
+// Hva det er sagt fra om, trengs også etter en omstart, så ingen meldes to ganger. Det ligger kryptert i twitch.js, aldri i data.json, for den kopieres hver dag og kopiene står i månedsvis.
+// Siden leser det før den spør hvem som sender, og skriver det når det er endret.
+const stHusk=()=>JSON.stringify({m:obj2(stS().m),v:(store.varsler||[]).filter(v=>v.id.startsWith('live-'))});let stHusket='',stHuskFor=null;
+// En ny runde med load() gir nye data uten dette. Da legges det samme inn igjen.
+async function stHuskInn(){
+  if(stHuskFor===store)return;const s=store;let o={};try{o=JSON.parse(stHusket||await stLes('twitchhusket:'))}catch{}if(store!==s)return;
+  const har=new Set((s.varsler||[]).map(v=>v.id)),t={varsler:(Array.isArray(o.v)?o.v:[]).filter(v=>!har.has(v?.id))};renskVarsler(t);if(t.varsler.length){s.varsler=[...s.varsler||[],...t.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}
+  const n={strom:{m:{...obj2(o.m),...obj2(stS().m)}}};renskStrom(n);s.strom={...stS(),m:n.strom.m};stHuskFor=s;stGamle();
+}
+function stHuskUt(){if(stHuskFor!==store||!stInfo?.paa)return;const t=stHusk();if(t===stHusket)return;stHusket=t;desk.fs.writeFile('twitchhusk:',t,'utf8').catch(()=>{if(stHusket===t)stHusket=''})}
+// Navn, planer og profilbilder: programmet vet hvor gamle de er. Det som ikke er der lenger, skal ikke stå her heller.
+let stRyddT=Date.now(),stFolkOk=0;
+async function stRydd(){
+  stRyddT=Date.now();const g=stRunde,H=[...stBilde].filter(([n,b])=>n[0]==='h'&&b.u&&!b.gaar).map(x=>x[0]),F=Object.keys(stFolk),N=[...new Set([...F,...H.map(n=>n.slice(5))])];if(!stInfo?.paa||!N.length)return;
+  try{const x=JSON.parse(await stLes('twitchsist:'+N.join()));if(g!==stRunde)return;let n=0;for(const l of F)if(stFolk[l]?!x.folk[l]:alderNaa(stFolkOk)>=STDOGN){delete stFolk[l];n++}for(const h of H)if(!x.hoder[h.slice(5)]){stBilde.delete(h);n++}if(n)soft()}catch{}
+}
 /* ---------- Henting ---------- */
 // Har PC-en sovet, er det som når MAYA starter: en sending som begynte for lenge siden, er ikke nytt. Etter et spill sies det fra.
 let stSpilt=false,stFolkFeil=false;
@@ -39,7 +60,7 @@ let stSpilt=false,stFolkFeil=false;
 const stAapen=()=>page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
 async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
-  try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;x.t=Math.min(x.t,Date.now());const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først);for(const s of stSender())if(!stBilde.has('rute:'+s.l))stBildet('rute',s.l)}
+  try{await stHuskInn();const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;x.t=Math.min(x.t,Date.now());const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først);stHuskUt();for(const s of stSender())if(!stBilde.has('rute:'+s.l))stBildet('rute',s.l)}
   catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(k==='nett'?3e5:18e5,6e4*2**Math.min(stTry,9));if(k==='igjen'){stInfo={id:true,paa:false};stLive=null}else if(k==='mangler'){stFeil='';stInfo=stLive=null}}}
   finally{if(g===stRunde)stHenter=false}soft();
 }
@@ -50,11 +71,11 @@ async function stHentSist(){
 // Navn, sendeplan og tidligere sendinger. Mangler noen i svaret, fikk vi ikke vite noe om dem nå. Da står det vi hadde, og det prøves igjen om fem minutter. Høyst hver tredje time, også når listen er lukket, så den er klar når du åpner den.
 async function stHentFolk(){
   if(stHenterFolk||!stInfo?.paa||!stL().length||playing())return;stHenterFolk=true;const g=stRunde;stFolkT=Date.now();
-  try{const N=stL().map(x=>x[0]),f=JSON.parse(await stLes('twitchfolk:'+N.join()));if(g===stRunde){stFolk={...stFolk,...f};stFolkFeil=N.some(l=>!(l in f));if(stFolkFeil)stFolkT=Date.now()-3*36e5+3e5;for(const l in f)if(f[l])stBildet('hode',l)}}catch(e){if(g===stRunde)stFolkFeil=true,stFolkT=Date.now()-3*36e5+3e5}finally{if(g===stRunde)stHenterFolk=false}if(g===stRunde)soft();
+  try{const N=stL().map(x=>x[0]),f=JSON.parse(await stLes('twitchfolk:'+N.join()));if(g===stRunde){stFolkOk=Date.now();stFolk={...stFolk,...f};stFolkFeil=N.some(l=>!(l in f));if(stFolkFeil)stFolkT=Date.now()-3*36e5+3e5;for(const l in f)if(f[l])stBildet('hode',l)}}catch(e){if(g===stRunde)stFolkFeil=true,stFolkT=Date.now()-3*36e5+3e5}finally{if(g===stRunde)stHenterFolk=false}if(g===stRunde)soft();
 }
 function stTikk(){
   if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};/* Client ID-en er igjen, men ikke innloggingen: Twitch har logget deg ut, ikke du. */if(t&&!stInfo.paa)stFeil='igjen';if(stInfo.paa){stHent();stHentSist().then(stHentFolk)}soft()}).catch(()=>{});return}
-  if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
+  if(!stInfo.paa||!stL().length){if(Object.keys(obj2(stS().m)).length){store.strom={...stS(),m:{}};dirty=true}return varselBorte(i=>i.startsWith('live-'))}if(stHuskFor!==store)stHuskInn();else stHuskUt();if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
 // Er nettet tilbake, spørres Twitch med en gang, om ikke et spill er foran.
@@ -68,7 +89,7 @@ const stNytt=()=>{stRunde++;stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0
 const stBILDE=/^data:image\/(png|jpeg);base64,[\w+/]+=*$/;
 function stBildet(slag,l){
   if(demo||!stInfo?.paa)return'';const n=slag+':'+l,b=stBilde.get(n);
-  if(!playing()&&(!b||!b.gaar&&Date.now()-b.t>(slag==='rute'?3e5:b.u?432e5:3e5))){stBilde.set(n,{t:Date.now(),u:b?.u||'',gaar:true});stLes(`twitch${slag}:${l}`).then(u=>{const ok=stBILDE.test(u);stBilde.set(n,{t:Date.now(),u:ok?u:b?.u||''});if(ok&&u!==b?.u)soft()}).catch(()=>stBilde.set(n,{t:Date.now(),u:b?.u||''}))}
+  if(!playing()&&(!b||!b.gaar&&Date.now()-b.t>(slag==='rute'?3e5:b.u?432e5:3e5))){stBilde.set(n,{...b,t:Date.now(),u:b?.u||'',gaar:true});stLes(`twitch${slag}:${l}`).then(u=>{const ok=stBILDE.test(u);stBilde.set(n,{t:Date.now(),u:ok?u:b?.u||'',f:ok?Date.now():b?.f});if(ok&&u!==b?.u)soft()}).catch(()=>stBilde.set(n,{...b,t:Date.now(),u:b?.u||'',gaar:false}))}
   return b?.u||'';
 }
 const stHode=l=>{const u=stOm(l)?stBildet('hode',l):'';return`<i class="sth">${u?`<img src="${u}" alt="">`:ic('radio')}</i>`};
@@ -132,7 +153,7 @@ async function stVent(r){
     if(s!=='1')continue;stInfo={id:true,paa:true};stFeil='';stTry=0;stLive=null;stFolk={};stBilde=new Map;if(her())$('dlg').close();stNytt();draw();say('Twitch is connected.');return}
 }
 // Alt er borte herfra med en gang. Programmet venter på Twitch, som kan bruke tid på å svare.
-async function stGlem(){stRunde++;stInfo={paa:false};stLive=null;stFolk={};stBilde=new Map;stFeil='';stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(store.strom)store.strom={...store.strom,m:{}};varselBorte(i=>i.startsWith('live-'));draw();try{await desk.fs.writeFile('twitchglem:','','utf8')}catch(e){stInfo=null;throw e}}
+async function stGlem(){stRunde++;stInfo={paa:false};stLive=null;stFolk={};stBilde=new Map;stFeil=stHusket='';stHenter=stHenterFolk=false;stSist=stNeste=stFolkT=0;if(store.strom)store.strom={...store.strom,m:{}};varselBorte(i=>i.startsWith('live-'));draw();try{await desk.fs.writeFile('twitchglem:','','utf8')}catch(e){stInfo=null;throw e}}
 const stPersonvern=()=>box('How MAYA uses Twitch',`<div class="stpv">${[['What MAYA asks for','Who of the streamers you picked is live, their plan, their past streams and their pictures.'],['What it can’t see','Who you follow, your chat, your email and your password. The sign-in has no permissions.'],['What is stored','The sign-in, their plans, past streams and profile pictures, encrypted on this PC. All but the sign-in is deleted after a day. The rest is only in memory.'],['Who gets it','Nobody. MAYA talks straight to Twitch, and there is no server in between.'],['How to delete it','Disconnect in Settings. MAYA then signs out and deletes all of it. The names you picked stay until you remove them.']].map(([a,b])=>`<div><b>${a}</b><span class="m">${b}</span></div>`).join('')}</div>`);
 /* ---------- Legge til ---------- */
 // Navnet, @navnet eller hele adressen på Twitch.
