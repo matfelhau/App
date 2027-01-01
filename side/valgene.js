@@ -24,7 +24,7 @@ function midtTom(){
   const e=S.at(-1),sist=S.length>1&&e.tagName==='SECTION'&&e.lastElementChild?.matches('.tms')&&[...e.children].filter(x=>!x.matches('.skjul,[hidden]')).length===1;
   $('main').classList.toggle('midt',sist||K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
 }
-const TMBANER='<svg class="tmsb" viewBox="-540 -290 1080 580" aria-hidden="true"><circle r="104"/><circle r="190"/><path d="M-181-58h.01M170 85h.01M74-73h.01"/></svg>';
+const TMBANER='<svg class="tmsb" viewBox="-540 -290 1080 580" aria-hidden="true"><circle r="104"/><circle r="190"/><path d="M-181-58h.01M188 28h.01M74-73h.01"/></svg>';
 // Banene bak merket er bare pynt. Den ytterste vises når beskjeden har hele siden. Merket kommer inn én gang, i glInnSide.
 const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${TMBANER}${ic(i)}</i><b>${t}</b>${s?`<p>${s}</p>`:''}${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
