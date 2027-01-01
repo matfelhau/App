@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T12:03:54Z",
+ "updated": "2027-01-01T12:09:30Z",
  "teams": [
   {
    "id": "development",
@@ -124,10 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.213.0",
-   "updated": "2027-01-01T11:54:57Z",
+   "status": "waiting",
+   "doing": "Checked the first parts of 0.214.0",
+   "updated": "2027-01-01T12:09:30Z",
+   "next": "Full check of 0.214.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.213.0",
+     "2027-01-01T11:54:57Z"
+    ],
     [
      "working",
      "Testing Claude in the cloud as boss before 0.213.0 goes out",
@@ -172,11 +178,6 @@
      "working",
      "Testing the corrected 0.211.0 before release",
      "2027-01-01T07:18:14Z"
-    ],
-    [
-     "working",
-     "Testing version 0.211.0 before release",
-     "2027-01-01T06:41:28Z"
     ]
    ]
   },
