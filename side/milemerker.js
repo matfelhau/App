@@ -10,11 +10,13 @@ function mmMusikk(fra){
   for(const x of P){m+=x.m;if(x.k>=fra)ny+=x.m;let q=I[x.i];if(!q){if(x.ar&&!A.has(x.ar))A.set(x.ar,x.k);const k=x.ar+'\n'+likN(x.t);q=S.get(k);if(!q)S.set(k,q={x,c:0});I[x.i]=q}if(x.m<MSFULL)continue;q.x=x;if(++q.c===100)sang.push([x.k,'',0,q]);if(q.c>mest)mest=q.c}
   for(const x of sang)x[2]=x[3].c;return mmMus={P,fra,m,ny,A,sang,mest};
 }
+// Trinnet du alt har nådd. Hva som er nærmest, måles derfra, ellers er et stort tall alltid nær det neste.
+const mmForrige=(neste,v)=>{let f=0;for(let i=0,x;i<400&&(x=neste(f))<=v;i++)f=x;return f};
 const mmDager=()=>Math.min(28,age()+1);
 // De elleve tallene: [id, navn, ikon, farge, tallet nå, neste, tekst for et tall, hvor mye det øker på en dag]. De som er 0, vises ikke.
 // Musikken og prestasjonene telles som på All stats (statmusikk.js og stsPrest i statspill.js), og AI-timene som AI på Overview.
 function mmTall(){
-  const S=samling(),G=gameSess(),d=mmDager(),mus=k=>{const m=store.days[key(dayAt(k))]?.mus;return m>0?m:0},km=m=>m/10,alleMus=add(Object.entries(store.days).map(([k,x])=>k<=key(Date.now())&&x.mus>0?x.mus:0)),siden=+dayAt(d-1),uker=(!demo&&store.league?.hist||[]).filter(h=>h.m).length,rammer=add(S.map(x=>RANG.filter(r=>Math.round(x.m)>=r[1]*60).length)),[,best]=streak();
+  const S=samling(),G=gameSess(),d=mmDager(),mus=k=>{const m=store.days[key(dayAt(k))]?.mus;return m>0?m:0},km=m=>m/10,alleMus=add(Object.entries(store.days).map(([k,x])=>k<=key(Date.now())&&x.mus>0?x.mus:0)),siden=+dayAt(d-1),uker=(!demo&&store.league?.hist||[]).filter(h=>h.m).length,rammer=add(S.map(x=>RANG.filter(r=>Math.round(x.m)>=r[1]*60).length)),[rekke,best]=streak();
   const fra=key(siden),{A,...M}=mmMusikk(fra),q=stsPrest('').find(x=>x.id==='prest'),ny=q?pqData().L.filter(x=>x.k>=fra).length:0;
   let museDager=0;for(let i=0;i<d;i++)museDager+=mus(i);const t=v=>`${nf(v)} ${v===1?'hour':'hours'}`;
   return[['timer','Hours played','gamepad-2','#2fae66',add(S.map(x=>x.m))/60,rundeTimer,v=>nf(Math.floor(v))+' h',span(d-1,0,'c:Spill')/60/d,v=>`${dur(v*60)} to`,t,'hours played'],
@@ -28,7 +30,7 @@ function mmTall(){
     ['rammer','Frames earned','layers','#8b63e6',rammer,mmStige([1,3,5,10,15,20,25,30,40,50],25),nf,0,v=>`${fl(v,'more frame')} to`,nf,'frames'],
     ['liga','Weeks in the league','trophy','#dfa128',uker,mmStige([1,5,10,25,52,75,100],50),nf,0,v=>`${fl(v,'more week')} to`,nf,'weeks in the league'],
     ['norge','Km across Norway','footprints','#3f9d98',km(alleMus),mmStige([10,50,100,250,500,750,1000,1500,2000],500),v=>nf(Math.floor(v))+' km',km(museDager)/d,v=>`${nf(Math.ceil(v))} km to`,v=>nf(v)+' km','km across Norway'],
-  ].filter(x=>x[4]>=1).map(([id,navn,ikon,farge,v,neste,vis,fart,igjen,tekst,av])=>{const n=neste(v);return{id,navn,ikon,farge,v,n,etter:neste(n),vis,fart,igjen,tekst,av,trinn:mmTrinn(neste,v),p:Math.min(99.5,v/n*100)}});
+  ].filter(x=>x[4]>=1).map(([id,navn,ikon,farge,v,neste,vis,fart,igjen,tekst,av])=>{const n=neste(v);const har=id==='rekke'?rekke:v,f0=mmForrige(neste,v),fra=har<f0?0:f0;return{id,navn,ikon,farge,v,n,har,naer:(har-fra)/(n-fra),etter:neste(n),vis,fart,igjen,tekst,av,trinn:mmTrinn(neste,v),p:Math.min(99.5,v/n*100)}});
 }
 /* Det som kan klares flere ganger. treff er [dagen, spillet eller '', tallet], den eldste først, og naer er hvor langt den beste er fra første gang. */
 function mmIgjen(){
@@ -58,9 +60,10 @@ const mmNaar=k=>until(k)===0?'today':until(k)===-1?'yesterday':jDag(k),mmGanger=
 const mileTopp=()=>kortVelger('milepaeler');
 function mileside(){
   const id=location.hash.split('/')[1]||'',I=mmIgjen(),e=I.find(x=>x.id===id&&x.treff.length);if(e)return mmEn(e);
-  const T=mmTall(),Å=I.filter(x=>x.treff.length),H=I.filter(x=>!x.treff.length&&x.naer>=.05).sort((a,b)=>b.naer-a.naer).slice(0,3),f=[...T].sort((a,b)=>b.p-a.p)[0],topp=['Cards',`${T.length+Å.length} milestones${H.length?`, and ${H.length} you have not discovered`:''}`,mileTopp()];
+  const T=mmTall(),Å=I.filter(x=>x.treff.length),H=I.filter(x=>!x.treff.length&&x.naer>=.05).sort((a,b)=>b.naer-a.naer).slice(0,3),f=[...T].sort((a,b)=>b.naer-a.naer)[0],topp=['Cards',`${T.length+Å.length} milestones${H.length?`, and ${H.length} you have not discovered`:''}`,mileTopp()];
   if(!T.length)return['Cards','The big numbers, and the things you do again.',mileTopp(),`<section>${tomSide('flag','No milestones yet','Play a game, and the first ones start to fill up.')}</section>`];
-  const v=f.n-f.v,dato=f.fart>0&&milNylig('')?jFramme(Math.ceil(v/f.fart),[]):'',nær=`<section><div class="mmn" style="--q:${f.farge}"><i>${ic(f.ikon)}</i><div><span class="m">Closest</span><h2>${f.igjen(v)} ${nf(f.n)} ${f.av}</h2>${bar(f.p)}<p class="m">${dato&&until(dato)<400?`Around ${jDag(dato)}, if you carry on as usual`:`You are at ${f.vis(f.v)}`}</p></div><div><span class="m">Then</span><b>${f.tekst(f.etter)}</b></div></div></section>`;
+  // Til neste rekke mangler det du ikke har i rekka nå, ikke i rekorden.
+  const v=f.n-f.har,dato=f.fart>0&&milNylig('')?jFramme(Math.ceil(v/f.fart),[]):'',nær=`<section><div class="mmn" style="--q:${f.farge}"><i>${ic(f.ikon)}</i><div><span class="m">Closest</span><h2>${f.igjen(v)} ${nf(f.n)} ${f.av}</h2>${bar(Math.min(99.5,f.har/f.n*100))}<p class="m">${dato&&until(dato)<400?`Around ${jDag(dato)}, if you carry on as usual`:`You are at ${f.vis(f.har)}`}</p></div><div><span class="m">Then</span><b>${f.tekst(f.etter)}</b></div></div></section>`;
   const tall=`<section><div class="mmg mmgt">${T.map(x=>`<div style="--q:${x.farge}"><span class="mmt"><i>${ic(x.ikon)}</i><span><b>${x.navn}</b>${x.trinn?`<span class="m">Level ${x.trinn}</span>`:''}</span></span><span class="mmv"><b>${x.vis(x.v)}</b><span class="m">Next: ${x.vis(x.n)}</span></span>${bar(x.p)}</div>`).join('')}</div></section>`;
   const igjen=Å.length?`<section>${hdr('Again and again','')}<div class="mmg">${Å.map(x=>{const n=x.treff.length,l=mmNivaa(n),neste=MMTRAPP[l];return`<button data-do="mmapne" data-id="${x.id}"><span class="mmt">${mmMerke(x,l)}<span><b>${x.navn}</b><span class="m">${mmGanger(n)}</span></span></span>${bar(neste?n/neste*100:100)}<span class="m mmu"><span>${neste?`${nf(neste-n)} more to level ${l+1}`:'The highest level'}</span><span>${{today:'Today',yesterday:'Yesterday'}[mmNaar(x.treff.at(-1)[0])]||'Last '+mmNaar(x.treff.at(-1)[0])}</span></span></button>`}).join('')}</div></section>`:'';
   const skjult=H.length?`<section>${hdr('Not discovered yet','')}<div class="mmg mmh">${H.map(x=>`<div><i>${ic('lock')}</i><span><span><b>Hidden</b><span class="m">${Math.floor(x.naer*100)}%</span></span>${bar(x.naer*100)}</span></div>`).join('')}</div></section>`:'';

@@ -21,9 +21,11 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
-// Menyen viser de samme områdene. Utenfor Stats regnes de bare ut på nytt når noe har fått eller mistet de første tallene sine, som når musikken slettes.
+// Menyen viser de samme områdene. Utenfor oversikten regnes de bare ut på nytt når noe har fått eller mistet de første tallene sine, som når musikken slettes, ellers ventet hver side her på tallene til alle de andre.
 const alsSpor=()=>{const d=store.days[key(Date.now())];return[key(Date.now()),store.lytt?.length>0,store.sanger?.length>0,store.sess.length>0,!!d,!!d?.ak].join()};
-let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;if(page==='stats'||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
+let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;const o=page==='stats'?alsHer().o:null;if(o===''||o&&!alsSidene?.L.includes(o)||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
+// Områdene regnes ut én gang i ro etter start, ett om gangen, så den første siden du åpner her, ikke venter på dem. Aldri mens et spill er foran.
+async function alsVarm(){const st=store,nei=()=>playing()||!loaded||store!==st||page==='stats'||document.hidden||alsSidene?.s===st;for(const o of Object.keys(ALSNAVN)){await klarRo(200);if(nei())return;alsForside(o)}await klarRo(200);if(nei())return;alsRegn('music');await klarRo(200);if(!nei())alsSider()}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',pst2:v=>nf(v,2)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
