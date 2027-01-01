@@ -81,7 +81,10 @@ function slettDiskValg(){
 }
 async function slettDisk(D){
   const igjen=[];for(const d of D)try{await desk.fs.writeFile('slett-diskkopier:',d)}catch{igjen.push(d)}
-  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));for(const d of kopiSted()){settKopiTid(d,0);dkS(d).nr++;dkS(d).gaar=false}save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} ${igjen.length>1?'aren’t':'isn’t'} connected, so the copies there are left.`);return false;
+  store.slettdisk=[...(store.slettdisk||[]).filter(d=>!D.includes(d)),...igjen];store.kopidisk=(store.kopidisk||[]).filter(d=>!D.includes(d));for(const d of kopiSted()){settKopiTid(d,0);dkS(d).nr++;dkS(d).gaar=false}
+  // Er kopien av, står stedene i diskforr. Uten dette kom første kopi ikke før dagen etter at den ble slått på igjen. Et sted som ikke ble slettet, beholder tiden sin, så dagens gamle kopi ikke skrives over.
+  if(store.diskforr)store.diskforr=store.diskforr.map(x=>D.includes(x.d)&&!igjen.includes(x.d)?{...x,T:0}:x);
+  save();if(!igjen.length)return true;say(`Everything on this PC has been deleted. ${ogListe(igjen.map(b=>erDisk(b)?b:stedNavn(b)))} ${igjen.length>1?'aren’t':'isn’t'} connected, so the copies there are left.`);return false;
 }
 let slettSett=0;async function spørSlettDisk(){let d=store.slettdisk?.find(d=>info?.disks.some(x=>x[0]===d));const M=store.slettdisk?.find(d=>!erDisk(d));if(!d&&M&&Date.now()-slettSett>36e5){slettSett=Date.now();if(await desk.fs.readFile('diskkopier:'+M,'utf8').then(n=>+n>0,()=>false))d=M}if(!store.slettdisk?.includes(d)||!d||$('dlg').open)return;store.slettdisk=store.slettdisk.filter(x=>x!==d);store.kopidisk=[...new Set([...(store.kopidisk||[]),d])];save();bekreft(`Delete the old copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}?`,'They are from before you deleted everything.','Delete copies','slettdisk',d)}
 // Går kopien galt, prøves den igjen etter 2, 10 og 30 minutter, og så hver time. En lås eller en PC som nettopp våknet, skal ikke koste en hel dag.
