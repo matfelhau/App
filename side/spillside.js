@@ -16,7 +16,7 @@ function aaretsKort(n){for(const y of serieAar()){const k=serieKort(y).find(x=>x
 function spillside(){const kom=komHer();if(kom)return kommerSide(kom);if(sgDato){sgDatoFast();if(sgDato&&(!sgFane||!sgDatoK.F.includes(sgFane)))sgDatoK.pris=medBuf(()=>sgPriser(-until(sgDato)))}return medDato(spillsideLag)}
 // Et spill uten ett helt minutt ennå. Er det åpent, vises økten som er i gang.
 function sgForste(x,n){
-  const G=sgDato?null:aapentSpill(),her=G?.n===n,o=store.sess.findLast(s=>s.s<=Date.now()&&s.n===n),om=omHar(x)?sgOm(x):'';if(!her&&(sgDato||!kjorer(x)))return`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`+om;
+  const G=sgDato?null:aapentSpill(),her=G?.n===n,o=store.sess.findLast(s=>s.s<=Date.now()&&s.n===n),om=omHar(x)?sgOm(x):'';if(!her&&(sgDato||!kjorer(x)))return(om&&x.s!=='ok'?'':`<section>${empty(x.s==='ok'?'Start it once and your time shows up here.':'No time tracked yet.')}</section>`)+om;
   return`<section class="sgfo"><h2><i class="gaar"></i>Your first session</h2><b>${her?naaTid(G):dur(0)}</b>${o&&Date.now()-o.e<432e5?`<p>Started at ${klok(o.s)}</p>`:''}</section>`+om;
 }
 // Prisen i Game Market. Den følger minuttene, så den regnes ut igjen når det er gått et minutt, når du har spilt mer eller når du har handlet, ikke ved hvert trykk på siden.

@@ -97,7 +97,7 @@ function olnGratis(){
   const A=(demo?GRATISPROVE():gratisLedige((GRATIS||[]).filter(gratisGjelder))).sort((a,b)=>rekke(a.d,b.d)).slice(0,3);if(!A.length)return'';
   return`<section class="olngs" aria-label="Free now"><div class="olng" style="--k:${A.length}">${A.map(x=>`<article><i data-gratis="${esc(x.id)}"></i><div><b>${esc(x.n)}</b><span>${x.d?`Free until ${until(x.d)<=0?'today':until(x.d)===1?'tomorrow':fmt(from(x.d),{weekday:'long',day:'numeric',month:'long'})}`:'Free now'}</span><p><button class="bt" data-do="gratishent" data-id="${esc(x.id)}">Get it on ${x.b}</button>${gratisKlikk.has(x.id)?`<button class="bt" data-do="gratishar" data-id="${esc(x.id)}" aria-label="I got ${esc(x.n)}">Got it</button>`:''}</p></div></article>`).join('')}</div></section>`;
 }
-const olnFunn=()=>!olnQ.trim()||olnTreff===null?'':`<div class="olnf">${olnTreff==='sok'?'<p class="m">Searching…</p>':olnTreff==='feil'?'<p class="m">Couldn’t search right now. Try again.</p>':olnTreff.length?olnTreff.map((r,i)=>{const har=olnL().some(x=>x.s===r.s&&olnMed(x));return`<button type="button" data-do="olnlegg" data-id="${i}" ${har?'disabled':''}><i data-olnb="${r.s}"></i><span><b>${esc(r.n)}</b>${r.o?`<span class="m">${esc(r.o)}</span>`:''}</span>${har?'<span class="m">Added</span>':ic('plus')}</button>`}).join(''):'<p class="m">Nothing on Steam with that name.</p>'}</div>`;
+const olnFunn=()=>!olnQ.trim()||olnTreff===null?'':`<div class="olnf">${olnTreff==='sok'?'<p class="m">Searching…</p>':olnTreff==='feil'?'<p class="m">Couldn’t search right now. Try again.</p>':olnTreff.length?olnTreff.map((r,i)=>{const har=olnL().some(x=>x.s===r.s&&olnMed(x));return`<button type="button" data-do="olnlegg" data-id="${i}"${i===rkNr?' class="rkvalgt"':''} ${har?'disabled':''}><i data-olnb="${r.s}"></i><span><b>${esc(r.n)}</b>${r.o?`<span class="m">${esc(r.o)}</span>`:''}</span>${har?'<span class="m">Added</span>':ic('plus')}</button>`}).join(''):'<p class="m">Nothing on Steam with that name.</p>'}</div>`;
 function onskeside(){
   hentGratis();hentSteamliste();const L=olnListe(),H=new Set(L.length?bibliotek().filter(x=>x.k.length).flatMap(navnene):[]),har=x=>H.has(likt(x.n)),V=olnAlle?L:L.slice(0,OLNVIS),fyll=(x,i)=>i<(V.length>OLNVIS?OLNTOPP:OLNVIS)?olnRad(x,har):olnTom1(x),steam=k=>demo||slPaa('o')?'':`<button class="bt${k}" data-do="olnsteam">${ic('download')}Get your Steam wishlist</button>`;
   olnKart=new Map(V.map(x=>[x.s,x]));olnHar=har;olnFok=document.activeElement?.closest?.('.oln')?.dataset.s||'';
@@ -113,13 +113,13 @@ const OLNPROVE=()=>[['Ember Crown',22900,59900,'8',[[300,59900],[210,41900],[196
 const olnTegn=()=>{const e=$('olnf');if(e){e.innerHTML=olnFunn();settOnsker()}};
 async function olnFinn(){
   const t=olnQ.trim(),nr=++olnNr;if(t.length<2){olnTreff=null;return olnTegn()}if(!own){olnTreff=[];return olnTegn()}if(!Array.isArray(olnTreff)){olnTreff='sok';olnTegn()}
-  let R;try{R=JSON.parse(await desk.fs.readFile('steamsok:'+t,'utf8')).filter(r=>/^\d{1,10}$/.test(r?.s)&&r.n).slice(0,6)}catch{R='feil'}if(nr!==olnNr)return;olnTreff=R;olnTegn();
+  let R;try{R=JSON.parse(await desk.fs.readFile('steamsok:'+t,'utf8')).filter(r=>/^\d{1,10}$/.test(r?.s)&&r.n).slice(0,6)}catch{R='feil'}if(nr!==olnNr)return;olnTreff=R;if(Array.isArray(R)){const t=likt(olnQ),ny=r=>!olnL().some(x=>x.s===r.s&&olnMed(x)),lik=R.findIndex(r=>likt(r.n)===t);if(lik>0)R.unshift(...R.splice(lik,1));/* Har du akkurat det du skrev, legger Enter ikke til noe annet. */rkNr=lik>=0&&!ny(R[0])?-1:R.findIndex(ny)}olnTegn();
 }
 const olnStopp=()=>{clearTimeout(olnTid);olnTid=0;olnNr++;olnTreff=null},olnTom=()=>{olnStopp();olnQ=''};
 document.addEventListener('input',e=>{if(e.target.id!=='olnsok')return;olnStopp();olnQ=e.target.value;olnTegn();if(olnQ.trim().length>=2)olnTid=setTimeout(olnFinn,300)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!e.target.closest?.('.olnsok')||!olnQ)return;e.preventDefault();e.stopPropagation();olnTom();$('olnsok').value='';olnTegn();$('olnsok').focus()},true);
-// Enter tar det øverste treffet du ikke har, som når du legger et spill i køen.
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.target.id!=='olnsok'||!Array.isArray(olnTreff))return;const r=olnTreff.find(r=>!olnL().some(x=>x.s===r.s&&olnMed(x)));if(r){e.preventDefault();olnLegg(r)}});
+// Enter tar raden som er merket: det du skrev, ellers det øverste treffet du ikke har. Pilene flytter merket.
+document.addEventListener('keydown',e=>{if(e.target.id!=='olnsok'||e.isComposing||!Array.isArray(olnTreff))return;rkTast(e,'#olnf button');if(e.key!=='Enter')return;const r=olnTreff[rkNr];if(r&&!olnL().some(x=>x.s===r.s&&olnMed(x))){e.preventDefault();olnLegg(r)}});
 document.addEventListener('pointerdown',e=>{if((olnTid||olnTreff!==null)&&!e.target.closest?.('.olnsok')){olnStopp();olnTegn()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===null&&olnQ.trim().length>1)olnFinn()});
 const olnX=s=>olnL().find(x=>x.s===s);

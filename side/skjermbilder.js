@@ -107,7 +107,7 @@ function skjermside(){
   sbMerkSted();sbSok=oqSok.trim();sbSpill=oqSpill;hentSkjerm();sbTegnet=sbTegn();SBT.clear();SBM.clear();const{L,H,ute}=sbListe();if(sbBare==='skjult'&&!H.length)sbBare='';
   sbSett(L);
   moLag(L);const skj=sbBare==='skjult',mo=!skj&&sbkV==='mo'&&MO.size>0,alle=skj?H:mo?L.filter(x=>MO.has(x.id)):L,T=new Map;for(const x of alle)T.set(x.n,(T.get(x.n)||0)+1);const spill=[...T].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]);if(!T.has(sbSpill))sbSpill='';
-  SBV=alle.filter(x=>(!sbSpill||x.n===sbSpill)&&(!sbSok||sbPasser(x)));const har=new Set(SBV.map(x=>x.id));for(const i of sbValgt)if(!har.has(i))sbValgt.delete(i);
+  sbHel=null;SBV=alle.filter(x=>(!sbSpill||x.n===sbSpill)&&(!sbSok||sbPasser(x)));const har=new Set(SBV.map(x=>x.id));for(const i of sbValgt)if(!har.has(i))sbValgt.delete(i);
   const k=sbKol();
   SBB=sbBunker(SBV);const uke=+dayAt((new Date().getDay()+6)%7),mnd=key(Date.now()).slice(0,7);SBG=[];const E=skj||mo?[]:[...SBB.map(b=>({...b,t:b.L[0].t})),...sbUten([...L,...H])].sort((a,b)=>b.t-a.t);for(const b of E){const t=b.t,id=t>=uke?'uke':key(t).slice(0,7);let g=SBG.at(-1);if(g?.id!==id)SBG.push(g={id,ut:id==='uke'?'This week':(id===mnd&&SBG.length?'Earlier in ':'')+fmt(t,{month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),B:[]});const f=g.B.at(-1);if(b.U&&f?.U&&f.U.length+b.U.length<=40)f.U.push(...b.U);else g.B.push(b)}
   const uten=B=>add(B.map(b=>b.U?.length||0)),ord=B=>B.every(b=>b.s)?fl(B.length,'session'):fl(new Set(B.map(b=>b.id[0]==='d'?b.id.slice(1,11):key(b.s.s))).size,'day');
@@ -244,7 +244,9 @@ async function sbAapne(id){
   if(!clBilder())return;sbFinn(id)?GDO.sbapne(id):sbUkjent();
 }
 // Et bilde på linjen for kvelden kan være utenfor søket. Da blar du i alle bildene.
-const GDO={sbapne:id=>{if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
+// Fra Starred blar du bare i bildene med stjerne. Uten det går pilene videre til bilder uten.
+let sbHel=null;const sbFraStjerne=()=>{const s=!!trykket?.closest?.('.sbfa');if(s){sbHel??=SBV;SBV=sbHel.filter(x=>x.f);SBB=sbBunker(SBV)}else if(sbHel&&!trykket?.closest?.('#dlg')){SBV=sbHel;SBB=sbBunker(SBV);sbHel=null}};
+const GDO={sbapne:id=>{sbFraStjerne();if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
   sbhopp:id=>{sbTittVekk();$('sb-'+id)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},sbspill:n=>{sbSpill=oqSpill=n;sbBunke='';sbAlle.clear();draw()},
   sbflere:()=>{const T=new Map;for(const x of sbListe()[sbBare==='skjult'?'H':'L'])T.set(x.n,(T.get(x.n)||0)+1);const synes=new Set([...document.querySelectorAll('[data-do=sbspill]')].map(b=>b.dataset.id)),r=document.querySelector('[data-do=sbflere]').getBoundingClientRect();meny([...T].filter(([n])=>!synes.has(n)).sort((a,b)=>b[1]-a[1]).map(([n,a])=>[spillIko(medNavn(n)),n,()=>GDO.sbspill(n),{h:nf(a)}]),r.left,r.bottom+4)},
   sbbred:id=>{sbBunke=sbBunke===id?'':id;draw()},sballe:id=>{sbAlle.add(id);draw()},sbfav:()=>{sbBare=sbBare==='fav'?'':'fav';draw()},sbtilbake:()=>{sbBare='';sbValgt.clear();draw()},
