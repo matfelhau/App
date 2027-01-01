@@ -56,7 +56,8 @@ function olnInn(liste,alle=0){
 setInterval(()=>olnHent(),6e4);
 /* ---------- Listen ---------- */
 // Navnet og tallet slås opp én gang for hvert spill, ikke for hver sammenligning.
-const OLNABC=new Intl.Collator('en'),olnListe=()=>(demo?OLNPROVE():olnVises()).map(x=>[x,visX(x),olnSort==='rab'?-olnRab(x):olnSort==='pris'?olnPris(x)??1e9:0]).sort((a,b)=>a[2]-b[2]||OLNABC.compare(a[1],b[1])).map(r=>r[0]);
+// Spill som ikke er ute, står etter dato bak de andre, og de uten dato til slutt. Har de rabatt eller pris, står de der den sier.
+const OLNABC=new Intl.Collator('en'),olnUteNaar=x=>x.k?olnNaar(x.d)==='No date yet'?1e6:until(spenn(x.d)[1]):-1e6,olnListe=()=>(demo?OLNPROVE():olnVises()).map(x=>{const r=olnRab(x),p=olnPris(x);return[x,visX(x),olnSort==='rab'?-r:olnSort==='pris'?p??1e9:0,olnSort==='rab'&&!r||olnSort==='pris'&&p===null?olnUteNaar(x):0]}).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||OLNABC.compare(a[1],b[1])).map(r=>r[0]);
 // Trappen går fra den første dagen MAYA så prisen, høyst et år tilbake, og til i dag.
 function olnGraf(x){
   const i=key(Date.now()),fra=key(dayAt(365)),alle=x.h.filter(r=>r[0]<=i),før=alle.findLast(r=>r[0]<fra),H=[...(før?[[fra,før[1]]]:[]),...alle.filter(r=>r[0]>=fra)],a=H[0]?.[0];if(!a||a===i)return'<span class="olngr"></span>';

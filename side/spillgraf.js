@@ -115,6 +115,12 @@ function sgKoInn(x,i){
   const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=navnEkte(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
   const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${visX(x)} is in Later.`:`${visX(x)} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
 }
+// Et spill som alt er i køen eller i Later, flyttes uten å tas ut, så datoen, målet og lengden står. Plassen det har nå, er merket.
+// Er køen sortert etter timer, finnes det ingen plass å velge.
+function sgKoPlasser(x){
+  const n=store.ko[iKo(x)],l=koErL(n),q=koQ(n),F=koForan(q),Q=F.filter(m=>m!==n),her=l?-1:F.indexOf(n),timer=store.kosort==='timer',navn=visX(x),sett=(i,t)=>()=>{if(i!==her)koGjor(()=>{koSett(n,{q,foer:Q[i]});return n},`${navn} is ${t}.`)};
+  return[...(timer?l?[['list','Add to queue',()=>koOpp(n)]]:[]:[['plus','First',sett(0,'first in your queue'),{valgt:her===0}],...Q.slice(0,KOPLASS-1).map((m,i)=>[spillIko(medNavn(m)),`After ${medNavn(m).n}`,sett(i+1,`after ${medNavn(m).n} now`),{valgt:her===i+1}])]),['history','Later',()=>{if(!l)koNed(n)},{valgt:l}]];
+}
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}
 const SGDO={
@@ -129,7 +135,7 @@ const SGDO={
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};angreType(n,()=>store.apps[n]=a);save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
     ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
-  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgmer',[['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
+  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgmer',[...sgKoPlasser(x),null,['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
     sgMeny('sgmer',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,KOPLASS-1).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),['history','Later',()=>leggIKo(x.n,{l:true})]])},
 };
 document.addEventListener('keydown',e=>{
