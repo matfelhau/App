@@ -12,11 +12,11 @@ function renskAipro(s){
 }
 function aprSett(w,x){const S={...store.aipro},r={...aprS(w),...x};for(const k in r)if(r[k]===undefined)delete r[k];if(Object.keys(r).length)S[w]=r;else delete S[w];if(Object.keys(S).length)store.aipro=S;else delete store.aipro;save()}
 // Mappen til MAYA kjennes på lageret på GitHub. Den huskes på denne PC-en, så navnet ikke skifter mens lagrene leses ved start.
-// Flere mapper kan ha det samme lageret, og noen av dem er ikke prosjekter her. Da gjelder den som var det sist, ellers den du brukte sist. Har ingen lageret, men du har skrevet det inn under Issues, er det mappen med samme navn som lageret.
+// Flere mapper kan ha det samme lageret, og noen av dem er ikke prosjekter her. Da gjelder den som heter det samme som lageret, så den som var det sist, og så den du brukte sist. Har ingen lageret, men du har skrevet det inn under Issues, er det mappen med samme navn som lageret.
 let aprMappe='';try{aprMappe=localStorage.getItem('altmulig-mayamappe')||''}catch{}
 function aprMayaW(){
   const P=aprAlle(),er=w=>!!w&&P.some(p=>p.w===w);
-  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>p.w.toLowerCase()===ATREP.split('/')[1]&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.includes(aprMappe)?aprMappe:L[0]||navn||'';
+  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),heter=w=>w.toLowerCase()===ATREP.split('/')[1],navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>heter(p.w)&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.find(heter)||(L.includes(aprMappe)?aprMappe:L[0])||navn||'';
     if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
   if(!er(aprMappe))return APRMAYA;
   // Sto du på MAYA før mappen var funnet, står du der fortsatt.
@@ -54,9 +54,10 @@ function aprStatus(){
   return S;
 }
 const aprMaya=()=>({w:APRMAYA,O:[],e:0,m:null});
+// MAYA står der til du skjuler MAYA selv, også når mappen er skjult eller borte, for teamene, ideene og sakene ligger der.
 // Prosjektene dine, det du brukte sist først. Et skjult prosjekt vises likevel så lenge noe i det venter på deg eller jobber.
 function aprListe(S=aprStatus()){
-  const L=aprAlle().filter(p=>aprEr(p)&&(!aiBorte(p.w)||S.has(p.w))&&(!ideUten(p.w)||S.has(p.w)));return aprMed()&&aprMayaW()===APRMAYA&&!aiBorte(APRMAYA)?[aprMaya(),...L]:L;
+  const maya=p=>aprErMaya(p.w)&&!aiBorte(APRMAYA),L=aprAlle().filter(p=>aprEr(p)&&(maya(p)||(!aiBorte(p.w)||S.has(p.w))&&(!ideUten(p.w)||S.has(p.w))));return aprMed()&&aprMayaW()===APRMAYA&&!aiBorte(APRMAYA)?[aprMaya(),...L]:L;
 }
 const aprFinn=v=>v===APRMAYA?aprMed()?aprMaya():null:aprAlle().find(p=>aiVId(p.w)===v)||null;
 const aprPrikk=s=>!s?'':s.vent?'<i class="tkp tkpv"></i>':s.jobb?'<i class="tkp tkpj"></i>':'',aprPrikkT=s=>!s?'':s.vent?'Waiting for you':s.jobb?'Working now':'';
@@ -76,7 +77,7 @@ function aprAndre(S){
   const vist=new Set(aprListe(S).map(p=>p.w)),B=store.aibort||{},rad=(ikon,n,s,kn,v='')=>`<li ${v?`data-apr="${esc(v)}"`:''}>${ic(ikon)}<div>${v?`<button class="el" data-do="aipros" data-id="${esc(v)}">${esc(n)}</button>`:`<b class="el">${esc(n)}</b>`}<small class="el">${s}</small></div>${kn}</li>`,kn=(g,id,t)=>`<button class="bt liten" data-do="${g}" data-id="${esc(id)}">${t}</button>`,tid=p=>[fl(p.O.length,'chat'),aprTimer(p.m||0),lav(nearT(p.e))].filter(Boolean).join(', ');
   const A=aprAlle().filter(p=>!vist.has(p.w)&&!has(B,p.w)&&!ideUten(p.w)),L=[
     ...A.map(p=>{const v=aiVId(p.w);return rad(p.w?'folder':'terminal',aprNavn(p.w),tid(p),kn('aprskjul',v,'Hide')+(p.w?kn('aprlag',v,'Make it a project'):''),v)}),
-    ...Object.entries(B).filter(([w])=>!vist.has(w)).sort((a,b)=>b[1]-a[1]).map(([w])=>rad('eye-off',aprNavn(w),'Hidden',kn('apbtilbake',aiVId(w),'Bring back'))),
+    ...Object.entries(B).filter(([w])=>!vist.has(w)&&!(w===APRMAYA&&aprMayaW()!==APRMAYA)).sort((a,b)=>b[1]-a[1]).map(([w])=>rad('eye-off',aprNavn(w),'Hidden',kn('apbtilbake',aiVId(w),'Bring back'))),
     ...aprLagre().map(x=>`<li>${ic('git-branch')}<div><button class="el" data-do="aiprosak" data-id="${esc(x.r)}">${esc(x.w)}</button><small class="el">${esc(x.r)}, only on GitHub</small></div></li>`)];
   return L.length?`<section class="apro"><button class="aproh" data-do="aprut" aria-expanded="${aprUt}">Other folders<span>${L.length}</span>${ic('chevron-down')}</button><div class="aprf${aprUt?' ut':''}"><ul>${L.join('')}</ul></div></section>`:'';
 }
