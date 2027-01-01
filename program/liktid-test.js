@@ -1,7 +1,7 @@
 // Åtte sekunder deles mellom filene. Simulerte filer, klokke og omstart mellom kallene.
 const a=require('node:assert/strict'),tekst=require('node:fs').readFileSync(__dirname+'/src/core.js','utf8'),S=tekst.slice(tekst.indexOf('  const AIFEIL='),tekst.indexOf('  /* Faste jobber:'));
 async function test(tider,antall){
-  let t=1800000000000,inn='',tmp='',til='',mer=true;
+  let t=1800000000000,inn='[]',tmp='',til='',mer=true;
   const fs={readFileSync:()=>inn,writeFileSync:(f,s)=>tmp=s,renameSync:()=>inn=tmp,promises:{stat:async f=>({mtimeMs:1700000000000+tider[f]})}};
   const h={fs,path:require('node:path'),DIR:'.',spiller:false,Date:{now:()=>t},AIS:new Map,aiFiler:async k=>Object.assign(k==='c'?tider.map((_,f)=>({f,hale:f.toString(16).padStart(12,'0')})):[],{ulest:[]}),aiAgenter:async()=>[],aiSettSoner:async()=>{},aiNye:()=>[],AIGJORT:8,aiLesLogg:async()=>{t+=8100/antall;return{P:[],cd:new Map,tok:new Map,fd:[],mer:new Map}}};
   const lag=new Function(...Object.keys(h),S+';return ailogg'),sett=new Set;

@@ -11,7 +11,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const kort=s=>{s=String(s||'').replace(/\r\n?/g,'\n').replace(/<!--[\s\S]*?-->/g,'').replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();return s.length>2e4?s.slice(0,2e4)+'\n…':s};
   // GitHub gir pull requests i det samme svaret som sakene. pr: 1 er en pull request, 2 er en som er flettet. ut: et utkast.
   const pull=x=>x.pull_request?{pr:x.pull_request.merged_at?2:1,...(x.draft&&x.state!=='closed'?{ut:1}:{})}:{};
-  const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,t:tekst(String(x.title).replace(/^\[codex\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at),...pull(x)});
+  const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,...(/^\[grok\]/i.test(x.title)?{gx:1}:{}),t:tekst(String(x.title).replace(/^\[(?:codex|grok)\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at),...pull(x)});
   const sak=x=>x&&x.number>0,svar=c=>[tekst(c?.user?.login,60),tid(c?.created_at),kort(c?.body)];
   async function hent(r,k){
     const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&g?.pr&&Array.isArray(g.hull)&&obj(g?.T)&&obj(g.K)&&g.siden&&nå()-g.full<DOGN;let L,b,ny=[];

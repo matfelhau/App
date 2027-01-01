@@ -14,7 +14,8 @@ const lmDagnr=k=>Math.round(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8))/
 const lmMyk=(navn,d)=>{const i=Math.floor(d/LM.BLOKK),f=d/LM.BLOKK-i,u=f*f*(3-2*f);return bkNorm(navn+i)*(1-u)+bkNorm(navn+(i+1))*u};
 const lmMinne=new Map;
 // Hele markedet én dag: kastet alle deler, og hvor urolig det er.
-function lmMarked(k){const id=store.nykurs.f+k;let v=lmMinne.get(id);if(!v)lmMinne.set(id,v={n:bkNorm(`${store.nykurs.f}|marked|${k}`),f:`${store.nykurs.f}|marked|${k}:`,b:new Map,u:lmMyk(store.nykurs.f+'|uro|',lmDagnr(k))});return v}
+// Bare de siste hundre dagene som er brukt, huskes. Alt kan regnes ut igjen fra frøet og datoen.
+function lmMarked(k){const id=store.nykurs.f+k;let v=lmMinne.get(id);if(!v){if(lmMinne.size>=100)lmMinne.delete(lmMinne.keys().next().value);lmMinne.set(id,v={n:bkNorm(`${store.nykurs.f}|marked|${k}`),f:`${store.nykurs.f}|marked|${k}:`,b:new Map,u:lmMyk(store.nykurs.f+'|uro|',lmDagnr(k))})}return v}
 // Dagen til ett spill: u er uroen, n kastet, j nyheten som kommer når du har spilt mer enn jm minutter, og h handlene som har flyttet prisen.
 function lmDag(g,k,s,kast){
   const F=bkFro(g,''),M=lmMarked(k),u=Math.max(.5,Math.min(2.2,Math.exp(.5*M.u+.3*lmMyk(F+'uro|',lmDagnr(k))))),t=bkKast(F+'nytt|'+k),[a,b]=LM.NYTT,borte=s.alder>=14&&!s.w14;

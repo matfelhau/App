@@ -21,7 +21,7 @@ module.exports=d=>{
   const skjul=t=>String(t).replaceAll(d.HOME,'~').replaceAll(d.HOME.replaceAll('\\','/'),'~'),utenSti=t=>skjul(t).replace(/(?:\b[A-Za-z]:|~)[\\/][^|"'\r\n:]*/g,'<file>'),logg=t=>{try{fs.mkdirSync(ROT,{recursive:true});if(fs.existsSync(LOGG)&&fs.statSync(LOGG).size>1e6)fs.renameSync(LOGG,LOGG+'.gammel');fs.appendFileSync(LOGG,`${new Date().toISOString().slice(0,19)} ${utenSti(t)}\n`)}catch{}};
   const utmappe=()=>V.disk?path.join(d.disk?d.disk(V.disk):V.disk+'\\','MAYA Clips'):path.join(d.videoer(),'MAYA Clips'),arbeid=()=>path.join(utmappe(),'Recording now'),
   // Opptaket blir på disken det begynte på. En ny disk gjelder fra neste spill. Alle steder som er brukt, huskes, så ingenting blir glemt når disken byttes.
-    hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>{try{return JSON.parse(fs.readFileSync(MAPPER,'utf8')).filter(x=>typeof x==='string')}catch{return[]}},huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
+    hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>lesFil(MAPPER)||[],huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
     // Navnet må være ledig. rename bytter ellers ut filen som ligger der, uten å si fra (#149).
     flytt=async(a,b)=>{
       if(!await P.access(b).then(()=>false,e=>e.code==='ENOENT'))throw Object.assign(Error('EEXIST: '+path.basename(b)),{code:'EEXIST'});
@@ -45,11 +45,31 @@ module.exports=d=>{
     // Et antivirus kan holde på filen et øyeblikk. Da går det som regel med en gang etterpå.
     for(let i=0;;i++)try{return fs.renameSync(f+'.tmp',f)}catch(e){if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
   // To klipp med samme id kunne før komme i listen (#112). Det siste av dem får en ny, ellers ville Delete ta feil fil.
-  const nyId=(id,L)=>{let q=id;for(let i=1;L.some(x=>x.id===q);i++)q=id.slice(0,20)+'x'+i.toString(36);return q},ulike=L=>L.reduce((U,x)=>{U.push({...x,id:nyId(x.id,U)});return U},[]);
+  const nyId=(id,L)=>{let q=id;for(let i=1;L.some(x=>x.id===q);i++)q=id.slice(0,20)+'x'+i.toString(36);return q};
+  // Gamle kopier kan alt ha fått x1. Sammenlign alle andre felt før id-kollisjoner rettes.
+  const ulike=L=>{
+    const filer=new Map,U=[],rader=[],lik=require('util').isDeepStrictEqual;
+    for(const {id,...rad} of L){
+      const R=filer.get(rad.f)||[];
+      if(R.some(x=>x.id===id&&lik(x.rad,rad)))continue;
+      const x={id,rad};R.push(x);rader.push(x);filer.set(rad.f,R)
+    }
+    for(const {id,rad} of rader){
+      const kopiAv=annen=>{
+        const start=annen.slice(0,20)+'x';
+        if(!id.startsWith(start)||!/^[1-9a-z][0-9a-z]*$/.test(id.slice(start.length)))return false;
+        // To forkortede id-er med samme start er ikke bevis på hvilken som er originalen.
+        return annen.length<=20||!/^x[1-9a-z][0-9a-z]*$/.test(annen.slice(20))
+      };
+      if(filer.get(rad.f).some(x=>kopiAv(x.id)&&lik(x.rad,rad)))continue;
+      U.push({...rad,id:nyId(id,U)})
+    }
+    return U
+  };
   // Går skrivingen galt, er listen i minnet igjen den som ligger på disken. Ellers ville neste forsøk tro at alt var lagret.
   // En fil som finnes, men ikke kan leses nå, er ikke en tom liste. Da sies det fra, ingenting huskes, og ingenting skrives før den er lest (#166).
   const lesFil=f=>{let t;for(let i=0;;i++)try{t=fs.readFileSync(f,'utf8');break}catch(e){if(e.code==='ENOENT')return null;if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw Object.assign(Error('LISTE: '+e.message),{code:e.code});Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}
-    try{return ulike(JSON.parse(t).filter(x=>x&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
+    try{const L=JSON.parse(t);if(f===MAPPER)return L.filter(x=>typeof x==='string');return ulike(L.filter(x=>x&&typeof x.id==='string'&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
   const lesListe=()=>{if(!liste){const L=lesFil(LISTE)||lesFil(LISTE+'.kopi')||[];liste=L;skrevet=JSON.stringify(L)}return liste},skrivListe=(ny=liste)=>{if(!ny)return;const t=JSON.stringify(ny);try{fs.mkdirSync(ROT,{recursive:true});skrivTrygt(LISTE,t)}catch(e){liste=JSON.parse(skrevet);throw e}liste=ny;skrevet=t;try{skrivTrygt(LISTE+'.kopi',t)}catch(e){logg('copy of the list: '+e.message)}nr++};
   // Det som er slettet, i MAYA eller utenfor, huskes i 90 dager. Hentes filen tilbake fra papirkurven, eller flyttes mappen tilbake, står opptaket i Clips igjen med navnet og stjernen.
   const BORTE=path.join(ROT,'borte.json');let vekk=null;const lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6),skrivVekk=L=>{L=L.slice(-1000);skrivTrygt(BORTE,JSON.stringify(L));vekk=L},
@@ -307,7 +327,7 @@ module.exports=d=>{
     ibygg(async()=>{try{for(let i=0;i<40;i++){lesBiter(s,D);const g=D.seg.at(-1);if(g&&D.t0+g[2]*1e3>=til||!D.c)break;await vent(400)}await vent(600);await bygg(s,D,til-K.sek*1e3,til,'klipp',K.sang);await rydd()}catch(e){if(!avslutter)brudd(e.message==='KORT'?'KORT':'LAGRE',e.message)}finally{s.laas--;if(!avslutter){s.klipp=s.klipp.filter(x=>x!==K);if(!s.borte)skrivOkt(s)}}});return true};
   const okt=paa=>{const s=S;if(!s?.t0)return false;if(paa&&!s.okt)s.okt=Date.now();else if(!paa&&s.okt){s.vent.push([s.okt,Date.now()]);s.okt=0}else return true;skrivOkt(s);d.pip();status();return true};
   // Det som lå igjen etter et krasj eller en omstart, lages ferdig.
-  async function gjenopprett(){for(const A of new Set([arbeid(),...lesMapper()])){let N=[];try{N=await P.readdir(A)}catch{continue}for(const n of N){const m=path.join(A,n);if(!/^[0-9a-z]{6,12}$/.test(n)||iBruk.has(m))continue;iBruk.add(m);let o;
+  async function gjenopprett(){let M=[];/* Er listen over mapper låst, hentes det som ligger her, og resten neste gang. */try{M=lesMapper()}catch(e){hentet='';logg('list of folders: '+e.message)}for(const A of new Set([arbeid(),...M])){let N=[];try{N=await P.readdir(A)}catch{continue}for(const n of N){const m=path.join(A,n);if(!/^[0-9a-z]{6,12}$/.test(n)||iBruk.has(m))continue;iBruk.add(m);let o;
     try{o=JSON.parse(await P.readFile(path.join(m,'okt.json'),'utf8'))}catch{if((await P.readdir(m).catch(()=>['.mkv'])).some(f=>f.endsWith('.mkv'))){logg('a session is missing its index');await rest(m)}else{await borte(m);iBruk.delete(m)}status();continue}
     const s={...o,m,redning:true,laas:0,okt:0,deler:(o.deler||[]).map(D=>({...D,seg:[]})),vent:o.vent||[],lyd:o.lyd||{},merker:o.merker||[],klipp:o.klipp||[],ferdig:o.ferdig||[]};if(o.okt)s.vent.push([o.okt,Date.now()]);if(!s.vent.length&&!s.klipp.length){if((await P.readdir(m).catch(()=>['.mkv'])).some(f=>f.endsWith('.mkv'))){await rest(m);status();continue}await borte(m);iBruk.delete(m);continue}logg('restoring a session');lagOkter(s)}}}
   // Det som ikke lot seg lagre: prøv igjen, eller legg det i papirkurven.
