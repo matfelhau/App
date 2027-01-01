@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:40:34Z",
+ "updated": "2027-01-01T07:40:37Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.211.0 is out",
-   "updated": "2027-01-01T07:40:33Z",
+   "status": "working",
+   "doing": "Collecting the next big version",
+   "updated": "2027-01-01T07:40:37Z",
    "log": [
+    [
+     "idle",
+     "0.211.0 is out",
+     "2027-01-01T07:40:33Z"
+    ],
     [
      "waiting",
      "0.211.0 is being tested on Windows",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.209.0, where you can ask Claude and Codex at once",
      "2027-01-01T04:28:33Z"
-    ],
-    [
-     "idle",
-     "0.208.0 is out",
-     "2027-01-01T04:28:30Z"
     ]
    ]
   },
