@@ -42,8 +42,8 @@ const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
       bilSvar.delete(k);BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)
     };i.src=u
   }).catch(borte);return før};
-// Ligger det riktige bildet i lageret uten å være lest ennå, er flaten tom så lenge. Ellers ville et dårligere bilde blinke først.
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
+  // Ligger det riktige bildet i lageret uten å være lest ennå, er flaten tom så lenge. Ellers ville et dårligere bilde blinke først.
   const ulest=bilUlest;  const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];if(bilUlest>ulest)return[null,0,1];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];if(bilUlest>ulest)return[null,0,1]}
   for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];if(bilUlest>ulest)return[null,0,1]}
   const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];if(bilUlest>ulest)return[null,0,1];
