@@ -91,7 +91,7 @@ function gfDelbilde(de){
 function gfNy(){
   const alle=toNavn(),S=gfOkter('alt'),kort=(gjor,id,navn,under,bilde)=>`<div class="ekk"><button data-do="${gjor}" data-id="${id}"><b class="el">${navn}</b>${under?`<span class="m el">${under}</span>`:''}${bilde}</button></div>`;
   return['New graph','','<button class="bt" data-do="gftom">Start empty</button>',!alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
-  `<section><div class="egk gzgfg">${gfMaler().map(([t,g],i)=>{const P=ePunkter(g.p,g.l);return kort('gfmal',i,t,eUnder({...g,p:g.de?'d':g.p}),P.length<2?`<span class="epl tom0">Two ${{d:'days',u:'weeks',m:'months'}[g.p]} needed</span>`:g.de?gfDelbilde(g.de):eTegn('m'+i,eSerier(g,P),P,{v:g.v,gruppe:'m'+i}))}).join('')}</div></section>
+  `<section><div class="egk gzgfg">${gfMaler().map(([t,g],i)=>{const P=ePunkter(g.p,g.l);return kort('gfmal',i,t,eUnder({...g,p:g.de?'d':g.p}),P.length<2?`<span class="epl tom0">Two ${{d:'days',u:'weeks',m:'months'}[g.p]} needed</span>`:g.de?gfDelbilde(g.de):eTegn('m'+i,eSerier(g,P),P,{v:g.v,gruppe:'m'+i,naa:eNaaDel(g)}))}).join('')}</div></section>
   <section><div class="egk gzgfg">${Object.entries(GFV).map(([k,t])=>kort('gfapne',k,t,'',gfMini(k,S))).join('')}</div></section>`];
 }
 function gfSide(k){

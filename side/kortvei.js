@@ -35,13 +35,14 @@ const krMot=(x,v)=>{const m=v[1]*60,f=rang(x.m)[1]*60;return Math.round(x.m)>=m|
 const krIgjen=x=>{const o=over(x.m);return`<span class="kzg">${o?`<b>${kvIgjen(x)}</b> to ${o[0]}`:'Every frame'}</span>`};
 const krKort=y=>kortSynlig(serieKort(y)).filter(x=>x.m>=1);
 const krVises=(y,K=krKort(y))=>{const F=krRamme&&K.filter(x=>rang(x.m)[0]===krRamme);return krSorter(F&&F.length?F:K,y)};
+// Et kort med nummer har ikke rammen skrevet på seg, og har derfor sin egen plass i KORT og i lageret («nr:»). Ellers tegnes det på nytt hver gang du har vært innom det samme kortet på Frames, Album eller siden til spillet.
 function kortsiden(y){
   const K=krKort(y),V=krVises(y,K),nr=kortNr(y,K.filter(x=>rang(x.m)!==TOM)),alle=V.length===K.length,B=valgt&&K.find(x=>x.n===valgt),v0=kv0(y);
   if(!K.length)return`<section>${tomSide('layers',y==='alle'?'No cards yet':`No ${y===iAar()?'':y+' '}cards yet`,krLaast(y)?'No games were tracked that year.':'Play a game, and its card shows up here.')}${kortSkjulte(y)}</section>`;
   const rad=[[null,K.length],...[...RANG,TOM].map(r=>[r,K.filter(x=>rang(x.m)===r).length])].filter(q=>q[1]).map(([r,n])=>`<button data-do="krramme" data-id="${r?r[0]:''}" aria-pressed="${r?!alle&&krRamme===r[0]:alle}">${r?`<i style="background:${krFarge(r)}"></i>`:''}${r?r[0]:'All'}<span>${nf(n)}</span></button>`).join('');
   const bunn=kbLinje()+(krLaast(y)?`<button class="bt" data-do="sammenlign" data-id="${y}">Compare with ${iAar()}</button>`:'');
   return`<section class="kzl"${B?' inert':''}><div class="kzr" role="group" aria-label="Frame">${rad}</div>${krValg(y)}</section>
-  <section${B?' inert':''}><div class="kg ks${y==='alle'?' alle':''}">${V.map(x=>`<button ${alle?'draggable="true" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" ':''}data-do="kort" data-id="${esc(x.n)}"${nyRamme(x)?' class="lys"':''}${kortSju(x)}>${kort(nr.includes(x.n)?{...x,nr:1}:x,false,v0,nr.includes(x.n)?`<span class="knr">No. ${p2(nr.indexOf(x.n)+1)}</span>`:'')}</button>`).join('')}</div>${bunn?`<div class="ctl kzn">${bunn}</div>`:''}${kortSkjulte(y)}</section>${B?kortAapent(K,V,B,y):''}`;
+  <section${B?' inert':''}><div class="kg ks${y==='alle'?' alle':''}">${V.map(x=>`<button ${alle?'draggable="true" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" ':''}data-do="kort" data-id="${esc(x.n)}"${nyRamme(x)?' class="lys"':''}${kortSju(x)}>${kort(nr.includes(x.n)?{...x,nr:1}:x,false,v0+(nr.includes(x.n)?'nr:':''),nr.includes(x.n)?`<span class="knr">No. ${p2(nr.indexOf(x.n)+1)}</span>`:'')}</button>`).join('')}</div>${bunn?`<div class="ctl kzn">${bunn}</div>`:''}${kortSkjulte(y)}</section>${B?kortAapent(K,V,B,y):''}`;
 }
 /* ---------- Kortet du har åpnet ---------- */
 // valgt er kortet som er åpent, krVis rammen du ser det med, og kvFane det som er foldet ut under.
