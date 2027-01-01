@@ -8,7 +8,7 @@ const skRep=async()=>{const o=JSON.parse(await desk.fs.readFile('airepoer:'));sk
 const skLes=async(r,x)=>{const o=JSON.parse(await desk.fs.readFile('aisaker:'+r+x));if(o)SKD.set(r,{...o,L:(Array.isArray(o.L)?o.L:[]).filter(q=>q&&q.nr>0).map(q=>({...q,t:String(q.t),merk:Array.isArray(q.merk)?q.merk.map(String):[]}))})};
 // Hvert lager har sin egen henting og sin egen feil, så ett som er tregt eller borte, ikke stopper et annet.
 async function skHent(){
-  if(!own||demo||page!=='ai'||!skVises()||aiHer()||document.hidden||playing())return;const vis=()=>{if(page==='ai'&&skVises())soft()};
+  if(!own||demo||page!=='ai'||!skVises()||aiHer()||beT()||document.hidden||playing())return;const vis=()=>{if(page==='ai'&&skVises())soft()};
   if(!SKR){if(skHenter.has('*'))return;skHenter.add('*');try{await skRep()}catch{SKR||=[]}finally{skHenter.delete('*')}vis()}
   const v=skVelg();if(!v||skHenter.has(v.r))return;const r=v.r;skHenter.add(r);
   // Det forrige svaret først, så noe står der med en gang.
