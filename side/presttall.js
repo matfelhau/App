@@ -2,7 +2,7 @@
 // Endringene i h regnes om til {tall: [[tid, før, etter], ...]}, eldst først. Neste kjente verdi for tallet er det det ble endret til.
 const PTE=new WeakMap;let ptValgt='',ptAlle=false;
 function ptEndret(g){
-  if(PTE.has(g))return PTE.get(g);const N=new Map(g.tall),R={};for(let i=g.h.length-1;i>=0;i--){const[t,o]=g.h[i];if(Number.isFinite(t))for(const k in o)if(Number.isFinite(o[k])&&N.has(k)){(R[k]||=[]).unshift([t,o[k],N.get(k)]);N.set(k,o[k])}}PTE.set(g,R);return R;
+  if(PTE.has(g))return PTE.get(g);const N=new Map(g.tall),R=Object.create(null);for(let i=g.h.length-1;i>=0;i--){const[t,o]=g.h[i];if(Number.isFinite(t))for(const k in o)if(Number.isFinite(o[k])&&N.has(k)){(R[k]||=[]).unshift([t,o[k],N.get(k)]);N.set(k,o[k])}}PTE.set(g,R);return R;
 }
 // En endring hører til den siste økta som var slutt da Steam ble spurt.
 const ptOkt=(n,t)=>store.sess.findLast(s=>s.s<=Date.now()&&s.n===n&&s.e<=t&&s.m>=1),ptGrei=v=>nf(v,v%1?1:0);

@@ -14,7 +14,7 @@ function krigVakt(m){
 // Spillene som har minst en time til nå, er de som er med når neste måned begynner.
 function krigKlare(){
   const sum=new Map,skj=skjulteNavn();
-  for(const d of Object.values(store.days))for(const n in d.a||{})sum.set(n,(sum.get(n)||0)+d.a[n]);
+  for(const k of maalteDager()){const d=store.days[k];for(const n in d.a||{})sum.set(n,(sum.get(n)||0)+d.a[n])}
   return[...sum].filter(([n,m])=>m>=60&&catOf(n)==='Spill'&&!skj.has(likt(n))&&!skj.has(likt(navnEkte(n)))).length;
 }
 function krigTom(r){
@@ -25,7 +25,7 @@ function krigTom(r){
 function krigRad(){
   const r=krigSjekk();
   if(!r?.navn)return{tt:'No war yet',tom:krigTom(r)};
-  const K=r.land.filter(Boolean).length,n=r.navn[r.vinner];
+  const K=r.land.filter((v,j)=>v&&r.navn[j]).length,n=r.navn[r.vinner];
   return{stort:n?esc(vis(n)):'War',under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:r.dager.length===lengdeAv(r.m)?'Last day of the war':'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
 }
 const lengdeAv=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();

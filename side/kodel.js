@@ -10,7 +10,8 @@ function renskKo2(s){
   if(s.alltid!==undefined)s.alltid=[...new Set((Array.isArray(s.alltid)?s.alltid:[]).filter(n=>typeof n==='string'&&n))];
   if(s.kosett!==undefined&&!(obj(s.kosett)&&tid(s.kosett.t)))s.kosett=undefined;if(s.kosett)s.kosett={t:s.kosett.t,g:(Array.isArray(s.kosett.g)?s.kosett.g:[]).map(String).slice(0,99),d:obj(s.kosett.d)?s.kosett.d:{}};
 }
-const koInfoFor=n=>(store.koi||={})[likt(n)]||={t:Date.now(),q:''},koQ=n=>store.koer?store.koi?.[likt(n)]?.q||'':'',koer=()=>store.koer||[{id:'',n:''}];
+function koInfoFor(n){const K=store.koi||={},k=likt(n);if(!has(K,k)||!K[k])K[k]={t:Date.now(),q:''};return K[k]}
+const koQ=n=>store.koer?store.koi?.[likt(n)]?.q||'':'',koer=()=>store.koer||[{id:'',n:''}];
 const skjulteNavn=()=>new Set([...(store.skjulte||[]),...Object.keys(store.apps).filter(k=>catOf(k)===HIDE)].flatMap(n=>[likt(n),likt(navnEkte(n))]));
 // Når to spill blir ett: plassen lengst fram i sin egen kø gjelder, med dagen det kom dit. I Always playing og i planen for året står det nye navnet én gang.
 function koSammen(s,G,n){
@@ -31,7 +32,7 @@ function kvelder(x){
   const D=x.m?Array.from({length:30},(_,k)=>mins(k,'a:'+x.m)).filter(m=>m>=1):[],g=igjenFor(x);if(D.length<3||g<=0)return null;const n=Math.ceil(g/(add(D)/D.length));return{n,d:dayAt(-Math.ceil(n*30/D.length))}}
 const koFerdigT=x=>{const k=kvelder(x);return k&&k.n<=365?`Done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`:''};
 function kvelderT(x){const k=kvelder(x);return k?`${k.n?`About ${k.n===1?'1 evening':nf(k.n)+' evenings'}, `:''}${k.n>365?'':`done around ${fmt(k.d,k.d.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'})}`}`:''}
-const strek=x=>{const L=lengdeFor(x)*60;if(!L)return null;const u=Math.min(x.min,x.m?span(6,0,'a:'+x.m):0),h=Math.min(100,x.min/L*100),g=x.min?h*u/x.min:0;return[h-g,g,u]};
+const strek=x=>{const L=lengdeFor(x)*60;if(!L)return null;const u=Math.min(x.min,ukeTid(x)),h=Math.min(100,x.min/L*100),g=x.min?h*u/x.min:0;return[h-g,g,u]};
 const strekHtml=(x,k)=>{const s=strek(x);return s?`<span class="kst ${k||''}"><i style="width:${s[0]}%"></i><i class="uk" style="width:${s[1]}%"></i></span>`:''};
 // Det som kommer når du peker på et spill i køen.
 function koPek(id){

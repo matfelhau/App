@@ -48,17 +48,19 @@ const linjeSum=K=>{const t=koTempo(),m=add(K.map(x=>lengdeFor(x)?Math.max(0,igje
 /* «Your queue in 2026», lukket nederst. store.koaar føres av logg.js. */
 // Året vises til det neste har fire uker. Det som lå i køen da MAYA begynte å føre den, har ingen dag.
 function koAaret(){
-  const L=(store.koaar||[]).map(([n,a,b])=>({n,a,b})),D=L.flatMap(r=>[r.a,r.b]).filter(Boolean).sort(),nå=new Date,forste=[D[0],key(nå)].filter(Boolean).sort()[0];if(!L.length)return null;
+  const S=skjulteNavn(),L=(store.koaar||[]).filter(([n])=>!S.size||!navnene(medNavn(n)).some(k=>S.has(k))).map(([n,a,b])=>({n,a,b})),D=L.flatMap(r=>[r.a,r.b]).filter(Boolean).sort(),nå=new Date,forste=[D[0],key(nå)].filter(Boolean).sort()[0];if(!L.length)return null;
   const y=nå.getFullYear()-(until(nå.getFullYear()+'-01-29')>0&&forste<nå.getFullYear()+'-01-01'?1:0),fra=[forste,y+'-01-01'].sort()[1],til=y===nå.getFullYear()?key(nå):y+'-12-31',iK=k=>L.filter(r=>(!r.a||r.a<=k)&&(!r.b||r.b>k)).length;
   const dager=until(til)-until(fra),P=[];for(let i=0;i<=dager;i++){const k=pluss(fra,i);P.push([k,iK(k)])}
-  const ferdig=r=>(store.fullfort||[]).some(f=>navnene(medNavn(r.n)).includes(likt(f.n))&&Math.abs(until(f.d)-until(r.b))<=1),iÅr=k=>k&&k>=fra&&k<=til,UT=L.filter(r=>iÅr(r.b));
+  const iÅr=k=>k&&k>=fra&&k<=til,UT=L.filter(r=>iÅr(r.b)),F=synligFerdig();
+  for(const r of UT){const N=navnene(medNavn(r.n));r.ferdig=F.some(f=>N.includes(likt(f.n))&&Math.abs(until(f.d)-until(r.b))<=1)}
   const start=r=>{const x=medNavn(r.n);return x.m&&maalteOkter().filter(s=>s.n===x.m&&key(s.s)>=r.a).sort((a,b)=>a.s-b.s)[0]},V=L.filter(r=>r.a).map(r=>{const s=start(r);return s&&iÅr(key(s.s))?{n:r.n,d:until(key(s.s))-until(r.a)}:null}).filter(v=>v&&v.d>=1).sort((a,b)=>b.d-a.d).slice(0,3);
-  return{y,fra,til,P,inn:L.filter(r=>iÅr(r.a)).length,ferdig:UT.filter(ferdig).length,ut:UT.filter(r=>!ferdig(r)).length,V,L};
+  const ferdig=UT.filter(r=>r.ferdig).length;
+  return{y,fra,til,P,inn:L.filter(r=>iÅr(r.a)).length,ferdig,ut:UT.length-ferdig,V,L};
 }
 function koAarFelt(){
   const A=koAaret();if(!A)return'';const{P}=A,nå=P.at(-1)[1],topp=Math.max(...P.map(p=>p[1])),tk=P.find(p=>p[1]===topp)[0],mnd=k=>fmt(from(k),{day:'numeric',month:'long'});
   const hode=`<button class="kni ksaa" data-do="koaar" aria-expanded="${koaarApen}">Your queue in ${A.y} <span class="m">Since ${mnd(A.fra)}</span>${ic('chevron-down')}</button>`;if(!koaarApen)return`<section class="kasek">${hode}</section>`;
-  const x=i=>P.length>1?i/(P.length-1)*100:0,Y=v=>94-v/Math.max(1,topp)*82,sti=P.map((p,i)=>`${i?`H${x(i)}V`:`M0 `}${Y(p[1])}`).join(''),hend=k=>[...A.L.filter(r=>r.a===k).map(r=>[r.n,'Added']),...A.L.filter(r=>r.b===k).map(r=>[r.n,(store.fullfort||[]).some(f=>likt(f.n)===likt(r.n))?'Finished':'Taken out'])];
+  const x=i=>P.length>1?i/(P.length-1)*100:0,Y=v=>94-v/Math.max(1,topp)*82,sti=P.map((p,i)=>`${i?`H${x(i)}V`:`M0 `}${Y(p[1])}`).join(''),hend=k=>[...A.L.filter(r=>r.a===k).map(r=>[r.n,'Added']),...A.L.filter(r=>r.b===k).map(r=>[r.n,r.ferdig?'Finished':'Taken out'])];
   const graf=P.length<8?`<p class="m">${fl(nå,'game')} now. The graph shows when there is a week of days.</p>`:`<div class="aak kaag"><p class="m">Games in your queue, day by day</p><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${sti}V100H0Z" class="f"/><path d="${sti}" class="l"/></svg>${P.map((p,i)=>i%Math.ceil(P.length/60)&&!hend(p[0]).length?'':`<i tabindex="0" style="left:${x(i)}%;--h:${Y(p[1])}%" data-tip="${esc([`${mnd(p[0])}\t${fl(p[1],'game')}`,...hend(p[0]).slice(0,4).map(([n,t])=>`${medNavn(n).n}\t${t}`)].join('\n'))}"></i>`).join('')}</div><div class="kaad m" aria-hidden="true"><span>${mnd(A.fra)}</span><span>${A.til===key(Date.now())?'Today':mnd(A.til)}</span></div></div>`;
   return`<section class="kasek">${hode}<p class="m">${fl(nå,'game')} ${A.y===new Date().getFullYear()?'now':'at the end'}${topp>nå?`, ${topp} at the most on ${mnd(tk)}`:''}</p>${graf}<div class="kaat">${[['Added',A.inn],['Finished',A.ferdig],['Taken out',A.ut]].map(([t,v])=>`<div><span class="m">${t}</span><b>${fl(v,'game')}</b></div>`).join('')}</div>${A.V.length?`<h3 class="kov">Waited longest before you started</h3><div class="kaav">${A.V.map(v=>{const x=medNavn(v.n);VIST.set(x.id,x);return`<div data-spill="${esc(x.id)}">${spillPynt(x)}<span><b class="el">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m">${v.d>=60?fl(Math.round(v.d/30.4),'month'):fl(v.d,'day')}</span></span></div>`}).join('')}</div>`:''}</section>`;
 }
