@@ -71,9 +71,10 @@ function spillKnapp(x,stor=false){
 }
 // Knappen på kortene: ett rundt tegn, alltid like stort og på samme plass, så ingenting flytter seg når du peker bortover en rad.
 const kortStand=x=>{const h=spillKnapp(x);return h.startsWith('<button')?'':h.replace(/<[^>]+>/g,'')};
+// data-eget: navnet for skjermlesere sier hvilket spill det er, og byttes ikke ut med tipset (tegning.js).
 function kortKnapp(x){
   const h=spillKnapp(x);if(!h.startsWith('<button'))return'';const t=h.replace(/<[^>]+>/g,''),k=/data-do="(\w+)"/.exec(h)[1],av=/^<button[^>]* disabled/.test(h),hva=k==='butikk'?t:av?`${t} ${visX(x)}`:/aria-label="([^"]*)"/.exec(h)?.[1]||esc(t);
-  return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
+  return`<button class="bt spb rund" data-eget data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
