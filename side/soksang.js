@@ -1,6 +1,10 @@
 /* Sanger og album i søket. Raden spiller sangen, navnet åpner siden for den. Alt her regnes av det du har hørt i MAYA og det som ligger i spillelistene dine.
    Sanger du ikke har hørt, hentes fra ListenBrainz (sangsok i program/src/sangko.js), og bare når du velger raden «Find more songs». Settes inn etter sok.js av build.py. */
-const sosNorm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[\p{M}'’`´]+/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const sosNorm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/&/g,' and ').replace(/[\p{M}'’`´]+/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+// Teksten det letes i. Har den en bokstav som ofte skrives om, står den der begge veier, så «soroya» finner Sørøya, og «ø» fortsatt bare finner ø.
+const SOSB={ø:'o',æ:'ae',œ:'oe',ß:'ss',ł:'l',đ:'d',ð:'d',þ:'th',ı:'i'},sosBrett=n=>n.replace(/[øæœßłđðþı]/g,b=>SOSB[b]),sosTekst=s=>{const n=sosNorm(s),b=sosBrett(n);return' '+(b===n?n:n+' '+b)};
+// Navnene gjort klare til søk huskes, for listen regnes på nytt hver gang en sang er ferdig.
+const SOSN=new Map,sosKlar=(t,a)=>{const k=t+'\n'+a;let r=SOSN.get(k);if(!r){if(SOSN.size>4e4)SOSN.clear();const nt=sosNorm(t);SOSN.set(k,r={nt,nb:sosBrett(nt),w:sosTekst(t+' '+a),no:sosNorm(t.replace(SOSTIL,'')).split(' ')})}return r};
 // Listen regnes én gang for hver endring i musikken, for det kan være mange tusen. De du har hørt mest, står først.
 let sosH={};
 function sosAlle(){
@@ -8,11 +12,18 @@ function sosAlle(){
   const S=new Map,A=new Map,ta=(t,a,al)=>{const k=sjNokkel(a)+'\n'+likN(t);let r=S.get(k);if(!r)S.set(k,r={t,a,al:al||'',c:0,m:0});else if(!r.al&&al)r.al=al;return r};
   for(const x of P){if(!x.t||!x.a)continue;const r=ta(x.t,x.a,x.al);r.m+=x.m;if(x.m>=MSFULL)r.c++;if(x.al){const k=x.ar+'\n'+likN(x.al),q=A.get(k)||{al:x.al,a:x.a,m:0};q.m+=x.m;A.set(k,q)}}
   for(const l of L)for(const x of l.s)if(x[0]&&x[1])ta(x[0],x[1],x[2]);
-  for(const r of S.values()){r.nt=sosNorm(r.t);r.w=' '+r.nt+' '+sosNorm(r.a)}for(const r of A.values()){r.nt=sosNorm(r.al);r.w=' '+r.nt+' '+sosNorm(r.a)}
+  for(const r of S.values())Object.assign(r,sosKlar(r.t,r.a));for(const r of A.values())Object.assign(r,sosKlar(r.al,r.a));
   return sosH={P,n,S:[...S.values()].sort((a,b)=>b.c-a.c||b.m-a.m),A:[...A.values()].sort((a,b)=>b.m-a.m)};
 }
 // Hvert ord må være begynnelsen av et ord i sangen eller artisten, så «clear glass» finner Clear Fruit av Glass Orchard. Skrift uten mellomrom kan treffe midt i.
-const sosOrd=q=>{const O=sosNorm(q).split(' ').filter(Boolean);return w=>O.length>0&&O.every(o=>w.includes(/^[\u0000-\u024f]+$/.test(o)?' '+o:o))};
+// «ft.», «by» og «and» står ofte bare det ene stedet, og trengs ikke når det er andre ord.
+const SOSFYLL=new Set(['and','og','by','av','ft','feat','featuring','with']),SOSTIL=/\s*[([].*$|\s[-–]\s.*$|\s(?:feat|ft)\.?\s.*$/i,sosDel=q=>{const O=sosNorm(q).split(' ').filter(Boolean),V=O.filter(o=>!SOSFYLL.has(o));return V.length?V:O};
+const sosOrd=q=>{const O=sosDel(q);return w=>O.length>0&&O.every(o=>w.includes(/^[\u0000-\u024f]+$/.test(o)?' '+o:o))};
+// Hvor mange skrivefeil det er i ordene, hvert for seg, så rekkefølgen er den samme som uten feil. Infinity når ett av dem ikke passer. Første bokstav må stemme, og bare ord på minst fire kan ha en feil.
+function sosFeil(q){
+  const O=sosDel(q),H=O.map(()=>new Map),ett=(o,w,M)=>{let f=M.get(w);if(f===undefined)M.set(w,f=w.startsWith(o)?0:o.length<4||w[0]!==o[0]?1/0:o.length<5&&w.length>o.length+1?1/0:(n=>n<=(o.length<8?1:2)?n:1/0)(skrivefeil(o,w)));return f};
+  return{feil:w=>{let s=0;const W=w.trim().split(' ');for(let i=0;i<O.length&&s<1/0;i++){let b=1/0;for(const x of W)b=Math.min(b,ett(O[i],x,H[i]));s+=b}return s},hel:N=>N.every(x=>O.some((o,i)=>x.length<=o.length+1&&ett(o,x,H[i])<1/0))};
+}
 const sosBilde=(a,al)=>`<span class="sos">${omsl(a,al)}<i>${ic('play')}</i></span>`;
 // Omslagene som alt er på PC-en. Søket henter ingen nye, ellers ble det ett oppslag for hver bokstav.
 function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosBilder,()=>{})}}}
@@ -39,10 +50,16 @@ function sosTitt(r,spill,side){
 }
 // feil: også nesten rett skrevet. Da ses det bare på de 1500 du har hørt mest.
 function sosTreff(q,feil){
-  const n=sosNorm(q);if(!n)return[];const{S,A}=sosAlle(),m=sosOrd(q),f=feil?(r,t)=>nesten(n,t+' '+sosNorm(r.a)):r=>m(r.w),poeng=r=>r.nt===n?3:r.nt.startsWith(n)?2:m(' '+r.nt)?1:0,velg=(L,k)=>(feil?L.slice(0,1500):L).filter(r=>f(r,r.nt)).map((r,i)=>[r,poeng(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,k).map(x=>x[0]);
-  const O=n.split(' '),R=velg(S,4),B=velg(A.filter(r=>O.some(o=>(' '+r.nt).includes(' '+o))),2);
+  const n=sosNorm(q);if(!n)return[];const{S,A}=sosAlle(),m=sosOrd(q),O=n.split(' '),OS=new Set(O),K=feil&&sosFeil(q),F=new Map;
+  // Står hele navnet på sangen i det du skrev, er resten artisten, og den går foran sanger som bare har ordene med: «lost nora vale».
+  const hel=r=>r.no.every(o=>OS.has(o)||OS.has(sosBrett(o))),f=feil?r=>{const s=K.feil(r.w),v=s<1/0?s:nesten(n,r.w.trim())?3:1/0;F.set(r,v);return v<1/0}:r=>m(r.w),poeng=r=>feil?K.hel(r.no)-2*F.get(r):r.nt===n||r.nb===n?3:r.nt.startsWith(n)||r.nb.startsWith(n)||hel(r)?2:m(' '+r.nt+' '+r.nb)?1:0,velg=(L,k)=>(feil?L.slice(0,1500):L).filter(f).map((r,i)=>[r,poeng(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,k).map(x=>x[0]);
+  const R=velg(S,4),B=velg(A.filter(r=>O.some(o=>(' '+r.nt+' '+r.nb).includes(' '+o))),2);
   return[['Songs',R.map(sosRad)],['Albums',B.map(r=>[`<span class="sos">${omsl(r.a,r.al)}</span>`,r.al,msTid(r.m),gaaTil(albAdr(r.a,r.al).slice(1)),{to:r.a}])]].filter(g=>g[1].length);
 }
+// Passer alle ordene på en sang i treffene? Da er det ikke et spørsmål, selv om det begynner med «what» eller «how».
+const sosPasser=(q,T)=>{const m=sosOrd(q);return T.some(([t,H])=>t==='Songs'&&H.some(h=>m(sosTekst(h[1]+' '+h[4]?.to))))};
+// En sang som heter akkurat det du skrev, når søket svarer på noe annet: «October» og «Yesterday».
+const sosHeter=(q,T,H)=>T.filter(g=>g[0]==='Songs').map(([t,R])=>[t,R.filter(h=>sosNorm(h[1])===sosNorm(q)&&!H.some(a=>a[1]===h[1]&&a[4]?.to===h[4].to))]).filter(g=>g[1].length);
 // Spill og programmer står først. Begynner navnet på en side på det du skrev, står sidene også foran, hvis ikke en sang heter akkurat det.
 function sosInn(G,M,q){
   if(!M.length)return G;const n=sosNorm(q),i=G.findIndex(g=>g[0]==='Pages and settings'),j=G.findIndex(g=>!['Your word','Games','Open'].includes(g[0])),side=i>=0&&G[i][1].some(h=>begynner(q,h[1]))&&!M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));

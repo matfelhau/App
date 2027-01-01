@@ -70,4 +70,5 @@ function sangside(navn,sang){
 }
 const ARDO={arper:k=>{arPer=k;draw()},arfane:k=>{arFane=k;msAntall=1;draw()},safane:k=>{saFane=k;msAntall=1;draw()},alsort:k=>{alSort=k;draw()},musartist:()=>{if(MUS?.a)location.hash=artAdr(lyRen(MUS.a)).slice(1)},sangigjen:()=>{SANGX=null;draw()},sangfolg:()=>{sangFri=false;sangTakt(true)},albigjen:()=>{albVent=0;const q=muAdr();ALBUM.delete(albKey(q.a,q.n));draw()}};
 // I søket: artistene du har hørt, de du hører mest på først.
-const artTreff=m=>msSum(msAlle()).A.filter(x=>m(x.n)).slice(0,3).map(sosArtRad);
+// Summen huskes til en ny avspilling, for søket spør for hver bokstav.
+let artSum=[];const artTreff=m=>(artSum[0]===msAlle()?artSum:artSum=[msAlle(),msSum(msAlle()).A])[1].filter(x=>m(x.n)).slice(0,3).map(sosArtRad);
