@@ -28,7 +28,7 @@ spill(){
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
 clips:()=>klippside(),ytelse:()=>ytside(),
-torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),
+torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),koder:()=>kodeside(),
 okter:()=>oktside(),
 samlekort(){
   const y=valgtSerie(),n=krKort(y).length;return['Cards',n?`${fl(n,'card')} ${y==='alle'?'in all':'in '+y}.`:'Every game gets its own card.',serieValg()+aarKnapp(y==='alle'?undefined:y)+krLagreKnapp()+kortVelger('samlekort'),serieNytt(y)+kortsiden(y)+kortFjor(y)+kortBunn(y)];

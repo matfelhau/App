@@ -16,7 +16,7 @@ function tomVinduet(){
   // Ventende målinger skal ikke dukke opp i Windows etter sletting. Driftsmeldinger blir stående.
   oktNytt.clear();
   for(const [id,v] of vVent)if(['kort','okt','utfordring','ai','aispor','aigrense','torn'].includes(v.t))vVent.delete(id);
-  sistTom();bilSvar.clear();BIL.clear();BVENT.clear();bilTom();aprF={};aprMappe='';SETT=null;bossSist=null;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
+  sistTom();SKB.clear();sgKursM={};sgPrisT=0;bilSvar.clear();BIL.clear();BVENT.clear();bilTom();aprF={};aprMappe='';SETT=null;bossSist=null;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
 const beholdes=k=>SLETTIKKE.some(r=>r.test(k));
 function tomStore(s,nå=Date.now()){
   const ny={};for(const k in s)if(beholdes(k)&&s[k]!==undefined)ny[k]=s[k];
