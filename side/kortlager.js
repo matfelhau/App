@@ -5,13 +5,13 @@ const KXLV=1,KXLMAKS=700,KXLKO=new Map;let kxlT=0,kxlVarmT=0,kxlM=null;
 const kxlTall=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},kxlVersjon=()=>kxlVersjon.v||=KXLV+kxlTall(KXFS);
 const kxlDel=(x,id)=>`kort:${x.n}\n${id}\n${x.serie||''}\n${rang(x.m)[0]}\n`;
 const kxlMerke=(x,s)=>kxlTall(JSON.stringify([kxlVersjon(),s,kortTall(x),vis(x.n)]));
-// Det siste kortet for hver plass. Bildene er lest inn før siden tegnes første gang.
-const kxlAlle=()=>{if(!kxlM||kxlM.B!==BILI.size&&!kxlM.M.size){const M=new Map;for(const k of BILI.keys())if(k.startsWith('kort:'))M.set(k.slice(0,k.lastIndexOf('\n')+1),k);kxlM={B:BILI.size,M}}return kxlM.M};
+// Det siste kortet for hver plass. Nøklene er kjent før siden tegnes første gang. Er bildet ikke lest ennå, tegnes kortet som vanlig.
+const kxlAlle=()=>{if(!kxlM||kxlM.B!==BILI.size&&!kxlM.M.size){const M=new Map;for(const k of[...BILI.keys(),...BILK])if(k.startsWith('kort:'))M.set(k.slice(0,k.lastIndexOf('\n')+1),k);kxlM={B:BILI.size,M}}return kxlM.M};
 const kxlHar=(x,id,s)=>kxlAlle().get(kxlDel(x,id))===kxlDel(x,id)+kxlMerke(x,s);
 // Viser kortet fra sist. Svaret er null når det ikke finnes, og ellers om det er helt likt det som skal stå der nå.
 function kxlVis(e,x,W){
   const q=e.kxl;if(!q||!own||demo||x.ramme||skjultSpill(x.n)||!has(KX,rang(x.m)[0]))return null;
-  const d=kxlDel(x,q.id),k=kxlAlle().get(d),i=k&&bilFra(k);if(!i)return null;
+  const d=kxlDel(x,q.id),k=kxlAlle().get(d),i=k&&bilFra(k);if(k)bilForst(k);if(!i){if(k&&BILK.has(k))BILN2.add(k);return null}
   e.width=W;e.height=Math.round(W*1.42);const c=e.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(i,0,0,e.width,e.height);return k===d+kxlMerke(x,q.s)&&i.naturalWidth>=W;
 }
 // Et kort som nettopp er tegnet ferdig, legges i lageret i ro etterpå, ett om gangen.
@@ -20,7 +20,7 @@ function kxlNeste(){
   kxlT=0;if(playing())return KXLKO.clear();if(performance.now()-kxRull<300){kxlT=setTimeout(kxlNeste,400);return}
   for(const[e,q]of KXLKO){KXLKO.delete(e);if(e.kxl!==q||!e.kx?.ferdig||kxN?.e===e||kxO?.e===e||e.width<100)continue;
     const{x}=e.kx,d=kxlDel(x,q.id),k=d+kxlMerke(x,q.s),gang=bilGang,M=kxlAlle(),gml=M.get(d);if(gml===k&&BILI.get(k)?.naturalWidth>=e.width)continue;
-    e.toBlob(b=>{if(!b||b.type!=='image/webp')return;const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{if(gang!==bilGang)return;if(gml&&gml!==k)BILI.delete(gml);BILI.set(k,i);M.set(d,k);bilGjem(k,r.result)};i.src=r.result};r.readAsDataURL(b)},'image/webp',.9);break}
+    e.toBlob(b=>{if(!b||b.type!=='image/webp')return;const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{if(gang!==bilGang)return;if(gml&&gml!==k)BILI.delete(gml);BILI.set(k,i);M.set(d,k);bilForst(k,true);bilGjem(k,r.result)};i.src=r.result};r.readAsDataURL(b)},'image/webp',.9);break}
   if(KXLKO.size)kxlT=setTimeout(kxlNeste,60);
 }
 // Kortene på Road og Cards gjøres klare i ro etter oppstart, ett om gangen, så de er der også første gang. Aldri mens et spill er foran, mens du ruller, eller mens et kort lever under musa.
