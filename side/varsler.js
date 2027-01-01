@@ -114,9 +114,9 @@ const vDel=P=>P('Notifications','bell',[`<div class="vab" data-alltid aria-hidde
   return`<div class="var vav"><div><b>${T}</b>${V.includes('torn')?`<button class="bt liten" data-do="tnvelg">Choose which ones</button>`:''}${V.includes('daglig')?itValg():''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>{const L=V.filter(t=>k==='w'?!KUNMAYA.has(t):!KUNWIN.has(t));return`<span>${L.length?b(`vb-${L[0]}-${k}`,`data-vars="${L.join('+')}-${k}"`,n,L.map(t=>!!vValg(t)[k])):''}</span>`}).join('')}<span>${N.length?b(`nxt-${N[0]}`,`data-nxtk="${N.join('+')}"`,'in Next',N.map(k=>!nxtAv().includes(k))):''}</span></div>`}),...vsRader()]);
 function tegnVarsler(){
   const n=demo?0:ulesteVarsler(),b=$('bja');ikonTall(n);b.hidden=!n;b.textContent=n>9?'9+':n;$('bj').setAttribute('aria-label',n?`Notifications, ${n} not read`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
-  const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const f=$('vp').contains(document.activeElement)&&(document.activeElement.id?'#'+document.activeElement.id:document.activeElement.dataset.do?`[data-do=${document.activeElement.dataset.do}]`:'');vHtml=h;$('vp').innerHTML=h;if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
+  const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const e=document.activeElement,d=e.dataset,f=$('vp').contains(e)&&(e.id?'#'+CSS.escape(e.id):d.do?`[data-do="${CSS.escape(d.do)}"]`+(d.id!==undefined?`[data-id="${CSS.escape(d.id)}"]`:''):'');vHtml=h;$('vp').innerHTML=h;if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
 }
-const vLest=()=>{if(!ulesteVarsler())return;store.varsler=store.varsler.map(v=>({...v,l:true}));if(loaded)save()};
+const vLest=()=>{const nye=new Set(synVarsler().filter(v=>!v.l));if(!nye.size)return;store.varsler=store.varsler.map(v=>nye.has(v)?{...v,l:true}:v);if(loaded)save()};
 // Det du har sett, er lest når du lukker listen.
 function vLukk(){if(!vApen)return;if(vApen==='l'){vLest();aiSettRad=true}vApen='';tegnVarsler()}
 const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},

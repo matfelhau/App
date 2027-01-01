@@ -7,15 +7,15 @@ const pkPasser=n=>pkF?pkF.slice(2)===n:!pkC.size||pkC.has(catOf(n)),pkSumAv=f=>p
 // Loggen teller sekunder siden midnatt. Dagen klokka stilles, er det ikke det samme som klokkeslettet.
 const pkVegg=(k,s)=>{const m=+from(k),d=new Date(m+s*1e3);return m+s*1e3>=+from(pluss(k,1))?86400:d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
 function pkDag(k){
-  const d=store.days[k],B=[];if(!d)return{B,g:false};const N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE),alt=add(N.map(n=>d.a[n])),f=d.f?add(N.map(n=>aiMin(d.f[n]||[]))):0,g=alt>=1&&f<alt*.5;
-  if(!g){for(const n of N){const L=loggSlaaI(d.f?.[n]||[],PKHULL,PKMIN);for(let i=0;i<L.length;i+=2){const a=pkVegg(k,L[i]),b=pkVegg(k,L[i+1]);B.push({n,a,b:Math.max(a+60,b),s:+from(k)+L[i]*1e3,e:+from(k)+L[i+1]*1e3})}}return{B:B.sort((x,y)=>x.a-y.a),g}}
+  const d=store.days[k],B=[];if(!d)return{B,g:false};const N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE),alt=add(N.map(n=>d.a[n])),f=d.f?add(N.map(n=>aiMin(Array.isArray(d.f[n])?d.f[n]:[]))):0,g=alt>=1&&f<alt*.5;
+  if(!g){for(const n of N){const L=loggSlaaI(d.f&&Array.isArray(d.f[n])?d.f[n]:[],PKHULL,PKMIN);for(let i=0;i<L.length;i+=2){const a=pkVegg(k,L[i]),b=pkVegg(k,L[i+1]);B.push({n,a,b:Math.max(a+60,b),s:+from(k)+L[i]*1e3,e:+from(k)+L[i+1]*1e3})}}return{B:B.sort((x,y)=>x.a-y.a),g}}
   for(let i=0;i<24;i++){let t=i*3600;for(const[n,m]of N.map(n=>[n,d.t?.[n]?.[i]||0]).filter(x=>x[1]>=2).sort((x,y)=>y[1]-x[1])){const b=Math.min((i+1)*3600,t+m*60);if(b-t<60)break;B.push({n,a:t,b,g:true,i,m});t=b}}return{B,g};
 }
 // Blokkene som vises. Korte bytter tett på hverandre slås sammen til blokker på minst 20 minutter, med navnet på det det var mest av. En spilløkt er alltid sin egen, også når du var kort innom noe annet underveis.
 // En blokk er {n, a, b, s, e, L: byttene i rekkefølge, M: Map(program → minutter)}. Summene og det som er lagret, røres ikke.
 const PKBLOKK=1200,PKPAUSE=900,PKOKT=600,pkMest=M=>rank(M)[0][0],pkSum=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+(x.b-x.a)*(x.vekt??1)/60);return M},pkHusk=new Map;
 function pkBlokker(k){
-  const d=k<=key(Date.now())&&store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+[...pkC].sort()+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(F[n]?.length||0)+':'+F[n]?.at(-1)).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
+  const d=k<=key(Date.now())&&store.days[k];if(!d)return{B:[],g:false};const F=d.f||{},N=Object.keys(d.a||{}).filter(n=>catOf(n)!==HIDE&&pkPasser(n)),id=pkF+[...pkC].sort()+'|'+Object.keys(d.a||{}).map(n=>n+catOf(n)+Math.round(d.a[n])+':'+d.a[n]+':'+(Array.isArray(F[n])?F[n].length+':'+F[n].at(-1):'0:')).join('|'),h=pkHusk.get(k);if(h?.id===id)return h.R;
   const g=pkDag(k).g,B=g?pkGrove(d,N):pkFine(k,F,N),R={B,g};if(pkHusk.size>60)pkHusk.clear();pkHusk.set(k,{id,R});return R;
 }
 // Vet vi bare minuttene per time, blir alt i timen utenom spill én blokk.
@@ -27,7 +27,7 @@ function pkFine(k,F,N,minst=PKBLOKK){
   // En komprimert rad kan dekke tid i et annet program. Fordel dagsmålingen
   // på stykkene etter lengde, uten å endre start og slutt i loggen.
   const P=N.flatMap(n=>{
-    const L=loggSlaaI(F[n]||[],1,10),U=[];let sum=0;
+    const L=loggSlaaI(Array.isArray(F[n])?F[n]:[],1,10),U=[];let sum=0;
     for(let i=0;i<L.length;i+=2){U.push({n,a:L[i],b:L[i+1]});sum+=L[i+1]-L[i]}
     const m=store.days[k]?.a?.[n];
     if(Number.isFinite(m)&&m>=0&&m*60<sum)for(const x of U)x.vekt=m*60/sum;
