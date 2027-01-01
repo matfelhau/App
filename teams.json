@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:58:56Z",
+ "updated": "2027-01-01T23:01:23Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Keeping prices and dates right when a store answers wrong",
-   "updated": "2027-01-01T22:58:55Z",
+   "status": "waiting",
+   "doing": "Store answers and League layout are with testing",
+   "updated": "2027-01-01T23:01:23Z",
    "log": [
+    [
+     "working",
+     "Keeping prices and dates right when a store answers wrong",
+     "2027-01-01T22:58:55Z"
+    ],
     [
      "working",
      "Checking how pages handle wrong answers from a store",
@@ -472,11 +477,6 @@
      "working",
      "Making the months on a game page fit without scrolling sideways",
      "2027-01-01T20:06:41Z"
-    ],
-    [
-     "working",
-     "Moving games in the queue from their own page, then Screenshots and League",
-     "2027-01-01T19:41:28Z"
     ]
    ]
   },
