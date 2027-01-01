@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:50:40Z",
+ "updated": "2027-01-01T21:51:04Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Search, Shortcuts and Performance fixes are with Test. Checking them on Windows",
-   "updated": "2027-01-01T21:26:42Z",
+   "status": "waiting",
+   "doing": "A full evening checked in the merged version. Fixes are with Test",
+   "updated": "2027-01-01T21:51:04Z",
    "log": [
+    [
+     "working",
+     "Search, Shortcuts and Performance fixes are with Test. Checking them on Windows",
+     "2027-01-01T21:26:42Z"
+    ],
     [
      "working",
      "Going through Performance, the search at the top, and starting programs",
@@ -472,11 +477,6 @@
      "waiting",
      "Five more gacha games are recognised, approved for 0.213.0",
      "2027-01-01T10:51:07Z"
-    ],
-    [
-     "waiting",
-     "Small fixes for Wishlist, Events and League are approved for 0.213.0",
-     "2027-01-01T09:51:09Z"
     ]
    ]
   },
