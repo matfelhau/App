@@ -188,7 +188,7 @@ module.exports=d=>{
   async function puls(s){
     if(s.stopper||sov(s))return;if(await utenDisk(s.m)&&!s.stopper)return stopp('the disk is gone',s);
     // Kommer det ikke noe bilde, er spillet lukket igjen, eller det lar seg ikke ta opp. Da skal ikke MAYA stå og vente. Står det foran neste gang, prøves det på nytt.
-    if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){spillfeil(s,'OPPTAK');hvil(s)}return stopp('no picture found, in front '+Math.round((Date.now()-s.foran)/1e3)+' s ago',s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
+    if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){spillfeil(s,'OPPTAK');hvil(s)}return stopp(`no picture found, ${s.exe||s.n} was in front ${Math.round((Date.now()-s.foran)/1e3)} s ago`,s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
     // Er bildet svart tre ganger på rad det første minuttet, slipper ikke spillet til skjermfangsten. Da kastes det som er tatt opp.
     if(erRiot(s)&&s.t0&&s.svart<3&&klokka(s)-s.t0>(d.svart||2e4)*(s.svart+1)){const q=await erSvart(s);if(s.stopper)return;if(q!==null)s.svart=q?s.svart+1:9;if(s.svart===3){spillfeil(s,'SVART');hvil(s);s.okt=0;s.vent=[];s.klipp=[];return stopp('the picture is black',s)}}
     // Når det snart er fullt, stoppes alt mens det fortsatt er plass til å lagre økten ved siden av bitene.
