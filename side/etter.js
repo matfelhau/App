@@ -3,7 +3,7 @@
 let vSvar=null; // {id, f:(knapp fra 0, valg i listen eller '')}
 const winVarsel=(o,f)=>{if(!own||playing())return;vSvar={id:o.id,f};skall('varsel',JSON.stringify(o))},winBort=id=>{if(vSvar?.id!==id)return;vSvar=null;skall('varselbort',id)};
 // Svaret kan komme lenge etterpå. Vet vi ikke lenger hva det gjaldt, åpnes MAYA.
-function varselSvar(t){let o;try{o=JSON.parse(t)}catch{return}if(vSvar?.id!==o.id)return o.id==='okt'&&oktSvarSent(+o.a,typeof o.v==='string'?o.v:'')||desk.window.show();const f=vSvar.f;vSvar=null;if(!venterPåFil())f(+o.a,typeof o.v==='string'?o.v:'')}
+function varselSvar(t){let o;try{o=JSON.parse(t)}catch{return}if(aspSvar(o))return;if(vSvar?.id!==o.id)return o.id==='okt'&&oktSvarSent(+o.a,typeof o.v==='string'?o.v:'')||desk.window.show();const f=vSvar.f;vSvar=null;if(!venterPåFil())f(+o.a,typeof o.v==='string'?o.v:'')}
 
 /* Økta er ferdig */
 const oktNytt=new Map;let etter=null,spillkveld=null; // etter={n, lukket: når spillet ble borte, sagt}. spillkveld={L: snarveiene MAYA åpnet, t}.

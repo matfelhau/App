@@ -12,7 +12,10 @@ await p.keyboard.press('ArrowRight');await p.vent(200);await sjekk('neste pil');
 // Ruller du selv, går det bort.
 await p.mouse.move(640,200);await p.keyboard.press('ArrowRight');await p.vent(300);ok('hintet er der før du ruller',await syn());await p.mouse.wheel(0,-60);await p.vent(400);ok('ruller du selv, går hintet bort',!await syn());
 // Også rett etter piltasten. Musa kan havne over noe annet som har et hint, så det som sjekkes, er hintet til ruten du står på.
-await p.evaluate(()=>{for(const e of document.querySelectorAll('*'))if(e.scrollTop)e.scrollTop=0});await p.keyboard.press('ArrowLeft');await p.mouse.wheel(0,-60);await p.vent(500);ok('også rett etter piltasten',!await syn());
+await p.evaluate(()=>{for(const e of document.querySelectorAll('*'))if(e.scrollTop)e.scrollTop=0});await p.vent(300);
+// Hjulet kommer mens hintet fortsatt følger ruten, altså i samme øyeblikk som siden har rullet den inn. Fra prøven kan det komme før det, mens siden står øverst og ikke kan rulle opp. Da skal hintet stå.
+await p.e('(()=>{const f=()=>{const e=document.activeElement;let r=e.parentElement;while(r&&!r.scrollTop)r=r.parentElement;if(!r||!e.dataset.hp)return;document.removeEventListener("scroll",f,true);window.__fulgte=!!tipRull&&!$("tip").hidden;e.dispatchEvent(new WheelEvent("wheel",{bubbles:true,deltaY:-60}));const y=r.scrollTop;r.scrollTop-=60;window.__rullet=y-r.scrollTop};document.addEventListener("scroll",f,true)})()');
+await p.keyboard.press('ArrowLeft');await p.vent(500);ok('hintet fulgte ruten da hjulet kom, og siden rullet',await p.evaluate(()=>__fulgte&&__rullet>0),await p.evaluate(()=>[window.__fulgte,window.__rullet]));ok('også rett etter piltasten',!await syn());
 // Tab inn på raden.
 await p.evaluate(R=>{const a=document.querySelector(R+'[tabindex="0"]'),L=[...document.querySelectorAll('a[href],button,input,select,[tabindex="0"]')].filter(e=>e.tabIndex===0&&e.getClientRects().length&&!e.disabled&&a.compareDocumentPosition(e)&2);L.at(-1).focus({preventScroll:true})},R);await utenfor();await p.vent(200);await p.keyboard.press('Tab');await p.vent(300);await sjekk('Tab: raden rulles inn, og hintet står ved ruten');
 ok('ingen feil',!p.feil.length,p.feil);await b.close();console.log(pass+' ok '+feil+' feil');process.exit(feil?1:0);`;

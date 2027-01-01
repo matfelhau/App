@@ -97,10 +97,10 @@ const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
 /* ---------- Fanen ---------- */
 function ayNaa(){
-  ayLes();ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length,deg=v==='deg';
+  ayLes();ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length&&!beP.length,deg=v==='deg';
   const alle=[...K.vent,...K.jobb,...K.tur,...K.stopp,...K.selv,...K.lest,...K.lagt],sok=csPaa(),topp=`<div class="ayn">${csFelt()}${aiKn()}${ayPanel?ayFastPanel(G):''}</div>`;if(sok)return`<section class="ay">${topp}${csVis()}</section>`;
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
-  return`<section class="ay">${topp}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):v==='tavle'?ayTavle(K):aprNaa(K)}</section>${rolig&&!deg?aiRolig():''}`;
+  return`<section class="ay">${topp}${v?beListe():''}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):v==='tavle'?ayTavle(K):aprNaa(K)}</section>${rolig&&!deg?aiRolig():''}`;
 }
 let ayFor=new Map,ayForVis='';
 // Radene på Now og i et prosjekt, og overskriftene over dem.
