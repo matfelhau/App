@@ -1,40 +1,39 @@
-nychat-app-test
-nychat-grense-app-test
-aisok-app-test
-flyttet-app-test
-idemapper-app-test
-utkast-app-test
-kopislett-app-test
-hoyo-app-test
-nte-app-test
-starte-app-test stier
-tastatur-app-test
-svarvarsel-app-test
-itide-app-test events
-nychat-app-test
-nychat-grense-app-test
-aisok-app-test
-flyttet-app-test
-idemapper-app-test
-utkast-app-test
-kopislett-app-test
-hoyo-app-test
-nte-app-test
-starte-app-test stier
-tastatur-app-test
-svarvarsel-app-test
-itide-app-test events
-nychat-app-test
-nychat-grense-app-test
-aisok-app-test
-flyttet-app-test
-idemapper-app-test
-utkast-app-test
-kopislett-app-test
-hoyo-app-test
-nte-app-test
-starte-app-test stier
-tastatur-app-test
-svarvarsel-app-test
-itide-app-test events
-feil-app-test nychat
+les-ko-app-test
+tale-app-test
+valg394 kopisjekk
+les-app-test
+tale-kom-app-test
+automatic-app-test
+sky-app-test
+start395-app-test
+plass-app-test
+sangomslag-app-test
+borte-app-test
+valg394 laas
+valg394 slettlaas
+les-ko-app-test
+tale-app-test
+valg394 kopisjekk
+les-app-test
+tale-kom-app-test
+automatic-app-test
+sky-app-test
+start395-app-test
+plass-app-test
+sangomslag-app-test
+borte-app-test
+valg394 laas
+valg394 slettlaas
+les-ko-app-test
+tale-app-test
+valg394 kopisjekk
+les-app-test
+tale-kom-app-test
+automatic-app-test
+sky-app-test
+start395-app-test
+plass-app-test
+sangomslag-app-test
+borte-app-test
+valg394 laas
+valg394 slettlaas
