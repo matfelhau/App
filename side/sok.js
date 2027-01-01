@@ -59,7 +59,8 @@ function finnTreff(m,q){
     ['Artists',artTreff(n=>m(n)||!!qn&&sokNavn(n).t.includes(qn))],['Achievements',prTreff(m)],['Screenshots',sbTreff(m)],['Pages and settings',[...SOKSIDER().map((p,i,A)=>[p,m(p[0])||p[0]==='Arcade'&&m('Challenges')||p[0]==='World'&&m('Across Norway')?3:A.findIndex(x=>x[0]===p[0])===i?sokSideord(p[0],qb):0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([[n,i,h,f]])=>[sokSy(i),n,h,f]),...I.map(([,[n,d]])=>[sokSy('settings'),n,d?'Settings, '+d:'Settings',tilInnst(n,d)])].slice(0,4)]].filter(g=>g[1].length);
   // «lys» er et helt ord for Appearance, men bare midt inne i «Disco Elysium». Da står innstillingen først. Det samme gjelder en side som heter akkurat det, som AI.
   const K=idOrdL(q),helt=q.length>2&&I[0]?.[0]<3&&K.every(o=>I[0][1].slice(2,4).flat().includes(o)),starter=g=>g[0]!=='Your word'&&g[1].some(h=>idOrdL(h[1]).some(w=>w.startsWith(K[0])));
-  const P=ut.at(-1);return P?.[0]==='Pages and settings'&&(helt&&P[1][0][2].startsWith('Settings')||likt(P[1][0][1])===likt(q))&&!ut.slice(0,-1).some(g=>g[0]==='Your word'||starter(g))?[P,...ut.slice(0,-1)]:ut;
+  // «league» er hele navnet på League, men bare det siste ordet i «Rocket League». Et spill som begynner med det, som League of Legends, står fortsatt først.
+  const P=ut.at(-1),side=likt(P?.[1][0]?.[1]||'')===likt(q),foer=ut.slice(0,-1);return P?.[0]==='Pages and settings'&&(side||helt&&P[1][0][2].startsWith('Settings'))&&!foer.some(g=>g[0]==='Your word'||(side?g[1].some(h=>likt(h[1]).startsWith(likt(q))):starter(g)))?[P,...ut.slice(0,-1)]:ut;
 }
 /* ---------- På nettet. Ingenting sendes ut før du velger raden. ---------- */
 const SOKNETT=[['YouTube','https://www.youtube.com/results?search_query='],['Google','https://www.google.com/search?q='],['Reddit','https://www.reddit.com/search/?q=']],sokNettR=q=>SOKNETT.map(([n,u])=>[ico(n),n,'',()=>launch({n,u:u+encodeURIComponent(q)})]);
