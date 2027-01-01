@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:19:00Z",
+ "updated": "2027-01-01T05:19:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.209.0, where you can ask Claude and Codex at once",
-   "updated": "2027-01-01T04:28:33Z",
+   "status": "idle",
+   "doing": "0.209.0 is out",
+   "updated": "2027-01-01T05:19:24Z",
    "log": [
+    [
+     "working",
+     "Testing 0.209.0, where you can ask Claude and Codex at once",
+     "2027-01-01T04:28:33Z"
+    ],
     [
      "idle",
      "0.208.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.205.0, where muted music no longer counts",
      "2027-01-01T01:50:42Z"
-    ],
-    [
-     "idle",
-     "0.204.0 is out",
-     "2026-12-31T20:51:16Z"
     ]
    ]
   },
