@@ -1,5 +1,7 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
 const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem,dialog,powerMonitor}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
+// Den offentlige delen av nøkkelen Claude i skyen signerer oppgaver med. Er den tom, spørres du om hver oppgave (skysjef.js).
+const SKYNOKKEL='';
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
@@ -90,7 +92,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','sjef.js','sletter.js','prosjektkopi.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','ntenavn.js','typeikon.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','vindusplass.js','ideer.js','minide.js','grokfunn.js','endringer.js','utkast.js','mappeflytt.js','sky.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','sjef.js','skysjef.js','sletter.js','prosjektkopi.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','ntenavn.js','typeikon.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','vindusplass.js','ideer.js','minide.js','grokfunn.js','endringer.js','utkast.js','mappeflytt.js','sky.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
@@ -1049,7 +1051,8 @@ while($true){
     aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
     for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())
   }
-  const sjef=aichat?.SJEF?last('sjef.js',{A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
+  const skysjef=aichat?.SJEF?last('skysjef.js',{A:aichat.SJEF,nokkel:SKYNOKKEL,spiller:()=>spiller||spillApent,minide:{mappe:async()=>minide?minide.mappe():'',hent:async t=>minide?minide.hent(t):'uten',klar:async()=>minide?.klar()}}):null;
+  const sjef=aichat?.SJEF?last('sjef.js',{sky:skysjef,A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
   const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
