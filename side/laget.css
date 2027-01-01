@@ -176,7 +176,7 @@
 #lagr.lt-r .lt-hl button:hover{background:var(--fill)}
 #lagr .lt-hl b{display:block;font-weight:500;font-size:15px;line-height:21px}
 #lagr .lt-hl small{display:block;color:var(--mid);font-size:13.5px}
-#lagr .lt-tett .lt-hl button{min-height:42px!important}
+#lagr.lt-r .lt-hl.lt-mange button{height:var(--rh);min-height:0;padding:0 8px}#lagr .lt-hl.lt-mange b{line-height:18px}#lagr .lt-hl.lt-mange small{font-size:13px;line-height:17px}#lagr .lt-hl.lt-en small{display:none}#lagr .lt-hl.lt-en .lt-ti{--s:20px}
 #lagr .lt-inni .lt-mid .lt-ti{display:grid!important;justify-content:stretch!important;place-items:center!important}
 #lagr.lt-r .lt-nd.lt-opp .lt-kl svg{color:#fff!important}
 #lagr .lt-liten.lt-inni{height:404px}
