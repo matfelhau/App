@@ -9,11 +9,13 @@ let kdrFilt='',kdrBunn=false;const kdrMer=new Set,kdrSyn=new Set;
 const KDRHER=new Map(Object.entries(KDRSTED).map(([n,s])=>[likt(n),s])),kdrSted=n=>KDRHER.get(likt(gachaInfo(n)?.[0]||navnEkte(n)))||{},kdrSlutt=x=>x.bt||(x.b?+from(pluss(x.b,1)):0),kdrOver=x=>!!x.b&&kdrSlutt(x)<=Date.now(),kdrDager=x=>x.b?until(x.b):99;
 const KDRPROVE=()=>gqSpill().slice(0,2).flatMap((n,g)=>[['SAMPLECODE','60 Gems, 5,000 Gold',1,20],['ANOTHERONE','30 Gems',3,2],['THIRDSAMPLE','10,000 Gold, 3 Books',12,0]].map(([k,t,f,b])=>({i:`kode-prove${g}-${k}`,spill:n,k,n:t,t:Date.now()-f*864e5,b:b?key(dayAt(-b)):'',bt:0})));
 const kdrB=()=>loggObj(store.koder)?store.koder:{},kdrBrukt=i=>Number.isFinite(kdrB()[i]?.[0]);
+// Skriver Grok navnet på spillet på to måter, er koden likevel én. Den du har krysset av, går foran, så den aldri kommer tilbake som ny.
+const kdrEn=K=>{const M=new Map;for(const x of K){const k=x.k.toLowerCase(),f=M.get(k);if(!f||kdrBrukt(x.i)&&!kdrBrukt(f.i))M.set(k,x)}return[...M.values()]};
 // [spillet hos deg, kodene]. Et spill du ikke har, har skjult eller har tatt bort fra Gacha, er ikke med.
 function kdrAlle(){
   const L=(demo?KDRPROVE():gnFunn('kode')).filter(x=>KDRKODE.test(x.k)),M=new Set(L.map(x=>x.i)),nå=Date.now();
   for(const[i,r]of Object.entries(kdrB()))if(!M.has(i)&&Array.isArray(r)&&nå-r[0]<KDRBORTE&&KDRKODE.test(r[1])&&typeof r[2]==='string'&&typeof r[3]==='string'&&r[4]>0)L.push({i,k:r[1],n:r[2],spill:r[3],t:r[4],b:DATO.test(r[5])?r[5]:'',bt:0});
-  return gqOrden().map(n=>[n,L.filter(x=>gkfSamme(x.spill,n))]).filter(([,K])=>K.length);
+  return gqOrden().map(n=>[n,kdrEn(L.filter(x=>gkfSamme(x.spill,n)))]).filter(([,K])=>K.length);
 }
 // De som snart går ut, står først, så de aldri ligger bak «Show more». Ellers de nyeste.
 const kdrSnart=x=>kdrDager(x)<4,kdrIgjen=K=>K.filter(x=>!kdrBrukt(x.i)&&!kdrOver(x)).sort((a,b)=>kdrSnart(b)-kdrSnart(a)||(kdrSnart(a)?kdrSlutt(a)-kdrSlutt(b):0)||b.t-a.t),kdrNy=x=>!demo&&Date.now()-x.t<KDRNY&&!gnErSett(x.i);
@@ -43,12 +45,14 @@ document.addEventListener('scroll',kdrPaaSkjermen,{capture:true,passive:true});
 addEventListener('hashchange',()=>{if(location.hash!=='#koder'&&kdrSyn.size){for(const i of kdrSyn)gnSett(i);kdrSyn.clear()}});
 const KDRDO={
   kdrfilt:n=>{kdrFilt=n||'';draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;draw()},
-  kdralle:n=>{const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);draw()},
+  kdralle:n=>{if(dobbelt())return;const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);draw()},
   kdrbrukt:i=>{
-    const f=kdrFinn(i);if(!f||venterPåFil())return;if(kdrBrukt(i)){kdrFjern([i]);save();return draw()}
+    // Det andre trykket i et dobbelttrykk, og et trykk mens raden er på vei bort, gjelder ikke.
+    if(dobbelt()||document.querySelector(`.kdrr[data-vekk][data-kdr="${CSS.escape(i)}"]`))return;
+    const f=kdrFinn(i);if(!f||venterPåFil())return;if(kdrBrukt(i)){const før=kdrB()[i];kdrFjern([i]);undone=()=>{store.koder={...kdrB(),[i]:før}};save();say(`${f[1].k} is not marked as used.`,true);return draw()}
     const K=()=>[...document.querySelectorAll('.kdrr:not(.kdrb) .kdrk')],nr=K().findIndex(e=>e.dataset.id===i),r=K()[nr]?.closest('li'),fokus=K()[nr]===document.activeElement,ferdig=()=>{if(page!=='koder')return;draw();if(fokus)(K()[Math.min(nr,K().length-1)]||document.querySelector('.kdrv'))?.focus({preventScroll:true})};
     kdrMerk([f[1]],`${f[1].k} is marked as used.`);if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return ferdig();
-    r.querySelector('.kdrk').setAttribute('aria-pressed','true');r.style.overflow='hidden';r.animate([{height:r.offsetHeight+'px',opacity:1},{height:r.offsetHeight+'px',opacity:1,offset:.5},{height:0,minHeight:0,paddingBlock:0,opacity:0}],{duration:520,easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'}).finished.then(ferdig,()=>{});
+    r.querySelector('.kdrk').setAttribute('aria-pressed','true');r.dataset.vekk='';r.style.overflow='hidden';r.animate([{height:r.offsetHeight+'px',opacity:1},{height:r.offsetHeight+'px',opacity:1,offset:.5},{height:0,minHeight:0,paddingBlock:0,opacity:0}],{duration:520,easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'}).finished.then(ferdig,()=>{});
   },
   kdrkopi:i=>{const f=kdrFinn(i);if(f)kdrKopi(f[1].k,`${f[1].k} is copied.`)},
   kdrapne:i=>{const f=kdrFinn(i);if(!f)return;const s=kdrSted(f[0]),k=f[1].k;if(!s.u)return;kdrKopi(k,`${k} is copied.`);launch({n:`the code page for ${vis(f[0])}`,u:s.u+(s.k?'?code='+encodeURIComponent(k):'')})}
