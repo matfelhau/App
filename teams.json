@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:54:49Z",
+ "updated": "2027-01-01T22:58:56Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Checking how pages handle wrong answers from a store",
-   "updated": "2027-01-01T22:52:06Z",
+   "doing": "Keeping prices and dates right when a store answers wrong",
+   "updated": "2027-01-01T22:58:55Z",
    "log": [
+    [
+     "working",
+     "Checking how pages handle wrong answers from a store",
+     "2027-01-01T22:52:06Z"
+    ],
     [
      "waiting",
      "Four chosen sketches built, with Test now",
@@ -472,11 +477,6 @@
      "working",
      "Moving games in the queue from their own page, then Screenshots and League",
      "2027-01-01T19:41:28Z"
-    ],
-    [
-     "working",
-     "Building the Codes page, and making Library easier to use",
-     "2027-01-01T17:51:22Z"
     ]
    ]
   },
