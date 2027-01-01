@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:37:40Z",
+ "updated": "2027-01-01T23:44:20Z",
  "teams": [
   {
    "id": "development",
@@ -631,10 +631,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Tested the new fix for approvals in Codex. It needs a few more changes before it goes out",
-   "updated": "2027-01-01T23:25:10Z",
-   "next": "Test it again when it is ready",
+   "doing": "Tested the third version of the fix for approvals in Codex. Almost there, one gap left",
+   "updated": "2027-01-01T23:44:19Z",
+   "next": "Test the last change",
    "log": [
+    [
+     "waiting",
+     "Tested the new fix for approvals in Codex. It needs a few more changes before it goes out",
+     "2027-01-01T23:25:10Z"
+    ],
     [
      "waiting",
      "Checked the fix for approvals in Codex. It needs one more change before it goes out",
@@ -679,11 +684,6 @@
      "waiting",
      "The next tasks for Codex wait for a small update tonight",
      "2027-01-01T19:51:25Z"
-    ],
-    [
-     "waiting",
-     "Codex's work from today is checked and sent on. The next eight tasks are ready",
-     "2027-01-01T18:53:53Z"
     ]
    ]
   },
