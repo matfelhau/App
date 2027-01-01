@@ -64,7 +64,7 @@ function prisTikk(){
   const T=document.querySelector('[data-tjent]'),v=T&&tjenerNaa(pSist.g);if(v)T.textContent=tjentTall(v.sum);
 }
 // Klokka går bare mens et slikt tall vises.
-let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
+let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(()=>medBuf(prisTikk),1000)};
 /* ---------- Dagen i dag, og handlene ---------- */
 // Første dagen et spill er på børsen. Da begynner dagen når det først ble spilt.
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&(P.length===1||K.fra?.get(g)===P.length-1)};
