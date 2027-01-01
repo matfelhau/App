@@ -30,7 +30,8 @@ const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+
 // Klokka på PC-en står bak dagene som alt er målt. Da er prisene fra en annen tid, og ingenting kan kjøpes, selges eller lånes. Én dag foran kan være en reise eller en klokke som var feil, så det må være minst tre.
 // En handel litt fram i tid sier det samme, ellers kunne klokka stilles fram og tilbake om igjen. Er den over fire dager fram, var det klokka som sto feil da, og markedet låses ikke for det.
 const klBak=(nå=Date.now())=>{if(handler().some(h=>h[0]>nå+36e5&&h[0]<nå+3456e5))return true;const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.',false,'Undo',{slag:'feil'}),true);
-function handle(g,a,K=kurser()){const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
+// Gikk det konkurs ved midnatt, er andelene alt tapt, også før sjekken har skrevet raden. Et salg da ville tatt dem to ganger, og et kjøp ville gått til prisen fra i går.
+function handle(g,a,K=kurser()){if(knBorte(K,g)){knSist=0;knSjekk();return false}const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
 // Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står. Utbytte som ble coins, har ingen andeler og røres ikke.
 function mkSplitt(gjor){
   const H=handler().map(h=>[h,h[1]]);if(demo||!H.length)return gjor();const K=kurser();gjor();const N=kurser(),M=new Set(handler());
