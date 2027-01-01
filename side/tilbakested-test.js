@@ -1,6 +1,6 @@
 // Tilbake og fram går dit du var (sted.js): samme sted på siden, samme fane, filter og søk, og like mange rader åpne. Fra menyen, søket og en vanlig lenke begynner siden øverst. Alt er oppdiktet. Kjør etter build.py: node side/tilbakested-test.js [bare denne delen]
 // Verktøyene er de samme som i veiene-test.js.
-const fs=require('fs'),felles=fs.readFileSync(__dirname+'/veiene-test.js','utf8'),hit=felles.indexOf('\nconst DELER={');if(hit<0)throw Error('veiene-test.js har fått en annen form');
+const fs=require('fs'),felles=fs.readFileSync(__dirname+'/veiene-test.js','utf8').replace(/\r/g,''),hit=felles.indexOf('\nconst DELER={');if(hit<0)throw Error('veiene-test.js har fått en annen form');
 const deler=String.raw`
 const MANGE=Array.from({length:90},(_,i)=>'Game '+String.fromCharCode(65+i%26)+i),ART=Array.from({length:140},(_,i)=>'Artist '+i);
 function mye(x={}){
