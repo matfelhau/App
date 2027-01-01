@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:27:20Z",
+ "updated": "2027-01-01T07:27:25Z",
  "teams": [
   {
    "id": "development",
@@ -186,9 +186,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "A sketch of songs on your clips is ready",
-   "updated": "2027-01-01T07:12:41Z",
+   "doing": "A sketch of limits for the AI boss is ready",
+   "updated": "2027-01-01T07:27:24Z",
    "log": [
+    [
+     "waiting",
+     "A sketch of songs on your clips is ready",
+     "2027-01-01T07:12:41Z"
+    ],
     [
      "idle",
      "The quiet project page goes to building",
@@ -233,11 +238,6 @@
      "waiting",
      "New motion for the AI team views is ready to look at",
      "2027-01-01T03:55:03Z"
-    ],
-    [
-     "working",
-     "Making the views of the AI team move better",
-     "2027-01-01T03:51:15Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
