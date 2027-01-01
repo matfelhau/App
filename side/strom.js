@@ -40,7 +40,7 @@ const stAapen=()=>page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
 async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
   try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først);for(const s of stSender())if(!stBilde.has('rute:'+s.l))stBildet('rute',s.l)}
-  catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(18e5,6e4*2**stTry);if(k==='igjen'||k==='mangler'){stInfo={paa:false};stLive=null}}}
+  catch(e){if(g!==stRunde)return;const k=stKode(e);if(k!=='spill'){stFeil=k;stTry++;stNeste=Date.now()+Math.min(k==='nett'?3e5:18e5,6e4*2**Math.min(stTry,9));if(k==='igjen'||k==='mangler'){stInfo={paa:false};stLive=null}}}
   finally{if(g===stRunde)stHenter=false}soft();
 }
 // Det som ble hentet sist, ligger på PC-en og vises med en gang. Det nye hentes bak.
@@ -57,6 +57,8 @@ function stTikk(){
   if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
 setInterval(stTikk,1e4);
+// Er nettet tilbake, spørres Twitch med en gang, om ikke et spill er foran.
+addEventListener('online',()=>{if(stFeil==='nett'){stNeste=0;stTikk()}});
 // Første gang så snart dataene er lest, ikke ti sekunder etter.
 const stFørst=setInterval(()=>{if(!own||demo||!loaded)return;clearInterval(stFørst);if(!stInfo)stTikk()},300);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
