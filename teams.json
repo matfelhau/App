@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T17:31:22Z",
+ "updated": "2027-01-01T17:32:58Z",
  "teams": [
   {
    "id": "development",
@@ -183,10 +183,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "The Codes page is being built",
-   "updated": "2027-01-01T17:20:36Z",
+   "status": "working",
+   "doing": "Helpers are looking for the best improvements, one page each",
+   "updated": "2027-01-01T17:32:56Z",
    "log": [
+    [
+     "idle",
+     "The Codes page is being built",
+     "2027-01-01T17:20:36Z"
+    ],
     [
      "waiting",
      "Waits for pictures of the Codes page",
@@ -231,11 +236,6 @@
      "waiting",
      "A sketch of songs on your clips is ready",
      "2027-01-01T07:12:41Z"
-    ],
-    [
-     "idle",
-     "The quiet project page goes to building",
-     "2027-01-01T06:45:36Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
