@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:19:28Z",
+ "updated": "2027-01-01T05:27:41Z",
  "teams": [
   {
    "id": "development",
@@ -603,11 +603,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Codex is working on the next round",
-   "updated": "2027-01-01T04:41:19Z",
-   "next": "Review the fixes as they arrive",
+   "status": "working",
+   "doing": "Reviewing the fixes from Codex",
+   "updated": "2027-01-01T05:27:40Z",
    "log": [
+    [
+     "waiting",
+     "Codex is working on the next round",
+     "2027-01-01T04:41:19Z"
+    ],
     [
      "waiting",
      "The tests from Codex are out, the next round is ready",
@@ -652,11 +656,6 @@
      "idle",
      "The combined review of today's fixes is delivered",
      "2026-12-30T17:26:36Z"
-    ],
-    [
-     "working",
-     "Reading all of today's changes together with fresh eyes",
-     "2026-12-30T16:51:32Z"
     ]
    ]
   },
