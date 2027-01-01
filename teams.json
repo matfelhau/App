@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:46:36Z",
+ "updated": "2027-01-01T18:51:14Z",
  "teams": [
   {
    "id": "development",
@@ -65,11 +65,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Improving Overview, Gacha, Sessions, Stats, Spending and Settings",
-   "updated": "2027-01-01T17:51:21Z",
-   "next": "Testing it all together",
+   "doing": "Testing the improved Overview, Gacha, Sessions, Stats, Spending and Settings together",
+   "updated": "2027-01-01T18:51:10Z",
+   "next": "The new Overview that was chosen",
    "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Improving Overview, Gacha, Sessions, Stats, Spending and Settings",
+     "2027-01-01T17:51:21Z"
+    ],
     [
      "idle",
      "The page fixes are out in 0.214.0",
@@ -114,11 +119,6 @@
      "working",
      "Giving empty pages across MAYA a nicer look",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "waiting",
-     "Dailies message updates at once, with testers",
-     "2027-01-01T06:43:01Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,11 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Checked clips and character pages",
-   "updated": "2027-01-01T18:34:22Z",
-   "next": "Codes page",
+   "status": "working",
+   "doing": "Testing the music changes for the next version",
+   "updated": "2027-01-01T18:51:10Z",
+   "next": "The Codes page",
    "log": [
+    [
+     "idle",
+     "Checked clips and character pages",
+     "2027-01-01T18:34:22Z"
+    ],
     [
      "idle",
      "Checked the faster start",
@@ -175,11 +180,6 @@
      "idle",
      "Approved 0.213.0",
      "2027-01-01T11:54:57Z"
-    ],
-    [
-     "working",
-     "Testing Claude in the cloud as boss before 0.213.0 goes out",
-     "2027-01-01T11:51:06Z"
     ]
    ]
   },
@@ -306,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Keeping every team busy with improvements",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Waiting for the first answer from the cloud boss, and keeping every team busy",
+   "updated": "2027-01-01T18:51:10Z",
    "log": [
+    [
+     "working",
+     "Keeping every team busy with improvements",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "working",
      "Preparing the first task from Claude in the cloud",
@@ -353,11 +358,6 @@
      "working",
      "Coordinating the next release",
      "2026-12-31T16:51:09Z"
-    ],
-    [
-     "waiting",
-     "0.202.0 is out",
-     "2026-12-31T12:51:18Z"
     ]
    ]
   },
@@ -365,10 +365,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Making Game Market quicker to use and checking that the coins add up",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Improving Game Market, and adding what each game has earned",
+   "updated": "2027-01-01T18:51:10Z",
    "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Making Game Market quicker to use and checking that the coins add up",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "idle",
      "Game Market opens faster after midnight, out in 0.214.0",
@@ -413,11 +418,6 @@
      "idle",
      "The Progress tab is approved for 0.211.0",
      "2027-01-01T05:51:13Z"
-    ],
-    [
-     "working",
-     "Testing the new Progress tab for MAYA",
-     "2027-01-01T04:51:23Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -485,9 +485,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Improving Stats and Characters while the Clips and reading fixes are tested",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Teaching MAYA to read three more games",
+   "updated": "2027-01-01T18:51:10Z",
    "log": [
+    [
+     "working",
+     "Improving Stats and Characters while the Clips and reading fixes are tested",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "waiting",
      "Recordings that were never read are kept, out in 0.214.0. The rest waits for a quiet PC",
@@ -532,11 +537,6 @@
      "idle",
      "Reading Brown Dust 2 from recordings is out in 0.207.0",
      "2027-01-01T03:51:15Z"
-    ],
-    [
-     "waiting",
-     "The Brown Dust 2 page and the Backblaze fix are with testing",
-     "2027-01-01T02:51:21Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,11 +545,16 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Making MAYA and its repo one project, so the cloud boss can be chosen",
-   "updated": "2027-01-01T17:51:22Z",
-   "next": "Quicker answers to chats",
-   "version": "0.214.1",
+   "doing": "Testing the improved AI, Torn, PC time, Team and Performance pages together",
+   "updated": "2027-01-01T18:51:10Z",
+   "next": "Questions shown right on the AI page",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Making MAYA and its repo one project, so the cloud boss can be chosen",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "waiting",
      "AI, Torn, PC time and Performance fixes are approved and wait for the next version",
@@ -594,11 +599,6 @@
      "working",
      "Testing that Claude in the cloud can be the boss",
      "2027-01-01T09:09:54Z"
-    ],
-    [
-     "working",
-     "Testing the choice of how much the AI boss can use",
-     "2027-01-01T08:51:21Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -607,9 +607,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Reading what Codex delivered today",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Testing what Codex delivered on Windows",
+   "updated": "2027-01-01T18:51:10Z",
+   "next": "The next round for Codex",
    "log": [
+    [
+     "working",
+     "Reading what Codex delivered today",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "working",
      "Codex is back at work on the tests and the main program",
@@ -654,11 +660,6 @@
      "working",
      "Reviewing the fixes from Codex",
      "2027-01-01T05:27:40Z"
-    ],
-    [
-     "waiting",
-     "Codex is working on the next round",
-     "2027-01-01T04:41:19Z"
     ]
    ]
   },
@@ -666,9 +667,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Making the way to a song shorter, and checking playback and voice",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Adding Play at the top of artist and song pages",
+   "updated": "2027-01-01T18:51:10Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Making the way to a song shorter, and checking playback and voice",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "waiting",
      "Music page fixes are approved and wait for the next version",
@@ -713,11 +720,6 @@
      "working",
      "Fixed five mistakes in Stats, Compare and All stats, running the last tests",
      "2026-12-30T18:52:37Z"
-    ],
-    [
-     "working",
-     "Checking that numbers match across Stats, Compare and All stats",
-     "2026-12-30T17:51:30Z"
     ]
    ]
   },
@@ -725,9 +727,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Going through MAYA page by page to remove jumps and blinks",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Testing smoother Library, Stats, Game Market and Gacha pages together",
+   "updated": "2027-01-01T18:51:10Z",
+   "next": "AI and Music",
    "log": [
+    [
+     "working",
+     "Going through MAYA page by page to remove jumps and blinks",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "idle",
      "Small windows say what a slow start waits for, out in 0.214.0",
@@ -772,11 +780,6 @@
      "waiting",
      "Opening HoYoPlay on the right game is with testing",
      "2027-01-01T02:51:21Z"
-    ],
-    [
-     "working",
-     "Checking whether small windows stay empty during a slow start",
-     "2027-01-01T01:52:37Z"
     ]
    ]
   }
