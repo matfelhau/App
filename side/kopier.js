@@ -1,6 +1,6 @@
 /* Kopiene MAYA tar av et prosjekt i git før hver oppgave fra AI-sjefen, og veien tilbake (program/src/prosjektkopi.js). Settes inn foran start.js av build.py. */
 // KOP: prosjektet og kopiene, [{id: når den ble tatt, slag: 'oppgave' eller 'tilbake', n: antall filer, U: det som ikke er med, [[navn, hvorfor]]}].
-const KOP={w:'',L:[]},KOPU={stor:'too big',laast:'couldn’t be read',lenke:'a shortcut',navn:'a name MAYA can’t save',dyp:'too many folders deep',mange:'and more'};
+const KOP={w:'',L:[]},KOPU={stor:'too big',laast:'couldn’t be read',lenke:'a shortcut',navn:'a name MAYA can’t save',dyp:'too many folders deep',ute:'its Git history is outside the project',mange:'and more'};
 async function kopHent(w){let L;try{L=JSON.parse(await desk.fs.readFile('prosjektkopi:'+w))}catch{return false}L=(Array.isArray(L)?L:[]).filter(x=>x&&/^\d{13}$/.test(x.id)).map(x=>({...x,U:(Array.isArray(x.U)?x.U:[]).filter(u=>Array.isArray(u)&&typeof u[0]==='string')}));const ny=KOP.w!==w||JSON.stringify(KOP.L)!==JSON.stringify(L);KOP.w=w;KOP.L=L;return ny}
 const kopNaar=t=>key(+t)===key(Date.now())?klok(+t):`${new Date(+t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${klok(+t)}`;
 const kopRader=w=>KOP.w!==w||!KOP.L.length?'':`<h3>Copies of the project</h3>${KOP.L.slice(0,5).map(x=>`<div class="lt-rd kop-r"><span>${x.slag==='tilbake'?'Before you went back':'Before a task'}, ${kopNaar(x.id)}</span><button class="bt" data-do="kopse" data-id="${x.id}" aria-label="Look at the copy from ${kopNaar(x.id)}">Look</button></div>`).join('')}`;
