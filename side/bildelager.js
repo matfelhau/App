@@ -13,7 +13,7 @@ const bilMerke=u=>{let h=5381;for(let i=0;i<u.length;i+=7)h=(h*33^u.charCodeAt(i
 const bilFinnes=async()=>localStorage.getItem(BILN)==='1'||(await indexedDB.databases()).some(d=>d.name===BILN);
 // Bildene leses med en gang siden lastes, mens dataene også leses. Tallene venter bare på dem siden viste først sist gang den ble åpnet (F i raden __t: {side:[nøkkel]}, og S er siden MAYA startet på sist), for alle sammen tok over et halvt sekund med mange spill. Resten leses etterpå, og det siden spør om, går foran.
 // BILK er det som ligger i lageret, men ikke er lest ennå. Det hentes aldri på nytt, og ingenting skrives før alt er lest (bilHel).
-const BILK=new Set,BILN2=new Set,BILF=new Map;let bilHel=false,bilFt=0,bilFs='',bilStart='';
+const BILK=new Set,BILN2=new Set,BILF=new Map;let bilUlest=0/* Hvor mange ganger siden har bedt om et bilde som ikke er lest. */,bilHel=false,bilFt=0,bilFs='',bilStart='';
 const bilLes=async(d,L,T,gang)=>{const s=d.transaction('b').objectStore('b');
   await Promise.all((await Promise.all(L.map(k=>bilSpor(s.get(k))))).map(async(r,j)=>{const k=L[j];let lest=false;
     if(r&&typeof r.u==='string'&&/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u)){const i=new Image,m=Array.isArray(T[k])?T[k]:[],n=r.u.length;lest=await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u});i.onload=i.onerror=null;r.u='';
@@ -29,7 +29,7 @@ const bilResten=async(d,T,gang)=>{
 const bilKlar=(async()=>{const gang=bilGang;
   try{if(!await bilFinnes()){bilHel=true;return}const d=await bilAapne(),les=f=>bilSpor(f(d.transaction('b').objectStore('b'))),t=await les(s=>s.get('__t')),T=t?.T||{};ikInn((await les(s=>s.get('__i')))?.L);
     for(const k of await les(s=>s.getAllKeys()))if(!k.startsWith('__'))BILK.add(k);
-    const kjent=t?.F&&typeof t.F==='object';if(kjent)for(const n in t.F)if(Array.isArray(t.F[n]))BILF.set(n,new Set(t.F[n].slice(0,BILFMAKS)));const F=kjent?[...BILF.get(location.hash.slice(1).split('/')[0])||BILF.get(t.S)||[]].filter(k=>BILK.has(k)):null;if(F?.length)await bilLes(d,F,T,gang);const R=bilResten(d,T,gang);if(!F)await R;
+    const kjent=t?.F&&typeof t.F==='object';if(kjent)for(const n in t.F)if(Array.isArray(t.F[n])&&t.F[n].length)BILF.set(n,new Set(t.F[n].slice(0,BILFMAKS)));/* Er siden ikke kjent, leses de sist brukte først. */const F=kjent?[...BILF.get(location.hash.slice(1).split('/')[0]||t.S)||[...BILK].sort((a,b)=>(+T[b]?.[0]||0)-(+T[a]?.[0]||0)).slice(0,60)].filter(k=>BILK.has(k)):null;if(F?.length)await bilLes(d,F,T,gang);const R=bilResten(d,T,gang);if(!F)await R;
   }catch{BILK.clear();bilHel=true}
 })();
 // Alle ikonene, skrevet samlet når noe er endret, aldri mens et spill er foran.
@@ -60,8 +60,8 @@ async function bilSkriv(){
 // «Delete everything»: bildene og numrene på spillene går også, og et bilde som var på vei inn, skrives ikke etterpå.
 async function bilTom(){bilStopp=true;bilGang++;clearTimeout(bilIkT);bilIkT=0;ikTom();kxlM=null;KXLKO.clear();bilNy.clear();BILI.clear();BILX.clear();BILK.clear();BILN2.clear();BILF.clear();bilEndret=false;try{if(!await bilFinnes())return;localStorage.removeItem(BILN);const t=(await bilAapne()).transaction('b','readwrite').objectStore('b');await bilSpor(t.clear())}catch{}}
 const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})].filter(x=>x?.s).map(x=>'vare:'+x.s));
-// Det siden ber om det første sekundet etter at den er åpnet, leses først neste gang MAYA starter der. De siste står sist, og er det for mange, ryker de eldste.
-function bilForst(k,alltid){const nå=performance.now();if(bilFs!==page){bilFs=page;bilFt=nå+1e3;bilStart||=page}if(!alltid&&nå>bilFt)return;let S=BILF.get(page);if(!S)BILF.set(page,S=new Set);S.delete(k);S.add(k);if(S.size>BILFMAKS)S.delete(S.values().next().value)}
+// Det siden ber om det første sekundet etter at den er åpnet og dataene er lest, leses først neste gang MAYA starter der. De siste står sist, og er det for mange, ryker de eldste.
+function bilForst(k,alltid){if(!loaded)return;const nå=performance.now();if(bilFs!==page){bilFs=page;bilFt=nå+1e3;bilStart||=page}if(!alltid&&nå>bilFt)return;let S=BILF.get(page);if(!S)BILF.set(page,S=new Set);S.delete(k);S.add(k);if(S.size>BILFMAKS)S.delete(S.values().next().value)}
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
 function bilFra(k){const i=BILI.get(k),x=BILX.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);if(x){x[1]=Date.now();bilEndret=true;bilSnart()}}return i||null}
 // Har bildet ligget her i mindre enn en uke, vises det uten å spørre på nytt. Spørres det en gang til i samme økt, er det fordi noen ba om et nytt.
