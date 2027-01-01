@@ -27,4 +27,5 @@ function lgAarMer(l,aar=lgAar(l.uke)){
   const ok=lgOk(!!l.app),D=[],idag=key(dayAt(0));for(const k in store.days)if(k<=idag&&k.startsWith(aar+'-'))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>0&&ok(n))D.push([k,n,m]);
   return lgMedaljer(l,aar)+lgMaaneder(l,aar,D)+lgHelger(l,aar,D);
 }
-const LGADO={lgmedalle:()=>{lgMedAlle=!lgMedAlle;draw()}};
+// Radene som forsvinner, står i en egen tabell til avsnittet er lukket, for en rad kan ikke stå utenfor en tabell. Hodet er med uten høyde, for det gir bredden på kolonnene.
+const LGADO={lgmedalle:()=>gqFold('#view>section:has(>.lym)',()=>1,()=>{lgMedAlle=!lgMedAlle;draw()},g=>{const t=g.querySelector('.lym').cloneNode(),b=document.createElement('tbody'),h=g.querySelector('.lym thead');t.style.marginTop=0;h.style.visibility='collapse';b.append(...glAlle('.lym tbody tr',g).slice(8));t.append(h,b);return[t]})};
