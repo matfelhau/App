@@ -11,24 +11,30 @@ module.exports=d=>{
   const skriv=async o=>{if(!await laas.kan())throw feil('kryptering');if(!await laas.lagre(FIL,JSON.stringify(o)))throw feil('mangler')};
   const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map;lest=null;clearTimeout(huskT);laas.slett(SVAR)};
   /* ---------- Det som vises med en gang neste gang MAYA starter ---------- */
-  const fersk=t=>Number.isFinite(t)&&nå()-t<DOGN&&nå()>=t-6e4,ferske=M=>[...M].filter(([,x])=>fersk(x.t));
+  // Klokka på PC-en kan stilles. Et tidspunkt som ikke har vært ennå, er gammelt. Et kvarter før døgnet er gått, er det ute, så ryddingen hvert tiende minutt alltid rekker det.
+  const yngre=(t,maks)=>Number.isFinite(t)&&nå()-t<maks&&nå()>=t-6e4,fersk=t=>yngre(t,DOGN-TIME/4),ferske=M=>[...M].filter(([,x])=>fersk(x.t));
   // Leses én gang. Det som er eldre enn et døgn, og alt når Twitch ikke er koblet til, slettes med en gang.
   const minnes=()=>lest||=(async()=>{const g=gang,o=await les(),t=await laas.les(SVAR,t=>typeof JSON.parse(t).folk==='object');if(g!==gang)return;if(!t||!o?.a){laas.slett(SVAR);return}
     const j=JSON.parse(t),inn=(L,M,ok)=>{for(const x of Array.isArray(L)?L:[])if(Array.isArray(x)&&x[1]&&fersk(x[1].t)&&ok(x)&&!M.has(x[0]))M.set(x[0],x[1])};
     inn(j.folk,folk,([l,x])=>LOGIN.test(l)&&x.x&&Array.isArray(x.x.plan)&&Array.isArray(x.x.for)&&typeof x.b==='string');inn(j.hoder,bilder,([n,x])=>/^h[a-z0-9_]{1,25}$/.test(n)&&typeof x.b==='string');
     if(folk.size+bilder.size<(j.folk?.length||0)+(j.hoder?.length||0))husk()})().catch(()=>{});
   const husk=()=>{clearTimeout(huskT);const g=gang;huskT=setTimeout(async()=>{try{const F=ferske(folk).filter(([,x])=>x.x),H=ferske(bilder).filter(([n])=>n[0]==='h'&&folk.has(n.slice(1)));if(g!==gang)return;if(!F.length)laas.slett(SVAR);else if(await laas.kan()&&g===gang)await laas.lagre(SVAR,JSON.stringify({folk:F,hoder:H}))}catch{}},1500);huskT.unref?.()};
+  // Står MAYA åpen uten nett, eller har PC-en sovet, kommer det ikke noe nytt som tar over. Da må det gamle slettes her.
+  const rydd=()=>{let n=0;for(const M of[folk,bilder])for(const[k,x]of M)if(!fersk(x.t)){M.delete(k);n++}if(svar&&!yngre(svar.t,TIME)){svar=null;rutene=new Map}if(n)husk()};
+  setInterval(rydd,6e5).unref?.();
   const sist=async t=>{const L=navn(t);await minnes();const F=new Map(ferske(folk)),B=new Map(ferske(bilder)),av=f=>Object.fromEntries(L.map(l=>[l,f(l)]).filter(x=>x[1]));return JSON.stringify({folk:av(l=>F.get(l)?.x),hoder:av(l=>B.get('h'+l)?.b)})};
   const spor=async(u,o={})=>{let r,j=null;try{r=await hent(u,o)}catch{throw feil('nett')}try{j=await r.json()}catch{}return{k:r.status,j,h:r.headers}};
   const post=(vei,q)=>spor(INN+vei,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:String(new URLSearchParams(q))});
   // En fornyelse virker bare én gang, så alle som trenger den, venter på den samme. Den nye skrives før den brukes.
   const forny=()=>fornyer||=(async()=>{const g=gang,o=await les();if(!o?.r)throw feil('mangler');const{k,j}=await post('token',{client_id:o.id,grant_type:'refresh_token',refresh_token:o.r});
-    if(g!==gang)throw feil('mangler');if((k===400||k===401)){await skriv({id:o.id});sjekket=0;throw feil('igjen')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
+    if(g!==gang)throw feil('mangler');
+    // Twitch sier nei: innloggingen er borte, og da skal alt som kom derfra, også bort. Et nei uten et svar vi kan lese, er ikke fra Twitch.
+    if((k===400||k===401)&&j){tomt();await skriv({id:o.id});throw feil('igjen')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
     const ny={id:o.id,a:j.access_token,r:j.refresh_token};await skriv(ny);if(g!==gang)throw feil('mangler');sjekket=nå();return ny})().finally(()=>fornyer=null);
   const inne=async()=>{const g=gang,o=await les();if(!o?.a||g!==gang)throw feil('mangler');if(nå()-sjekket<TIME&&nå()>=sjekket)return o;const{k,j}=await spor(INN+'validate',{headers:{authorization:'OAuth '+o.a}});
     if(g!==gang)throw feil('mangler');if(k===401)return forny();if(k!==200)throw feil('svar');if(!(Number(j?.expires_in)*1e3>=TIME))return forny();sjekket=nå();return o};
   const kall=async vei=>{
-    if(spiller())throw feil('spill');if(nå()<stopp)throw feil('mange');let o=await inne();const g=gang,ett=()=>spor(API+vei,{headers:{authorization:'Bearer '+o.a,'client-id':o.id}});let r=await ett();
+    if(spiller())throw feil('spill');if(nå()<stopp&&stopp-nå()<=6.1e5)throw feil('mange');let o=await inne();const g=gang,ett=()=>spor(API+vei,{headers:{authorization:'Bearer '+o.a,'client-id':o.id}});let r=await ett();
     if(r.k===401){o=await forny();r=await ett()}if(g!==gang)throw feil('mangler');
     if(r.k===429){const t=Number(r.h.get('ratelimit-reset'))*1e3;stopp=Math.min(nå()+6e5,Math.max(nå()+3e4,t||0));throw feil('mange')}
     if(r.k===404)return null;if(r.k!==200||!r.j)throw feil('svar');return r.j};
@@ -40,14 +46,14 @@ module.exports=d=>{
     if(k===400||k===401||k===403)throw feil(/client/i.test(j?.message)?'id':'avvist');if(k!==200||typeof j?.device_code!=='string'||!/^[A-Z0-9]{4,12}$/.test(j.user_code))throw feil('svar');let u='';try{const x=new URL(j.verification_uri);if(x.protocol==='https:'&&x.hostname==='www.twitch.tv')u=x.href}catch{}if(!u)throw feil('svar');
     kode={id,k:j.device_code,ut:nå()+Math.min(1800,Number(j.expires_in)||1800)*1e3,hvert:Math.max(5,Number(j.interval)||5)*1e3,neste:0};return JSON.stringify({kode:j.user_code,url:u})};
   // Svarer «vent» til du har godkjent på siden til Twitch, og «1» når det er gjort.
-  const vent=async()=>{const x=kode,g=gang;if(!x)throw feil('mangler');if(nå()>x.ut){kode=null;throw feil('utlopt')}if(nå()<x.neste)return'vent';x.neste=nå()+x.hvert;
+  const vent=async()=>{const x=kode,g=gang;if(!x)throw feil('mangler');if(nå()>x.ut){kode=null;throw feil('utlopt')}if(nå()<x.neste&&x.neste-nå()<=x.hvert)return'vent';x.neste=nå()+x.hvert;
     const{k,j}=await post('token',{client_id:x.id,scopes:'',device_code:x.k,grant_type:'urn:ietf:params:oauth:grant-type:device_code'});if(g!==gang||kode!==x)throw feil('mangler');
     if(k===400&&j?.message==='authorization_pending')return'vent';if(k===400){kode=null;throw feil('utlopt')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
     tomt();await skriv({id:x.id,a:j.access_token,r:j.refresh_token});sjekket=nå();return'1'};
   const glem=async()=>{const o=await les();tomt();laas.slett(FIL);if(o?.a)try{await post('revoke',{client_id:o.id,token:o.a})}catch{}return true};
   const info=async()=>{const o=await les();minnes();return o?JSON.stringify({paa:!!o.a}):''};
   /* ---------- Hvem som sender nå ---------- */
-  const naa=async t=>{const L=navn(t),n=L.join();if(spiller())throw feil('spill');if(svar&&svar.n===n&&nå()-svar.t<5e4&&nå()>=svar.t)return svar.s;const g=gang,j=await kall('streams?first=100&'+spm('user_login',L));if(g!==gang)throw feil('mangler');
+  const naa=async t=>{const L=navn(t),n=L.join();if(spiller())throw feil('spill');if(svar&&svar.n===n&&yngre(svar.t,5e4))return svar.s;const g=gang,j=await kall('streams?first=100&'+spm('user_login',L));if(g!==gang)throw feil('mangler');
     const S=liste(j).filter(x=>x?.type==='live'&&L.includes(x.user_login)&&tid(x.started_at));rutene=new Map(S.map(x=>[x.user_login,String(x.thumbnail_url)]));
     const s=JSON.stringify({t:nå(),L:S.map(x=>({l:x.user_login,n:kort(x.user_name,40),sp:kort(x.game_name,80),T:kort(x.title,200),s:Number.isFinite(x.viewer_count)?x.viewer_count:0,fra:tid(x.started_at)}))});svar={n,t:nå(),s};return s};
   /* ---------- Når de pleier å sende ---------- */
@@ -57,13 +63,13 @@ module.exports=d=>{
     return{n:kort(u.display_name,40),id:u.id,plan:(Array.isArray(P?.data?.segments)?P.data.segments:[]).filter(x=>x&&!x.canceled_until&&tid(x.start_time)&&!(fri&&tid(x.start_time)>=fri[0]&&tid(x.start_time)<fri[1])).slice(0,5).map(x=>[tid(x.start_time),tid(x.end_time),kort(x.category?.name,80)]),
       ferie:fri&&fri[0]<=nå()&&fri[1]>nå()?fri[1]===Infinity?1:fri[1]:0,for:liste(V).filter(x=>x?.type==='archive'&&tid(x.created_at)&&nå()-tid(x.created_at)<30*DOGN).map(x=>[tid(x.created_at),varighet(x.duration)]).filter(x=>x[1]>0)}};
   // Høyst hver tredje time for hver, og én om gangen. Et navn som ikke finnes på Twitch, får svaret null. Et som feiler, stopper ikke resten: det beholder det vi hadde, eller mangler i svaret.
-  const omFolk=async t=>{const L=navn(t);await minnes();const g=gang,mangler=L.filter(l=>!(nå()-(folk.get(l)?.t??-Infinity)<3*TIME));let galt=null,rad=0;
+  const omFolk=async t=>{const L=navn(t);await minnes();const g=gang,mangler=L.filter(l=>!yngre(folk.get(l)?.t,3*TIME));let galt=null,rad=0;
     if(mangler.length){const j=await kall('users?'+spm('login',mangler)),U=new Map(liste(j).filter(u=>u&&/^\d{1,20}$/.test(u.id)).map(u=>[u.login,u]));
       for(const l of mangler){const u=U.get(l);let x=null;try{x=u?await en(u):null}catch(e){if(g!==gang)throw feil('mangler');galt=e;if(!/svar$/.test(e.message)||++rad>2)break;continue}if(g!==gang)throw feil('mangler');rad=0;folk.set(l,{t:nå(),x,b:u?String(u.profile_image_url):''})}husk()}
-    const S=L.filter(l=>nå()-folk.get(l)?.t<3*TIME);if(galt&&!S.length)throw galt;return JSON.stringify(Object.fromEntries(S.map(l=>[l,folk.get(l).x])))};
+    const S=L.filter(l=>yngre(folk.get(l)?.t,3*TIME));if(galt&&!S.length)throw galt;return JSON.stringify(Object.fromEntries(S.map(l=>[l,folk.get(l).x])))};
   /* ---------- Bildene: bare fra bildetjeneren til Twitch. Bildene av sendingene ligger bare i minnet ---------- */
   const bilde=async(u,maks)=>{if(!u.startsWith(BILDE))return'';let r;try{r=await hent(u,{})}catch{return''}if(!r.ok)return'';const b=Buffer.from(await r.arrayBuffer());if(b.length>2e6)return'';const t=b.length<9?'':b.readUInt16BE(0)===0xffd8?'jpeg':b.readUInt32BE(0)===0x89504e47?'png':'';return t?(d.liten?.(b,maks)||`data:image/${t};base64,${b.toString('base64')}`):''};
-  const medBilde=async(n,u,maks,alder)=>{const g=gang,h=bilder.get(n);if(h&&nå()-h.t<alder)return h.b;if(spiller()||!(await les())?.a)return h?.b||'';const b=await bilde(u,maks);if(g===gang&&b){bilder.set(n,{t:nå(),b});if(n[0]==='h')husk()}return b};
+  const medBilde=async(n,u,maks,alder)=>{const g=gang,h=bilder.get(n);if(h&&yngre(h.t,alder))return h.b;if(spiller()||!(await les())?.a)return h?.b||'';const b=await bilde(u,maks);if(g===gang&&b){bilder.set(n,{t:nå(),b});if(n[0]==='h')husk()}return b};
   const rute=async l=>{const u=rutene.get(l);return u?medBilde('r'+l,u.replace('{width}','440').replace('{height}','248'),440,24e4):''},hode=async l=>{await minnes();const u=folk.get(l)?.b;return u?medBilde('h'+l,u,96,12*TIME):''};
   return{LES:{'twitchinfo:':info,'twitchstart:':t=>start(t.trim()),'twitchvent:':vent,'twitchnaa:':naa,'twitchfolk:':omFolk,'twitchsist:':sist,'twitchrute:':rute,'twitchhode:':hode},SKRIV:{'twitchglem:':glem}};
 };
