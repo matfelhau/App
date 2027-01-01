@@ -29,7 +29,7 @@ function midtTom(){
   if(document.querySelector('#view .tms [data-do=ainy]'))document.querySelector('#head [data-do=ainy]')?.classList.remove('bk');
 }
 // Banene er bare pynt. Den ytterste vises når beskjeden har hele siden. Merket kommer inn én gang, i glInnSide.
-const TOMBANE='<svg class="tmsb" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="104"/><circle r="190"/><circle cx="-181" cy="-58" r="7" fill="#d97757"/><circle cx="188" cy="28" r="7" fill="#6a3ee0"/><circle cx="74" cy="-73" r="5" fill="#2f6df0"/></svg>';
+const TOMBANE='<svg class="tmsb" viewBox="-190 -190 380 380" aria-hidden="true"><circle r="104"/><circle r="190"/><circle cx="-181" cy="-58" r="7" fill="#d97757"/><circle cx="188" cy="28" r="7" fill="#6a3ee0"/><circle cx="74" cy="-73" r="5" fill="#2f6df0"/></svg>';
 const tomSide=(i,t,s,k='',farge='')=>`<div class="tms"><i${farge?` class="${farge}"`:''}>${TOMBANE}${ic(i)}</i><b>${t}</b>${s?`<p>${s}</p>`:''}${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
 // vinduTil gir navnet på programfilen som har vinduet, eller ''.
