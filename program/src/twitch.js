@@ -6,10 +6,12 @@ module.exports=d=>{
   const{fs,path,DIR,hent,laas,spiller}=d,FIL=path.join(DIR,'twitch.bin'),SVAR=path.join(DIR,'twitchsvar.bin'),API=d.api||'https://api.twitch.tv/helix/',INN=d.inn||'https://id.twitch.tv/oauth2/',BILDE=d.bilde||'https://static-cdn.jtvnw.net/';
   const feil=k=>Error('TWITCH: '+k),nå=()=>Date.now(),kort=(x,n)=>String(x??'').replace(/\s+/g,' ').trim().slice(0,n),tid=x=>{const t=Date.parse(x);return Number.isFinite(t)?t:0};
   // gang teller opp når du kobler fra eller til, så et svar som er på vei, aldri skriver noe tilbake.
-  let gang=0,sjekket=0,stopp=0,fornyer=null,kode=null,svar=null,rutene=new Map,folk=new Map,bilder=new Map,lest=null,huskT=0;
-  const les=async()=>{const t=await laas.les(FIL,t=>typeof JSON.parse(t).id==='string');return t?JSON.parse(t):null};
+  let gang=0,sjekket=0,stopp=0,fornyer=null,kode=null,svar=null,rutene=new Map,folk=new Map,bilder=new Map,lest=null,huskT=0,ulagret=null;
+  // ulagret er en fornyet innlogging disken ikke tok imot. Den gamle er brukt opp, så den nye gjelder til den er skrevet.
+  const les=async()=>{if(ulagret)return ulagret;const t=await laas.les(FIL,t=>typeof JSON.parse(t).id==='string');return t?JSON.parse(t):null};
   const skriv=async o=>{if(!await laas.kan())throw feil('kryptering');if(!await laas.lagre(FIL,JSON.stringify(o)))throw feil('mangler')};
-  const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map;lest=null;clearTimeout(huskT);laas.slett(SVAR)};
+  const skrivNy=async o=>{ulagret=o;await skriv(o).then(()=>{if(ulagret===o)ulagret=null},()=>{})};
+  const tomt=()=>{gang++;sjekket=0;stopp=0;kode=null;svar=null;rutene=new Map;folk=new Map;bilder=new Map;lest=null;ulagret=null;clearTimeout(huskT);laas.slett(SVAR)};
   /* ---------- Det som vises med en gang neste gang MAYA starter ---------- */
   // Klokka på PC-en kan stilles. Et tidspunkt som ikke har vært ennå, er gammelt. Et kvarter før døgnet er gått, er det ute, så ryddingen hvert tiende minutt alltid rekker det.
   const yngre=(t,maks)=>Number.isFinite(t)&&nå()-t<maks&&nå()>=t-6e4,fersk=t=>yngre(t,DOGN-TIME/4),ferske=M=>[...M].filter(([,x])=>fersk(x.t));
@@ -27,11 +29,12 @@ module.exports=d=>{
   const post=(vei,q)=>spor(INN+vei,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:String(new URLSearchParams(q))});
   // En fornyelse virker bare én gang, så alle som trenger den, venter på den samme. Den nye skrives før den brukes.
   const forny=()=>fornyer||=(async()=>{const g=gang,o=await les();if(!o?.r)throw feil('mangler');const{k,j}=await post('token',{client_id:o.id,grant_type:'refresh_token',refresh_token:o.r});
-    if(g!==gang)throw feil('mangler');
+    // Koblet du fra imens, trekkes også den nye tilbake.
+    if(g!==gang){if(k===200&&typeof j?.access_token==='string')post('revoke',{client_id:o.id,token:j.access_token}).catch(()=>{});throw feil('mangler')}
     // Twitch sier nei: innloggingen er borte, og da skal alt som kom derfra, også bort. Et nei uten et svar vi kan lese, er ikke fra Twitch.
     if((k===400||k===401)&&j){tomt();await skriv({id:o.id});throw feil('igjen')}if(k!==200||typeof j?.access_token!=='string'||typeof j.refresh_token!=='string')throw feil('svar');
-    const ny={id:o.id,a:j.access_token,r:j.refresh_token};await skriv(ny);if(g!==gang)throw feil('mangler');sjekket=nå();return ny})().finally(()=>fornyer=null);
-  const inne=async()=>{const g=gang,o=await les();if(!o?.a||g!==gang)throw feil('mangler');if(nå()-sjekket<TIME&&nå()>=sjekket)return o;const{k,j}=await spor(INN+'validate',{headers:{authorization:'OAuth '+o.a}});
+    const ny={id:o.id,a:j.access_token,r:j.refresh_token};await skrivNy(ny);if(g!==gang)throw feil('mangler');sjekket=nå();return ny})().finally(()=>fornyer=null);
+  const inne=async()=>{const g=gang,o=await les();if(!o?.a||g!==gang)throw feil('mangler');if(ulagret===o)await skrivNy(o);if(nå()-sjekket<TIME&&nå()>=sjekket)return o;const{k,j}=await spor(INN+'validate',{headers:{authorization:'OAuth '+o.a}});
     if(g!==gang)throw feil('mangler');if(k===401)return forny();if(k!==200)throw feil('svar');if(!(Number(j?.expires_in)*1e3>=TIME))return forny();sjekket=nå();return o};
   const kall=async vei=>{
     if(spiller())throw feil('spill');if(nå()<stopp&&stopp-nå()<=6.1e5)throw feil('mange');let o=await inne();const g=gang,ett=()=>spor(API+vei,{headers:{authorization:'Bearer '+o.a,'client-id':o.id}});let r=await ett();
