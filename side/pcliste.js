@@ -98,4 +98,4 @@ function pcKolMeny(i,e){
   meny([...Object.entries(PCKOL).filter(([k])=>!andre.includes(k)).map(([k])=>['',pcKolNavn(k),velg(k),{valgt:!ny&&pcKol[i]===k}]),...(!ny&&pcKol.length>1?[null,['x','Take this column away',()=>pcKolSett(pcKol.filter((_,j)=>j!==i))]]:[])],r.left,r.bottom+4);
 }
 const PCLDO={pcgrp:()=>{pcGrp=!pcGrp;try{localStorage.setItem('altmulig-pcgrp',pcGrp?'1':'0')}catch{}draw()},pcsort:k=>{pcSort={k,ned:pcSort.k===k?!pcSort.ned:!/navn|type/.test(k)};draw()},pckol:i=>pcKolMeny(+i,document.querySelector(`.pckn[data-do=pckol][data-id="${i}"]`)),pckolny:()=>pcKolMeny(-1,document.querySelector('.pckn[data-do=pckolny]')),pcrett:pcRett,typeja:n=>{const c=pcForslag(n);if(c)settType(n,c)},nyhver:()=>{if(sideB()<=600)DO.types();pcNyLukket=true;draw();document.querySelector('.pcfo')?.focus()},nyalle:pcNyAlle};
-addEventListener('hashchange',()=>{pcSort={k:'tid',ned:true}});
+addEventListener('hashchange',e=>{if(pcNy(e))pcSort={k:'tid',ned:true}});
