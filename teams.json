@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:05:44Z",
+ "updated": "2027-01-01T19:08:18Z",
  "teams": [
   {
    "id": "development",
@@ -667,10 +667,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Adding Play at the top of artist and song pages",
-   "updated": "2027-01-01T18:51:10Z",
-   "version": "0.215.0",
+   "doing": "Speeding up the music pages and polishing Arcade and Automatic",
+   "updated": "2027-01-01T19:08:17Z",
    "log": [
+    [
+     "working",
+     "Adding Play at the top of artist and song pages",
+     "2027-01-01T18:51:10Z"
+    ],
     [
      "working",
      "Making the way to a song shorter, and checking playback and voice",
@@ -715,11 +719,6 @@
      "waiting",
      "Number fixes on Stats are with the test team",
      "2026-12-30T19:20:48Z"
-    ],
-    [
-     "working",
-     "Fixed five mistakes in Stats, Compare and All stats, running the last tests",
-     "2026-12-30T18:52:37Z"
     ]
    ]
   },
