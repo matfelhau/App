@@ -42,7 +42,17 @@ module.exports=d=>{
   const kopi=t=>{if(!t||t.length>1e5)throw Error('EINVAL: text');klipp(t);return'ok'};
   /* ---------- Reglene som gjelder overalt ---------- */
   const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24),les=async f=>{let b;try{b=await P.readFile(f)}catch(e){if(e.code==='ENOENT')return null;throw e}const t=b.toString('utf8');if(!Buffer.from(t).equals(b))throw Error('KODING');return t},rot={c:()=>process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),x:()=>process.env.CODEX_HOME||path.join(HOME,'.codex')},FIL={c:()=>path.join(rot.c(),'rules','maya.md'),x:()=>path.join(rot.x(),'AGENTS.md')};
-  const skrevet=()=>{try{const o=JSON.parse(fs.readFileSync(SKREV,'utf8'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return{}}};
+  const skrevet=()=>{
+    let t;
+    for(let i=0;;i++)try{t=fs.readFileSync(SKREV,'utf8');break}catch(e){
+      if(e.code==='ENOENT')return {};
+      if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
+    }
+    let o;try{o=JSON.parse(t)}catch{}
+    if(o&&typeof o==='object'&&!Array.isArray(o))return o;
+    fs.copyFileSync(SKREV,SKREV+'.skadet');return {}
+  };
   // Filen til Claude Code er vår alene. Hos Codex eier vi bare det som står mellom merkene.
   const del=(k,t)=>{if(t===null)return{naa:null,for:'',etter:''};if(k==='c')return{naa:t.replace(/\r\n/g,'\n').trim(),for:'',etter:''};const a=t.split(START),b=t.split(SLUTT);if(a.length===1&&b.length===1)return{naa:null,for:t,etter:''};if(a.length!==2||b.length!==2||t.indexOf(SLUTT)<t.indexOf(START))return null;return{for:a[0],naa:a[1].split(SLUTT)[0].replace(/\r\n/g,'\n').trim(),etter:b[1]}};
   const stand=async k=>{const fil=FIL[k]();try{if(k==='x'&&(await les(path.join(rot.x(),'AGENTS.override.md')))?.trim())return{st:'overstyrt',fil};const t=await les(fil),D=del(k,t);if(!D)return{st:'merker',fil};return{st:D.naa===null?'av':skrevet()[k]===hash(D.naa)?'paa':'endret',fil,naa:D.naa||'',h:hash(t??'')}}catch(e){return{st:e.message==='KODING'?'koding':'feil',fil}}};
@@ -52,6 +62,6 @@ module.exports=d=>{
   const settRegler=async t=>{const o=JSON.parse(t),k=o.sted,tekst=typeof o.tekst==='string'?o.tekst.replace(/\r\n?/g,'\n').trim():null;if(!['c','x'].includes(k)||tekst===null||tekst.length>1e5||tekst.includes(START)||tekst.includes(SLUTT))throw Error('EINVAL: rules');const s=await stand(k);if(!s.h)return s.st;if(s.h!==o.h)return'byttet';let f=s.fil;const gml=await les(f),D=del(k,gml);if(tekst===''&&D.naa===null)return'ok';
     let ny;if(k==='c')ny=tekst?tekst+'\n':'';else if(tekst){const b=`${START}\n${tekst}\n${SLUTT}`;ny=D.naa===null?(D.for&&D.for+'\n\n')+b+'\n':D.for+b+D.etter}else{const a=D.for.replace(/\n\n$/,''),b=D.etter.replace(/^\r?\n/,'');ny=a+(a&&b&&!/\n$/.test(a)&&!/^\r?\n/.test(b)?'\n':'')+b}
     if(k==='x'&&tekst&&Buffer.byteLength(ny)>32768)return'stor';await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(gml!==null){await P.writeFile(f+'.before-maya',gml,{flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e});await P.writeFile(f+'.before-maya-last',gml);if(await les(f)!==gml)return'byttet'}
-    if(!ny)await P.rm(f,{force:true});else await trygt(f,ny);const S=skrevet();if(tekst)S[k]=hash(tekst);else delete S[k];await trygt(SKREV,JSON.stringify(S));return'ok'};
+    const S=skrevet();if(!ny)await P.rm(f,{force:true});else await trygt(f,ny);if(tekst)S[k]=hash(tekst);else delete S[k];await trygt(SKREV,JSON.stringify(S));return'ok'};
   return{mappe:id=>M.get(id)||'',LES:{'prosjektmulig:':mulig,'prosjektmappe:':mappe,'regler:':regler,'aistatus:':aistatus,'aigrense:':grense},SKRIV:{'prosjekt:':start,'kopier:':kopi,'aiapp:':skyen,'regler:':settRegler}};
 };

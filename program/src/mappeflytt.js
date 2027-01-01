@@ -7,7 +7,18 @@ module.exports=d=>{
   // En disk som bare er koblet fra, er ikke en mappe som er flyttet. Da letes det ikke, og bare en mappe du har valgt selv, brukes i stedet.
   const disk=d.disk||(p=>d.erMappe(path.parse(path.resolve(p)).root));
   // [[hvor den lå, hvor den ligger, 1 når du valgte den selv]], den nyeste først.
-  let M=null;const alle=()=>{if(!M)try{const o=JSON.parse(fs.readFileSync(FIL,'utf8'));if(!Array.isArray(o))return [];M=o.filter(x=>Array.isArray(x)&&(x.length===2||x.length===3&&x[2]===1)&&x.slice(0,2).every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)}catch(e){if(e.code!=='ENOENT')return [];M=[]}return M};
+  const lesFlytt=()=>{
+    let t;
+    for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
+      if(e.code==='ENOENT')return [];
+      if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
+    }
+    let o;try{o=JSON.parse(t)}catch{}
+    if(Array.isArray(o))return o;
+    fs.copyFileSync(FIL,FIL+'.skadet');return []
+  };
+  let M=null;const alle=()=>{if(!M)try{const o=lesFlytt();M=o.filter(x=>Array.isArray(x)&&(x.length===2||x.length===3&&x[2]===1)&&x.slice(0,2).every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)}catch{return []}return M};
   // Mappen slik den er nå. Et prosjekt inne i en mappe som er flyttet, følger med den. Finnes ingen av dem, er svaret det samme som før.
   const naa=p=>{if(typeof p!=='string'||!p||!path.isAbsolute(p)||!alle().length||d.erMappe(p))return p;let q=p;for(let n=0;n<6;n++){const er=disk(q),x=alle().filter(([a,,selv])=>(selv||er)&&(lik(a)===lik(q)||under(q,a))).sort((a,b)=>b[0].length-a[0].length)[0];if(!x)return p;q=path.join(x[1],path.relative(x[0],q));if(d.erMappe(q))return q}return p};
   // Det siste du valgte selv, og koblingen som var der før. Undo setter den tilbake.

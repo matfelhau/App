@@ -9,9 +9,16 @@ module.exports=d=>{
   let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
   // Et antivirus kan holde på filen et øyeblikk, så det prøves noen ganger. Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil.
   const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
-  const les=f=>{try{return JSON.parse(iro(()=>fs.readFileSync(f,'utf8')))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
+  const les=f=>{
+    let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}
+    try{return JSON.parse(t)}catch{fs.copyFileSync(f,f+'.skadet');return null}
+  },skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
   // En låst fil er ikke en tom fil. Bare en fullført runde kan gjenbrukes.
   let skadet=new Set;
+  const skrivFunn=(id,o)=>{
+    const f=fil(id);if(skadet.has(id)){fs.copyFileSync(f,f+'.skadet');skadet.delete(id)}
+    skriv(f,o)
+  };
   const funn=()=>{
     if(cache)return cache;
     const M=new Map,U=new Set;let N;
@@ -53,7 +60,7 @@ module.exports=d=>{
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       // Det samme gjelder et tall som ikke var der.
       const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
-      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
+      skrivFunn(x.id,o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
   const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
@@ -93,7 +100,7 @@ module.exports=d=>{
     const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
   // Er filen låst, kastes feilen, ellers ville en tom liste blitt skrevet over den. Er den ødelagt, brukes kopien.
-  const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
+  const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}fs.copyFileSync(f,f+'.skadet');logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
   const skrivNokler=()=>{skriv(NOKLER,nokler);try{skriv(NOKLER+'.kopi',nokler)}catch(e){logg('copy of the keys: '+e.message)}};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
   const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler(),...(KJ?{kamper:KJ.alt()}:{}),...(KS?{sider:KS.alt()}:{})});
@@ -112,7 +119,7 @@ module.exports=d=>{
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
-      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))},bort=(Array.isArray(x.bort)?x.bort:[]).filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til)&&tall(e.v));if(bort.length)f.bort=bort;if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
+      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))},bort=(Array.isArray(x.bort)?x.bort:[]).filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til)&&tall(e.v));if(bort.length)f.bort=bort;if(x.v>0){skrivFunn(id,f);funn().set(id,f)}}
     // Opptak som ikke var lest da spillet ble slettet, leses igjen når du angrer.
     if(o.angre&&Array.isArray(o.fraFør)){
       const før=new Set(o.fraFør),spill=new Set((o.spill||[]).map(n=>String(n).toLowerCase()));

@@ -21,7 +21,7 @@ module.exports=d=>{
   const skjul=t=>String(t).replaceAll(d.HOME,'~').replaceAll(d.HOME.replaceAll('\\','/'),'~'),utenSti=t=>skjul(t).replace(/(?:\b[A-Za-z]:|~)[\\/][^|"'\r\n:]*/g,'<file>'),logg=t=>{try{fs.mkdirSync(ROT,{recursive:true});if(fs.existsSync(LOGG)&&fs.statSync(LOGG).size>1e6)fs.renameSync(LOGG,LOGG+'.gammel');fs.appendFileSync(LOGG,`${new Date().toISOString().slice(0,19)} ${utenSti(t)}\n`)}catch{}};
   const utmappe=()=>V.disk?path.join(d.disk?d.disk(V.disk):V.disk+'\\','MAYA Clips'):path.join(d.videoer(),'MAYA Clips'),arbeid=()=>path.join(utmappe(),'Recording now'),
   // Opptaket blir på disken det begynte på. En ny disk gjelder fra neste spill. Alle steder som er brukt, huskes, så ingenting blir glemt når disken byttes.
-    hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>{try{return JSON.parse(fs.readFileSync(MAPPER,'utf8')).filter(x=>typeof x==='string')}catch{return[]}},huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
+    hjem=s=>path.dirname(path.dirname(s.m)),lesMapper=()=>lesFil(MAPPER)||[],huskMappe=m=>{const L=lesMapper();if(!L.includes(m)){fs.mkdirSync(ROT,{recursive:true});fs.writeFileSync(MAPPER+'.tmp',JSON.stringify([...L,m]));fs.renameSync(MAPPER+'.tmp',MAPPER)}},
     // Navnet må være ledig. rename bytter ellers ut filen som ligger der, uten å si fra (#149).
     flytt=async(a,b)=>{
       if(!await P.access(b).then(()=>false,e=>e.code==='ENOENT'))throw Object.assign(Error('EEXIST: '+path.basename(b)),{code:'EEXIST'});
@@ -69,7 +69,7 @@ module.exports=d=>{
   // Går skrivingen galt, er listen i minnet igjen den som ligger på disken. Ellers ville neste forsøk tro at alt var lagret.
   // En fil som finnes, men ikke kan leses nå, er ikke en tom liste. Da sies det fra, ingenting huskes, og ingenting skrives før den er lest (#166).
   const lesFil=f=>{let t;for(let i=0;;i++)try{t=fs.readFileSync(f,'utf8');break}catch(e){if(e.code==='ENOENT')return null;if(i>4||!['EBUSY','EPERM','EACCES'].includes(e.code))throw Object.assign(Error('LISTE: '+e.message),{code:e.code});Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}
-    try{return ulike(JSON.parse(t).filter(x=>x&&typeof x.id==='string'&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
+    try{const L=JSON.parse(t);if(f===MAPPER)return L.filter(x=>typeof x==='string');return ulike(L.filter(x=>x&&typeof x.id==='string'&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
   const lesListe=()=>{if(!liste){const L=lesFil(LISTE)||lesFil(LISTE+'.kopi')||[];liste=L;skrevet=JSON.stringify(L)}return liste},skrivListe=(ny=liste)=>{if(!ny)return;const t=JSON.stringify(ny);try{fs.mkdirSync(ROT,{recursive:true});skrivTrygt(LISTE,t)}catch(e){liste=JSON.parse(skrevet);throw e}liste=ny;skrevet=t;try{skrivTrygt(LISTE+'.kopi',t)}catch(e){logg('copy of the list: '+e.message)}nr++};
   // Det som er slettet, i MAYA eller utenfor, huskes i 90 dager. Hentes filen tilbake fra papirkurven, eller flyttes mappen tilbake, står opptaket i Clips igjen med navnet og stjernen.
   const BORTE=path.join(ROT,'borte.json');let vekk=null;const lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6),skrivVekk=L=>{L=L.slice(-1000);skrivTrygt(BORTE,JSON.stringify(L));vekk=L},

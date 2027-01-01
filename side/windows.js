@@ -162,7 +162,7 @@ async function kopiFil(){
 }
 // Det som ligger i egne filer: prestasjoner, Minecraft, egne bilder og listen over klipp. Det slås sammen med det som finnes her, så ingenting nyere går tapt.
 async function hentFiler(F,d){
-  const les=async n=>{try{const o=JSON.parse(await desk.fs.readFile(DIR+'/'+n,'utf8'));return erObj(o)?o:{}}catch(e){if(!gone(e)&&!(e instanceof SyntaxError))throw e;return{}}},skriv=async(n,o)=>{await desk.fs.writeFile(`${DIR}/${n}.tmp`,JSON.stringify(o),'utf8');await desk.fs.rename(`${DIR}/${n}.tmp`,`${DIR}/${n}`)},O=o=>erObj(o)?o:{},A=o=>Array.isArray(o)?o:[];let feil=0;
+  const les=async n=>O(await lesEgenFil(DIR+'/'+n)),skriv=async(n,o)=>{await desk.fs.writeFile(`${DIR}/${n}.tmp`,JSON.stringify(o),'utf8');await desk.fs.rename(`${DIR}/${n}.tmp`,`${DIR}/${n}`)},O=o=>erObj(o)?o:{},A=o=>Array.isArray(o)?o:[];let feil=0;
   const P=F['prestasjoner.json'],M=F['verdener.json'],K=F['liste.json'];
   if(erObj(P))try{await prFilKo;const a=await les('prestasjoner.json'),S={...O(P.spill)};for(const[id,x]of Object.entries(O(a.spill))){const y=S[id];if(!erObj(x))continue;if(!erObj(y)){S[id]=x;continue}const H=new Map([...A(y.h),...A(x.h)].filter(q=>Array.isArray(q)&&Number.isFinite(q[0])).map(q=>[q[0],q]));S[id]={...((+y.t||0)>(+x.t||0)?y:x),h:[...H.values()].sort((p,q)=>p[0]-q[0])}}
     await skriv('prestasjoner.json',{...P,...a,spill:S,sum:{...O(P.sum),...O(a.sum)}});PR=null;prLeser=false}catch(e){feil++;console.warn(e)}

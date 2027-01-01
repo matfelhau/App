@@ -10,9 +10,13 @@ module.exports=d=>{
   const flett=(a,b)=>tekst(a)&&a!==b?a+'\n\n'+b:b;
   const fraFil=async()=>{
     let t;
-    try{const s=await P.lstat(F);if(!s.isFile()||s.size>MAKS*2)return false;t=await P.readFile(F,'utf8')}
-    catch(e){return e.code==='ENOENT'}
-    let o={};try{o=ren(JSON.parse(t))}catch{}
+    for(let i=0;;i++)try{const s=await P.lstat(F);if(!s.isFile()||s.size>MAKS*2)return false;t=await P.readFile(F,'utf8');break}
+    catch(e){
+      if(e.code==='ENOENT')return true;
+      if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))return false;
+      await new Promise(r=>setTimeout(r,25))
+    }
+    let o={};try{o=ren(JSON.parse(t))}catch{try{await P.copyFile(F,F+'.skadet')}catch{return false}}
     for(const k of ETT)if(T[k])o[k]=flett(o[k],T[k]);
     for(const k of KART)if(T[k])o[k]={...o[k],...Object.fromEntries(Object.entries(T[k]).map(([n,v])=>[n,flett(o[k]?.[n],v)]))};
     T=o;await P.rm(F,{force:true}).catch(()=>{});return true
