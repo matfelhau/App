@@ -3,6 +3,8 @@
 // Er verdien lik, skjer det ingenting. Tegnes siden på nytt midt i en bevegelse, leses det som står på skjermen da, så den fortsetter derfra og begynner aldri forfra.
 const GLK='cubic-bezier(.22,.8,.24,1)',GLSTOR='cubic-bezier(.32,.72,0,1)',GLID=220;
 // Helt stille når Windows ber om mindre bevegelse, når vinduet ikke vises, og mens du er i et spill.
+// Menyene på siden, og knappen de hører til. De tre feltene øverst på PC time har samme knapp, så der teller det hvilken.
+const GLMENY='.kalw>:is(.kal,.tpm)',glKnapp=w=>{const d=w?.querySelector('[data-do]')?.dataset;return d?d.do==='toppapne'?d.do+d.id:d.do:''};
 const glRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||roBorte()||document.body.classList.contains('lesinn')||!!playing()&&!document.hasFocus();
 let glTid=-1e4,glPil=null,glKilde=null,glVar={h:'',b:null},glMin=0,glBja=0,glTopp=null;
 const glNaa=()=>performance.now(),glFersk=()=>glNaa()-glTid<900,glSpill=(e,k,o={})=>e.animate(k,{id:'glid',duration:GLID,easing:GLK,...o});
@@ -40,7 +42,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,bpan:glVar.b,gr:glGrupper(),rad:glRader(),kal:glAlle('.kalw>.kal')};
+  const F={side:glVar.h,bpan:glVar.b,gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -167,8 +169,8 @@ function glEtter(F){
   if(T&&b&&b.dataset.pic!==T.k){const g=T.e;g.removeAttribute('data-pic');g.classList.add('glbak');b.after(g);glSpill(g,[{opacity:getComputedStyle(b).opacity},{opacity:0}],{duration:480,easing:'ease-out',fill:'forwards'}).finished.finally(()=>g.remove())}
   if(pil)glBla(pil);
   // Menyene som hører til en knapp på siden.
-  const N=glAlle('.kalw>.kal');if(fersk){const gjor=e=>e.parentElement?.querySelector('[data-do]')?.dataset.do||'';for(const e of N)if(!F.kal.some(k=>k.glGjor===gjor(e)))glInn(e,e.parentElement.getBoundingClientRect().left+20);
-    for(const k of F.kal)if(!N.some(e=>gjor(e)===k.glGjor)&&k.glGjor){const w=glAlle('.kalw').find(w=>w.querySelector('[data-do]')?.dataset.do===k.glGjor);if(w)glUt(k,w)}}
+  const N=glAlle(GLMENY);if(fersk){const gjor=e=>glKnapp(e.parentElement);for(const e of N)if(!F.kal.some(k=>k.glGjor===gjor(e)))glInn(e,e.parentElement.getBoundingClientRect().left+20);
+    for(const k of F.kal)if(!N.some(e=>gjor(e)===k.glGjor)&&k.glGjor){const w=glAlle('.kalw').find(w=>glKnapp(w)===k.glGjor);if(w)glUt(k,w)}}
 }
 // Neste kommer fra høyre og forrige fra venstre. Overskriften og pilene står stille.
 function glBla({d,s,gj}){
@@ -204,7 +206,7 @@ function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(
 const glSlutt=r=>{glVar={h:glHer(),b:bpan};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
-  if(glRolig()){const r=glTegn(tegn);return glSlutt(r)}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
+  if(glRolig()){const r=glTegn(tegn);return glSlutt(r)}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=glKnapp(k.parentElement)}catch{F=null}
   const r=glTegn(tegn);if(F)try{glEtter(F)}catch{}return glSlutt(r);
 }
 /* ---------- Det som kommer og går uten at siden tegnes ---------- */
