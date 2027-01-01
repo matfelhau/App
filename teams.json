@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:25:43Z",
+ "updated": "2027-01-01T07:27:20Z",
  "teams": [
   {
    "id": "development",
@@ -603,10 +603,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Codex is working on round three",
-   "updated": "2027-01-01T06:34:25Z",
+   "doing": "Three extra tracks for Codex are ready",
+   "updated": "2027-01-01T07:27:19Z",
    "next": "Review the work as it arrives",
    "log": [
+    [
+     "waiting",
+     "Codex is working on round three",
+     "2027-01-01T06:34:25Z"
+    ],
     [
      "waiting",
      "All fixes from Codex are approved, a new round is ready",
@@ -651,11 +656,6 @@
      "working",
      "Reading today's seven versions of MAYA together",
      "2026-12-31T08:51:49Z"
-    ],
-    [
-     "idle",
-     "The review of the cloud storage code is delivered",
-     "2026-12-31T06:09:48Z"
     ]
    ]
   },
