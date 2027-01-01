@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T02:26:10Z",
+ "updated": "2027-01-01T02:26:13Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.205.0 is out",
-   "updated": "2027-01-01T02:26:09Z",
+   "status": "working",
+   "doing": "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
+   "updated": "2027-01-01T02:26:13Z",
    "log": [
+    [
+     "idle",
+     "0.205.0 is out",
+     "2027-01-01T02:26:09Z"
+    ],
     [
      "working",
      "Testing 0.205.0, where muted music no longer counts",
@@ -53,11 +58,6 @@
      "waiting",
      "Waiting for the next changes",
      "2026-12-31T17:54:03Z"
-    ],
-    [
-     "idle",
-     "0.203.0 is out",
-     "2026-12-31T17:53:58Z"
     ]
    ]
   },
