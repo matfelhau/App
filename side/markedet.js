@@ -83,7 +83,7 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
 // lmHusk er spillene de andre handler, med handlene. lmEgen er programmer, musikk og spill som ikke er spilt: ingen handler dem, så hver av dem regnes for seg.
 let lmHusk=null;const lmEgen=new Map;
 const lmGjem=(K,G,g,fra,m)=>({lås:knLaast(g),P:K.get(g).slice(fra,m),T:G.T.slice(fra,m),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])});
-function lmHent(K,G,g,fra,h){const P=K.get(g),{P:hP,T:hT}=h;for(let j=0;j<hP.length;j++)P[fra+j]=hP[j];for(let j=0;j<hT.length;j++)if(hT[j])G.T[fra+j]=hT[j];G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
+function lmHent(K,G,g,fra,h){const P=K.get(g),{P:hP,T:hT}=h;for(let j=0;j<hP.length;j++)P[fra+j]=hP[j];let n=hT.length;while(n&&!hT[n-1])n--;if(n)G.T.length=fra+n;for(let j=0;j<n;j++)if(hT[j])G.T[fra+j]=hT[j];G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
 // Kan stoppe ved hver yield, så det kan gjøres i små biter (lmVarm under). Med varm er den ferdig når dagene til og med i går er husket.
 function* lmGang(K,GG,ny,n,varm){
   const iM=ny.D.findIndex((x,i)=>i>=ny.i0&&x.liv),slutt=iM<0?n:iM,alle=[...GG.values()];

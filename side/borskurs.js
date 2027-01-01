@@ -84,7 +84,7 @@ function bkGang(g,M,P,i0,fra,D,del){
 }
 // Dagene med den nye regelen, regnet én gang for alle spillene. i0 er den første av dem.
 function bkDager(n){
-  const N=Array.from({length:n},(_,i)=>key(dayAt(n-1-i))),i0=store.nykurs?N.findIndex(nyKurs):-1;if(i0<0)return null;
+  const N=Array.from({length:n},(_,i)=>dagNk(n-1-i)),i0=store.nykurs?N.findIndex(nyKurs):-1;if(i0<0)return null;
   return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),tr:rtPaa(k),ny:myPaa(k)&&levende(k),ud:(from(k).getDay()+6)%7})};
 }
 // Den ekte prisen på et klokkeslett den dagen.
