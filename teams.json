@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T09:54:47Z",
+ "updated": "2027-01-01T09:55:29Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking more research answers from Grok",
-   "updated": "2027-01-01T09:52:30Z",
+   "status": "idle",
+   "doing": "Checked the second round of research answers",
+   "updated": "2027-01-01T09:55:28Z",
    "log": [
+    [
+     "working",
+     "Checking more research answers from Grok",
+     "2027-01-01T09:52:30Z"
+    ],
     [
      "idle",
      "Checked the first research answers from Grok",
@@ -293,11 +298,6 @@
      "idle",
      "Note on cheaper PC measuring is finished",
      "2026-12-28T10:17:14Z"
-    ],
-    [
-     "working",
-     "Finding cheaper ways to measure the PC",
-     "2026-12-28T10:13:20Z"
     ]
    ]
   },
