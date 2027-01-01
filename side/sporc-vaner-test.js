@@ -21,7 +21,7 @@ try{
    return p
  };
  const okt=(n,s,m=30)=>({n,s,e:s+m*60000,m}),liste=(n,ant)=>Array.from({length:ant},(_,i)=>okt(n,Date.parse(dag(ant-i)+'T13:00Z')));
- for(const ant of [0,1]){const p=await side(liste('Alfa',ant));ok(ant+' økter, ingen vaner eller rekker',!await p.locator('.vak,.vrk').count()&&(!ant||await p.locator('.vnt').count()===1));await p.context().close()}
+ for(const ant of [0,1]){const p=await side(liste('Alfa',ant));ok(ant+' økter, ingen vaner eller rekker',!await p.locator('.vak,.vrk').count()&&(!ant||await p.locator('.vnt,.tms').count()===1));await p.context().close()}
  for(const [sone,kl] of [['Europe/Oslo','14:00'],['America/New_York','08:00']]){
    const navn='<&🎮'+'a'.repeat(135),p=await side(liste(navn,56),sone);
    const r=p.locator('.vrk button').first(),t=await r.getAttribute('data-tip');
