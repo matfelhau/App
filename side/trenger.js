@@ -12,7 +12,7 @@ const nxtGacha=h=>nxtSamle(gqOppgaver().map(o=>[o,h==='d'?o.dag:o.uke]).filter((
   L=>({id:h==='d'?'daglig':'ukentlig',i:nxtIkon('star','or'),T:`${h==='d'?'Dailies':'Weeklies'} left in ${L.length} games`,s:nxtNavn(L.map(x=>vis(x.n))),v:L[0].v,k:['See them','nxtaapne','gacha']}));
 const NXKILDER=[
   ['feil','Problems','When MAYA can’t track or save',()=>(store.varsler||[]).filter(v=>v.t==='feil'&&['maaling','lagre','kopi','opptak'].includes(v.id)).map(v=>({id:'feil-'+v.id,i:nxtIkon('triangle-alert','ro'),T:v.T,s:v.s,v:0,k:['Fix','vgjor',v.id]}))],
-  ['ai','AI sessions','When one waits for an answer',()=>nxtSamle((AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,aiKol(r)),v:1,k:['Open session','nxtaapne','ai/'+r.id]})),L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
+  ['ai','AI sessions','When one waits for an answer',()=>nxtSamle([...new Map(aspQ.filter(q=>q.b?.k==='s').map(q=>[q.id,{id:'ai-'+q.id,i:ayLogo(q.id),T:'Claude in the cloud has a question',s:aprNavn(q.b.w),v:1,k:['Open','nxtaapne','ai']}])).values(),...(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).map(r=>({id:'ai-'+r.id,i:ayLogo(r.id),T:aiTit(r),raa:true,s:aiStatT(r,aiKol(r)),v:1,k:['Open session','nxtaapne','ai/'+r.id]}))],L=>({id:'ai',i:nxtIkon('hand','or'),T:`${L.length} AI sessions wait for you`,s:'',v:1,k:['See them','nxtaapne','ai']}))],
   ['torn','Torn','Full bars and organized crime',()=>{
     if(!tnHar||!tnD||tnGml)return[];const E=tnEst(tnD),F=E.hjemme?TNBAR.filter(([k])=>tnPaa(k)&&E.B[k]&&E.B[k].c>=E.B[k].x).map(x=>x[1]):[],L=[];
     if(F.length)L.push(`${ogListe(F.map((n,i)=>i?n.toLowerCase():n))} ${F.length>1?'are':'is'} ready`);if(E.ocKlar&&tnPaa('oc'))L.push('Your organized crime is ready');
@@ -32,7 +32,7 @@ function nxtRader(){
 }
 const nxtRad=r=>`<div class="nxt" data-nxt="${esc(r.id)}">${r.i}<div><b class="el">${r.raa?r.T:esc(r.T)}</b>${r.s?`<span class="m el">${esc(r.s)}</span>`:''}</div><button class="bt" data-do="${r.k[1]}" data-id="${esc(r.k[2])}">${r.k[0]}</button></div>`;
 function nxtSide(){
-  const mil=milepaeler(),dl=dlrRad(true),L=nxtRader().filter(r=>!dl||!/^(daglig|ukentlig)/.test(r.id)),V=nxtAlle?L:L.slice(0,NXMAKS);
+  const M=milepaeler(),dl=dlrRad(true),L=nxtRader().filter(r=>!dl||!/^(daglig|ukentlig)/.test(r.id)),V=nxtAlle?L:L.slice(0,NXMAKS),mil=V.some(r=>/^slipp/.test(r.id))?M?.filter(x=>!(x.slipp&&x.dager<1)):M; // Det som er ute i dag, står allerede over
   return['Next','','',dl+(L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:dl?'':`<section>${tomSide('check','Nothing needs you','')}</section>`)+(mil?.some(x=>x.dager!==null)?snartDel(mil):'')];
 }
 // På Overview: de tre øverste. Dailies og weeklies har sin egen rad (dagrad.js). Er det ingenting, er det ikke noe felt.

@@ -4,8 +4,8 @@ const kilde=n=>fs.readFileSync(path.join(__dirname,'src',n+'.js'),'utf8'),kode=k
 const BP=require('./src/battlepass'),O=require('./src/oppskrifter')(BP),SD=require('./src/sider')(),time=36e5;
 let naa=0;const klokke={now:()=>naa};
 const linje=n=>{const l=kode.split('\n').find(x=>x.startsWith('  const '+n+'='));a.ok(l,n);return l};
-const opptak=S=>Function('Date','S','skrivOkt','stopp','status','d',linje('sov')+'\n'+linje('okt')+'\nreturn {sov,okt}')(klokke,S,()=>{},()=>{S.stopper=true},()=>{},{pip(){}});
-const ny=t=>({t0:t-120e3,okt:t-60e3,puls:t,vent:[]});
+const opptak=S=>Function('Date','S','skrivOkt','stopp','status','d',linje('klokka')+'\n'+linje('sov')+'\n'+linje('okt')+'\nreturn {sov,okt}')(klokke,S,()=>{},()=>{S.stopper=true},()=>{},{pip(){}});
+const ny=t=>({t0:t-120e3,okt:t-60e3,puls:t,sett:t,vent:[]});
 function dager(dag,forrige){
   const t=Date.parse(dag+'T01:00Z'),skifte=Date.parse(dag+'T03:00Z'),s=ny(t-1e3),K=opptak(s);
   naa=t+1e3;a.equal(K.sov(s),false);a.equal(s.puls,naa);naa+=8*time;

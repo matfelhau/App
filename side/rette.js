@@ -56,7 +56,7 @@ const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('
 const RETTDO={
   rett:id=>{rettV=id;draw();$('rett')?.select()},
   rettok:()=>{const i=$('rett'),x=i&&merkOkt(rettV);if(!x)return;const f=rettSlutt(x,i.value);if(f){say(f);i.focus();i.select()}else rettAv()},
-  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);draw();const k=document.querySelector('[data-do=slettangre]'),S=slettet;if(k)return k.focus({preventScroll:true});
+  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);if(rettV===id)rettV='';draw();const k=document.querySelector('[data-do=slettangre]'),S=slettet;if(k)return k.focus({preventScroll:true});
     // Der dagen ikke står, som i All og Longest, står Undo i beskjeden nederst.
     undone=()=>{if(store.sess.includes(S.x))return;slettet=S;angreSlett()};say(`${visX(x)}, ${dur(x.m)}, deleted`,true)},
   slettangre:()=>{angreSlett();draw()}};
