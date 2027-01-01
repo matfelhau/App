@@ -27,8 +27,10 @@ function hiStund(U,s,k,enkel){
   const V=alt?R:R.slice(0,HIVIS);
   return`<section class="his"><div class="hir"><button class="hih" data-do="hiapne" data-id="${id}" aria-expanded="${apen}">${ic('chevron-right')}<b>${naa?`Since ${klok(s.a*1e3)}`:`${klok(s.a*1e3)} to ${klok(slutt)}`}</b><span class="hio">${A.slice(0,3).map(a=>omsl(a.x.a,a.x.al||a.x.t)).join('')}</span></button><span class="el him">${hiTekst(F,A,s.L)}</span><span class="hin">${dur(Math.max(1,Math.round(add(s.L.map(x=>x.m))/60)))}</span></div>${apen?`<div class="hia">${msListe(V.map(r=>hiRad(r)))}${alt?'':`<div class="hik"><button class="bt" data-do="hialt" data-id="${id}">Show all ${F.length} songs</button></div>`}</div>`:''}</section>`;
 }
+// Ordene i hver sang, uten aksenter, huskes mens du skriver. Albumet kan komme til senere.
+const HIORD=new WeakMap,hiOrd=s=>{let r=HIORD.get(s);if(!r||r[0]!==s[3])HIORD.set(s,r=[s[3],sosTekst([s[0],s[1],s[3]].join(' '))]);return r[1]};
 function hiTreff(){
-  const q=hiQ.trim().toLowerCase(),S=store.lytt||[],I=new Set(S.map((s,i)=>[s,i]).filter(([s])=>[s[0],s[1],s[3]].some(t=>String(t||'').toLowerCase().includes(q))).map(x=>lyKan(S,x[1]))),M=new Map;for(const x of hiFull(msAlle()))if(I.has(x.i)){const r=M.get(x.i)||{x,n:0};r.n++;r.x=x;M.set(x.i,r)}
+  const q=hiQ.trim().toLowerCase(),m=sosOrd(q),S=store.lytt||[],I=new Set(S.map((s,i)=>[s,i]).filter(([s])=>m(hiOrd(s))||[s[0],s[1],s[3]].some(t=>String(t||'').toLowerCase().includes(q))).map(x=>lyKan(S,x[1]))),M=new Map;for(const x of hiFull(msAlle()))if(I.has(x.i)){const r=M.get(x.i)||{x,n:0};r.n++;r.x=x;M.set(x.i,r)}
   const L=[...M.values()].sort((a,b)=>b.x.s-a.x.s),V=L.slice(0,HITREFF*hiSok);
   return`<section>${hdr(L.length?`${fl(L.length,'song')} for “${esc(hiQ.trim())}”`:`Nothing for “${esc(hiQ.trim())}”`,'',hiFelt())}</section><section id="hiu"${L.length?'':' hidden'}>${msListe(V.map(({x,n})=>`<li>${lstBi(x)}<div>${sangL(x)}<small>${artLenke(x.a)}</small></div><span class="m">${fl(n,'time')}</span><button class="bt" data-do="hitil" data-id="${x.k}|${x.s}">${near(-until(x.k))}, ${klok(x.s*1e3)}</button></li>`))}${L.length>V.length?`<button class="bt mqm" data-do="hiflere">Show ${Math.min(HITREFF,L.length-V.length)} more</button>`:''}</section>`;
 }
