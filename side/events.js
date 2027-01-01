@@ -58,7 +58,10 @@ function evlLes(k,N){
     if(k==='sr'&&/Update Details/i.test(T)){let h='';for(const[i,l]of L.entries()){
       if(/^■/.test(l))h=l.replace(/^■\s*/,'');const m=/^Event Period:\s*(.+)$/i.exec(l);if(m)inn('e',h,evlFraTil(m[1],V),u);
       const r=/^((?:Apocalyptic Shadow|Pure Fiction|Memory of Chaos)): /.exec(l);if(r&&L[i+1])inn('e',r[1],evlFraTil(L[i+1],V),u)}}
-    if(k==='zz'&&/Event Details$/i.test(T)){const i=L.findIndex(l=>/^Event Duration/i.test(l));if(i>=0)inn('e',T.replace(/\s*Event Details$/i,''),evlFraTil(L[i].replace(/^Event Duration:?\s*/i,'')||L[i+1]||'',V),u)}
+    if(k==='zz'&&/(?:Event|City Fund) Details$/i.test(T)){const i=L.findIndex(l=>/^Event Duration/i.test(l));if(i>=0)inn('e',T.replace(/^Version [\d.]+ |\s*(?:Event )?Details$/gi,''),evlFraTil(L[i].replace(/^Event Duration:?\s*/i,'')||L[i+1]||'',V),u)}
+    // Hendelsene som bare står i nyheten om hele versjonen: navnet på én linje, tiden under.
+    if(k==='zz'&&/Update Announcement$/i.test(T)){let h='';for(const l of L){if(/^•/.test(l))h=l.replace(/^•\s*/,'');const m=/^Event Duration:\s*(.+)$/i.exec(l);if(m&&h){inn('e',h,evlFraTil(m[1],V),u);h=''}}}
+    if(k==='nte'&&/Update Notice|Patch Notes/i.test(T))L.forEach((l,i)=>{const m=/^●\s*["“](.+)["”].*\bEvent$/i.exec(l),d=m&&/^Duration:\s*(.+)$/i.exec(L[i+1]||'');if(d)inn('e',m[1],evlFraTil(d[1],V),u)});
     if(k==='nte'&&/Limited-Time Event$/i.test(T)){const i=L.findIndex(l=>/Duration$/i.test(l));if(i>=0&&L[i+1])inn('e',T.replace(/\s*Limited-Time Event$/i,''),evlFraTil(L[i+1],V),u)}
     if(k==='gi'&&!/Event Wishes/i.test(T)&&/event/i.test(T)){const i=L.findIndex(l=>/^〓Event Duration〓$/i.test(l)),m=/"([^"]+)"/.exec(T);if(i>=0&&m&&L[i+1])inn('e',m[1],evlFraTil(L[i+1],V),u)}
   }

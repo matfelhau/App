@@ -50,7 +50,7 @@ function førValg(){
   const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{valgt:motV!=='a'}]);
   if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{valgt:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{valgt:false}]);return V;
 }
-const førKnapp=sum=>{const t=`<i></i>${førNavn()} <b>${dur(sum)}</b>`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
+const førKnapp=()=>{const t=`<i></i>${førNavn()}`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
 /* ---------- Streken for en vanlig dag ---------- */
 let gvDrar=null;
 const gvSett=m=>{m=Math.max(15,Math.min(1440,Math.round(m/15)*15));if(m!==grafValg().lin){grafLagre({lin:m},true);draw()}};
