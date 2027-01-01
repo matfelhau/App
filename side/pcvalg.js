@@ -86,4 +86,4 @@ const PVDO={
   pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},pvbort:()=>{pvBort=key(dayAt(0));draw()},pvforsk:n=>{pvForsk=pvForsk===n?'':n;draw();document.querySelector(`[data-do=pvforsk]${n?`[data-id="${CSS.escape(n)}"]`:''}`)?.focus({preventScroll:true})},
   pvmerkbort:()=>{merke=null;tegnMerke()}
 };
-addEventListener('hashchange',()=>{pvForsk=pvType='';pvSist=''});
+addEventListener('hashchange',e=>{pvForsk=pvSist='';if(pcNy(e))pvType=''});
