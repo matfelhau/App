@@ -1667,7 +1667,7 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(max-width:1100px){#view .arbn h1{font-size:60px;line-height:64px}}
 @media(max-width:700px){.arbn{height:400px}.arbr{inset:auto 20px 20px;flex-wrap:wrap;gap:12px 16px}#view .arbn h1{font-size:44px;line-height:50px}#view .arbn h1.lang{font-size:32px;line-height:38px}.arbn .snhn{flex:1 0 100%}.arbl{max-width:110px;max-height:110px}.arbn.side>.arbh{mask:none}.arbs{background:linear-gradient(#0b0a1000 34%,#0b0a10a6 62%,#0b0a10e0)}.arbz .skyv{width:80px}}
 /* Mer på et prosjekt: ta bort fra MAYA eller slett mappen */
-.apb{min-width:min(440px,80vw)}.apbs{overflow-wrap:anywhere;user-select:text;padding:8px 10px;border-radius:8px;background:var(--fill);font-size:13px}.apbg{display:flex;gap:8px;align-items:flex-start}.apbg svg{flex:none;margin-top:2px}
+.apb{min-width:min(440px,80vw)}.apbs{overflow-wrap:anywhere;user-select:text;padding:8px 10px;border-radius:8px;background:var(--fill);font-size:13px}.apbg>span{min-width:0;overflow-wrap:anywhere}.apbg{display:flex;gap:8px;align-items:flex-start}.apbg svg{flex:none;margin-top:2px}
 .ringst{margin:0;padding-left:20px;display:grid;gap:4px}
 /* Lange navn øverst på siden for et klipp og et spill: ikonet står ved navnet, og valgene under navnet deler én linje. */
 #head:not(.hbi):not(:has(>div>p)) h1.lang:has(.klvnavn){display:flex}#head h1.lang>.klvnavn{flex:0 1 auto}
