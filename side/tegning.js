@@ -35,7 +35,8 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
   if(!lik){
     // Alt som flytter faner, setter inn bilder og veier, eller binder hendelser, kjøres én gang per nytt innhold.
     tegnSist=null;
-    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull(),gR=$('gmsi')?.scrollTop;krFor();$('view').innerHTML=h;sipRullTil(sR);if(gR&&$('gmsi'))$('gmsi').scrollTop=gR;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();tvTegn();hodeNavn();menyPlass();
+    // På siden for et spill leses alle målene før bildene settes inn, så nettleseren regner ut siden én gang og ikke tre.
+    $('head').innerHTML=topp;const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull(),gR=$('gmsi')?.scrollTop;krFor();$('view').innerHTML=h;sipRullTil(sR);if(gR&&$('gmsi'))$('gmsi').scrollTop=gR;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();const sgH=page==='spill'&&!!sideNavn;if(sgH){tvTegn();hodeNavn();sgMndSynlig()}settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();if(!sgH){tvTegn();hodeNavn()}menyPlass();
     tegnSist={page,hash:location.hash,dag:roDag,store,topp,h,ekstra,ikon:ico.t,spill:playing()?.n,hode:$('head').firstChild,inn:$('view').firstChild};
   }else{
     // Dataene bak lerretet kan ha endret seg selv om HTML-en er lik.
