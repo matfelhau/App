@@ -1,5 +1,25 @@
 [
  {
+  "v": "0.213.0",
+  "d": "2027-01-01T10:52Z",
+  "n": [
+   "AI boss: choose how much it can use of Claude Code and Codex, with Save, Normal and Full speed, in Settings, AI",
+   "AI boss: it can go on by itself when the limit resets, and tell you when it stops",
+   "AI projects: Claude in the cloud can be the boss of the project that has your list for MAYA",
+   "World, War and Library work better with the keyboard"
+  ],
+  "r": [
+   "MAYA does less work while a game is in front",
+   "Gacha: the right time for a new day in Punishing: Gray Raven, RAID: Shadow Legends and Summoners War",
+   "Gacha: energy in Brown Dust 2, and Vigor in Stella Sora",
+   "Epic Seven, Arknights, Etheria: Restart, Chaos Zero Nightmare and The Seven Deadly Sins: Origin are seen as games again",
+   "League of Legends is recognised if its file gets a new name",
+   "Small mistakes in the numbers on Library, Cards, Compare, Spending, War and PC time",
+   "Online copies: MAYA waits longer between tries when the internet is down",
+   "Wishlist and Events no longer move in small windows when you have seen what’s new"
+  ]
+ },
+ {
   "v": "0.212.0",
   "d": "2027-01-01T08:55Z",
   "n": [
