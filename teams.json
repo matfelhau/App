@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:08:51Z",
+ "updated": "2027-01-01T20:26:40Z",
  "teams": [
   {
    "id": "development",
@@ -424,10 +424,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making the months on a game page fit without scrolling sideways",
-   "updated": "2027-01-01T20:06:41Z",
+   "status": "waiting",
+   "doing": "Codes, faster Screenshots and months that fit are waiting for testing",
+   "updated": "2027-01-01T20:26:39Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Making the months on a game page fit without scrolling sideways",
+     "2027-01-01T20:06:41Z"
+    ],
     [
      "working",
      "Moving games in the queue from their own page, then Screenshots and League",
@@ -472,11 +478,6 @@
      "idle",
      "Tried the first real list from Grok and sent one fix",
      "2027-01-01T06:51:14Z"
-    ],
-    [
-     "idle",
-     "News from Grok on Events is built and handed over",
-     "2027-01-01T05:51:13Z"
     ]
    ]
   },
