@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.209.0",
+  "d": "2027-01-01T04:28Z",
+  "n": [
+   "New chat: pick Both to ask Claude and Codex at once. You see the two answers next to each other and go on with one",
+   "Answer a question from Claude or Codex right from the Windows notification",
+   "Honkai: Star Rail: MAYA reads the Affinitive Eidolon and shows it on the page for the character"
+  ],
+  "r": [
+   "An AI chat that has stopped no longer asks for your attention. Choose what you hear about in Settings, Notifications",
+   "A question you answer in the Claude Code window goes away in MAYA too",
+   "Compare: the tabs stay in place when you change month",
+   "Dates show the year only when they are far away",
+   "Cards, Frames: the pin no longer covers the name"
+  ]
+ },
+ {
   "v": "0.208.0",
   "d": "2027-01-01T03:47Z",
   "n": [
