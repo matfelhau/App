@@ -6,7 +6,7 @@ const BIT=5,GB=1e9,LUFT=5*GB;
 // Startprogrammene til Riot er ikke spill og tas aldri opp.
 // Spillene til Riot tas bare opp når Mathias selv har slått på akkurat det spillet, for Riot har ikke sagt noe om opptak sammen med Vanguard. De tas opp med samme skjermfangst i Windows som andre spill.
 // Går det galt der, eller blir bildet svart, stopper det stille, og det prøves ikke på noen annen måte.
-const NEI=/^(leagueclient.*|riot ?client.*)$/i,RIOT=/^(valorant.*|league ?of ?legends.*|lor|legends of runeterra.*|2xko.*)$/i,
+const NEI=/^(leagueclient.*|riot ?client.*)$/i,RIOT=/^(valorant.*|league ?of ?legends.*|lor|legends ?of ?runeterra.*|2xko.*|tft.*|teamfight ?tactics.*)$/i,
   // Et spill fra Riot kjennes også på navnet, så det er av fra før selv om programfilen får et nytt navn.
   erRiot=x=>[x.exe,x.n,x.valg].some(n=>RIOT.test(n||''));
 const KVAL={liten:[1920,1080,5],vanlig:[1920,1080,8],stor:[2560,1440,14]},HJ=['ov','oh','nv','nh'],STR={liten:.16,vanlig:.22,stor:.3};
