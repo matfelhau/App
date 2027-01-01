@@ -11,10 +11,12 @@ const win32=process.platform==='win32',steam=!win32||process.env.GITHUB_ACTIONS;
   uten=()=>a.evaluate(({safeStorage:s})=>{for(const k of['isEncryptionAvailable','encryptString','decryptString'])s[k]=undefined;return typeof s.decryptString}),torn=()=>p.fil('writeFile','tornnokkel:',K),info=()=>p.fil('readFile','torninfo:');
  await aapne();console.log('Kryptering:',ekte?'den ekte':'liksom');
  ok('nøklene lagres',!/^feil/.test(await torn())&&await p.fil('writeFile','steamnokkel:',N)!=='feil'&&fs.existsSync(B)&&fs.existsSync(S));ok('de står ikke i klartekst',!fs.readFileSync(B).includes(K)&&!fs.readFileSync(S).includes(N));
- // De gamle kallene skal kunne lese det som lagres nå, så en eldre utgave av MAYA også virker.
+ // De gamle kallene skal kunne lese det som lagres nå, så en eldre utgave av MAYA også virker. Fra Electron 46 finnes de ikke.
+ if(await a.evaluate(({safeStorage:s})=>!!s.decryptString)){
  ok('en eldre utgave kan lese dem',(await a.evaluate(({safeStorage:s},b)=>s.decryptString(Buffer.from(b,'base64')),fs.readFileSync(S).toString('base64')))===N);
  await a.evaluate(({safeStorage:s})=>{globalThis.nyLes=s.decryptStringAsync;s.decryptStringAsync=async()=>{throw Error('svikter')}});ok('de gamle er reserve når de nye svikter',/bars/.test(await info()),await info());
  await a.evaluate(({safeStorage:s})=>{s.decryptStringAsync=async()=>({result:'noe rart',shouldReEncrypt:false})});ok('og når de nye gir noe som ikke er en nøkkel',/bars/.test(await info()));await a.evaluate(({safeStorage:s})=>{s.decryptStringAsync=globalThis.nyLes});
+ }else console.log('hopper over de gamle kallene, de finnes ikke i denne motoren');
  await lukk();await aapne();ok('de gamle kallene er borte',await uten()==='undefined');sett.length=0;ok('Torn-nøkkelen leses som før',/bars/.test(await info())&&/"e":\[1,2/.test(await p.fil('readFile','torn:'))&&sett[0]==='ApiKey '+K,[await info(),sett]);
  fs.mkdirSync(path.join(H,'Steam','userdata','10'),{recursive:true});sett.length=0;if(steam){const svar=await p.fil('readFile','steamtimer:');ok('og Steam-nøkkelen',sett[0]===N,[svar,sett])}
  ok('nye nøkler lagres med de nye kallene',!/^feil/.test(await p.fil('writeFile','tornnokkel:',K2))&&!fs.readFileSync(B).includes(K2)&&/bars/.test(await info()),await info());
