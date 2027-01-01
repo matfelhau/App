@@ -102,7 +102,7 @@ function sangTakt(straks=false){
 function sangEtter(){const e=document.querySelector('.snlt.med');if(!e){clearTimeout(sangT);return}const y=sangY;sangI=-2;if(sangFri)e.scrollTop=y;sangTakt()}
 // Begynner eller stopper sangen på siden, tegnes toppen på nytt.
 let sangListe='';
-const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&['musang','muart'].includes(muFane)&&sangListe!==sangMusNk())return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
+const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&['musang','muart'].includes(muFane)&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
 for(const t of['wheel','touchmove'])document.addEventListener(t,e=>{const s=e.target.closest?.('.snlt.med');if(s&&!sangFri){sangFri=true;s.scrollTo({top:s.scrollTop,behavior:'instant'});sangTakt()}},{passive:true});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('.snlt.med')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!sangFri){sangFri=true;sangTakt()}});
 document.addEventListener('scroll',e=>{if(sangFri&&e.target.matches?.('.snlt.med'))sangY=e.target.scrollTop},true);
