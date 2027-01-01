@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T10:51:11Z",
+ "updated": "2027-01-01T10:59:42Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "waiting",
-   "doing": "All parts of the next version are checked, waiting for the finished build",
-   "updated": "2027-01-01T09:54:47Z",
-   "next": "Full check of 0.213.0",
+   "status": "working",
+   "doing": "Checking 0.213.0 before release",
+   "updated": "2027-01-01T10:59:42Z",
+   "next": "Approval of 0.213.0",
    "log": [
+    [
+     "waiting",
+     "All parts of the next version are checked, waiting for the finished build",
+     "2027-01-01T09:54:47Z"
+    ],
     [
      "working",
      "Testing many small fixes from Codex for 0.213.0",
@@ -174,11 +179,6 @@
      "working",
      "Testing 0.210.0 on Windows",
      "2027-01-01T05:51:13Z"
-    ],
-    [
-     "working",
-     "Testing the next version on Windows",
-     "2027-01-01T05:30:38Z"
     ]
    ]
   },
