@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:20:52Z",
+ "updated": "2027-01-01T15:33:27Z",
  "teams": [
   {
    "id": "development",
@@ -125,10 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Checking 0.214.0 before release",
-   "updated": "2027-01-01T15:05:24Z",
+   "status": "idle",
+   "doing": "Approved 0.214.0",
+   "updated": "2027-01-01T15:33:27Z",
+   "version": "0.214.0",
    "log": [
+    [
+     "working",
+     "Checking 0.214.0 before release",
+     "2027-01-01T15:05:24Z"
+    ],
     [
      "working",
      "Finishing the last tests of 0.214.0, which goes out tomorrow",
@@ -173,11 +179,6 @@
      "idle",
      "Approved 0.212.0",
      "2027-01-01T09:40:38Z"
-    ],
-    [
-     "waiting",
-     "Checked the parts of 0.212.0, waiting for the finished version",
-     "2027-01-01T08:42:19Z"
     ]
    ]
   },
