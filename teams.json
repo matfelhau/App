@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:29:47Z",
+ "updated": "2027-01-01T23:34:51Z",
  "teams": [
   {
    "id": "development",
@@ -119,7 +119,34 @@
      "2027-01-01T11:12:21Z"
     ]
    ],
-   "asked": "2026-12-29T15:51:17Z"
+   "asked": "2026-12-29T15:51:17Z",
+   "helpers": [
+    {
+     "n": "Alma",
+     "s": "working",
+     "w": "Time and stats and Compare",
+     "at": "2027-01-01T23:34:50Z"
+    },
+    {
+     "n": "Birk",
+     "s": "working",
+     "w": "Spending and Settings",
+     "at": "2027-01-01T23:34:50Z"
+    },
+    {
+     "n": "Cleo",
+     "s": "working",
+     "w": "Your week, Calendar and Sessions",
+     "at": "2027-01-01T23:34:50Z"
+    },
+    {
+     "n": "Dani",
+     "s": "working",
+     "w": "Dark mode and narrow windows on every page",
+     "at": "2027-01-01T23:34:50Z"
+    }
+   ],
+   "helped": "2027-01-01T23:34:50Z"
   },
   {
    "id": "testing",
