@@ -14,13 +14,14 @@ const LYHULL=300,LYVET=20;
 // lyNr teller hver gang en avspilling blir lengre, også en fra i går som fortsatt går. Musikksiden regner på nytt når den endres.
 // Mellom to målinger er det plassen i sangen som teller, ikke klokka. Står den stille, var det pause, og går den mer fram enn klokka, ble det spolt.
 // Plassene ligger også i localStorage, bare som tall, så en omstart etter en pause eller spoling ikke gir en ny avspilling. Er avspillingen ikke lagret i data.json, brukes de ikke.
-function lyHusk(){if(lyLest)return;lyLest=true;try{const H=JSON.parse(localStorage.getItem('altmulig-lysist')||'{}');for(const ap in H){const x=H[ap];if(Number.isFinite(x?.p)&&Number.isFinite(x.t)&&x.t<=Date.now()+6e4&&store.days[x.k]?.ly?.[x.n]===x.i){lyApp[ap]=x;if(!lySist||x.t>lySist.t)lySist=x}}}catch{}}
+function lyHusk(){if(lyLest)return;lyLest=true;try{const H=JSON.parse(localStorage.getItem('altmulig-lysist')||'{}');for(const ap in H){const x=H[ap];if(Number.isFinite(x?.p)&&Number.isFinite(x.t)&&x.t<=Date.now()+6e4&&store.days[x.k]?.ly?.[x.n]===x.i){lyApp[ap]=x;if(!lySist||x.t>lySist.t)lySist=x}}lyStum=!!lySist?.m}catch{}}
 // Er lyden av eller på null i Windows (dm fra måleskriptet), teller verken tiden eller avspillingen. Plassen flyttes med, så det som gikk stille, ikke legges til når lyden kommer på igjen. Tiden mellom to målinger følger lyden ved den første av dem.
+// Plassen skrives også ned her (m:1), ellers ble det stille lagt til når MAYA startet på nytt imens.
 function lyStille(er,m,nå,legg){
-  const q=lySist;if(!q)return;const s=store.lytt?.[q.i],len=s?.[2]||1/0,gikk=Math.max(0,(nå-q.t)/1e3),p0=Math.max(0,+m.p||0),p=Math.min(len,p0>len+5?q.p+(gikk<=35?gikk:LYVET):p0);
-  if(!er(s)){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));lySist=null;return}
-  if(p>=q.p-3)legg(q,Math.min(p-q.p,gikk>LYHULL?LYVET:gikk+2));else if(p<=gikk+3){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));lySist=null;return}
-  q.p=p;q.r=p0;q.t=nå;
+  const q=lySist,skriv=x=>{lySist=x;lyApp=x?{...lyApp,[x.ap]:x}:{};try{localStorage.setItem('altmulig-lysist',JSON.stringify(lyApp))}catch{}};if(!q)return;const s=store.lytt?.[q.i],len=s?.[2]||1/0,gikk=Math.max(0,(nå-q.t)/1e3),p0=Math.max(0,+m.p||0),p=Math.min(len,p0>len+5?q.p+(gikk<=35?gikk:LYVET):p0);
+  if(!er(s)){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));return skriv(null)}
+  if(p>=q.p-3)legg(q,Math.min(p-q.p,gikk>LYHULL?LYVET:gikk+2));else if(p<=gikk+3){if(gikk<=60)legg(q,Math.min(gikk-p,len-q.p));return skriv(null)}
+  skriv({...q,p,r:p0,t:nå,m:1});
 }
 // Fortsetter en sang der den var, er det den samme avspillingen: etter en pause, når du spoler, og når en annen app spilte imens. lyApp husker hvor hver app var.
 function lySett(m,nå=Date.now()){
