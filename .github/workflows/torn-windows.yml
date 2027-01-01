@@ -1,0 +1,30 @@
+name: AI-sjefen og Team-fanen
+# Liksom-modell på maskinen og oppdiktede data. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  ekte:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { del: ['sletter-kopi-test.js','sletter-test.js','skysjef-test.js','sjef-ekte-test.js'] } }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: pwsh
+        run: |
+          mkdir $env:RUNNER_TEMP\ekte; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null
+          npm i "@openai/codex@0.180.0" "@anthropic-ai/claude-code@2.1.358"
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].DirectoryName
+          $k=(Get-ChildItem -Recurse -Filter claude.exe | Sort-Object Length -Descending)[0].DirectoryName
+          "EKTEBIN=$k" >> $env:GITHUB_ENV; "CODEXBIN=$c" >> $env:GITHUB_ENV
+      - shell: pwsh
+        env: { BARESKY: "1" }
+        run: node program/${{ matrix.del }}
+# 12
+# 13
+# 14
+# 30
