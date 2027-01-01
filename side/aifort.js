@@ -2,7 +2,7 @@
 // Siden kjenner bare id-en økta har i listen (c eller x, og de tolv siste tegnene). Hele id-en og mappen leser core.js selv, og de kommer aldri hit.
 // store.aistille=[prosjekter det ikke skal sies fra om]. store.aistopp=[{id, w: prosjektet, t: når, m: minutter, sp: under et spill}] er øktene i raden under bjella, nyeste først.
 const AISTOPPET=3e5,AIFERSK=18e5,AIMINST=3,aiProg=id=>id[0]==='x'?'Codex':'Claude Code',aiW=w=>aprNavn(w);
-let aiMelding=null;const aiSagt=new Map;let aiSpurt0=0,aiVaaken=0; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
+let aiMelding=null,aiSettRad=false;const aiSagt=new Map;let aiSpurt0=0,aiVaaken=0; // når økta sist skrev. De som er for gamle til å meldes, glemmes.
 // Det kan bare ta en stund å åpne vinduet første gang, så et nytt trykk imens gjør ingenting.
 let aiVent=false;
 async function aiGjor(id,hva,velg){
@@ -28,7 +28,7 @@ const aiKnapp=o=>own?`<button class="bt ikon aimr" data-do="aimer" data-id="${o.
 function aiMeny(id){
   const o=aiAlleOkter().find(o=>o.id===id);if(!o)return;const W=aiW(o.w),st=(store.aistille||[]).includes(o.w||''),opp=aiNaa(o),r=document.querySelector(`[data-do=aimer][data-id="${CSS.escape(id)}"]`)?.getBoundingClientRect();
   meny([['message-circle',opp?'Open this chat':'Continue this chat',()=>acApne(id)],['plus',o.w?`New chat in ${W}`:'New chat here',()=>nyApne(id)],['terminal','Continue in a window',()=>aiGjor(id,'fortsett'),opp?{av:'It is still working'}:{}],['folder-open','Open the folder',()=>aiGjor(id,'mappe')],...aiPauseValg(id),...aiVekkValg(id),
-    ...(o.w!==null&&vValg('ai').m?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
+    ...(o.w!==null&&vValg('ai').m||vValg('aispor').m||vValg('aispor').w?[null,[st?'bell':'bell-off',st?`Notifications from ${W}`:`No notifications from ${W}`,()=>AIFDO.aistille(o.w||'')]]:[])],(r?.right??innerWidth)-250,(r?.bottom??80)+6);
 }
 /* ---------- Beskjeden når en økt har stoppet ---------- */
 // Hvor lenge økta jobbet før den stoppet: det siste sammenhengende stykket, også over midnatt.
@@ -47,14 +47,14 @@ function aiSjekk(nå=Date.now()){
     if(m<AIMINST||aiStille(id,x.t)||(store.aistille||[]).includes(aiS(x.w||'')))continue;N.push({id,w:aiS(x.w||''),t:x.t,m:Math.round(m),...(playing()?{sp:1}:{})})}
   if(N.length)store.varselMinne={...store.varselMinne,ai:Object.fromEntries(aiSagt)};
   if(!N.length){if(igjen.length<L.length)aiRad(igjen);return}
-  // En rad du har lest, begynner på nytt. Ellers samles øktene i den samme raden.
-  const ulest=(store.varsler||[]).some(v=>v.id==='ai'&&!v.l);aiRad([...N,...(ulest?igjen:[])].sort((a,b)=>b.t-a.t).slice(0,20),1);
+  // Raden er lest fra start, for at en økt er ferdig, skal ikke mase. Den begynner på nytt når du har hatt listen åpen. Ellers samles øktene i den samme raden.
+  const ulest=!aiSettRad&&(store.varsler||[]).some(v=>v.id==='ai');aiSettRad=false;aiRad([...N,...(ulest?igjen:[])].sort((a,b)=>b.t-a.t).slice(0,20),1);
 }
 function aiRad(L,ny,angret){
   const før=(store.varsler||[]).find(v=>v.id==='ai')||angret;store.aistopp=L.length?L:undefined;dirty=true;varselBorte(id=>id==='ai');if(!L.length||!ny&&!før)return;
   const P=[...new Set(L.map(s=>aiW(aiS(s.w))))],K=[...new Set(L.map(s=>aiProg(s.id)))],n=K.length>1?'AI':K[0],sp=L.every(s=>s.sp),ko=S=>S.length>3?[...S.slice(0,2),`${S.length-2} more`]:S;
   const T=sp?`${n==='AI'?'Your AI chats':n} stopped while you played`:L.length>1?`${L.length} ${n} chats have stopped`:`${n} has stopped`;
-  varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(aiS(s.w))} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(aiS(L[0].w))}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:!ny});
+  varsle('ai',{id:'ai',T,s:sp?ramse(ko(L.map(s=>`${aiW(aiS(s.w))} at ${klok(s.t)}`))):L.length>1?ramse(ko(P)):`${aiW(aiS(L[0].w))}, worked for ${dur(L[0].m)}`,n:n==='Codex'?'ChatGPT':'Claude',k:L.length>1?['Show them','aivis']:['Continue','aifort'],stille:true,lest:true});
   if(!ny){const v=(store.varsler||[]).find(v=>v.id==='ai');if(v){v.at=før.at;v.l=før.l;store.varsler=[...store.varsler].sort((a,b)=>b.at-a.at);tegnVarsler()}}
 }
 const aiVis=()=>{const s=store.aistopp?.[0];AIDO.ais();if(s){aiFane='aipro';aiValgt=aiVId(aiS(s.w));draw()}};

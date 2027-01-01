@@ -5,12 +5,12 @@ const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gan
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
-const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
-const acTit=q=>q.gjor?`Wants to ${q.gjor}`:`Wants to use ${esc(q.v)}`;
-const acKnapper=q=>`<div class="aqk"><button class="bt" data-do="acnei" data-id="${q.nr}|${q.h}">Deny</button>${q.lang?'':`<button class="bt bk" data-do="acja" data-id="${q.nr}|${q.h}">Allow once</button>`}</div>`;
+const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
+const acTit=q=>q.V?'Has a question for you':q.gjor?`Wants to ${q.gjor}`:`Wants to use ${esc(q.v)}`;
+const acKnapper=q=>`<div class="aqk"><button class="bt" data-do="acnei" data-id="${q.nr}|${q.h}">${q.V?'Skip it':'Deny'}</button>${q.lang?'':`<button class="bt bk" data-do="acja" data-id="${q.nr}|${q.h}"${q.V?` data-svk="${q.nr}" disabled>Send answer`:'>Allow once'}</button>`}</div>`;
 // På kortet står spørsmålet bare når alt får plass. Ellers åpnes det i panelet, så ingen sier ja til noe de ikke har sett.
 const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:''}${q.mappe?`<small>In ${esc(q.mappe)}</small>`:''}`;
-const acKort=q=>{const hel=!q.lang&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('\n').length*30,0)<420;return`<div class="aq"><b>${acTit(q)}</b>${acSpor(q.id).length>1?`<small>One of ${acSpor(q.id).length} questions</small>`:''}${hel?acFelt(q)+acHvor(q)+acKnapper(q):`<div class="aqk"><button class="bt" data-do="acapne" data-id="${q.id}">Read it and answer</button></div>`}</div>`};
+const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('\n').length*30,0)<420;return`<div class="aq"><b>${acTit(q)}</b>${acSpor(q.id).length>1?`<small>One of ${acSpor(q.id).length} questions</small>`:''}${q.V?`<p class="aqm">${esc(aspKort(q.V[0].q,140))}</p>`:''}${hel?acFelt(q)+acHvor(q)+acKnapper(q):`<div class="aqk"><button class="bt" data-do="acapne" data-id="${q.id}">Read it and answer</button></div>`}</div>`};
 /* ---------- Hentingen ---------- */
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
@@ -52,11 +52,11 @@ async function acSendt(trass){
 }
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
-  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;acSvarT=nå;const videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja}))}catch{}
+  const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;if(ja&&spm?.V&&!aspKlar(spm))return;const valgt=ja&&spm?.V?{v:aspSvarene(spm)}:{};acSvarT=nå;const videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja,...valgt}))}catch{}
   if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));acHent();
 }
 // Husker når hver svarknapp kom på skjermen. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
-function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const r=b.getBoundingClientRect(),k=(b.closest('#aich')?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k)}
+function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const r=b.getBoundingClientRect(),k=(b.closest('#aich')?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k);aspMerk()}
 addEventListener('click',e=>{acKlikk=e.detail},true);
 /* ---------- Panelet ---------- */
 // Teksten fra AI-en vises som tekst, med det vanligste av formen: overskrifter, lister, fet skrift, kode og lenker. Alt er gjort ufarlig først.
