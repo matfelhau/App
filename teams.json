@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:47:00Z",
+ "updated": "2027-01-01T05:51:17Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "The next version is being tested on Windows",
-   "updated": "2027-01-01T05:30:33Z",
+   "doing": "0.210.0 is being tested on Windows",
+   "updated": "2027-01-01T05:51:13Z",
+   "next": "0.211.0 with Progress and news from Grok",
+   "version": "0.210.0",
    "log": [
+    [
+     "waiting",
+     "The next version is being tested on Windows",
+     "2027-01-01T05:30:33Z"
+    ],
     [
      "working",
      "Packing the next version, with the AI boss and five improvements",
@@ -53,22 +60,21 @@
      "working",
      "Shipping a fix for connecting Backblaze in 0.206.0",
      "2027-01-01T02:51:21Z"
-    ],
-    [
-     "working",
-     "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
-     "2027-01-01T02:26:13Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Running all tests on the five improvements on Windows",
-   "updated": "2027-01-01T04:51:23Z",
-   "version": "0.210.0",
+   "status": "idle",
+   "doing": "The five improvements are approved for 0.210.0",
+   "updated": "2027-01-01T05:51:13Z",
    "log": [
+    [
+     "working",
+     "Running all tests on the five improvements on Windows",
+     "2027-01-01T04:51:23Z"
+    ],
     [
      "working",
      "Going through every page and fixing small things",
@@ -113,11 +119,6 @@
      "idle",
      "Fixed the width of the top fields on the character page",
      "2026-12-31T09:51:25Z"
-    ],
-    [
-     "idle",
-     "The new page for each character is out in 0.197.0",
-     "2026-12-31T06:51:39Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,10 +127,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the next version on Windows",
-   "updated": "2027-01-01T05:30:38Z",
+   "doing": "Testing 0.210.0 on Windows",
+   "updated": "2027-01-01T05:51:13Z",
+   "next": "Progress and news from Grok",
    "version": "0.210.0",
    "log": [
+    [
+     "working",
+     "Testing the next version on Windows",
+     "2027-01-01T05:30:38Z"
+    ],
     [
      "idle",
      "Approved 0.209.0",
@@ -174,11 +181,6 @@
      "working",
      "Testing 0.205.0 on Windows",
      "2027-01-01T01:32:45Z"
-    ],
-    [
-     "waiting",
-     "The New Year badge check is next",
-     "2027-01-01T00:51:07Z"
     ]
    ]
   },
@@ -305,9 +307,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T04:51:23Z",
+   "doing": "Setting up how Grok hands over what it finds",
+   "updated": "2027-01-01T05:51:13Z",
    "log": [
+    [
+     "working",
+     "Handing out tasks and keeping the overview up to date",
+     "2027-01-01T04:51:23Z"
+    ],
     [
      "working",
      "Handing out small fixes and following the next release",
@@ -352,21 +359,21 @@
      "waiting",
      "0.197.0 is out. Next up is 0.198.0",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "waiting",
-     "0.195.0 is out. Next up are 0.196.0 and 0.197.0",
-     "2026-12-31T05:52:31Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Testing the new Progress tab for MAYA",
-   "updated": "2027-01-01T04:51:23Z",
+   "status": "idle",
+   "doing": "The Progress tab is approved for 0.211.0",
+   "updated": "2027-01-01T05:51:13Z",
    "log": [
+    [
+     "working",
+     "Testing the new Progress tab for MAYA",
+     "2027-01-01T04:51:23Z"
+    ],
     [
      "idle",
      "The backup fix is out in 0.207.0",
@@ -411,11 +418,6 @@
      "working",
      "Running the last tests of the Undo fixes",
      "2026-12-30T14:51:52Z"
-    ],
-    [
-     "working",
-     "Running the other tests after fixing Undo",
-     "2026-12-30T13:51:16Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,9 +426,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "idle",
-   "doing": "Road icons and the Daily run choice are out in 0.207.0",
-   "updated": "2027-01-01T03:51:15Z",
+   "doing": "News from Grok on Events is built and handed over",
+   "updated": "2027-01-01T05:51:13Z",
    "log": [
+    [
+     "idle",
+     "Road icons and the Daily run choice are out in 0.207.0",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "Road icons and the Daily run choice are with testing",
@@ -471,11 +478,6 @@
      "idle",
      "Official icons for NTE, Genshin and Star Rail are out in 0.199.0",
      "2026-12-31T08:51:24Z"
-    ],
-    [
-     "waiting",
-     "Official icons for NTE and Genshin are in testing",
-     "2026-12-31T07:51:16Z"
     ]
    ]
   },
