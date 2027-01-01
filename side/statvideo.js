@@ -113,9 +113,11 @@ function svAlt(D,id=''){
 }
 // Rundene byttes hver sjette uke. Når spillet har vist hvor lenge runden varer, brukes det.
 const SVMODI=[['skygge','Apocalyptic Shadow'],['fiksjon','Pure Fiction'],['hall','Memory of Chaos']];
+// Spillet viser bare tiden som er igjen for den utfordringen som er valgt. Ellers brukes datoene fra spillets egne nyheter (store.evdato): første gang en runde begynner eller slutter etter opptaket. Brukes også av siden Gacha.
+const GQRUNDE={hall:'Memory of Chaos',fiksjon:'Pure Fiction',skygge:'Apocalyptic Shadow'},gqRundeSlutt=(n,f,kl)=>Math.min(...evlL().filter(x=>x.k==='sr'&&x.n===GQRUNDE[f]).flatMap(x=>[evlMs(x.a,n),evlMs(x.b,n)]).filter(t=>t>kl)),svNaaR=r=>(r.slutt||r.kl+42*864e5)>Date.now();
 function svRunder(D){
   const ut=[],D6=42*864e5;for(const[felt,navn]of SVMODI){const L=svR.filter(r=>r.felt===felt&&SVSPILL.test(r.spill)).sort((a,b)=>a.kl-b.kl),R=[];
-    for(const r of L){const c=R.at(-1),ny=!c||(c.slutt?r.kl>=c.slutt:r.v<c.v);if(ny)R.push({felt,navn,v:r.v,tak:r.tak,kl:r.kl,slutt:r.slutt||0});else{if(r.v>c.v)c.kl=r.kl;c.v=Math.max(c.v,r.v);c.tak=r.tak;if(r.slutt)c.slutt=r.slutt}}
+    for(const r0 of L){const s0=r0.slutt||gqRundeSlutt(D.n,felt,r0.kl),r={...r0,slutt:Number.isFinite(s0)?s0:0},c=R.at(-1),ny=!c||(c.slutt?r.kl>=c.slutt:r.v<c.v);if(ny)R.push({felt,navn,v:r.v,tak:r.tak,kl:r.kl,slutt:r.slutt||0});else{if(r.v>c.v)c.kl=r.kl;c.v=Math.max(c.v,r.v);c.tak=r.tak;if(r.slutt)c.slutt=r.slutt}}
     if(R.length)ut.push({felt,navn,R:R.reverse()})}
   return ut;
 }
@@ -125,7 +127,7 @@ const svIgjen=t=>{const n=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(
 const svStj=r=>`<span class="svst">${ic('star')}${r.v} of ${r.tak}</span>`;
 const svRute=(r,na)=>({html:`<span class="svru${r.v>=r.tak?' alt':''}${na?' na':''}">${svStj(r)}<span>${svDato(r.kl)}</span></span>`});
 function svEndgame(D,kort){
-  const Q=svRunder(D),nå=Q.map(q=>({...q,r:q.R[0]})).filter(q=>!q.r.slutt||q.r.slutt>Date.now()),G=[];
+  const Q=svRunder(D),nå=Q.map(q=>({...q,r:q.R[0]})).filter(q=>svNaaR(q.r)),G=[];
   if(nå.length)G.push({id:'endgame-na',navn:'Endgame now',rader:[],tabell:{hode:[''],rader:[[{html:`<div class="sveg">${nå.map(({navn,r})=>`<div><b>${esc(navn)}</b>${svStj(r)}<u class="svm"><i style="width:${r.tak?r.v/r.tak*100:0}%"></i></u>${r.v>=r.tak?`<span class="svok">Done ${svDato(r.kl)}</span>`:`<span>Last read ${svDato(r.kl)}</span>`}${r.slutt?`<span>${svIgjen(r.slutt)}</span>`:''}</div>`).join('')}</div>`}]]}});if(kort)return G;
   // Den beste gangen i hver runde og vanskegrad, med lagene og poengene for hver node.
   const M=new Map;for(const k of D.K)if(k.runde&&k.res&&k.sum!==null){const id=k.runde+'|'+k.grad,x=M.get(id);if(!x||k.sum>x.sum)M.set(id,k)}
@@ -167,7 +169,7 @@ function statVideo(n){
 }
 // Den korte delen på siden til spillet i Library. null når det ikke er noe å vise.
 function statVideoKort(n){
-  if(gkSpill(n))return gkKort(n);const D=svData(n);if(!D)return null;const q=svRunder(D).map(q=>q.R[0]).filter(r=>!r.slutt||r.slutt>Date.now()),A=svAlt(D),K=[];
+  if(gkSpill(n))return gkKort(n);const D=svData(n);if(!D)return null;const q=svRunder(D).map(q=>q.R[0]).filter(svNaaR),A=svAlt(D),K=[];
   if(q.length)K.push({navn:'Endgame now',rader:q.map(r=>({navn:r.navn,verdi:`${r.v} of ${r.tak}`,stjerne:true,sub:r.slutt?svIgjen(r.slutt):'',til:svAdr(D.n,'endgame')}))});
   const m=D.P.filter(x=>x.skade).slice(0,3);if(m.length)K.push({navn:'Most damage',kort:m.map(x=>({navn:svFolk(x.id),ikon:svB[x.id]||'',verdi:svKort(x.skade),til:svAdr(D.n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(D.n,'characters')}});
   const r=A.filter(x=>['topp','poeng','mest'].includes(x.id));if(r.length)K.push({navn:'Records',rader:r.map(x=>({navn:x.navn,verdi:nf(x.v),til:svAdr(D.n,x.id==='topp'?'damage':x.id==='mest'?'fights':'endgame')}))});
