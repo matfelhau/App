@@ -120,7 +120,7 @@ function aprChats(v){
   const F=aiFlere.has('aprfor')?G.for:G.for.slice(0,5);setTimeout(auNavn,0,[...G.jobb,...F].filter(x=>!x[1]&&!x[0].be).map(x=>x[0].id));
   const maya=aprErMaya(v.w),inn=APRGR.map(([k,n])=>aprGruppe(k,n,G[k],false,10,'aprp'+k)).join('')+aprGruppe('for','Earlier',G.for,false,5,'aprfor');
   const sky=maya?atDel():'';
-  return`${inn||!sky?`<div class="aprch">${aiMangler(v.O)}${inn||empty('No chats here yet.')}</div>`:''}${sky}${v.w&&v.w!==APRMAYA&&own&&!demo?pjsEndringer(v):''}`;
+  return`${inn||!sky?`<div class="aprch">${aiMangler(v.O)}${inn||tomSide('message-circle','No chats yet','Start one, and it stays here.',pjsNy(v))}</div>`:''}${sky}${v.w&&v.w!==APRMAYA&&own&&!demo&&(inn||PJSE.get(v.w)?.L.length)?pjsEndringer(v):''}`;
 }
 const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+LT.knapp(v)+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
 // Menyen til et prosjekt: fra de tre prikkene på siden, og med høyreklikk på et kort eller en rad.

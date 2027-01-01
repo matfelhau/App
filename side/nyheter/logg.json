@@ -1,5 +1,24 @@
 [
  {
+  "v": "0.212.0",
+  "d": "2027-01-01T08:31Z",
+  "n": [
+   "Clips: see the song that played under the video, and every song in a long session",
+   "AI projects: MAYA keeps a copy of the project before each task from the boss, and you can get files back",
+   "Team shows your latest chats when nobody is working"
+  ],
+  "r": [
+   "Update waits until your AI chats are done, so it no longer stops them. You can still pick Update now anyway",
+   "AI chats that MAYA stopped by restarting go on by themselves when it opens again",
+   "Quit asks first when an AI chat is still working",
+   "Empty pages look nicer, and the tabs in an AI project say what belongs there",
+   "Music: songs with ft. and feat. count as the same song",
+   "Online copies: large clips get through on a slow line",
+   "AI projects: Claude and Codex always ask before a task from the boss deletes something",
+   "Recordings: character names in Silver Palace, Wuthering Waves and Brown Dust 2 are read better"
+  ]
+ },
+ {
   "v": "0.211.0",
   "d": "2027-01-01T07:13Z",
   "n": [
