@@ -258,7 +258,7 @@ function askNaa(){if(!askUr)return false;askStopp();const før=askVist;find();re
 function askSok(q,T){
   // «Time played today» er også et spørsmål, men uten spørreord må MAYA kjenne hele svaret.
   const spm=erAsk(q);if(!spm&&askRen(q).split(' ').length<3)return null;const a=mayaSvar(q);if(!spm&&!a?.h)return null;
-  const navn=T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])));if(navn)return null;
+  const navn=T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])))||sosPasser(q,T);if(navn)return null;
   if(askUr&&(a||erSporsmaal(q)))return{G:[...askRader(q),...nettOgSpor(q,T).filter(g=>g[0]!=='Ask')]};
   if(a?.valg)return{A:{ask:a,stor:a.stor},G:[['',[]],['',a.valg.map(([n,v,s,x])=>[n?ico(n):sokSy('calendar-days'),v,x,()=>sqbSok(s),{bli:true}])]]};
   if(a)return{A:{ask:a,stor:a.stor},G:[['',a.knapp?[[ic('arrow-right'),a.knapp[0],'',a.knapp[1]]]:[],'amk'],...askRader(q)]};if(!erSporsmaal(q))return null;

@@ -45,7 +45,7 @@ module.exports=d=>{
   const status=()=>svar(valgt(),klar),svar=(v,har)=>{const st=x=>henter&&hv===x?'henter':har(x)?'klar':'mangler',mb=x=>Math.round(M[x].alt/1e6);return JSON.stringify({st:st(v),pst,feil,...(henter&&pauset?{vent:true}:{}),mb:mb(v),v,hv,M:Object.fromEntries(Object.keys(M).map(x=>[x,{st:st(x),mb:mb(x)}]))})},si=()=>d.si(status());
   const velg=async v=>{if(v==='nordlyd'){await P.mkdir(ROT,{recursive:true});await P.writeFile(VALG,'nordlyd')}else await P.rm(VALG,{force:true})};
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
-  const pakkUt=(f,rot)=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,rot):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',rot,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
+  const pakkUt=(f,rot)=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,rot):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',rot,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'}),vakt=setTimeout(()=>c.kill(),d.pakktreg||12e4);c.on('error',e=>{clearTimeout(vakt);j(e)});/* Et program som ble stoppet, har ingen kode (null). */c.on('close',k=>{clearTimeout(vakt);k===0?r():j(Error('PAKKE'))})});
   function hent(v){
     if(!Object.hasOwn(M,v))v='norsk';if(henter||klar(v)){if(hv===v)droppet='';return status()}const{rot,deler,merke,u,alt}=M[v];hv=v;droppet='';feil='';pst=0;pauset=false;const A=avbrutt=new AbortController,stopp=A.signal;let stille=false,vakt;
     // En stor henting merkes i et spill. Er et spill foran, stopper den, og fortsetter der den slapp når spillet er lagt bort.
@@ -101,7 +101,7 @@ module.exports=d=>{
   /* ---------- Kommandoene ---------- */
   // Modellen hører enten norsk eller engelsk, så begge lytter til den samme lyden, og siden velger det som ligner mest på en kommando.
   // Programmene startes når du trykker på mikrofonen. Da er modellen lastet når du er ferdig å snakke, og svaret kommer med en gang. Kommer det ingen lyd, stopper de av seg selv.
-  let K=null,komNr=0;const KOMVENT=45e3,KOMTREG=6e4;
+  let K=null,komNr=0;const KOMVENT=45e3,KOMTREG=3e4,KOMNEST=8e3;
   // Et spill som er minimert eller ligger bak, er også åpent.
   const apent=()=>d.spiller()||!!d.spillBak?.();
   const komAvbryt=()=>{const k=K;K=null;komNr++;if(k){clearTimeout(k.vakt);for(const x of k.L)x.p.kill()}return'ok'};
@@ -114,16 +114,20 @@ module.exports=d=>{
     const L=[];try{L.push(en1('no',no));L.push(en1('en',en))}catch(e){
       // Programfilen er ødelagt. Den legges ut på nytt og prøves én gang til, og er modellen ødelagt, må den hentes.
       for(const x of L)x.p.kill();console.error('tale',e.message);const nr=komNr;return igjen===true?'feil':hel('kommando').then(x=>nr!==komNr?'avbrutt':x?komStart(t,true):'mangler')}
-    const k=K={L};k.vakt=setTimeout(()=>{if(K===k)komAvbryt()},d.komvent||KOMVENT);return'ok';
+    const k=K={L,t};k.vakt=setTimeout(()=>{if(K===k)komAvbryt()},d.komvent||KOMVENT);return'ok';
   }
-  async function komSkriv(t){
+  async function komSkriv(t,igjen){
     const k=K,b=Buffer.from(String(t),'base64');if(!k||k.sendt)return'{"st":"feil"}';if(b.length>5e5||b.toString('latin1',0,4)!=='RIFF'){komAvbryt();return'{"st":"feil"}'}if(apent()){komAvbryt();return'{"st":"spill"}'}
-    k.sendt=true;clearTimeout(k.vakt);k.vakt=setTimeout(()=>{for(const x of k.L)x.p.kill()},d.komtreg||KOMTREG);for(const x of k.L)x.p.stdin.end(b);
-    const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);if(K!==k)return'{"st":"avbrutt"}';K=null;
-    if(no===null&&en===null)return JSON.stringify({st:await hel('kommando')?'feil':'skadet'});return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
+    k.sendt=true;clearTimeout(k.vakt);const stopp=()=>{k.treg=true;for(const x of k.L)x.p.kill()};k.vakt=setTimeout(stopp,d.komtreg||KOMTREG);
+    // Har det ene språket svart og det andre henger, holder det med det ene.
+    for(const x of k.L){x.slutt.then(v=>{if(v)k.nest??=setTimeout(stopp,d.komnest||KOMNEST)});x.p.stdin.end(b)}
+    const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);clearTimeout(k.nest);if(K!==k)return'{"st":"avbrutt"}';K=null;
+    if(no===null&&en===null){
+      // Krasjet begge, legges motoren ut på nytt, og den samme lyden prøves én gang til.
+      const nr=komNr;if(!await hel('kommando'))return'{"st":"skadet"}';if(nr!==komNr)return'{"st":"avbrutt"}';if(k.treg||igjen===true)return'{"st":"feil"}';const s=await komStart(k.t);return s==='ok'?komSkriv(t,true):JSON.stringify({st:s==='mangler'?'skadet':s})}return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
   }
   // opptatt: MAYA skal ikke starte på nytt av seg selv nå. slipp: siden er borte, og med den det som ble sagt.
-  return{opptatt:()=>!!(S||K||henter),slipp:()=>{avbryt();komAvbryt()},LES:{'tale:':d.asynkronStatus?lesStatus:status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt,'komstart:':t=>komStart(t),'komlyd:':komSkriv,'komavbryt:':komAvbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt();komAvbryt()}};
+  return{opptatt:()=>!!(S||K||henter),slipp:()=>{avbryt();komAvbryt()},LES:{'tale:':d.asynkronStatus?lesStatus:status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt,'komstart:':t=>komStart(t),'komlyd:':t=>komSkriv(t),'komavbryt:':komAvbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt();komAvbryt()}};
 };
 // Lyder som er beskrevet i klammer eller stjerner, er ikke noe du sa.
 // Noen navn høres ut som vanlige ord. Her er det alltid programmene det er snakk om.

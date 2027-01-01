@@ -4,9 +4,9 @@ let hits=[],sokI=-1,sokVed=null,sokGml='';
 const q0=()=>$('q').value.trim().toLowerCase();
 // Det som vises: [overskrift, rader, form]. Et svar står alene, men et spill eller program som begynner på det du skrev, står over.
 function sokDeler(q){
-  if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(h[1]+' '+(sokVed.alt?h[4]?.to:'')).toLowerCase().includes(q))]]};if(!q)return{G:tomtSok()};
+  if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(sokVed.alt?sosOrd(q)(sosTekst(h[1]+' '+h[4]?.to)):h[1].toLowerCase().includes(q)))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
-  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:A.G||[[A.under||'',A.H]]}}
+  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
   const S=askSok($('q').value.trim(),T);if(S)return S;return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
@@ -16,7 +16,7 @@ function find(){
   if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
   const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${valgt[4]?.enter||enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
   const ask=A?.ask;$('sf').classList.toggle('spm',!!ask);$('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
-  sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||!q&&sokVed?.tom||'No matches'}</p>`))+taster,q);
+  sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||(!q||!sokVed?.H.length)&&sokVed?.tom||'No matches'}</p>`))+taster,q);
   askInn(ask);$('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;sqvHent();soktVis();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search, or ask Maya';sokMerk();
 }
 // Bytter bare det som er nytt. En rad som sto der fra før, beholder ikonet sitt, så ingenting blinker mellom to bokstaver.
