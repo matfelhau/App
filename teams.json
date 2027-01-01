@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T09:00:40Z",
+ "updated": "2027-01-01T09:09:55Z",
  "teams": [
   {
    "id": "development",
@@ -545,10 +545,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing the choice of how much the AI boss can use",
-   "updated": "2027-01-01T08:51:21Z",
-   "next": "Let Claude in the cloud be the boss",
+   "doing": "Testing that Claude in the cloud can be the boss",
+   "updated": "2027-01-01T09:09:54Z",
    "log": [
+    [
+     "working",
+     "Testing the choice of how much the AI boss can use",
+     "2027-01-01T08:51:21Z"
+    ],
     [
      "working",
      "Testing the safer AI boss on Windows",
@@ -593,11 +597,6 @@
      "waiting",
      "Open time is being tested. Answering Claude from a notification waits for a yes",
      "2027-01-01T02:41:05Z"
-    ],
-    [
-     "working",
-     "Sketching how to answer Claude from a notification",
-     "2027-01-01T02:39:19Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
