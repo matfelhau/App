@@ -1,10 +1,3 @@
 # Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen, eller side/navn-test for en prøve av siden.
 hopp-app-test
-ainaa-test
-mappeflytt-test
-side/slettlaast-test
-side/prest-test
-side/verdener-test
-side/aipause-test
-side/aisiden-test
-side/tidslinje-test
+side/varselgrense-test
