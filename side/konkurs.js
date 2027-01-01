@@ -13,7 +13,7 @@ const knTell=(s,m,k,pause)=>{if(!knPaa(k)||pause)return{tom:s.tom||0,kts:s.kts||
 // K.kon er [første dag borte, dagen det kom tilbake eller null] for hvert spill, som plasser i prisene.
 const knVed=(K,g,i)=>!!K.kon?.get(g)?.some(([a,b])=>i>=a&&(b===null||i<b)),knBorte=(K,g)=>knVed(K,g,(K.get(g)?.length||0)-1);
 // Prisen i går, som dagens endring måles mot. Kom det tilbake i dag, er det startprisen. Dagen i går står på null, så ingenting som er over, endres.
-const knIgår=P=>P?.at(-2)===0?BK.NY:P?.at(-2)??10;
+const knIgår=P=>P?.at(-2)===0?P.ny||BK.NY:P?.at(-2)??10;
 const knSamme=(K,g,i,j)=>!K.kon?.get(g)?.some(([a])=>a>i&&a<=j);
 // Er andeler fra dagen t tapt når det er k dager siden?
 const knTapt=(K,g,t,k=0)=>{const L=K.kon?.get(g);if(!L?.length)return false;const n=K.get(g).length;return!knSamme(K,g,n-1-dgSiden(key(t)),n-1-k)};
@@ -34,7 +34,7 @@ function knSjekk(nå=Date.now()){
   }
   // Et varsel når det begynner å falle, og et når det er en uke igjen. Bare for det du eier.
   for(const g of new Set(handler().map(h=>h[1]))){if(!K.has(g)||!(eier(g)>0))continue;const f=knFare(K,g);if(!f)continue;const s=K.st.get(g).at(-1),fra=pluss(key(nå),-s.tom),sist=f.d<=7,id=`fare${fra}${sist?'u':''}${g}`,M=store.varselMinne?.kn||{};if(M[g]===id||M[g]===`fare${fra}u${g}`)continue;
-    store.varselMinne={...store.varselMinne,kn:{...M,[g]:id}};ny=true;varsle('utfordring',{id,n:g,T:sist?`${mkVis(g)} is about to go bankrupt`:`${mkVis(g)} may go bankrupt`,s:`${catOf(g)==='Spill'?'Play':'Use'} it or sell, or you lose your ${krAnt(eier(g))}`,k:['Show','knvis']})}
+    store.varselMinne={...store.varselMinne,kn:{...M,[g]:id}};ny=true;varsle('utfordring',{id,n:g,T:sist?`${mkVis(g)} is about to go bankrupt`:`${mkVis(g)} may go bankrupt`,s:`${mxEr(g)||catOf(g)==='Spill'?'Play':'Use'} it or sell, or you lose your ${krAnt(eier(g))}`,k:['Show','knvis']})}
   if(ny){dirty=true;save()}
 }
 const knKost=(g,t)=>{let n=0,k=0;for(const[s,h,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(h===g&&s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
@@ -42,9 +42,9 @@ const knKost=(g,t)=>{let n=0,k=0;for(const[s,h,a,p]of[...handler()].sort((a,b)=>
 const knMerke=(K,g)=>knFare(K,g)?'<span class="knm">At risk</span>':'';
 // Under prisen på et spill i fare, eller et som er borte.
 function knLinje(K,g){
-  if(knBorte(K,g))return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>Bankrupt since ${fmt(dayAt(K.get(g).length-1-K.kon.get(g).at(-1)[0]),{day:'numeric',month:'long'})}</b><span class="m">${catOf(g)==='Spill'?'Play':'Use'} it, and it comes back with new owners.</span></div></div>`;
-  const f=knFare(K,g);if(!f)return'';const n=eier(g),s=catOf(g)==='Spill';
-  return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>At risk of going bankrupt</b><span class="m">${s?'Not played':'Not used'} for ${fl(f.tom+1,'day')}. ${KN.MIN} minutes saves it.${n>0?` If not, you lose your ${krAnt(n)}.`:''}</span></div></div>`;
+  if(knBorte(K,g))return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>Bankrupt since ${fmt(dayAt(K.get(g).length-1-K.kon.get(g).at(-1)[0]),{day:'numeric',month:'long'})}</b><span class="m">${mxEr(g)?'Play it ten times in four weeks':`${catOf(g)==='Spill'?'Play':'Use'} it`}, and it comes back with new owners.</span></div></div>`;
+  const f=knFare(K,g);if(!f)return'';const n=eier(g),s=mxEr(g)||catOf(g)==='Spill';
+  return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>At risk of going bankrupt</b><span class="m">${s?'Not played':'Not used'} for ${fl(f.tom+1,'day')}. ${mxEr(g)?mxRedd(g):`${KN.MIN} minutes saves it.`}${n>0?` If not, you lose your ${krAnt(n)}.`:''}</span></div></div>`;
 }
 // Det som har gått konkurs de siste 30 dagene.
 function knNylig(K,G){
@@ -54,7 +54,7 @@ function knNylig(K,G){
 const knTilbake=(K,g)=>K.kon?.get(g)?.at(-1)?.[1]===K.get(g).length-1;
 const knRensk=o=>({...(typeof o.kd==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.kd)?{kd:o.kd}:{}),...(o.kn&&typeof o.kn==='object'&&!Array.isArray(o.kn)?(N=>N.length?{kn:Object.fromEntries(N)}:{})(Object.entries(o.kn).map(([g,L])=>[g,(Array.isArray(L)?L:[]).filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))]).filter(x=>x[0]&&x[1].length)):{})});
 // Varselet åpner siden til det som er i fare. Er det alt borte, åpnes listen.
-function knVis(id){const g=store.varsler?.find(v=>v.id===id)?.n,K=kurser();fane='market';if(g&&K.has(g)){aksje=g;if(knBorte(K,g)&&'xfhd'.includes(bsV))bsV='m';mvis=catOf(g)==='Spill'?'t':'p'}if(page==='challenges')draw();else location.hash='challenges'}
+function knVis(id){const g=store.varsler?.find(v=>v.id===id)?.n,K=kurser();fane='market';if(g&&K.has(g)){aksje=g;if(knBorte(K,g)&&'xfhd'.includes(bsV))bsV='m';mvis=mkSlag(g)}if(page==='challenges')draw();else location.hash='challenges'}
 const KNDO={knse:g=>{aksje=g;bsMed='';bsFri=null;if('xfhd'.includes(bsV))bsV='m';draw();$('main').scrollTo({top:0,behavior:'smooth'})}};
 /* ---------- Grafen ---------- */
 // Lyset fra a til b når det berører en konkurs, ellers undefined. Midnatt faller det fra siste pris til null, så er det tomt til det er tilbake, fra timen det ble brukt igjen.
