@@ -23,12 +23,13 @@ function kxlNeste(){
     e.toBlob(b=>{if(!b||b.type!=='image/webp')return;const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{if(gang!==bilGang)return;if(gml&&gml!==k)BILI.delete(gml);BILI.set(k,i);M.set(d,k);bilForst(k,true);bilGjem(k,r.result)};i.src=r.result};r.readAsDataURL(b)},'image/webp',.9);break}
   if(KXLKO.size)kxlT=setTimeout(kxlNeste,60);
 }
-// Kortene på Road og Cards gjøres klare i ro etter oppstart, ett om gangen, så de er der også første gang. Aldri mens et spill er foran, mens du ruller, eller mens et kort lever under musa.
+// Kortene på Road, serien som er valgt på Cards, og oppslaget Album åpner på, gjøres klare i ro etter oppstart, ett om gangen, så de er der også første gang. Aldri mens et spill er foran, mens du ruller, eller mens et kort lever under musa.
 const kxlVarm=(ms=2e4)=>{clearTimeout(kxlVarmT);kxlVarmT=setTimeout(kxlVarmNaa,ms)};
 function kxlVarmNaa(){
   // Er et spill foran, eller vinduet skjult, prøves det igjen om et minutt.
   if(!own||demo||!loaded||kxGitt())return;if(!skrift||playing()||document.hidden)return kxlVarm(6e4);
-  const S=store,L=medBuf(()=>kortSynlig(samling()).filter(x=>has(KX,rang(x.m)[0])&&!skjultSpill(x.n)).flatMap(x=>[['Lvei:'+x.n,x],['L'+x.n,x]]));let runder=0;
+  const S=store,y=valgtSerie(),med=(K,v,o={})=>kortSynlig(K).filter(x=>has(KX,rang(x.m)[0])&&!skjultSpill(x.n)).map(x=>['L'+v+x.n,{...x,...o}]),L=medBuf(()=>{const A=albumOppslag(),o=A[alNaa(A)];
+    return[...med(samling(),'vei:'),...[...new Set([y,'alle'])].flatMap(y=>med(serieKort(y),kv0(y)+'nr:',{nr:1})),...med(o.K,kv0(o.y))].slice(0,KXLMAKS-100)});let runder=0;
   const neste=()=>{
     if(!L.length||store!==S||kxGitt())return;if(playing()||document.hidden)return kxlVarm(6e4);if(performance.now()-kxRull<600||KXLKO.size||kxlT||kxN||kxO){kxlVarmT=setTimeout(neste,300);return}
     const[id,x]=L[0];let klar=true;

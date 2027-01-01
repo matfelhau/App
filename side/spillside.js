@@ -36,7 +36,7 @@ function spillsideLag(){
   sgNyTid(sideFor(medNavn(sideNavn)));
   const x=medNavn(sideNavn),n=sideFor(x),g=samling().find(y=>y.n===n),S=maalteOkter().filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e),F=synligFerdig().filter(f=>navnene(x).includes(likt(f.n))).at(-1),første=maalteDager().filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>0).sort()[0];VIST=new Map([[x.id,x]]);
   const mnd=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?{day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'}),under=F?`Finished ${mnd(F.d)}${F.k?`, ${F.k} of 10`:''}`:'';
-  sgBildene(x);if(!sgFanene(S).includes(sgFane))sgFane='';const topp=(sgFane?'':sgTopp(x))+(sgDato?'':sgFest(x,S)),K=[];const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}${!sgFane&&g&&g.m>=1?sgMotKnapp(n):sgFane==='okter'?sgMndKnapp(sgUtvalgt(S)):sgFane==='hist'?sgDatoKnapp(n):''}</nav>`;
+  omKlar(x);sgBildene(x);if(!sgFanene(S).includes(sgFane))sgFane='';const topp=(sgFane?'':sgTopp(x))+(sgDato?'':sgFest(x,S)),K=[];const faner=sgFaneRad(S),rad=faner&&`<nav class="sgfa" aria-label="Parts of the page">${faner}${!sgFane&&g&&g.m>=1?sgMotKnapp(n):sgFane==='okter'?sgMndKnapp(sgUtvalgt(S)):sgFane==='hist'?sgDatoKnapp(n):''}</nav>`;
   // De fire tallene står bare på Overview, så de regnes ikke ut for de andre fanene.
   if(!sgFane&&g&&g.m>=1){
     const spiller=catOf(n)==='Spill',uke=span(6,0,'a:'+n),r=besteRekke(n,sgTid),i=sgTid?samling(sgTid).find(y=>y.n===n)||{m:0,long:0}:g,pris=spiller?sgDato?sgDatoK.pris:sgPriser():()=>null,l=loaded||demo?liga():null,d=sgMot(n),g2=d&&((sgTid?samling(sgTid):samling()).find(y=>y.n===d)||{m:0,long:0});
@@ -48,7 +48,7 @@ function spillsideLag(){
     if(K.length<4&&spiller){const D=k=>{let s=0;for(const t of maalteDager())if(t.startsWith(sgTid)&&has(store.days[t].a,k)&&store.days[t].a[k]>=1)s++;return s},s=D(n),q=d?s-D(d):0;K.push(['calendar-days','bl','Days played',nf(s),sgFelt(sgDagTip(n)),d?sgForskjell(q,`${fl(q,'day')} more`,`${fl(-q,'day')} fewer`):sgTid?'With at least a minute':`Of ${fl(s?Math.max(s,sgForst(n)+1):age()+1,'day')}`])}
   }
   const valg=`<button class="bt ikon" data-do="sgvalg" id="sgvalg" aria-haspopup="menu" aria-label="Settings for this game" title="Settings for this game">${ic('settings')}</button>`;
-  return[visX(x),under,`${valg}`,rad+sgDatoLinje()+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):sgFane==='om'?sgOm(x):(K.length?kpi(ptRuter(x,K)):'')+(sgDato?'':clStripe(x)+svdDel(x))+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):sgForste(x,n)))];
+  return[visX(x),under,`${valg}`,rad+sgDatoLinje()+topp+(sgFane==='okter'?sgUtvalgRad(S)+sgOktfane(x,sgUtvalgt(S),S):sgFane==='hist'?sgHistorie(x,S):sgFane==='bilder'?sgBildefane():sgFane==='prest'?prInnhold(x,sgPrest()):sgFane==='verden'?mcFane(x):sgFane==='om'?sgOm(x):(K.length?kpi(ptRuter(x,K)):'')+(sgDato?'':sgKlippRad(x)+svdDel(x))+(g&&g.m>=1?sgDel(x,S,g)+(sgErSpill(x)?sgTime(n,S)+sgDuell(n):''):sgForste(x,n)))];
 }
 // Tegnes kortet på nytt mens du trykker, havner trykket på kortet i stedet for knappen. Derfor sees det etter hvor knappene ligger.
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
