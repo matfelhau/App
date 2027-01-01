@@ -253,6 +253,7 @@ const ID=c=>c.repeat(22);
     await paa({i:1});ny(0,2,3);ny(0,1,2,3);t('angret: raden lyser igjen',q.st().id==='l1'&&q.st().i===1,q.st());r=await rest();t('og lista går som før',r==='2,3,slutt',r);
     await paa({i:3,re:'List'});ny(0,1,2);r=[await gaa(),await gaa(),await gaa(),await gaa()].join();t('repeat: den uttatte spilles ikke igjen',r==='0,1,2,0',r);
     await paa({i:1});ny(0,2,3);q.m={...q.m,p:1,at:nå};q.styr('forrige');await vent(1e3);r=[q.st().t,await rest()].join();t('forrige fra en uttatt sang',r==='Spor0,2,3,slutt',r);
+    await paa({i:1,re:'Track'});ny(0,2,3);r=await gaa();t('gjenta denne: en uttatt sang spilles ikke om igjen',r===2,r);
     await paa({i:0,re:'List'});ny();r=await rest();t('hele lista tømt: den stopper etter sangen',r==='slutt',r);
     await paa({i:1,etter:[['Spor6','K','']]});ny(0,1,3);r=await rest();t('sangene du liker kommer fortsatt til slutt',r==='3,6,slutt',r);
     for(let g=0;g<10;g++){await paa({i:1,sh:true});ny(0,1,3,4,5);r=await rest();if(r.split(',').sort().join()!=='0,3,4,5,slutt')break}t('shuffle: de nye kommer med, den uttatte ikke, og ingen to ganger',r.split(',').sort().join()==='0,3,4,5,slutt',r);
