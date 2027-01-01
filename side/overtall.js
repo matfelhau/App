@@ -58,4 +58,4 @@ function aarFelt(){
   const Y=yData(y);if(Y.sum<60)return'';const x=Y.G[0].x;VIST.set(x.id,x);
   return`<section class="hs"><div class="he lav otaa" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${hodeSpill()?'':spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:storIko(x)}<div><p class="over">${yNavn(y)}</p><h2>${y}</h2><p>${yTimer(Y.sum)} in ${fl(Y.G.length,'game')}, over ${fl(Y.D.size,'day')}${Y.sen?`, since ${yDag(Y.start)}`:''}</p></div><button class="bt otse" data-do="aaret" data-id="${y}">${ic('play')}See your year</button><button class="bt ikon otx" data-do="otaar" data-id="${y}" aria-label="Close" title="Close. You find it on Cards">${ic('x')}</button></div></section>`;
 }
-const OTDO={otaar:y=>{otAar=y;try{localStorage.setItem('altmulig-aarfelt',y)}catch{}draw()}};
+const OTDO={otaar:y=>{const sett=v=>{otAar=v;try{localStorage.setItem('altmulig-aarfelt',v)}catch{}},før=otAar;sett(y);draw();feltLukket(()=>sett(før))}};

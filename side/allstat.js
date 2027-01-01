@@ -86,10 +86,10 @@ function alsOmrade(o,v,u){
 // Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
 const ALSSE={games:'game',music:'music',ai:'AI',coding:'coding',pc:'PC',maya:'MAYA'},alsSe=o=>`<a class="alsse" href="${alsAdr(o)}">All ${ALSSE[o]} stats</a>`;
 const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2></a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
-// Den siste måneden er ikke ferdig, så den er en prikkete strek til en åpen prikk.
+// Den siste måneden er ikke ferdig, så den er en prikkete strek til en åpen prikk, i samme takt som de andre (naaVist).
 function alsKurve(M){
-  const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),[q0,q1]=P.slice(-2),d=curve(P.slice(0,-1)),br=100/(n-1);
-  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L${q0[0]} 60L0 60Z"/><path class="li" d="${d}"/><path class="li naad" d="M${q0.join(' ')}L${q1.join(' ')}"/></svg><i class="naap" style="--c:var(--acc);left:100%;top:${q1[1]/.6}%"></i>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
+  const L=M.slice(-12),vist=naaVist(L.at(-1)[1],periodeGaatt('m')),T=Math.max(1,...L.map(x=>x[1]||0),vist||0)*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y((i===n-1?vist:m[1])||0)]),[q0,q1]=P.slice(-2),d=curve(P.slice(0,-1)),br=100/(n-1);
+  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L${q0[0]} 60L0 60Z"/><path class="li" d="${d}"/>${vist===null?'':`<path class="li naad" d="M${q0.join(' ')}L${q1.join(' ')}"/>`}</svg>${vist===null?'':`<i class="naap" style="--c:var(--acc);left:100%;top:${q1[1]/.6}%"></i>`}${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}${i===n-1?', so far':''}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
 }
 // De første ukene er det for få måneder til en kurve. Da vises dagene, og i dag er den som går.
 function alsDagene(){
@@ -142,7 +142,7 @@ function alsStaa(){
   const r=e.getBoundingClientRect();n.scrollTop+=r.top-t.y;if(!bred)n.scrollLeft+=r.left-t.x;alsSynlig(n,e,t.spill?e.nextElementSibling?.matches('.sttun')?e.nextElementSibling:e:e);alsRulle=[location.hash,n.scrollLeft,n.scrollTop];
 }
 function alsEtter(){
-  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;const samme=alsSted(alsRulle[0])===alsSted(h),valgt=[...n.querySelectorAll('[aria-current=page],[aria-current=true]')].filter(e=>e.offsetWidth);if(samme){const ny=alsRulle[0]!==h;n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2];if(ny&&valgt.length)alsSynlig(n,valgt.at(-1));alsRulle=[h,n.scrollLeft,n.scrollTop]}else{const e=valgt[0];alsRulle=[h,0,0];if(e){n.scrollLeft=Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
+  const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;const samme=alsSted(alsRulle[0])===alsSted(h),valgt=[...n.querySelectorAll('[aria-current=page],[aria-current=true]')].filter(e=>e.offsetWidth);if(samme){const ny=alsRulle[0]!==h;n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2];if(ny&&valgt.length)alsSynlig(n,valgt.at(-1));alsRulle=[h,n.scrollLeft,n.scrollTop]}else{const e=valgt[0];alsRulle=[h,0,0];if(e){n.scrollLeft=e.matches('.sttal')?0:Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
   const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
   alsFinn();n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
 }

@@ -51,5 +51,5 @@ function okta(){
   return`<section class="okt"><div class="okk"><div class="t"><div class="okh">${ico(x.n)}<div><h2>${esc(vis(x.n))}, ${dur(x.m)}${pl?` <span class="d ${/longest this month$/i.test(pl)?'up':''}">${pl}</span>`:''}</h2><p class="m">${Date.now()-x.e<GAP?'Until':'Finished at'} ${klok(x.e)}.${D>1?` You have played it on ${D} days this week.`:''}</p></div></div><div class="ctl">${oktVelg(false,x)}<button class="bt" data-do="oktlukk">Close</button></div></div>
   <div class="okr" style="--n:${R.length}">${k?`<a class="okc" href="#samlekort" aria-label="Cards">${kort(k,false,'okt:')}</a>`:''}${R.map((r,i)=>oktRute(r,i,alle.length>R.length)).join('')}</div>${merkRad(x)}</div></section>`;
 }
-const ODO={oktlukk:()=>{const x=sisteOkt();if(x){lukketOkt=x.s;oktVist=0;oktVis='';try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw()},
+const ODO={oktlukk:()=>{const x=sisteOkt(),før=[oktVist,oktVis];if(x){lukketOkt=x.s;oktVist=0;oktVis='';try{localStorage.setItem('altmulig-okt',x.s)}catch{}}draw();if(x)feltLukket(()=>{[oktVist,oktVis]=før;lukketOkt=0;try{localStorage.removeItem('altmulig-okt')}catch{}})},
   oktigjen:()=>{lukketOkt=0;try{localStorage.removeItem('altmulig-okt')}catch{}draw()},oktvis:s=>{oktVist=+s;oktVis='okt';draw()}};

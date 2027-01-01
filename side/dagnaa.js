@@ -48,4 +48,4 @@ function rundFelt(){
 }
 // Dagen står lenger nede på siden, så den rulles fram. Ellers ser det ut som om knappen ikke gjør noe.
 const dagFram=()=>{const e=document.querySelector('.dgr'),m=$('main');if(e)m.scrollTo({top:m.scrollTop+e.getBoundingClientRect().top-m.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},rdlukk:n=>{rdSett=n;try{localStorage.setItem('altmulig-runddag',n)}catch{}draw()}};
+const DNDO={rekdag:k=>{DO.dagv(k);dagFram()},planspill:n=>{const x=medNavn(n);if(x.v)startSpill(x)},rdlukk:n=>{const sett=v=>{rdSett=v;try{localStorage.setItem('altmulig-runddag',v)}catch{}},før=rdSett;sett(n);draw();feltLukket(()=>sett(før))}};
