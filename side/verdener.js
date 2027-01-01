@@ -47,7 +47,18 @@ const mcTyper=(ny,før)=>Object.fromEntries([...MCTYPER].filter(k=>Array.isArray
 const mcSpill=x=>(x?.m||x?.n)==='Minecraft',mcMitt=()=>medNavn('Minecraft');
 const mcHer=()=>{if(!own||demo||!loaded||!mcSpill(medNavn(sideNavn)))return false;if(!MC)mcLast();return true};
 async function mcLast(){
-  if(MC||mcLaster||!own||!loaded)return;mcLaster=true;let d={};try{mcPaa=await desk.fs.readFile('minecraft:paa','utf8')==='1'}catch{}try{d=await lesEgenFil(MCFIL())}catch(e){console.warn(e);setTimeout(()=>{mcLaster=false;mcLast()},6e4);return}
+  if(MC||mcLaster||!own||!loaded)return;
+  const leser=mcLaster={};let d={};
+  try{
+    const på=await desk.fs.readFile('minecraft:paa','utf8')==='1';
+    if(mcLaster!==leser)return;mcPaa=på
+  }catch{}
+  if(mcLaster!==leser)return;
+  try{d=await lesEgenFil(MCFIL())}catch(e){
+    if(mcLaster!==leser)return;
+    console.warn(e);setTimeout(()=>{if(mcLaster===leser){mcLaster=false;mcLast()}},6e4);return
+  }
+  if(mcLaster!==leser)return;
   MC={t:+d?.t||0,t0:+d?.t0||0,mapper:mcObj(d?.mapper)?d.mapper:{},borte:Array.isArray(d?.borte)?d.borte.map(String):[],les:(Array.isArray(d?.les)?d.les:[]).filter(Number.isFinite),v:Object.fromEntries(Object.entries(mcObj(d?.v)?d.v:{}).filter(([,o])=>mcObj(o)).map(([k,o])=>[k,mcRensV(o)]).filter(([,o])=>o.tall||o.feil))};mcLaster=false;soft();setTimeout(mcIgjen,3e3);
 }
 // Ble PC-en slått av rett etter spillet, er den siste økta aldri lest. Da leses den neste gang MAYA starter.
@@ -161,7 +172,7 @@ async function mcAv(slett){
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
   if(slett&&st===store&&loaded){await mcTom();if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
-const mcTom=()=>{MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
+const mcTom=()=>{mcLaster=false;MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.
 const mcGlem=async()=>{if(!own)return;try{await desk.fs.writeFile('minecraft:','','utf8')}catch{}mcPaa=false;mcVelg=null;await mcTom()};
 function mcMeny(id){

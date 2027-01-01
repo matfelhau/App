@@ -6,7 +6,7 @@ async function steamLes(v){
   try{const o=JSON.parse(await desk.fs.readFile('steamtimer:'+v,'utf8'));ok=Array.isArray(o?.spill);return o}
   finally{dekLes(s,'s',ok)}
 }
-const sjekkNokkel=()=>{if(own&&harNokkel===null){harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
+const sjekkNokkel=()=>{if(own&&harNokkel===null){const runde=prRunde;harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{if(runde!==prRunde)return;harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
 const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam didn’t accept this key.',nett:'Couldn’t reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
 const steamFeil=e=>STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
 // store.steamda={d: dagen timene ble hentet, m: {spill: det MAYA hadde målt før den dagen}}. Er det målte før den dagen siden blitt mer, fordi to spill er slått sammen, var det med i Steam-timene.
