@@ -48,7 +48,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
     if(!E)throw Error('ENOENT: no picture');if(ledig&&!await ledig())throw Error('EBUSY: a game is open');await opptak.klar();const[b,h,x,y]=stor==='stor'?[1000,562,290,90]:[560,560,620,90];
     const d=await new Promise((r,j)=>{const D=[],c=spawn(opptak.exe,['-v','error','-ss',E.t.toFixed(2),'-i',E.f,'-an','-frames:v','1','-vf',`crop=iw*${b}/1920:ih*${h}/1080:iw*${x}/1920:ih*${y}/1080`,'-c:v','png','-f','image2pipe','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']}),s=setTimeout(()=>c.kill(),2e4);c.stdout.on('data',b=>D.push(b));c.on('error',e=>{clearTimeout(s);j(e)});c.on('close',()=>{clearTimeout(s);r(Buffer.concat(D))})});
     return d.length>99&&d.length<12e6&&d.readUInt32BE(0)===0x89504e47?'data:image/png;base64,'+d.toString('base64'):''};
-  return{jobb,VERSJON:V,versjon:vn,bilde,rett,ett:id=>{const o=alle().get(id);return o&&!o.slettet?o.e.filter(e=>e.type!=='merke').map(uten):[]},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=vn(x.n),ugjort:id=>ugjort().some(x=>x.id===id),
+  return{jobb,VERSJON:V,versjon:vn,har:id=>alle().get(id)?.v>0,bilde,rett,ett:id=>{const o=alle().get(id);return o&&!o.slettet?o.e.filter(e=>e.type!=='merke').map(uten):[]},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=vn(x.n),ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries([...alle()].filter(([,o])=>!o.slettet)),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går disse også. Et opptak som fortsatt finnes, får et tomt funn, så det ikke leses på nytt.
