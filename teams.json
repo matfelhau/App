@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:16:34Z",
+ "updated": "2027-01-01T15:20:52Z",
  "teams": [
   {
    "id": "development",
@@ -544,10 +544,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Checking the AI, Torn, PC time and Performance pages against your rules",
-   "updated": "2027-01-01T14:54:25Z",
+   "status": "waiting",
+   "doing": "AI, Torn, PC time and Performance fixes are with Test",
+   "updated": "2027-01-01T15:20:51Z",
    "log": [
+    [
+     "working",
+     "Checking the AI, Torn, PC time and Performance pages against your rules",
+     "2027-01-01T14:54:25Z"
+    ],
     [
      "idle",
      "The fix for answers from the cloud is approved for 0.214.0",
@@ -592,11 +597,6 @@
      "working",
      "Making it possible for Claude in the cloud to be the boss",
      "2027-01-01T07:25:42Z"
-    ],
-    [
-     "working",
-     "Testing that the AI boss always asks before deleting",
-     "2027-01-01T07:03:06Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
