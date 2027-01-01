@@ -55,7 +55,8 @@ function vaneSide(S,L){
   const D=perDag(L),første=vaForst(),klar=første&&pluss(første,28),nå=key(Date.now()),ok=klar&&klar<=nå,A=ok?vaner(L,første):[],B=ok?vaEndring(L,første):[],tilb=`<button class="bt" data-do="vaapne" data-id="">${ic('arrow-left')}All habits</button>`;
   const v=[...A,...B].find(v=>v.id===vaE);if(v)return dagRekke(v.t,v.u,v.K,L,D,tilb);const r=vaE.startsWith('r|')&&vaRekker(L).find(r=>vaRId(r)===vaE);if(r)return dagRekke(`${fl(r[1].length,'day')} of ${esc(vis(r[0]))}`,`${dagSpenn(r[1])}, ${dur(vaRSum(L,r))}`,[...r[1]].reverse(),L.filter(x=>x.n===r[0]),perDag(L.filter(x=>x.n===r[0])),tilb);vaE='';
   const kort=V=>`<div class="vak">${V.map(v=>`<button data-do="vaapne" data-id="${esc(v.id)}"><b>${v.t}</b><span class="m">${v.u}</span>${v.fig}</button>`).join('')}</div>`;
-  return(ok?(A.length?`<section>${hdr('Your habits','')}${kort(A)}</section>`:`<section>${hdr('Your habits','')}<p class="m vai">No clear habits in the last eight weeks.</p></section>`)+(B.length?`<section>${hdr('Changing now','')}${kort(B)}</section>`:''):`<section><p class="vnt">${ic('calendar')}<span>Your habits show up on <b>${fmt(from(klar||pluss(nå,28)),{day:'numeric',month:'long'})}</b></span></p></section>`)+rekkeSide(L)+vaDagen(L)+(delV?'':lengder());
+  const rest=rekkeSide(L)+vaDagen(L)+(delV?'':lengder()),dato=fmt(from(klar||pluss(nå,28)),{day:'numeric',month:'long'});
+  return(ok?(A.length?`<section>${hdr('Your habits','')}${kort(A)}</section>`:`<section>${hdr('Your habits','')}<p class="m vai">No clear habits in the last eight weeks.</p></section>`)+(B.length?`<section>${hdr('Changing now','')}${kort(B)}</section>`:''):rest?`<section><p class="vnt">${ic('calendar')}<span>Your habits show up on <b>${dato}</b></span></p></section>`:`<section>${tomSide('calendar','No habits yet',`Your habits show up on ${dato}.`)}</section>`)+rest;
 }
 // Samme rekke kan åpnes både fra grafen og fra kortet.
 let vaFraKort=false;
