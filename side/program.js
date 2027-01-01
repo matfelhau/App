@@ -8,6 +8,8 @@ const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexpe
 const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|dump)|unins|setup|redist|^vc_|dxsetup/; // hjelpeprogrammer som ligger i spillmappene
 const NTEVINDU=/^nte(?:global)?launcher$|^nteglobal/; // launcheren til Neverness to Everness. Selve spillet er htgame
 const FORAN=/^launcher|launcher(64|_?x(?:64|86)|_main)?$|^dowser$/; // spillets eget startvindu: tiden der er ikke spilletid
+// League of Legends kjennes også på mappen og på beskrivelsen i programfilen, så timene føres på samme spill om Riot gir klienten eller spillet et nytt filnavn.
+const LOLMAPPE=/\\league of legends\\(?:game\\)?[^\\]+\.exe$/i,LOLNAVN=/^league of legends(?: ?(?:\(tm\)|™))?(?: client)?$/i;
 // Spill i nettleseren. De har tid, økter og kort som andre spill, men er aldri «et spill er åpent»: kall, varsler og kopier går som før. Tiden gir ingen varsler og er ikke med i Game Market (samordning/torn-regler.md).
 const NETTSPILL={Torn:'https://www.torn.com/'},NETTFORM=new RegExp(`^\\s*(?:${Object.keys(NETTSPILL).join('|')})[\\s™®©]*$`,'i'),nettSp=n=>NETTFORM.test(n),nettNavn=n=>nettSp(n)?Object.keys(NETTSPILL).find(k=>likt(k)===likt(n)):n;
 // Et spill i en butikk kan hete det samme som et spill i nettleseren, men er et annet spill (Torn fra 2018 på Steam). Det får butikken bak navnet, så de aldri blandes.
@@ -23,6 +25,7 @@ function whoProg(m){
   const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&(VERKTOY.has(likt(f[1]))||/ dedicated server$/i.test(f[1])||erVerktoyMappe(p)))return[f[1],'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[has(NAVN,f[1])?NAVN[f[1]]:f[1],'Spill'];
   const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k)&&!FORAN.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
   const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[has(NAVN,u[1])?NAVN[u[1]]:u[1],'Spill']; // spill laget med Unreal
+  if(!f&&!kj&&!HJELP.test(k)&&!FORAN.test(k)&&(LOLMAPPE.test(p)||LOLNAVN.test((m.d||'').trim())))return['League of Legends','Spill'];
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
   const d=(m.d||'').trim(),n=d&&d.length<50?d:m.n;if(kj)return[n,kj];if(FORAN.test(k))return[n,'Annet'];
   // Butikken vet hvilken mappe spillet ligger i, også når det er lagt i en egen mappe. Er det målt før, beholder det navnet sitt.
