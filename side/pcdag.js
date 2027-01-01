@@ -1,7 +1,8 @@
 /* PC time: når du var på PC-en hver dag, dagen du trykker på i grafen, og om tida er vanlig for deg. Settes inn foran start.js av build.py. */
 // pcDag er dagen ringen viser, som 'ÅÅÅÅ-MM-DD'. Den gjelder bare så lenge dagen er med i perioden.
 let pcDag='';
-const pcDagK=()=>{const k=pcDag&&page==='pc-tid'?-until(pcDag):-1,e=pB();return k>=e&&k<e+len()&&k>=0?k:-1};
+const pcDagK=()=>{const k=pcDag&&page==='pc-tid'&&!pcProg()?-until(pcDag):-1,e=pB();return k>=e&&k<e+len()&&k>=0?k:-1};
+const pcNaar=()=>{const k=pcDagK();return k<0?plab():near(k)};
 /* ---------- Fra og til ---------- */
 // Et opphold på tre timer skiller to kvelder, ikke midnatt. Begynner kvelden mellom 00 og 04, hører den til dagen før.
 let pcSpennFor='',pcSpennM=new Map;
@@ -34,7 +35,7 @@ const PCDAGDO={pcdag:pcVelgDag,pcdagbort:pcDagBort};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!e.defaultPrevented&&pcDagK()>=0&&!merke&&!perApen&&!grafStor&&!toppApen&&!zoom&&!$('dlg').open&&!$('smeny')&&!$('sf').contains(e.target)&&!e.target.closest?.('input,select'))pcDagBort();
 });
-addEventListener('hashchange',()=>{pcDag=''});
+addEventListener('hashchange',e=>{if(pcNy(e))pcDag=''});
 // Uker og måneder har ingen dag å merke i grafen, så da viser ringen hele perioden.
 document.addEventListener('click',e=>{if(/^[um]$/.test(e.target.closest?.('[data-do=grain]')?.dataset.id||''))pcDag=''},true);
 /* ---------- Er det vanlig? ---------- */

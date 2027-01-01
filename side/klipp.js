@@ -79,7 +79,7 @@ function oqNaa2(){
   if(OQ.verktoy==='henter')return`<section class="srad"><div><b>Getting ready to record</b><span class="m">Downloading FFmpeg, the program that makes the videos. ${OQ.pst}% of 109 MB</span></div></section>`;
   const f=OQ.feil&&OQFEIL[OQ.feil]&&!(OQ.feil==='LAGRE'&&OQ.rester?.n)?`<section class="srad oqf">${ic('triangle-alert')}<div><b>${OQFEIL[OQ.feil]}.</b></div><button class="bt" data-do="oqinn">Open settings</button></section>`:'';if(OQ.lagrer&&!OQ.tar)return f+`<section class="srad"><div><b>Saving</b><span class="m">A long session can take a few minutes</span></div></section>`;return f;
 }
-const oqTegn=()=>JSON.stringify([OQ,oqUt,key(Date.now()),!!OQL,oqSpill,oqSok,oqType,oqMer,oqPaa(),oq().plass,sbNr,!!store.vanlige,clKamper().size]),oqRolig=()=>kvRolig()||page==='clips'&&!clBilder()&&oqTegnet===oqTegn()&&!!document.querySelector('.oqs')&&(oqLes(),true);
+const oqTegn=()=>JSON.stringify([OQ,oqUt,oqFeil,key(Date.now()),!!OQL,oqSpill,oqSok,oqType,oqMer,oqPaa(),oq().plass,sbNr,!!store.vanlige,clKamper().size]),oqRolig=()=>kvRolig()||page==='clips'&&!clBilder()&&oqTegnet===oqTegn()&&!!document.querySelector('.oqs')&&(oqLes(),true);
 const oqUtvalg=(A=(OQL||[]).filter(oqSkjult()))=>A.filter(x=>(!oqSpill||clNavn(x.n)===oqSpill)&&(!oqType||oqType==='bilde'||(oqType==='beholdt'?x.hold:x.type===oqType))&&oqTreff(x));
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='oqpsok')oqPSok(t.value)});

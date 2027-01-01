@@ -41,9 +41,12 @@ function lstTil(l,S){
   // Både lstFyll og et sent navneoppslag kan endre gamle rader etter at lenken er lagt til.
   const før=l.s.map(x=>x.slice()),at=l.at;l.s=[...l.s,...nye];l.at=Date.now();lstFyll();lstLenker(true);if(nye.some(x=>!x[0]))lstNavnHent();const gml=new Map(l.s.slice(0,før.length).map((x,i)=>[x,før[i]])),lagt=new Set(nye);undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){q.s=q.s.some(x=>lagt.has(x))?q.s.filter(x=>!lagt.has(x)).map(x=>gml.get(x)||x):før;if(at===undefined)delete q.at;else q.at=at}};save();if(page==='musikk')draw();const også=(der===1?' 1 was already there.':der?' '+nf(der)+' were already there.':'')+(forMange>0?` The playlist is full now, so ${nf(forMange)} didn’t fit.`:'');say(`${nye.length===1&&nye[0][0]||fl(nye.length,'song')} added to ${l.n}.${også}`,true);if(S===lvgPaaVei)lvgTom();
 }
+// Listene, den du sist la noe i først.
+const lstRekke=()=>[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
 function lstMeny(S){
-  const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
-  meny([...L.map(l=>['list',l.n,()=>lstTil(l,S),{h:String(l.s.length)}]),...(L.length?[null]:[]),['plus','New playlist',()=>lstNy(S)]],r?.left??200,(r?.bottom??200)+6);
+  const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=lstRekke(),ny=['plus','New playlist',()=>lstNy(S)],V=L.map(l=>['list',l.n,()=>lstTil(l,S),{h:String(l.s.length)}]);
+  // Med mange lister vises de ti siste, og resten finnes med søk, som i de andre lange menyene.
+  if(V.length)menySok(V,[ny],r?.left??200,(r?.bottom??200)+6,'playlists');else meny([ny],r?.left??200,(r?.bottom??200)+6);
   if(r&&trykket.closest?.('#lvgb'))$('smeny').style.top=Math.max(8,$('lvgb').getBoundingClientRect().top-$('smeny').offsetHeight-6)+'px';
   // Fra plusset til høyre i en rad henger menyen rett under det, og ikke ut over boksen ved siden av.
   if(r&&trykket.closest?.('.lstk')){const m=$('smeny');m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
@@ -78,11 +81,13 @@ let lstVindu=null;
 let lstNvT=0,lstLeter=false,lstNvH='',lstNvM=new Set,lstNvA=0;const lstSpurte=new Set;const lstUten=()=>[...new Set((store.lister||[]).flatMap(l=>l.s).filter(x=>!x[0]).map(x=>x[4]))].slice(0,5000);
 const lstNvTekst=i=>lstNvM.has(i)?'Name not found. It comes when you play it':lstNvH==='spill'?'Paused while a game is open':lstNvH==='nett'?'No answer right now. Trying again soon':'Looking up the name…';
 // To lenker kan være den samme sangen, for eksempel fra singelen og fra albumet. Det vises først når navnene er kjent. Den øverste blir stående.
-function lstEn(){
-  if(lstDra)return 0;let bort=0;for(const l of store.lister||[]){const M=new Map,S=[];for(const x of l.s){const q=M.get(lstNk(x));if(!q){M.set(lstNk(x),x);S.push(x);continue}if(x[4]&&!q[4])q[4]=x[4];q[2]||=x[2];q[3]||=x[3];bort++}if(S.length<l.s.length)l.s=S}return bort;
+// En liste som er sett på, ses på igjen først når den er en annen eller flere navn er kjent.
+const LSTEN=new WeakMap;
+function lstEn(L=store.lister||[]){
+  if(lstDra)return 0;let bort=0;for(const l of L){const uten=l.s.reduce((n,x)=>n+!x[0],0);if(LSTEN.get(l.s)===uten+'|'+l.s.length)continue;const M=new Map,S=[];for(const x of l.s){const k=lstNk(x),q=M.get(k);if(!q){M.set(k,x);S.push(x);continue}if(x[4]&&!q[4])q[4]=x[4];q[2]||=x[2];q[3]||=x[3];bort++}if(S.length<l.s.length)l.s=S;LSTEN.set(l.s,S.reduce((n,x)=>n+!x[0],0)+'|'+S.length)}return bort;
 }
 // Sangene MAYA alt kjenner: spillelistene først, så én gang hver av dem du har hørt mest.
-const lstKjente=()=>{const M=new Map,ta=(t,a,al,d)=>{const k=t&&a&&lstNk([t,a]);if(k&&!M.has(k))M.set(k,[t,a,al||'',d||0])},N=new Map;for(const l of store.lister||[])for(const x of l.s)ta(x[0],x[1],x[2],x[3]);for(const x of msAlle())N.set(x.ar,(N.get(x.ar)||0)+1);const L=[...(store.lytt||[])].filter(s=>s?.[0]).sort((x,y)=>(N.get(sjNokkel(y[1]))||0)-(N.get(sjNokkel(x[1]))||0));for(const s of L)ta(s[0],s[1],s[3],s[2]);return[...M.values()].slice(0,8000)};
+const lstKjente=()=>{const M=new Map,ta=(t,a,al,d)=>{const k=t&&a&&lstNk([t,a]);if(k&&!M.has(k))M.set(k,[t,a,al||'',d||0])},N=new Map;for(const l of store.lister||[])for(const x of l.s)ta(x[0],x[1],x[2],x[3]);for(const x of msAlle())N.set(x.ar,(N.get(x.ar)||0)+1);const L=(store.lytt||[]).filter(s=>s?.[0]).map(s=>[s,N.get(sjNokkel(s[1]))||0]).sort((x,y)=>y[1]-x[1]);for(const[s]of L)ta(s[0],s[1],s[3],s[2]);return[...M.values()].slice(0,8000)};
 async function lstNavnHent(){
   clearTimeout(lstNvT);if(!lstKan())return;lstNvA=Date.now();if(lstEn()){dirty=true;if(page==='musikk')soft()}const st=store,I=lstUten(),h0=lstNvH,m0=lstNvM.size,før=lstLeter;if(!I.length){lstLeter=false;return}
   if(lstForan()){lstNvH='spill';lstNvT=setTimeout(lstNavnHent,1e4);if(h0!==lstNvH&&page==='musikk')soft();return}
@@ -92,6 +97,8 @@ async function lstNavnHent(){
   if((ny||før!==lstLeter||h0!==lstNvH||m0!==lstNvM.size)&&page==='musikk')soft();clearTimeout(lstNvT);if(lstUten().some(i=>!lstNvM.has(i)))lstNvT=setTimeout(lstNavnHent,lstLeter&&!lstNvH?2500:1e4);
 }
 setTimeout(()=>lstNavnHent(),12e3);
+// Før det ses listene på litt om gangen, så mange lister ikke gir et rykk.
+setTimeout(async()=>{let t=performance.now(),bort=0;const st=store;if(lstKan())for(const l of[...(st?.lister||[])]){bort+=lstEn([l]);if(performance.now()-t>12){await new Promise(r=>setTimeout(r,20));t=performance.now();if(st!==store)break}}if(bort){dirty=true;if(page==='musikk')soft()}},9e3);
 function lstLim(l,I,med=[]){
   const har=new Set(l?.s.map(x=>x[4]).filter(Boolean)),S=[...med,...I.filter(i=>!har.has(i)).map(i=>['','','',0,i])];if(!l)return lstNy(S,null,true);if(!S.length)return say(I.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);lstTil(l,S);
 }
@@ -132,7 +139,8 @@ async function lstStyr(c,o){
 // Når lista er slutt og repeat er av, fortsetter det med sanger du liker: tilfeldig valgt, der de du hører mest på nå, kommer oftest. Ikke noe fra lista, og ikke det du nettopp hørte.
 function lstLiker(S,n=60){
   if(store.lstetter===false)return[];const P=msAlle(),nå=Date.now(),V=new Map,nei=new Set(S.map(lstNk));for(const x of P.slice(-15))nei.add(x.ar+'\n'+likN(x.t));
-  for(const x of P){if(x.m<MSFULL||!x.t||!x.a)continue;const k=x.ar+'\n'+likN(x.t);if(nei.has(k))continue;const v=V.get(k)||V.set(k,{x,v:0,c:0}).get(k);v.x=x;v.c++;v.v+=.15+Math.exp((new Date(x.k)-nå)/864e5/45)}
+  // x.i er det samme for alle avspillingene av en sang, så navnet slås opp én gang.
+  const N=[];let dag='',vekt=0;for(const x of P){if(x.m<MSFULL||!x.t||!x.a||(N[x.i]??=nei.has(x.ar+'\n'+likN(x.t))))continue;if(x.k!==dag){dag=x.k;vekt=.15+Math.exp((new Date(x.k)-nå)/864e5/45)}const v=V.get(x.i)||V.set(x.i,{x,v:0,c:0}).get(x.i);v.x=x;v.c++;v.v+=vekt}
   let L=[...V.values()];if(L.filter(q=>q.c>1).length>=20)L=L.filter(q=>q.c>1);return L.map(q=>[q,Math.random()**(1/q.v)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([q])=>[q.x.t,q.x.a,q.x.al||'']);
 }
 // fritt: er shuffle på, kan den begynne hvor som helst i lista. Da vet ikke siden hvilken sang det blir før sangko.js svarer.
@@ -145,10 +153,14 @@ const lstBilde=(l,c='')=>{const M=[],N=new Set;for(const x of l.s){if(!x[0])cont
 const lstUnder=l=>[fl(l.s.length,'song'),lstTid(l.s)].filter(Boolean).join(', ');
 // Play på coveret til en liste. Den snurrer mens første sang finnes, og blir pause mens listen spiller.
 const lstCov=l=>{if(!lstKan()||!l.s.length)return'';const g=LSTS.id===l.id&&lstGaar(),v=g&&['finner','aapnet'].includes(LSTS.s),p=g&&!v&&MUS?.s==='spiller',t=p?'Pause':'Play';return`<button class="lstp" data-do="${g&&!v&&LSTS.s==='spiller'?'lstpause':'lstspill'}" aria-label="${t} ${esc(l.n)}" title="${t}"${v?' aria-busy="true"':''}>${v?aySpinn:ic(p?'pause':'play')}</button>`};
+// Resten av listene settes inn når du ruller, som artistene (abLegg). Hvor mange som er framme, huskes mens du er i Music.
+const LSTFMER=48;let lstFVis=LSTFMER,lstFSe=null;const lstKort=l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`;
+function lstFEtter(){lstFSe?.disconnect();lstFSe=null;const e=$('lstmere');if(!e)return;const r=faRuller();lstFSe=new IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting))lstFLegg()},{root:r===document.scrollingElement?null:r,rootMargin:'900px 0px'});lstFSe.observe(e)}
+function lstFLegg(){const e=$('lstmere');if(!e)return;const L=lstRekke(),N=L.slice(lstFVis,lstFVis+LSTFMER);lstFVis+=LSTFMER;document.querySelector('.lstg').insertAdjacentHTML('beforeend',N.map(lstKort).join(''));settAlbum();if(lstFVis>=L.length)e.remove();else{lstFSe?.unobserve(e);lstFSe?.observe(e)}}
 function lstFane(){
-  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));lstForhand(L.filter(l=>l.s.length).map(l=>({t:l.s[0][0],a:l.s[0][1],al:l.s[0][2]})));const ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
+  const L=lstRekke();lstForhand(L.filter(l=>l.s.length).map(l=>({t:l.s[0][0],a:l.s[0][1],al:l.s[0][2]})));const ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
   if(!L.length)return`<section>${tomSide('list','No playlists yet','',ny)}</section>`;
-  return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`).join('')}</div></section>`;
+  queueMicrotask(lstFEtter);return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.slice(0,lstFVis).map(lstKort).join('')}</div>${L.length>lstFVis?'<i id="lstmere"></i>':''}</section>`;
 }
 function listeside(l){
   if(Date.now()-lstNvA>3e4&&l.s.some(x=>!x[0]&&!lstNvM.has(x[4]))){lstNvA=Date.now();setTimeout(lstNavnHent)}lstFyll();lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));lstSjekkL(l);const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),før1=l.s.find(x=>x[1]),f=før1?artFarge(sjNokkel(før1[1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);

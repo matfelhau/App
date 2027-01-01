@@ -9,13 +9,17 @@ const LT=(()=>{
   // Teamene til MAYA i skyen har faste tegn. Et nytt team får et felles tegn.
   const TEAM={development:['hammer',0],'ai page':['sparkles',1],planning:['map',2],ideas:['lightbulb',3],codex:['logo-codex',-1],testing:['circle-check',4],improvement:['gauge',5],clips:['video',6],'game pages':['gamepad-2',1],animation:['zap',8],sessions:['history',7],voice:['mic',5],'music and voice':['music',5],music:['music',5],research:['search',9],'torn and pc time':['clock',10],'pc time':['clock',10]};
   /* ---------- Sjefen ---------- */
-  let S=[],henter=false,lest=false;const ID=/^[cx][0-9a-f]{12}$/;
+  let S=[],henter=null,lest=false,sett='',gammel=false,miL=0,stansT=0;const ID=/^[cx][0-9a-f]{12}$/;
   const sjef=w=>S.find(p=>p.w===w)||null,erSjef=id=>S.find(p=>p.id===id||p.G.includes(id))||null;
-  async function hent(){
-    if(!own||demo||henter||document.hidden)return;henter=true;let L=null;
-    try{const o=JSON.parse(await desk.fs.readFile('sjef:')),før=JSON.stringify(S),gml=S;S=(Array.isArray(o)?o:[]).filter(p=>p&&typeof p.w==='string'&&['c','x','s'].includes(p.k)).map(p=>({...p,G:(Array.isArray(p.G)?p.G:[]).filter(i=>ID.test(i)),V:(Array.isArray(p.V)?p.V:[]).filter(i=>ID.test(i)),H:(Array.isArray(p.H)?p.H:[]).filter(h=>h&&h.t>0&&typeof h.s==='string')}));
+  // Er MAYA lukket til skuffen, leses det fortsatt, for varslene, men ingenting tegnes før du er tilbake.
+  const hent=()=>henter||(!own||demo||document.hidden?undefined:henter=hentNaa().finally(()=>{henter=null})),friskt=async()=>{await henter;await hent()};
+  async function hentNaa(){
+    let L=null;
+    try{const o=JSON.parse(await desk.fs.readFile('sjef:')),gml=S;S=(Array.isArray(o)?o:[]).filter(p=>p&&typeof p.w==='string'&&['c','x','s'].includes(p.k)).map(p=>({...p,G:(Array.isArray(p.G)?p.G:[]).filter(i=>ID.test(i)),V:(Array.isArray(p.V)?p.V:[]).filter(i=>ID.test(i)),H:(Array.isArray(p.H)?p.H:[]).filter(h=>h&&h.t>0&&typeof h.s==='string')}));
       if(lest)for(const p of S){const g=gml.find(x=>x.w===p.w)?.H.at(-1)?.t||0;for(const h of p.H)if(h.t>g){hendt(p,h);if(p.w===D?.w&&(h.s==='oppgave'||h.s==='ser'))L=h}}lest=true;if(L)await lys(L.id,L.s==='ser');
-      if(JSON.stringify(S)!==før){tegn();if(page==='ai')soft()}panelTegn()}catch{}finally{henter=false}
+      // Listen fra skyen leses i ro og mak, så det synes at nettet eller innloggingen er borte.
+      if(!roBorte()&&(R()||PN)&&S.some(p=>p.paa&&p.k==='s')&&Date.now()-miL>3e4){miL=Date.now();miLes()}
+      const ny=JSON.stringify([S,MI?.feil,agSt.c,agSt.x]);if(ny!==sett){sett=ny;gammel=true}if(roBorte())return;if(gammel){gammel=false;tegn();if(page==='ai')soft()}panelTegn()}catch{}
   }
   // Stoppet er ikke det samme som valgt bort: da står sjefen der, klar til å starte igjen.
   const har=p=>!!p&&(p.paa||p.H.at(-1)?.s==='stopp');
@@ -27,10 +31,10 @@ const LT=(()=>{
   const tittel=id=>{const p=erSjef(id);return p?`The boss of ${aprNavn(p.w)}`:''};
   async function skriv(o){try{return await desk.fs.writeFile('sjef:',JSON.stringify(o))}catch{return''}}
   async function velg(k){
-    const v=pro(),p=sjef(v?.w||'');if(!v||venterPåFil()||(p?.paa?p.k:'')===k)return;const s=await skriv({w:v.w,gjor:'velg',k,fra:k?aiProOkt(v):''});
-    if(s!=='ok')say({uten:`${k==='c'?'Claude Code':'Codex'} wasn’t found on this PC.`,utengit:'Git isn’t installed on this PC.',ikkekoblet:'Connect your private list on Ideas first.',utengithub:'This project isn’t on GitHub.',flyttet:'MAYA can’t find the folder any more.'}[s]||'That didn’t work. Try again in a moment.');else if(k&&!p?.paa)say(`${NV[k]} is the boss of ${aprNavn(v.w)} now. ${k==='s'?'MAYA looks for new tasks every five minutes.':'It looks at the next answer you get from a chat you wrote to in MAYA.'}`);await hent();panelTegn();
+    const v=pro(),p=sjef(v?.w||'');if(!v||venterPåFil()||k===(p?.paa?p.k:har(p)?null:''))return;const s=await skriv({w:v.w,gjor:'velg',k,fra:k?aiProOkt(v):''});
+    if(s!=='ok')say({uten:`${k==='c'?'Claude Code':'Codex'} wasn’t found on this PC.`,utengit:'Git isn’t installed on this PC.',ikkekoblet:'Connect your private list on Ideas first.',utengithub:'This project isn’t on GitHub.',flyttet:'MAYA can’t find the folder any more.'}[s]||'That didn’t work. Try again in a moment.');else if(k&&!p?.paa)say(`${NV[k]} is the boss of ${aprNavn(v.w)} now. ${k==='s'?'MAYA looks for new tasks every five minutes.':'It looks at the next answer you get from a chat you wrote to in MAYA.'}`);await friskt();panelTegn();
   }
-  async function stans(){const v=pro(),p=sjef(v?.w||'');if(!p)return;const s=p.paa?await skriv({w:v.w,gjor:'stopp'}):await skriv({w:v.w,gjor:'velg',k:p.k,fra:aiProOkt(v)});if(s!=='ok')return say('That didn’t work. Try again in a moment.');say(p.paa?'The boss is stopped. Chats that are working finish on their own.':`${NV[p.k]} is the boss again.`);await hent()}
+  async function stans(){const v=pro(),p=sjef(v?.w||'');if(!p||!p.paa&&Date.now()-stansT<900)return;/* Et dobbelttrykk på Stop starter den ikke igjen. */if(p.paa)stansT=Date.now();const s=p.paa?await skriv({w:v.w,gjor:'stopp'}):await skriv({w:v.w,gjor:'velg',k:p.k,fra:aiProOkt(v)});if(s!=='ok')return say('That didn’t work. Try again in a moment.');say(p.paa?'The boss is stopped. Chats that are working finish on their own.':`${NV[p.k]} is the boss again.`);await friskt()}
   /* ---------- Hvem som er med ---------- */
   const pro=()=>pjsI()?aprFinn(aiValgt):null,kan=v=>!!v?.w&&v.w!==APRMAYA&&own&&!demo&&!ideUten(v.w);
   const bit=s=>String(s).replace(/\s+(is|are) (out|with the test team|with testing)\b.*$/i,'').slice(0,60);
@@ -39,9 +43,9 @@ const LT=(()=>{
   // {k, n, i, q, e, st: work, deg, wait eller idle, s: setningen (ferdig HTML), H: hjelperne [[navn, work eller ok]], T: [[fra, til eller null, hva]], id, L: dagen}
   function lag(v){
     const nå=Date.now(),N=[],midn=+dayAt(0);
-    if(aprErMaya(v.w)&&atMed())for(const x of ATL||[]){const gml=x[1]!=='idle'&&(x[3]>nå||nå-x[3]>ATGML),du=atFersk(nå,x[4]?.du,ATGML),[i,f]=TEAM[x[0].toLowerCase()]||['users',-2],logg=(x[4]?.L||[]).filter(r=>r[2]>0&&r[2]<=x[3]),E=[...logg].reverse().concat([[x[1],x[2],x[3]]]).filter((r,j,A)=>!j||r[2]!==A[j-1][2]||r[0]!==A[j-1][0]),T=[];
+    if(aprErMaya(v.w)&&atMed())for(const x of ATL||[]){const gml=x[1]!=='idle'&&(x[3]>nå||nå-x[3]>ATGML),du=atVenter(x,nå),[i,f]=TEAM[x[0].toLowerCase()]||['users',-2],logg=(x[4]?.L||[]).filter(r=>r[2]>0&&r[2]<=x[3]),E=[...logg].reverse().concat([[x[1],x[2],x[3]]]).filter((r,j,A)=>!j||r[2]!==A[j-1][2]||r[0]!==A[j-1][0]),T=[];
       E.forEach((r,j)=>{if(r[0]!=='working')return;const n=E[j+1];if(!n){if(!gml)T.push([r[2],null,r[1]])}else if(n[0]==='working')T.push([r[2],n[2],bit(r[1])]);else T.push([r[2],n[2],bit(n[1])])});
-      N.push({k:'t'+x[0],n:x[0],i,q:f===-1?SVART:f===-2?farge(x[0]):FARGER[f],e:x[0].toLowerCase()==='codex'?'x':'c',st:du?'deg':gml?'idle':x[1]==='working'?'work':x[1]==='waiting'?'wait':'idle',s:gml?`Last seen ${aySiden(x[3])}`:esc(x[2]),H:[],T,t:x[3],L:E.filter(r=>r[2]>=midn).map(r=>[r[2],esc(r[1])])})}
+      N.push({k:'t'+x[0],n:x[0],i,q:f===-1?SVART:f===-2?farge(x[0]):FARGER[f],e:x[0].toLowerCase()==='codex'?'x':'c',st:du?'deg':gml?'idle':x[1]==='working'?'work':x[1]==='waiting'?'wait':'idle',s:du?esc(du.t):gml?`Last seen ${aySiden(x[3])}`:esc(x[2]),H:[],T,t:x[3],L:E.filter(r=>r[2]>=midn).map(r=>[r[2],esc(r[1])])})}
     if(v.w!==APRMAYA)for(const r of AINAA?.L||[]){if(aiW2(r.id)!==v.w||ayFast(r)||erSjef(r.id)||aiVekk(r))continue;const k=aiKol(r),st=k==='vent'?'deg':k==='jobb'?'work':'idle',T=[],d0=midn;
       for(const j of[1,0]){const A=aiDag(j)?.akt?.[r.id]||[],m=+dayAt(j);for(let i=0;i<A.length;i+=2){const a=m+A[i]*1e3,b=m+A[i+1]*1e3,s=T.at(-1);if(s&&a-s[1]<3e5)s[1]=Math.max(s[1],b);else T.push([a,b,''])}}
       if(st==='work'){const s=T.at(-1),a=Math.max(r.skrev||0,r.s||0);if(s&&nå-s[1]<9e5)s[1]=null;else T.push([Math.min(nå,a&&nå-a<864e5?a:nå),null,''])}
@@ -62,11 +66,21 @@ const LT=(()=>{
   const talt=L=>{const w=L.filter(x=>x.st==='work').length,d=L.filter(x=>x.st==='deg').length;return[w?`${w} working`:'',d?`${d} need${d<2?'s':''} you`:''].filter(Boolean).join(', ')};
   const nær=x=>x.st==='work'||x.st==='deg'?1:0;
   // Chatten sjefen ser på eller ga en oppgave, og alt annet i dag.
-  const SIER={start:()=>'Started as the boss',ser:n=>`Looked at ${n}`,oppgave:n=>`Gave ${n} a task`,ferdig:n=>`Checked ${n}, and it is done`,spurte:(n,id)=>id?`Asked you about ${n}`:'Asked you about a task',ikkesendt:n=>`Couldn’t send a task to ${n}`,feil:n=>`Couldn’t check ${n}`,stopp:()=>'Stopped'};
+  const SIER={start:()=>'Started as the boss',ser:n=>`Looked at ${n}`,oppgave:n=>`Gave ${n} a task`,ferdig:n=>`Checked ${n}, and it is done`,spurte:n=>`Asked you about ${n}`,ikkesendt:n=>`Couldn’t send a task to ${n}`,feil:n=>`Couldn’t check ${n}`,stopp:()=>'Stopped'},
+    // Skyen får svaret, og sjekker det selv etterpå. Oppgaven den spør om, eller som ikke ble sendt, er ikke knyttet til en chat ennå.
+    SIERS={...SIER,ferdig:n=>`Got the answer from ${n}`,spurte:()=>'Asked you about a task',ikkesendt:()=>'Couldn’t start a task'};
   function dagen(p,N){
-    const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,SIER[h.s](`<b>${esc(navn(h.id))}</b>`,h.id)])})}return L.sort((a,b)=>b[0]-a[0]).slice(0,smal()?4:6);
+    const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,(p.k==='s'?SIERS:SIER)[h.s](`<b>${esc(navn(h.id))}</b>`)])})}
+    // Det siste sjefen gjorde, står der også når teamene har skrevet mye.
+    const nyest=(a,b)=>b[0]-a[0],B=L.filter(x=>!x[1]).sort(nyest).slice(0,2);return[...B,...L.filter(x=>!B.includes(x)).sort(nyest).slice(0,(smal()?4:6)-B.length)].sort(nyest);
   }
-  const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`};
+  const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`},NETT={nett:'No internet, tries again',inn:'Sign in to GitHub again',git:'Git isn’t on this PC',feil:'Couldn’t get the tasks, tries again'};
+  // Hva sjefen gjør eller venter på. Oppgavene fra skyen går til Codex her, og de andre chattene og teamene er ikke dens.
+  function gjør(p,N){
+    const s=p.k==='s',k=s?'x':p.k,t=talt(s?N.filter(x=>p.H.some(h=>h.s==='oppgave'&&h.id===x.id)):N),g=p.grunn;if(!p.paa)return'Stopped';if(p.spor)return'Needs you';if(s&&t)return t;
+    if(agSt[k]==='ut')return`Sign in to ${AGPR[k]}`;if(agSt[k]==='uten')return GRUNN.uten(k);if(g&&has(GRUNN,g))return GRUNN[g](['kvote','trykk'].includes(g)&&p.hvem||k);
+    return s&&has(NETT,MI?.feil)?NETT[MI.feil]:p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:t||(s?'Waits for a task':'Waits for an answer');
+  }
   /* ---------- Tegningen ---------- */
   let D=null,VK='',PO={},C0=[0,0],fo='',vH='',SLT={},br=0;
   const smal=()=>br<800,vis=()=>has(LTVIS,store.lagvis)?store.lagvis:'B',T=k=>D.N.find(x=>x.k===k),W=()=>D.N.filter(nær),O=()=>D.N.filter(x=>!nær(x)),lek=()=>!!playing();
@@ -77,7 +91,8 @@ const LT=(()=>{
   const hr=h=>`<div class="lt-rd hr2 ${h[1]}"><i></i><span>${esc(h[0])}</span><em>${h[1]==='ok'?'Done':'Working'}</em></div>`;
   const kl=(c,i)=>`<div class="lt-kr ${c}${smal()?' liten':''}${D.ro?' stil':''}${!smal()&&W().length>(c==='kC'?6:5)?' tett':''}${lek()?' hvil':''}" id="ltkr">${i}</div>`,svg=i=>`<svg viewBox="-540 -290 1080 580" width="1080" height="580" aria-hidden="true">${i}</svg>`;
   const bo=(x=0,y=0)=>`<button class="bo${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo" data-do="lagsjef" style="transform:translate(${x}px,${y}px)" aria-label="${D.navn}${D.b==='d'?'':', the boss'}. ${D.sier}"><span>${lg(D.b)}</span><b>${D.navn}</b><small>${D.sier}</small></button>`;
-  const liste=L=>`<section class="lst">${L.map(x=>`<button ${nid(x)}>${ti(x,'sm1')}<span><b>${esc(x.n)}</b><small>${x.s}</small></span>${ic(x.start?'plus':'chevron-right')}</button>`).join('')}</section>`;
+  // På smalt er det ikke plass til teksten i midten, så sjefen har sin egen rad.
+  const liste=L=>`<section class="lst">${smal()&&D.b!=='d'?`<button data-do="lagsjef">${lg(D.b)}<span><b>${NV[D.b]}</b><small>${D.sier}</small></span>${ic('chevron-right')}</button>`:''}${L.map(x=>`<button ${nid(x)}>${ti(x,'sm1')}<span><b>${esc(x.n)}</b><small>${x.s}</small></span>${ic(x.start?'plus':'chevron-right')}</button>`).join('')}</section>`;
   const ramme=(c,i)=>kl(c,i)+(smal()?fo&&T(fo)?`<section class="lst">${T(fo).H.map(hr).join('')}</section>`:liste(W().length?W():O().slice(0,6)):'');
   /* A: Circle */
   const I5=[[-235,-92],[235,-92],[-340,104],[340,104],[0,182]];
@@ -115,7 +130,7 @@ const LT=(()=>{
   const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
   function les(v){
     const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=D.b==='s'?'In the cloud':NV[D.b];
-    D.sier=!har(p)?talt(N)||'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](['kvote','trykk'].includes(p.grunn)&&p.hvem||(p.k==='s'?'x':p.k)):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:talt(N)||(p.k==='s'?'Waits for a task':'Waits for an answer');D.L=dagen(D.b==='d'?null:p,N0);
+    D.sier=har(p)?gjør(p,N):talt(N)||'Nobody is working';D.L=dagen(D.b==='d'?null:p,N0);
   }
   const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
   function inn(){return D.N.length?TEGN[vis()]()+dagHtml():empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
@@ -141,7 +156,7 @@ const LT=(()=>{
   function panelInn(){
     const v=pro();if(!v)return'';if(!D||D.w!==v.w||!R()){br=br||1000;les(v)}if(PN!=='*'){const x=T(PN);if(!x)return'';return[`${ti(x,'xs')}<h2 class="el">${esc(x.n)}</h2>`,`<p class="lt-nu">${x.st==='work'?jo:''}<span>${x.s}</span></p>${x.H.length?`<h3>Helpers</h3>${x.H.map(hr).join('')}`:''}${x.L.length?`<h3 class="lt-ov">Today</h3>${[...x.L].sort((a,b)=>b[0]-a[0]).slice(0,10).map(l=>`<div class="lt-rd"><time>${klok(l[0])}</time><span>${l[1]}</span></div>`).join('')}`:''}${apne(x)}`]}
     const p=D.p,b=har(p)?p.k:'d',sp=p?.spor&&acSpor(p.sp||p.id)[0];
-    return[`<h2 class="el">Who is the boss of ${esc(aprNavn(v.w))}?</h2>`,`${!p?.spor?'':p.k==='s'?SPM:`<div class="spk"><p>${sp?esc(sp.V?.[0]?.q||sp.L?.[0]?.[1]||'').replace(/\n+/g,'<br>'):'The boss has a question for you.'}</p><button class="~bt ~bk" data-do="acapne" data-id="${p.sp||p.id}">Answer</button></div>`}<div class="sjv" role="group" aria-label="Boss">${(sky=>['d',...(sky?['s']:[]),'c','x'].map(k=>[k,sky&&k==='c'?'Claude on this PC':NV[k]]))(b==='s'||aprErMaya(v.w)&&MI?.st==='ok').map(([k,n])=>`<button data-do="lagvelg" data-id="${k}" aria-pressed="${b===k}">${lg(k)}${n}${b===k?ic('check'):''}</button>`).join('')}</div>${b==='d'?'':`<h3>Always asks you</h3>${LAAS.map(([i,t])=>`<div class="lt-rd">${ic(i)}<span>${t}</span>${ic('lock')}</div>`).join('')}<h3>Notifies you</h3><div class="lt-rd"><span>When it needs an answer</span><em>Always</em></div><div class="lt-rd"><label for="ltvars">When a task is done</label><input type="checkbox" class="~sw" role="switch" id="ltvars" ${vValg('aisjef').w?'checked':''}></div>${sjfbLite()}${b==='s'?'':'<div class="lt-rd"><span>Rounds on one task before it asks you</span><em>3</em></div>'}`}${p?.id?`<button class="~bt aap" data-do="acapne" data-id="${p.id}">${ic('message-circle')}Open its chat</button>`:''}${p?X(kopRader(v.w)):''}`];
+    return[`<h2 class="el">Who is the boss of ${esc(aprNavn(v.w))}?</h2>`,`${!p?.spor?'':p.k==='s'?SPM:`<div class="spk"><p>${sp?esc(sp.V?.[0]?.q||sp.L?.[0]?.[1]||'').replace(/\n+/g,'<br>'):'The boss has a question for you.'}</p><button class="~bt ~bk" data-do="acapne" data-id="${p.sp||p.id}">Answer</button></div>`}<div class="sjv" role="group" aria-label="Boss">${(sky=>['d',...(sky?['s']:[]),'c','x'].map(k=>[k,sky&&k==='c'?'Claude on this PC':NV[k]]))(b==='s'||aprErMaya(v.w)).map(([k,n])=>`<button data-do="lagvelg" data-id="${k}" aria-pressed="${b===k}">${lg(k)}${n}${b===k?ic('check'):''}</button>`).join('')}</div>${b==='d'?'':`<h3>Always asks you</h3>${LAAS.map(([i,t])=>`<div class="lt-rd">${ic(i)}<span>${t}</span>${ic('lock')}</div>`).join('')}<h3>Notifies you</h3><div class="lt-rd"><span>When it needs an answer</span><em>Always</em></div><div class="lt-rd"><label for="ltvars">When a task is done</label><input type="checkbox" class="~sw" role="switch" id="ltvars" ${vValg('aisjef').w?'checked':''}></div>${sjfbLite()}${b==='s'?'':'<div class="lt-rd"><span>Rounds on one task before it asks you</span><em>3</em></div>'}`}${p?.id?`<button class="~bt aap" data-do="acapne" data-id="${p.id}">${ic('message-circle')}Open its chat</button>`:''}${p?X(kopRader(v.w)):''}`];
   }
   function panelTegn(){
     let e=$('ltp');const I=PN&&panelInn();if(!I){PN='';e?.remove();return}
@@ -149,7 +164,7 @@ const LT=(()=>{
     const[h,i]=I.map(X).map(t=>t.replace(SPM,()=>{const Q=acSkyQ().filter(q=>q.b.w===D?.w);return Q.length?`<div class="lt-spb">${Q.map(acBoks).join('')}</div>`:''})),sett=(x,s)=>{if(x.ltH===s)return;const f=x.contains(document.activeElement)&&document.activeElement,k=f&&(f.id?'#'+f.id:`[data-do="${f.dataset.do}"][data-id="${CSS.escape(f.dataset.id||'')}"]`);x.innerHTML=s;x.ltH=s;if(k)x.querySelector(k)?.focus({preventScroll:true})};sett(e.firstChild,h+`<button class="lt-bt ikon" data-do="laglukk" aria-label="Close" title="Close">${ic('x')}</button>`);sett(e.lastChild,i);acMerk();
   }
   let panelFra=null;const panel=k=>{nyLukk();npLukk();acLukk();skLukkAlt();panelFra=document.activeElement?.dataset?.do+'|'+(document.activeElement?.dataset?.id||'');PN=k;PW=pro()?.w;panelTegn();if(k==='*')kopHent(PW).then(ny=>{if(ny)panelTegn()});$('ltp')?.focus({preventScroll:true})},lukk=()=>{if(!PN)return;PN='';panelTegn();const[d,i]=(panelFra||'').split('|');[...document.querySelectorAll(`[data-do="${CSS.escape(d||'')}"]`)].find(b=>(b.dataset.id||'')===i)?.focus({preventScroll:true})};
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dlg').open||$('smeny'))return;if(PN){e.preventDefault();e.stopImmediatePropagation();lukk()}else if(fo&&R()?.contains(document.activeElement)){e.preventDefault();ut()}},true);
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('dlg').open||$('smeny'))return;if(PN){e.preventDefault();e.stopImmediatePropagation();lukk()}else if(fo&&R()?.contains(document.activeElement)){e.preventDefault();ut()}else if(vH&&vis()==='B'&&R()?.contains(document.activeElement)){e.preventDefault();LAGDO.lagta(vH)}},true);
   document.addEventListener('change',e=>{if(e.target.id!=='ltvars'||venterPåFil())return;const w=e.target.checked;store.varsel={...store.varsel,aisjef:{m:w,w}};save()});
   for(const t of['click','hashchange'])window.addEventListener(t,()=>{if(PN)setTimeout(()=>{if(PN&&(PW!==pro()?.w||PN!=='*'&&!R())){PN='';panelTegn()}})});
   const fokus=k=>Q('button').find(e=>e.dataset.n===k)?.focus({preventScroll:true}),ut=()=>{const k=fo;gaa(k,false);fokus(k)};
@@ -224,10 +239,10 @@ const LT=(()=>{
   const først=w=>!!sjef(w)?.paa||aprErMaya(w)&&atMed()&&!!ATL?.length;
   const byt=()=>X(`<span class="byt" role="group" aria-label="View">${Object.entries(LTVIS).map(([k,[n,i]])=>`<button data-do="lagvis" data-id="${k}" aria-pressed="${vis()===k}" title="${n}">${ic(i)}<span>${n}</span></button>`).join('')}</span>`);
   // Siden tegnes på nytt når noe annet på AI-siden er nytt. Da settes det samme laget inn igjen, så ingenting begynner forfra.
-  let GR=null,GF='';const inn2=()=>{const r=R();if(GR&&r&&r!==GR&&!GR.isConnected&&!r.firstChild){r.replaceWith(GR)}GR=R();const f=GF;GF='';tegn();if(f&&document.activeElement===document.body)Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})};
+  let GR=null,GF='';const inn2=()=>{const r=R();if(GR&&r&&r!==GR&&!GR.isConnected&&!r.firstChild){r.replaceWith(GR)}GR=R();const f=GF;GF='';if(roBorte()&&GR?.firstChild)gammel=true;else tegn();if(f&&document.activeElement===document.body)Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})};
   const side=()=>{GR=R()||GR;if(GR?.contains(document.activeElement))GF=nkl(document.activeElement);queueMicrotask(inn2);if(!lest)setTimeout(hent);return'<section class="lagsek"><div id="lagr" class="lt-r"></div></section>'};
-  const knapp=v=>{if(!kan(v)||!v.O.length)return'';const p=sjef(v.w),b=har(p)?p.k:'d';return X(`${b==='d'?'':`<button class="~bt ~ikon" data-do="lagstans" aria-label="${p.paa?'Stop the boss':'Start the boss again'}" title="${p.paa?'Stop the boss':'Start the boss again'}">${ic(p.paa?'pause':'play')}</button>`}<button class="~bt sjk" data-do="lagsjef" aria-label="${b==='d'?'You are the boss':`${NV[b]} is the boss`}">${lg(b)}<span>${b==='d'?'You<em> are the boss</em>':`${NV[b]}<em> is the boss</em>`}</span>${ic('chevron-down')}</button>`)};
-  setInterval(()=>{if(!own||demo||document.hidden||roBorte()||playing()&&!document.hasFocus())return;if(R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);setInterval(()=>{if(own&&!demo&&!roSpillForan())hent()},2e4);
+  const knapp=v=>{if(!kan(v)||!v.O.length)return'';if(!lest)setTimeout(hent);const p=sjef(v.w),b=har(p)?p.k:'d';return X(`${b==='d'?'':`<button class="~bt ~ikon" data-do="lagstans" aria-label="${p.paa?'Stop the boss':'Start the boss again'}" title="${p.paa?'Stop the boss':'Start the boss again'}">${ic(p.paa?'pause':'play')}</button>`}<button class="~bt sjk" data-do="lagsjef" aria-label="${b==='d'?'You are the boss':`${NV[b]} is the boss`}">${lg(b)}<span>${b==='d'?'You<em> are the boss</em>':`${NV[b]}<em> is the boss</em>`}</span>${ic('chevron-down')}</button>`)};
+  setInterval(()=>{if(!own||demo||document.hidden||roBorte()||playing()&&!document.hasFocus())return;if(!lest||R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);addEventListener('focus',()=>{if(gammel)setTimeout(hent)});setInterval(()=>{if(own&&!demo&&!roSpillForan())hent()},2e4);
   const LAGDO={lagvis:k=>{if(!has(LTVIS,k))return;if(k==='B')delete store.lagvis;else store.lagvis=k;fo=vH='';VK='';ferskVK=true;save();tegn()},lagsjef:()=>{if(kan(pro())&&pro().O.length)panel('*')},lagvelg:k=>velg(k==='d'?'':k),lagstans:stans,laglukk:lukk,lagut:ut,
     lagta:k=>{const x=D&&T(k);if(!x)return;if(x.start){const v=pro();nyApne(v?.O.length?aiProOkt(v):'');if(NY){NY.k=x.start;nyTegn()}return}if(D.ro)return DO.acapne(x.id);const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'&&!smal()){const g=vH;vH=vH===k?'':k;tegn();vH?q('.lt-htb')?.focus({preventScroll:true}):fokus(g)}else panel(k)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
