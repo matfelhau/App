@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T14:51:33Z",
+ "updated": "2027-01-01T14:54:26Z",
  "teams": [
   {
    "id": "development",
@@ -545,10 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "idle",
-   "doing": "The fix for answers from the cloud is approved for 0.214.0",
-   "updated": "2027-01-01T12:51:17Z",
+   "status": "working",
+   "doing": "Checking the AI, Torn, PC time and Performance pages against your rules",
+   "updated": "2027-01-01T14:54:25Z",
    "log": [
+    [
+     "idle",
+     "The fix for answers from the cloud is approved for 0.214.0",
+     "2027-01-01T12:51:17Z"
+    ],
     [
      "waiting",
      "The fix for answers from the cloud is ready for the next version",
@@ -593,11 +598,6 @@
      "working",
      "Testing that the AI boss always asks before deleting",
      "2027-01-01T07:03:06Z"
-    ],
-    [
-     "working",
-     "Making the AI boss always ask before deleting",
-     "2027-01-01T06:51:14Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
