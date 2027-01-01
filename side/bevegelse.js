@@ -42,7 +42,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -164,7 +164,7 @@ function glEtter(F){
   glSoyler(F.soy);glKurver(F.kurve);
   for(const e of glAlle(GLBUE)){const f=F.bue.get(glBueId(e));if(!f)continue;const c=getComputedStyle(e);if(glUlik(f[0],c.strokeDasharray)||glUlik(f[1],c.strokeDashoffset))glSpill(e,[{strokeDasharray:f[0],strokeDashoffset:f[1]},{strokeDasharray:c.strokeDasharray,strokeDashoffset:c.strokeDashoffset}],{duration:420})}
   for(const e of glAlle('.gqh[data-id],.gqH[data-id]'))if(F.hake.get(e.dataset.id)==='false'&&e.getAttribute('aria-pressed')==='true'){const i=e.querySelector('i'),p=e.querySelector('svg');if(i)glSpill(i,[{scale:1},{scale:1.14,offset:.4},{scale:1}],{duration:300});if(p)glSpill(p,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260})}
-  glAlle('#view .kp .v b,#view .hlv>div>b').forEach((e,i)=>{const f=F.tall[i];if(f&&!e.childElementCount)glRull(e,f,e.textContent)});
+  const coins=cnRull(F.coins);if(coins||!cnEgen())glAlle('#view .kp .v b,#view .hlv>div>b').forEach((e,i)=>{const f=F.tall[i];if(f&&!e.childElementCount)glRull(e,f,e.textContent)});
   // Bildet øverst på Overview: det gamle blir liggende oppå og toner ut.
   // Er det nye ikke hentet ennå, venter det gamle litt på det.
   const H=$('head'),b=H.querySelector(':scope>.bi'),T=F.topp?.e?.querySelector('img')?F.topp:glTopp&&glNaa()-glTopp.t<900?glTopp:null;glTopp=!b&&T&&H.classList.contains('hbi')?{...T,t:T.t||glNaa()}:null;
