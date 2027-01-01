@@ -15,7 +15,7 @@ const prListe=(L,n)=>{const S=new Set;return(Array.isArray(L)?L:[]).filter(q=>Ar
 // Filene ved siden av data.json. Er filen låst, prøves den igjen, og går det fortsatt ikke, kastes feilen: da må ingen tro at den er tom og skrive over den. Er den ødelagt, tas den vare på først.
 async function lesEgenFil(f){
   let t='';for(let i=0;;i++)try{t=await desk.fs.readFile(f,'utf8');break}catch(e){if(gone(e))return{};if(i>=3)throw e;await new Promise(r=>setTimeout(r,250<<i))}
-  try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet').catch(e=>console.warn(e));return{}}
+  try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet');return{}}
 }
 async function prLes(){
   if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=await lesEgenFil(PRFIL())}catch(e){console.warn(e);setTimeout(()=>{prLeser=false;prLes()},6e4);return}

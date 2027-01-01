@@ -5,9 +5,23 @@ module.exports=d=>{
   const{fs,path,DIR,spawn,win32}=d,FIL=path.join(DIR,'opptak','jobber.json'),TYPER=[],logg=d.logg||(()=>{}),VENT=d.venter||{tikk:6e4,start:12e4,feil:[6e5,36e5]},NETTVENT=VENT.nett??3e5;
   // Uten nett kan ikke det som trengs, hentes. Det sier ingenting om opptaket, så det teller ikke som et forsøk. Et fast nei fra nettstedet (404) gjør det.
   const erNett=m=>/^(NETT\b(?! 4(?!07|08|29))|net::ERR_|fetch failed|terminated\b)/.test(m),utenNett=new Map;
-  let D={pause:false,feil:{},spill:[]};try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]}}catch{}
-  // Ga en eldre utgave opp et opptak fordi nettet var nede, prøves det igjen.
-  for(const k in D.feil)if(/^(les|kamp|side|prove)\|/.test(k)&&erNett(String(D.feil[k]?.m)))delete D.feil[k];
+  let D={pause:false,feil:{},spill:[]};
+  let lest=false;
+  const lesValg=()=>{
+    if(lest)return;
+    let t;
+    for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
+      if(e.code==='ENOENT'){lest=true;return}
+      if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
+    }
+    let x;try{x=JSON.parse(t)}catch{}
+    if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
+    else D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]};
+    // Ga en eldre utgave opp et opptak fordi nettet var nede, prøves det igjen.
+    for(const k in D.feil)if(/^(les|kamp|side|prove)\|/.test(k)&&erNett(String(D.feil[k]?.m)))delete D.feil[k];
+    lest=true
+  };
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('jobber.json: '+e.message)}};
   let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;const holdt=new Set;
   // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
@@ -21,7 +35,7 @@ module.exports=d=>{
   const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;
-    try{for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
+    try{lesValg();for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
       const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!iVente(utenNett.get(j.T),NETTVENT));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
       nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
       try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
@@ -31,14 +45,14 @@ module.exports=d=>{
   }
   const klokke=setInterval(runde,VENT.tikk);klokke.unref?.();
   return{
-    LES:{'jobber:':()=>status()},
-    SKRIV:{'jobberpause:':t=>{D.pause=t==='1';lagre();if(D.pause){hvorfor='pause';stopp('pause')}else{tidligst=0;utenNett.clear()}status();runde();return true},'jobberigjen:':()=>{D.feil={};utenNett.clear();lagre();runde();return true}},
+    LES:{'jobber:':()=>{lesValg();return status()}},
+    SKRIV:{'jobberpause:':t=>{lesValg();D.pause=t==='1';lagre();if(D.pause){hvorfor='pause';stopp('pause')}else{tidligst=0;utenNett.clear()}status();runde();return true},'jobberigjen:':()=>{lesValg();D.feil={};utenNett.clear();lagre();runde();return true}},
     // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer'], nett: en feil på nettet er ikke en feil i jobben}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
     type:T=>{TYPER.push(T)},runde,
     // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
-    spill:exe=>{if(exe){const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3)},
+    spill:exe=>{if(exe){try{lesValg()}catch(e){logg('jobber.json: '+e.code);stopp('game');return}const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3)},
     // Et opptak skal slettes. Leses det nå, stoppes det først, for Windows sletter ikke en fil som er åpen. Svaret slipper det fri igjen, om slettingen ikke gikk.
     slipp:async I=>{for(const i of I)holdt.add(i);const mitt=()=>nå&&I.includes(nå.for);if(mitt())stopp('it is being deleted');for(let i=0;mitt()&&i<250;i++)await new Promise(r=>setTimeout(r,20));return()=>{for(const i of I)holdt.delete(i);setTimeout(runde,1e3)}},
     // Er jobben gitt opp etter tre forsøk?
-    gittOpp:id=>D.feil[id]?.n>=3,gjor:()=>nå,ledig:async()=>!(d.spiller()||d.opptatt()||await apent()),prøvIgjen:id=>{let n=0;for(const k in D.feil)if(k.split('|')[1]===id){delete D.feil[k];n++}if(n){lagre();tidligst=0;utenNett.clear();runde()}return true},slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
+    gittOpp:id=>{lesValg();return D.feil[id]?.n>=3},gjor:()=>nå,ledig:async()=>{lesValg();return !(d.spiller()||d.opptatt()||await apent())},prøvIgjen:id=>{lesValg();let n=0;for(const k in D.feil)if(k.split('|')[1]===id){delete D.feil[k];n++}if(n){lagre();tidligst=0;utenNett.clear();runde()}return true},slutt:()=>{slutt=true;clearInterval(klokke);stopp('MAYA is closing')}};
 };
