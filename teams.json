@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:53:16Z",
+ "updated": "2027-01-01T22:53:22Z",
  "teams": [
   {
    "id": "development",
@@ -483,11 +483,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Testing Clips on Windows and a new version of the recorder",
-   "updated": "2027-01-01T21:51:27Z",
-   "next": "Correcting numbers on Characters",
+   "status": "waiting",
+   "doing": "Waiting to test locked files and the new recorder on Windows",
+   "updated": "2027-01-01T22:53:22Z",
+   "next": "A normal evening on Stats and Characters",
    "log": [
+    [
+     "working",
+     "Testing Clips on Windows and a new version of the recorder",
+     "2027-01-01T21:51:27Z"
+    ],
     [
      "working",
      "Testing the new Clips page and safer recording",
@@ -532,11 +537,6 @@
      "waiting",
      "The song on each clip is approved for 0.212.0",
      "2027-01-01T08:51:12Z"
-    ],
-    [
-     "waiting",
-     "The song on each clip is built and with the testers",
-     "2027-01-01T07:51:18Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -605,11 +605,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Waiting for the last merges before the next update check on Windows",
-   "updated": "2027-01-01T21:51:28Z",
-   "version": "0.215.0",
+   "status": "working",
+   "doing": "Reading the newest changes for the next big version",
+   "updated": "2027-01-01T22:53:22Z",
+   "next": "Reading the fix for approval questions",
    "log": [
+    [
+     "waiting",
+     "Waiting for the last merges before the next update check on Windows",
+     "2027-01-01T21:51:28Z"
+    ],
     [
      "waiting",
      "Tested the next update on Windows with five years of data. Nothing was lost",
@@ -654,11 +659,6 @@
      "working",
      "Codex is back at work on the tests and the main program",
      "2027-01-01T14:58:49Z"
-    ],
-    [
-     "waiting",
-     "Codex's three tracks are reviewed and sent on. Codex continues when the PC is on",
-     "2027-01-01T09:10:53Z"
     ]
    ]
   },
