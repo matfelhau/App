@@ -33,7 +33,7 @@ const kvSide=x=>{const sanger=kvSL.length>1&&kvHoyre==='s';return`<aside class="
 // De neste klippene, med samme søk og filter som på Clips. Er du nær slutten, begynner den forfra.
 const kvNeste=x=>{const L=oqUtvalg(),i=L.findIndex(y=>y.id===x.id),A=i<0?[x,...L]:[...L.slice(i),...L.slice(0,i)];return A.slice(0,8)};
 function klippvisside(){
-  oqLes();const id=kvHer(),x=OQL?.find(x=>x.id===id);if(oqX?.id!==id){kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre='s'}oqX=x||null;
+  oqLes();const id=kvHer(),x=OQL?.find(x=>x.id===id);if(oqX?.id!==id){kvPekUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre='s'}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}${kvKnapp('oqdel','download','Copy to share, saved in Downloads')}${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2?' disabled':''}>${ic('scissors')}Cut</button>`;
   return[kvNavn(x),'',kn,`<div class="klv${kvSL.length?' mus':''}"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvSangRad()}${kvOm(x)}</div>${kvSide(x)}</div>`];
