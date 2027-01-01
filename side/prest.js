@@ -2,7 +2,7 @@
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
 // p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er endringene, [tid, tallene som endret seg, slik de var før]. Hentet etter hver økt gir det tallene før og etter.
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
-let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
+let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prLesefeil=false,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det. Er det avinstallert, huskes id-en sammen med tiden (bid). To spill med samme navn er ett spill i MAYA, med hver sin id.
 const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[];
@@ -27,10 +27,10 @@ async function prLes(){
   if(!gjelder())return;
   try{d=await lesEgenFil(PRFIL())}catch(e){
     if(!gjelder())return;
-    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);return
+    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);if(!prLesefeil){prLesefeil=true;if(page==='prest')soft()}return
   }
   if(!gjelder())return;
-  PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
+  prLesefeil=false;PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }

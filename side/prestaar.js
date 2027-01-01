@@ -1,7 +1,8 @@
 /* Achievements på Time and stats: hentingen fra Steam, året måned for måned, og dagene i en måned. Veggen og de andre fanene er i prestvegg.js. Settes inn foran start.js av build.py. */
 // pqAar er året som vises ('' er den vanlige siden), pqM måneden som er åpen, pqSp spillet, og pqDu de to spillene nederst. pqGang er hentingen som pågår.
 let pqAar='',pqM='',pqSp='',pqDu=['',''],pqGang=null,pqUte=[],pqStopp='';
-const pqKan=()=>prPaa&&!!PR,pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="${iAar()}">${ic('trophy')}Achievements</button>`:''};
+// Er hentingen slått av, står det som alt er lagret.
+const pqKan=()=>!!PR&&(prPaa||Object.values(PR).some(prHar)),pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="${iAar()}">${ic('trophy')}Achievements</button>`:''};
 // Alle spillene med prestasjoner, og alle prestasjonene som har en dato, de nyeste først. Skjulte spill er ikke med.
 function pqData(){
   const S=nSkjult(),B=prSpill(bibliotek()),G=[],L=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;const F=prFaatt(g);G.push({x,g,id,n:F.length,av:g.s.length});for(const o of F)if(o.t)L.push({x,o,id,k:key(o.t)})}
@@ -14,7 +15,7 @@ const pqGammel=id=>{const g=PR[id];return!g||alderNaa(g.t||0)>(g.ingen?30:g.nekt
 // Med forut hentes bare dem, stille etter start, så siden er klar når du åpner den.
 const pqNy=()=>!!pqGang?.ny;
 async function pqHent(alt=false,forut=false){
-  if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):forut?!PR[id]:pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
+  if(pqGang||!own||demo||!prPaa||!PR)return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):forut?!PR[id]:pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
   const runde=prRunde,g=pqGang={i:0,av:L.length,n:'',ny:L.some(x=>!PR[x.id])};let sviktet=0;pqStopp='';if(alt)pqUte=[];
   for(const x of L){
     if(playing())prSkrivRest();while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;prSpar=true;
@@ -52,7 +53,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqspill'){pqS
 // Egen side under Stats. Hentingen begynner når du kommer hit, ikke ved hver tegning.
 let pqInne=false;
 function pqHele(){
-  const n=pqFaner();if(!pqKan())return['Achievements','',n,own&&!demo&&!PR?'':`<section>${tomSide('trophy','No achievements yet','Connect Steam in Settings, and they show up here.',PRSETT)}</section>`];
+  const n=pqFaner();if(!pqKan())return['Achievements','',n,own&&!demo&&!PR?prLesefeil?`<section>${tomSide('triangle-alert','Your achievements can’t be read right now','The file is in use. MAYA tries again every minute.')}</section>`:'':`<section>${tomSide('trophy','No achievements yet','Connect Steam in Settings, and they show up here.',PRSETT)}</section>`];
   pqAar||=iAar();if(!pqInne){pqInne=true;setTimeout(()=>{if(page==='prest')pqHent()})}return['Achievements','',n,pqSide()];
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
