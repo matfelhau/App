@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:46:33Z",
+ "updated": "2027-01-01T03:47:15Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.207.0 with Brown Dust 2 and faster Cards",
-   "updated": "2027-01-01T03:10:04Z",
+   "status": "idle",
+   "doing": "0.207.0 is out",
+   "updated": "2027-01-01T03:47:14Z",
    "log": [
+    [
+     "working",
+     "Testing 0.207.0 with Brown Dust 2 and faster Cards",
+     "2027-01-01T03:10:04Z"
+    ],
     [
      "idle",
      "0.206.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Testing 0.204.0 with a small fix for Library pictures",
      "2026-12-31T19:51:24Z"
-    ],
-    [
-     "working",
-     "Packing 0.204.0 with the Library picture fix",
-     "2026-12-31T19:51:21Z"
     ]
    ]
   },
