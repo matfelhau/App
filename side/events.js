@@ -70,7 +70,7 @@ async function evlHent(){
     evlFlyttVarsel(o,k,ny,har);
     o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
   // Er et spill foran, spørres det igjen om et minutt. Tegnes siden på nytt her, spør den seg selv uten stans.
-  finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(k=>!store.evdato?.t?.[k]))soft()}
+  finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(evlGammel))soft()}
 }
 addEventListener('hashchange',()=>{if(page!=='events')EVLHOLDT.clear()});
 addEventListener('online',()=>{evlProvd={};if(page==='events')evlHent()});
@@ -103,10 +103,13 @@ function evlFarger(N){
 }
 // Noe nytt som ligger bak «3 more», folder ut spillet én gang. Folder du det inn igjen, blir det slik.
 const evlUtMed=new Set;function evlUt(n,B){const N=B.flat().filter(r=>r.x.ny&&!evlUtMed.has(r.x.i));for(const r of N)evlUtMed.add(r.x.i);if(N.length)evlAlt.add(n)}
+// Kom ikke nyhetene sist MAYA spurte, står dagen datoene er fra, ved navnet. Det som er hentet, vises hele tiden.
+const evlGammel=k=>!(alderNaa(store.evdato?.t?.[k]||0)<EVLHENT);
+function evlEldre(n){const k=evlKilde(n),t=!demo&&store.evdato?.t?.[k];return t&&t<Date.now()&&evlGammel(k)&&evlProvd[k]>t?`<small class="evlgm">Updated ${lav(nearT(t))}</small>`:''}
 function evlRad(n,q){
   const L=evlFor(n),B=evlLinjer(L);if(B.length>3)evlUt(n,B.slice(3));const å=evlAlt.has(n),k=evlKilde(n),leter=!demo&&!!k&&!store.evdato?.t?.[k],V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length));
   if(leter&&!evlFeil(k))EVLHOLDT.add(k);
-  return`<div data-evr="${esc(n)}" class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${54+Math.max(EVLHOLDT.has(k)?3:1,V.length)*42}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
+  return`<div data-evr="${esc(n)}" class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${54+Math.max(EVLHOLDT.has(k)?3:1,V.length)*42}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}${evlEldre(n)}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
     `<button class="evlb${v?'':' evlfr'}${x.b&&x.b<Date.now()?' evlov':''}${x.b?'':' evlop'}${x.ny?' evlny':''}" data-do="evlvelg" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" style="left:${Math.round(v)+2}px;width:${Math.round(h-v)-4}px;top:${44+l*42}px" data-tip="${esc(x.n)}\t${evlNaar(x)}"><span>${x.ny?gkfPrikk('New'):''}<b>${esc(x.n)}</b><small>${evlNaar(x)}</small></span></button>`).join('')+(r.some(q=>q.x.a>Date.now())?`<div class="evlh" style="top:${44+l*42}px"><button data-do="evlfram" hidden></button></div>`:'')).join(''):`<p class="m">${k?leter?!evlFeil(k)?'Looking for dates…':'Couldn’t get the dates. MAYA tries again by itself.':'No dates right now':'This game has no dates MAYA can read.'}</p>`}</div>`;
 }
 /* ---------- Panelet fra høyre, det samme som i Library ---------- */
@@ -121,7 +124,7 @@ function eventside(){
   setTimeout(evlHent,50);const A=N.flatMap(n=>evlFor(n).sort((p,q)=>p.a-q.a||(p.b||1e15)-(q.b||1e15))),x=A.find(x=>x.i===evlValgt),F=evlFarger(N);evlValgt=x?.i||'';evlRekke=A.map(x=>x.i);
   const slutt=Math.min(75,Math.max(49,...A.map(x=>Math.ceil(((x.b||x.a+14*864e5)-nå)/864e5)+2))),U=Array.from({length:Math.floor((slutt+EVLFOR)/7)+1},(_,i)=>i*7-7).filter(d=>d<slutt-1);
   const liste=`<section class="evls0"><div class="evlt" id="evlt"><div class="evli" style="width:${(slutt+EVLFOR)*EVLDAG}px">${U.map(d=>`<span class="evlu" style="left:${(d+EVLFOR)*EVLDAG}px">${d?fmt(dayAt(-d),SH):''}</span>`).join('')}<i class="evln" style="left:${EVLFOR*EVLDAG}px"></i>${N.map(n=>evlRad(n,F.get(n))).join('')}</div></div></section>`;
-  return['Events','',`${gkfKnapp(A.filter(x=>x.ny).length,'gkfevent')}<button class="bt" data-do="gqev" data-id="|">${ic('plus')}Add event</button><button class="bt" data-do="evlidag">Today</button>`,x?evlPanel(x,A,F.get(x.g),liste):liste];
+  return['Events','',`${gkfKnapp(A.filter(x=>x.ny).length,'gkfevent')}<button class="bt" data-do="gqev" data-id="|${x?esc(x.g):''}">${ic('plus')}Add event</button><button class="bt" data-do="evlidag">Today</button>`,x?evlPanel(x,A,F.get(x.g),liste):liste];
 }
 // Tidslinjen står der du dro den, også når siden tegnes på nytt.
 const evlStart=()=>EVLFOR*EVLDAG-($('evlt').clientWidth<600?60:120);
