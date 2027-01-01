@@ -10,7 +10,7 @@ await p.setViewportSize({width:1300,height:420});await p.vent(300);
 await p.evaluate(R=>document.querySelector(R+'[tabindex="0"]').focus({preventScroll:true}),R);ok('raden ligger utenfor bildet',await utenfor());await p.vent(200);await p.keyboard.press('ArrowRight');await p.vent(300);await sjekk('pil: raden rulles inn, og hintet står ved ruten');
 await p.keyboard.press('ArrowRight');await p.vent(200);await sjekk('neste pil');
 // Ruller du selv, går det bort.
-await p.mouse.move(640,200);await p.keyboard.press('ArrowRight');await p.vent(300);ok('hintet er der før du ruller',await syn());await p.mouse.wheel(0,-60);await p.vent(400);ok('ruller du selv, går hintet bort',!await syn());
+await p.mouse.move(640,200);await p.keyboard.press('ArrowRight');await p.vent(300);ok('hintet er der før du ruller',await syn());await p.mouse.wheel(0,-60);for(let i=0;i<15&&(!i||await syn());i++)await p.vent(200);ok('ruller du selv, går hintet bort',!await syn());
 // Også rett etter piltasten. Musa kan havne over noe annet som har et hint, så det som sjekkes, er hintet til ruten du står på.
 await p.evaluate(()=>{for(const e of document.querySelectorAll('*'))if(e.scrollTop)e.scrollTop=0});await p.vent(300);
 // Hjulet kommer mens hintet fortsatt følger ruten, altså i samme øyeblikk som siden har rullet den inn. Fra prøven kan det komme før det, mens siden står øverst og ikke kan rulle opp. Da skal hintet stå.

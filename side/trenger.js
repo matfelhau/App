@@ -32,8 +32,8 @@ function nxtRader(){
 }
 const nxtRad=r=>`<div class="nxt" data-nxt="${esc(r.id)}">${r.i}<div><b class="el">${r.raa?r.T:esc(r.T)}</b>${r.s?`<span class="m el">${esc(r.s)}</span>`:''}</div><button class="bt" data-do="${r.k[1]}" data-id="${esc(r.k[2])}">${r.k[0]}</button></div>`;
 function nxtSide(){
-  const L=nxtRader(),V=nxtAlle?L:L.slice(0,NXMAKS);
-  return['Next','','',L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:`<section>${tomSide('check','Nothing needs you','')}</section>`];
+  const mil=milepaeler(),dl=dlrRad(true),L=nxtRader().filter(r=>!dl||!/^(daglig|ukentlig)/.test(r.id)),V=nxtAlle?L:L.slice(0,NXMAKS);
+  return['Next','','',dl+(L.length?`<section class="nxtl">${V.map(nxtRad).join('')}${L.length>V.length?`<button class="bt flere" data-do="nxtalle">Show ${L.length-V.length} more</button>`:''}</section>`:dl?'':`<section>${tomSide('check','Nothing needs you','')}</section>`)+(mil?.some(x=>x.dager!==null)?snartDel(mil):'')];
 }
 // På Overview: de tre øverste. Dailies og weeklies har sin egen rad (dagrad.js). Er det ingenting, er det ikke noe felt.
 function nxtFelt(){

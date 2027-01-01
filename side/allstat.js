@@ -86,9 +86,10 @@ function alsOmrade(o,v,u){
 // Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
 const ALSSE={games:'game',music:'music',ai:'AI',coding:'coding',pc:'PC',maya:'MAYA'},alsSe=o=>`<a class="alsse" href="${alsAdr(o)}">All ${ALSSE[o]} stats</a>`;
 const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}</h2></a><div class="alsn">${(t=>F.f==='tid'?esc(t).replace(/ (h|min)\b/g,'<i> $1</i>'):esc(t))(alsT(F.v,F.f))}${F.enhet?`<i> ${esc(F.enhet)}</i>`:''}</div>${F.under?`<p class="m">${esc(F.under)}</p>`:''}${u}`;
+// Den siste måneden er ikke ferdig, så den er en prikkete strek til en åpen prikk.
 function alsKurve(M){
-  const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),d=curve(P),br=100/(n-1);
-  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L100 60L0 60Z"/><path class="li" d="${d}"/></svg>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
+  const L=M.slice(-12),T=Math.max(1,...L.map(x=>x[1]||0))*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y(m[1]||0)]),[q0,q1]=P.slice(-2),d=curve(P.slice(0,-1)),br=100/(n-1);
+  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L${q0[0]} 60L0 60Z"/><path class="li" d="${d}"/><path class="li naad" d="M${q0.join(' ')}L${q1.join(' ')}"/></svg><i class="naap" style="--c:var(--acc);left:100%;top:${q1[1]/.6}%"></i>${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
 }
 // De første ukene er det for få måneder til en kurve. Da vises dagene, og i dag er den som går.
 function alsDagene(){

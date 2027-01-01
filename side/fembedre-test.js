@@ -1,0 +1,34 @@
+// De fem forbedringene Mathias sa ja til 1. januar 2027: uferdig uke og måned i grafene, Arcade, Next, Cards og Library. Kjør etter build.py: node side/fembedre-test.js
+process.env.TZ='Europe/Oslo';const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),lag=require('./talldata.js'),{pathToFileURL}=require('url'),mock=fs.readFileSync(__dirname+'/test.js','utf8').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),FIL='~/AppData/Local/AltMulig/app/data.json';
+const HTML=os.tmpdir()+'/fembedre-'+process.pid+'.html';{const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i))}process.on('exit',()=>fs.rmSync(HTML,{force:true}));
+let gode=0,feil=0;const ok=(n,b,x)=>{b?gode++:(feil++,console.log('FEIL',n,JSON.stringify(x)))};
+(async()=>{const b=await chromium.launch();
+const til=async(T,f)=>{const naa=+new Date(T),p=await(await b.newContext({viewport:{width:1440,height:1000},timezoneId:'Europe/Oslo',locale:'en-GB'})).newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));require('./testhjelp.js').rolig(p);await p.clock.install({time:naa});
+  await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify(lag(naa))})})`);await p.goto(pathToFileURL(HTML).href);p.inne=s=>p.evaluate(s=>INNE(s),s);for(let i=0;i<100&&!await p.inne('!!(store&&loaded)').catch(()=>0);i++){await p.clock.runFor(200);await new Promise(r=>setTimeout(r,40))}await p.clock.runFor(4e3);
+  await p.evaluate(L=>__send({k:'b',l:L}),lag.STEAM.map(([n,id])=>({b:'Steam',n,d:'D:\\'+id,id,gb:1,s:'ok'})));await p.clock.runFor(1e3);p.gå=async s=>{await p.evaluate(s=>location.hash=s,s);await p.clock.runFor(1500)};p.alle=s=>p.$$eval(s,E=>E.map(e=>e.textContent));await f(p);ok(T+': ingen feil på siden',!errs.length,errs);await p.context().close()};
+const page0=h=>h==='#next';
+const KURVE=`(()=>{const s=document.querySelector('SEL svg'),q=s.querySelector('path:not(.naad):not(.fl)').getAttribute('d').match(/-?[\\d.]+/g).map(Number),n=s.querySelector('.naad')?.getAttribute('d').match(/-?[\\d.]+/g).map(Number);return{sist:q.at(-2),n,prikk:document.querySelectorAll('SEL .naap').length}})()`;
+await Promise.all([til('2027-01-01T21:20',async p=>{
+  const k=s=>p.evaluate(KURVE.replaceAll('SEL',s));
+  await p.gå('stats');let K=await k('.alsgw');ok('All stats: måneden som går, er prikkete',K.n&&K.n[2]===100&&K.sist===K.n[0]&&K.sist<95&&K.prikk===1,K);
+  await p.gå('to');K=await k('.tog.lin:not(.cml)');const g=await p.inne('toG');if(g==='7'){await p.click('[data-do=tog][data-id="12"]');await p.clock.runFor(400);K=await k('.tog.lin:not(.cml)')}ok('Compare: uken som går, er prikkete for begge',K.n&&K.sist===K.n[0]&&K.prikk===2,[g,K]);
+  await p.click('[data-do=tog][data-id="7"]');await p.clock.runFor(400);ok('dager er hele streker som før',!await p.locator('.naad').count());
+  await p.gå('graf');ok('Your graphs: uken som går, er prikkete',await p.locator('.naad').count()>=2,await p.locator('.naad').count());
+  await p.gå('challenges');const bo=await p.$eval('.ufbo',e=>[getComputedStyle(e).backgroundImage.slice(0,22),e.offsetWidth,e.offsetHeight]);ok('Arcade: bildet av bossen',bo[0].startsWith('url("data:image/webp')&&bo[1]>300&&bo[2]===84,bo);
+  const V=await p.$$eval('.ufve>span',E=>E.map(e=>[e.textContent,e.className,e.getBoundingClientRect().left,e.getBoundingClientRect().right]));ok('fem steder, de du har passert først, og ingen oppå hverandre',V.length===5&&V.findLastIndex(v=>v[1])<V.findIndex(v=>!v[1])&&V.every((v,i)=>!i||v[2]>=V[i-1][3]),V);
+  const W=await p.$eval('.ufve>u',e=>parseFloat(e.style.width)),n=V.filter(v=>v[1]).length-1;ok('streken stopper mellom det siste og det neste stedet',W>=n*25&&W<=(n+1)*25,[W,n]);
+  ok('veien tåler start og mål',await p.inne(`(()=>{const P=reise(0).P,a=ufVeien(P,0,0),z=ufVeien(P,P.at(-1)[1],P.length-1);return/width:0\.0%/.test(a)&&/width:100\.0%/.test(z)&&a.split('<span').length===6&&z.split('<span').length===6})()`));
+  await p.gå('next');const H=()=>p.$$eval('#view>section',E=>E.map(e=>e.className||e.querySelector('h2')?.textContent));let h=await H();ok('Next: dailies øverst og Coming up under',h[0]==='dlrad'&&h.at(-1)==='Coming up'&&!/Dailies left/.test(await p.textContent('#view')),h);
+  const q=p.locator('.dlrad button').first();await q.click();await p.clock.runFor(400);ok('et trykk haker av',await p.locator('.dlrad button[aria-pressed=true]').count()===1&&page0(await p.evaluate(()=>location.hash)));
+  await p.inne(`store.nxt={over:false};draw()`);ok('den står der også når Overview ikke viser den',await p.locator('.dlrad').count()===1);
+  for(let i=0;i<9&&await p.locator('.dlrad button[aria-pressed=false]').count();i++){await p.locator('.dlrad button[aria-pressed=false]').first().click();await p.clock.runFor(400)}h=await H();ok('er alt gjort, er raden borte, og Coming up står',!h.includes('dlrad')&&h.at(-1)==='Coming up',h);
+  await p.inne(`store.nxt={av:['daglig']};draw()`);ok('dailies som er slått av, vises ikke',await p.locator('.dlrad').count()===0);
+  await p.gå('samlekort');const C=await p.$$eval('.kfj [data-do=album]',E=>E.map(e=>[e.dataset.id,e.getAttribute('aria-label'),!!e.querySelector('canvas,img')]));ok('Cards: seks kort fra i fjor',C.length===6&&C.every(c=>c[0].startsWith('2026|')&&c[2]),C);
+  await p.locator('.kfj [data-do=album]').nth(1).click();await p.clock.runFor(900);ok('kortet åpnes i 2026',await p.locator('.kv').getAttribute('data-id')===C[1][0].slice(5)&&await p.inne('valgtSerie()')==='2026');await p.keyboard.press('Escape');await p.clock.runFor(500);
+  ok('og 2026 har ikke raden selv',await p.locator('.kfj').count()===0);
+  await p.gå('spill');const L=await p.$$eval('.osr',E=>E.map(e=>[e.children.length,e.offsetWidth,e.firstElementChild.offsetWidth]));ok('Library: Finished og Not installed har hele bredden',L.length===2&&L.every(l=>l[0]===1&&l[1]-l[2]<2),L);
+}),til('2027-01-20T21:20',async p=>{await p.gå('samlekort');ok('kortene fra i fjor er borte etter den første uka',await p.locator('.kfj').count()===0);
+  for(const w of[1100,420]){await p.setViewportSize({width:w,height:900});for(const s of['next','challenges','stats','spill']){await p.gå(s);const r=await p.evaluate(()=>{const m=document.querySelector('#main');return m.scrollWidth-m.clientWidth});ok(s+' på '+w+': ingenting stikker ut',r<=0,r)}}
+  await p.setViewportSize({width:1200,height:900});await p.gå('challenges');const V=(await p.$$eval('.ufve>span>b',E=>E.filter(e=>getComputedStyle(e).visibility==='visible').map(e=>[e.getBoundingClientRect().left,e.getBoundingClientRect().right])));ok('trangt: navnene på stedene har luft',V.length>=3&&V.every((v,i)=>!i||v[0]-V[i-1][1]>=6),V)
+})]);
+console.log(gode+' ok '+feil+' feil');await b.close();process.exit(feil?1:0)})();
