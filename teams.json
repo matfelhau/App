@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:05:40Z",
+ "updated": "2027-01-01T19:05:44Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Facts for three gacha games are with the teams, game codes next",
-   "updated": "2027-01-01T19:05:01Z",
+   "status": "working",
+   "doing": "Finding how codes are redeemed in four games",
+   "updated": "2027-01-01T19:05:43Z",
    "log": [
+    [
+     "waiting",
+     "Facts for three gacha games are with the teams, game codes next",
+     "2027-01-01T19:05:01Z"
+    ],
     [
      "working",
      "Finding facts for three new gacha games and how apps show many clips",
@@ -294,11 +299,6 @@
      "idle",
      "Checked the first research answers from Grok",
      "2027-01-01T07:48:24Z"
-    ],
-    [
-     "working",
-     "Checking research answers from Grok",
-     "2027-01-01T07:42:24Z"
     ]
    ]
   },
