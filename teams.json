@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:44:30Z",
+ "updated": "2027-01-01T03:46:33Z",
  "teams": [
   {
    "id": "development",
@@ -125,11 +125,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "idle",
-   "doing": "Approved 0.206.0",
-   "updated": "2027-01-01T03:09:16Z",
-   "next": "Brown Dust 2, Daily run and HoYoPlay",
-   "version": "0.206.0",
+   "doing": "Approved 0.207.0",
+   "updated": "2027-01-01T03:46:32Z",
+   "next": "Asking both AIs at once",
+   "version": "0.207.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.206.0",
+     "2027-01-01T03:09:16Z"
+    ],
     [
      "working",
      "Testing 0.206.0 on Windows",
@@ -174,11 +179,6 @@
      "waiting",
      "The Library picture fix is approved. Checking the New Year badge on January 1",
      "2026-12-31T19:51:11Z"
-    ],
-    [
-     "waiting",
-     "0.203.0 is approved. Checking the New Year badge on January 1",
-     "2026-12-31T18:51:25Z"
     ]
    ]
   },
