@@ -53,10 +53,12 @@ module.exports=d=>{
       venter=neste;for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';
       if(avbrutt()){hvorfor='spill';break}
       status();
-      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!iVente(utenNett.get(j.T)?.til,NETTVENT*16));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
+      // Behold de vanlige forsøkene de første 35 minuttene. Ved langvarig brudd dobles pausen opp til 80 minutter.
+      const venterNett=T=>{const x=utenNett.get(T);return x&&iVente(x.til,x.ms)};
+      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!venterNett(j.T));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
       nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
       try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});utenNett.delete(j.T);logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
-      catch(e){if(nå.stopp.signal.aborted);else if(j.T.nett&&erNett(String(e.message))){const ms=Math.min(NETTVENT*16,(utenNett.get(j.T)?.ms??NETTVENT/2)*2);utenNett.set(j.T,{ms,til:Date.now()+ms});logg(`no internet for ${j.id}, trying again later: ${e.message}`)}else{const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
+      catch(e){if(nå.stopp.signal.aborted);else if(j.T.nett&&erNett(String(e.message))){const antall=(utenNett.get(j.T)?.antall||0)+1,ms=NETTVENT*2**Math.min(4,Math.max(0,antall-7));utenNett.set(j.T,{antall,ms,til:Date.now()+ms});logg(`no internet for ${j.id}, trying again later: ${e.message}`)}else{const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
       finally{clearInterval(vakt);nå=null}}}
     catch(e){logg('queue: '+e.message)}finally{opptatt=false;status();if(igjen&&!slutt)setTimeout(runde,1e3)}
   }

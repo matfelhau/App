@@ -16,9 +16,9 @@ function lag(t,ekstra={}){
 }
 test('Nettbrudd dobler pausen, en vellykket jobb nullstiller den',async t=>{
   const {k,steg}=lag(t);let n=0,ferdig=false;
-  k.type({navn:'hent',nett:true,finn:()=>ferdig?[]:[{for:'a'}],kjor(){if(++n===3)ferdig=true;else throw Error('fetch failed')}});
-  await steg(0);await steg(100);await steg(100);a.equal(n,2);await steg(100);a.equal(n,3);
-  ferdig=false;await steg(1);await steg(100);a.equal(n,5)
+  k.type({navn:'hent',nett:true,finn:()=>ferdig?[]:[{for:'a'}],kjor(){if(++n===9)ferdig=true;else throw Error('fetch failed')}});
+  for(let i=0;i<8;i++)await steg(100);await steg(100);a.equal(n,8);await steg(100);a.equal(n,9);
+  ferdig=false;await steg(1);await steg(100);a.equal(n,11)
 });
 test('Windows svarer aldri eller sender uleselig liste. Ikke begynn på arbeidet',async t=>{
   let frist=0;
