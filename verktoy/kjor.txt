@@ -1,3 +1,6 @@
-# Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen.
-starte-app-test stier
-utkast-test
+# 1798815974
+sporc musikk
+sporc kalender
+sporc innst
+sporc tvers
+sporc gamle
