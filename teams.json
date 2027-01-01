@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:10:12Z",
+ "updated": "2027-01-01T22:14:15Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Getting ready to send out 0.214.5, which stops repeated approval questions",
-   "updated": "2027-01-01T21:55:05Z",
+   "status": "waiting",
+   "doing": "0.214.5 is next: fewer approval questions from Codex. Waiting for the fix, then it is tested and sent out",
+   "updated": "2027-01-01T22:14:14Z",
    "log": [
+    [
+     "working",
+     "Getting ready to send out 0.214.5, which stops repeated approval questions",
+     "2027-01-01T21:55:05Z"
+    ],
     [
      "working",
      "Trial merging Torn, Clips and Music, and checking all the numbers",
@@ -53,11 +58,6 @@
      "working",
      "Merging finished parts into the next release",
      "2027-01-01T18:54:50Z"
-    ],
-    [
-     "working",
-     "Putting together the next version and making MAYA open faster",
-     "2027-01-01T18:54:46Z"
     ]
    ]
   },
