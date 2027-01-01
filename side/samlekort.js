@@ -23,10 +23,25 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder lastes én gang og blir liggende i minnet. Siden tegnes på nytt når de er klare.
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
 // Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
-const BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
+const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
   if(BIL.has(k))return BIL.get(k);const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
-  const ferdig=()=>{if(BVENT.delete(k)){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}},borte=()=>{ferdig();if(nett)setTimeout(()=>BIL.delete(k),18e5)};
-  Promise.resolve(hent()).then(u=>{if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();if(før&&bilLikt(k,u))return;const i=new Image;i.onerror=borte;i.onload=()=>{BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)};i.src=u}).catch(borte);return før};
+  // Sletting tømmer kartet. En ny henting for samme bilde erstatter bare sin egen nøkkel.
+  const svar={},gjelder=()=>bilSvar.get(k)===svar;bilSvar.set(k,svar);
+  const borte=()=>{
+    if(!gjelder())return;
+    if(BVENT.delete(k)){clearTimeout(ico.t);ico.t=setTimeout(soft,150)}
+    if(nett)setTimeout(()=>{if(gjelder()){BIL.delete(k);bilSvar.delete(k)}},18e5);
+    else bilSvar.delete(k)
+  };
+  Promise.resolve(hent()).then(u=>{
+    if(!gjelder())return;
+    if(!/^data:image\/(png|jpeg|x-icon|svg\+xml)[;,]/.test(u))return borte();
+    if(før&&bilLikt(k,u)){bilSvar.delete(k);return}
+    const i=new Image;i.onerror=borte;i.onload=()=>{
+      if(!gjelder())return;
+      bilSvar.delete(k);BVENT.delete(k);BIL.set(k,i);bilGjem(k,u);bhNytt();clearTimeout(ico.t);ico.t=setTimeout(soft,150)
+    };i.src=u
+  }).catch(borte);return før};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
   const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
   for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}

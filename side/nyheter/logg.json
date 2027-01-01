@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.211.0",
+  "d": "2027-01-01T06:29Z",
+  "n": [
+   "AI: a new Progress tab on the MAYA project shows what is being made, what is up to you, what comes next and what is out now",
+   "News that Grok finds shows up on Events, Wishlist and Issues, with a blue dot until you’ve seen it"
+  ],
+  "r": [
+   "Drafts, moved folders and other saved choices stay when another program holds the file for a moment",
+   "Clips: two equal clips show once",
+   "Delete everything: late answers no longer bring back pictures, Steam hours or artists"
+  ]
+ },
+ {
   "v": "0.210.0",
   "d": "2027-01-01T05:41Z",
   "n": [

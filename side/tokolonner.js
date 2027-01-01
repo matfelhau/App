@@ -14,7 +14,7 @@ function tegnKolonner(){
   const spilt=page==='spill'&&sideNavn&&undSpill();
   app.toggleAttribute('data-smal',smal);
   const foer=$('skinne').querySelector('[aria-current]'),fraId=foer?.dataset.id,fraY=foer?tkY(foer):0;
-  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${({Achievements:'Achieve&shy;ments',Performance:'Perfor&shy;mance'})[n]||n}</a>`).join('')}</div>`:''}`).join(''));
+  menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:d==='ai'?gnPrikk(gnSaker(),'New issues'):d==='spille'?gkfMerke('events','wishlist'):''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${({Achievements:'Achieve&shy;ments',Performance:'Perfor&shy;mance'})[n]||n}${gkfMerke(p)}</a>`).join('')}</div>`:''}`).join(''));
   tkGli(fraId,fraY);
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
   menySett($('nav'),smal?'':S.length===1&&undAlene(S[0][0])||S.map(p=>undRad(p,{tall:p[0]==='clips'&&(loaded||demo)?menyTall.clips():'',merk:!(p[0]==='spill'&&spilt)})).join(''));
