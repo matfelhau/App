@@ -1,0 +1,26 @@
+name: AI-sjefen og Team-fanen
+# Liksom-modell på maskinen og oppdiktede data. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  side:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: bash
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node program/grokfunn-test.js && node side/alle.js grokfunn && node side/alle.js groknytt
+# 9
