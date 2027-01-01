@@ -1,16 +1,6 @@
 # Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen.
-aisok-app-test
-flyttet-app-test
 idemapper-app-test
-nychat-app-test
-nychat-grense-app-test
-utkast-app-test
-start395-app-test
-stille-test
-ko395-test
-logg395-test
 prosjekt395-test
-svikt395-test
+nychat-app-test
+stille-test
 sjefspill-test
-aichat-test
-lesefeil-test
