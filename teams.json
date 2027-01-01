@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:54:04Z",
+ "updated": "2027-01-01T18:54:47Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Collecting the next release",
-   "updated": "2027-01-01T18:10:52Z",
+   "status": "working",
+   "doing": "Putting together the next version and making MAYA open faster",
+   "updated": "2027-01-01T18:54:46Z",
+   "next": "Getting ready for the new engine",
+   "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "Collecting the next release",
+     "2027-01-01T18:10:52Z"
+    ],
     [
      "idle",
      "0.214.1 is out",
@@ -53,11 +60,6 @@
      "waiting",
      "0.213.0 is packed and being tested on Windows",
      "2027-01-01T11:51:06Z"
-    ],
-    [
-     "waiting",
-     "Collecting the next version for this afternoon",
-     "2027-01-01T09:51:29Z"
     ]
    ]
   },
@@ -187,9 +189,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "working",
-   "doing": "Choosing the next improvements",
-   "updated": "2027-01-01T18:46:35Z",
+   "doing": "Drawing a better view of your clips",
+   "updated": "2027-01-01T18:54:46Z",
    "log": [
+    [
+     "working",
+     "Choosing the next improvements",
+     "2027-01-01T18:46:35Z"
+    ],
     [
      "waiting",
      "Improvements are drawn and ready for an answer",
@@ -234,11 +241,6 @@
      "working",
      "Drawing five new ideas",
      "2027-01-01T07:36:16Z"
-    ],
-    [
-     "idle",
-     "Boss limits and songs on clips go to building",
-     "2027-01-01T07:35:15Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
