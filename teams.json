@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:53:22Z",
+ "updated": "2027-01-01T22:54:43Z",
  "teams": [
   {
    "id": "development",
@@ -605,11 +605,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reading the newest changes for the next big version",
-   "updated": "2027-01-01T22:53:22Z",
-   "next": "Reading the fix for approval questions",
+   "status": "waiting",
+   "doing": "Read the last changes from the other teams. One small bug was found and fixed",
+   "updated": "2027-01-01T22:54:42Z",
+   "next": "Check the fix for approvals in Codex",
    "log": [
+    [
+     "working",
+     "Reading the newest changes for the next big version",
+     "2027-01-01T22:53:22Z"
+    ],
     [
      "waiting",
      "Waiting for the last merges before the next update check on Windows",
@@ -654,11 +659,6 @@
      "working",
      "Reading what Codex delivered today",
      "2027-01-01T17:51:22Z"
-    ],
-    [
-     "working",
-     "Codex is back at work on the tests and the main program",
-     "2027-01-01T14:58:49Z"
     ]
    ]
   },
