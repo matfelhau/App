@@ -34,7 +34,7 @@ module.exports=d=>{
   let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;const holdt=new Set;
   // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
   const iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks};
-  const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.length,feilet:venter.filter(j=>D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
+  const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå&&!nå.T.stille?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.filter(j=>!j.T.stille).length,feilet:venter.filter(j=>!j.T.stille&&D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k!==0)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(!N.size||D.spill.some(s=>N.has(s)))})});
   const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
@@ -66,7 +66,7 @@ module.exports=d=>{
   return{
     LES:{'jobber:':()=>{lesValg();return status()}},
     SKRIV:{'jobberpause:':t=>{lesValg();const gammel=D.pause;D.pause=t==='1';try{lagre(true)}catch(e){D.pause=gammel;throw e}if(D.pause){hvorfor='pause';stopp('pause')}else{tidligst=0;utenNett.clear()}status();runde();return true},'jobberigjen:':()=>{lesValg();const gammel=D.feil;D.feil={};try{lagre(true)}catch(e){D.feil=gammel;throw e}utenNett.clear();runde();return true}},
-    // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer'], nett: en feil på nettet er ikke en feil i jobben}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
+    // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer'], nett: en feil på nettet er ikke en feil i jobben, stille: telles ikke med i det siden viser}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
     type:T=>{TYPER.push(T)},runde,
     // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
     spill:async exe=>{if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3);

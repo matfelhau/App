@@ -32,7 +32,7 @@ const bruPluss=d=>Number.isInteger(d.pluss)?'+'+d.pluss:'',bruIkon=(d,n)=>gkBild
 const BRUSTATS=[['hp','HP'],['atk','ATK'],['matk','Magic ATK'],['krit','CRIT Rate',1],['kritskade','CRIT DMG',1],['def','DEF',1],['mres','Magic Resist',1],['eres','Property Resist',1]];
 function bruKarakter(x,n){
   const G=[],s=x.stats,kamp=[x.karakter,x.stats].filter(y=>y?.kamp>0).sort((a,b)=>b.kl-a.kl)[0]?.kamp,R=[...(x.niva?[{id:'niva',navn:'Level',v:x.niva,f:'tall'}]:[]),...(kamp?[{id:'kamp',navn:'Combat Power',v:kamp,f:'tall'}]:[]),...(s?BRUSTATS.filter(([f])=>Number.isFinite(s[f])).map(([f,navn,pst])=>({id:f,navn,v:s[f],f:pst?'pst2':'tall',...(s.utstyr?.[f]>0?{naar:{tekst:`+${nf(s.utstyr[f],pst?1:0)}${pst?'%':''} from gear`}}:{})})):[])];
-  if(R.length)G.push({id:'naa',navn:'Stats',stor:true,kilde:'From your recordings',rader:R});
+  if(R.length)G.push({id:'naa',navn:'Stats',stor:true,kilde:svFra(x.karakter,x.stats),rader:R});
   if(x.drakter.length)G.push({id:'drakter',navn:'Costumes',rader:[],bilder:x.drakter.map(d=>({navn:d.navn,bilde:bruIkon(d),v:d.pluss??null,f:v=>'+'+v,under:d.sp?`${d.sp} SP`:''}))});
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Rarity',x.stj?x.stj+' stars':''],['Exclusive gear',x.utstyr],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};
 }
