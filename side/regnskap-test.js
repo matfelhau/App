@@ -35,6 +35,8 @@ const vis=tatt=>{
   [mvis,cnDel,gmsMeny,ldrV]=F;return ut.slice(0,4);
 };
 /* ---------- Tilfeldige handler ---------- */
+// Renten som forfalt etter en eldre kopi, trekkes når siden åpnes.
+const rente=s=>(s.laan?.L||[]).reduce((n,l)=>n+(l.R||[]).length,0);
 const FRØ=process.argv[2]==="0"?[]:process.argv[2]?[+process.argv[2]]:[1,2,3,4];
 async function runde(frø,start,dager){let sist='';if(process.env.DAGER)dager=+process.env.DAGER;
   let s=frø*7919+13;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648,velg=L=>L[Math.floor(r()*L.length)];
@@ -75,7 +77,7 @@ async function runde(frø,start,dager){let sist='';if(process.env.DAGER)dager=+p
       if(!nær(R,et.u,.001))hendt(hva+': saldoen er ikke summen av radene',[R,et.u]);if(et.u<-1e-6&&før.u>=-1e-6)hendt(hva+': saldoen under null',[før.u,et.u]);
       if(et.e.some(x=>x[1]<0))hendt(hva+': færre andeler enn null',et.e);const D=dobbelt(et.s);if(D.length)hendt(hva+': samme rad to ganger',D);
       const nyL=!!et.s.laan?.B&&!før.s.laan?.B;if(slag==='handel'&&!nyL&&!nær(et.v,før.v,.35+før.v*2e-5))hendt(hva+': en handel endret det du har i alt',[før.v,et.v]);
-      if(slag==='last'&&(!nær(et.u,før.u,.01)&&et.s.market.length===før.s.market.length))hendt('åpnet på nytt: annen saldo',[før.u,et.u]);
+      if(slag==='last'&&(!nær(et.u,før.u,.01)&&et.s.market.length===før.s.market.length&&rente(et.s)===rente(før.s)))hendt('åpnet på nytt: annen saldo',[før.u,et.u]);
       if(slag==='slett'||slag==='slettmusikk'||slag==='kopi')tatt=mandagAv(new Date(kl+36e5).toISOString().slice(0,10));if(slag==='slett'||slag==='slettmusikk'||slag==='sammen')urørt=før;if(slag==='angre'&&urørt&&(!nær(et.u,urørt.u,.01)||JSON.stringify(et.e.filter(x=>x[1]))!==JSON.stringify(urørt.e.filter(x=>x[1]))))hendt('angret, men ikke som før',[urørt.u,et.u,urørt.e,et.e]);if(slag&&!['slett','slettmusikk','sammen'].includes(slag))urørt=null;
       // De som jobber for deg, regnes på nytt fra de nye prisene, så det de har kan bli litt annerledes.
       if(slag==='sammen'){const[a,b]=JSON.parse(await p.e('JSON.stringify([R0.vent,fiVerdi(kurser())])'));if(!nær(et.v-b,før.v-a,.35+før.v*2e-5))hendt('slått sammen: annen verdi',[før.v,et.v,a,b])}
