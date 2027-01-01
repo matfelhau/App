@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:53:54Z",
+ "updated": "2027-01-01T18:54:04Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Findings are with the teams, game codes are checked next",
-   "updated": "2027-01-01T18:02:28Z",
+   "status": "working",
+   "doing": "Finding facts for three new gacha games and how apps show many clips",
+   "updated": "2027-01-01T18:54:02Z",
    "log": [
+    [
+     "waiting",
+     "Findings are with the teams, game codes are checked next",
+     "2027-01-01T18:02:28Z"
+    ],
     [
      "working",
      "Finding how good apps solve the next pages",
@@ -294,11 +299,6 @@
      "idle",
      "Endgame research for Star Rail is finished",
      "2026-12-28T21:59:38Z"
-    ],
-    [
-     "working",
-     "Looking up endgame modes in Honkai: Star Rail",
-     "2026-12-28T21:57:15Z"
     ]
    ]
   },
