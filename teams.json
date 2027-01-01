@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T01:44:04Z",
+ "updated": "2027-01-01T01:46:21Z",
  "teams": [
   {
    "id": "development",
@@ -303,10 +303,15 @@
   {
    "id": "planning",
    "name": "Planning",
-   "status": "waiting",
-   "doing": "0.204.0 is out",
-   "updated": "2027-01-01T00:51:07Z",
+   "status": "working",
+   "doing": "Handing out small fixes and following the next release",
+   "updated": "2027-01-01T01:46:20Z",
    "log": [
+    [
+     "waiting",
+     "0.204.0 is out",
+     "2027-01-01T00:51:07Z"
+    ],
     [
      "working",
      "Coordinating the next release",
@@ -351,11 +356,6 @@
      "waiting",
      "0.193.0 is out and the full review of MAYA is done",
      "2026-12-30T20:51:46Z"
-    ],
-    [
-     "waiting",
-     "0.190.0 is out, 0.191.0 is tested and waiting to go out",
-     "2026-12-30T18:52:38Z"
     ]
    ]
   },
