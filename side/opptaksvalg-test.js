@@ -15,7 +15,7 @@ const lag=new Function('store',`
   ${del(klipp,'const OQSEK=','const oqIgjen=')}
   ${del(klipp,'// topp er de to bryterne','/* Der kameraet')}
   ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
-  ${motor.split('\n').find(l=>l.startsWith('const NEI='))}
+  ${motor.slice(motor.indexOf('const NEI='),motor.indexOf('\nconst KVAL='))}
   ${del(motor,'  // ute er navn','let rekke=')}
   const KVAL={liten:1,vanlig:2,stor:3};
   renskOpptak(store);oqSend();
