@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:20:50Z",
+ "updated": "2027-01-01T04:27:46Z",
  "teams": [
   {
    "id": "development",
@@ -544,9 +544,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building the limits and the stop button for an AI boss",
-   "updated": "2027-01-01T03:42:15Z",
+   "doing": "Testing the AI boss and the Team tab on Windows",
+   "updated": "2027-01-01T04:27:45Z",
    "log": [
+    [
+     "working",
+     "Building the limits and the stop button for an AI boss",
+     "2027-01-01T03:42:15Z"
+    ],
     [
      "working",
      "Building answers to Claude from a notification, and asking Claude and Codex at once",
@@ -591,11 +596,6 @@
      "working",
      "Checking Cards, Frames and Achievements for mistakes",
      "2026-12-30T17:51:22Z"
-    ],
-    [
-     "waiting",
-     "Two small New Year fixes are with the test team",
-     "2026-12-30T16:51:32Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
