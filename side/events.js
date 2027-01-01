@@ -3,6 +3,8 @@
 // Datoene leses bare fra spillets egne nyheter, og bare når de står der. Et klokkeslett er '2027-01-12T14:59' og så '8' for UTC+8 eller 's' for tiden på serveren din. Ingenting gjettes.
 const EVLK={'Genshin Impact':'gi','Honkai: Star Rail':'sr','Zenless Zone Zero':'zz','Neverness to Everness':'nte'},EVLNYTT={gi:'https://genshin.hoyoverse.com/en/news/detail/',sr:'https://hsr.hoyoverse.com/en-us/news/',zz:'https://zenless.hoyoverse.com/en-us/news/',nte:'https://store.steampowered.com/news/app/4508340/view/'};
 const EVLDAG=30,EVLFOR=10,EVLTID=/^20\d\d-\d\d-\d\dT\d\d:\d\d[8s]$/,EVLHENT=12*36e5;let evlRull=null,evlValgt='',evlAlt=new Set,evlGang=false,evlProvd={},evlDrar=null,evlDro=false;
+// Kom datoene ikke sist, står det med en gang du åpner siden, også etter omstart, mens MAYA prøver igjen. Et spill som hentes for første gang, holder av tre linjer til du går fra siden, så spillene under aldri flytter seg når datoene kommer.
+const EVLHOLDT=new Set,evlFeil=(k,ja)=>{const F={...sistTa('evlfeil')};if(ja===undefined)return!!F[k];if(!!F[k]===ja)return;if(ja)F[k]=1;else delete F[k];if(Object.keys(F).length)sistGjem('evlfeil',F);else sistGlem('evlfeil')};
 const evlKilde=n=>EVLK[gachaInfo(n)?.[0]]||'',evlL=()=>store.evdato?.l||[];
 function renskEvdato(s){
   if(s.evdato===undefined)return;const o=erObj(s.evdato)?s.evdato:{},I=new Set,K=Object.values(EVLK),L=(Array.isArray(o.l)?o.l:[]).filter(x=>erObj(x)&&typeof x.i==='string'&&K.includes(x.k)&&['b','e','v'].includes(x.y)&&pzTekst(x.n,160)&&EVLTID.test(x.a)&&(x.b===''||EVLTID.test(x.b))&&/^\d{1,20}$/.test(x.u)&&!I.has(x.i)&&I.add(x.i)).map(({i,k,y,n,a,b,u})=>({i,k,y,n,a,b,u}));
@@ -62,14 +64,15 @@ function evlFlyttVarsel(o,k,ny,har){
 async function evlHent(){
   const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;let opptatt=false;
   try{for(const k of K){
-    evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message)){delete evlProvd[k];opptatt=true;break}console.warn(e);continue}
-    if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length)continue;N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
+    evlProvd[k]=nå;let N;try{N=JSON.parse(await desk.fs.readFile('spillnytt:'+k,'utf8'))}catch(e){if(/BUSY/.test(e.message)){delete evlProvd[k];opptatt=true;break}console.warn(e);evlFeil(k,true);continue}
+    if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length){evlFeil(k,true);continue}evlFeil(k,false);N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
     const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));
     evlFlyttVarsel(o,k,ny,har);
     o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n==='Next version'&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;save();soft()}}
   // Er et spill foran, spørres det igjen om et minutt. Tegnes siden på nytt her, spør den seg selv uten stans.
   finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(k=>!store.evdato?.t?.[k]))soft()}
 }
+addEventListener('hashchange',()=>{if(page!=='events')EVLHOLDT.clear()});
 addEventListener('online',()=>{evlProvd={};if(page==='events')evlHent()});
 /* ---------- Det som vises ---------- */
 // En ny dag begynner kl. 04 på serveren, og kl. 05 i Neverness to Everness.
@@ -101,9 +104,10 @@ function evlFarger(N){
 // Noe nytt som ligger bak «3 more», folder ut spillet én gang. Folder du det inn igjen, blir det slik.
 const evlUtMed=new Set;function evlUt(n,B){const N=B.flat().filter(r=>r.x.ny&&!evlUtMed.has(r.x.i));for(const r of N)evlUtMed.add(r.x.i);if(N.length)evlAlt.add(n)}
 function evlRad(n,q){
-  const L=evlFor(n),B=evlLinjer(L);if(B.length>3)evlUt(n,B.slice(3));const å=evlAlt.has(n),V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length));
-  return`<div class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${54+Math.max(1,V.length)*42}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
-    `<button class="evlb${v?'':' evlfr'}${x.b&&x.b<Date.now()?' evlov':''}${x.b?'':' evlop'}${x.ny?' evlny':''}" data-do="evlvelg" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" style="left:${Math.round(v)+2}px;width:${Math.round(h-v)-4}px;top:${44+l*42}px" data-tip="${esc(x.n)}\t${evlNaar(x)}"><span>${x.ny?gkfPrikk('New'):''}<b>${esc(x.n)}</b><small>${evlNaar(x)}</small></span></button>`).join('')+(r.some(q=>q.x.a>Date.now())?`<div class="evlh" style="top:${44+l*42}px"><button data-do="evlfram" hidden></button></div>`:'')).join(''):`<p class="m">${evlKilde(n)?!demo&&!store.evdato?.t?.[evlKilde(n)]?evlGang||!evlProvd[evlKilde(n)]?'Looking for dates…':'Couldn’t get the dates. MAYA tries again by itself.':'No dates right now':'This game has no dates MAYA can read.'}</p>`}</div>`;
+  const L=evlFor(n),B=evlLinjer(L);if(B.length>3)evlUt(n,B.slice(3));const å=evlAlt.has(n),k=evlKilde(n),leter=!demo&&!!k&&!store.evdato?.t?.[k],V=å||B.length<=3?B:B.slice(0,3),rest=add(B.slice(V.length).map(r=>r.length));
+  if(leter&&!evlFeil(k))EVLHOLDT.add(k);
+  return`<div data-evr="${esc(n)}" class="evlr${L.length?'':' evltm'}" style="--q:${q};height:${54+Math.max(EVLHOLDT.has(k)?3:1,V.length)*42}px"><h3><span>${ico(n)}${esc(vis(n))}</span>${rest||å&&B.length>3?`<button class="bt liten" data-do="evlalt" data-id="${esc(n)}" aria-expanded="${å}">${å?'Show fewer':`${rest} more`}</button>`:''}</h3>${L.length?V.map((r,l)=>r.sort((a,b)=>a.v-b.v).map(({x,v,h})=>
+    `<button class="evlb${v?'':' evlfr'}${x.b&&x.b<Date.now()?' evlov':''}${x.b?'':' evlop'}${x.ny?' evlny':''}" data-do="evlvelg" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" style="left:${Math.round(v)+2}px;width:${Math.round(h-v)-4}px;top:${44+l*42}px" data-tip="${esc(x.n)}\t${evlNaar(x)}"><span>${x.ny?gkfPrikk('New'):''}<b>${esc(x.n)}</b><small>${evlNaar(x)}</small></span></button>`).join('')+(r.some(q=>q.x.a>Date.now())?`<div class="evlh" style="top:${44+l*42}px"><button data-do="evlfram" hidden></button></div>`:'')).join(''):`<p class="m">${k?leter?!evlFeil(k)?'Looking for dates…':'Couldn’t get the dates. MAYA tries again by itself.':'No dates right now':'This game has no dates MAYA can read.'}</p>`}</div>`;
 }
 /* ---------- Panelet fra høyre, det samme som i Library ---------- */
 const EVLSLAG={b:'Banner',v:'New version',e:'Event',o:'Your own'};let evlRekke=[],evlSett='',evlTrykt=0;
@@ -167,7 +171,7 @@ const evlFinn=i=>evlAlle().find(x=>x.i===i);
 // Fram til en hendelse som ligger utenfor vinduet, med litt av tiden før.
 function evlFram(i){evlSett='';EVPAN.apne(i);$('evlt')?.querySelector(EVPAN.o.rad(i))?.focus({preventScroll:true});tip.hidden=true}
 // Det andre trykket i et dobbelttrykk lukker ikke det det første åpnet.
-const EVLDO={evlfram:evlFram,evlmer:i=>EVPAN.apne(i),evlvelg:i=>{if(evlDro){evlDro=false;return}const t=Date.now();if(evlValgt===i&&t-evlTrykt<400)return;evlTrykt=t;evlRull??=$('evlt').scrollLeft;EVPAN.veksle(i);tip.hidden=true},evlalt:n=>{evlAlt.has(n)?evlAlt.delete(n):evlAlt.add(n);draw()},evlidag:()=>{const e=$('evlt');if(e)e.scrollTo({left:evlStart(),behavior:evlMyk()})},
+const EVLDO={evlfram:evlFram,evlmer:i=>EVPAN.apne(i),evlvelg:i=>{if(evlDro){evlDro=false;return}const t=Date.now();if(evlValgt===i&&t-evlTrykt<400)return;evlTrykt=t;evlRull??=$('evlt').scrollLeft;EVPAN.veksle(i);tip.hidden=true},evlalt:n=>gqFold('.evlr',e=>e.dataset.evr,()=>{evlAlt.has(n)?evlAlt.delete(n):evlAlt.add(n);draw()},e=>[...e.querySelectorAll('.evlb')].filter(b=>parseFloat(b.style.top)>170)),evlidag:()=>{const e=$('evlt');if(e)e.scrollTo({left:evlStart(),behavior:evlMyk()})},
   evlles:i=>{const x=evlFinn(i);if(x?.u)launch({n:vis(x.g),u:x.gf?x.u:EVLNYTT[x.k]+x.u})},evlsi:i=>{if(demo)return say('Works in the app on your PC.');const x=evlFinn(i);if(!x)return;const o=store.evdato||={t:{},l:[],f:{}};if(o.f[i])delete o.f[i];else o.f[i]=x.a>Date.now()?'a':'b';save();draw()}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
 const EVLPROVE=n=>{const d=k=>+dayAt(-k)+6e4*600,k=evlKilde(n);return(({gi:[['b','First half banners',-6,7],['v','Next version',15,0]],sr:[['e','Containment Starts With a Roll',2,20],['e','Memory of Chaos',-3,12],['v','Next version',20,0]],zz:[['b','New banner',-8,14],['e','Operation Maximum Decibels',-6,9],['e','Starbound Rendezvous',-2,14],['v','Next version',15,0]]})[k]||[]).map(([y,t,a,b],i)=>({i:k+i,k,y,n:t,a:d(a),b:b?d(b):null,u:''}))};
