@@ -34,4 +34,4 @@ async function roDato(){
 addEventListener('blur',()=>{roFramme=false;roT=Date.now();setTimeout(roSeEtter,400)});addEventListener('focus',()=>{roFramme=true;roSett('2');if(roNyDag())roDato();else if(roGammel)roTegn()});
 // Game Market regnes først når siden har vært framme i to sekunder, så oppstarten slipper å vente på det.
 let roStart=0;
-function roKlar(){if(!own||demo||!loaded)return true;if(!roStart){roStart=performance.now();setTimeout(()=>medBuf(roligSjekk),2100)}return performance.now()-roStart>=2e3}
+function roKlar(){if(!own||demo||!loaded)return true;if(!roStart){roStart=performance.now();setTimeout(()=>medBuf(roligSjekk),2100)}return performance.now()-roStart>=2e3&&!lmVarmer()}

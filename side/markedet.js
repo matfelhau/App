@@ -79,27 +79,59 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
   return nr;
 }
 /* ---------- Alle spillene, dag for dag ---------- */
-let lmHusk=null;
-// Dagene til og med i går er ferdige og huskes, og regnes bare på nytt når noe i dem er endret. I dag legges bare nye handler til.
-function lmKjor(K,GG,ny,n){
+// Dagene til og med i går er ferdige og huskes. Kommer det en ny dag, regnes bare den, og resten bare på nytt når noe i dem er endret. I dag legges bare nye handler til.
+// lmHusk er spillene de andre handler, med handlene. lmEgen er programmer, musikk og spill som ikke er spilt: ingen handler dem, så hver av dem regnes for seg.
+let lmHusk=null;const lmEgen=new Map;
+const lmGjem=(K,G,g,fra,m)=>({lås:knLaast(g),P:K.get(g).slice(fra,m),T:G.T.slice(fra,m),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])});
+function lmHent(K,G,g,fra,h){const P=K.get(g);h.P.forEach((v,j)=>P[fra+j]=v);h.T.forEach((v,j)=>{if(v)G.T[fra+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
+// Kan stoppe ved hver yield, så det kan gjøres i små biter (lmVarm under). Med varm er den ferdig når dagene til og med i går er husket.
+function* lmGang(K,GG,ny,n,varm){
   const iM=ny.D.findIndex((x,i)=>i>=ny.i0&&x.liv),slutt=iM<0?n:iM,alle=[...GG.values()];
   for(let i=ny.i0;i<slutt;i++)for(const G of alle){G.apne(i);G.lukk(i)}
   if(iM<0)return;
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
-  const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M)=>{let s=0;for(let i=0;i<n-1;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.kn,store.nykurs.t]),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join(''),K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M,m=n-1)=>{let s=0;for(let i=0;i<m;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
+  const nyk=JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.t]),flagg=ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join('');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),nyk,JSON.stringify(store.nykurs.kn),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,flagg,K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
+    // Det som var kjent da dagene før plass m var ferdige. Er det likt, står de som de er.
+    const dag0=key(dayAt(n-1)),felles=m=>[dag0,ny.i0,iM,store.nykurs.f,nyk,store.nykurs.m,store.nykurs.d,store.hvile,store.mynt?.d,(store.pausedag||[]).length,flagg.slice(0,m-ny.i0)].join('~'),FE=new Map,fellesH=m=>{let v=FE.get(m);if(v===undefined)FE.set(m,v=felles(m));return v};
+    const egenNk=(g,G,m)=>fellesH(m)+(mxEr(g)?'~'+(K.mxAv||'').slice(0,m-ny.i0):'')+hale('~'+K.fra.get(g),G.MA,m);
+    const spNk=m=>{const km=key(dayAt(n-1-m)),t=+from(km);let c=0,q=0;for(const x of store.sess)if(x.e<=t){c++;q+=x.s%1e7+x.e%1e5}
+      return[fellesH(m),a-n,lmNyFra(),Object.entries(store.mynt?.u||{}).filter(([w])=>w<km).map(([w,u])=>[w,u.s,u.v,u.b,u.h,...u.d.filter((_,j)=>pluss(w,j)<km)].join(':')).join(),c,q,...Sp.map(g=>hale(g+K.fra.get(g),GG.get(g).MA,m))].join('~')};
+    // En konkurs låses etter at den er regnet ut. Den låsen endrer ingenting, men alle andre endringer i låsene gjør det.
+    const knLik=(g,h)=>{const L=knLaast(g);return h.lås.every(k=>L.includes(k))&&L.every(k=>h.lås.includes(k)||h.kon.some(([a])=>pluss(dag0,a)===k))};
+    const S=new Set(Sp);for(const g of lmEgen.keys())if(!GG.has(g)||S.has(g))lmEgen.delete(g);
+    const A=[];for(const[g,G]of GG){if(S.has(g))continue;const h=lmEgen.get(g),står=h&&h.m<n&&h.nk===egenNk(g,G,h.m)&&knLik(g,h);if(står)lmHent(K,G,g,iM,h);if(!står||h.m<n-1)A.push([g,G,står?h.m:iM])}
+    yield;
+    for(let b=0;b<A.length;b+=20){
+      // Ble siden åpnet imens, er disse alt regnet ut.
+      const B=A.slice(b,b+20).filter(([g,G])=>{const h=varm&&lmEgen.get(g);return!(h&&h.m===n-1&&h.nk===egenNk(g,G,n-1)&&knLik(g,h))});if(!B.length)continue;for(let i=Math.min(...B.map(x=>x[2]));i<n-1;i++){for(const[,G,fra]of B)if(i>=fra){G.apne(i);G.lukk(i)}if(i%8===7)yield}for(const[g,G]of B)lmEgen.set(g,{...lmGjem(K,G,g,iM,n-1),m:n-1,nk:egenNk(g,G,n-1)})}
+    if(varm&&lmHusk?.merke===merke)return;
     // Dagene før det levende markedet følger de gamle reglene, og handlene derfra blir stående.
-    let L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));const dM=n-1-iM,G=Sp;
-    for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,G,B,L[i],k,økt));
-    myFriske.clear();for(let i=iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of alle)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&(!ny.D[i].av||ny.D[i].tr))lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of alle)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))))}
-    lmHusk={merke,L,dag:null,G:new Map([...GG].map(([g,G])=>[g,{P:K.get(g).slice(iM,n-1),T:G.T.slice(iM,n-1),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])}]))};
-  }else for(const[g,G]of GG){const h=lmHusk.G.get(g),P=K.get(g);h.P.forEach((v,j)=>P[iM+j]=v);h.T.forEach((v,j)=>{if(v)G.T[iM+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
+    const h=lmHusk,står=h&&h.m<n&&h.nk===spNk(h.m)&&Sp.every(g=>knLik(g,h.G.get(g))),dM=n-1-iM,SG=Sp.map(g=>GG.get(g));let L;
+    if(står){for(const g of Sp)lmHent(K,GG.get(g),g,iM,h.G.get(g));L=lmKopi(h.L)}
+    else{L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,Sp,B,L[i],k,økt));myFriske.clear()}
+    for(let i=står?h.m:iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of SG)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&(!ny.D[i].av||ny.D[i].tr))lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of SG)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))));yield}
+    lmHusk={merke,nk:spNk(n-1),m:n-1,L,dag:null,E:new Map(lmEgen),G:new Map(Sp.map(g=>[g,lmGjem(K,GG.get(g),g,iM,n-1)]))};
+  }else for(const[g,G]of GG)lmHent(K,G,g,iM,lmHusk.G.get(g)||lmHusk.E.get(g));
+  if(varm)return;
   myDag(K,GG,ny.D,n-1);
   const D=lmHusk.dag||={L:lmKopi(lmHusk.L),nr:0,h:new Map,R:lmRuter(ny.D[n-1].k)};
   for(const[g,G]of GG){G.apne(n-1);if(G.T[n-1]){if(D.h.has(g))G.T[n-1].o.h=D.h.get(g);else D.h.set(g,G.T[n-1].o.h)}}
   knTom(K,D.L,0);D.nr=lmHandle(K,Sp,D.L,0,D.R,økt,spilt,D);
   for(const G of alle)G.lukk(n-1);
   K.ldr=lmKopi(D.L);const kI=ny.D[n-1].k,lo=loPaa(kI),alleI=!lo&&myPaa(kI)?myDagen(kI):0;for(const[i,o]of K.ldr.entries()){const iDag=lo?loAndre(i,kI,Date.now()):alleI;if(iDag)o.c+=Math.max(0,iDag-(D.nr?o.ink:0));o.V.push(o.c+add([...o.E].map(([g,m])=>m*naa(K,g))))}
+}
+// Prisene gjøres klare like etter start, noen millisekunder om gangen, så Game Market står der når siden åpnes. Aldri mens et spill er foran. Åpnes siden før det er ferdig, regnes bare resten.
+let lmVarmT=0,lmVarmFra=0;
+// Mens de gjøres klare, venter det som sjekkes i bakgrunnen (roKlar i rotegn.js), ellers ville det regnet ut alt på én gang. Aldri mer enn et halvt minutt.
+const lmVarmer=()=>!!lmVarmFra&&performance.now()-lmVarmFra<3e4,lmVarmet=()=>{const f=lmVarmFra;lmVarmFra=0;if(f)medBuf(roligSjekk)};
+function lmVarm(vent=300){
+  clearTimeout(lmVarmT);if(!own||demo)return;if(vent<1e3&&!playing())lmVarmFra=performance.now();
+  lmVarmT=setTimeout(()=>{
+    const senere=()=>{lmVarmet();lmVarm(6e4)};if(!loaded||demo)return lmVarmet();if(playing())return senere();const st=store,i=key(Date.now()),G=kursGang(true);
+    const bit=()=>{if(store!==st||!loaded||demo)return lmVarmet();if(playing()||key(Date.now())!==i)return senere();const t=performance.now(),nok=document.hidden?40:6;try{do{if(G.next().done)return lmVarmet()}while(performance.now()-t<nok)}catch(e){console.warn(e);return lmVarmet()}lmVarmT=setTimeout(bit,10)};bit();
+  },vent);
 }
