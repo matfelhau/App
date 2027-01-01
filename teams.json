@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T23:51:14Z",
+ "updated": "2027-01-01T00:51:12Z",
  "teams": [
   {
    "id": "development",
@@ -125,9 +125,14 @@
    "id": "testing",
    "name": "Testing",
    "status": "waiting",
-   "doing": "The layout check fixes are approved. Checking the New Year badge on January 1",
-   "updated": "2026-12-31T23:51:11Z",
+   "doing": "The New Year badge check is next",
+   "updated": "2027-01-01T00:51:07Z",
    "log": [
+    [
+     "waiting",
+     "The layout check fixes are approved. Checking the New Year badge on January 1",
+     "2026-12-31T23:51:11Z"
+    ],
     [
      "waiting",
      "0.204.0 is approved. Checking the New Year badge on January 1",
@@ -172,11 +177,6 @@
      "idle",
      "Approved 0.202.0",
      "2026-12-31T12:23:01Z"
-    ],
-    [
-     "working",
-     "Testing 0.202.0 on Windows",
-     "2026-12-31T11:54:57Z"
     ]
    ]
   },
@@ -304,7 +304,7 @@
    "name": "Planning",
    "status": "waiting",
    "doing": "0.204.0 is out",
-   "updated": "2026-12-31T23:51:11Z",
+   "updated": "2027-01-01T00:51:07Z",
    "log": [
     [
      "working",
@@ -482,8 +482,8 @@
    "name": "Clips",
    "status": "waiting",
    "doing": "Needs a recording to learn to read one more game",
-   "updated": "2026-12-31T23:51:11Z",
-   "you": "2026-12-31T23:51:11Z",
+   "updated": "2027-01-01T00:51:07Z",
+   "you": "2027-01-01T00:51:07Z",
    "log": [
     [
      "idle",
