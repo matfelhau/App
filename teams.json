@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:20:43Z",
+ "updated": "2027-01-01T19:29:37Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Studying the Torn, Arcade, Achievements and Music pages",
-   "updated": "2027-01-01T19:17:48Z",
+   "status": "waiting",
+   "doing": "36 findings handed over, checking new game codes next",
+   "updated": "2027-01-01T19:29:37Z",
    "log": [
+    [
+     "working",
+     "Studying the Torn, Arcade, Achievements and Music pages",
+     "2027-01-01T19:17:48Z"
+    ],
     [
      "working",
      "Checking which pages and games to study next",
@@ -294,11 +299,6 @@
      "working",
      "Finding how good apps make pages faster to use",
      "2027-01-01T17:31:21Z"
-    ],
-    [
-     "idle",
-     "Checked the second round of research answers",
-     "2027-01-01T09:55:28Z"
     ]
    ]
   },
