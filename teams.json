@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:41:41Z",
+ "updated": "2027-01-01T19:47:34Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing a better view of your clips",
-   "updated": "2027-01-01T18:54:46Z",
+   "status": "waiting",
+   "doing": "Three pages of sketches are ready for answers",
+   "updated": "2027-01-01T19:47:33Z",
    "log": [
+    [
+     "working",
+     "Drawing a better view of your clips",
+     "2027-01-01T18:54:46Z"
+    ],
     [
      "working",
      "Choosing the next improvements",
@@ -234,11 +239,6 @@
      "waiting",
      "Six new ideas are ready for yes or no",
      "2027-01-01T07:43:39Z"
-    ],
-    [
-     "working",
-     "Drawing five new ideas",
-     "2027-01-01T07:36:16Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
