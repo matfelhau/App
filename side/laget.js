@@ -167,14 +167,14 @@ const LT=(()=>{
   // Første gang en visning vises, kommer alt fram der det står, sjefen først.
   function innAnim(){
     const pop=(e,i,f=.6)=>e?.animate([{opacity:0,scale:f},{opacity:1,scale:1}],{duration:460,delay:i,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}),b=$('ltbo');pop(b?.querySelector('span'),0,.8);Q('.lt-nd:not(.lt-hn)').forEach((e,i)=>{for(const c of e.children)pop(c,160+Math.min(i*32,240))});Q('.lt-hn').forEach((e,i)=>pop(e,140+Math.min(i*28,240)));
-    for(const e of Q('.lt-kr>svg>path,.lt-grn'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:500,delay:260,fill:'backwards'});Q('.lt-sg').forEach((e,i)=>{e.style.transformOrigin='0 0';e.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:480,delay:60+Math.min(i*28,240),easing:UT,fill:'backwards'})});Q(FL).forEach((e,i)=>e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:420,delay:90+Math.min(i*26,240),easing:UT,fill:'backwards'}));
+    for(const e of Q('.lt-kr>svg>path,.lt-grn'))e.animate([{opacity:0,offset:0}],{duration:500,delay:260,fill:'backwards'});Q('.lt-sg').forEach((e,i)=>{e.style.transformOrigin='0 0';e.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:480,delay:60+Math.min(i*28,240),easing:UT,fill:'backwards'})});Q(FL).forEach((e,i)=>e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:420,delay:90+Math.min(i*26,240),easing:UT,fill:'backwards'}));
   }
   // Circle, inn i et team og ut igjen: teamet glir til midten, og hjelperne vokser ut én etter én.
   function gaa(k,inn){
     const P=AK[k]||PO[k]||[0,0];TW++;for(const e of Q('.lt-lag'))e.remove();fo=inn?k:'';AK={};utenInn=true;tegn();utenInn=false;if(rolig())return;const s=smal(),g=(e,x,y,z,o={})=>e?.animate([{transform:`translate(${x}px,${y}px) scale(${z})`,opacity:o.op??1},{transform:(e.style.transform||'translate(0px,0px)')+' scale(1)',opacity:1}],{duration:o.d||520,delay:o.v||0,easing:STOR,fill:'backwards'});
     if(inn){g(q('.lt-mid'),P[0],P[1],.56);g(q('.lt-opp'),0,0,1.9);Q('.lt-hjn').forEach((e,i)=>g(e,0,0,.2,{v:170+i*55,op:0,d:480}));q('.lt-bnn')?.animate([{opacity:0},{opacity:1}],{duration:300,delay:350,fill:'backwards'})}
     else{g($('ltbo'),0,s?-136:-206,s?.7:.5);Q('.lt-kA .lt-nd[data-n]').forEach((e,i)=>{if(e.dataset.n===k)g(e,0,0,1.7);else for(const c of e.children)c.animate([{opacity:0,scale:.7},{opacity:1,scale:1}],{duration:360,delay:140+i*16,easing:UT,fill:'backwards'})})}
-    for(const e of Q('.lt-kr>svg>path'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:360,delay:300,fill:'backwards'});
+    for(const e of Q('.lt-kr>svg>path'))e.animate([{opacity:0,offset:0}],{duration:360,delay:300,fill:'backwards'});
   }
   let utenInn=false,ferskVK=false;
   function etter(før,ny){
