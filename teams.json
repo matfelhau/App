@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T13:47:46Z",
+ "updated": "2027-01-01T13:51:13Z",
  "teams": [
   {
    "id": "development",
@@ -305,7 +305,7 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T12:51:18Z",
+   "updated": "2027-01-01T13:51:09Z",
    "log": [
     [
      "working",
@@ -363,9 +363,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "waiting",
-   "doing": "Game Market opens faster after midnight, now with the testers",
-   "updated": "2027-01-01T11:51:06Z",
+   "doing": "Prices stay right when an old day is removed, now with the testers",
+   "updated": "2027-01-01T13:51:09Z",
    "log": [
+    [
+     "waiting",
+     "Game Market opens faster after midnight, now with the testers",
+     "2027-01-01T11:51:06Z"
+    ],
     [
      "idle",
      "Artists and songs in Game Market are out in 0.212.0",
@@ -410,11 +415,6 @@
      "idle",
      "Torn on Game Market and faster streamer pages are out in 0.198.0",
      "2026-12-31T07:51:16Z"
-    ],
-    [
-     "waiting",
-     "Game Market shows who owns and trades each game. Waiting for testing.",
-     "2026-12-31T06:51:39Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -481,10 +481,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "The song on each clip is out in 0.212.0",
-   "updated": "2027-01-01T09:51:09Z",
+   "status": "waiting",
+   "doing": "Recordings that were never read are kept, now with the testers",
+   "updated": "2027-01-01T13:51:09Z",
    "log": [
+    [
+     "idle",
+     "The song on each clip is out in 0.212.0",
+     "2027-01-01T09:51:09Z"
+    ],
     [
      "waiting",
      "The song on each clip is approved for 0.212.0",
@@ -529,11 +534,6 @@
      "idle",
      "Cloud copies and reading of three more games are out in 0.200.0",
      "2026-12-31T08:51:24Z"
-    ],
-    [
-     "waiting",
-     "Cloud copies and reading of three more games are in testing",
-     "2026-12-31T07:51:16Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -720,10 +720,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "The nicer empty project pages are out in 0.212.0",
-   "updated": "2027-01-01T09:51:09Z",
+   "status": "waiting",
+   "doing": "Small windows say what a slow start waits for, now with the testers",
+   "updated": "2027-01-01T13:51:09Z",
    "log": [
+    [
+     "idle",
+     "The nicer empty project pages are out in 0.212.0",
+     "2027-01-01T09:51:09Z"
+    ],
     [
      "idle",
      "The nicer empty project pages are approved for 0.212.0",
@@ -768,11 +773,6 @@
      "working",
      "Measuring speed and memory after making every page appear at once",
      "2026-12-31T10:51:26Z"
-    ],
-    [
-     "working",
-     "Making every page appear at once after a restart, and measuring speed",
-     "2026-12-31T09:51:25Z"
     ]
    ]
   }
