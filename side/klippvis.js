@@ -29,7 +29,7 @@ function kvSangTegn(t){
   settAlbum();
 }
 const kvSangRad=()=>kvSL.length?`<div class="klvs" id="klvs"><div id="klvsr"></div>${kvSL.length>1?`<span>${kvKnapp('klvsteg','skip-back','The song before','data-id="-1"',' uten')}${kvKnapp('klvsteg','skip-forward','The next song','data-id="1"',' uten')}</span>`:''}</div>`:'';
-const kvSide=x=>{const sanger=kvSL.length>1&&kvHoyre==='s';return`<aside class="klvl${sanger?' sanger':''}" aria-label="${sanger?'Songs':'More clips'}">${kvSL.length>1?`<div class="ss" role="group" aria-label="What to show">${[['s','Songs'],['k','More clips']].map(([k,t])=>`<button data-do="klvhoyre" data-id="${k}" aria-pressed="${kvHoyre===k}">${t}</button>`).join('')}</div>`:''}${sanger?`<div class="klvsl">${kvSL.map((v,i)=>`<button data-do="klvsang" data-id="${v[0]}" data-nr="${i}">${kvBi(v)}<span><b>${esc(v[2])}</b><small>${esc(v[3])}</small></span><em>${kvSangTid(v[0])}</em></button>`).join('')}</div>`:kvNeste(x).map(y=>`<div class="${y.id===x.id?'na':''}"${y.id===x.id?' aria-current="true"':''}>${oqBilde(y)}<b>${esc(kvNavn(y))}</b></div>`).join('')}</aside>`};
+const kvSide=x=>{const sanger=kvSL.length>1&&kvHoyre==='s';return`<aside class="klvl${sanger?' sanger':''}" aria-label="${sanger?'Songs':'More clips'}">${kvSL.length>1?`<div class="ss" role="group" aria-label="What to show">${[['s','Songs'],['k','More clips']].map(([k,t])=>`<button data-do="klvhoyre" data-id="${k}" aria-pressed="${kvHoyre===k}">${t}</button>`).join('')}</div>`:''}${sanger?`<div class="klvsl">${kvSL.map((v,i)=>`<button data-do="klvsang" data-id="${v[0]}" data-nr="${i}">${kvBi(v)}<span><b>${esc(v[2])}</b><small>${esc(v[3])}</small></span><em>${kvSangTid(v[0])}</em></button>`).join('')}</div>`:kvNeste(x).map(y=>`<div class="${y.id===x.id?'na':''}"${y.id===x.id?' aria-current="true"':''}>${oqBilde(y)}<b>${esc(kvNavn(y))}</b><small class="m">${oqTid(y)}</small></div>`).join('')}</aside>`};
 // De neste klippene, med samme søk og filter som på Clips. Er du nær slutten, begynner den forfra.
 const kvNeste=x=>{const L=oqUtvalg(),i=L.findIndex(y=>y.id===x.id),A=i<0?[x,...L]:[...L.slice(i),...L.slice(0,i)];return A.slice(0,8)};
 function klippvisside(){
@@ -88,7 +88,7 @@ document.addEventListener('keydown',e=>{
 // I fullskjerm forsvinner kontrollene når musa er i ro.
 document.addEventListener('pointermove',()=>{const m=$('klvm');if(!m)return;m.classList.remove('ro');clearTimeout(kvRo);if(document.fullscreenElement===m)kvRo=setTimeout(()=>{if(!oqV()?.paused&&!kvDrar)m.classList.add('ro')},2500)});
 document.addEventListener('fullscreenchange',()=>{const m=$('klvm'),b=m?.querySelector('[data-do=oqfull]');m?.classList.remove('ro');if(b){const i=document.fullscreenElement?'minimize':'maximize';b.innerHTML=ic(i);b.title=document.fullscreenElement?'Leave full screen':'Full screen';b.setAttribute('aria-label',b.title)}});
-const KVDO={klvtilbake:()=>clGaa(oqType,oqSpill,oqSok),
+const KVDO={klvtilbake:()=>clGaa(oqType,oqSpill,oqSok,oqMer),
   klvspill:()=>{const v=oqV();if(!v)return;if(v.paused){if(kvKutt&&(v.currentTime<kvKutt.a||v.currentTime>=kvKutt.b-.1))v.currentTime=kvKutt.a;v.play().catch(()=>{})}else v.pause()},
   klvlyd:()=>{const v=oqV();if(!v.volume){v.volume=1;$('klvvol').value=1;v.muted=false}else v.muted=!v.muted;kvLagreLyd()},
   klvfart:()=>{const L=[1,1.5,2,.25,.5];kvFart=L[(L.indexOf(kvFart)+1)%L.length];oqV().playbackRate=kvFart;$('klvfa').textContent=kvFart+'x'},

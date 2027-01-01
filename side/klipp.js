@@ -67,7 +67,7 @@ async function oqLes(){
   if(Date.now()-oqSvikt<9e3||!own||!loaded||oqHent||playing()&&OQL||oqNr===(OQ?.nr??0)&&OQL&&Date.now()-oqVent<6e4)return;oqHent=true;const nr=OQ?.nr??0;try{const o=JSON.parse(await desk.fs.readFile('opptakliste:','utf8'));OQL=o.l.sort((a,b)=>b.s-a.s);const t=JSON.stringify(OQL);if(t!==oqTekst){oqTekst=t;oqUt++}oqLedig=o.ledig;oqMappe=o.mappe;oqNr=nr;oqVent=Date.now();oqFeil=''}catch(e){oqFeil=grunn(e);oqNr=nr;oqSvikt=Date.now();setTimeout(oqLes,1e4)}oqHent=false;soft();
 }
 /* ---------- Siden ---------- */
-let oqSpill='',oqSok='',oqType='';const oqTreff=x=>{const o=oqSok.toLowerCase().split(/\s+/).filter(Boolean),t=`${x.n} ${medNavn(x.n)} ${x.navn||''} ${(x.sang||[]).slice(0,2).join(' ')}`.toLowerCase();return o.every(w=>t.includes(w))};const oqSkjult=()=>{const S=skjulteNavn();return x=>!S.has(likt(x.n))},oqTid=x=>`${stor1(sbDag(x.s))}, ${sbKlokke(x.s)}`;
+let oqSpill='',oqSok='',oqType='';const oqTreff=x=>{const o=oqSok.toLowerCase().split(/\s+/).filter(Boolean),t=`${x.n} ${medNavn(x.n)} ${x.navn||''} ${[x.sang||[],...(x.sp||[]).map(v=>v.slice(2))].map(v=>v.slice(0,2).join(' ')).join(' ')}`.toLowerCase();return o.every(w=>t.includes(w))};const oqSkjult=()=>{const S=skjulteNavn();return x=>!S.has(likt(x.n))},oqTid=x=>`${stor1(sbDag(x.s))}, ${sbKlokke(x.s)}`;
 const oqBilde=(x,o='')=>`<button class="oqb" data-do="oqvis" data-id="${x.id}" data-oq="${x.id}" aria-label="Watch ${esc(x.navn||x.n)}, ${oqTid(x)}"><i>${ic('video')}</i><span>${x.type==='okt'&&x.l>59?dur(x.l/60):oqLen(x.l)}</span>${o}</button>`;
 function oqNaa(){
   if(!OQ)return'';return oqRest()+oqNaa2()}
