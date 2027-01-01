@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:03:54Z",
+ "updated": "2027-01-01T21:13:36Z",
  "teams": [
   {
    "id": "development",
@@ -606,9 +606,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Codex has three tasks from the cloud. Its review is checked and the fixes are sent on",
-   "updated": "2027-01-01T20:51:17Z",
+   "doing": "Found and fixed a dead Delete button in Settings. Codex is working on three tasks",
+   "updated": "2027-01-01T21:13:35Z",
    "log": [
+    [
+     "waiting",
+     "Codex has three tasks from the cloud. Its review is checked and the fixes are sent on",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "waiting",
      "Codex's review of MAYA is checked and the fixes are sent on. Six new tasks are ready for tomorrow",
@@ -653,11 +658,6 @@
      "working",
      "Codex is working on three tracks. Tests that open MAYA now run on GitHub",
      "2027-01-01T07:52:56Z"
-    ],
-    [
-     "working",
-     "Checking the fixes from Codex in 0.211.0",
-     "2027-01-01T07:51:18Z"
     ]
    ]
   },
