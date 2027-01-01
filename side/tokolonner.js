@@ -1,6 +1,6 @@
 /* Sidemenyen i to kolonner (valget «List»): seks faste deler ytterst, og sidene i den valgte delen ved siden av. Under listen står noe fra delen. Settes inn foran start.js av build.py. */
 // [nøkkel, navn, tegn, sidene i delen]. En side hører bare til én del, og rekkefølgen i delen følger store.menyrekke.
-const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka','snarveier']],['spille','Play','gamepad-2',['spill','okter','gacha','samlekort','spending','wishlist','events','challenges','torn']],['pc','PC','monitor',['pc-tid','clips','ytelse']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']],['musikk','Music','music',['musikk']]];
+const TKDELER=[['hjem','Home','layout-grid',['oversikt','next','uka','snarveier']],['spille','Play','gamepad-2',['spill','okter','gacha','koder','samlekort','spending','wishlist','events','challenges','torn']],['pc','PC','monitor',['pc-tid','clips','ytelse']],['ai','AI','sparkles',['ai']],['tall','Stats','chart-column',['stats','to','graf','prest']],['musikk','Music','music',['musikk']]];
 // Sidene som ikke står i PAGES, med siden de kommer etter i den første rekkefølgen.
 const TKEKSTRA=[['next','Next','circle-check','oversikt'],['uka','Your week','calendar','next'],['stats','All stats','chart-column','challenges'],['to','Compare','versus','stats'],['graf','Your graphs','chart-line','to'],['prest','Achievements','trophy','graf']];
 let tkSist='hjem';
