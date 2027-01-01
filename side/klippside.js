@@ -4,7 +4,7 @@ const OQBIT=40,OQIKON=6;let oqValgt=new Set,oqAnker='',oqShift=false,oqPek=null,
 // Adressen er #clips, og #clips/screenshots og så videre når bare én type vises. oqType er '', 'klipp', 'bilde', 'okt' eller 'beholdt' (det du har satt stjerne på).
 const CLADR={klipp:'clips',bilde:'screenshots',okt:'sessions',beholdt:'starred'},clTypeHer=()=>{const h=location.hash.split('/')[1];return Object.keys(CLADR).find(k=>CLADR[k]===h)||''},clBilder=()=>page==='clips'&&clTypeHer()==='bilde';
 // Åpner siden med en type, og med ett spill eller et søk når det er bedt om.
-const clGaa=(k='',spill=oqSpill,sok='')=>{oqSpill=spill;oqSok=sok;oqMer=0;const h='clips'+(k?'/'+CLADR[k]:'');if(location.hash==='#'+h)draw();else location.hash=h};
+const clGaa=(k='',spill=oqSpill,sok='',mer=0)=>{oqSpill=spill;oqSok=sok;oqMer=mer;const h='clips'+(k?'/'+CLADR[k]:'');if(location.hash==='#'+h)draw();else location.hash=h};
 // Screenshots og Clips var undersider av Games. Alt som fortsatt peker dit, kommer hit.
 const clFane=k=>k==='bilder'||k==='klipp'?(clGaa(k==='bilder'?'bilde':'',''),false):true;
 // Navnet på spillet, likt for opptak og skjermbilder.
@@ -75,6 +75,10 @@ function oqSpillAv(e){
 }
 document.addEventListener('pointerover',e=>{const t=e.target.closest?.('.oqtb');if(t?.contains(e.relatedTarget))return;oqStopp();if(t&&e.pointerType==='mouse')oqPekT=setTimeout(()=>oqSpillAv(t.querySelector('.oqb')),400)});
 document.addEventListener('pointerdown',()=>oqStopp());document.addEventListener('visibilitychange',()=>document.hidden&&oqStopp());document.documentElement.addEventListener('pointerleave',()=>oqStopp());
+// Går du fra listen til et klipp, kommer du tilbake der du var, også når du har sett på flere klipp imens.
+let clRull=null;addEventListener('hashchange',e=>{
+  const fra=new URL(e.oldURL||location.href).hash,til=location.hash,liste=h=>/^#clips(\/|$)/.test(h),r=clRull;if(liste(fra)&&til.startsWith('#klippvis/')){clRull=[fra,faRuller().scrollTop];return}
+  if(til.startsWith('#klippvis/')&&fra.startsWith('#klippvis/'))return;clRull=null;if(r?.[1]&&r[0]===til&&fra.startsWith('#klippvis/'))setTimeout(()=>{if(location.hash===til)faRuller().scrollTo({top:r[1],behavior:'instant'})})});
 addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker='';if(!/^#(clips|klippvis)\b/.test(location.hash))oqSpill=oqSok=''});
 /* ---------- Å velge flere ---------- */
 document.addEventListener('click',e=>{oqShift=e.shiftKey},true);

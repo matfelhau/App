@@ -59,7 +59,12 @@ function svOver(min){
 }
 // De installerte spillene, sist spilt først. Her starter Enter spillet.
 function svPlay(q){
-  const S=nSkjult(),A=synlige().filter(x=>x.s==='ok'&&x.v&&!S(x.m||x.n)&&(!q||x.n.toLowerCase().includes(q)||forbokst(x.n).startsWith(q.replace(/\s+/g,'')))).sort(BIBSORT.sist).slice(0,8);if(!A.length&&q){const M=sosTreff(q).filter(g=>g[0]==='Songs');return M.length?{h:'',under:'Play a song',enter:'Play',H:[...M[0][1],...sosFlere(q)]}:null}if(!A.length)return{h:'',under:'Play a game',tom:'No installed games found',H:[]};
+  const S=nSkjult(),A=synlige().filter(x=>x.s==='ok'&&x.v&&!S(x.m||x.n)&&(!q||x.n.toLowerCase().includes(q)||forbokst(x.n).startsWith(q.replace(/\s+/g,'')))).sort(BIBSORT.sist).slice(0,8);
+  // Et spill som bare har teksten midt i et ord, tar ikke plassen til en sang: «play low» er ikke Hollow Knight.
+  const ekte=A.some(x=>sosOrd(q)(sosTekst(x.n))||forbokst(x.n).startsWith(q.replace(/\s+/g,'')));
+  const sang=f=>sosTreff(q,f).find(g=>g[0]==='Songs')?.[1];
+  if(q&&!ekte){const H=sang()||!A.length&&!synlige().some(x=>x.s==='ok'&&nesten(q,x.n))&&sang(true);if(H)return{h:'',under:'Play a song',enter:'Play',H:[...H,...sosFlere(q)]};if(!A.length)return null}
+  if(!A.length)return{h:'',under:'Play a game',tom:'No installed games found',H:[]};
   return{h:'',under:'Play a game',enter:'Play',H:A.map(x=>[spillIko(x),x.n,x.v.b==='HoYoPlay'?'Opens HoYoPlay':x.sist?`Played ${near(dagerSiden(key(x.sist))).replace(/^[TY]/,c=>c.toLowerCase())}`:'Not played yet',()=>startSpill(x),{valg:()=>sokValg(x)}])};
 }
 function sokSvar(q){

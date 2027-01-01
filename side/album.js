@@ -63,7 +63,7 @@ async function hentAlbum(q){
 // Linjen under overskriften når sanglisten mangler. Siden som er åpen, går foran i køen.
 function albStatus(a,al){
   const k=albKey(a,al),x=ALBUM.get(k),ar=sjNokkel(a);if(x||!own||demo||!lyPaa())return'';
-  if(!artId(ar))return sjTrengs(ar,Date.now())?'The full list comes when MAYA has looked up the artist':'';
+  if(!artId(ar))return sjTrengs(ar,Date.now())?'Finding the full list':'';
   if(koVenter(ALBFEIL,k))return'MusicBrainz didn’t answer. MAYA tries again later';const i=ALBKO.findIndex(q=>albKey(...q)===k);if(i>0)ALBKO.unshift(...ALBKO.splice(i,1));if(!albGang&&i<0&&!ALBUM.has(k))queueMicrotask(()=>{albVekk();hentAlbum([a,al])});return'Finding the full list';
 }
 /* ---------- Det store bildet av artisten ---------- */
@@ -80,13 +80,14 @@ function artFoto(ar){
 let SANGX=null,sangFri=false,sangT=0,sangI=-2,sangY=0;
 const sangGlem=()=>{SANGX=null;sangFri=false;sangI=-2;sangY=0;clearTimeout(sangT)};
 async function sangHent(a,t,d){
-  const x=SANGX={k:t+'\n'+a,h:'henter',L:[],R:[]};
+  const x=SANGX={k:t+'\n'+a,h:'henter',fra:Date.now(),L:[],R:[]};setTimeout(()=>{if(x.h==='henter')vis()},TEKSTVENT+1);
+  const vis=()=>{if(SANGX!==x||page!=='musikk')return;if(sipI())return setTimeout(vis,Math.max(30,sipBeveger-Date.now()+30));soft()};
   try{const v=await desk.fs.readFile('sangtekst:'+[t,a,Math.round(d)||''].map(x=>String(x).replace(/[\r\n]+/g,' ')).join('\n'),'utf8'),o=v?JSON.parse(v):null;if(SANGX!==x)return;if(!o){SANGX=null;return}x.L=lesLrc(o.synk);x.R=x.L.length?[]:String(o.tekst||'').split(/\r?\n/).map(q=>q.trim());if(!x.R.some(Boolean))x.R=[];x.instr=!!o.instr;x.h=x.L.length||x.R.length||x.instr?'klar':'ingen'}
-  catch{if(SANGX===x)x.h='feil'}const vis=()=>{if(SANGX!==x||page!=='musikk')return;if(sipI())return setTimeout(vis,Math.max(30,sipBeveger-Date.now()+30));soft()};vis(); // mens panelet glir, tegnes ikke siden, så da vises teksten rett etterpå
+  catch{if(SANGX===x)x.h='feil'}vis(); // mens panelet glir, tegnes ikke siden, så da vises teksten rett etterpå
 }
 function sangTekst(a,t,d,nå){
   if(!own||demo)return lyrTom('mic-vocal','Lyrics','The words show up here in the app.');if(SANGX?.k!==t+'\n'+a){if(playing())return lyrTom('gamepad-2','Lyrics wait until you are done playing','MAYA fetches nothing while a game is open.');sangHent(a,t,d)}
-  const x=SANGX;if(x.h==='henter')return'<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>';if(x.h==='feil')return lyrTom('wifi-off','No contact right now','The rest of the page works as usual.','<button class="bt" data-do="sangigjen">Try again</button>');
+  const x=SANGX;if(x.h==='henter')return lyrVent(x.fra);if(x.h==='feil')return lyrTom('wifi-off','No contact right now','','<button class="bt" data-do="sangigjen">Try again</button>');
   if(x.h==='ingen')return lyrTom('search','No lyrics for this song','They may show up later.');if(x.instr&&!x.L.length&&!x.R.length)return lyrTom('music','Just music','This one has no words.');
   const med=nå&&x.L.length>0,kilde=`<p class="m snk"><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB. Nothing is saved.</span></p>`;
   return`<div class="snlt ${med?'med':''}" ${med?'tabindex="0" role="region" aria-label="Lyrics"':''}>${(x.L.length?x.L.map(q=>q[1]):x.R).map(l=>`<p>${l?esc(l):med?LYRPAUSE:'&nbsp;'}</p>`).join('')}</div>${med?'<button class="bt bk snfo" data-do="sangfolg" hidden>Back to the song</button>':''}${kilde}`;
@@ -101,7 +102,7 @@ function sangTakt(straks=false){
 function sangEtter(){const e=document.querySelector('.snlt.med');if(!e){clearTimeout(sangT);return}const y=sangY;sangI=-2;if(sangFri)e.scrollTop=y;sangTakt()}
 // Begynner eller stopper sangen på siden, tegnes toppen på nytt.
 let sangListe='';
-const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&['musang','muart'].includes(muFane)&&sangListe!==sangMusNk())return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
+const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&['musang','muart'].includes(muFane)&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
 for(const t of['wheel','touchmove'])document.addEventListener(t,e=>{const s=e.target.closest?.('.snlt.med');if(s&&!sangFri){sangFri=true;s.scrollTo({top:s.scrollTop,behavior:'instant'});sangTakt()}},{passive:true});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('.snlt.med')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!sangFri){sangFri=true;sangTakt()}});
 document.addEventListener('scroll',e=>{if(sangFri&&e.target.matches?.('.snlt.med'))sangY=e.target.scrollTop},true);

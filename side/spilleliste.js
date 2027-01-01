@@ -3,7 +3,7 @@
 // Avspillingen ligger i sangko.js i hovedprogrammet. Den åpner sangene i Spotify og går videre i lista når en sang er ferdig, bare når ingen spill er foran.
 // Har MAYA tastaturet, er ikke spillet foran, også før målingen har rukket å se det.
 const lstForan=()=>!document.hasFocus()&&playing();
-const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstSpurt=false,lstT=0,lstSist='',lstDra=null;
+const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstNr0=0,lstSpurt=false,lstT=0,lstSist='',lstDra=null;
 const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(location.hash);return m&&(store.lister||[]).find(l=>l.id===m[1])||null},lstAdr=l=>'#musikk//'+l.id;
 const lstKan=()=>!!own&&!demo,lstNk=x=>x[0]?sjNokkel(x[1])+'\n'+likN(x[0]):'id\n'+x[4],lstNavn=(x,i)=>x[0]||`Song ${i+1}`,lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60&&S.filter(x=>x[3]).length>=S.length*.8?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
@@ -23,7 +23,10 @@ function lstFyll(){
 // Sangen du trykket på, viser at den er på vei med en gang, helt til Windows sier at den spiller.
 const lstPaaVei=(s,i)=>['finner','aapnet'].includes(LSTS.s)&&LSTS.t===s.t&&LSTS.a===s.a&&(!!s.t||LSTS.i===i&&LSTS.id===lstHer()?.id),lstIk=(s,i)=>lstPaaVei(s,i)?aySpinn:ic('play');
 // Lenkene til sangene på siden finnes på forhånd, så et trykk slipper å vente på oppslaget.
-let lstFor='';function lstForhand(S){if(!lstKan()||lstForan())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>{})}
+let lstFor='';function lstForhand(S){if(!lstKan()||lstForan())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>false).then(r=>{if(r===false&&lstFor===k)lstFor=''})}
+// Under Artists står det ingen sanger. Peker du på en artist, slås den første sangen til den opp, og så til de andre på siden.
+let lstArtH=[];const lstArtForste=k=>{const P=msAlle();if(lstArtH[0]!==P){const M=new Map;for(const s of msSum(P).S){const a=s.t&&s.a&&sjNokkel(s.a);if(a&&!M.has(a))M.set(a,s)}lstArtH=[P,M]}return lstArtH[1].get(k)};
+document.addEventListener('pointerover',e=>{const k=e.target.closest?.('.abk,.abl>li'),b=k?.querySelector('[data-do=abspill]');if(!b||k.contains(e.relatedTarget)||!lstKan())return;lstForhand([b,...document.querySelectorAll('.abv [data-do=abspill]')].map(x=>lstArtForste(x.dataset.id)).filter((s,i,L)=>s&&L.indexOf(s)===i))},{passive:true});
 let lstRader=[],lstRT=0;const lstData=x=>esc(JSON.stringify([x.t,x.a,x.al||'']));
 const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);clearTimeout(lstRT);lstRT=setTimeout(()=>{const L=lstRader;lstRader=[];if(page==='musikk')lstForhand(L)},800);return`<span class="lstk"><button data-do="lstpluss" data-id="${lstData(x)}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
 // Raden musa sist kom inn på. Siden tegnes på nytt hvert femte sekund, og da er raden under musa en ny, men musa kom ikke inn på nytt.
@@ -34,9 +37,9 @@ const lstNr=(x,nr,fra)=>{const k=lstPlay(x,fra);return k?`<em class="lsnr"><span
 // Mange på en gang: albumet, stunden eller listen over sangene til en artist. Sangene hentes først når du trykker.
 const LSTMANGE=new Map,lstAlle=(id,L,n)=>{LSTMANGE.set(id,L);return`<button class="bt" data-do="lstalle" data-id="${esc(id)}" aria-haspopup="menu">${ic('plus')}${n===1?'Add':`Add all ${n?nf(n)+' ':''}`.trim()} to playlist</button>`};
 function lstTil(l,S){
-  const har=new Set(l.s.map(lstNk)),nye=S.filter(x=>!har.has(lstNk(x))&&har.add(lstNk(x))),plass=LSTMAKS-l.s.length,fullt=nye.length>plass;nye.length=Math.min(nye.length,plass);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
+  const har0=new Set(l.s.map(lstNk)),har=new Set(har0),nye=S.filter(x=>!har.has(lstNk(x))&&har.add(lstNk(x))),plass=LSTMAKS-l.s.length,forMange=nye.length-plass,der=S.filter(x=>har0.has(lstNk(x))).length;nye.length=Math.min(nye.length,plass);if(!nye.length)return say(l.s.length>=LSTMAKS?`${l.n} is full.`:S.length===1?`Already in ${l.n}.`:`They are all in ${l.n} already.`);
   // Både lstFyll og et sent navneoppslag kan endre gamle rader etter at lenken er lagt til.
-  const før=l.s.map(x=>x.slice()),at=l.at,der=før.length?S.filter(x=>før.some(q=>lstNk(q)===lstNk(x))).length:0;l.s=[...l.s,...nye];l.at=Date.now();lstFyll();lstLenker(true);if(nye.some(x=>!x[0]))lstNavnHent();const gml=new Map(l.s.slice(0,før.length).map((x,i)=>[x,før[i]])),lagt=new Set(nye);undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){q.s=q.s.some(x=>lagt.has(x))?q.s.filter(x=>!lagt.has(x)).map(x=>gml.get(x)||x):før;if(at===undefined)delete q.at;else q.at=at}};save();if(page==='musikk')draw();const også=(der===1?' 1 was already there.':der?' '+nf(der)+' were already there.':'')+(fullt?' The playlist is full now.':'');say(`${nye.length===1&&nye[0][0]||fl(nye.length,'song')} added to ${l.n}.${også}`,true);if(S===lvgPaaVei)lvgTom();
+  const før=l.s.map(x=>x.slice()),at=l.at;l.s=[...l.s,...nye];l.at=Date.now();lstFyll();lstLenker(true);if(nye.some(x=>!x[0]))lstNavnHent();const gml=new Map(l.s.slice(0,før.length).map((x,i)=>[x,før[i]])),lagt=new Set(nye);undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){q.s=q.s.some(x=>lagt.has(x))?q.s.filter(x=>!lagt.has(x)).map(x=>gml.get(x)||x):før;if(at===undefined)delete q.at;else q.at=at}};save();if(page==='musikk')draw();const også=(der===1?' 1 was already there.':der?' '+nf(der)+' were already there.':'')+(forMange>0?` The playlist is full now, so ${nf(forMange)} didn’t fit.`:'');say(`${nye.length===1&&nye[0][0]||fl(nye.length,'song')} added to ${l.n}.${også}`,true);if(S===lvgPaaVei)lvgTom();
 }
 function lstMeny(S){
   const r=trykket?.getBoundingClientRect?.();if(!S.length||venterPåFil())return;const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));
@@ -47,7 +50,7 @@ function lstMeny(S){
 }
 function lstNy(S=[],l=null,gaa=false){
   if(venterPåFil())return;skjema(l?'Rename playlist':'New playlist',`<label><input class="in" id="lstn" maxlength="60" autocomplete="off" placeholder="Name" aria-label="Name" required value="${esc(l?.n||'')}"></label>`,l?'Save':'Create',()=>{
-    const n=$('lstn').value.trim();if(!n)return;$('dlg').close();if(l){l.n=n;save();return draw()}
+    const n=$('lstn').value.trim();if(!n)return;$('dlg').close();if(l){l.n=n;save();draw();return document.querySelector('[data-do=lstmer]')?.focus({preventScroll:true})}
     const ny={id:Date.now().toString(36),n,s:[],at:Date.now()};store.lister=[...(store.lister||[]),ny];if(S.length)lstTil(ny,S);else save();if(page==='musikk'&&(gaa||!S.length))location.hash=lstAdr(ny).slice(1);else draw()});
 }
 /* ---------- Lenkene ---------- */
@@ -68,7 +71,7 @@ function lstLimInn(l,i){
 }
 /* ---------- Sanger limt inn fra Spotify ---------- */
 // Merker du sangene i en spilleliste i Spotify og kopierer dem, er utklippet én lenke per sang. Limer du dem inn i en liste, legges de til der, og ellers lages en ny liste.
-const LSTSPOR=/(?:https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?![A-Za-z0-9])/g,lstLimt=t=>[...new Set([...String(t||'').matchAll(LSTSPOR)].map(m=>m[1]))].slice(0,LSTMAKS);
+const LSTSPOR=/(?:https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?![A-Za-z0-9])/g,lstLimt=t=>[...new Set([...String(t||'').matchAll(LSTSPOR)].map(m=>m[1]))];
 let lstVindu=null;
 // Navnene hentes av sangko.js, og kommer etter hvert. En rad uten navn er ['', '', '', 0, lenken].
 // lstNvH er hvorfor det venter, og lstNvM er lenkene ingen kjente.
@@ -109,17 +112,22 @@ const lstBesk=(t,x,l)=>TLK?.venter?0:say(t,false,'Undo',{s:x.t||'the song',b:x.a
 const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} wasn’t found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
 // Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
 let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}
+// Flytter, legger til eller fjerner du sanger i lista som spiller, følger køen den nye rekkefølgen. lstSendt er lista slik køen har den.
+let lstSendt=null;function lstEndret(){
+  const l=LSTS.paa&&lstSendt&&store.lister?.find(l=>l.id===lstSendt.id);if(l&&l.s!==lstSendt.s){lstSendt.s=l.s;desk.fs.writeFile('sangkostyr:','liste '+JSON.stringify({id:l.id,L:l.s.map(x=>x.slice(0,5))}),'utf8').catch(()=>{})}
+}
+// Et svar som var på vei da du trykket på noe nytt, gjelder det forrige, og brukes ikke.
 async function lstSjekk(){
-  clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
+  clearTimeout(lstT);const nr=lstNr0;let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}if(nr!==lstNr0)return;const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
   if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))lstBesk('Playing',{t:s.t||før.t,a:s.a||før.a,al:før.al},2);
   lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
-  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
+  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();lstEndret();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
 const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&(LSTS.paa??LSTS.n>1);
 // Mens MAYA spiller en liste, gjelder shuffle, repeat, neste og forrige i musikklinjen den. Ellers går de til Spotify.
 const lstKo=()=>LSTS.paa===true&&lstGaar(),lstLinje=()=>{if(MUS&&lstKo())Object.assign(MUS,lstOver(MUS));tegnStatus()},lstOver=m=>({sh:!!LSTS.sh,re:LSTS.re,k:[true,m.k[1],true,m.k[3],true,true]});
 async function lstStyr(c,o){
-  if(!lstKo())return false;Object.assign(LSTS,o);if(o)lstLinje();else musBytt();try{const r=await desk.fs.writeFile('sangkostyr:',c,'utf8');clearTimeout(lstT);lstT=setTimeout(lstSjekk,150);if(r===false&&c==='neste')musTrykk('next')}catch{}return true;
+  if(!lstKo())return false;lstNr0++;Object.assign(LSTS,o);if(o)lstLinje();else musBytt();try{const r=await desk.fs.writeFile('sangkostyr:',c,'utf8');clearTimeout(lstT);lstT=setTimeout(lstSjekk,150);if(r===false&&c==='neste')musTrykk('next')}catch{clearTimeout(lstT);lstT=setTimeout(lstSjekk,1500)}return true;
 }
 // Når lista er slutt og repeat er av, fortsetter det med sanger du liker: tilfeldig valgt, der de du hører mest på nå, kommer oftest. Ikke noe fra lista, og ikke det du nettopp hørte.
 function lstLiker(S,n=60){
@@ -127,9 +135,9 @@ function lstLiker(S,n=60){
   for(const x of P){if(x.m<MSFULL||!x.t||!x.a)continue;const k=x.ar+'\n'+likN(x.t);if(nei.has(k))continue;const v=V.get(k)||V.set(k,{x,v:0,c:0}).get(k);v.x=x;v.c++;v.v+=.15+Math.exp((new Date(x.k)-nå)/864e5/45)}
   let L=[...V.values()];if(L.filter(q=>q.c>1).length>=20)L=L.filter(q=>q.c>1);return L.map(q=>[q,Math.random()**(1/q.v)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([q])=>[q.x.t,q.x.a,q.x.al||'']);
 }
-// fritt: er shuffle på, kan den begynne hvor som helst i lista.
+// fritt: er shuffle på, kan den begynne hvor som helst i lista. Da vet ikke siden hvilken sang det blir før sangko.js svarer.
 async function lstSpill(S,i=0,id='',fritt=false){
-  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{LSTS={s:'finner',i,n:S.length,id,t:x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else lstT=setTimeout(lstSjekk,150)}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
+  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());lstSendt=id?{id,s:S}:null;const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{lstNr0++;clearTimeout(lstT);const hvor=fritt&&sh&&S.length>1;LSTS={s:'finner',i:hvor?-1:i,n:S.length,id,t:hvor?'':x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
 }
 const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(store.lister||[]).find(l=>l.id===b)||lstHer()};
 /* ---------- Sidene ---------- */
@@ -138,15 +146,15 @@ const lstUnder=l=>[fl(l.s.length,'song'),lstTid(l.s)].filter(Boolean).join(', ')
 // Play på coveret til en liste. Den snurrer mens første sang finnes, og blir pause mens listen spiller.
 const lstCov=l=>{if(!lstKan()||!l.s.length)return'';const g=LSTS.id===l.id&&lstGaar(),v=g&&['finner','aapnet'].includes(LSTS.s),p=g&&!v&&MUS?.s==='spiller',t=p?'Pause':'Play';return`<button class="lstp" data-do="${g&&!v&&LSTS.s==='spiller'?'lstpause':'lstspill'}" aria-label="${t} ${esc(l.n)}" title="${t}"${v?' aria-busy="true"':''}>${v?aySpinn:ic(p?'pause':'play')}</button>`};
 function lstFane(){
-  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0)),ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
-  if(!L.length)return`<section>${tomSide('list','No playlists yet','Make one here, and play it from here.',ny)}</section>`;
+  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));lstForhand(L.filter(l=>l.s.length).map(l=>({t:l.s[0][0],a:l.s[0][1],al:l.s[0][2]})));const ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
+  if(!L.length)return`<section>${tomSide('list','No playlists yet','',ny)}</section>`;
   return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`).join('')}</div></section>`;
 }
 function listeside(l){
   if(Date.now()-lstNvA>3e4&&l.s.some(x=>!x[0]&&!lstNvM.has(x[4]))){lstNvA=Date.now();setTimeout(lstNavnHent)}lstFyll();lstForhand(l.s.map(x=>({t:x[0],a:x[1],al:x[2]})));lstSjekkL(l);const gaar=LSTS.id===l.id&&lstGaar(),kan=lstKan(),før1=l.s.find(x=>x[1]),f=før1?artFarge(sjNokkel(før1[1])):'var(--acc)',vis=l.s.slice(0,LSTVIS*msAntall);
   const under=esc(lstUnder(l)),kn=`<div class="lstkn">${l.s.length&&kan?`<button class="bt bk lstsp" data-do="${gaar?'lstpause':'lstspill'}">${gaar&&(LSTS.s!=='spiller'||MUS?.s!=='pause')?ic('pause')+'Pause':ic('play')+'Play'}</button>`:''}<button class="bt" data-do="lstflere">${ic('plus')}Add songs</button><button class="bt ikon" data-do="lstmer" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>`;
   return[esc(l.n),'','',muTopp(f,lstBilde(l,'stor'),'Playlist',l.n,under,kn,'lsth')+
-    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2],id:x[4]},naa=x[0]&&MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'lsnaa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(lstNavn(x,i))}" title="Drag to move">${ic('grip-vertical')}</button>${lstNr(s,naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1,i)}${omsl(x[1],x[2]||x[0])}<div${x[0]?'':' class="lsutn"'}>${x[0]?`${sangL(s,true)}<small>${artLenke(x[1])}</small>`:`<b class="el">${lstNavn(x,i)}</b><small>${lstNvTekst(x[4])}</small>`}</div>${kan&&x[0]&&(x[4]||lstMgl.has(lstNk(x)))?`<button class="bt lstmg ${x[4]?'har':''}" data-do="lstlenke" data-id="${i}" aria-label="${x[4]?'Change':'Add'} the Spotify link to ${esc(x[0])}" ${x[4]?'':'title="Not found on Spotify"'}>${x[4]?'Change':'Add'} link</button>`:''}<span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(lstNavn(x,i))}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length)}`:tomSide('music','No songs yet','Copy songs in Spotify, and paste them here with Ctrl + V.')}</section>`];
+    `<section>${l.s.length?`<ol class="mql lstl">${vis.map((x,i)=>{const s={t:x[0],a:x[1],al:x[2],id:x[4]},naa=x[0]&&MUS&&sangNaa(x[1],x[0]);return`<li data-lst="${i}" class="${naa?'lsnaa':''}"><button class="lstd" data-lstd="${i}" data-do="lstflytt" data-id="${i}" aria-label="Move ${esc(lstNavn(x,i))}" title="Drag to move">${ic('grip-vertical')}</button>${lstNr(s,naa&&MUS.s==='spiller'?'<span class="snnaa"><i></i><i></i><i></i></span>':i+1,i)}${omsl(x[1],x[2]||x[0])}<div${x[0]?'':' class="lsutn"'}>${x[0]?`${sangL(s,true)}<small>${artLenke(x[1])}</small>`:`<b class="el">${lstNavn(x,i)}</b><small>${lstNvTekst(x[4])}</small>`}</div>${kan&&x[0]&&(x[4]||lstMgl.has(lstNk(x)))?`<button class="bt lstmg ${x[4]?'har':''}" data-do="lstlenke" data-id="${i}" aria-label="${x[4]?'Change':'Add'} the Spotify link to ${esc(x[0])}" ${x[4]?'':'title="Not found on Spotify"'}>${x[4]?'Change':'Add'} link</button>`:''}<span class="m lstal el">${albL(x[1],x[2])}</span><span class="m sndt">${x[3]?musKlokke(x[3]):''}</span><button class="bt ikon lstx" data-do="lstbort" data-id="${i}" aria-label="Remove ${esc(lstNavn(x,i))}" title="Remove">${ic('x')}</button></li>`}).join('')}</ol>${msMer(vis.length,l.s.length,LSTVIS)}`:tomSide('music','No songs yet','Copy songs in Spotify, and paste them here with Ctrl + V.')}</section>`];
 }
 /* ---------- Hele lista i Spotify, så den går videre også mens du spiller ---------- */
 // Ligger foreløpig utenfor menyen: lenken til en spilleliste starter den ikke. Prøvd mot ekte Spotify 28.12.2026, og da dukket Spotify opp i stedet. Play spiller derfor alltid sangene én og én.
@@ -165,12 +173,26 @@ function lstKoble(l){
 }
 /* ---------- Flytt en sang ---------- */
 function lstFlytt(l,fra,til){if(til<0||til>=l.s.length||fra===til)return;const S=[...l.s];S.splice(til,0,...S.splice(fra,1));l.s=S;save();draw()}
+// Fra menyen: markøren følger sangen ett hakk opp eller ned, og blir ellers på plassen den sto på.
+const lstMenyFlytt=(l,i,til)=>{lstFlytt(l,i,til);const q=k=>document.querySelector(`[data-lstd="${k}"]`);(Math.abs(til-i)===1&&q(til)||q(i))?.focus({preventScroll:true})};
+// Drar du en av flere valgte sanger, går alle samlet, i den rekkefølgen de står. Plassen er mellomrommet du slipper i.
+function lstFlyttFlere(l,I,plass){
+  const V=new Set(I),S=l.s.filter((_,i)=>!V.has(i));S.splice(plass-I.filter(i=>i<plass).length,0,...I.map(i=>l.s[i]));if(S.every((x,i)=>x===l.s[i]))return;const før=l.s.map(lstNk);l.s=S;
+  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){const P=new Map(før.map((k,i)=>[k,i])),p=x=>P.get(lstNk(x))??1e9;q.s=[...q.s].sort((a,b)=>p(a)-p(b))}};save();draw();say(`${fl(I.length,'song')} moved.`,true);
+}
 const lstMaal=y=>{const R=[...document.querySelectorAll('.lstl>li')];let i=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(i<0)i=R.length;return{R,i}};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;lstDra={fra:+b.dataset.lstd,y:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
-document.addEventListener('pointermove',e=>{if(!lstDra||lstDra.i===null&&Math.abs(e.clientY-lstDra.y)<5)return;const{R,i}=lstMaal(e.clientY);lstDra.i=i;R.forEach((r,j)=>{r.classList.toggle('dras',j===lstDra.fra);r.classList.toggle('her',j===i);r.classList.toggle('sist',i===R.length&&j===i-1)})});
-const lstSlipp=e=>{const d=lstDra;lstDra=null;if(!d||d.i===null)return;for(const r of document.querySelectorAll('.lstl>li'))r.classList.remove('dras','her','sist');lstSist=d.fra;setTimeout(()=>lstSist='',0);const l=lstHer();if(l&&e.type==='pointerup')lstFlytt(l,d.fra,d.i>d.fra?d.i-1:d.i)};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;const I=lvgHer();lstDra={fra:+b.dataset.lstd,med:I.length>1&&I.includes(+b.dataset.lstd)?I:null,y:e.clientY,nå:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
+const lstMerkes=()=>{const{R,i}=lstMaal(lstDra.nå);lstDra.i=i;R.forEach((r,j)=>{r.classList.toggle('dras',lstDra.med?lstDra.med.includes(j):j===lstDra.fra);r.classList.toggle('her',j===i);r.classList.toggle('sist',i===R.length&&j===i-1)})};
+// Nær kanten ruller listen av seg selv, fortere jo nærmere, men bare den veien du har dratt.
+function lstKant(){
+  const d=lstDra;if(!d||d.i===null)return;const b=$('main').getBoundingClientRect(),ned=d.nå-Math.min(b.bottom,innerHeight)+60,opp=b.top+60-d.nå,v=ned>0&&d.nå>d.y?ned:opp>0&&d.nå<d.y?-opp:0;if(v)$('main').scrollTop+=Math.sign(v)*Math.ceil(Math.min(60,Math.abs(v))/4);d.takt=requestAnimationFrame(lstKant);
+}
+document.addEventListener('pointermove',e=>{if(!lstDra)return;lstDra.nå=e.clientY;if(lstDra.i===null&&Math.abs(e.clientY-lstDra.y)<5)return;lstMerkes();if(!lstDra.takt)lstDra.takt=requestAnimationFrame(lstKant)});
+// Ruller siden mens du holder en sang, står musa over en annen rad.
+document.addEventListener('scroll',()=>{if(lstDra&&lstDra.i!==null)lstMerkes()},{capture:true,passive:true});
+const lstSlipp=e=>{const d=lstDra;lstDra=null;if(!d||d.i===null)return;cancelAnimationFrame(d.takt);if(e.type==='pointerup')d.i=lstMaal(e.clientY).i;for(const r of document.querySelectorAll('.lstl>li'))r.classList.remove('dras','her','sist');lstSist=d.fra;setTimeout(()=>lstSist='',0);const l=lstHer();if(l&&e.type==='pointerup')d.med?lstFlyttFlere(l,d.med,d.i):lstFlytt(l,d.fra,d.i>d.fra?d.i-1:d.i)};
 document.addEventListener('pointerup',lstSlipp);document.addEventListener('pointercancel',lstSlipp);
-document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-lstd]'),l=b&&lstHer(),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!l||!d||venterPåFil()||$('smeny'))return;e.preventDefault();const i=+b.dataset.lstd;lstFlytt(l,i,i+d);document.querySelector(`[data-lstd="${Math.max(0,Math.min(l.s.length-1,i+d))}"]`)?.focus()});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-lstd]'),l=b&&lstHer(),d={ArrowUp:-1,ArrowDown:1}[e.key];if(!l||!d||venterPåFil()||$('smeny'))return;e.preventDefault();const i=+b.dataset.lstd;if(i+d===LSTVIS*msAntall&&i+d<l.s.length)msAntall++;lstFlytt(l,i,i+d);document.querySelector(`[data-lstd="${Math.max(0,Math.min(l.s.length-1,i+d))}"]`)?.focus()});
 
 const lstLes=t=>{try{const x=JSON.parse(t);return helSang(x)?lstRad({t:x[0],a:x[1],al:x[2]}):null}catch{return null}};
 // Hele raden starter sangen. Navnet, artisten, albumet og knappene har sine egne trykk, og det teller ikke når du merker tekst eller slipper noe du dro.
@@ -185,5 +207,5 @@ const LSTDO={lstny:()=>lstNy(),lstvei:()=>lstVei(null),lstsang:t=>{const x=lstLe
   lstspill:async()=>{const l=lstId();if(!l?.s.length)return;if(lstForan())return say(LSTORD.spill());return lstSpill(l.s,0,l.id,true)},
   lstfra:i=>{const l=lstHer();if(l?.s[+i])lstSpill(l.s,+i,l.id)},lstlenke:i=>{const l=lstHer();if(l)lstLimInn(l,+i)},lstpause:()=>{if(LSTS.s==='spiller'){MUSDO.muspause();return soft()}return desk.fs.writeFile('sangko:','','utf8').then(lstSjekk).catch(()=>{})},lstkopi:()=>{const l=lstHer();if(l)lstKoble(l)},lstflere:()=>{const l=lstHer();if(l)lstVelger(l)},
   lstmer:()=>{const l=lstHer(),r=trykket.getBoundingClientRect();if(l)meny([['copy','Paste from Spotify',()=>lstVei(l)],['pencil','Rename',()=>lstNy([],l)],['trash','Delete playlist',()=>{const i=store.lister.indexOf(l);if(i<0||venterPåFil())return;store.lister.splice(i,1);undone=()=>store.lister.splice(i,0,l);save();muFane='mulister';location.hash='musikk';draw();say(`${l.n} is deleted.`,true)}]],r.left,r.bottom+6)},
-  lstflytt:i=>{const l=lstHer();if(!l||lstSist!=='')return;i=+i;const r=trykket.getBoundingClientRect();meny([...(i?[['arrow-up','Move up',()=>lstFlytt(l,i,i-1)],['arrow-up','Move to the top',()=>lstFlytt(l,i,0)]]:[]),...(i<l.s.length-1?[['arrow-down','Move down',()=>lstFlytt(l,i,i+1)],['arrow-down','Move to the end',()=>lstFlytt(l,i,l.s.length-1)]]:[])],r.left,r.bottom+6)},
+  lstflytt:i=>{const l=lstHer();if(!l||lstSist!=='')return;i=+i;const r=trykket.getBoundingClientRect();meny([...(i?[['arrow-up','Move up',()=>lstMenyFlytt(l,i,i-1)],['arrow-up','Move to the top',()=>lstMenyFlytt(l,i,0)]]:[]),...(i<l.s.length-1?[['arrow-down','Move down',()=>lstMenyFlytt(l,i,i+1)],['arrow-down','Move to the end',()=>lstMenyFlytt(l,i,l.s.length-1)]]:[])],r.left,r.bottom+6)},
   lstbort:i=>{const l=lstHer(),x=l?.s[+i];if(!x)return;l.s=l.s.filter((_,j)=>j!==+i);undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q)q.s=[...q.s.slice(0,+i),x,...q.s.slice(+i)]};save();draw();say(`${lstNavn(x,+i)} is removed from ${l.n}.`,true)}};

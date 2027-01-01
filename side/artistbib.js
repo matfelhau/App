@@ -20,7 +20,7 @@ const abNaa=k=>!!MUS?.k[1]&&sjNokkel(lyRen(MUS.a))===k,abSanger=k=>msSum(msAlle(
 const abPaaVei=k=>['finner','aapnet'].includes(LSTS.s)&&sjNokkel(LSTS.a||'')===k;
 const abSpill=(x,stor)=>{
   const naa=abNaa(x.k),gaar=naa&&MUS.s==='spiller',ik=abPaaVei(x.k)?aySpinn:ic(gaar?'pause':'play'),t=gaar?'Pause':'Play';if(!naa&&(!lstKan()||!x.c))return'';
-  const g=naa?'data-do="muspause"':`data-do="abspill" data-id="${esc(x.k)}"`;return stor?`<button class="bt spb" ${g}>${ik}${t}</button>`:`<button class="abp${gaar?' gaar':''}" ${g} aria-label="${t} ${esc(x.n)}" title="${t}">${ik}</button>`;
+  const g=naa?'data-do="muspause"':`data-do="abspill" data-id="${esc(x.k)}"`;return stor?`<button class="bt ${stor==='topp'?'bk mutpl':'spb'}" ${g} aria-label="${t} ${esc(x.n)}">${ik}${t}</button>`:`<button class="abp${gaar?' gaar':''}" ${g} aria-label="${t} ${esc(x.n)}" title="${t}">${ik}</button>`;
 };
 /* ---------- Kortene og listen ---------- */
 const abKort=x=>{const g=sjFor(x.k)[0];return`<div class="abk${abPan===x.k?' valgt':''}" data-sipd="${esc(x.k)}"><button class="abb" data-abap="${esc(x.k)}" aria-label="Show details for ${esc(x.n)}" aria-expanded="${abPan===x.k}">${artBolge(x.k,'abi')}</button><div class="abn"><div><a href="${artAdr(x.n)}">${esc(x.n)}</a><span class="m">${msTid(x.m)}${g?', '+esc(sjNavn(g)):''}</span></div>${abSpill(x)}</div></div>`};

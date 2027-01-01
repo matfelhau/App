@@ -12,7 +12,7 @@ function renskSteamliste(s){
 function slInn(w,liste,alle=0){
   const R=(Array.isArray(liste)?liste:[]).filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&DATO.test(r[2])),I=new Set(R.map(r=>r[0])),nei=new Set(store.slippnei||[]),har=new Set(bibliotek().filter(x=>x.k.length).flatMap(navnene));
   // Kjenner Steam bare igjen noen få av spillene, mangler det noe i svaret. Da blir det som står der, stående til neste gang.
-  store.slipp??=[];if(Array.isArray(liste)&&!(R.length<alle/2))slFjern(w,I);
+  store.slipp??=[];if(Array.isArray(liste)&&!(I.size<alle/2))slFjern(w,I);
   let ny=0,n0=store.slipp.filter(x=>x.w&&!erUte(x)).length;for(const[s,n,d]of R){const f=store.slipp.find(x=>x.s===s||likt(x.n)===likt(n));if(f){if(f.w&&f.s===s){if(f.w!==w)f.w2=w;slippFlytt(f,d)}continue}if(nei.has(s)||har.has(likt(n))||d.length===10&&until(d)<=0||n0>=SLMAKS)continue;store.slipp.push({id:uid(),n:n.slice(0,120),q:'',s,d,f:'',w});ny++;n0++}
   return ny;
 }
