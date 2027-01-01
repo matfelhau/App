@@ -1819,11 +1819,16 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(max-width:600px){.ss button{justify-content:center;text-align:center}}
 /* Mens dataene leses etter start (lesInn i tegning.js). Tar det over fire sekunder, sier feltet nederst til venstre hva det venter på. */
 body.lesinn :is(#head,#view,#slin .slav){visibility:hidden}body.lesinn #head h1{visibility:visible}
+/* Bildet bak tittelen er også skjult nå, så den må ha den vanlige fargen. */
+body.lesinn #head.hbi h1{color:var(--ink);text-shadow:none}
 /* Settings og artistsiden har tittelen sin i innholdet, og det er skjult nå. */
 body.lesinn #head{display:flex!important}
-/* Sirkelen ved tittelen toner inn når lesingen tar over halvannet sekund. Den er det eneste tegnet i små vinduer, der feltet nederst ikke er med. */
+/* Sirkelen ved tittelen toner inn når lesingen tar over halvannet sekund. */
 body.lesinn #head h1 .aysp{width:18px;height:18px;margin-left:12px;vertical-align:baseline;animation:lesvis .4s 1.5s both}@keyframes lesvis{from{opacity:0}}
 @media(prefers-reduced-motion:no-preference){body.lesinn #head h1 .aysp{animation:aysp 1.2s linear infinite,lesvis .4s 1.5s both}}
 body.lesinn #track{animation:lesinn 4s step-end}@keyframes lesinn{from{visibility:hidden}}
+/* Der feltet nederst ikke er med (smalt vindu, og menyen som ikoner eller på toppen), står det samme øverst på siden. Det tar ingen plass, så ingenting flytter seg når tallene kommer. */
+body.lesinn :is([data-meny=topp],[data-meny=ikoner],[data-meny=mob],[data-smal]) #view::before,body.lesinn:has(#track[hidden]) #view::before{content:'Waiting for the file';position:absolute;visibility:visible;padding:22px 24px;color:var(--mut);font-size:14px;line-height:20px;animation:lesinn 4s step-end}
+@media(max-width:760px){body.lesinn #view::before{padding-inline:15px!important}}
 
 .ufbo{height:84px;border-radius:var(--d-hjorne);background-size:cover;background-position:50% 45%}.uf2:has(.ufbo){height:84px}.ufve{container-type:inline-size;position:relative;height:44px;margin:0 34px}.ufve::before,.ufve>u{content:'';position:absolute;left:0;top:10px;height:4px;border-radius:2px;background:var(--line);width:100%}.ufve>u{background:var(--acc)}.ufve>span>b{font-weight:400;max-width:104px;overflow:hidden;text-overflow:ellipsis}.ufve>span{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;font-size:13px;color:var(--mut);white-space:nowrap;z-index:1}.ufve>span>i{width:12px;height:12px;margin-top:6px;border-radius:50%;background:var(--card);border:2px solid color-mix(in srgb,var(--mut) 50%,var(--card));box-sizing:border-box}@container (max-width:330px){.ufve>span:nth-of-type(even)>b{visibility:hidden}}.ufve>.vaert{color:var(--ink)}.ufve>.vaert>i{background:var(--acc);border-color:var(--acc)}
