@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:51:20Z",
+ "updated": "2027-01-01T07:03:07Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Making the AI boss always ask before deleting",
-   "updated": "2027-01-01T06:51:14Z",
-   "next": "A better project page when nobody is working",
+   "doing": "Testing that the AI boss always asks before deleting",
+   "updated": "2027-01-01T07:03:06Z",
    "log": [
+    [
+     "working",
+     "Making the AI boss always ask before deleting",
+     "2027-01-01T06:51:14Z"
+    ],
     [
      "working",
      "Testing news from Grok and the AI boss on Windows",
@@ -591,11 +595,6 @@
      "working",
      "Trying New Year's Eve on the newest version",
      "2026-12-31T07:51:28Z"
-    ],
-    [
-     "idle",
-     "Cards, Frames and Achievements are checked, seven mistakes fixed",
-     "2026-12-30T18:33:52Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
