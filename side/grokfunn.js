@@ -12,8 +12,10 @@ function gkfLik(x,y){
   if(x.y===y.y&&x.y!=='e'&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
   const[p,q]=[gkfOrd(x.n),gkfOrd(y.n)].sort((a,b)=>a.size-b.size);return p.size>0&&[...p].join('').length>3&&[...p].every(o=>q.has(o));
 }
+// «Version 7.3 Phase II: Nicole and Varka» heter «Nicole and Varka» her, som bannerne MAYA leser selv.
+const gkfNavn=n=>n.replace(/^version \d+(?:\.\d+)*(?:,? phase (?:\d+|[ivx]+))?\s*[:–-]\s*(?=\S)/i,'');
 const gkfSamme=(a,b)=>likt(a)===likt(b)||!!gachaInfo(a)&&gachaInfo(a)[0]===gachaInfo(b)?.[0];
-const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i:'g:'+f.i,y:f.y,n:f.n,a:f.at||gkfTid(f.a),b:f.bt||gkfTid(f.b,true),u:f.u,gf:f.i,dag:!(f.at&&f.bt),ny:gnNy(f)}));
+const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i:'g:'+f.i,y:f.y,n:f.y==='b'?gkfNavn(f.n):f.n,a:f.at||gkfTid(f.a),b:f.bt||gkfTid(f.b,true),u:f.u,gf:f.i,dag:!(f.at&&f.bt),ny:gnNy(f)}));
 // har er det MAYA vet om spillet fra før, også det som er over.
 function gkfFor(n){
   const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),V=[];
@@ -32,7 +34,8 @@ function gkfPris(x){
   const nå=Date.now(),P=olnPris(x);return gkfFunn('price').filter(f=>likt(f.spill)===likt(x.n)&&!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
 }
 const gkfPriser=()=>gkfFunn('price').some(gnNy)?olnVises().map(x=>[x,gkfPris(x)]).filter(([,f])=>f&&gnNy(f)):[];
-const gkfLenke=f=>f?`<button class="gkflk" data-do="gkfapne" data-id="${esc(f.i)}"${f.b?` data-tip="Until ${esc(evlD(f.bt||gkfTid(f.b,true)))}"`:''}>${gnNy(f)?gkfPrikk('New'):''}<span>${esc(f.p||f.n)} on ${esc(gkfButikk(f.u))}</span>${ic('arrow-up-right')}</button>`:'';
+// Uten pris står bare prosenten, aldri navnet på tilbudet: spillet kan være skjult.
+const gkfLenke=f=>f?`<button class="gkflk" data-do="gkfapne" data-id="${esc(f.i)}"${f.b?` data-tip="Until ${esc(evlD(f.bt||gkfTid(f.b,true)))}"`:''}>${gnNy(f)?gkfPrikk('New'):''}<span>${esc(f.p||/\b\d{1,2}\s?% off\b/i.exec(f.n)?.[0]||'Offer')} on ${esc(gkfButikk(f.u))}</span>${ic('arrow-up-right')}</button>`:'';
 // En pris du har hatt på skjermen, er sett når du går videre. Til da blir kanten stående, så den ikke forsvinner mens du leser.
 const gkfSyn=new Set;function gkfPaaSkjermen(){if(page!=='wishlist'||document.hidden||!document.hasFocus())return;for(const e of document.querySelectorAll('.gkflk:has(.gnp)')){const r=e.getBoundingClientRect();if(r.height&&r.top>=0&&r.bottom<=innerHeight)gkfSyn.add(e.dataset.id)}}
 document.addEventListener('scroll',gkfPaaSkjermen,{capture:true,passive:true});
