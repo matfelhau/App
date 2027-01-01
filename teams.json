@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:21:47Z",
+ "updated": "2027-01-01T23:22:22Z",
  "teams": [
   {
    "id": "development",
@@ -545,10 +545,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Cutting the approval questions from Codex down to the ones that matter",
-   "updated": "2027-01-01T22:52:27Z",
-   "version": "0.214.5",
+   "doing": "Making Codex ask you less often",
+   "updated": "2027-01-01T23:22:21Z",
    "log": [
+    [
+     "working",
+     "Cutting the approval questions from Codex down to the ones that matter",
+     "2027-01-01T22:52:27Z"
+    ],
     [
      "working",
      "Building the new Team page with helpers inside each team",
@@ -593,11 +597,6 @@
      "waiting",
      "AI, Torn, PC time and Performance fixes are approved and wait for the next version",
      "2027-01-01T16:51:18Z"
-    ],
-    [
-     "waiting",
-     "AI, Torn, PC time and Performance fixes are with Test",
-     "2027-01-01T15:20:51Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
