@@ -4,7 +4,7 @@
 // MAYA er alltid et prosjekt. Finnes mappen til MAYA på PC-en, er det den. Ellers er det APRMAYA, som bare har idéene, sakene og teamene i skyen. En mappe i Windows kan ikke ha stjerne i navnet.
 const APRMAYA='*maya',APRPAL=['#6d3fd6','#1f66d6','#c0356f','#137a6d','#b4540a','#55657e','#8a6200','#2a7a2c'],APRFARGE=['Purple','Blue','Pink','Teal','Orange','Grey','Gold','Green'],
   APRIKON={folder:'Folder',sparkles:'Sparkles',globe:'Globe',bot:'Robot',image:'Picture','gamepad-2':'Game controller',music:'Music',video:'Video','book-open':'Book',terminal:'Terminal','chart-column':'Chart','message-circle':'Chat',map:'Map',rocket:'Rocket',hammer:'Hammer',star:'Star'};
-const aprS=w=>loggObj(store.aipro)&&has(store.aipro,w)?store.aipro[w]:{};
+const aprS=w=>{const S=loggObj(store.aipro)?store.aipro:{};return has(S,w)?S[w]:w&&w===aprMappe&&has(S,APRMAYA)?S[APRMAYA]:{}}; // det du valgte på MAYA før mappen var funnet, gjelder også etterpå
 function renskAipro(s){
   if(s.aipro===undefined)return;if(!loggObj(s.aipro)){delete s.aipro;return}
   for(const w in s.aipro){const x=s.aipro[w],r={};if(loggObj(x)){if(typeof x.n==='string'&&x.n.trim())r.n=x.n.trim().slice(0,60);if(has(APRIKON,x.i))r.i=x.i;if(Number.isInteger(x.f)&&x.f>=0&&x.f<8)r.f=x.f;if(x.p===1)r.p=1}if(w&&Object.keys(r).length)s.aipro[w]=r;else delete s.aipro[w]}
@@ -12,10 +12,15 @@ function renskAipro(s){
 }
 function aprSett(w,x){const S={...store.aipro},r={...aprS(w),...x};for(const k in r)if(r[k]===undefined)delete r[k];if(Object.keys(r).length)S[w]=r;else delete S[w];if(Object.keys(S).length)store.aipro=S;else delete store.aipro;save()}
 // Mappen til MAYA kjennes på lageret på GitHub. Den huskes på denne PC-en, så navnet ikke skifter mens lagrene leses ved start.
+// Flere mapper kan ha det samme lageret, og noen av dem er ikke prosjekter her. Da gjelder den som var det sist, ellers den du brukte sist. Har ingen lageret, men du har skrevet det inn under Issues, er det mappen med samme navn som lageret.
 let aprMappe='';try{aprMappe=localStorage.getItem('altmulig-mayamappe')||''}catch{}
 function aprMayaW(){
-  if(SKR){const w=aiS(SKR.find(x=>x[1].toLowerCase()===ATREP)?.[0]||'');if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
-  return aprMappe&&aprAlle().some(p=>p.w===aprMappe)?aprMappe:APRMAYA;
+  const P=aprAlle(),er=w=>!!w&&P.some(p=>p.w===w);
+  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>p.w.toLowerCase()===ATREP.split('/')[1]&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.includes(aprMappe)?aprMappe:L[0]||navn||'';
+    if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
+  if(!er(aprMappe))return APRMAYA;
+  // Sto du på MAYA før mappen var funnet, står du der fortsatt.
+  if(aiValgt===APRMAYA){if(pjsW===APRMAYA)pjsW=aiVId(aprMappe);aiValgt=aiVId(aprMappe)}return aprMappe;
 }
 const aprErMaya=w=>!!w&&(w===APRMAYA||w===aprMayaW()),aprMed=()=>own&&!demo&&(aprMayaW()!==APRMAYA||MI?.st==='ok'||miVis===true||atPaa());
 const aprNavn=w=>aprS(w).n||(w===APRMAYA||w&&w===aprMappe?'MAYA':w||'No folder'),aprIkon=w=>aprS(w).i||(w===APRMAYA||w&&w===aprMappe?'sparkles':w?'folder':'terminal');
