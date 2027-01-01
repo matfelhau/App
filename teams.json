@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:22:22Z",
+ "updated": "2027-01-01T23:25:11Z",
  "teams": [
   {
    "id": "development",
@@ -605,10 +605,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Checked the fix for approvals in Codex. It needs one more change before it goes out",
-   "updated": "2027-01-01T23:10:13Z",
-   "next": "Check the fix again when it is ready",
+   "doing": "Tested the new fix for approvals in Codex. It needs a few more changes before it goes out",
+   "updated": "2027-01-01T23:25:10Z",
+   "next": "Test it again when it is ready",
    "log": [
+    [
+     "waiting",
+     "Checked the fix for approvals in Codex. It needs one more change before it goes out",
+     "2027-01-01T23:10:13Z"
+    ],
     [
      "waiting",
      "Read the last changes from the other teams. One small bug was found and fixed",
@@ -653,11 +658,6 @@
      "waiting",
      "Codex's work from today is checked and sent on. The next eight tasks are ready",
      "2027-01-01T18:53:53Z"
-    ],
-    [
-     "working",
-     "Testing what Codex delivered on Windows",
-     "2027-01-01T18:51:10Z"
     ]
    ]
   },
