@@ -42,6 +42,7 @@ async function runde(frø,start,dager){let sist='';if(process.env.DAGER)dager=+p
   let k=start,kl=T(start,'10:00'),p=await apne(d,kl),n=0;const ta=()=>p.evaluate(()=>R0.ta()),feilL=[],tell={},hendt=(hva,x)=>{if(feilL.length<6)feilL.push([frø,k,n,hva,x])};
   await p.e(KODE);
   for(let dag=0;dag<dager;dag++){
+    require('./testhjelp.js').framme('frø '+frø+', dag '+dag);
     for(let i=0;i<16;i++){
       kl+=Math.floor(r()*45*6e4)+1e3;await p.clock.setSystemTime(kl);const før=await ta();
       const etter=['lukkfond','bygg','opp','hk','selgb','slutt','ansett'].includes(sist)&&r()<.5,hva=etter?velg(['angre','angre','tikk']):velg(['kjop','kjop','kjop','selg','selg','selg','maks','salgalt','laan','betal','bygg','opp','hk','selgb','ansett','slutt','tikk','tikk','grense','regel','lukkfond','fond','last','spill','dobbel','angre','slett']),a=r(),b=r(),c=r();

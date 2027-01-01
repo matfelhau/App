@@ -38,7 +38,9 @@ const bolker=async(p,ms)=>{while(ms>1000){await p.clock.runFor(1000);ms-=1000}aw
 const sidetid=async(p,ms)=>{await p.evaluate(ms=>new Promise(r=>setTimeout(r,ms)),ms);await ro(p)};
 // Kjører delene av en prøve tre om gangen, i stedet for å åpne alle sidene på en gang. En travel maskin rekker da å svare, og prøven blir ikke tregere av det.
 const itur=async(L,n=3)=>{const K=[...L];await Promise.all(Array.from({length:n},async()=>{for(let f;f=K.shift();)await f()}))};
-module.exports={itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
+// En lang prøve sier fra for hvert steg den er ferdig med, høyst én gang i minuttet. alle.js stopper en prøve som er stille i seks minutter.
+let sistFramme=Date.now();const framme=t=>{if(Date.now()-sistFramme>6e4){sistFramme=Date.now();console.log('     underveis: '+t)}};
+module.exports={framme,itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');
