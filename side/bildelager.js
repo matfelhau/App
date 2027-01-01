@@ -53,18 +53,21 @@ async function bilSkriv(){
     // Ett bilde om gangen. Lukkes MAYA imens, er det som er lagret, der neste gang.
     for(const[k,u]of bilNy){if(playing())break;bilNy.delete(k);const p=BILPAKK.test(k)?await bilPakk(u):u;if(gang!==bilGang)return;if(p.length>BILSTOR)continue;const nå=Date.now();await bilSpor(lager().put({k,u:p,t:nå}));if(gang!==bilGang)return;localStorage.setItem(BILN,'1');BILX.set(k,[p.length,nå,nå,bilMerke(u)]);bilEndret=true;if(++n%20===0){await bilRad(lager());if(gang!==bilGang)return}await new Promise(r=>setTimeout(r,15))}
     // Er det blitt mye, ryker det som er brukt for lengst siden, men aldri bildene av spill du følger eller har i køen. Er et spill tatt ut derfra, ryker bildet, om det ikke er vist i denne økten.
-    if(bilEndret){bilEndret=false;const t=lager(),F=bilFast(),UT=loaded&&!demo?kxlUt():new Set,E=loaded&&!demo?new Set(Object.values(store.bilder||{})):null;let sum=0,i=0;for(const[k,x]of[...BILX].sort((a,b)=>F.has(b[0])-F.has(a[0])||b[1][1]-a[1][1])){sum+=x[0];if(++i>BILMAKS||sum>BILSUM||k.startsWith('vare:')&&!F.has(k)&&!BIL.has(k)||UT.has(k)||E&&k.startsWith('eget:')&&!E.has(k.slice(5))&&!BIL.has(k)){t.delete(k);BILX.delete(k)}}
+    if(bilEndret){bilEndret=false;const t=lager(),F=bilFast(),O=bilOnsket(),UT=loaded&&!demo?kxlUt():new Set,E=loaded&&!demo?new Set(Object.values(store.bilder||{})):null;let sum=0,i=0;for(const[k,x]of[...BILX].sort((a,b)=>F.has(b[0])-F.has(a[0])||b[1][1]-a[1][1])){sum+=x[0];if(++i>BILMAKS||sum>BILSUM||loaded&&k.startsWith('vare:')&&!F.has(k)&&!O.has(k)&&!BIL.has(k)||UT.has(k)||E&&k.startsWith('eget:')&&!E.has(k.slice(5))&&!BIL.has(k)){t.delete(k);BILX.delete(k)}}
       await bilRad(t)}
   }catch{}finally{bilGaar=false;if(bilNy.size||bilEndret)bilSnart(playing()?6e4:4e3)}
 }
 // «Delete everything»: bildene og numrene på spillene går også, og et bilde som var på vei inn, skrives ikke etterpå.
 async function bilTom(){bilStopp=true;bilGang++;clearTimeout(bilIkT);bilIkT=0;ikTom();kxlM=null;KXLKO.clear();bilNy.clear();BILI.clear();BILX.clear();BILK.clear();BILN2.clear();BILF.clear();bilEndret=false;try{if(!await bilFinnes())return;localStorage.removeItem(BILN);const t=(await bilAapne()).transaction('b','readwrite').objectStore('b');await bilSpor(t.clear())}catch{}}
 const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})].filter(x=>x?.s).map(x=>'vare:'+x.s));
+// Bildene på Wishlist blir også liggende, men går ikke foran andre bilder når det er fullt.
+const bilOnsket=()=>new Set((store.onsker?.l||[]).filter(olnMed).map(x=>'vare:'+x.s));
 // Det siden ber om det første sekundet etter at den er åpnet og dataene er lest, leses først neste gang MAYA starter der. De siste står sist, og er det for mange, ryker de eldste.
 function bilForst(k,alltid){if(!loaded)return;const nå=performance.now();if(bilFs!==page){bilFs=page;bilFt=nå+1e3;bilStart||=page}if(!alltid&&nå>bilFt)return;let S=BILF.get(page);if(!S)BILF.set(page,S=new Set);S.delete(k);S.add(k);if(S.size>BILFMAKS)S.delete(S.values().next().value)}
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
 function bilFra(k){const i=BILI.get(k),x=BILX.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);if(x){x[1]=Date.now();bilEndret=true;bilSnart()}}return i||null}
 // Har bildet ligget her i mindre enn en uke, vises det uten å spørre på nytt. Spørres det en gang til i samme økt, er det fordi noen ba om et nytt.
-const bilFersk=k=>BILPAKK.test(k)&&!bilBrukt.has(k)&&!!BILX.get(k)?.[3]&&alderNaa(BILX.get(k)[2])<BILUKE;
+// Det gjelder også de store ikonene fra programfilene, ellers ble filen til hvert eneste spill åpnet på nytt ved hver start.
+const bilFersk=k=>/^(steam|staa|vare|epic|app|stor):/.test(k)&&!bilBrukt.has(k)&&!!BILX.get(k)?.[3]&&alderNaa(BILX.get(k)[2])<BILUKE;
 // Svaret er det samme bildet som ligger her fra før. Da byttes ingenting, og det går en uke til neste gang.
 function bilLikt(k,u){const x=BILX.get(k);if(!x)return false;const lik=x[3]?x[3]===bilMerke(u):BILI.get(k)?.src===u;if(lik&&!x[3]&&u.length>=6e4&&BILPAKK.test(k)){bilGjem(k,u);return true}if(lik){x[2]=Date.now();x[3]=bilMerke(u);bilEndret=true;bilSnart()}return lik}

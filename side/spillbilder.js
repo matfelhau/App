@@ -1,6 +1,6 @@
 /* Dine egne bilder på siden for et spill: vinduet for å velge toppbilde, toppbildet som bytter av seg selv, bildene i ruta til venstre, og linjen som følger med når du ruller. Settes inn foran start.js av build.py. */
 // store.sider[spill].skift er true eller false når du har valgt om toppbildet skal bytte. Uten valg bytter det når du ikke har valgt et bilde selv.
-const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map,SKFEIL=new Set;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
+const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map,SKLES=new Map,SKFEIL=new Set;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
 // Bildene av spillet, det nyeste først. De ligger også klare for det store bildet, så piltastene går gjennom dem.
 function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n===x.n&&(!sgDatoInne||b.t<=Date.now()));SBB=sbBunker(SBV);return SBV}
 const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
@@ -11,17 +11,22 @@ function sgSkift(x){
 const sgFest=(x,S)=>`<div class="sgfl" id="sgfl" inert><div>${spillIko(x)}<b class="el">${esc(visX(x))}</b><span class="m">${x.min>=1?spillTid(x):''}</span><nav aria-label="Parts of the page">${sgFaneRad(S,false)}</nav>${x.v||x.s!=='ikke'?spillKnapp(x):''}</div></div>`;
 const sgAlbum=()=>`<div class="sgx"><button class="sbk" data-do="sgfane" data-id="bilder" data-sb="${SBV[0].id}" aria-label="Show your pictures from this game"><i>${ic(SBV[0].sky?'globe':'image')}</i></button><p class="m">${stor1(sbDag(SBV[0].t,true))}, ${sbKlokke(SBV[0].t)}</p></div>`;
 
-// Et bilde fra et spill kan være flere megabyte, så det gjøres mindre før det brukes. Ingenting lagres.
-async function skBilde(b){
-  if(SKB.has(b.id))return SKB.get(b.id);const u=await desk.fs.readFile('stortbilde:'+b.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const i=new Image;i.src=u;await i.decode();const s=Math.min(1,1600/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+// Et bilde fra et spill kan være flere megabyte, så det gjøres mindre før det brukes. Ingenting lagres. De tre som sist var i bruk, står igjen når du går ut av siden, så toppbildet er der når du kommer tilbake.
+// Tegnes siden på nytt mens bildet leses, venter begge på den samme lesingen.
+function skBilde(b){
+  const h=SKB.get(b.id);if(h){SKB.delete(b.id);SKB.set(b.id,h);return Promise.resolve(h)}
+  if(!SKLES.has(b.id))SKLES.set(b.id,skLesInn(b).finally(()=>SKLES.delete(b.id)));return SKLES.get(b.id);
+}
+async function skLesInn(b){
+  const u=await desk.fs.readFile('stortbilde:'+b.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u))throw Error('bilde');const i=new Image;i.src=u;await i.decode();const s=Math.min(1,1600/i.naturalWidth),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);
   SKB.set(b.id,c);if(SKB.size>SKMAKS+1)SKB.delete(SKB.keys().next().value);return c;
 }
 const skRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let skGang=0; // går bare mens siden for et spill er åpen
 // Settes inn etter hver tegning, så bildet ikke forsvinner når tallene på siden er nye.
 function settSkift(){
-  sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;return}
-  sgMndSynlig();const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
+  sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){while(SKB.size>3)SKB.delete(SKB.keys().next().value);skNaa=null;return}
+  const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
   if(he&&skStart(medNavn(sideNavn))){skVis(false);skGang=setInterval(skNeste,1e3)}
 }
 // Hvor mange bilder toppbildet bytter mellom nå.

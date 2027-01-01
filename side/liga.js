@@ -85,3 +85,8 @@ document.addEventListener('keydown',e=>{
   const p=e.target.closest?.('.plk');if(!p||e.ctrlKey||e.altKey||e.metaKey)return;const A=[...p.parentElement.querySelectorAll('.plk')],i=A.indexOf(p),n=A[{ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:A.length-1}[e.key]];
   if(e.key.startsWith('Arrow')&&/Left|Right/.test(e.key)||n)e.preventDefault();if(!n)return;for(const q of A)q.tabIndex=q===n?0:-1;n.focus({preventScroll:true});
 });
+// Page Up og Page Down på navnet til uka går én uke bakover eller fram, i samme rekkefølge som i listen.
+document.addEventListener('keydown',e=>{
+  const d={PageUp:1,PageDown:-1}[e.key];if(!d||e.target.id!=='lgb'||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  const l=lgApp?appLiga():liga();if(!l)return;const U=['',...[...l.hist].reverse().map(h=>h.u),...(l.app?[]:[ifjor(l)?.u].filter(Boolean))],u=U[Math.max(0,U.indexOf(lgUke))+d];if(u!==undefined)LIGDO.lguke(u);
+});
