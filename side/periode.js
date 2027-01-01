@@ -17,10 +17,10 @@ function fastPeri(v){
 }
 const valgtPeri=()=>{if(!peri)return null;if(peri.v)return fastPeri(peri.v)||(peri.fra?peri:null);const nå=key(Date.now());return peri.m&&peri.m>=nå.slice(0,7)?{...peri,til:nå}:peri},pB=()=>{const p=valgtPeri();return p?-until(p.til):0};
 const len=()=>{const p=valgtPeri();return p?until(p.til)-until(p.fra)+1:per||Math.max(7,age()+1)};
-// Med to like år i navnet står året bare én gang, og i år står det ikke.
+// Med to like år i navnet står året bare én gang. Det står ikke for dager i år, eller i fjor når de er ferske (medAar).
 function pspenn(a,b){
-  const A=from(a),B=from(b),å=B.getFullYear()===new Date().getFullYear()&&A.getFullYear()===B.getFullYear()?{}:{year:'numeric'};
-  return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,year:'numeric'}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
+  const A=from(a),B=from(b),å=medAar(A);
+  return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,...å}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
 }
 const plab=()=>{if(haAar&&page==='spill'&&!sideNavn)return haAar;const p=valgtPeri();return!p?per||page!=='spill'?PER.find(q=>q[0]===per)?.[1]||`Last ${per} days`:'Since you started':p.v?p.v==='aar'&&page==='spill'?'Since 1 January':FASTPER[p.v]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>{const p=valgtPeri();return!p?plab().toLowerCase():p.v?lav0(plab()):plab()};
 // Forrige periode vises bare når det finnes målinger for hele den perioden.

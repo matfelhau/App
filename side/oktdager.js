@@ -2,7 +2,7 @@
 // langVis er '' (øktene) eller 'dager'. oaFarge er hva fargen i årskalenderen viser: 'timer', 'start' eller 'spill'. oaTre er true når dagene med alle tre lyser.
 let langVis='',oaFarge='timer',oaTre=false;try{oaFarge=localStorage.getItem('altmulig-oafarge')||'timer'}catch{}
 const langVelger=()=>`<div class="ss" role="group" aria-label="Show the longest">${[['','Sessions'],['dager','Days']].map(([k,t])=>`<button data-do="langvis" data-id="${k}" aria-pressed="${langVis===k}">${t}</button>`).join('')}</div>`;
-const odDag=(k,o={weekday:'short',...SH})=>fmt(from(k),{...o,...(k.startsWith(iAar())?{}:{year:'numeric'})});
+const odDag=(k,o={weekday:'short',...SH})=>fmt(from(k),{...o,...medAar(from(k))});
 // En flate med bildet av spillet. st er den store linjen, og o og u er de små over og under.
 const odFlate=(k,n,st,u,o='',c='')=>{const x=medNavn(n);VIST.set(x.id,x);return`<button class="odb ${c}" data-do="ugdag" data-id="${k}" style="--t:${spillTone(x)}">${spillPynt(x)}<span>${o?`<span>${o}</span>`:''}<strong>${st}</strong><span class="el">${u}</span></span></button>`};
 /* ---------- Longest, Days ---------- */
