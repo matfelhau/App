@@ -309,13 +309,13 @@ function feltSkadet(d,K){
 }
 // Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
 const feltGrupper={
-  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
+  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige snarny',
   tekst:'aisyn aivis dagfest diskkopi farge idepanel kmnd kortsort kosort lagvis meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam topp',
   liste:'aistopp diskforr diskmer egettall fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'koaar pauser soner',
-  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
 const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
@@ -611,7 +611,8 @@ async function load(){
 let startKø=null;
 // Svarer true når dataene ligger på disken, ellers false.
 // Andelene i et fond lagres nøyaktig. Ellers ville kursen flyttet seg litt hver gang fila leses inn.
-function lagreTekst(s){const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u)));return JSON.stringify(s,function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v})}
+// Lister, dager og sanger der alle tall alt er runde, skrives uten å spørre for hvert tall. Teksten blir nøyaktig den samme.
+function lagreTekst(s){const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u))),rund=function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v},hel=(v,maks)=>{if(typeof v==='number')return Number.isInteger(v)&&v<maks&&v>-maks;if(!v||typeof v!=='object')return true;if(Array.isArray(v)){for(let i=0;i<v.length;i++)if(!hel(v[i],9e9))return false;return true}for(const k in v)if(!hel(v[k],k==='2'||k==='3'?9e9:9e13))return false;return true},tekst=v=>hel(v,9e13)?JSON.stringify(v):JSON.stringify(v,rund),R=[];for(const k of Object.keys(s)){const v=s[k],delt=v&&typeof v==='object'&&!v.toJSON,t=delt&&k==='days'&&!Array.isArray(v)?'{'+Object.keys(v).flatMap(d=>{const t=tekst(v[d]);return t===undefined?[]:[JSON.stringify(d)+':'+t]}).join(',')+'}':delt&&k==='lister'&&Array.isArray(v)?'['+v.map(l=>tekst(l)??'null').join(',')+']':tekst(v);if(t!==undefined)R.push(JSON.stringify(k)+':'+t)}return'{'+R.join(',')+'}'}
 function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();
   if(startKø){
     startKø.klar();

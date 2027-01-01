@@ -40,5 +40,5 @@ const aiStille=(id,t)=>{const r=AINAA?.L.find(r=>r.id===id);return t<=(store.aip
 // Hva en økt er, sagt på ett sted: navnet, tegnet på merket og prikken i menyen. Blå jobber, oransje står fast til du svarer, og resten har ingen prikk. Et svar du ikke har lest, har mørk tittel, som ulest post.
 const AIMERKE={vent:['Needs you','hand','tkpv'],jobb:['Working','','tkpj'],tur:['Your turn','message-circle','tkpu'],stopp:['No answer','circle-x',''],selv:['Checks by itself','clock',''],lest:['Done','check',''],lagt:['Paused','pause',''],ok:['Done','check','']};
 // Venter økta på deg? Tallet i menyen, For you, Next og prosjektene spør her, så de alltid er like mange som de oransje prikkene.
-const aiVenter=r=>aiKol(r)==='vent';
+const aiVenter=r=>aiKol(r)==='vent'||rsSpor(r);
 const AIPADO={aipause:aiPause,aividere:id=>{aiPauseAv(id);acApne(id)}};

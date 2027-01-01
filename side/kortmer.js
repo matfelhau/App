@@ -91,7 +91,7 @@ function kortMerNavn(s,g,n){
   for(const k of Object.keys(s.ksett||{})){const i=k.indexOf(':')+1;if(k.slice(i)===g){s.ksett[k.slice(0,i)+n]??=s.ksett[k];delete s.ksett[k]}}
 }
 addEventListener('hashchange',()=>{ksApen=false;ktoAlt=''});
-const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,kortPlass(t,n),true)},
+const KMRDO={kmndvis:k=>{if(k)store.kmnd=k;else delete store.kmnd;if(loaded)save();draw()},kplass:id=>{const[t,n]=JSON.parse(id),v='plass'+id;if(tittVed===v&&tittFast)return tittBort();tittVis(trykket,v,medBuf(()=>kortPlass(t,n)),true)},
   mbytt:mByttMeny,kvmnd:()=>krFane('mnd'),kgjemte:()=>{ksApen=!ksApen;draw()},
   kvisigjen:n=>{const før=store.kskjul;store.kskjul=før.filter(x=>x!==n);undone=tilFør({kskjul:før});save();draw();say(`The ${vis(n)} card is back.`,true)},ktoalt:k=>{ktoAlt=ktoAlt===k?'':k;draw()},
   mndspill:mndSett,mndmer:()=>{const b=trykket,ym=mNaa(),x=mKort(ym),r=b.getBoundingClientRect();meny(samling(ym).filter(q=>q.m>=1).slice(0,20).map(q=>[ico(q.n),vis(q.n),()=>mndSett(q.n),{h:dur(q.m),valgt:q.n===x.n}]),r.left,r.bottom+4)}};

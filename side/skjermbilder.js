@@ -1,6 +1,6 @@
 /* Screenshots: alle skjermbildene på ett sted. Settes inn foran start.js av build.py. */
 // Hovedprogrammet gir [id, kilde, hint, tid, i skyen]. Siden får aldri vite hvor filene ligger, og kan bare vise dem.
-let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false;
+let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false,sbFeil='';
 // store.bild={nøkkel på innholdet: {i:id, b:størrelse, f:1 når det er favoritt, n:'navn', h:1 når det er skjult, s:når det sist ble borte}}. store.sbkol er rutene i bredden, og store.sbsett tiden på det nyeste bildet du har sett.
 // sbBunke er bunken som er bredt ut, sbAlle det som vises helt, sbBare 'fav' eller 'skjult', og sbNyFra tiden bildene må være nyere enn for å hete New.
 let sbBunke='',sbBare='',sbNyFra=null,SBV=[],SBB=[],SBG=[];const sbAlle=new Set,sbValgt=new Set,SBN=new Map,SBR=new Map,SBM=new Map;
@@ -20,7 +20,7 @@ function sbListe(){
 }
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
-  try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
+  try{const t=await desk.fs.readFile('skjermbilder:','utf8'),feilet=sbFeil;sbFeil='';if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}else if(feilet)nytt=true}catch(e){if(!SB||sbFeil){SB=[];sbFeil=grunn(e);sbNr++;nytt=true}console.warn(e)}
   sbHenter=false;if(['ferdig','samlekort','okt','kveld','challenges'].includes(page)&&nytt||(page==='spill'||page==='clips')&&nytt||clBilder()||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
@@ -61,7 +61,7 @@ async function sbKjenn(){
 async function sbNoter(I,o,tekst){
   if(venterPåFil())return 0;const st=store,H=[];for(const id of I){const h=await sbNokkel(id);if(store!==st)return 0;if(h)H.push([id,h])}if(!H.length){say('MAYA needs the file to remember this picture. If it is in the cloud, open it once first.');return 0}
   const før=store.bild,ny={...før};for(const[id,h]of H){const r={...(ny[h]||{i:id,b:SB.find(x=>x[0]===id)?.[5]}),...o};for(const k of['f','n','h'])if(!r[k])delete r[k];if(r.f||r.n||r.h)ny[h]=r;else delete ny[h];SBR.set(id,h);for(const x of SB)if(SBN.get(x[0])===h)SBR.set(x[0],h)}
-  store.bild=ny;if(tekst)undone=tilFør({bild:før});save();if('h'in o)glBort();draw();if(tekst)say(tekst(H.length),true);return H.length;
+  store.bild=ny;if(tekst)undone=tilFør({bild:før});save();if('h'in o){glBort();draw()}else if($('dlg').open){sbHold='-';draw()}else{const e=document.querySelector(`.sbw .sbo:has([data-sb="${I[0]}"]:hover)`)||document.querySelector(`.sbw .sbo:has([data-sb="${I[0]}"])`);sbHold=e?.dataset.bunke||'-';sbGli(draw)}sbHold='';if(tekst)say(tekst(H.length),true);return H.length;
 }
 
 /* En bunke er bildene fra én økt. Bilder uten en økt ligger sammen per dag. */
@@ -93,13 +93,30 @@ function sbPanel(b){
   return`<div class="sbp"><div>${spillIko(medNavn(b.n))}<b class="el">${esc(visX(b))}</b><span class="m">${d}, ${sbKlokke(x.t)}${L.length>1?` to ${sbKlokke(y.t)}`:''}</span><button class="bt" data-do="sbbred" data-id="">Close</button></div><div class="sbpg">${(alle?R:R.slice(0,20)).map(r=>sbRute(r,{klokke:true})).join('')}</div>${alle?'':`<button class="bt" data-do="sballe" data-id="${esc(b.id)}">Show all ${nf(L.length)}</button>`}</div>`;
 }
 // Kommer eller forsvinner det bilder over det du ser på, blir det du ser på, stående. Står siden øverst, ser du de nye med en gang.
-let sbSted=null,sbStedNr=-1;
+// sbHold er ruta du nettopp satte stjerne på. Den første stjernen lager en egen rad øverst, og da skal ruta bli under musa.
+let sbSted=null,sbStedNr=-1,sbHold='';
 function sbMerkSted(){
-  sbSted=null;const samme=sbStedNr===sbNr;sbStedNr=sbNr;const m=faRuller();if(samme||!clBilder()||!m?.scrollTop||!document.querySelector('.sbw'))return;
-  const o=m===document.scrollingElement?0:m.getBoundingClientRect().top;sbSted=[];for(const e of document.querySelectorAll('.sbw .sbo[data-bunke]')){const r=e.getBoundingClientRect(),y=glSkyv(e);if(!r.height||r.bottom-y<o)continue;sbSted.push([e.dataset.bunke,r.top-y]);if(sbSted.length>40)break}
+  sbSted=null;const samme=sbStedNr===sbNr&&!sbHold;sbStedNr=sbNr;const m=faRuller();if(samme||!clBilder()||!m?.scrollTop||!document.querySelector('.sbw'))return;
+  const o=m===document.scrollingElement?0:m.getBoundingClientRect().top;sbSted=[];for(const e of document.querySelectorAll('.sbw .sbo[data-bunke]')){const r=e.getBoundingClientRect(),y=glSkyv(e)+sbSkyv(e.closest('section'));if(!r.height||r.bottom-y<o)continue;sbSted.push([e.dataset.bunke,r.top-y]);if(sbSted.length>40&&!sbHold)break}
+  sbSted.sort((a,b)=>(b[0]===sbHold)-(a[0]===sbHold));
 }
 function sbTilSted(){const S=sbSted;sbSted=null;if(!S)return;const N=new Map;for(const e of document.querySelectorAll('.sbw .sbo[data-bunke]'))N.has(e.dataset.bunke)||N.set(e.dataset.bunke,e);
   const s=S.find(s=>N.has(s[0]));if(!s)return;for(let i=0;i<3;i++){const d=N.get(s[0]).getBoundingClientRect().top-s[1];if(Math.abs(d)<1)return;faRuller().scrollBy({top:d,behavior:'instant'})}}
+// Et panel eller en rad som kommer inn midt på siden, folder seg ut, og det under glir ned i samme takt. Er det borte, glir det opp igjen. Plassen til en rute regnes fra avsnittet den står i, som glir selv.
+// sek er avsnittene, rad det i dem som flytter seg, og panel det som folder seg ut. hold gir det du trykket på, som blir stående under musa. Brukes også i Stats og PC time.
+const sbSkyv=e=>parseFloat((e?getComputedStyle(e).translate:'').split(' ')[1])||0;
+function glFold(tegn,{sek,rad,panel,hold}){
+  const y0=hold?.()?.getBoundingClientRect().top,rolig=glRolig(),les=(i=0)=>new Map(glAlle(sek).map(s=>[s.id||s.dataset.alsg||s.className+i++,{s,y:s.getBoundingClientRect().top,R:(rad?glAlle(rad,s):[]).map(e=>[e,e.getBoundingClientRect()]),p:panel?s.querySelector(panel):null,pn:s.querySelector('[aria-expanded=true],[aria-pressed=true]')?.dataset.id}])),F=rolig?null:les();tegn();
+  const e0=y0!==undefined&&hold(),d0=e0?e0.getBoundingClientRect().top-y0:0;if(Math.abs(d0)>=1)faRuller().scrollBy({top:d0,behavior:'instant'});if(rolig)return;
+  const P=[],px=d=>`0 ${Math.max(-innerHeight,Math.min(innerHeight,d||0))}px`,D=new Map,gli=(e,d)=>{if(Math.abs(d)>=1){D.set(e,d);P.push([e,[{translate:px(d)},{translate:'0 0'}]])}},ut=(e,d)=>P.push([e,[{clipPath:'inset(0 0 100% 0)',translate:px(d)},{clipPath:'inset(0)',translate:'0 0'}]]);
+  for(const[k,n]of les()){const f=F.get(k);if(!f){ut(n.s);continue}gli(n.s,f.y-n.y);n.R.forEach(([e,r],i)=>{const g=f.R[i]?.[1];if(g&&(glSynlig(r)||glSynlig(g)))gli(e,g.top-f.y-r.top+n.y)});
+    // Panelet følger raden det hører til.
+    if(n.p&&!(f.p&&n.pn===f.pn))ut(n.p,D.get(n.p.previousElementSibling));
+    // Det som glir inn nedenfra, kuttes ikke av avsnittet sitt, og går ikke over streken under det.
+    if(f.p||n.p){n.s.style.contentVisibility='visible';n.s.style.borderBottomColor='#0000';setTimeout(()=>{n.s.style.contentVisibility=n.s.style.borderBottomColor=''},320)}}
+  for(const[e,K]of P)glSpill(e,K,{duration:300,easing:GLSTOR});
+}
+const sbGli=tegn=>glFold(tegn,{sek:'.sbw>div>section',rad:'.sbg>:not(.sbp),.skr>:not(.sbp)',panel:'.sbp'});
 // Bildene som er framme på Clips, er sett.
 function sbSett(L){if(!own||!loaded||!SB)return;sbNyFra??=store.sbsett??Infinity;const m=Math.max(0,...L.map(x=>x.t));if(m>(store.sbsett??0)){store.sbsett=m;save()}}
 // Vises på Clips når Screenshots er valgt. Søket og spillene står på linjen over, i klippside.js.
@@ -107,21 +124,21 @@ function skjermside(){
   sbMerkSted();sbSok=oqSok.trim();sbSpill=oqSpill;hentSkjerm();sbTegnet=sbTegn();SBT.clear();SBM.clear();const{L,H,ute}=sbListe();if(sbBare==='skjult'&&!H.length)sbBare='';
   sbSett(L);
   moLag(L);const skj=sbBare==='skjult',mo=!skj&&sbkV==='mo'&&MO.size>0,alle=skj?H:mo?L.filter(x=>MO.has(x.id)):L,T=new Map;for(const x of alle)T.set(x.n,(T.get(x.n)||0)+1);const spill=[...T].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]);if(!T.has(sbSpill))sbSpill='';
-  SBV=alle.filter(x=>(!sbSpill||x.n===sbSpill)&&(!sbSok||sbPasser(x)));const har=new Set(SBV.map(x=>x.id));for(const i of sbValgt)if(!har.has(i))sbValgt.delete(i);
+  sbHel=null;SBV=alle.filter(x=>(!sbSpill||x.n===sbSpill)&&(!sbSok||sbPasser(x)));const har=new Set(SBV.map(x=>x.id));for(const i of sbValgt)if(!har.has(i))sbValgt.delete(i);
   const k=sbKol();
   SBB=sbBunker(SBV);const uke=+dayAt((new Date().getDay()+6)%7),mnd=key(Date.now()).slice(0,7);SBG=[];const E=skj||mo?[]:[...SBB.map(b=>({...b,t:b.L[0].t})),...sbUten([...L,...H])].sort((a,b)=>b.t-a.t);for(const b of E){const t=b.t,id=t>=uke?'uke':key(t).slice(0,7);let g=SBG.at(-1);if(g?.id!==id)SBG.push(g={id,ut:id==='uke'?'This week':(id===mnd&&SBG.length?'Earlier in ':'')+fmt(t,{month:'long',...(new Date(t).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}),B:[]});const f=g.B.at(-1);if(b.U&&f?.U&&f.U.length+b.U.length<=40)f.U.push(...b.U);else g.B.push(b)}
   const uten=B=>add(B.map(b=>b.U?.length||0)),ord=B=>B.every(b=>b.s)?fl(B.length,'session'):fl(new Set(B.map(b=>b.id[0]==='d'?b.id.slice(1,11):key(b.s.s))).size,'day');
   const om=A=>{const B=A.filter(b=>!b.U),u=uten(A);return B.length?`${fl(add(B.map(b=>b.L.length)),'picture')} from ${ord(B)}${u?`, ${fl(u,'session')} without`:''}`:`${fl(u,'session')} without pictures`};
   const bunke=b=>{if(b.U)return sbUtenRute(b);const L=[...b.L].reverse(),x=b.L[0],en=L.length<2,ap=sbBunke===b.id;return`<div class="sbt" data-rute="${esc(b.id)}">${sbRute({id:b.id,L},{bunke:true})}<button class="sbc" ${en?`data-do="sbapne" data-id="${x.id}" tabindex="-1"`:`data-do="sbbred" data-id="${esc(b.id)}" aria-expanded="${ap}"`}>${spillIko(medNavn(b.n))}<span><b class="el">${esc(visX(b))}</b><span class="m el">${sbNaar(x.t)}</span></span><span class="m">${fl(L.length,'picture')}</span></button></div>${ap&&!en?sbPanel(b):''}`};
   const del=g=>{const M=2*k,vis=sbAlle.has(g.id)||g.B.length<=M?g.B:g.B.slice(0,M-1),r=g.B.slice(vis.length);return`<section id="sb-${g.id}">${hdr(g.ut,om(g.B))}<div class="sbg">${vis.map(bunke).join('')}${r.length?`<div class="sbt"><div class="sbo"><button class="sbk sbmer" data-do="sballe" data-id="${g.id}" ${(q=>q?`data-sb="${q.L[0].id}"`:'')(r.find(b=>!b.U))} aria-label="Show all from ${esc(g.ut)}"><i></i><b>+${nf(r.length)}</b></button></div><button class="sbc" data-do="sballe" data-id="${g.id}" tabindex="-1"><span><b>Show all</b></span><span class="m">${r.every(b=>b.s||b.U)?fl(add(r.map(b=>b.U?b.U.length:1)),'session'):nf(r.length)+' more'}</span></button></div>`:''}</div></section>`};
-  const F=skj||mo?[]:SBV.filter(x=>x.f),fAlle=sbBare==='fav',fav=F.length?`<section>${hdr('Starred',fl(F.length,'picture'),F.length>6?`<button class="bt" data-do="sbfav">${fAlle?'Show fewer':'See all'}</button>`:'')}<div class="sbg sbfa">${(fAlle?F:F.slice(0,6)).map(x=>sbRute({id:'f'+x.id,L:[x]},{ring:false})).join('')}</div></section>`:'';
+  const F=skj||mo?[]:SBV.filter(x=>x.f),fAlle=sbBare==='fav',fav=F.length?`<section id="sb-fav">${hdr('Starred',fl(F.length,'picture'),F.length>6?`<button class="bt" data-do="sbfav">${fAlle?'Show fewer':'See all'}</button>`:'')}<div class="sbg sbfa">${(fAlle?F:F.slice(0,6)).map(x=>sbRute({id:'f'+x.id,L:[x]},{ring:false})).join('')}</div></section>`:'';
   const i=spill.indexOf(sbSpill),V=i>4?[...spill.slice(0,4),sbSpill]:spill.slice(0,5),knapp=(n,t,a,ik)=>`<button class="bt${sbSpill===n?' bk':''}" data-do="sbspill" data-id="${esc(n)}" aria-pressed="${sbSpill===n}">${ik}<span class="el">${t}</span><span class="sba">${nf(a)}</span></button>`;
   const knapper=()=>knapp('','All games',alle.length,'')+V.map(n=>knapp(n,esc(n),T.get(n),spillIko(medNavn(n)))).join('')+(spill.length>V.length?`<button class="bt" data-do="sbflere" aria-haspopup="menu">More${ic('chevron-down')}</button>`:'');
   const kal=sbkV==='1'&&!skj&&(!!sbSok||sbkMnd().length>0),rad=skj?spill.length>1?`<section class="sbrad sbspr"><div>${knapper()}</div></section>`:'':alle.length||gameSess().length?`<section class="sbrad sbsokr">${sbkVelger(kal?'1':mo?'mo':'')}${kal||mo?'':`<label class="sbutb"><input type="checkbox" class="sw" role="switch" id="sbuten" ${store.sbuten===true?'checked':''}>Sessions without pictures</label>`}${sideB()>1000&&!kal?`<label class="sbz">${ic('layout-grid')}<input type="range" id="sbz" min="3" max="6" value="${9-(store.sbkol||4)}" aria-label="Size of the pictures">${ic('square')}</label>`:''}</section>`:'';
 
   const M=SBG.filter(g=>g.id.length===7&&g.B.some(b=>!b.U)),aar=new Set(M.map(g=>g.id.slice(0,4))),hopp=M.length>24?M.filter((g,i)=>!i||g.id.slice(0,4)!==M[i-1].id.slice(0,4)):M,har2=!kal&&!mo&&hopp.length>2;
   const skjult=skj?`<section>${hdr('Hidden pictures','They are only hidden here. The files are where they were',`<button class="bt" data-do="sbtilbake">Back to Screenshots</button>`)}<div class="sbg">${SBV.map(x=>`<div class="sbt" data-rute="h${x.id}">${sbRute({id:'h'+x.id,L:[x]})}<div class="sbc">${spillIko(medNavn(x.n))}<span><b class="el">${esc(visX(x))}</b><span class="m el">${sbNaar(x.t)}</span></span></div></div>`).join('')}</div></section>`:'';
-  const tom=SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
+  const tom=sbFeil?`<section>${tomSide('image','Your screenshots can’t be read right now',esc(stor1(sbFeil)))}</section>`:SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
   const rest=ute&&!skj?`<section class="srad"><div><b>${fl(ute,'picture')} from Windows ${ute===1?'is':'are'} not from a game</b><span class="m">They may be private, so they are left out until you turn them on.</span></div><button class="bt" data-do="sbvanlige">Show them too</button></section>`:'';
   return`${rad}<div class="sbw${har2?' har2':''}" style="--k:${k}"><div>${skjult||(kal?sbkSide():sbSok&&!SBV.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="sbsokalt">Show everything</button></p>`:mo?moSide(k):fav+SBG.map(del).join(''))||tom}${rest}</div>${har2?`<nav class="sbd" aria-label="Go to month">${hopp.map((g,i)=>{const y=g.id.slice(0,4),ny=aar.size>1&&(!i||hopp[i-1].id.slice(0,4)!==y);if(M.length>24)return`<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${y}">${y}</button>`;return`${ny?`<b>${y}</b>`:''}<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${fmt(from(g.id+'-01'),{month:'long',year:'numeric'})}">${fmt(from(g.id+'-01'),{month:'short'})}</button>`}).join('')}</nav>`:''}</div>${sbLinje()}`;
 }
@@ -150,8 +167,8 @@ function settSkjerm(){
 // Små utgaver hentes to om gangen, bare for det som er nær skjermen, og aldri mens et spill er foran.
 function sbKjor(){
   if(playing()){if(SBK.length)setTimeout(sbKjor,5e3);return}
-  while(sbJobb<2&&SBK.length){const e=SBK.shift(),id=e.dataset.sb;if(!e.synes||!e.isConnected)continue;if(SBI.has(id)){sbHent(e);continue}sbJobb++;
-    desk.fs.readFile('litebilde:'+id).then(async u=>{if(!/^data:image\/jpeg;base64,/.test(u)){e.dataset.tom=id;return}const i=new Image;i.alt='';i.draggable=false;i.src=u;await i.decode();SBI.set(id,i);for(const m of document.querySelectorAll(`[data-sb="${id}"]`))sbFyll(m,i);
+  while(sbJobb<2&&SBK.length){const e=SBK.shift(),id=e.dataset.sb;if(e.forut?!e.forut():!e.synes||!e.isConnected)continue;if(SBI.has(id)){sbHent(e);continue}sbJobb++;
+    desk.fs.readFile('litebilde:'+id).then(async u=>{if(!/^data:image\/jpeg;base64,/.test(u)){e.dataset.tom=id;return}const i=new Image;i.alt='';i.draggable=false;i.src=u;await i.decode();SBI.set(id,i);for(const m of document.querySelectorAll(`[data-sb="${id}"]`)){sbFyll(m,i);if(!glRolig())m.querySelector('img').classList.add('bhinn')}sbLiten(id);
       if(SBI.size>240)for(const k of SBI.keys()){if(SBI.size<=180)break;const B=[...document.querySelectorAll(`[data-sb="${k}"]`)];if(B.some(b=>b.synes))continue;SBI.delete(k);for(const b of B){b.firstElementChild.innerHTML=ic('image');delete b.dataset.vist}}}).catch(()=>{e.dataset.tom=id}).finally(()=>{sbJobb--;sbKjor()})}
 }
 // Bla i en bunke ved å dra musen over den, eller med piltastene når den har fokus.
@@ -179,17 +196,23 @@ let sbDet=false;
 const sbStripe=b=>{const i=SBB.indexOf(b),ute=b.L.length>1,N=ute?5:6,f=Math.max(0,Math.min(i-2,SBB.length-N)),dag=q=>fmt(q.L[0].t,{weekday:'short',day:'numeric'}),bilde=x=>`<span class="sbk" data-sb="${x.id}"><i>${ic('image')}</i></span>`,her=SBV[sbApen];
   return SBB.slice(f,f+N).map(q=>{if(q!==b||!ute)return`<button data-do="sbkveld" data-id="${esc(q.id)}" ${q===b?'aria-current="true"':''} aria-label="${esc(visX(q))}, ${sbDag(q.L[0].t,true)}, ${fl(q.L.length,'picture')}">${bilde(q===b?her:q.L[0])}<span><span>${dag(q)}</span><span>${nf(q.L.length)}</span></span></button>`;
     const k=Math.max(0,Math.min(q.L.indexOf(her)-1,q.L.length-4)),V=q.L.slice(k,k+4);return`<div class="sbut" role="group" aria-label="${esc(visX(q))}, ${sbDag(q.L[0].t,true)}"><div>${V.map(x=>`<button data-do="sbapne" data-id="${esc(x.id)}" ${x===her?'aria-current="true"':''} aria-label="Picture ${q.L.length-q.L.indexOf(x)} of ${q.L.length}, ${sbKlokke(x.t)}">${bilde(x)}</button>`).join('')}</div><span><span>${dag(q)}</span><span>${nf(q.L.length)}</span></span></div>`}).join('')};
-let sbSistVist=0;
+let sbSistVist=0,sbTekstT=0;
+// De to neste til hver side hentes på forhånd, så bildet er der når du blar. Er du alt forbi, hentes det ikke.
+function sbForut(i){for(const j of[i,i+1,i-1,i+2,i-2]){const x=SBV[j];if(!x||x.sky&&j!==i||SBI.has(x.id)||SBK.some(e=>e.forut&&e.dataset.sb===x.id))continue;const e=document.createElement('span');e.innerHTML='<i></i>';e.dataset.sb=x.id;e.forut=()=>$('dlg').open&&!!$('sbv')&&Math.abs(SBV.indexOf(x)-sbApen)<3;SBK.push(e)}}
+// Det lille bildet kom etter at du åpnet det store. Det står til det store er lest.
+function sbLiten(id){const s=$('sbs');if(!s||SBV[sbApen]?.id!==id||s.dataset.vist===id)return;clearTimeout(sbTekstT);s.replaceChildren(SBI.get(id).cloneNode());s.dataset.vist=id}
 document.addEventListener('close',e=>{if(e.target.id==='dlg'&&!$('dlg').open)$('sbs')?.replaceChildren()},true); // et bilde i 4K tar mye minne, så det slippes når vinduet lukkes
 async function sbVis(i){
   const x=SBV[i];if(!x)return;sbApen=i;const ny=!$('sbv'),b=SBB.find(b=>b.L.includes(x));
   if(ny){sbDet=false;moLag(sbListe().L);$('dlg').innerHTML=`<div class="f sbv" id="sbv"><div class="sbs" id="sbs"></div><div class="mon" id="mon" hidden></div><label class="sbnv">${ic('pencil')}<input class="in" id="sbnavn" maxlength="80" placeholder="Give it a name" aria-label="Name of the picture" autocomplete="off"></label><dl class="sbdt" id="sbdt" hidden></dl><div class="sbst" id="sbst"></div><div class="sbf"><div><button class="el" id="sbn" data-do="sbdet" aria-expanded="false" title="About this picture"></button><span class="m el" id="sbt"></span></div><button class="bt ikon sbhj2" id="sbhj" data-do="sbhjerte2" aria-label="Star" title="Star">${ic('star')}</button><button class="bt" id="sbkp" data-do="sbkopi2">${ic('copy')}<span>Copy</span></button><button class="bt" id="sbm" data-do="sbmappe">Show in folder</button><button class="bt ikon" id="sbsl" data-do="sbslett2" aria-label="Delete" title="Delete">${ic('trash-2')}</button><button class="bt ikon" id="sbf" data-do="sbforrige" aria-label="Newer picture" title="Newer picture">${ic('chevron-left')}</button><button class="bt ikon" id="sbe" data-do="sbneste" aria-label="Older picture" title="Older picture">${ic('chevron-right')}</button><button class="bt bk" data-do="close">Close</button></div></div>`}
   const t=sbTimer(x),N=b.L.length;$('sbn').textContent=x.n;$('sbt').textContent=`${stor1(sbDag(x.t,true))} at ${sbKlokke(x.t)}${t?', '+t:''}${N>1?`, ${N-b.L.indexOf(x)} of ${N} from this ${b.s?'session':'day'}`:''}${x.gjett?`, taken while you played`:x.n===x.k||t?'':`, from ${x.k}`}`;$('sbf').disabled=!i;$('sbe').disabled=i===SBV.length-1;$('sbhj').setAttribute('aria-pressed',x.f);$('sbkp').lastElementChild.textContent='Copy';
-  const inn=$('sbnavn');inn.value=x.navn;inn.dataset.id=x.id;$('sbst').hidden=SBB.length<2;$('sbst').innerHTML=SBB.length<2?'':sbStripe(b);for(const q of $('sbst').querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbKjor();sbOm(x,b);moRad(x);
-  const liten=SBI.get(x.id);if(liten)$('sbs').replaceChildren(liten.cloneNode());else $('sbs').innerHTML=`<p>${x.sky?'Getting it from the cloud…':'Opening…'}</p>`;if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus()}
+  const inn=$('sbnavn');inn.value=x.navn;inn.dataset.id=x.id;$('sbst').hidden=SBB.length<2;$('sbst').innerHTML=SBB.length<2?'':sbStripe(b);for(const q of $('sbst').querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbForut(i);sbOm(x,b);moRad(x);
+  const liten=SBI.get(x.id);clearTimeout(sbTekstT);if(liten){$('sbs').replaceChildren(liten.cloneNode());$('sbs').dataset.vist=x.id}else{delete $('sbs').dataset.vist;const tekst=()=>{if(sbApen===i&&$('sbs')&&!$('sbs').dataset.vist)$('sbs').innerHTML=`<p>${x.sky?'Getting it from the cloud…':'Opening…'}</p>`};
+    // Bildet før står til det nye er klart. Ellers ble det svart mellom hvert bilde når du blar fort.
+    if(x.sky||!$('sbs').querySelector('img'))tekst();else sbTekstT=setTimeout(tekst,300)}if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus()}sbKjor();
   // Holder du pilen nede, leses bare det bildet du stopper på. Et bilde i 4K kan være over ti megabyte.
   const n=Date.now(),fort=n-sbSistVist<250;sbSistVist=n;if(fort){await new Promise(r=>setTimeout(r,160));if(sbApen!==i||sbSistVist!==n||!$('dlg').open)return}
-  let borte=true;try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u)){borte=!SB?.some(q=>q[0]===x.id);throw 0}borte=false;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${visX(x)}`;await k.decode();if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id){$('sbs').replaceChildren(k);sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id&&(borte||!liten))$('sbs').innerHTML='<p>Couldn’t open this picture. It may have been moved or deleted.</p>'}
+  let borte=true;try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u)){borte=!SB?.some(q=>q[0]===x.id);throw 0}borte=false;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${visX(x)}`;await k.decode();if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id){clearTimeout(sbTekstT);$('sbs').replaceChildren(k);$('sbs').dataset.vist=x.id;sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id&&(borte||!$('sbs').dataset.vist)){clearTimeout(sbTekstT);$('sbs').dataset.vist=x.id;$('sbs').innerHTML='<p>Couldn’t open this picture. It may have been moved or deleted.</p>'}}
 }
 async function sbOm(x,b,k=$('sbs')?.querySelector('img[alt]:not([alt=""])')){
   const e=$('sbdt');if(!e)return;if(!sbDet)e.hidden=true;$('sbn').setAttribute('aria-expanded',sbDet);if(!sbDet)return;let o={};try{o=JSON.parse(await desk.fs.readFile('bildeinfo:'+x.id))||{}}catch{}if(!$('sbdt')||!sbDet||SBV[sbApen]?.id!==x.id)return;
@@ -244,10 +267,12 @@ async function sbAapne(id){
   if(!clBilder())return;sbFinn(id)?GDO.sbapne(id):sbUkjent();
 }
 // Et bilde på linjen for kvelden kan være utenfor søket. Da blar du i alle bildene.
-const GDO={sbapne:id=>{if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
+// Fra Starred blar du bare i bildene med stjerne. Uten det går pilene videre til bilder uten.
+let sbHel=null;const sbFraStjerne=()=>{const s=!!trykket?.closest?.('.sbfa');if(s){sbHel??=SBV;SBV=sbHel.filter(x=>x.f);SBB=sbBunker(SBV)}else if(sbHel&&!trykket?.closest?.('#dlg')){SBV=sbHel;SBB=sbBunker(SBV);sbHel=null}};
+const GDO={sbapne:id=>{sbFraStjerne();if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
   sbhopp:id=>{sbTittVekk();$('sb-'+id)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},sbspill:n=>{sbSpill=oqSpill=n;sbBunke='';sbAlle.clear();draw()},
   sbflere:()=>{const T=new Map;for(const x of sbListe()[sbBare==='skjult'?'H':'L'])T.set(x.n,(T.get(x.n)||0)+1);const synes=new Set([...document.querySelectorAll('[data-do=sbspill]')].map(b=>b.dataset.id)),r=document.querySelector('[data-do=sbflere]').getBoundingClientRect();meny([...T].filter(([n])=>!synes.has(n)).sort((a,b)=>b[1]-a[1]).map(([n,a])=>[spillIko(medNavn(n)),n,()=>GDO.sbspill(n),{h:nf(a)}]),r.left,r.bottom+4)},
-  sbbred:id=>{sbBunke=sbBunke===id?'':id;draw()},sballe:id=>{sbAlle.add(id);draw()},sbfav:()=>{sbBare=sbBare==='fav'?'':'fav';draw()},sbtilbake:()=>{sbBare='';sbValgt.clear();draw()},
+  sbbred:id=>{sbBunke=sbBunke===id?'':id;sbGli(draw)},sballe:id=>{sbAlle.add(id);draw()},sbfav:()=>{sbBare=sbBare==='fav'?'':'fav';draw()},sbtilbake:()=>{sbBare='';sbValgt.clear();draw()},
   sbskjulte:()=>{sbBare='skjult';clGaa('bilde','')},
   sbring:id=>{const L=SBM.get(id)||[],av=L.every(x=>sbValgt.has(x.id));for(const x of L)av?sbValgt.delete(x.id):sbValgt.add(x.id);sbMerk()},sbnull:()=>{sbValgt.clear();sbMerk()},
   sbkopi:()=>{const I=SBV.filter(x=>sbValgt.has(x.id)).map(x=>x.id);sbKopier(I).then(()=>{sbValgt.clear();sbMerk();say(I.length===1?'Picture copied.':`${nf(I.length)} pictures copied. Paste them in a folder or a chat.`)},sbUkjent)},sbskjul:()=>sbGjem([...sbValgt]),sbslett:()=>sbSlettSpor(SBV.filter(x=>sbValgt.has(x.id)).map(x=>x.id)),sbslett2:()=>{const x=SBV[sbApen];if(x)sbSlettSpor([x.id],sbApen)},sbslettja:sbSlettNaa,

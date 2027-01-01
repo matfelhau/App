@@ -57,7 +57,8 @@ function koGjor(f,tekst=''){
   if(t){undone=u;say(t,true)}
   else if(!$('msg').hidden&&!$('undo').hidden){undone=null;say('')}
 }
-const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
+// Er køen full, tar spillet den siste plassen, og det som sto der, går til Later.
+const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q,...(koRom(q)?{}:{foer:koForan(q).at(-1)})});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
 
 /* To spill på omgang. Turen går videre når det ene er spilt i 15 minutter til sammen samme dag. */
 const turDag=x=>x.m?Object.keys(store.days).filter(k=>(store.days[k].a[x.m]||0)>=TURMIN).reduce((a,b)=>b>a?b:a,''):'';

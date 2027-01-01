@@ -22,6 +22,8 @@ for(const[n,opp,runde,re]of P){
 }
 // Torn skal fortsatt spørres hvert femte minutt når vinduet er borte, ellers kommer ikke beskjedene.
 await sett('0',false);await e(P[0][1].replaceAll('9e4','31e4'));ok('lukket: Torn spørres fortsatt hvert femte minutt, så beskjedene kommer',(await spurt('tnTikk()',/^torn:$/)).length===1,await e('__L'));
+// Er tallene ferske, skal siden heller ikke tegnes på nytt hvert tiende sekund mens ingen ser den.
+await e("tnHenter=false;tnNeste=0;tnSist=Date.now();tnD={t:Date.now(),b:{}};page='torn';window.__tg=0;{const g=V.torn;V.torn=(...a)=>{window.__tg++;return g(...a)}}0");await e('tnTikk()');await vent(150);ok('lukket: siden for Torn tegnes ikke på nytt',await e('__tg')===0,await e('__tg'));await sett('2',true);ok('åpnet igjen tegnes den',await e('__tg')>0);await sett('0',false);
 // Streamers: hvert andre minutt når listen er åpen, ellers hvert femte.
 await e("page='spill';sideNavn='';koVis='live';sfane='ko'");
 if(await e("(()=>{try{return spillFane()==='ko'&&koVis==='live'&&!sideNavn}catch{return false}})()")){ok('lukket: listen over streamere regnes ikke som åpen',await e('stAapen()')===false);await sett('2',true);ok('framme: den er åpen',await e('stAapen()')===true)}else ok('kunne åpne listen over streamere',false);

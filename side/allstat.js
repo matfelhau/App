@@ -21,9 +21,11 @@ const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STA
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
 // En fane uten innhold vises ikke.
 const alsHar=o=>!!alsForside(o)||alsRegn(o).length>0;
-// Menyen viser de samme områdene. Utenfor Stats regnes de bare ut på nytt når noe har fått eller mistet de første tallene sine, som når musikken slettes.
+// Menyen viser de samme områdene. Utenfor oversikten regnes de bare ut på nytt når noe har fått eller mistet de første tallene sine, som når musikken slettes, ellers ventet hver side her på tallene til alle de andre.
 const alsSpor=()=>{const d=store.days[key(Date.now())];return[key(Date.now()),store.lytt?.length>0,store.sanger?.length>0,store.sess.length>0,!!d,!!d?.ak].join()};
-let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;if(page==='stats'||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
+let alsSidene=null;function alsSider(){const f=alsSpor(),ny=alsSidene&&alsSidene.f!==f;if(ny)alsM.t=0;const o=page==='stats'?alsHer().o:null;if(o===''||o&&!alsSidene?.L.includes(o)||ny||alsSidene?.s!==store||!alsSidene.L.length)alsSidene={s:store,f,L:Object.keys(ALSNAVN).filter(alsHar)};return alsSidene.L}
+// Områdene regnes ut én gang i ro etter start, ett om gangen, så den første siden du åpner her, ikke venter på dem. Aldri mens et spill er foran.
+async function alsVarm(){const st=store,nei=()=>playing()||!loaded||store!==st||page==='stats'||document.hidden||alsSidene?.s===st;for(const o of Object.keys(ALSNAVN)){await klarRo(200);if(nei())return;alsForside(o)}await klarRo(200);if(nei())return;alsRegn('music');await klarRo(200);if(!nei())alsSider()}
 /* ---------- Tallene i ord ---------- */
 const ALSF={tid:v=>dur(v),tall:v=>nf(Math.round(v)),pst:v=>Math.round(v)+'%',pst2:v=>nf(v,2)+'%',dager:v=>fl(Math.round(v),'day'),kl:v=>`${p2(Math.floor(v/60)%24)}:${p2(Math.floor(v%60))}`,km:v=>nf(v,v<100?1:0)+' km',gb:v=>nf(v,v<100?1:0)+' GB',coins:v=>nf(Math.round(v)),usd:v=>'$'+nf(v,2)};
 const alsT=(v,f)=>v===null||v===undefined?'':typeof v==='string'?v:typeof f==='function'?f(v):(ALSF[f]||ALSF.tall)(v);
@@ -141,7 +143,9 @@ function alsStaa(){
   if(bred&&t.m)M.scrollTop=Math.min(t.m,n.parentElement.getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop);
   const r=e.getBoundingClientRect();n.scrollTop+=r.top-t.y;if(!bred)n.scrollLeft+=r.left-t.x;alsSynlig(n,e,t.spill?e.nextElementSibling?.matches('.sttun')?e.nextElementSibling:e:e);alsRulle=[location.hash,n.scrollLeft,n.scrollTop];
 }
+let alsLyser=null;
 function alsEtter(){
+  alsLyser?.()?.classList?.add('lys');
   const n=page==='stats'&&document.querySelector('.alsv');if(!n)return;const h=location.hash;const samme=alsSted(alsRulle[0])===alsSted(h),valgt=[...n.querySelectorAll('[aria-current=page],[aria-current=true]')].filter(e=>e.offsetWidth);if(samme){const ny=alsRulle[0]!==h;n.scrollLeft=alsRulle[1];n.scrollTop=alsRulle[2];if(ny&&valgt.length)alsSynlig(n,valgt.at(-1));alsRulle=[h,n.scrollLeft,n.scrollTop]}else{const e=valgt[0];alsRulle=[h,0,0];if(e){n.scrollLeft=e.matches('.sttal')?0:Math.max(0,e.offsetLeft-n.offsetLeft-60);n.scrollTop=Math.max(0,e.offsetTop-n.offsetTop-n.clientHeight/2)}}
   const rad=document.querySelector('.sttfa'),her=rad?.querySelector('[aria-current]');if(her)rad.scrollLeft=Math.max(0,her.offsetLeft-rad.offsetLeft-60);
   alsFinn();n.onscroll=()=>{alsRulle=[h,n.scrollLeft,n.scrollTop]};
@@ -201,8 +205,9 @@ function alsTegnSok(){
 function alsGaa(t){
   if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr){const k=t.til+'/'+t.gr;alsLQ.delete(k);alsVist.set(k,Math.max(ALSOM,alsVist.get(k)||0,t.nr+20))}
   if(location.hash===t.til)draw();else location.hash=t.til;if(!t.id&&!t.gr)return;
-  let i=0;const finn=()=>{const g=page==='stats'&&t.gr&&document.querySelector(`[data-alsg="${CSS.escape(t.gr)}"]`),e=t.id?page==='stats'&&document.querySelector(`[data-alsr="${CSS.escape(t.id)}"]`):g&&([...g.querySelectorAll('[data-alsn]')].find(e=>e.dataset.alsn===t.rute)||g);
-    if(!e)return++i<20?setTimeout(finn,50):alsLys='';e.scrollIntoView({block:'center'});e.classList.add('lys');alsFast=false;alsRull();setTimeout(()=>{alsLys='';document.querySelectorAll('.alsR .lys').forEach(e=>e.classList.remove('lys'))},2500)};setTimeout(finn,60);
+  // Tegnes siden på nytt mens treffet lyser (et ikon som ble hentet), får det nye elementet lyset også (alsEtter).
+  let i=0;const sted=()=>{const g=page==='stats'&&t.gr&&document.querySelector(`[data-alsg="${CSS.escape(t.gr)}"]`);return t.id?page==='stats'&&document.querySelector(`[data-alsr="${CSS.escape(t.id)}"]`):g&&([...g.querySelectorAll('[data-alsn]')].find(e=>e.dataset.alsn===t.rute)||g)},finn=()=>{const e=sted();
+    if(!e)return++i<20?setTimeout(finn,50):alsLys='';e.scrollIntoView({block:'center'});e.classList.add('lys');alsLyser=sted;alsFast=false;alsRull();setTimeout(()=>{if(alsLyser===sted)alsLyser=null;alsLys='';document.querySelectorAll('.alsR .lys').forEach(e=>e.classList.remove('lys'))},2500)};setTimeout(finn,60);
 }
 document.addEventListener('input',e=>{if(e.target.id==='alsok'){alsQ=e.target.value;alsI=0;alsTegnSok();alsFyll()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='alsok'){alsTegnSok();alsFyll()}});
@@ -217,6 +222,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alst]');
 addEventListener('resize',()=>{if($('alssk'))alsTegnSok()});
 const ALSDO={
   alsfane:k=>{alsApen='';location.hash=alsAdr(k)},
-  svflere:()=>svFlere(),svsorter:k=>svSorter(k),kabgdel:()=>kabgDel(),alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;draw()},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):(alsVist.delete(k),alsLQ.delete(k));draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
+  svflere:()=>svFlere(),svsorter:k=>svSorter(k),kabgdel:()=>kabgDel(),
+  // Var en rad over den du trykket på åpen, lukkes den. Raden under musa blir likevel stående.
+  alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;glFold(draw,{sek:'.alsR>*',rad:':scope>:not(.alsa)',panel:'.alsa',hold:()=>document.querySelector(`[data-do=alsrad][data-id="${CSS.escape(id)}"]`)})},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):(alsVist.delete(k),alsLQ.delete(k));draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
   alsgr:g=>{const{o,v}=alsHer();if(v){location.hash=alsAdr(o);addEventListener('hashchange',()=>setTimeout(()=>ALSDO.alsgr(g)),{once:true});return}const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;alsMerkGr(g);alsFast=true;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 };

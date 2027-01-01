@@ -63,8 +63,8 @@ function prisTikk(){
   for(const e of E){const t=visTall(v0),før=+e.textContent.replaceAll(',','');if(e.textContent===t)continue;e.textContent=t;e.className=v0>før?'blo':'bln';setTimeout(()=>e.isConnected&&(e.className=''),420)}
   const T=document.querySelector('[data-tjent]'),v=T&&tjenerNaa(pSist.g);if(v)T.textContent=tjentTall(v.sum);
 }
-// Klokka går bare mens et slikt tall vises.
-let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(prisTikk,1000)};
+// Klokka går bare mens et slikt tall vises. Kursene regnes ut én gang per tikk, også når linjene for kjøp og salg trenger dem.
+let prisKl=0,pRolig=0;const prisStart=()=>{prisKl||=setInterval(()=>medBuf(prisTikk),1000)};
 /* ---------- Dagen i dag, og handlene ---------- */
 // Første dagen et spill er på børsen. Da begynner dagen når det først ble spilt.
 const førsteDag=(K,g)=>{const P=K.get(g);return!!P&&(P.length===1||K.fra?.get(g)===P.length-1)};

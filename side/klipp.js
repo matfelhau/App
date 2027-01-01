@@ -31,15 +31,17 @@ function renskOpptak(s){
 // Får et spill et nytt navn i målingen, eller slås to sammen, følger valget med. Off på ett av dem gjelder for begge, og et valg på et annet spill slår ikke på et fra Riot.
 function oqBytt(s,g,n){for(const k of['psek','pkval']){const E=s.opptak?.[k];if(E&&has(E,g)){if(!has(E,n))E[n]=E[g];delete E[g];if(s===store)queueMicrotask(oqSend)}}const V=s.opptak?.spill;if(!V||!has(V,g))return;const v=V[g];delete V[g];if(v==='nei'||!has(V,n)&&(!oqRiot(n,s)||oqRiot(g,s)))V[n]=v;if(s===store)queueMicrotask(oqSend)}
 // Valgene sendes til hovedprogrammet når de endres, og når MAYA starter.
-const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return true;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}));await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0');return true}catch(e){say('Couldn’t change recording: '+grunn(e));return false}};
+const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return true;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}))}catch(e){say('Couldn’t change recording: '+grunn(e));return false}
+  try{await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0');return true}catch(e){say('Couldn’t change the reading of recordings: '+grunn(e));return'les'}};
 // Går det ikke, settes valget tilbake, så siden aldri viser noe annet enn det opptaket gjør.
-const oqLagre=async o=>{const f=oq();store.opptak={...f,...o};save();if(await oqSend())return true;const n={...oq()};for(const k in o)if(n[k]===o[k])if(has(f,k))n[k]=f[k];else delete n[k];
+// Opptaket og lesingen svikter hver for seg: er opptaket først slått av, blir det stående av selv om lesingen ikke svarer.
+const oqLagre=async o=>{const f=oq();store.opptak={...f,...o};save();const gikk=await oqSend();if(gikk===true||gikk==='les'&&!has(o,'les'))return true;const n={...oq()};for(const k in o)if((gikk!=='les'||k==='les')&&n[k]===o[k])if(has(f,k))n[k]=f[k];else delete n[k];
   store.opptak=Object.keys(n).length?n:undefined;save();desk.fs.writeFile('opptakvalg:',JSON.stringify({...n,paa:oqPaa()})).catch(()=>{});return false};
 // Uten tegn røres ikke siden bak et åpent vindu. Da går fokus tilbake til knappen når det lukkes.
 const oqSett=(o,tegn=true)=>{const v=oqLagre(o).then(ok=>{if(!ok&&tegn)draw();oqNr=-1;oqLes();return ok});if(tegn)draw();return v};
 // Kalles for hver måling. Bare et spill som står foran akkurat nå, blir meldt, med navnet på programmet.
 // Sangen Spotify spiller, følger med til klippet når Music history er på. Målingen er den MAYA alt gjør.
-let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t?{v:[m.t,m.a||'',lyAppen(m)].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null;if(oqSang&&own&&oqPaa()&&m.dm!==1&&playing())desk.fs.writeFile('opptakhort:',JSON.stringify({v:oqSang.v,s:oqSang.t,f:oqSang.t-1e3*(+m.p||0)})).catch(()=>{})},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
+let oqSang=null;const oqLytt=m=>{oqSang=lyMed(m)&&m.t&&m.dm!==1?{v:[m.t,m.a||'',lyAppen(m)].map(t=>String(t).replace(/\s+/g,' ').trim().slice(0,120)),t:Date.now()}:null;if(oqSang&&own&&oqPaa()&&playing())desk.fs.writeFile('opptakhort:',JSON.stringify({v:oqSang.v,s:oqSang.t,f:oqSang.t-1e3*(+m.p||0)})).catch(()=>{})},oqSangNaa=()=>lyPaa()&&oqSang&&Date.now()-oqSang.t<7e4?oqSang.v:undefined;
 // Slettes musikkhistorikken, går sangene på klippene også. Svaret er det som må til for å angre.
 // A er musikkappene det gjelder, og uten A gjelder det alle.
 const oqSangBort=A=>{oqSang=null;if(!own)return()=>{};const skriv=t=>desk.fs.writeFile('opptaksang:',t).then(()=>{oqNr=-1;oqVent=0}),gjelder=v=>v&&(!A||A.includes(v[2]||'Spotify')),f=desk.fs.readFile('opptakliste:','utf8').then(async t=>{
@@ -63,8 +65,10 @@ const bjTekst=()=>{const b=BJ;if(!b)return'Nothing to do';const n=b.venter?`${fl
 const OBFELT=/^(energi|pass|ukesboss|eksp|daglig)$/,obNavn=(x,e)=>LSNAVN[e.felt](x.n)+(e.felt==='energi'||e.felt==='pass'?'':':'),obLinje=(x,e)=>`<div><button class="bt liten" data-do="oqhopp" data-id="${e.t+20}">${oqLen(e.t)}</button><span>${obNavn(x,e)} ${e.v} of ${e.tak}${e.hentet?', rewards claimed':''}</span><span class="m">${e.rettet?'Corrected by you':e.sikker?'':'Not sure'}</span><button class="bt ikon liten" data-do="obrett" data-id="${e.felt}|${e.t}" aria-label="Correct ${obNavn(x,e)} at ${oqLen(e.t)}" title="Correct">${ic('pencil')}</button></div>`;
 const obDel=x=>{const S={},E=(x.e||[]).filter(e=>{if(!OBFELT.test(e.felt))return false;const f=S[e.felt];S[e.felt]=e;return!(f&&f.sikker&&e.sikker&&!e.rettet&&f.v===e.v&&f.tak===e.tak&&f.hentet===e.hentet)});/* Det samme tallet én gang til er ikke noe nytt. */return E.length?`<div class="obl" id="obl"><b>Read from the video</b>${E.slice(-6).map(e=>obLinje(x,e)).join('')}</div>`:''};
 // Kan listen ikke leses akkurat nå, prøves det igjen etter ti sekunder. Da er det ikke tomt, det letes fortsatt.
+// Gikk det ikke å lese listen, prøves det igjen hvert tiende sekund. Er et spill foran, ventes det til det er borte, for hvert forsøk tegner siden.
+const oqProvNaa=()=>roSpillForan()?void setTimeout(oqProvNaa,1e4):oqLes();
 async function oqLes(){
-  if(Date.now()-oqSvikt<9e3||!own||!loaded||oqHent||playing()&&OQL||oqNr===(OQ?.nr??0)&&OQL&&Date.now()-oqVent<6e4)return;oqHent=true;const nr=OQ?.nr??0;try{const o=JSON.parse(await desk.fs.readFile('opptakliste:','utf8'));/* Har økten fått et bedre bilde, hentes det på nytt. */const bv=new Map((OQL||[]).map(x=>[x.id,x.bv]));OQL=o.l.sort((a,b)=>b.s-a.s);for(const x of OQL)if(bv.has(x.id)&&bv.get(x.id)!==x.bv){OQB.delete(x.id);OQE.delete(x.id)}const t=JSON.stringify(OQL);if(t!==oqTekst){oqTekst=t;oqUt++}oqLedig=o.ledig;oqMappe=o.mappe;oqNr=nr;oqVent=Date.now();oqFeil=''}catch(e){oqFeil=grunn(e);oqNr=nr;oqSvikt=Date.now();setTimeout(oqLes,1e4)}oqHent=false;soft();
+  if(Date.now()-oqSvikt<9e3||!own||!loaded||oqHent||playing()&&OQL||oqFeil&&roSpillForan()||oqNr===(OQ?.nr??0)&&OQL&&Date.now()-oqVent<6e4)return;oqHent=true;const nr=OQ?.nr??0;try{const o=JSON.parse(await desk.fs.readFile('opptakliste:','utf8'));/* Har økten fått et bedre bilde, hentes det på nytt. */const bv=new Map((OQL||[]).map(x=>[x.id,x.bv]));OQL=o.l.sort((a,b)=>b.s-a.s);for(const x of OQL)if(bv.has(x.id)&&bv.get(x.id)!==x.bv){OQB.delete(x.id);OQE.delete(x.id);OQF.delete(x.id)}const t=JSON.stringify(OQL);if(t!==oqTekst){oqTekst=t;oqUt++}oqLedig=o.ledig;oqMappe=o.mappe;oqNr=nr;oqVent=Date.now();oqFeil=''}catch(e){oqFeil=grunn(e);oqNr=nr;oqSvikt=Date.now();setTimeout(oqProvNaa,1e4)}oqHent=false;soft();
 }
 /* ---------- Siden ---------- */
 let oqSpill='',oqSok='',oqType='';const oqTreff=x=>{const o=oqSok.toLowerCase().split(/\s+/).filter(Boolean),t=`${x.n} ${medNavn(x.n)} ${x.navn||''} ${[x.sang||[],...(x.sp||[]).map(v=>v.slice(2))].map(v=>v.slice(0,2).join(' ')).join(' ')}`.toLowerCase();return o.every(w=>t.includes(w))};const oqSkjult=()=>{const S=skjulteNavn();return x=>!S.has(likt(x.n))},oqTid=x=>`${stor1(sbDag(x.s))}, ${sbKlokke(x.s)}`;
@@ -77,7 +81,7 @@ function oqNaa2(){
   if(OQ.verktoy==='henter')return`<section class="srad"><div><b>Getting ready to record</b><span class="m">Downloading FFmpeg, the program that makes the videos. ${OQ.pst}% of 109 MB</span></div></section>`;
   const f=OQ.feil&&OQFEIL[OQ.feil]&&!(OQ.feil==='LAGRE'&&OQ.rester?.n)?`<section class="srad oqf">${ic('triangle-alert')}<div><b>${OQFEIL[OQ.feil]}.</b></div><button class="bt" data-do="oqinn">Open settings</button></section>`:'';if(OQ.lagrer&&!OQ.tar)return f+`<section class="srad"><div><b>Saving</b><span class="m">A long session can take a few minutes</span></div></section>`;return f;
 }
-const oqTegn=()=>JSON.stringify([OQ,oqUt,key(Date.now()),!!OQL,oqSpill,oqSok,oqType,oqMer,oqPaa(),oq().plass,sbNr,!!store.vanlige]),oqRolig=()=>kvRolig()||page==='clips'&&!clBilder()&&oqTegnet===oqTegn()&&!!document.querySelector('.oqs')&&(oqLes(),true);
+const oqTegn=()=>JSON.stringify([OQ,oqUt,oqFeil,key(Date.now()),!!OQL,oqSpill,oqSok,oqType,oqMer,oqPaa(),oq().plass,sbNr,!!store.vanlige,clKamper().size]),oqRolig=()=>kvRolig()||page==='clips'&&!clBilder()&&oqTegnet===oqTegn()&&!!document.querySelector('.oqs')&&(oqLes(),true);
 const oqUtvalg=(A=(OQL||[]).filter(oqSkjult()))=>A.filter(x=>(!oqSpill||clNavn(x.n)===oqSpill)&&(!oqType||oqType==='bilde'||(oqType==='beholdt'?x.hold:x.type===oqType))&&oqTreff(x));
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='oqpsok')oqPSok(t.value)});
@@ -131,7 +135,7 @@ function oqRader(row,sw,btn){
   return{topp,mer:R};
 }
 // Samme programfil som i opptak.js. Uten en måling kjenner vi bare spillets opprinnelige navn.
-const oqRiot=(n,s=store)=>{const a=s.apps?.[n]||{},f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|legends ?of ?runeterra.*|2xko.*|tft.*|teamfight ?tactics.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends ?of ?runeterra|2xko|tft|teamfight ?tactics)/i.test(n)};
+const oqRiot=(n,s=store)=>{const a=s.apps?.[n]||{},f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|legends ?of ?runeterra.*|2xko.*|tft.*|teamfight ?tactics.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends ?of ?runeterra|2xko|tft|teamfight ?tactics)/i.test(n)||/^(valorant|league ?of ?legends|lor$|legends ?of ?runeterra|2xko|tft|teamfight ?tactics)/i.test(navnEkte(n))};
 // Et navn du skrev før MAYA så spillet, blir valget på spillet når det dukker opp. Et spill fra Riot er av fra før.
 function oqKjent(){const U=oq().ute;if(!U?.length)return;const igjen=[],spill={...oq().spill};for(const u of U){const N=Object.keys(store.apps).filter(n=>catOf(n)==='Spill'&&[n,vis(n)].some(x=>oqNorm(x)===oqNorm(u)));if(N.length)for(const n of N)spill[n]='nei';else igjen.push(u)}
   if(igjen.length<U.length){store.opptak={...oq(),spill,ute:igjen.length?igjen:undefined};save();oqSend()}}

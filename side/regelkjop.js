@@ -8,7 +8,7 @@
 const KRNAAR={tid:'At a time',spill:'While I play',ferdig:'When I finish',maya:'While MAYA is open'},KRTRINN={h:[15,30,60,120,180,240,360,480,720],maks:[1,2,3,4,5,6,8,10,15,20],hold:[0,10,25,50,100,200,300,500],c:[5,10,15,20,25,30,40,50,75,100,150,200],a:[1,2,3,4,5,6,7,8,9,10,15,20]},KRMAKS=5,KRALLE=[1,2,3,4,5,6,7],KLOKKE=/^([01]\d|2[0-3]):[0-5]\d$/;
 const krAlle=()=>store.kjopregel&&typeof store.kjopregel==='object'?store.kjopregel:{},krListe=()=>Object.entries(krAlle()).flatMap(([g,L])=>L.map(o=>[g,o])),krNavn=g=>g==='*'?'All games I play':cnNavn(g),krIko=g=>g==='*'?`<span class="app cnfi">${ic('gamepad-2')}</span>`:cnIko(g);
 const krTid=m=>m<60?`${m} minutes`:m===60?'hour':`${m/60} hours`,krHvert=m=>`every ${krTid(m)}`,krBrukt=(k,g)=>mxEr(g)?mxTid(key(dayAt(k)),g):mins(k,g==='*'?'c:Spill':'a:'+g),krMin=(o,g,k=0)=>o.naar==='maya'?mins(k,''):krBrukt(k,g),krUkedag=k=>(from(k).getDay()+6)%7+1;
-const krAnt=n=>n%1?`${inTall(n)} shares`:fl(n,'share'),krMengde=o=>o.e==='c'?fl(o.n,'coin'):fl(o.n,'share'),krUtbytte=h=>typeof utbRad==='function'?utbRad(h):h[4]?.[0]==='u',krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&!krUtbytte(h)&&h[0]>=fra&&(!g||h[1]===g));
+const krAnt=n=>{const r=+n.toFixed(n<9.995?2:1);return r%1?`${inTall(r)} shares`:fl(r,'share')},krMengde=o=>o.e==='c'?fl(o.n,'coin'):fl(o.n,'share'),krUtbytte=h=>typeof utbRad==='function'?utbRad(h):h[4]?.[0]==='u',krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&!krUtbytte(h)&&h[0]>=fra&&(!g||h[1]===g));
 // Et spill med egen regel er ikke med i «All games I play». Klokkeslett og spilletid er hver for seg.
 const krEgen=(n,o)=>has(krAlle(),n)&&krAlle()[n].some(x=>(x.naar==='tid')===(o.naar==='tid'));
 function krMaal(g,o){if(g!=='*')return g;const n=playing()?.n||gameSess().at(-1)?.n;return n&&!krEgen(n,o)?n:''}
@@ -21,7 +21,7 @@ const autoVarsel=(id,g,T,s)=>varsle('utfordring',{id,n:g,T,s,k:['Show','marked']
 function krKjop(g,o,hvorfor,nå,K){
   const n=krMaal(g,o),i=key(nå),tid=o.naar==='tid';if(!n||!K.has(n)||knBorte(K,n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p)return;if(o.kd!==i){o.kd=i;o.k=0}if(!tid&&o.k>=o.maks)return;
   const har=Math.max(0,ubrukt()-(o.hold||0)),id=`auto${nå}${g}${hvorfor}${krAlle()[g]?.indexOf(o)}`;
-  if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${mkVis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(a*p)}, and you have ${nf(har)} to spend`);return}
+  if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${mkVis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(Math.ceil(a*p))}, and you have ${nf(Math.floor(ubrukt()+1e-6))}${o.hold?` but always keep ${nf(o.hold)}`:''}`);return}
   if(!autoHandle(n,a,hvorfor,nå,p))return;o.k++;if(tid)autoVarsel(id,n,`Bought ${krAnt(a)} of ${mkVis(n)}`,`For ${nf(p,2)} coins each, at ${klok(nå)}`);
 }
 let krSist=0,krNy=false;

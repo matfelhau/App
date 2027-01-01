@@ -7,17 +7,35 @@ const msFarge=['light-dark(#257de0,#338ced)','light-dark(#f47230,#e76624)','ligh
 const msTall=s=>{let h=7;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h},artFarge=k=>msFarge[msTall(k)%msFarge.length],artAdr=a=>'#musikk/'+encodeURIComponent(lyHel(a));
 /* ---------- Tallene ---------- */
 // Alle avspillingene, eldst først, med dagen og nøkkelen til artisten. Huskes til en ny sang eller en ny dag kommer til.
-let msHusk=[null,'',null];
+// Ti år er 200 000 avspillinger, og hver måling gjør den siste litt lengre. Hver dag huskes derfor for seg, og lages på nytt bare når innholdet i den, midnatt eller navnet på en av sangene er endret. Det ses på innholdet, så sletting, retting, Undo og en sikkerhetskopi gir alltid de nye tallene.
+let msHusk=[null,'',null],msLik=(a,b)=>{let i=a.length;if(i!==b.length)return false;while(i--)if(a[i]!==b[i])return false;return true},msDagH=new Map,msNavnH=[null,[],[],[]],msFerdig=[[],[]];
+// MSDEL={listen: [avspillingene til og med i går, de i dag]}. Den første delen er den samme listen helt til noe i den endres.
+const MSDEL=new WeakMap,MSREGN=new WeakMap;
 function msAlle(){
   const D=store.days,S=store.lytt||[],t=Date.now(),nå=key(t),L=D[nå]?.ly,id=[Object.keys(D).length,nå,S.length,L?.length,L?.at(-1),store.lyttav,lyNr].join('|');
   // Regn på nytt hvis klokken gikk bakover eller har tatt igjen neste avspilling.
   if(msHusk[0]===D&&msHusk[3]===store.lytt&&msHusk[1]===id&&msHusk[4]<=t&&t<msHusk[5])return msHusk[2];
-  const P=[],AR=[];let neste=Infinity;
-  for(const k of Object.keys(D).sort())if(k<=nå&&D[k].ly)for(const x of lyDag(k,Infinity)){
-    if(x.s*1000>t){neste=Math.min(neste,x.s*1000);continue}
-    const s=S[x.i];if(s[0])P.push({...x,k,t:s[0],a:s[1],ar:AR[x.i]??=sjNokkel(s[1]),al:S[x.opprinnelig]?.[3]||s[3]})
+  // Har en sang fått et annet navn, kan andre sanger være lik den nå, og da lages alt. Har den bare fått et album, er det dagene den er med i.
+  const[S0,T,A,AL]=msNavnH,nyttAl=new Set;let alt=S0!==store.lytt||T.length>S.length;for(let i=0;i<T.length&&!alt;i++)if(S[i]?.[0]!==T[i]||S[i]?.[1]!==A[i])alt=true;else if(S[i]?.[3]!==AL[i])nyttAl.add(i);
+  if(alt)msDagH.clear();msNavnH=[store.lytt,S.map(s=>s?.[0]),S.map(s=>s?.[1]),S.map(s=>s?.[3])];
+  const AR=[],H=new Map,F=[];let neste=Infinity,idag=[];
+  for(const k of Object.keys(D).sort())if(k<=nå&&D[k].ly){
+    const L=D[k].ly,t0=+from(k);let h=msDagH.get(k);
+    if(!h||h.t0!==t0||!msLik(h.L,L)||nyttAl.size&&h.R.some(x=>nyttAl.has(x.opprinnelig)||nyttAl.has(x.i))){
+      const R=[];for(const x of lyDag(k,Infinity)){const s=S[x.i];if(s[0])R.push({...x,k,t:s[0],a:s[1],ar:AR[x.i]??=sjNokkel(s[1]),al:S[x.opprinnelig]?.[3]||s[3]})}
+      h={t0,L:L.slice(),R,til:R.reduce((a,x)=>Math.max(a,x.s),0)*1000};
+    }
+    H.set(k,h);let R=h.R;if(h.til>t)R=R.filter(x=>{if(x.s*1000>t)neste=Math.min(neste,x.s*1000);return x.s*1000<=t});if(k===nå)idag=R;else if(R.length)F.push(R);
   }
+  msDagH=H;if(F.length!==msFerdig[0].length||F.some((R,i)=>R!==msFerdig[0][i])){msFerdig=[F,F.flat()];MSDEL.set(msFerdig[1],[msFerdig[1],[]])}
+  const P=msFerdig[1].concat(idag);MSDEL.set(P,[msFerdig[1],idag]);
   msHusk=[D,id,P,store.lytt,t,neste];return P;
+}
+// Et tall som regnes ved å gå gjennom avspillingene, eldst først. ny lager det tomme svaret, legg legger avspillinger til det, og kopi lager en kopi det kan legges mer i.
+// Det som er ferdig, regnes én gang, og dagen i dag legges oppå. Rekkefølgen er den samme som i ett strekk, så tallene er nøyaktig like. Svaret er felles og skal aldri endres av den som spør.
+function msRegn(navn,P,ny,legg,kopi){
+  const d=MSDEL.get(P);if(!d)return legg(ny(),P);let H=MSREGN.get(P);if(!H)MSREGN.set(P,H=new Map);if(H.has(navn))return H.get(navn);
+  const v=d[0]!==P&&d[0].length?legg(kopi(msRegn(navn,d[0],ny,legg,kopi)),d[1]):legg(ny(),P);H.set(navn,v);return v;
 }
 // Første og siste dag i en periode, bak perioder tilbake. Navnet står på knappen.
 function msPeriode(per=msPer,bak=msBak){
@@ -27,24 +45,54 @@ function msPeriode(per=msPer,bak=msBak){
   if(per==='aar'){const y=String(år-bak);return{a:y+'-01-01',b:y+'-12-31',n:y,f}}
   return{a:f,b:nå,n:'All time',f};
 }
-const msInni=(p,P=msAlle())=>P.filter(x=>x.k>=p.a&&x.k<=p.b);
+// De siste periodene huskes, så tallene for dem gjør det også.
+const MSINNI=new WeakMap,msFra=(P,k)=>{let a=0,b=P.length;while(a<b){const h=a+b>>1;if(P[h].k<k)a=h+1;else b=h}return a};
+function msInni(p,P=msAlle()){
+  const d=MSDEL.get(P);if(!d)return P.filter(x=>x.k>=p.a&&x.k<=p.b);
+  let H=MSINNI.get(P);if(!H)MSINNI.set(P,H=new Map);const id=p.a+'|'+p.b;let Q=H.get(id);H.delete(id);
+  if(!Q){
+    const[F,I]=d,a=msFra(P,p.a),b=msFra(P,p.b+'~');
+    if(!a&&b===P.length)Q=P;else if(F===P||!I.length||b<=F.length){Q=F===P?P.slice(a,Math.max(a,b)):msInni(p,F);if(F===P)MSDEL.set(Q,[Q,[]])}
+    else{const q=msInni(p,F),i=a>F.length?[]:I;Q=q.concat(i);MSDEL.set(Q,[q,i])}
+  }
+  H.set(id,Q);if(H.size>12)H.delete(H.keys().next().value);return Q;
+}
 // Perioden før, like mange dager inn i den som nå. Finnes bare når hele den perioden er sporet.
 function msForrige(p,per=msPer,bak=msBak){
   if(per==='alt')return null;const q=msPeriode(per,bak+1);if(q.f>q.a)return null;const nå=key(Date.now());if(per!=='uke'&&p.b>nå&&!mNok(until(nå)-until(p.a)+1))return null;return p.b<=nå?q:{...q,hel:q.b,b:[q.b,pluss(q.a,until(nå)-until(p.a))].sort()[0]};
 }
 function msSum(P){
-  const A=new Map,S=new Map;let m=0,n=0;
-  for(const x of P){m+=x.m;const f=x.m>=MSFULL;if(f)n++;if(x.ar){const r=A.get(x.ar)||{k:x.ar,n:x.a,m:0,c:0,S:new Set};r.m+=x.m;if(f){r.c++;r.S.add(x.i)}A.set(x.ar,r)}const s=S.get(x.i)||{i:x.i,t:x.t,a:x.a,al:x.al,m:0,c:0};s.m+=x.m;if(f)s.c++;S.set(x.i,s)}
-  return{m,n,A:[...A.values()].sort((a,b)=>b.m-a.m),S:[...S.values()].filter(s=>s.c).sort((a,b)=>b.c-a.c||b.m-a.m)};
+  // I en kopi lages raden til en artist eller sang på nytt første gang den endres (egen), så den forrige summen står urørt.
+  const T=msRegn('sum',P,()=>({m:0,n:0,A:new Map,S:new Map}),(T,P)=>{
+    const{A,S,egen}=T;for(const x of P){
+      T.m+=x.m;const f=x.m>=MSFULL?1:0;T.n+=f;
+      if(x.ar){let r=A.get(x.ar);if(!r||egen&&!egen.has(r)){A.set(x.ar,r=r?{...r,S:new Set(r.S)}:{k:x.ar,n:x.a,m:0,c:0,S:new Set});egen?.add(r)}r.m+=x.m;if(f){r.c++;r.S.add(x.i)}}
+      let s=S.get(x.i);if(!s||egen&&!egen.has(s)){S.set(x.i,s=s?{...s}:{i:x.i,t:x.t,a:x.a,al:x.al,m:0,c:0});egen?.add(s)}s.m+=x.m;s.c+=f;
+    }
+    return T;
+  },T=>({m:T.m,n:T.n,A:new Map(T.A),S:new Map(T.S),egen:new Set}));
+  return T.ut||={m:T.m,n:T.n,A:[...T.A.values()].sort((a,b)=>b.m-a.m),S:[...T.S.values()].filter(s=>s.c).sort((a,b)=>b.c-a.c||b.m-a.m),rekke:T.A};
 }
+const msKopi=M=>new Map(M);
+// Den første dagen du hørte hver artist, og avspillingene av hele sanger: {nummeret på sangen: ganger}.
+const msForst=P=>msRegn('først',P,()=>new Map,(M,P)=>{for(const x of P)if(!M.has(x.ar))M.set(x.ar,x.k);return M},msKopi);
+const msGanger=P=>msRegn('ganger',P,()=>new Map,(M,P)=>{for(const x of P)if(x.m>=MSFULL)M.set(x.i,(M.get(x.i)||0)+1);return M},msKopi);
+// Sekundene per album, med navnet slik det sto første gang. Nøkkelen er den samme som albKey.
+const msAlbum=P=>msRegn('album',P,()=>new Map,(M,P)=>{
+  const N=[],egen=new Set;for(const x of P)if(x.al){const k=N[x.opprinnelig]??=x.ar+'\n'+likN(x.al);let r=M.get(k);if(!egen.has(r)){M.set(k,r=r?{...r}:{ar:x.ar,a:x.a,al:x.al,m:0});egen.add(r)}r.m+=x.m}return M},msKopi);
+// Sekundene per artist i hver måned: {måneden: {alt, A: {artisten: sekunder}}}.
+const msMnd=P=>msRegn('måneder',P,()=>new Map,(M,P)=>{
+  const egen=new Set;for(const x of P){const k=x.k.slice(0,7);let r=M.get(k);if(!egen.has(r)){M.set(k,r=r?{alt:r.alt,A:new Map(r.A)}:{alt:0,A:new Map});egen.add(r)}r.alt+=x.m;r.A.set(x.ar,(r.A.get(x.ar)||0)+x.m)}return M},msKopi);
 /* ---------- Sjangrene ---------- */
 const sjFor=ar=>{const x=has(store.sjanger||{},ar)&&store.sjanger[ar];return x&&x[1]||[]},sjNavn=g=>g?g[0].toUpperCase()+g.slice(1):'';
 // Fargen følger sjangeren, ikke plassen i perioden. De åtte du har hørt mest på i alt, har hver sin.
-function sjFarger(){const T=new Map;for(const x of msAlle()){const g=sjFor(x.ar)[0];if(g)T.set(g,(T.get(g)||0)+x.m)}const L=rank(T);return g=>{const i=L.findIndex(x=>x[0]===g);return i>=0&&i<msFarge.length?msFarge[i]:MSREST}}
+function sjFarger(){const T=new Map;for(const x of msSum(msAlle()).rekke.values()){const g=sjFor(x.k)[0];if(g)T.set(g,(T.get(g)||0)+x.m)}const L=rank(T);return g=>{const i=L.findIndex(x=>x[0]===g);return i>=0&&i<msFarge.length?msFarge[i]:MSREST}}
 // Andelen er av alt du hørte på i perioden, også det MAYA ikke kjenner sjangeren til. Det står som en egen rad, så alt blir til sammen 100 %.
 // Tiden uten sjanger vises når den er minst et minutt eller synes i prosentene, så stolpen aldri er full uten den.
 const sjVisU=G=>G.ukjent>=60||G.ukjent>0&&G.ukjent/G.alt>=.005;
-function sjSum(P){const T=new Map;let kjent=0,ukjent=0;for(const x of P){const g=sjFor(x.ar)[0];if(!g){ukjent+=x.m;continue}kjent+=x.m;const r=T.get(g)||{g,m:0,A:new Map};r.m+=x.m;r.A.set(x.ar,(r.A.get(x.ar)||0)+x.m);T.set(g,r)}return{kjent,ukjent,alt:kjent+ukjent,L:[...T.values()].sort((a,b)=>b.m-a.m)}}
+// Regnes av artistene, for sjangrene kan komme til uten at det er en ny avspilling.
+const sjAv=(A,alt)=>{const T=new Map;let kjent=0;for(const[k,m]of A){const g=sjFor(k)[0];if(!g)continue;kjent+=m;const r=T.get(g)||{g,m:0,A:new Map};r.m+=m;r.A.set(k,m);T.set(g,r)}return{kjent,ukjent:alt-kjent,alt,L:[...T.values()].sort((a,b)=>b.m-a.m)}};
+const sjSum=P=>{const T=msSum(P);return sjAv([...T.rekke.values()].map(x=>[x.k,x.m]),T.m)};
 /* ---------- Hva du gjorde imens ---------- */
 // Artist og Music gjenbruker avspillingene fra msAlle. Rettelser lagres, men siste økt og dagens logg kan endres før lagring.
 let msFordelt=null;
@@ -57,8 +105,26 @@ function msGrunnlag(H){
 // Bare her fordeles hvert sekund på én aktivitet. Spill går foran kode.
 function msImens(P){
   const H=msGrunnlag(msFordelt);
-  if(H.P?.length===P.length&&P.every((x,i)=>x===H.P[i]))return H.svar;
-  const G=new Map,D=new Map,X=maAktive(store.sess);let kode=0,annet=0;
+  if(H.P===P&&MSDEL.has(P)||H.P?.length===P.length&&P.every((x,i)=>x===H.P[i]))return H.svar;
+  const X=maAktive(store.sess),d=MSDEL.get(P),n=d?msGammelt(d[0]):0,T=n?msGamle(d[0],n,X):{G:new Map,kode:0,annet:0};msDelte(n?P.slice(n):P,X,T);
+  const svar={G:T.G,spill:add([...T.G.values()]),kode:T.kode,annet:T.annet};
+  H.P=MSDEL.has(P)?P:P.slice();H.svar=svar;msFordelt=H;return svar;
+}
+// Det som er eldre enn to døgn, huskes for seg, for økta og loggen i dag endres hele tiden. En sang er høyst ti timer, så den når aldri fram hit.
+// Øktene, typene av programmene og loggen fra den tiden sammenlignes med sist, så en rettelse eller en gammel logg som kommer til, alltid regnes med.
+const msGammelt=F=>{const g=key(dayAt(2));let a=0,b=F.length;while(a<b){const h=a+b>>1;if(F[h].k<g)a=h+1;else b=h}return a};
+let msEldre={M:new Map,S:[],L:[]};
+function msGamle(F,n,X){
+  const til=+dayAt(1),E=msEldre,C=new Map,S=[],L=[];
+  for(const x of store.sess)if(x.s<til){let c=C.get(x.n);if(c===undefined)C.set(x.n,c=x.n?catOf(x.n):'Spill');S.push(x.n,c,x.s,Math.min(x.e,til),x.m<1,(x.b||[]).length);for(const[a,b]of x.b||[])S.push(a,b)}
+  const g=key(dayAt(1));for(const k in store.days)if(k<g){const A=store.days[k].akt;if(!A)continue;const ak=store.days[k].ak;for(const id in A){L.push(k,id,!!ak?.[id]);if(Array.isArray(A[id]))for(const v of A[id])L.push(v)}}
+  const lik=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);if(!lik(S,E.S)||!lik(L,E.L))msEldre={M:new Map,S,L};
+  const M=msEldre.M,id=F[0].k+'|'+F[n-1].k;let r=M.get(id);M.delete(id);
+  if(r?.F!==F||r.n!==n){const T={G:new Map,kode:0,annet:0};msDelte(F.slice(0,n),X,T);r={F,n,T}}
+  M.set(id,r);if(M.size>6)M.delete(M.keys().next().value);return{...r.T,G:new Map(r.T.G)};
+}
+function msDelte(P,X,T){
+  const{G}=T,D=new Map;let{kode,annet}=T;
   for(const x of P){if(!D.has(x.k))D.set(x.k,[]);D.get(x.k).push(x)}
   for(const[k,M]of D){
     const U=maBiter([...maKoding(k,M).values()].flatMap(o=>o.T));
@@ -67,8 +133,7 @@ function msImens(P){
       kode+=c;annet+=Math.max(0,x.m-m-c);
     }
   }
-  const svar={G,spill:add([...G.values()]),kode,annet};
-  H.P=P.slice();H.svar=svar;msFordelt=H;return svar;
+  T.kode=kode;T.annet=annet;
 }
 /* ---------- Byggeklosser ---------- */
 const msPst=(m,s)=>{const p=s>0?m/s*100:0;return p>0&&p<1?'<1%':Math.round(p)+'%'},msTid=s=>dur(s/60),artNavn=a=>esc(a||'Unknown artist');
@@ -78,7 +143,7 @@ const artLenke=(a,t=esc(a))=>a?`<a class="el" href="${artAdr(a)}">${t}</a>`:`<sp
 function msListe(R){return`<ol class="mql">${R.join('')}</ol>`}
 // Plassen mot perioden før. New bare når artisten aldri er hørt før.
 function artFlytt(F){
-  const M=F&&new Map(F.A.map((x,i)=>[x.k,i])),sett=F&&new Set(msAlle().filter(x=>x.k<F.a).map(x=>x.ar));return(k,i)=>{if(!F)return'';const j=M.get(k);if(j===undefined)return sett.has(k)?'<span class="m">Back</span>':'<span class="mqn">New</span>';return j===i?'<span class="m">Same</span>':j>i?`<span class="mqn">Up ${j-i}</span>`:`<span class="m">Down ${i-j}</span>`};
+  const M=F&&new Map(F.A.map((x,i)=>[x.k,i])),sett=F&&msForst(msAlle());return(k,i)=>{if(!F)return'';const j=M.get(k);if(j===undefined)return sett.get(k)<F.a?'<span class="m">Back</span>':'<span class="mqn">New</span>';return j===i?'<span class="m">Same</span>':j>i?`<span class="mqn">Up ${j-i}</span>`:`<span class="m">Down ${i-j}</span>`};
 }
 const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
 const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?lstNr(s,i+1)+omsl(s.a,s.al||s.t):lstBi(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="mqgn">${hoyre}</span></li>`;
@@ -86,20 +151,24 @@ const msMer=(n,av,steg=MSVIS)=>n<av?`<button class="bt mqm" data-do="msflere">Sh
 /* ---------- Grafen ---------- */
 // Punktene i en periode: timer per dag i uker og måneder, og per måned i år og alt.
 function msPunkter(p,per=msPer){
-  const nå=key(Date.now()),b=p.b<nå?p.b:nå;if(per==='aar'||per==='alt'&&until(b)-until(p.a)>62){const L=[];for(let m=p.a.slice(0,7);m<=b.slice(0,7);m=mndFlytt(m,1))L.push({k:m,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})});return L}
+  const nå=key(Date.now()),b=p.b<nå?p.b:nå;if(per==='mnder'||(per==='aar'||per==='alt')&&until(b)-until(p.a)>62){const L=[];for(let m=p.a.slice(0,7);m<=b.slice(0,7);m=mndFlytt(m,1))L.push({k:m,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})});return L}
   const L=[];for(let k=p.a;k<=b;k=pluss(k,1))L.push({k,l:per==='uke'?fmt(from(k),{weekday:'short'}):fmt(from(k),SH),full:k===nå?'Today':fmt(from(k),{weekday:'long',day:'numeric',month:'long'}).replace(',','')});return L;
 }
-const msFordel=(L,P)=>{const T=new Map;for(const x of P){const k=L[0]?.k.length===7?x.k.slice(0,7):x.k;T.set(k,(T.get(k)||0)+x.m/60)}return k=>T.get(k)||0};
+const msFordel=(L,P)=>{const n=L[0]?.k.length===7?7:10,T=msRegn('fordelt'+n,P,()=>new Map,(T,P)=>{for(const x of P){const k=n===7?x.k.slice(0,7):x.k;T.set(k,(T.get(k)||0)+x.m/60)}return T},msKopi);return k=>T.get(k)||0};
 function msGraf(p,P,F){
   const L=msPunkter(p),t=msFordel(L,P),mnd=L[0].k.length===7;if(L.length<2)return'';const S=[{n:p.n,f:'var(--acc)',D:L.map(x=>x.k<(mnd?p.f.slice(0,7):p.f)?null:t(x.k))}];
-  // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned.
-  if(F){const Q=msPunkter({a:F.a,b:F.hel||F.b}),q=msFordel(Q,msInni({a:F.a,b:F.hel||F.b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
+  // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned når det har gått to måneder.
+  if(F){const b=mnd&&F.hel||F.b,Q=msPunkter({a:F.a,b},mnd?'mnder':'mnd'),q=msFordel(Q,msInni({a:F.a,b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
   return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
 }
 /* ---------- Når på dagen, og hva du gjorde imens ---------- */
+// Sekundene i hver time på klokka. Et vanlig døgn er 24 like timer fra midnatt. Der klokka stilles, og etter midnatt, leses timen av klokka.
+const msTimer=P=>msRegn('timer',P,()=>Array(24).fill(0),(H,P)=>{
+  let k='',t0=0,helt=false;for(const x of P){if(x.k!==k){k=x.k;t0=+from(k)/1e3;helt=+from(pluss(k,1))/1e3-t0===86400}
+    for(let t=x.s,e=x.s+x.m;t<e;){const q=helt&&t>=t0&&t-t0<86400?Math.floor((t-t0)/3600):-1,d=q<0&&new Date(t*1e3),n=Math.min(e,q<0?new Date(t*1e3).setMinutes(60,0,0)/1e3:t0+(q+1)*3600);H[q<0?d.getHours():q]+=n-t;t=n}}
+  return H},H=>[...H]);
 function msNaar(P){
-  const H=Array(24).fill(0);for(const x of P)for(let t=x.s,e=x.s+x.m;t<e;){const d=new Date(t*1e3),n=Math.min(e,new Date(t*1e3).setMinutes(60,0,0)/1e3);H[d.getHours()]+=n-t;t=n}
-  const M=Math.max(1,...H),h=H.indexOf(M),I=msImens(P),s=I.spill+I.kode+I.annet,rad=(i,n,m)=>m>=60?`<li>${ic(i)}<div>${n}</div><span>${msTid(m)}</span><span class="mqf m">${msPst(m,s)}</span></li>`:'';
+  const H=msTimer(P),M=Math.max(1,...H),h=H.indexOf(M),I=msImens(P),s=I.spill+I.kode+I.annet,rad=(i,n,m)=>m>=60?`<li>${ic(i)}<div>${n}</div><span>${msTid(m)}</span><span class="mqf m">${msPst(m,s)}</span></li>`:'';
   return`<section>${hdr('When you listen',M>1?`Most between ${p2(h)}:00 and ${p2((h+1)%24)}:00`:'')}<div class="mqh" role="img" aria-label="Hours of the day">${H.map((m,i)=>`<u data-tip="${p2(i)}:00 to ${p2((i+1)%24)}:00\nListened\t${msTid(m)}"><i class="${i===h?'na':''}" style="height:${(m/M*100).toFixed(1)}%"></i>${i%6?'':`<s>${p2(i)}</s>`}</u>`).join('')}</div>${msListe([rad('gamepad-2','While gaming',I.spill),rad('terminal','While coding',I.kode),rad('monitor','Everything else',I.annet)])}</section>`;
 }
 const sjVenter=P=>`${hdr('Genres','')}<p class="m">${lyPaa()&&P.length?'Your genres show up here soon.':'No genres in this period.'}</p>`;
@@ -109,7 +178,7 @@ function msSjanger(P){
 }
 /* ---------- Fanene ---------- */
 function msOversikt(p,P,F){
-  const T=msSum(P),Q=F&&{...msSum(msInni(F)),...{a:F.a}},G=sjSum(P),nå=key(Date.now()),dager=Math.max(1,until(p.b<nå?p.b:nå)-until(p.a>p.f?p.a:p.f)+1),før=new Set(msAlle().filter(x=>x.k<p.a).map(x=>x.ar)),nye=T.A.filter(x=>!før.has(x.k)).length,fl_=artFlytt(Q);
+  const T=msSum(P),Q=F&&{...msSum(msInni(F)),...{a:F.a}},G=sjSum(P),nå=key(Date.now()),dager=Math.max(1,until(p.b<nå?p.b:nå)-until(p.a>p.f?p.a:p.f)+1),førD=msForst(msAlle()),før={size:[...førD.values()].filter(k=>k<p.a).length},nye=T.A.filter(x=>!(førD.get(x.k)<p.a)).length,fl_=artFlytt(Q);
   const topp=G.L[0]&&G.kjent>=60,mest=T.S[0];
   return kpi([['clock','bl','Listened',msTid(T.m),Q?delta(T.m,Q.m):'',`${msTid(T.m/dager)} a day`],['music','li','Songs played',nf(T.n),Q?delta(T.n,Q.n):'',fl(T.S.length,'different song')],['mic-vocal','or','Artists',nf(T.A.length),'',før.size?`${nye?nf(nye):'None'} new ${msPer==='uke'?msBak?'that week':'this week':'in '+esc(p.n)}`:T.A[0]?`Most: ${esc(T.A[0].n)}`:'None yet'],
     topp?['sparkles','gr','Top genre',`<span class="${G.L[0].g.length>12?'mqlg':''}" title="${esc(sjNavn(G.L[0].g))}">${esc(sjNavn(G.L[0].g))}</span>`,'',`${msPst(G.L[0].m,G.alt)} of your listening`]:['repeat','gr','Most played',mest?fl(mest.c,'time'):'–','',mest?esc(mest.t):'No songs yet']])+msGraf(p,P,F)+
@@ -122,13 +191,13 @@ function msSanger(p,P){
 }
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){
-  const L=msPunkter(p,'aar').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=Map.groupBy(P,x=>x.k.slice(0,7)),D=L.map(l=>{const S=sjSum(M.get(l.k)||[]);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.alt),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.alt,sjVisU(S)?S.ukjent/S.alt:0]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
+  const L=msPunkter(p,'mnder').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=msMnd(P),D=L.map(l=>{const q=M.get(l.k),S=sjAv(q?.A||[],q?.alt||0);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.alt),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.alt,sjVisU(S)?S.ukjent/S.alt:0]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
   const x=i=>i/(L.length-1)*100,navn=[...N,'',null],bn=g=>g?sjNavn(g):g===''?'Other genres':SJUTEN;let under=I.map(()=>0);const B=navn.map((g,j)=>{const over=I.map((i,n)=>under[n]+D[i][j]),pkt=A=>A.map((v,n)=>[x(I[n]),100-v*100]),ned=curve(pkt(under).reverse()),h=over.some((v,n)=>v>under[n]+1e-6)?`<path style="fill:${g?f(g):g===''?MSREST:MSUTEN}" d="${curve(pkt(over))}L${ned.slice(1)}Z"/>`:'';under=over;return h}).join('');
   return`<section>${hdr('How your taste moved','')}<div class="mqv"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${B}</svg>${L.map((l,i)=>`<u style="left:${x(i)}%;width:${100/L.length}%" tabindex="0" role="img" data-tip="${esc([l.full,...(D[i]?navn.map((g,j)=>[g,D[i][j]]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]).map(q=>`${bn(q[0])}\t${Math.round(q[1]*100)}%`):['No music'])].join('\n'))}"><s>${l.l}</s></u>`).join('')}</div></section>`;
 }
 function msSjangrer(p,P){
-  const G=sjSum(P),f=sjFarger();if(G.kjent<60)return`<section>${sjVenter(P)}</section>`;const flere=until(p.b)-until(p.a)>62,navn=new Map(P.map(x=>[x.ar,x.a]));
-  const A=new Map,SM=new Map;if(flere)for(const x of P){const s=sjFor(x.ar)[0],m=x.k.slice(0,7);A.set(m,(A.get(m)||0)+x.m);if(!s)continue;const M=SM.get(s)||new Map;M.set(m,(M.get(m)||0)+x.m);SM.set(s,M)}
+  const G=sjSum(P),f=sjFarger();if(G.kjent<60)return`<section>${sjVenter(P)}</section>`;const flere=until(p.b)-until(p.a)>62,navn=msRegn('navn',P,()=>new Map,(M,P)=>{for(const x of P)M.set(x.ar,x.a);return M},msKopi);
+  const A=new Map,SM=new Map;if(flere)for(const[m,q]of msMnd(P)){A.set(m,q.alt);for(const[k,v]of q.A){const s=sjFor(k)[0];if(!s)continue;const M=SM.get(s)||new Map;M.set(m,(M.get(m)||0)+v);SM.set(s,M)}}
   const best=g=>{const[m,v]=[...SM.get(g)].map(([m,v])=>[m,v/A.get(m)]).sort((a,b)=>b[1]-a[1])[0];return`Biggest in ${fmt(from(m+'-01'),{month:'long'})}, ${Math.round(v*100)}%`};
   return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres','')}${msListe(G.L.map(x=>`<li class="sj"><i class="mqp" style="--f:${f(x.g)}"></i><div>${sjKnapp(x.g)}</div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${artBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="m sjb">${flere?best(x.g):fl(x.A.size,'artist')}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.alt)}</span></li>`).concat(sjVisU(G)?`<li class="sj"><i class="mqp" style="--f:${MSUTEN}"></i><div class="m">${SJUTEN}</div><span class="sja"></span><span class="m sjb"></span><span>${msTid(G.ukjent)}</span><span class="mqf m">${msPst(G.ukjent,G.alt)}</span></li>`:[]))}</section>`;
 }
@@ -146,12 +215,12 @@ const msFaner=N=>`<nav class="fnr pcfn mqn2" aria-label="Pages in Music">${N.map
 const msValg=()=>`<button class="bt" data-do="msinnst">${ic('settings')}Settings</button>`;
 // Undersidene som har noe å vise. Uten avspillinger er det bare listene.
 // Menyen spør om sidene flere ganger per tegning, så artistene i en liste over avspillinger samles én gang.
-const msArH=new WeakMap,msArNokler=P=>{let A=msArH.get(P);if(!A)msArH.set(P,A=[...new Set(P.map(x=>x.ar))]);return A};
+const msArH=new WeakMap,msArNokler=P=>{let A=msArH.get(P);if(!A)msArH.set(P,A=[...msForst(P).keys()]);return A};
 const msSider=(P=msAlle())=>P.length?Object.keys(MUFANER).filter(k=>k!=='musjang'||msArNokler(P).some(a=>sjFor(a).length)):store.lister?.length?['mulister']:[];
 // Er perioden tom, sier siden når du sist hørte på noe. Ser du bakover, går knappen tilbake til nå.
 const msTom=(p,P)=>tomSide('music',`No music ${msIPer(p)}`,`You last listened ${muSist(P.at(-1).k)}.`,msBak?`<button class="bt bk" data-do="msper" data-id="${msPer}">Go to this ${MSPER[msPer].toLowerCase()}</button>`:'');
 function musikkside(){
-  const q=muAdr(),l=lstHer();if(l)return listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),nå=key(Date.now()),idag=P.filter(x=>x.k===nå),f=P[0]?.k;
+  const q=muAdr(),l=lstHer();if(l)return listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),idag=MSDEL.get(P)?.[1]||[],f=P[0]?.k;
   const under=idag.length?`${msTid(add(idag.map(x=>x.m)))} today, ${fl(idag.filter(x=>x.m>=MSFULL).length,'song')}`:'No music today yet';
   if(!f&&!store.lister?.length)return['Music','What you listen to on this PC',msValg(),`<section>${lyPaa()?tomSide('music','No music yet','Play a song in Spotify, Apple Music, TIDAL or YouTube Music, and it shows up here. Everything stays on this PC.'):tomSide('music','Music is turned off','MAYA doesn’t remember what you listen to.','<button class="bt bk" data-do="lypaa">Turn on</button>')}</section>`];
   abPeriode();const første=!!f&&-until(f)<7,av=lyPaa()?'':'<section class="mqa"><span>MAYA isn’t counting your music right now.</span><button class="bt" data-do="lypaa">Turn on</button></section>',N=msSider(P);if(f&&!N.includes(muFane))muFane='muover';if(!f)muFane='mulister';if(muFane==='mulister')return['Music',under,msValg(),av+msFaner(N)+lstFane()];
