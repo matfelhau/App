@@ -95,7 +95,7 @@ module.exports=d=>{
   // Kommer det ikke mer på ett minutt, gir den opp. Ellers sto både køen og et nytt trykk i Settings og ventet på en nedlasting som aldri ble ferdig.
   const innen=(p,ms=d.stille||6e4)=>{let k;return Promise.race([p,new Promise((_,j)=>k=setTimeout(()=>j(Error('NETT stopped')),ms))]).finally(()=>clearTimeout(k))};
   // Er filen som ligger der, akkurat den som er prøvd? Henter aldri noe.
-  const ny=d.nyff||NYFF,GMLEXE=path.join(VERK,'ffmpeg-old.exe'),NEIFF=path.join(VERK,'nei.txt');let utg='';
+  const ny=d.nyff||NYFF,GMLEXE=path.join(VERK,'ffmpeg-old.exe'),NEIFF=path.join(VERK,'nei.txt');let utg='';const neiFF=()=>{try{return fs.readFileSync(NEIFF,'utf8').trim()}catch{return''}};
   const kjent=async()=>{const k=async()=>{const x=await sum(exe).catch(()=>'');utg=x===(d.ff||FF).exe?'gml':x===ny.exe?'ny':'';return!!utg};if(await k())return true;
     // Gikk strømmen midt i byttet, ligger den gamle ved siden av.
     if(await finnes(exe)||!await finnes(GMLEXE))return false;await P.rename(GMLEXE,exe).catch(()=>{});return k()};
@@ -106,15 +106,16 @@ module.exports=d=>{
     if(await sum(z)!==u.zip){await borte(z);throw Error('SUM')}await P.mkdir(mappe,{recursive:true});await(d.pakkUt||((z,m)=>kjor(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',m,'--strip-components','2','*/bin/ffmpeg.exe'],6e4)))(z,mappe);await borte(z);if(await sum(ut)!==u.exe){await borte(ut);throw Error('SUM')}av()};
   const kanKode=(x,k,o)=>kjor(x,['-hide_banner','-v','error','-f','lavfi','-i','testsrc2=s=1280x720:r=30','-frames:v','20','-vf','format=nv12','-c:v',k,'-b:v','4M','-f','null',NULLUT],2e4,o);
   // Byttet til en ny utgave. Den gamle blir liggende til den nye har tatt opp et spill i over ett minutt.
-  const nyttVerktoy={navn:'ffmpeg',stille:true,nett:true,finn:()=>!d.ffmpeg&&V.paa&&verktoy==='klar'&&utg==='gml'&&!S&&lesFilTekst(NEIFF)!==ny.v?[{for:ny.v,v:1,vis:{n:'FFmpeg',s:0}}]:[],
+  const nyttVerktoy={navn:'ffmpeg',stille:true,nett:true,finn:()=>!d.ffmpeg&&V.paa&&verktoy==='klar'&&utg==='gml'&&!S&&neiFF()!==ny.v?[{for:ny.v,v:1,vis:{n:'FFmpeg',s:0}}]:[],
     async kjor(j,{stopp}){const m=path.join(VERK,'neste'),x=path.join(m,'ffmpeg.exe'),nei=t=>{logg(`FFmpeg ${ny.v} is not used on this PC: ${t}`);return P.writeFile(NEIFF,ny.v)};
       try{if(await ledigNaa(VERK)<GB)throw Error('DISK');logg(`getting FFmpeg ${ny.v}`);await hentFF(ny,m,stopp);
-        try{await kanKode(x,koder,{stopp});if(win32&&!/gfxcapture/.test(await kjor(x,['-hide_banner','-v','info','-h','filter=gfxcapture'],2e4,{stopp,stdio:['ignore','pipe','pipe']}).catch(()=>'')))throw Error('no window capture')}catch(e){if(stopp.aborted)throw e;return await nei(`${koder}: ${e.message}`)}
+        try{await kanKode(x,koder,{stopp});if(win32)await kjor(x,['-hide_banner','-v','error','-f','lavfi','-i','testsrc2=d=1','-filter_complex','gfxcapture=window_exe=MAYA-no-such-window','-f','null',NULLUT],2e4,{stopp}).catch(e=>{if(/No such filter|Option not found/i.test(e.message))throw Error('no window capture')})}catch(e){if(stopp.aborted)throw e;return await nei(`${koder}: ${e.message}`)}
         if(stopp.aborted||S)throw Error('AVBRUTT');await borte(GMLEXE);await P.rename(exe,GMLEXE);try{await P.rename(x,exe)}catch(e){await P.rename(GMLEXE,exe);throw e}utg='ny';logg(`FFmpeg ${ny.v} is in use`)}
       finally{await P.rm(m,{recursive:true,force:true}).catch(()=>{})}}};
   // Klarer ikke den nye å ta opp et spill, tas den gamle i bruk igjen med en gang, og den nye prøves ikke mer.
   let darlig=0;const provd=async(k,D)=>{if(utg!=='ny'||!await finnes(GMLEXE))return;if(D.t0&&performance.now()-D.start>6e4){darlig=0;return borte(GMLEXE)}if(D.t0||!k||++darlig<2)return;
     darlig=0;try{await P.rename(exe,path.join(VERK,'ffmpeg-bad.exe'));await P.rename(GMLEXE,exe);utg='gml';await P.writeFile(NEIFF,ny.v);logg(`FFmpeg ${ny.v} could not record, using the old one again`)}catch(e){logg('FFmpeg: '+e.message)}};
+  nyttVerktoy.provd=provd;
   let sjekket=false;const godkjent=async()=>!!d.ffmpeg||verktoy==='klar'||sjekket||(sjekket=await kjent());
   let klarer=null,uheldig=0,ventTil=0;const klar=()=>klarer||=(async()=>{
     if(!d.ffmpeg){const god=await kjent();

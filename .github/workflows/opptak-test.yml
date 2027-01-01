@@ -31,7 +31,7 @@ jobs:
           npm ci && node node_modules/electron/install.js
           npm i --no-save playwright@1.66.1
           case ${{ matrix.del }} in drap|laas|full|av) node trygglagring-test.js ${{ matrix.del }}; exit;; ko) node les-ko-app-test.js; exit;; sky) node sky-test.js && node skybevis-test.js && node skytreg-test.js && node sky-app-test.js; exit;; to) node trygglagring-test.js to; r=$?; for t in tom nuller halv 'bare null' 'uten dager' 'halv lagring' mangler 'skadet state' 'rare felt'; do node data-test.js "$t" || r=1; done; exit $r;; esac
-          if [ ${{ matrix.del }} = app ]; then node opptak-app-test.js bilder; else node les-test.js && node les-app-test.js && node installert-test.js; fi
+          if [ ${{ matrix.del }} = app ]; then node opptak-app-test.js bilder; else node ffmpegbytte-test.js && node les-test.js && node les-app-test.js && node installert-test.js; fi
       - if: always() && matrix.del == 'app'
         uses: actions/upload-artifact@v7
         with: { name: bilder, path: program/bilder, if-no-files-found: ignore }
