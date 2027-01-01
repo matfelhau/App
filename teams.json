@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:28:01Z",
+ "updated": "2027-01-01T04:28:31Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.208.0 with played and open time in Stats",
-   "updated": "2027-01-01T03:47:18Z",
+   "status": "idle",
+   "doing": "0.208.0 is out",
+   "updated": "2027-01-01T04:28:30Z",
    "log": [
+    [
+     "working",
+     "Testing 0.208.0 with played and open time in Stats",
+     "2027-01-01T03:47:18Z"
+    ],
     [
      "idle",
      "0.207.0 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "Waiting for the next changes",
      "2026-12-31T20:20:18Z"
-    ],
-    [
-     "idle",
-     "0.204.0 is out",
-     "2026-12-31T20:20:14Z"
     ]
    ]
   },
