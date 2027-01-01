@@ -24,7 +24,7 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
 // Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
 const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
-  bilForst(k);if(BIL.has(k))return BIL.get(k);if(BILK.has(k)){BILN2.add(k);BVENT.add(k);return null}const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
+  bilForst(k);if(BIL.has(k))return BIL.get(k);if(BILK.has(k)){bilUlest++;BILN2.add(k);BVENT.add(k);return null}const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
   // Sletting tømmer kartet. En ny henting for samme bilde erstatter bare sin egen nøkkel.
   const svar={},gjelder=()=>bilSvar.get(k)===svar;bilSvar.set(k,svar);
   const borte=()=>{
@@ -43,9 +43,10 @@ const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
     };i.src=u
   }).catch(borte);return før};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
-  const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
-  for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
-  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];
+  // Ligger det riktige bildet i lageret uten å være lest ennå, er flaten tom så lenge. Ellers ville et dårligere bilde blinke først.
+  const ulest=bilUlest;  const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];if(bilUlest>ulest)return[null,0,1];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];if(bilUlest>ulest)return[null,0,1]}
+  for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];if(bilUlest>ulest)return[null,0,1]}
+  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];if(bilUlest>ulest)return[null,0,1];
   // Hentes det ekte bildet fortsatt, er flaten tom. Tegnet er for spill som ikke har noe bilde.
   if(own&&(S.some(p=>BVENT.has('stor:'+p)||BVENT.has('liten:'+p))||ikVenter(n,true)||fra))return[null,0,1];const g=has(GLYPH,n)?GLYPH[n][0]:erProgKort(n)?TIKON[catOf(n)]||'monitor':'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};

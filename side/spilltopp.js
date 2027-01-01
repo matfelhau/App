@@ -17,7 +17,7 @@ function sgTopp(x){
 // Alt annet du kan gjøre med spillet.
 function sgMerMeny(){
   const x=medNavn(sideNavn),p=sgPass(x),L=sgInfo(sgHvem()).lenker||[],etter=f=>()=>setTimeout(f);
-  sgMeny('sgmer',[...(sgIkkeFerdig(x)?[['check','Finish',()=>DO.ferdig(x.n)]]:[]),...(sgErSpill(x)?[['list',iKo(x)>=0?'In your queue':'Add to queue',etter(()=>DO.sgko())]]:[]),
+  sgMeny('sgmer',[...(sgIkkeFerdig(x)?[['check','Finish',()=>DO.ferdig(x.n)]]:[]),...(sgErSpill(x)?[['list',iKo(x)<0?'Add to queue':iLater(x)?'In Later':'In your queue',etter(()=>DO.sgko())]]:[]),
     ...(p?[['ticket','Battle pass level',()=>DO.pniva(p.id),{h:nf(p.L.at(-1)[1])}]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',etter(sgVelgBilde)]]:[]),...(own||sgErSpill(x)?[null]:[]),
     ...L.map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),['plus','Add a link',()=>sgLenke()]]);
 }

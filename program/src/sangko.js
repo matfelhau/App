@@ -173,7 +173,7 @@ module.exports=d=>{
   const forfra=k=>{k.spolt=k.null=Date.now();k.rest=1/0;d.trykk?.('seek 0')};
   // Er sangen ferdig av seg selv, gjelder også «gjenta denne».
   function ferdig(k,spiller){
-    const samme=k.re==='Track'||k.re==='List'&&k.O.length===1&&!k.L[k.i].ute;if(!samme)return videre();if(spiller&&!k.spolt)return forfra(k);bytt(k);
+    const samme=!k.L[k.i].ute&&(k.re==='Track'||k.re==='List'&&k.O.length===1);if(!samme)return videre();if(spiller&&!k.spolt)return forfra(k);bytt(k);
   }
   // Shuffle blander det som kommer etter sangen som spiller. Slås den av, går lista videre derfra i sin egen rekkefølge.
   function blandet(k,paa){k.sh=paa;const alle=k.L.map((_,i)=>i).filter(i=>i===k.i||!k.L[i].ute);if(paa){k.O=[k.i,...bland(alle.filter(i=>i!==k.i))];k.j=0}else{k.O=alle;k.j=alle.indexOf(k.i)}}

@@ -9,7 +9,7 @@ const gmsAntall={x:21,d:49,w:43};
 function gmsRekke(K,g,tett=1){
   const nå=Date.now(),P=K.get(g),n=P.length,fra=K.fra?.get(g)??0,p=naa(K,g);
   if(bsV==='m'||bsV==='a'){const a=bsV==='m'?Math.min(30,n-1):n-1,steg=Math.max(1,Math.floor(a/(30*tett))),L=[];for(let d=a-a%steg;d>0;d-=steg)L.push(bsDa(K,g,d));return[...L,p]}
-  const S=mkOkter(g),B=new Map,t0=bsV==='w'?nå-7*864e5:bsV==='d'?+dayAt(0):nå-6e4,N=Math.max(2,((gmsAntall[bsV]||49)-1)*tett+1),L=[];
+  const S=mkOkter(g),B=new Map,t0=bsV==='w'?+dayAt(Math.max(0,Math.min(6,n-1-fra))):bsV==='d'?+dayAt(0):nå-6e4,N=Math.max(2,((gmsAntall[bsV]||49)-1)*tett+1),L=[];
   for(let i=0;i<N-1;i++){const t=t0+(nå-t0)*i/(N-1),k=key(t),j=n-1-dgSiden(k);if(j<fra||j===fra&&førsteDag(K,g)&&!mxEr(g)&&S.length&&t<S[0].s||knLys(K,g,t,t+1)===null){L.push(null);continue}if(!B.has(k))B.set(k,prisBane(K,g,k,S,true));L.push(B.get(k)(t))}
   return[...L,p];
 }
@@ -130,7 +130,7 @@ addEventListener('pointerup',()=>{if(!gmsDra)return;const{s,p,flyttet}=gmsDra;gm
 document.addEventListener('click',e=>{
   if(gmsMeny&&e.target.isConnected&&!e.target.closest('.gmsw')){gmsMeny='';draw();return}
   if(!gmsPaa()||!gmsAkse?.E.contains(e.target)||e.target.closest('.gmsj'))return;const q=gmsY(e),s=q.d>=0&&q.d<=1&&q.x>=0&&q.x<=1?gmsSlag(q.p):'';if(!s)return;
-  if(demo)return say('This is only sample data.');if(s==='k'&&!(hnCoins()>=1))return say('Type how many coins first.');gmsSett(s,aksje,q.p);
+  if(demo)return say('This is only sample data.');if(s==='k'&&!(hnCoins()>=1))return say('Type how many coins first.');if(s==='k'&&hnCoins()>ubrukt()+1e-6)return say('You don’t have that many coins.');gmsSett(s,aksje,q.p);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gmsMeny){e.stopImmediatePropagation();const m=gmsMeny;gmsMeny='';draw();document.querySelector(`[data-do=gmsmeny][data-id=${m}]`)?.focus()}else if(e.key==='Escape'&&e.target.id==='gmsq'&&gmsQ){e.stopImmediatePropagation();gmsQ=e.target.value='';$('gmsi').innerHTML=gmsListe(kurser());settArtister();settAlbum()}});
 // Pil ned og opp blar i listen, og Enter i søket velger det øverste treffet. Ingen tast her kjøper eller selger.

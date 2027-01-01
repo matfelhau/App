@@ -7,8 +7,10 @@ async function sdHent(t,maal={}){
   const st=store,id=sdId(t);if(id===null)return say('Only addresses from store.steampowered.com work here.');if(!id)return say('That isn’t the page of a game.');if(venterPåFil())return;
   const har=bibliotek().find(x=>x.k.some(e=>e.b==='Steam'&&e.id===id));if(har)return leggIKo(har.n,maal);if(!own)return say('Available in the app on your PC.');
   say('Getting the game from Steam…');let r;try{r=JSON.parse(await desk.fs.readFile('slippsok:https://store.steampowered.com/app/'+id,'utf8'))[0]}catch{if(st!==store||!loaded)return;return say('Steam didn’t answer. Try again in a moment.')}
-  if(st!==store||!loaded)return;if(!r?.n||!DATO.test(r.d))return say('That isn’t the page of a game.');if(venterPåFil())return;if(r.d.length===10&&until(r.d)<=0)leggIKo(r.n,{...maal,s:id});else leggSlipp({n:r.n,q:r.q||'',s:id,d:r.d});
+  if(st!==store||!loaded)return;if(!r?.n||!DATO.test(r.d))return say('That isn’t the page of a game.');if(venterPåFil())return;sdInn(r,id,maal);
 }
+// Er spillet ute, går det i køen. Ellers følger du det.
+const sdInn=(r,id,maal)=>r.d.length===10&&until(r.d)<=0?leggIKo(r.n,{...maal,s:id}):leggSlipp({n:r.n,q:r.q||'',s:id,d:r.d});
 const sdBort=()=>$('sdslipp')?.remove(),sdLenke=e=>!sdEgen&&!!e.dataTransfer?.types.includes('text/uri-list')&&!e.dataTransfer.types.includes('Files')&&sdHer();
 document.addEventListener('dragstart',()=>sdEgen=true,true);document.addEventListener('dragend',()=>sdEgen=false,true);
 document.addEventListener('dragover',e=>{
