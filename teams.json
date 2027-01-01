@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:26:40Z",
+ "updated": "2027-01-01T20:28:23Z",
  "teams": [
   {
    "id": "development",
@@ -246,9 +246,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Following three new gacha games through every page",
-   "updated": "2027-01-01T20:00:45Z",
+   "doing": "Checking sources for the new gacha games",
+   "updated": "2027-01-01T20:28:23Z",
    "log": [
+    [
+     "working",
+     "Following three new gacha games through every page",
+     "2027-01-01T20:00:45Z"
+    ],
     [
      "waiting",
      "Codes checked and every page measured, ready for the next task",
@@ -293,11 +298,6 @@
      "working",
      "Finding facts for three new gacha games and how apps show many clips",
      "2027-01-01T18:54:02Z"
-    ],
-    [
-     "waiting",
-     "Findings are with the teams, game codes are checked next",
-     "2027-01-01T18:02:28Z"
     ]
    ]
   },
