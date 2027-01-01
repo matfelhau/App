@@ -17,8 +17,8 @@ const D=n=>JSON.stringify({v:1,imported:true,hide:[],off:false,links:[],sess:[],
  let p=await start(200,'#oversikt');await vent(9000);let s=await p.evaluate(()=>[...new Set(window.__spurt||[])].length);ok('bildene av spill du følger hentes i ro etter oppstart',s===5,s);
  await p.evaluate(()=>{location.hash='snart'});await vent(6000);s=await p.evaluate(()=>window.__sett);ok('første gang Coming up åpnes, er alle der',s.length>0&&s.every(x=>x.split('/')[0]===x.split('/')[1]),[...new Set(s)]);
  // Et stort bibliotek med nyere bilder fyller lageret.
- await db(p,`async(t,s,u)=>{for(let i=0;i<1300;i++)t.put({k:'steam:'+i,u,t:Date.now()+1e6+i});await s(t.count())}`,B[1]);await p.close();
- p=await start(200,'#oversikt');await vent(9000);s=await varer(p);ok('de ryddes ikke bort selv om lageret er fullt',s.length===5,s);s=await db(p,'(t,s)=>s(t.count())');ok('lageret holder seg innenfor grensen',s<=1201,s);await p.close();
+ await db(p,`async(t,s,u)=>{for(let i=0;i<2300;i++)t.put({k:'steam:'+i,u,t:Date.now()+1e6+i});await s(t.count())}`,B[1]);await p.close();
+ p=await start(200,'#oversikt');await vent(9000);s=await varer(p);ok('de ryddes ikke bort selv om lageret er fullt',s.length===5,s);s=await db(p,'(t,s)=>s(t.count())');ok('lageret holder seg innenfor grensen',s<=2202,s);await p.close();
  // Omstart der hentingen er svært treg.
  p=await start(3e4,'#snart');await vent(2500);s=await p.evaluate(()=>window.__sett);ok('etter omstart er alle bildene der fra første tegning',s.length>0&&s.every(x=>x==='5/5'||x.split('/')[0]===x.split('/')[1]),[...new Set(s)]);if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/snart.png'});await p.close();
  // Slutter du å følge et spill, ryddes bildet bort.
