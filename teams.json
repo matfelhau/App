@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:28:23Z",
+ "updated": "2027-01-01T20:28:36Z",
  "teams": [
   {
    "id": "development",
@@ -605,10 +605,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "The next tasks for Codex wait for a small update tonight",
-   "updated": "2027-01-01T19:51:25Z",
-   "version": "0.214.3",
+   "doing": "Codex's review of MAYA is checked and the fixes are sent on. Six new tasks are ready for tomorrow",
+   "updated": "2027-01-01T20:28:35Z",
    "log": [
+    [
+     "waiting",
+     "The next tasks for Codex wait for a small update tonight",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "waiting",
      "Codex's work from today is checked and sent on. The next eight tasks are ready",
@@ -653,11 +657,6 @@
      "waiting",
      "Three extra tracks for Codex are ready",
      "2027-01-01T07:27:19Z"
-    ],
-    [
-     "waiting",
-     "Codex is working on round three",
-     "2027-01-01T06:34:25Z"
     ]
    ]
   },
