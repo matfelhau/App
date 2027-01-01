@@ -1,3 +1,4 @@
+{
 // Gamle svar skal ikke endre filen som er hentet inn mens forespørselen ventet.
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
 const fn=(n,f)=>{const s=les(n),i=s.indexOf('async function '+f+'(');return s.slice(i,s.indexOf('\n}',i)+2)};
@@ -22,3 +23,104 @@ const lag=new Function('bytt',`
  }
  console.log('OK: Steam, størrelser, grenser og verdener med og uten filbytte')
 })().catch(e=>{console.error(e);process.exitCode=1});
+}
+// Kjør etter build.py. Bruk bare test.js sitt filsystem, også etter omstart.
+const {chromium}=require('playwright'),a=require('node:assert/strict'),les=n=>require('fs').readFileSync(__dirname+'/'+n,'utf8');
+const mock=les('test.js').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),html=les('index.html'),i=html.lastIndexOf('</script>');
+const url=require('url').pathToFileURL(__dirname+'/index.html').href,F='~/AppData/Local/AltMulig/app/data.json',P=F.replace('data.json','prestasjoner.json'),K='steam:123567';
+const M=P.replace('prestasjoner','verdener');
+const data={v:1,imported:true,theme:'dark',days:{'2026-12-30':{a:{GammeltSpill:15},h:[15,...Array(23).fill(0)],ai:[]}},apps:{GammeltSpill:{c:'Spill'}},sess:[]};
+function heng(mål){
+  const bruk=claude.use,før=window.fetch;
+  window.kall=new Map;window.viser='';
+  async function svar(k,f){
+    if(!kall.has(k))kall.set(k,viser);
+    const r=await f().then(v=>({v}),e=>({e}));
+    if(k===mål&&!window.slipp)await new Promise(ja=>window.slipp=ja);
+    if(r.e)throw r.e;return r.v
+  }
+  claude.use=async(...x)=>{
+    const d=await bruk(...x);if(!d.fs)return d;
+    const fs={...d.fs};
+    // test.js registrerer bare kommandoen. Etterlign sletting av lokale kopier i core.js.
+    fs.writeFile=async(k,...x)=>{
+      const r=await d.fs.writeFile(k,...x);
+      if(k==='steamnokkel:'&&!x[0])__F['steamauto:']=__F['steamnokkel:']='';
+      if(k==='minecraft:'&&!x[0])__F['minecraft:paa']='';
+      if(k==='slett-kopier:')for(const f of Object.keys(__F))if(/\/data-(for-|kopi|skadet-|ulest-).*\.json$/.test(f))delete __F[f];
+      return r
+    };
+    for(const n of ['readFile','readdir','stat','lstat','access'])if(fs[n])fs[n]=(...v)=>svar(n+' '+v[0],()=>d.fs[n](...v));
+    return{...d,fs}
+  };
+  window.fetch=(u,...x)=>svar('fetch '+u,()=>før(u,...x));
+}
+function bilder(){
+  const png=w=>{const c=document.createElement('canvas');c.width=w;c.height=1;return c.toDataURL()};
+  const k='steam:123567';
+  window.holdBilde=()=>E('bilde')(k,()=>new Promise(r=>window.gammelt=()=>r(png(9))));
+  window.nyttBilde=()=>{E('BIL').delete(k);E('bilde')(k,()=>png(5))};
+  window.bredde=async()=>{await E('bilSkriv()');const d=await E('bilAapne()'),r=await E('bilSpor')(d.transaction('b').objectStore('b').get(k));return [E('BIL').get(k)?.width||0,!!r]}
+}
+(async()=>{
+  const b=await chromium.launch(),feil=[];
+  try{
+    async function prøve(mål='',modus='slett',side=''){
+      const c=await b.newContext({timezoneId:'Europe/Oslo'}),p=await c.newPage(),e=s=>p.evaluate(s=>E(s),s);
+      let filer={__own:true,[F]:JSON.stringify(data)},omstart=false;
+      if(mål==='readFile '+P)filer[P]=JSON.stringify({spill:{123:{p:[['Badger',10]],t:1}}});
+      if(mål==='readFile '+M)filer[M]='{"mapper":{"Badger":1},"t":25}';
+      if(mål==='readFile minecraft:paa')filer['minecraft:paa']='1';
+      if(mål==='readFile steamnokkel:')filer['steamnokkel:']='1';
+      if(mål==='readFile steamauto:')filer['steamauto:']='1';
+      p.on('pageerror',x=>{console.log('sidefeil',x.message);feil.push([mål,x.message])});p.setDefaultTimeout(4200);
+      await p.route('**/*',r=>r.request().url()!==url?r.request().url().startsWith('file:')?r.continue():r.abort():r.fulfill({contentType:'text/html;charset=utf-8',body:'<!DOCTYPE html><script>('+mock+')('+JSON.stringify(filer)+');('+heng+')('+JSON.stringify(omstart?'':mål)+');('+bilder+')()</script>'+html.slice(0,i)+
+        ';window.E=s=>eval(s);window.testTegning=0;const visTest=V.spill;V.spill=(...x)=>{if(new Error().stack.includes("prLes"))testTegning=new Error().stack;return visTest(...x)};'+html.slice(i)}));
+      try{
+        await p.goto(url+'#spill',{waitUntil:'domcontentloaded'});
+        const vent=()=>p.waitForFunction(()=>window.E?.('loaded&&!starting'),null,{timeout:5000});
+        await p.waitForFunction(()=>window.slipp||window.E?.('loaded&&!starting'));
+        if(!await e('loaded&&!starting')){
+          try{await p.waitForFunction(()=>E('loaded&&!starting'),null,{timeout:500})}
+          catch{await e('slipp()');await vent();return 'oppstartsvent'}
+        }
+        const sider=mål?(side?[side]:[]):await e('Object.keys(V).filter(n=>!["oversikt","veien","okter","events","next","challenges"].includes(n))');
+        for(const n of sider)await p.evaluate(n=>{window.viser=n;history.replaceState(null,'','#'+n);E('route()')},n);
+        await e("window.viser=''");
+        await e('void mcLast()');await p.waitForTimeout(100);
+        if(!mål){if(await e('testTegning'))feil.push(['#372','ekstra tegning']);return await e('[...kall]')}
+        if(mål==='bilde')await e('holdBilde()');
+        else if(!await e('!!window.slipp'))throw Error('Kallet ble ikke gjentatt på '+side);
+        await e('saving');
+        if(modus==='omvendt'){
+          if(mål==='bilde'){await e('nyttBilde()');await p.waitForFunction(()=>E('BIL').get('steam:123567')?.width===5)}
+          else if(mål==='readFile '+M)await e('MC=null;mcLaster=false;__F[MCFIL()]=JSON.stringify({t:27});mcLast()');
+          else await e('PR=null;prLeser=false;__F[PRFIL()]=JSON.stringify({spill:{123:{p:[["Ny",20]],t:2}}});prLes()')
+        }else await e('DO.wipeyes()');
+        await e(mål==='bilde'?'gammelt()':'slipp()');
+        await p.waitForTimeout(220);
+        const sjekk=async()=>{
+          await e('Promise.all([saving,prFilKo,mcFilKo,bilKlar])');
+          const sv=await e('JSON.stringify([PR,MC,store,{...localStorage},__F])');
+          if(modus==='omvendt'){
+            if(mål==='bilde')a.deepEqual(await e('bredde()'),[omstart?0:5,true]);
+            else if(mål==='readFile '+M){if(omstart)await e('mcLast()');a.equal(await e('MC.t'),27)}
+            else a.equal(await e('PR[123]?.p[0]?.[0]'),'Ny')
+          }else{
+            a.ok(!/GammeltSpill|Badger/.test(sv),'gammelt innhold tilbake '+sv.match(/.{0,30}(GammeltSpill|Badger).{0,10}/)?.[0]);
+            a.equal(await e('store.theme'),data.theme);a.equal(await e('prPaa||mcPaa||!!harNokkel'),false);
+            a.deepEqual(await e('bredde()'),[0,false])
+          }
+        };
+        await sjekk();filer=await e('__F');omstart=true;await p.reload();await vent();await p.waitForTimeout(100);await sjekk();return 'prøvd'
+      }finally{await c.close()}
+    }
+    const L=await prøve();console.log(L.length);
+    const kø=[['bilde'],...L].map(([n,side])=>[n,'slett',side]);
+    for(const n of ['bilde','readFile '+P,'readFile '+M])kø.push([n,'omvendt']);
+    for(const [n,m,side] of kø){
+      try{console.log(n,m,await prøve(n,m,side))}catch(x){feil.push([n,m,x.message.slice(0,180)])}
+    }
+    console.log(feil);a.equal(feil.length,0)
+  }finally{await b.close()}
+})()

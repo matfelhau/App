@@ -18,9 +18,21 @@ async function lesEgenFil(f){
   try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet').catch(e=>console.warn(e));return{}}
 }
 async function prLes(){
-  if(PR||prLeser||!own||!loaded)return;prLeser=true;let d={};try{prPaa=await desk.fs.readFile('steamauto:','utf8')==='1';dekSteam(prPaa)}catch{}try{d=await lesEgenFil(PRFIL())}catch(e){console.warn(e);setTimeout(()=>{prLeser=false;prLes()},6e4);return}
+  if(PR||prLeser||!own||!loaded)return;
+  const runde=prRunde,leser=prLeser={},gjelder=()=>runde===prRunde&&prLeser===leser;
+  let d={};try{
+    const på=await desk.fs.readFile('steamauto:','utf8')==='1';
+    if(!gjelder())return;prPaa=på;dekSteam(prPaa)
+  }catch{}
+  if(!gjelder())return;
+  try{d=await lesEgenFil(PRFIL())}catch(e){
+    if(!gjelder())return;
+    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);return
+  }
+  if(!gjelder())return;
   PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
-  prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;soft();
+  prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
+  if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
 const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
@@ -126,5 +138,5 @@ function prIkonNeste(){
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.decoding='sync';i.src=PRI.get(e.dataset.pri).src;e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
-const prNullstill=()=>{prRunde++;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
+const prNullstill=()=>{prRunde++;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};
