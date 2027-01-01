@@ -40,7 +40,7 @@ module.exports=({fs,path})=>{
   const startet=t=>[...t.matchAll(/\b(?:system|popen|Popen|run|call|check_call|check_output|getoutput|exec|execSync|execFile|execFileSync|execa\w*|spawn|spawnSync|shell_exec|passthru|proc_open|Command|Start)\s*[(`]([^\n]{0,400}(?:\n[^\n]{0,200}){0,3})|\$`([^`]*)`/g)].some(m=>{const x=m[1]||m[2]||'';const k=' '+(/^\s*[fru]?(["'])(?:(?!\1).)*\1/.exec(x)?.[0]||'').replace(/^\s*[fru]?["']|["']$/g,'')+' ',l=' '+x.split(/\)\s*(?:[;\n]|$)/)[0].replace(/["',[\]]+/g,' ')+' ';return[k,l].some(y=>ORD.test(y)||ANDRE.test(y)||gitSlem(y,()=>false))});
   const TOLK=/^(?:(?:ba|z|da)?sh|source|\.|python[\d.]*|py|node|bun|deno|ruby|perl|php|pwsh|powershell)(?:\.exe)?$/i;
   // Leser et skript, og det det henter inn fra prosjektet selv.
-  const leserSkript=async(f,n,sett)=>{if(sett.has(f)||sett.size>40)return null;sett.add(f);if(n>MAKS)return f;const raa=await P.readFile(f,'utf8').catch(()=>null);if(raa===null)return f;const t=rens(raa),skall=ERSKALL.test(f)||!SKRIPT.test(f)&&!/^#!.*(?:python|node|ruby|perl|php|deno|bun)/.test(raa);if(skall?slem(t):KODE.test(t)||NETT.test(t)||startet(t))return f;
+  const leserSkript=async(f,n,sett)=>{if(sett.has(f)||sett.size>40)return null;sett.add(f);if(n>(sett.ute?3e6:MAKS))return f;const raa=await P.readFile(f,'utf8').catch(()=>null);if(raa===null)return f;const t=rens(raa),skall=ERSKALL.test(f)||!SKRIPT.test(f)&&!/^#!.*(?:python|node|ruby|perl|php|deno|bun)/.test(raa);if(skall?slem(t):KODE.test(t)||NETT.test(t)||startet(t)){if(!sett.ute||sett.ute(t,skall))return f}
     const m=path.dirname(f),I=[];for(const x of raa.matchAll(/(?:\bfrom\s+|\brequire\(\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"'\n]+)["']/g))for(const e of['','.js','.mjs','.cjs','.ts','/index.js'])I.push(x[1]+e);if(/\.pyw?$/i.test(f))for(const x of raa.matchAll(/^\s*(?:from\s+(\.*[\w.]+)\s+import|import\s+([\w., ]+))/gm))for(const y of(x[1]||x[2]).split(',')){const b=y.trim().split(/\s/)[0].replace(/^\.+/,'').replace(/\./g,'/');if(b)I.push(b+'.py',b+'/__init__.py')}
     if(skall)for(const o of ord(t))if(SKRIPT.test(o)&&!/[*?]/.test(o))I.push(sti(o));
     for(const i of I.slice(0,200)){const h=await finn(i,[m]);if(!h||/[\\/]node_modules[\\/]/.test(h.f))continue;const d=await leserSkript(h.f,h.n,sett);if(d)return d}return null};
@@ -60,11 +60,36 @@ module.exports=({fs,path})=>{
       const N=new Set(A.slice(1).map(x=>x.replace(/^--run=/,'')));if(N.has('t'))N.add('test');if(['i','install','ci','add'].some(x=>N.has(x))||A.length===1)for(const x of['preinstall','install','postinstall','prepare'])N.add(x);
       const F=new Set;for(const m of M){const h=await finn('package.json',[m]);if(h)F.add(h.f)}if(/\s(?:-w|-F|-r|--workspaces?|--filter|--recursive|workspaces?|turbo|nx|lerna)\b/.test(' '+d))for(const m of M0)if(m)for(const f of await pakker(m))F.add(f);
       for(const f of F){let S;try{S=JSON.parse(await P.readFile(f,'utf8')).scripts}catch{continue}if(!S||typeof S!=='object')continue;
-        for(const k of N)for(const n of['pre'+k,k,'post'+k]){const t=Object.hasOwn(S,n)?S[n]:'';if(typeof t!=='string'||!t||sett.has(f+'\0'+n))continue;sett.add(f+'\0'+n);if(slem(rens(t)))return f;const x=await skript(t,[path.dirname(f)],dybde+1,sett);if(x)return x}}}
+        for(const k of N)for(const n of['pre'+k,k,'post'+k]){const t=Object.hasOwn(S,n)?S[n]:'';if(typeof t!=='string'||!t||sett.has(f+'\0'+n))continue;sett.add(f+'\0'+n);if(slem(rens(t))&&(!sett.ute||sett.ute(rens(t),true)))return f;const x=await skript(t,[path.dirname(f)],dybde+1,sett);if(x)return x}}}
     return null};
   const patch=t=>[...t.matchAll(/^\*\*\* Delete File: (.+)$/gm)].map(m=>['Deletes',m[1].trim()]);
-  return async(verktoy,inn,cwd,mappe)=>{
+  /* ---------- Codex i sin egen kopi (oppgaver fra Claude i skyen) ---------- */
+  // Inne i kopien trengs ikke et ja, heller ikke til å slette (Mathias 1.1.2027). Veggen er sandkassen til Codex, som bare lar den skrive i kopien. Dette er en ekstra sjekk på teksten: peker noe som sletter ut av kopien, eller på noe annet enn filer, spørres du.
+  const UTESTED=/(?:^|[^\w$])~(?=[\\/\s"']|$)|\$(?:env:|\{env:)?\{?(?:HOME|USERPROFILE|APPDATA|LOCALAPPDATA|TE?MP|TMPDIR|PROGRAM\w*|SYSTEM\w*|WINDIR|ONEDRIVE\w*|PUBLIC)\b|%(?!CD%)[A-Z_][\w()]*%|\b(?:homedir|expanduser|Path\.home|GetFolderPath|GetTempPath|process\.env|os\.environ)\b/i,
+    ANNET=/\b(?:docker|diskpart|format-volume|format\s+[a-z]:|clear-(?:disk|recyclebin)|gio|trash[\w-]*|sdelete|flushall|flushdb|psql|mysql|mongosh?|redis-cli|prisma|rclone|winget|choco|scoop|schtasks|wmic|gh|dropdatabase|reg(?:\.exe)?\s+delete|git(?:\.exe)?\s[^;&|\n]*\bpush|uninstall-\w+|remove-(?!item\b|variable\b|job\b|module\b|event\b)\w+)\b|\bHK(?:CU|LM|CR|U|CC)\b|\bregistry::|\s(?:-g|--global)(?=\s|$)/i,
+    ABS=/(?:[a-z]:[\\/]|[\\/]{2}[^\s"'\\/]|(?<![\w.:)\]}*-])[\\/](?=[\w.]))[^\s"'`;&|<>(),]*/gi;
+  const ekte=async f=>{for(let x=f,r='';;){try{return path.join(await P.realpath(x),r)}catch{const o=path.dirname(x);if(o===x)return f;r=path.join(path.basename(x),r);x=o}}},
+    inni=(f,m)=>{const r=path.relative(m,f);return!r||r!=='..'&&!r.startsWith('..'+path.sep)&&!path.isAbsolute(r)};
+  // Lenker i mappen som går ut av den. Noen programmer sletter det lenken peker på.
+  const lenkerUt=async m=>{let n=0;const ned=async x=>{for(const e of await P.readdir(x,{withFileTypes:true}).catch(()=>[])){if(++n>6e4)return true;const f=path.join(x,e.name);if(e.isSymbolicLink()){if(!inni(await ekte(f),m))return true}else if(e.isDirectory()&&await ned(f))return true}return false};return ned(m)};
+  // Null når det holder seg i kopien. Ellers hvorfor du spørres: ute (peker ut), uklart (MAYA ser ikke hva det gjelder) eller annet (ikke filer).
+  const kopi=async(v,inn,cwd,mappe,L)=>{
+    const M=await ekte(path.resolve(mappe)),C=await ekte(path.resolve(mappe,typeof cwd==='string'&&cwd?cwd:'.'));if(!inni(C,M))return'ute';if(/^mcp__/.test(v))return'annet';
+    const t=typeof inn?.command==='string'?inn.command:Array.isArray(inn?.command)?inn.command.join(' '):typeof inn?.input==='string'?inn.input:typeof inn?.chars==='string'?inn.chars:null;if(t===null)return'uklart';
+    const ute=async x=>{x=sti(x);if(/^\/dev\/null$/.test(x))return false;if(path.sep==='/'){if(/^(?:[a-z]:|\\\\)/i.test(x))return true;x=x.replace(/\\/g,'/')}return!inni(await ekte(path.resolve(C,x)),M)},D=patch(t);for(const[,f]of D)if(await ute(f))return'ute';if(v==='apply_patch')return null;
+    const s=rens(t.replace(/^\*\*\* Begin Patch[\s\S]*?^\*\*\* End Patch.*$/gm,'')),b=barestekst(s),SL=slem(b);if(SKJULT.test(b)||SKALL.test(b)||SKJULT.test(uten(b)))return'uklart';
+    if(SL){if(ANNET.test(b)||ANNET.test(uten(b)))return'annet';if(UTESTED.test(b)||UTESTED.test(uten(b)))return'ute';
+      const flagg=x=>/^\/[a-z?]{1,2}$/i.test(x)&&/\b(?:cmd|del|erase|rd|rmdir)\b/i.test(b);for(const m of b.matchAll(ABS))if(!flagg(m[0])&&await ute(m[0]))return'ute';
+      const O=ord(b).map(sti),cd=/(?:^|[\s;&|(])(?:cd|chdir|sl|set-location|pushd|push-location)\b/i.test(b);for(const o of O){if(/(?:^|[\\/"'=(])\.\.(?:[\\/"')]|$)/.test(o)&&(cd||await ute(o)))return'ute';if(o[0]!=='-'&&!flagg(o)&&o.length<1e3&&await ute(o))return'ute'}
+      // Sletter selve kommandoen noe den har regnet ut, kan ikke MAYA se hva det er.
+      const skall=ORD.test(b.replace(/"[^"\n]*"|'[^'\n]*'/g,x=>KODE.test(x)?'""':x))||ANDRE.test(b);if(skall&&/\$(?!PWD\b|null\b|true\b|false\b|PSScriptRoot\b)[\w({]|`/i.test(b.replace(/"[^"\n]*"|'[^'\n]*'/g,x=>KODE.test(x)?'""':x)))return'uklart';
+      if(await lenkerUt(M))return'ute'}
+    // Et skript: bare det som står i selve slettingen. Resten holder sandkassen.
+    const sett=new Set;sett.ute=(t,skall)=>skall?t.split(/\r?\n|;|&&?|\|\|?/).some(l=>slem(l)&&(UTESTED.test(l)||ANNET.test(l)||/(?:^|[\s"'=])[a-z]:[\\/]/i.test(l))):[...t.matchAll(new RegExp(KODE.source+'|'+NETT.source,'gi'))].some(m=>{const a=(/^[^\n;]{0,160}/.exec(t.slice(m.index+m[0].length))||[''])[0];return/^\s*\(?\s*(?:\w+\.)?(?:tmpdir|gettempdir)\(\)\s*[,)]/.test(a)||/^\s*\(?\s*(?:[\w.]+\(\s*)*(?:["'`](?:[a-z]:[\\/]|~|[\\/]{1,2}\w)|[\w.]*(?:homedir|expanduser|Path\.home|process\.env|os\.environ)\b)/i.test(a)});
+    return await skript(b,[cwd,mappe],0,sett)?'ute':null};
+  const svar=async(verktoy,inn,cwd,mappe)=>{
     const v=String(verktoy||''),t=typeof inn?.command==='string'?inn.command:Array.isArray(inn?.command)?inn.command.join(' '):typeof inn?.input==='string'?inn.input:null;
+    /* Ingenting er skrevet: Codex ser bare etter mer fra noe som alt går. */if(/^write_stdin$/i.test(v)&&t===null){if(inn?.chars==='')return null;if(typeof inn?.chars==='string')return svar(v,{command:inn.chars},cwd,mappe)}
     if(v==='apply_patch'){if(t===null)return[['',JSON.stringify(inn??null)]];const D=patch(t);return D.length?D:null}
     if(/^mcp__/.test(v))return/delet|remov|eras|trash|purge|wipe|unlink|drop|destroy|clear|truncat|reset/i.test(v.split('__').slice(2).join('__')||v)?[['',JSON.stringify(inn??null,null,1)]]:null;
     if(!/^(?:Bash|PowerShell|shell|shell_command|exec_command|local_shell|unified_exec|write_stdin)$/i.test(v))return null;
@@ -73,4 +98,5 @@ module.exports=({fs,path})=>{
     // Det som står i en endring av filer, er innhold. Endringen har sin egen sjekk.
     const s=barestekst(rens(t.replace(/^\*\*\* Begin Patch[\s\S]*?^\*\*\* End Patch.*$/gm,''))),MM=await mapper(s,[cwd,mappe]),FI=new Set;for(const o of ord(uten(s)).slice(0,80))if(await P.stat(path.resolve(cwd||mappe||'.',sti(o))).catch(()=>null)||(await finn(sti(o),MM)))FI.add(o);if(SKALL.test(s)||slem(s,x=>FI.has(x)||FI.has(uten(x))))return[['',t]];
     const f=await skript(s,[cwd,mappe],0);return f?[['',t],['Can delete files',f]]:null};
+  return Object.assign(svar,{kopi});
 };
