@@ -1,5 +1,1 @@
-sky-app-test
-stille-test
-svikt395-test
-minne395-test
-borte-app-test
+beveg395-app-test
