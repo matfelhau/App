@@ -11,8 +11,9 @@ const mxAlle=()=>store?.musbors?.n||{},mxRad=g=>mxAlle()[g]||['','','',''],mxVis
 // Det som vises under ett navn på børsen: spill, programmer eller musikk.
 const mkSlag=g=>mxEr(g)?'m':catOf(g)==='Spill'?'t':'p';
 /* ---------- Det du har hørt ---------- */
-// En avspilling hører til dagen den begynte, også på Music. Her deles den ved midnatt, så prisen for i går aldri endres: store.musbors.l er sekundene den hadde da dagen var over, for hver avspilling etter kl. 20 ({dag:{start:sekunder}}). Det som kom etterpå, hører til den neste dagen.
-const mxFoer0=(s,k,b,m)=>Math.min(m,86400-b,s.musbors?.l?.[k]?.[b]??1/0);
+// En avspilling hører til dagen den begynte, også på Music. Her deles den ved midnatt, så prisen for i går aldri endres: store.musbors.l er sekundene den hadde da dagen var over, for hver avspilling ({dag:{start:sekunder}}). Det som kom etterpå, hører til den neste dagen.
+// Natten klokka stilles, har dagen 23 eller 25 timer.
+const mxLengde=k=>(from(pluss(k,1))-from(k))/1e3,mxFoer0=(s,k,b,m,d)=>Math.min(m,d-b,s.musbors?.l?.[k]?.[b]??1/0);
 // Ikke reklamer og ikke lange episoder. Er lengden ukjent, brukes tiden du hørte.
 const mxMed=(x,m)=>!!x&&m>=MSFULL&&(x[2]||m)<=MX.LANG&&!(x[2]>0&&x[2]<MX.KORT)&&!!String(x[1]||'').trim();
 // Én dag: {nøkkel: [sekunder, avspillinger, sangen]} og avspillingene. Huskes til dagen får noe nytt.
@@ -21,16 +22,16 @@ function mxDag(s,k){
   const d=s.days||{},l=s.musbors?.l,S=s.lytt;if(mxDagS!==s){mxDagS=s;mxDagH=new Map}const h=mxDagH.get(k);
   if(h&&d[k]?.ly===h.L0&&d[h.f]?.ly===h.F0&&h.S===S&&h.l===l&&(!h.L0||h.n===h.L0.length&&h.sist===h.L0.at(-1))&&(!h.F0||h.fn===h.F0.length&&h.fs===h.F0.at(-1))&&(!h.ny||h.nr===lyNr))return h.ut;
   const f=h?.f||pluss(k,-1),L0=d[k]?.ly,F0=d[f]?.ly,L=Array.isArray(L0)?L0:[],F=Array.isArray(F0)?F0:[];
-  const T=new Map,A=[],legg=(x,b,m,ant)=>{const ar=sjNokkel(x[1]),N=['art:'+ar];if(String(x[0]||'').trim())N.push('sang:'+ar+'¦'+likN(x[0]));for(const g of N){const t=T.get(g);if(t){t[0]+=m;t[1]+=ant}else T.set(g,[m,ant,x])}A.push([N,b,m])};
-  for(let i=0;i+2<F.length;i+=3){const x=S?.[F[i]],m=F[i+2],m0=mxFoer0(s,f,F[i+1],m);if(m>m0&&mxMed(x,m))legg(x,0,m-(m0>=MSFULL?m0:0),m0>=MSFULL?0:1)}
-  for(let i=0;i+2<L.length;i+=3){const x=S?.[L[i]],m=mxFoer0(s,k,L[i+1],L[i+2]);if(m>=MSFULL&&mxMed(x,L[i+2]))legg(x,L[i+1],m,1)}
+  const df=F.length?mxLengde(f):0,dk=mxLengde(k),T=new Map,A=[],legg=(x,b,m,ant)=>{const ar=sjNokkel(x[1]),N=['art:'+ar];if(String(x[0]||'').trim())N.push('sang:'+ar+'¦'+likN(x[0]));for(const g of N){const t=T.get(g);if(t){t[0]+=m;t[1]+=ant}else T.set(g,[m,ant,x])}A.push([N,b,m])};
+  for(let i=0;i+2<F.length;i+=3){const x=S?.[F[i]],m=F[i+2],m0=mxFoer0(s,f,F[i+1],m,df);if(m>m0&&mxMed(x,m))legg(x,0,m-(m0>=MSFULL?m0:0),m0>=MSFULL?0:1)}
+  for(let i=0;i+2<L.length;i+=3){const x=S?.[L[i]],m=mxFoer0(s,k,L[i+1],L[i+2],dk);if(m>=MSFULL&&mxMed(x,L[i+2]))legg(x,L[i+1],m,1)}
   const ut=L.length||A.length?{n:A.length,sum:A.reduce((a,x)=>a+x[2],0),T,A}:null;mxDagH.set(k,{f,L0,F0,n:L0?.length,sist:L0?.at(-1),fn:F0?.length,fs:F0?.at(-1),S,l,nr:lyNr,ny:dgSiden(k)<2,ut});return ut;
 }
 // Dagen er over: husk hvor langt hver avspilling var kommet. Av de eldre dagene beholdes bare de som ble lengre etterpå.
 function mxLaas(i){
-  const y=pluss(i,-1),l=store.musbors.l||{};if(y<MXFRA||has(l,y))return;const ny={},hver=(k,f)=>{const L=store.days[k]?.ly||[],o={};for(let j=0;j+2<L.length;j+=3)f(o,L[j+1],L[j+2]);return o};
+  const y=pluss(i,-1),l=store.musbors.l||{};if(y<MXFRA||has(l,y))return;const d=mxLengde(y),ny={},hver=(k,f)=>{const L=store.days[k]?.ly||[],o={};for(let j=0;j+2<L.length;j+=3)f(o,L[j+1],L[j+2]);return o};
   for(const k in l){const o=hver(k,(o,b,m)=>{if(l[k][b]<m)o[b]=l[k][b]});if(Object.keys(o).length)ny[k]=o}
-  ny[y]=hver(y,(o,b,m)=>{if(b>=72e3)o[b]=Math.min(m,86400-b)});store.musbors={...store.musbors,l:ny};dirty=true;
+  ny[y]=hver(y,(o,b,m)=>{o[b]=Math.min(m,d-b)});store.musbors={...store.musbors,l:ny};dirty=true;
 }
 // Musikk på mobilen ses ikke, og loggen kan være slått av. En dag helt uten musikk regnes derfor som en dag PC-en var av.
 const mxStille=k=>k<key(Date.now())&&!mxDag(store,k)?.A.length;
