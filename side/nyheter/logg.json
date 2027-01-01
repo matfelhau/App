@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.208.0",
+  "d": "2027-01-01T03:47Z",
+  "n": [
+   "Stats: see both the time you played a game and the time it was open, in Most played and on the page for a game"
+  ],
+  "r": [
+   "MAYA uses less memory for the saved game pictures"
+  ]
+ },
+ {
   "v": "0.207.0",
   "d": "2027-01-01T02:41Z",
   "n": [
