@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:10:14Z",
+ "updated": "2027-01-01T23:14:04Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing dictation, backup messages and lighter background work",
-   "updated": "2027-01-01T22:52:28Z",
-   "next": "The fix for approval questions, as soon as it arrives",
+   "doing": "Testing fewer approval questions for cloud tasks",
+   "updated": "2027-01-01T23:14:03Z",
+   "next": "Checking the next big update",
    "log": [
+    [
+     "working",
+     "Testing dictation, backup messages and lighter background work",
+     "2027-01-01T22:52:28Z"
+    ],
     [
      "working",
      "Testing the new Overview, AI answers and Music for the next big version",
@@ -174,11 +179,6 @@
      "idle",
      "Approved 0.214.0",
      "2027-01-01T15:33:27Z"
-    ],
-    [
-     "working",
-     "Checking 0.214.0 before release",
-     "2027-01-01T15:05:24Z"
     ]
    ]
   },
