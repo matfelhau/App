@@ -1,2 +1,1 @@
 feil-app-test nychat
-feil-app-test nychat-grense
