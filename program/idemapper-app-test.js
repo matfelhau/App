@@ -19,8 +19,8 @@ fs.writeFileSync(D+'/app/data.json',JSON.stringify({v:1,imported:true,days:{[dag
   const N=()=>p.evaluate(()=>[...document.querySelectorAll('.aprk>b')].map(e=>e.textContent).sort().join()),til=async(v,s=40)=>{for(let j=0;j<s*2;j++){if(await N()===v)return true;await vent(500)}return false};
   await p.evaluate(()=>{location.hash='ai'});await p.click('[data-do=aifane][data-id=aipro]');
   ok('bare de med en mappe som finnes',await til('Alfa,Moved,Tree'),await N());
-  const st=async n=>{await p.click(`.aprk:has-text("${n}")`);await p.click('[data-do=pjsfane][data-id=ideer]');await p.locator('.iqr').filter({hasText:/No ideas yet|Ideas for|has moved/}).first().waitFor();const t=await p.evaluate(()=>document.querySelector('.iqr').textContent);await p.click('#nav [data-id=aipro]');return t};
-  for(const n of['Tree','Moved','Alfa']){const t=await st(n);ok(n+' kan brukes',!/has moved/.test(t)&&/Give me ideas/.test(t),t)}
+  const st=async n=>{await p.click(`.aprk:has-text("${n}")`);await p.click('[data-do=pjsfane][data-id=ideer]');await p.locator('.iqr').filter({hasText:/A quiet idea|No ideas yet|has moved/}).first().waitFor();const t=await p.evaluate(()=>document.querySelector('.iqr').textContent);await p.click('#nav [data-id=aipro]');return t};
+  for(const n of['Tree','Moved','Alfa']){const t=await st(n);ok(n+' kan brukes',!/has moved/.test(t)&&(n==="Alfa"?/A quiet idea/:/Give me ideas/).test(t),t)}
   if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/idemapper.png'});
   fs.renameSync(m('Alfa'),m('Gjemt'));ok('borte når mappen er borte',await til('Moved,Tree'),await N());ok('aldri «has moved»',!/has moved/.test(await p.evaluate(()=>document.querySelector('#main').textContent)));
   fs.mkdirSync(m('Beta'));fs.renameSync(m('Gjemt'),m('Alfa'));ok('tilbake av seg selv, også den som aldri var der',await til('Alfa,Beta,Moved,Tree'),await N());ok('idéen er der',/A quiet idea/.test(await st('Alfa')));

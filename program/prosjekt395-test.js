@@ -1,7 +1,7 @@
 // Bare oppdiktede regler og programmer i en egen mappe.
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 function lag(t,over={}){
-  const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'maya395-')),fil=path.join(DIR,'airegler.json'),c=path.join(DIR,'.claude','rules','maya.md'),synk=[];
+  const DIR=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'maya395-')),fil=path.join(DIR,'airegler.json'),c=path.join(DIR,'.claude','rules','maya.md'),synk=[];
   t.after(()=>fs.rmSync(DIR,{recursive:true,force:true}));
   const F={...fs,promises:{...fs.promises,...over}};
   for(const n of ['readFileSync','copyFileSync','existsSync'])F[n]=(...v)=>{synk.push(n);return fs[n](...v)};
