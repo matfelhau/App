@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:53:03Z",
+ "updated": "2027-01-01T05:19:00Z",
  "teams": [
   {
    "id": "development",
@@ -125,12 +125,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.209.0 on Windows",
-   "updated": "2027-01-01T04:51:22Z",
-   "next": "The AI boss and five small improvements",
+   "status": "idle",
+   "doing": "Approved 0.209.0",
+   "updated": "2027-01-01T05:19:00Z",
    "version": "0.209.0",
    "log": [
+    [
+     "working",
+     "Testing 0.209.0 on Windows",
+     "2027-01-01T04:51:22Z"
+    ],
     [
      "idle",
      "Approved 0.208.0",
@@ -175,11 +179,6 @@
      "waiting",
      "The layout check fixes are approved. Checking the New Year badge on January 1",
      "2026-12-31T23:51:11Z"
-    ],
-    [
-     "waiting",
-     "0.204.0 is approved. Checking the New Year badge on January 1",
-     "2026-12-31T20:51:16Z"
     ]
    ]
   },
