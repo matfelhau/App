@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:43:02Z",
+ "updated": "2027-01-01T06:43:54Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Packing the next version, with the Progress tab",
-   "updated": "2027-01-01T06:25:22Z",
+   "status": "waiting",
+   "doing": "The next version is being tested on Windows",
+   "updated": "2027-01-01T06:43:53Z",
    "log": [
+    [
+     "working",
+     "Packing the next version, with the Progress tab",
+     "2027-01-01T06:25:22Z"
+    ],
     [
      "idle",
      "0.210.0 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.207.0 is out",
      "2027-01-01T03:47:14Z"
-    ],
-    [
-     "working",
-     "Testing 0.207.0 with Brown Dust 2 and faster Cards",
-     "2027-01-01T03:10:04Z"
     ]
    ]
   },
