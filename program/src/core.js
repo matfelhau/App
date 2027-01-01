@@ -742,6 +742,8 @@ while($true){
     // En lang linje er nesten alltid svaret fra et verktøy. Da holder det å vite hvilket. Meldinger med bilder og lange svar fra AI-en leses som alle andre.
     if(l.length>3e5&&/"type":\s*"(?:tool_result|function_call_output|custom_tool_call_output)"/.test(l.slice(0,2e3))){const t=/"timestamp":\s*"([^"]{10,40})"/.exec(l),n=t&&Date.parse(t[1]);if(n&&(S.kopi||S.t0&&n<S.t0||k==='c'&&l.includes('"forkedFrom":{')))return;if(n){S.e=Math.max(S.e,n);aiMerkT(S,n)}for(const m of l.slice(0,2e3).matchAll(/"(?:tool_use_id|call_id)":\s*"([\w-]{1,80})"/g))S.open.delete(m[1]);return}
     let o;try{o=JSON.parse(l)}catch{return}if(!o||typeof o!=='object')return;const t=Date.parse(o.timestamp)||0;
+    // Det du skriver mens Claude Code jobber, ligger som et vedlegg. Det er en melding fra deg som alle andre (samme vilkår som samLinje i aichat.js).
+    if(k==='c'&&o.type==='attachment'){const q=o.attachment;if(q?.type==='queued_command'&&(!q.commandMode||q.commandMode==='prompt')&&(typeof q.prompt==='string'||Array.isArray(q.prompt)))o={...o,type:'user',isMeta:q.isMeta||o.isMeta,origin:q.origin||o.origin,message:{role:'user',content:q.prompt}}}
     // En kopi av en økt har hele den gamle samtalen først. Den er alt talt i økta den kom fra, så her tas bare navnet og modellen.
     // Er den grenet med /branch, står forkedFrom på hver av de gamle linjene (Claude Code 2.1.358).
     if(k==='c'&&t){const gml=!!o.forkedFrom;if(!S.t0&&!gml)S.t0=o.type==='queue-operation'?t:1;if(gml||t<S.t0){if(o.type==='user'&&!S.forste&&aiSkrev(o)==='melding')S.forste=aiForst(aiTekst(o.message.content));return}}
