@@ -1,6 +1,6 @@
 /* Game Market: siden med én stor graf (Mathias valgte A 29.12.2026). Listen til venstre, grafen til høyre, og kjøp og salg rett under. Settes inn etter automatic.js av build.py. */
 // gmsFire viser fire grafer på en gang, og gmsRute er spillene i dem. gmsQ er søket i listen, og gmsMeny menyen som er åpen: lom eller med.
-let gmsFire=false,gmsRute=[],gmsQ='',gmsMeny='',gmsDra=null,gmsAkse=null;
+let gmsFire=false,gmsRute=[],gmsQ='',gmsMeny='',gmsDra=null,gmsAkse=null,gmsPek=null,gmsRekkef={nk:'',t:0,L:[]}; // gmsPek er der musa er mens «Buy at» vises
 try{gmsFire=localStorage.getItem('altmulig-fire')==='1'}catch{}
 const gmsPaa=()=>page==='challenges'&&fane==='market'&&'tpm'.includes(mvis);
 /* ---------- Tallene bak de små grafene ---------- */
@@ -14,7 +14,7 @@ function gmsRekke(K,g,tett=1){
   return[...L,p];
 }
 // Endringen siden perioden begynte, eller siden spillet kom på børsen.
-const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsPst=e=>`<span class="${gmsNed(e)?'ned':'opp'}">${gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%</span>`;
+const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsPstT=e=>`${gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%`,gmsPst=e=>`<span class="${gmsNed(e)?'ned':'opp'}">${gmsPstT(e)}</span>`;
 function gmsStrek(L,topp=6,flate=false){
   const E=L.filter(v=>v!==null),lo=Math.min(...E),d=Math.max(...E)-lo||1,x=i=>nf2(i/Math.max(1,L.length-1)*100),y=v=>nf2(100-topp-(v-lo)/d*(100-2*topp));let D='',F='',start=0;
   L.forEach((v,i)=>{if(v===null)return;const ny=i===0||L[i-1]===null;if(ny)start=i;const s=`${x(i)} ${y(v)}`;D+=(ny?'M':'L')+s;F+=(ny?`M${x(i)} 100L`:'L')+s;if(i===L.length-1||L[i+1]===null)F+=`L${x(i)} 100Z`});
@@ -32,8 +32,13 @@ const gmsAnt=n=>{n=+n.toFixed(2);return n>=1e4?mtal(n):n.toLocaleString('en-GB',
 const gmsTjent=(K,g)=>{const t=Math.round(eier(g)*naa(K,g)-kostnad(g));return`<span class="${t>0?'opp':t<0?'ned':''}">${t>0?'+':t<0?'−':''}${Math.abs(t)<1e4?nf(Math.abs(t)):mtal(Math.abs(t))} ${Math.abs(t)===1?'coin':'coins'}</span>`};
 // Rekkefølgen i listen. Endringen er den som står i raden, for perioden over grafen. Da er listen én, uten deler, så den øverste er størst av alle.
 const GMSSORT={pris:'Highest price',opp:'Biggest rise',ned:'Biggest fall',eier:'Your shares'},gmsSort=G=>bsSort.k==='dag'?bsSort.o>0?'ned':'opp':bsSort.k==='eier'&&G.some(g=>eier(g)>0)?'eier':'pris';
+// På Live endres prosentene hvert sekund, så listen ville byttet om på radene ved hver tegning. Der står rekkefølgen et minutt om gangen, og så lenge musa er over den.
 function gmsSorter(K,G){
-  const k=gmsSort(G),v=new Map(G.map(g=>[g,k==='eier'?eier(g)*naa(K,g):k==='pris'?naa(K,g):gmsEndring(gmsRekke(K,g))*(k==='ned'?-1:1)]));return[...G].sort((a,b)=>v.get(b)-v.get(a)||naa(K,b)-naa(K,a));
+  const k=gmsSort(G),live=bsV==='x'&&(k==='opp'||k==='ned'),nk=[mvis,k,G.length].join('|'),R=gmsRekkef;if(live&&R.nk===nk&&G.every(g=>R.L.includes(g))&&(Date.now()-R.t<6e4&&Date.now()>=R.t||document.querySelector('#gmsi:hover')))return[...R.L];
+  const L=gmsSorterNaa(K,G,k);gmsRekkef={nk:live?nk:'',t:Date.now(),L};return[...L];
+}
+function gmsSorterNaa(K,G,k){
+  const v=new Map(G.map(g=>[g,k==='eier'?eier(g)*naa(K,g):k==='pris'?naa(K,g):gmsEndring(gmsRekke(K,g))*(k==='ned'?-1:1)]));return[...G].sort((a,b)=>v.get(b)-v.get(a)||naa(K,b)-naa(K,a));
 }
 // Søket går gjennom hele markedet, og spill du har, men som ikke er på børsen ennå.
 function gmsListe(K,hva=mvis){
@@ -92,21 +97,23 @@ function gmsSide(K,G){
 /* ---------- Kjøp og salg med et trykk i grafen ---------- */
 // Under prisen nå kjøper du når den faller dit. Over selger du når den stiger dit. Det er de samme reglene som i Automatic.
 function gmsLinjer(){
-  const E=document.querySelector('.gmsd :is(#bsg,#bll):not(.to)');if(!E)return void(gmsAkse=null);const[A,Y]=E.dataset.akse.split(',').slice(-2).map(Number);gmsAkse={E,A,Y,y:p=>100-(p-A)/(Y-A)*100};
+  blStaa();const E=document.querySelector('.gmsd :is(#bsg,#bll):not(.to)'),ny=gmsPek&&E!==gmsAkse?.E;if(!E)return void(gmsAkse=gmsPek=null);const[A,Y]=E.dataset.akse.split(',').slice(-2).map(Number);gmsAkse={E,A,Y,y:p=>100-(p-A)/(Y-A)*100};
   for(const e of E.querySelectorAll('.hpk[data-p]')){const y=gmsAkse.y(+e.dataset.p);e.style.top=nf2(y)+'%';e.hidden=y<0||y>100}
-  if(bsV==='x'){const b=document.querySelector('.gmsh>.bsdd');if(b){const v=gmsEndring(gmsRekke(kurser(),aksje));b.innerHTML=gmsPst(v);b.className='bsdd '+(gmsNed(v)?'ned':'opp')}}
+  if(bsV==='x'){const b=document.querySelector('.gmsh>.bsdd');if(b){const v=gmsEndring(gmsRekke(kurser(),aksje));const f=gmsNed(v)?'ned':'opp',s=b.firstElementChild,t=gmsPstT(v);if(s.textContent!==t)s.textContent=t;if(s.className!==f){s.className=f;b.className='bsdd '+f}}}
   if(!knBorte(kurser(),aksje))for(const[s,o]of[['k',kjopved()[aksje]],['s',selgved()[aksje]]]){
     let e=E.querySelector(`.gmsj[data-s="${s}"]`);if(!o||o.av||s==='s'&&!(eier(aksje)>0)){e?.remove();continue}
     if(!e){E.insertAdjacentHTML('beforeend',`<div class="gmsj ${s}" data-s="${s}"><span><b></b><button data-do="gmsbort" data-id="${s}" aria-label="Remove">${ic('x')}</button></span></div>`);e=E.lastElementChild}
     const p=gmsDra?.s===s?gmsDra.p:o.p,y=gmsAkse.y(p);e.style.top=nf2(y)+'%';e.hidden=y<-3||y>103;e.querySelector('b').textContent=gmsTekst(s,o,p);
   }
+  // Grafen er tegnet på nytt mens musa sto stille på den. Prisen du peker på, blir stående.
+  if(ny){const{clientX,clientY}=gmsPek,target=document.elementFromPoint(clientX,clientY);if(target)gmsVink({target,clientX,clientY})}
 }
 const gmsTekst=(s,o,p)=>s==='k'?`Buy ${krMengde(o)} at ${gmsP(p)}`:`Sell ${o.n?krAnt(o.n):'all'} at ${gmsP(p)}`,gmsP=p=>nf(p,p<1e3?2:0);
 const gmsY=e=>{const r=gmsAkse.E.getBoundingClientRect(),d=1-(e.clientY-r.top)/r.height;return{r,d,x:(e.clientX-r.left)/r.width,p:gmsRund(gmsAkse.A+d*(gmsAkse.Y-gmsAkse.A))}},gmsRund=p=>Math.max(.01,p<100?nf2(p):Math.round(p*10)/10);
 // Hva et trykk ved denne prisen gjør: kjøp under, salg over når du eier noe.
 const gmsSlag=p=>{const K=kurser(),n=naa(K,aksje);return knBorte(K,aksje)?'':p<n?'k':p>n&&eier(aksje)>0?'s':''};
 function gmsVink(e){
-  const L=gmsAkse?.E.isConnected&&gmsAkse.E,f=L&&L.querySelector('.gmsc');if(!L)return;const inne=e&&e.pointerType!=='touch'&&!gmsDra&&!demo&&L.contains(e.target)&&!e.target.closest('.gmsj'),q=inne&&gmsY(e),s=q&&q.d>=0&&q.d<=1&&q.x<=1?gmsSlag(q.p):'';if(!s)return void f?.remove();
+  const L=gmsAkse?.E.isConnected&&gmsAkse.E,f=L&&L.querySelector('.gmsc');if(!L)return;const inne=e&&e.pointerType!=='touch'&&!gmsDra&&!demo&&L.contains(e.target)&&!e.target.closest('.gmsj'),q=inne&&gmsY(e),s=q&&q.d>=0&&q.d<=1&&q.x<=1?gmsSlag(q.p):'';gmsPek=s?{clientX:e.clientX,clientY:e.clientY}:null;if(!s)return void f?.remove();
   const h=f||L.appendChild(Object.assign(document.createElement('div'),{innerHTML:'<b></b>'}));h.className='gmsc '+s;h.style.top=nf2(100-q.d*100)+'%';h.firstChild.textContent=`${s==='k'?'Buy':'Sell'} at ${gmsP(q.p)}`;
 }
 function gmsSett(s,g,p,flytt){
@@ -132,7 +139,12 @@ document.addEventListener('keydown',e=>{
   const L=[...document.querySelectorAll('#gmsi .gmsr:not(.gmsny)')],g=(d?L[s?d>0?0:-1:L.indexOf(r)+d]:likt(gmsQ)?L[0]:null)?.dataset.id;e.preventDefault();if(!g)return d<0&&!s?$('gmsq').focus():undefined;
   if(g!==aksje)MDO.maksje(g);if(d){const n=document.querySelector(`#gmsi .gmsr[data-id="${CSS.escape(g)}"]`);n?.focus({preventScroll:true});n?.scrollIntoView({block:'nearest'})}else $('gmsq').focus();
 });
-document.addEventListener('change',e=>{if(e.target.id!=='gmssort')return;const k=e.target.value;bsSort=k==='opp'||k==='ned'?{k:'dag',o:k==='ned'?1:-1}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));draw();$('gmsi').scrollTop=0;$('gmssort')?.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.id!=='gmssort')return;const k=e.target.value;bsSort=k==='opp'||k==='ned'?{k:'dag',o:k==='ned'?1:-1}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));gmsRekkef.nk='';gmsBytt(()=>{draw();$('gmsi').scrollTop=0});$('gmssort')?.focus({preventScroll:true})});
+// Velger du en annen rekkefølge, glir radene du ser, til den nye plassen sin, som i Library (glFlytt i bevegelse.js).
+function gmsBytt(tegn){
+  const les=()=>[...document.querySelectorAll('#gmsi>.gmsr')].map(e=>[e.dataset.id,e.getBoundingClientRect().top,e]),F=glRolig()?null:new Map(les());tegn();if(!F)return;const m=innerHeight/2;
+  for(const[g,y,e]of les()){const d=F.has(g)?F.get(g)-y:0;const B=e.ariaCurrent?{}:{background:'var(--card)'};if(Math.abs(d)>=1&&(y<innerHeight||F.get(g)<innerHeight))glSpill(e,[{translate:`0 ${Math.max(-m,Math.min(m,d))}px`,...B},{translate:'0 0',...B}],{duration:300,easing:GLSTOR})}
+}
 document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='gmsq'){gmsQ=i.value;$('gmsi').innerHTML=medBuf(()=>gmsListe(kurser()));settArtister();settAlbum();$('gmsi').scrollTop=0;const o=document.querySelector('.gmso2');if(o)o.hidden=!!gmsQ}
   if(i.id==='gmsm'){hnDelv=0;hnC=Math.min(1e12,+i.value.replace(/\D/g,'')||0);const t=hnC?nf(hnC):'';if(i.value!==t){const bak=i.value.length-i.selectionEnd;i.value=t;i.setSelectionRange(Math.max(0,t.length-bak),Math.max(0,t.length-bak))}for(const b of document.querySelectorAll('.gmsb [data-do=mdel]'))b.setAttribute('aria-pressed','false');$('gmsn').innerHTML=gmsKnapp(kurser(),hnG)}});

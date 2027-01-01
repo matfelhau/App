@@ -64,7 +64,7 @@ async function mcLast(){
 // Ble PC-en slått av rett etter spillet, er den siste økta aldri lest. Da leses den neste gang MAYA starter.
 function mcIgjen(){const s=store.sess.findLast(s=>s.n==='Minecraft');if(mcPaa&&MC?.t&&s&&s.e>MC.t&&Date.now()-s.e>=3e4&&!etter)mcLes()}
 setTimeout(()=>{if(own&&!demo&&loaded&&store.sess.some(s=>s.n==='Minecraft'))mcLast()},2e4);
-const mcSkriv=()=>mcFilKo=mcFilKo.then(()=>desk.fs.writeFile(MCFIL()+'.tmp',JSON.stringify(MC),'utf8')).then(()=>desk.fs.rename(MCFIL()+'.tmp',MCFIL())).catch(e=>console.warn(e));
+const mcSkriv=()=>mcFilKo=mcFilKo.then(()=>desk.fs.writeFile(MCFIL()+'.tmp',JSON.stringify(MC),'utf8')).then(()=>desk.fs.rename(MCFIL()+'.tmp',MCFIL())).then(()=>null,e=>{console.warn(e);return e});
 // Er Minecraft åpent, eller noe med Java, leses ingenting.
 const mcApent=()=>{const x=mcMitt();return cur?.n==='Minecraft'||spillApent(x)};
 const mcOkt=t=>store.sess.findLast(s=>s.n==='Minecraft'&&t>=s.s&&t<=s.e+GAP);
@@ -170,11 +170,11 @@ const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your wor
 async function mcAv(slett){
   const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
-  if(slett&&st===store&&loaded){await mcTom();if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
+  let n='';if(slett&&st===store&&loaded){await mcTom().catch(e=>{n=grunn(e)});if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(n?'Some of the numbers from your worlds weren’t deleted yet: '+n+' MAYA keeps trying while it is open.':slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
-const mcTom=()=>{mcLaster=false;MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
+const mcTom=()=>{mcLaster=false;MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return slettFerdig(mcSkriv)};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.
-const mcGlem=async()=>{if(!own)return;try{await desk.fs.writeFile('minecraft:','','utf8')}catch{}mcPaa=false;mcVelg=null;await mcTom()};
+const mcGlem=async()=>{if(!own)return;let feil=null;try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){feil=e}mcPaa=false;mcVelg=null;await mcTom();if(feil)throw feil};
 function mcMeny(id){
   const b=$(id)?.getBoundingClientRect();if(!b)return;const W=mcVerdenene().filter(w=>w.tall).sort((a,b)=>b.t-a.t);
   meny(id==='mcmeny'?['Show',['','All worlds',()=>DO.mcverden(''),{valgt:!mcVerden}],...W.slice(0,30).map(w=>['',w.n,()=>DO.mcverden(w.id),{valgt:mcVerden===w.id}])]:mcPaa?['Your worlds',['history','Read them now',()=>DO.mcles()],['folder','Choose folders',()=>mcFinn('finn')],null,['pause','Turn off',mcStoppe]]:['Your worlds',['play','Turn on again',()=>mcFinn('finn')],null,['trash-2','Delete the numbers',()=>DO.mcslett()]],b.right-230,b.bottom+4);

@@ -27,8 +27,16 @@ const blPris=p=>p<1e3?p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumF
 function bsLinje(P,y,R,n){
   const D=(b,Q=P.at(-1)[2]?P:P.slice(0,-1))=>Q.map(([x,p,ny],i)=>`${ny?b(x,Q[i-1][0]):i?'L':'M'}${nf2(x)} ${nf2(y(p))}`).join('')||`M0 ${nf2(y(P[0][1]))}`,L=D(()=>'M'),F=D((x,f)=>`V100H${nf2(x)}L`),x0=P[0][0];bljNaa={L,F,x0,y,slutt:P.at(-1)[1],x:P.at(-1)[0]};return blFlateTil(bljNaa);
 }
-const blFlateTil=o=>{const e=`L${nf2(o.x)} ${nf2(Math.max(0,Math.min(100,o.y(o.slutt))))}`,d=o.L+e;return`<path class="blf" d="${o.F+e}V100H${nf2(o.x0)}Z"/><path class="c" d="${d}"/>`};
+const blStier=o=>{const e=`L${nf2(o.x)} ${nf2(Math.max(0,Math.min(100,o.y(o.slutt))))}`;return[`${o.F+e}V100H${nf2(o.x0)}Z`,o.L+e]},blFlateTil=o=>{const[f,d]=blStier(o);return`<path class="blf" d="${f}"/><path class="c" d="${d}"/>`};
+// De to strekene blir stående og får bare ny form, så en glidning fra en annen periode går ferdig. Lappen viser det samme tallet som toppen.
 function bljTikk(v0){
-  const E=$('bsg'),b=E?.querySelector('.bsl b');if(b)b.textContent=blPris(v0);const e=E?.classList.contains('blj')&&E.querySelector('.bsl');if(!e||!bljNaa||E.dataset.fri)return;bljNaa.slutt=v0;E.querySelector('svg').innerHTML=blFlateTil(bljNaa);e.style.top=nf2(Math.max(0,Math.min(100,bljNaa.y(v0))))+'%';
+  const E=$('bsg'),b=E?.querySelector('.bsl b');if(b)b.textContent=blPris(v0);const e=E?.classList.contains('blj')&&E.querySelector('.bsl');if(!e||!bljNaa||E.dataset.fri)return;bljNaa.slutt=v0;const[f,d]=blStier(bljNaa);E.querySelector('.blf').setAttribute('d',f);E.querySelector('path.c').setAttribute('d',d);e.style.top=nf2(Math.max(0,Math.min(100,bljNaa.y(v0))))+'%';
+}
+// Velger du en annen periode, glir linjen over i den nye, som på de andre sidene (glKurver i bevegelse.js). Linjene kjennes igjen på farge, for fondene bytter rekkefølge. Lys og Live har ikke noe å gli fra.
+function bljGli(tegn){
+  const les=()=>new Map([...document.querySelectorAll('.bsg:not(.bll)>svg>path:is(.blf,.c)')].map(e=>[e.classList[0]+e.style.stroke,e])),F=glRolig()?[]:[...les()].map(([k,e])=>[k,e.getAttribute('d')]);tegn();if(!F.length)return;
+  const N=les(),L=[];for(const[k,fra]of F){const e=N.get(k),d=e?.getAttribute('d');if(!d||d===fra)continue;const a=glPunkter(fra),b=glPunkter(d);if(a&&b&&a.bunn===b.bunn)L.push([e,a,b])}
+  for(const[e,a,b]of L)glSpill(e,[{d:`path("${glSti(a)}")`},{d:`path("${glSti(b)}")`}],{duration:380});
+  if(L.length)for(const e of document.querySelectorAll('.bsg:not(.bll)>:is(.hpk,.lvans,.cnpr),.bsg.blj>.bsl>i'))glSpill(e,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:480,easing:'linear'});
 }
 const BLJDO={blform:k=>{blForm=k;bsHusk('prisform',k);draw()}};
