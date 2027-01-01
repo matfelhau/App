@@ -40,15 +40,15 @@ function oktMeny(e){
 }
 function oktRett(x){oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag(x.s),true)}apen=key(x.s);oktMrk=oktId(x);if(erKort(x))korteVis=apen;RETTDO.rett(oktId(x))})}
 /* ---------- Boksene ved peking ---------- */
-function oktTitt(id){
+function oktTitt(id,dag=''){
   const x=merkOkt(id);if(!x)return'';const N=nyttIOkta(x),R=[...(N.ramme?[`${N.ramme[0]} frame`]:[]),...(N.rekord?['Longest so far']:[]),...(eoPrest(x).length?[fl(eoPrest(x).length,'achievement')]:[]),...(x.k?[x.k]:[])];
-  return boksTopp(ico(x.n),esc(vis(x.n)),dur(x.m),`${klok(x.s)} to ${pagar(x)?'now':klokE(x)}`)+boksMerker(R);
+  return boksTopp(ico(x.n),esc(vis(x.n)),dur(x.m),`${dag}${klok(x.s)} to ${pagar(x)?'now':klokE(x)}`)+boksMerker(R);
 }
 function vanligTitt(u){
   const V=vanligUke(u,UKA);if(!V)return'';const B=[...V.W].reverse().concat([[u,V.m]]),top=Math.max(1,...B.map(b=>b[1]));
   return`<div class="okw">${B.map(([k,m])=>`<i class="${k===u?'ja':''}" style="height:${Math.max(3,m/top*100).toFixed(0)}%"></i>`).join('')}</div><p>A usual week${V.nå?' by now':''} is <b>${dur(V.v)}</b>.</p><p class="m">That is the last ${V.W.length} weeks.</p>`;
 }
-TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
+TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf .ust u',0,e=>{const x=ukeStrekOkt(e);return x?oktTitt(oktId(x),fmt(x.s,{weekday:'short',...SH})+', '):''},e=>'ust'+e.closest('[data-id]').dataset.id+e.style.left],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
 // Et spill øverst i uka: de andre blir svake på streken.
 let oktPekt=null;
 document.addEventListener('pointerover',e=>{
@@ -69,7 +69,16 @@ document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.akl');i
 addEventListener('pointerup',()=>{if(!oktDrar)return;const[a,b]=[oktDrar.fra,oktDrar.til].sort((x,y)=>x-y);oktDrar=null;document.querySelector('.akv')?.remove();if(b-a<15)return;shown=30;delV=b-a===1440?'':b-a===360&&a%360===0?String(a/60):`${a}-${b}`;draw()});
 for(const t of['pointercancel','blur'])addEventListener(t,()=>{oktDrar=null;document.querySelector('.akv')?.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oktDrar){oktDrar=null;document.querySelector('.akv')?.remove()}});
-addEventListener('hashchange',()=>{oktDrar=null;if(!location.hash.startsWith('#okt')){oktMrk='';ukeBare('')}});
+// Tilbake til Sessions er du der du var: samme visning, spill, uker og sted på siden. Det gjelder tilbakeknappen fra alle sider, og veien opp fra en økt eller en kveld.
+const oktSteder=new Map,oktNokkel=()=>globalThis.navigation?.currentEntry?.key||'';// oktNk er plassen i historikken du nettopp forlot. Visningene har hver sin, uten at adressen byttes.
+let oktNk='',oktSist=null;globalThis.navigation?.addEventListener('currententrychange',e=>{oktNk=e.from?.key||''});
+const oktStedet=()=>({V:JSON.stringify([oktV,valgteS,delV,mnd,apen,oaV]),sett:((a,b,c,d,e,f,g,h,i,j,k)=>()=>{oktV=a;valgteS=b;delV=c;mnd=d;apen=e;oaV=f;ukeOp=g;ukeKun=h;ukedagV=i;shown=j;oktMrk=k})(oktV,valgteS,delV,mnd,apen,oaV,ukeOp,ukeKun,ukedagV,shown,oktMrk),r:faRuller().scrollTop});
+addEventListener('hashchange',e=>{
+  oktDrar=null;const fra=new URL(e.oldURL||location.href).hash,til=location.hash,nk=oktNokkel(),under=h=>/^#(okt|kveld)\//.test(h);
+  if(fra==='#okter'&&til!=='#okter'&&page==='okter'){oktSist=oktStedet();if(oktNk)oktSteder.set(oktNk,oktSist)}
+  if(til==='#okter'&&fra!=='#okter'){const t=nk&&oktSteder.get(nk),s=t||under(fra)&&oktSist?.V===oktStedet().V&&oktSist;if(t)t.sett();if(s?.r)setTimeout(()=>{if(page==='okter')faRuller().scrollTo({top:s.r,behavior:'instant'})})}
+  else if(til!=='#okter'&&!under(til)){oktMrk='';ukeBare('');oktSist=null}
+});
 const OKPDO={
   // Trykk på en økt på streken: dagen åpnes med økta markert. Trykk igjen lukker.
   oktmrk:id=>{const x=merkOkt(id);if(!x)return;const k=key(x.s);if(oktMrk===id&&apen===k){apen='';oktMrk=''}else{apen=k;oktMrk=id;ukeOp.has(mandag(x.s))||ukeErOp(mandag(x.s))||ukeOp.set(mandag(x.s),true);if(erKort(x))korteVis=k}rettV='';draw();document.querySelector('.ovm')?.scrollIntoView({block:'nearest'})},
