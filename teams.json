@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T01:46:21Z",
+ "updated": "2027-01-01T01:50:43Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.204.0 is out",
-   "updated": "2026-12-31T20:51:16Z",
+   "status": "working",
+   "doing": "Testing 0.205.0, where muted music no longer counts",
+   "updated": "2027-01-01T01:50:42Z",
    "log": [
+    [
+     "idle",
+     "0.204.0 is out",
+     "2026-12-31T20:51:16Z"
+    ],
     [
      "waiting",
      "Waiting for the next changes",
@@ -53,11 +58,6 @@
      "waiting",
      "0.203.0 is with Test. Library pictures stay on the PC",
      "2026-12-31T17:51:19Z"
-    ],
-    [
-     "working",
-     "Testing 0.203.0, where Library pictures stay on the PC",
-     "2026-12-31T17:23:34Z"
     ]
    ]
   },
