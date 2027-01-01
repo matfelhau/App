@@ -13,8 +13,13 @@ const bilMerke=u=>{let h=5381;for(let i=0;i<u.length;i+=7)h=(h*33^u.charCodeAt(i
 const bilFinnes=async()=>localStorage.getItem(BILN)==='1'||(await indexedDB.databases()).some(d=>d.name===BILN);
 // Leses med en gang siden lastes, mens dataene også leses. Når hvert bilde sist ble brukt, står i en egen liten rad, så bildene ikke må skrives på nytt.
 const bilKlar=(async()=>{
-  try{if(!await bilFinnes())return;const L=await bilSpor((await bilAapne()).transaction('b').objectStore('b').getAll()),T=L.find(r=>r?.k==='__t')?.T||{};ikInn(L.find(r=>r?.k==='__i')?.L);
-    await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image,m=Array.isArray(T[r.k])?T[r.k]:[];if(await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u})){BILI.set(r.k,i);BILX.set(r.k,[r.u.length,+m[0]||+r.t||0,+m[1]||0,String(m[2]||'')])}}))}catch{}
+  try{if(!await bilFinnes())return;const d=await bilAapne(),les=f=>bilSpor(f(d.transaction('b').objectStore('b'))),T=(await les(s=>s.get('__t')))?.T||{};ikInn((await les(s=>s.get('__i')))?.L);
+    // Femti om gangen, og de neste leses mens disse gjøres klare. Ble alt lest på én gang, satt MAYA igjen med flere kopier av hvert bilde: 100 MB mer med 2100 bilder.
+    const N=(await les(s=>s.getAllKeys())).filter(k=>!k.startsWith('__')),bolk=a=>{const p=a<N.length?les(s=>s.getAll(IDBKeyRange.bound(N[a],N[Math.min(N.length,a+50)-1]))):Promise.resolve([]);p.catch(()=>{});return p};
+    for(let a=0,neste=bolk(0);a<N.length;a+=50){const L=await neste;neste=bolk(a+50);
+      await Promise.all(L.map(async r=>{if(typeof r?.u!=='string'||!/^data:image\/(png|jpeg|webp|x-icon)[;,]/.test(r.u))return;const i=new Image,m=Array.isArray(T[r.k])?T[r.k]:[],n=r.u.length,lest=await new Promise(ja=>{i.onload=()=>ja(true);i.onerror=()=>ja(false);i.src=r.u});i.onload=i.onerror=null;r.u='';
+        if(lest){BILI.set(r.k,i);BILX.set(r.k,[n,+m[0]||+r.t||0,+m[1]||0,String(m[2]||'')])}}))}
+  }catch{}
 })();
 // Alle ikonene, skrevet samlet når noe er endret, aldri mens et spill er foran.
 let bilIkT=0;
