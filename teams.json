@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:28:31Z",
+ "updated": "2027-01-01T04:28:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.208.0 is out",
-   "updated": "2027-01-01T04:28:30Z",
+   "status": "working",
+   "doing": "Testing 0.209.0, where you can ask Claude and Codex at once",
+   "updated": "2027-01-01T04:28:33Z",
    "log": [
+    [
+     "idle",
+     "0.208.0 is out",
+     "2027-01-01T04:28:30Z"
+    ],
     [
      "working",
      "Testing 0.208.0 with played and open time in Stats",
@@ -53,11 +58,6 @@
      "idle",
      "0.204.0 is out",
      "2026-12-31T20:51:16Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next changes",
-     "2026-12-31T20:20:18Z"
     ]
    ]
   },
