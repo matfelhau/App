@@ -41,15 +41,20 @@ function fiSiden(sist){
 }
 /* ---------- De som handler for deg ---------- */
 // De følger de samme reglene som på Leaderboard, fra de begynte og med det de fikk. Handlene lagres ikke, de regnes ut av prisene.
+// Dagene som er ferdige, beholdes så lenge de andre spillernes dager gjør det (rot i lmHusk), så etter midnatt regnes bare den nye.
 let fiMinne={};
 function fiJobb(K,a){
-  const M=K.fi||=new Map;if(M.has(a))return M.get(a);
+  const M=K.fi||=new Map;if(M.has(a))return M.get(a);const G=fiGang(K,a);for(;;){const r=G.next();if(r.done){M.set(a,r.value);return r.value}}
+}
+// Stopper ved hver yield, så det kan gjøres i små biter når MAYA starter (lmVarm i markedet.js). Er noe endret imens, gjelder ikke K lenger.
+function* fiGang(K,a){
   const nr=LDRS.findIndex(B=>B.id===a.id),d0=Math.min(Math.max(0,dgSiden(key(a.t))),Math.max(0,age())),d1=a.ut?dgSiden(key(a.ut[0])):0,id=[a.id,a.t,a.m,a.ut?.[0]].join('|'),merke=(lmHusk?.merke||'')+key(Date.now()),Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),øk=new Map;
   const økt=g=>{if(!øk.size){øk.set('',[]);for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x)}}return øk.get(g)||[]},spilt=(g,d,m)=>{const L=K.min.get(g);if(!L)return 0;let s=0;for(let j=1;j<=m;j++)s+=L[L.length-1-d-j]||0;return s};
   const dag=(S,d)=>{knTom(K,[S],d);const k=key(dayAt(d));if(nyKurs(k)&&(!bkAv(k)||rtPaa(k))&&lmHusk){const x=+from(k),l=+from(pluss(k,1))-x,R=lmRuter(k).filter(([f,i])=>i===nr&&x+f*l>a.t&&(!a.ut||x+f*l<a.ut[0])).map(([f,,ny])=>[f,0,ny]);lmHandle(K,Sp,[S],d,R,økt,spilt,null,true)}S.V.push(S.c+add([...S.E].map(([g,n])=>n*(d?K.get(g)?.at(-1-d)??BK.NY:naa(K,g)))))};
-  if(fiMinne.merke!==merke)fiMinne={merke,S:{}};let f=fiMinne.S[id];
-  if(!f){f={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t),fi:a.id};for(let d=d0;d>Math.max(0,d1-1)&&d>=d1;d--)dag(f,d);fiMinne.S[id]=f}
-  const S={c:f.c,E:new Map(f.E),kost:{...f.kost},N:[...f.N],V:[...f.V],ut:f.ut,fi:a.id};if(!d1)dag(S,0);if(a.ut)S.V[S.V.length-1]=a.ut[1];M.set(a,S);return S;
+  if(fiMinne.merke!==merke)fiMinne={merke,rot:lmHusk?.rot,S:lmHusk&&fiMinne.rot===lmHusk.rot?fiMinne.S:{}};else fiMinne.rot=lmHusk?.rot;const H=fiMinne;let f=H.S[id];
+  if(!f)f=H.S[id]={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t),fi:a.id,til:pluss(key(dayAt(d0)),-1)};
+  for(let d=dgSiden(f.til)-1;d>Math.max(0,d1-1)&&d>=d1;d--){dag(f,d);f.til=key(dayAt(d));yield;if(fiMinne!==H)return}
+  const S={c:f.c,E:new Map(f.E),kost:{...f.kost},N:[...f.N],V:[...f.V],ut:f.ut,fi:a.id};if(!d1)dag(S,0);if(a.ut)S.V[S.V.length-1]=a.ut[1];return S;
 }
 const fiHvem=id=>LDRS.find(B=>B.id===id),fiNaa=(K,a)=>fiJobb(K,a).V.at(-1);
 // Siden månedsskiftet, eller siden hun begynte.
