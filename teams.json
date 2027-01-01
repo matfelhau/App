@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:43:40Z",
+ "updated": "2027-01-01T07:48:00Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.211.0",
-   "updated": "2027-01-01T07:40:09Z",
-   "version": "0.211.0",
+   "status": "waiting",
+   "doing": "Approved two deliveries for 0.212.0, waiting for the AI boss fixes",
+   "updated": "2027-01-01T07:48:00Z",
+   "next": "Full round on 0.212.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.211.0",
+     "2027-01-01T07:40:09Z"
+    ],
     [
      "working",
      "Testing the corrected 0.211.0 before release",
@@ -173,11 +178,6 @@
      "working",
      "Testing 0.208.0 with played and open time in Stats",
      "2027-01-01T03:51:15Z"
-    ],
-    [
-     "idle",
-     "Approved 0.207.0",
-     "2027-01-01T03:46:32Z"
     ]
    ]
   },
