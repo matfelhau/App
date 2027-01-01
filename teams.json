@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:07:13Z",
+ "updated": "2027-01-01T03:09:16Z",
  "teams": [
   {
    "id": "development",
@@ -126,11 +126,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing 0.206.0 on Windows",
-   "updated": "2027-01-01T02:29:33Z",
+   "status": "idle",
+   "doing": "Approved 0.206.0",
+   "updated": "2027-01-01T03:09:16Z",
+   "next": "Brown Dust 2, Daily run and HoYoPlay",
    "version": "0.206.0",
    "log": [
+    [
+     "working",
+     "Testing 0.206.0 on Windows",
+     "2027-01-01T02:29:33Z"
+    ],
     [
      "idle",
      "Approved 0.205.0",
@@ -175,11 +181,6 @@
      "waiting",
      "0.203.0 is approved. Checking the New Year badge on January 1",
      "2026-12-31T18:51:25Z"
-    ],
-    [
-     "idle",
-     "Approved 0.203.0",
-     "2026-12-31T17:53:30Z"
     ]
    ]
   },
