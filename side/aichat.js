@@ -6,8 +6,9 @@ const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gan
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
-const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?acBoss(q)+aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
+const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?acBoss(q)+aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('')+acAnb(q);
 // Spørsmålet fra sjefen: hvorfor du spørres, hele oppgaven bak et trykk, og rådet. Rådet er bare tekst, så ingenting er valgt for deg.
+const acAnb=q=>!Array.isArray(q.anb)?'':`<p class="aqr"><b>${q.anb[0]?`MAYA recommends: ${esc(q.anb[0])}`:'MAYA has no clear advice'}</b><span>${esc(q.anb[1])}</span></p>`;
 const acOppe=new Set,acBoss=q=>!q.b?'':`${q.b.hv?`<p class="aqm">${esc(q.b.hv)}</p>`:''}${q.b.full?`<details class="aqo" data-oppg="${q.nr}"${acOppe.has(q.nr)?' open':''}><summary>${ic('chevron-right')}Show the task</summary><pre tabindex="0">${esc(q.b.full)}</pre></details>`:''}${q.b.raad!==undefined&&q.V?.[0]?.o[q.b.raad]?`<p class="aqr"><b>${aspRaad(q)}</b><span>${esc(q.b.grunn)}</span></p>`:''}`;
 document.addEventListener('toggle',e=>{const n=+e.target.dataset?.oppg;if(n)acOppe[e.target.open?'add':'delete'](n)},true);
 const acBoks=q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`;
