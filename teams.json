@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:51:23Z",
+ "updated": "2027-01-01T03:55:04Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Making the views of the AI team move better",
-   "updated": "2027-01-01T03:51:15Z",
+   "status": "waiting",
+   "doing": "New motion for the AI team views is ready to look at",
+   "updated": "2027-01-01T03:55:03Z",
    "log": [
+    [
+     "working",
+     "Making the views of the AI team move better",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "Three new views of the AI team are ready to choose from",
@@ -234,11 +239,6 @@
      "idle",
      "Checked four new pages in 0.179.0 against the sketches",
      "2026-12-30T10:51:31Z"
-    ],
-    [
-     "waiting",
-     "Checked four new pages in 0.179.0, waiting for new wishes",
-     "2026-12-30T09:56:50Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
