@@ -1,8 +1,8 @@
 /* Ikonene spillene selv bruker for elementer, Paths og våpen, foran teksten i filtrene på Characters. Settes inn foran start.js av build.py. */
 // Nøkkelen er spill|slag|navn, som «sr|path|Elation». Hvert ikon hentes én gang, aldri mens et spill er foran, og blir liggende på PC-en.
 // Mangler ikonet, står bare teksten. En ny Path får ikonet sitt av seg selv når kilden har det. Derfor spørres det igjen neste gang MAYA åpnes.
-const tkI={},tkProvd=new Map,tkSlag={sr:['element','path'],gi:['element','vaapen'],nte:['element','arc']},tkHvit=/^(sr\|(?:path|egenskap|trekk)|gi\|(?:vaapen|trekk)|nte\|arc)\|/;let tkGang=false,tkNye=0;
-const tkSpill=n=>SVSPILL.test(n)?'sr':{'Genshin Impact':'gi','Neverness to Everness':'nte'}[gkSpill(n)]||'';
+const tkI={},tkProvd=new Map,tkSlag={sr:['element','path'],gi:['element','vaapen'],nte:['element','arc'],bd:['element']},tkHvit=/^(sr\|(?:path|egenskap|trekk)|gi\|(?:vaapen|trekk)|nte\|arc)\|/;let tkGang=false,tkNye=0;
+const tkSpill=n=>SVSPILL.test(n)?'sr':{'Genshin Impact':'gi','Neverness to Everness':'nte','Brown Dust 2':'bd'}[gkSpill(n)]||'';
 // Verdiene i et filter, med nøkkelen til ikonet når spillet har ikoner for det.
 const tkVerdier=(n,slag,V)=>{const s=tkSpill(n);if(!tkSlag[s]?.includes(slag))return V;for(const v of V)tkTrengs.add([s,slag,v].join('|'));setTimeout(tkHent);return V.map(v=>[v,v,[s,slag,v].join('|')])},tkTrengs=new Set;
 // Får et ikon en ny tegning, får filen et nytt navn, ellers blir det gamle stående.
