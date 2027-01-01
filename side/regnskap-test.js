@@ -16,6 +16,9 @@ function regnskap(s){
 }
 // Rader som aldri kan finnes to ganger.
 const dobbelt=s=>{const N=[...(s.market||[]).filter(h=>/^[ux]\d/.test(h[4]||'')).map(h=>h[1]+'|'+h[4]),...(s.laan?.L||[]).map(l=>'l'+l.t),...(s.laan?.L||[]).flatMap(l=>{const m={};for(const r of l.R)if(r[2]==='r')m[r[0]+'|'+r[1]]=(m[r[0]+'|'+r[1]]||0)+1;return[]})];return N.filter((x,i)=>N.indexOf(x)!==i)};
+/* ---------- Musikken ---------- */
+// To artister som høres hver dag, og en som bare høres av og til. hva er et tall fra 0 til 1 for hver sang.
+const LYTT=[['Glass Summer','Velvet Harbor',200,'One'],['Slow Neon','Velvet Harbor',200,'Two'],['Night Seat','Nora Lune',180,''],['Copper Sky','Paper Satellites',190,'']],ly=hva=>{const L=[];let s=13*3600;LYTT.forEach((x,i)=>{for(let j=Math.floor(hva(i)*4);j>0;j--){L.push(i,s,x[2]);s+=x[2]+5}});return L};
 /* ---------- Tilfeldige handler ---------- */
 const FRØ=process.argv[2]==="0"?[]:process.argv[2]?[+process.argv[2]]:[1,2,3,4];
 async function runde(frø,start,dager){let sist='';if(process.env.DAGER)dager=+process.env.DAGER;
@@ -92,6 +95,12 @@ async()=>{ // Klokka stilt tilbake og riktig igjen: Automatic ser ikke på dager
     await q.e("day(Date.now()).a.Alfa=(day(Date.now()).a.Alfa||0)+"+(slag==='selgved'?400:0)+";1");if(slag==='selgved'){await q.clock.setSystemTime(T('2027-01-11','20:30'));await q.tikk();ok('regelen virker videre',await q.e("store.selgved.Alfa.av===true"),await q.e('store.selgved'))}await lukk(q)}
   // Regler for tid i MAYA kjøper ikke mens klokka står bak.
   const p=await apne(ny('2027-01-11'),T('2027-01-11','20:00'));await p.e("store.kjopregel={Alfa:[{e:'a',n:1,naar:'spill',dg:[1,2,3,4,5,6,7],kl:['18:00'],luk:'kjop',h:15,maks:20,hold:0,p:0,m:14.9,d:key(Date.now()),s:0,sist:0,td:'',tk:'',k:0,kd:'',mk:''}]};1");await p.clock.setSystemTime(T('2027-01-04','20:00'));await p.e('kurser();krSist=0;krSjekk();1');ok('ingen kjøp mens klokka står bak dagene som er målt',await p.e('klBak()')===true&&await p.e('store.market.length')===2,await p.e('store.market'));await lukk(p)},
+async()=>{ // Hele musikkhistorikken slettes: fondet Music er verdt det samme
+  const d=ny('2027-01-25',{lytt:structuredClone(LYTT)});for(const k in d.days)if(k>'2027-01-01')d.days[k].ly=ly(()=>.9);d.musbors={d:'2027-01-05',n:{'art:velvet harbor':['2027-01-05','Velvet Harbor'],'art:nora lune':['2027-01-05','Nora Lune']}};
+  const p=await apne(d,T('2027-01-25','20:00')),W="(g=>eier(g)*naa(kurser(),g))('ind:musikk')",lomme="(()=>{const e=document.createElement('div');e.innerHTML=gmsLomme(kurser(),[]);return[...e.querySelectorAll('.gmsv b')].map(x=>x.textContent)[1]})()";await p.e("inSist=0;indeksSjekk();handle('ind:musikk',300/naa(kurser(),'ind:musikk'));handle('art:velvet harbor',2);1");
+  const pris=await p.e("naa(kurser(),'ind:musikk')"),a=await p.e(W),k0=await p.e("eier('ind:musikk')");await p.e("LYDO.lyslett();1");const e=await p.e(W);ok('fondet Music er verdt det samme når musikkhistorikken slettes',Math.abs(pris-100)>1&&nær(a,300,.1)&&nær(e,a,.05)&&await p.e("eier('art:velvet harbor')")===0,[pris,a,e]);
+  await p.e("{const f=undone;undone=null;f()}1");ok('og Undo gir de samme andelene tilbake',nær(await p.e("eier('ind:musikk')"),k0,1e-9)&&await p.e("eier('art:velvet harbor')")===2,k0);
+  await lukk(p)},
 async()=>{ // Solgt rett etter midnatt det gikk konkurs, før sjekken har skrevet at andelene er tapt
   const N='2027-01-11',d=ny(N,{spill:(k,g)=>g==='Gamma'?k<'2026-12-08'?1:0:1,market:[[T('2026-12-10'),'Gamma',50,1]]});d.nykurs.kd='2026-11-25';d.nykurs.kn={Gamma:['2027-01-12']};const p=await apne(d,T(N,'23:59'));await p.tikk();const f=await p.e("[eier('Gamma'),naa(kurser(),'Gamma')]");
   await p.clock.setFixedTime(T('2027-01-12','00:00')+2e3);const solgt=await p.e("bsLaas={g:'Gamma',p:1,t:Date.now()-1e3};handle('Gamma',-50)"),kjøpt=await p.e("bsLaas={g:'Gamma',p:1,t:Date.now()-1e3};handle('Gamma',5)");await p.e("knSist=0;knSjekk();1");const e=await p.e("[eier('Gamma'),store.market.filter(h=>h[1]==='Gamma'&&h[2]<0).length,knBorte(kurser(),'Gamma')]");ok('andeler som gikk konkurs ved midnatt, kan verken selges eller kjøpes til gårsdagens pris',f[0]===50&&f[1]>0&&!solgt&&!kjøpt&&e[0]===0&&e[1]===1&&e[2],[f,solgt,kjøpt,e]);await lukk(p)},
