@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:34:26Z",
+ "updated": "2027-01-01T06:34:34Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "A sketch of music in Game Market is ready",
-   "updated": "2027-01-01T06:02:51Z",
+   "status": "idle",
+   "doing": "Music in Game Market goes to building",
+   "updated": "2027-01-01T06:34:33Z",
    "log": [
+    [
+     "waiting",
+     "A sketch of music in Game Market is ready",
+     "2027-01-01T06:02:51Z"
+    ],
     [
      "idle",
      "News from Grok goes to Events and Issues",
@@ -232,11 +237,6 @@
      "waiting",
      "Sketch of an AI boss for a project is ready",
      "2027-01-01T03:16:46Z"
-    ],
-    [
-     "waiting",
-     "Two sketches are ready: the Grok bots, and asking both AIs at once",
-     "2027-01-01T02:07:14Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
