@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T09:10:07Z",
+ "updated": "2027-01-01T09:10:54Z",
  "teams": [
   {
    "id": "development",
@@ -603,10 +603,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Checking what Codex delivered in its three tracks",
-   "updated": "2027-01-01T08:51:13Z",
+   "status": "waiting",
+   "doing": "Codex's three tracks are reviewed and sent on. Codex continues when the PC is on",
+   "updated": "2027-01-01T09:10:53Z",
+   "next": "One text starts all four chats again",
    "log": [
+    [
+     "working",
+     "Checking what Codex delivered in its three tracks",
+     "2027-01-01T08:51:13Z"
+    ],
     [
      "working",
      "Codex is working on three tracks. Tests that open MAYA now run on GitHub",
@@ -651,11 +657,6 @@
      "waiting",
      "Nine reports from Codex confirmed, the next round is ready",
      "2027-01-01T02:34:19Z"
-    ],
-    [
-     "working",
-     "Checking nine reports and four sets of tests from Codex",
-     "2027-01-01T02:30:58Z"
     ]
    ]
   },
