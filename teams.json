@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:51:22Z",
+ "updated": "2027-01-01T07:52:57Z",
  "teams": [
   {
    "id": "development",
@@ -603,9 +603,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Checking the fixes from Codex in 0.211.0",
-   "updated": "2027-01-01T07:51:18Z",
+   "doing": "Codex is working on three tracks. Tests that open MAYA now run on GitHub",
+   "updated": "2027-01-01T07:52:56Z",
+   "next": "Review what the tracks deliver",
    "log": [
+    [
+     "working",
+     "Checking the fixes from Codex in 0.211.0",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "waiting",
      "Three extra tracks for Codex are ready",
@@ -650,11 +656,6 @@
      "waiting",
      "A new round of reviews and tests is ready for Codex",
      "2027-01-01T01:44:03Z"
-    ],
-    [
-     "idle",
-     "Read seven versions of MAYA together and sent the fixes",
-     "2026-12-31T09:12:41Z"
     ]
    ]
   },
