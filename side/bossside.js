@@ -2,10 +2,18 @@
 const bossNavnet=id=>BOSSER.find(x=>x[0]===id)?.[1]||'Boss';
 const bossSvakhet={kode:['file-code','Coding'],musikk:['music','Music'],favoritt:['star','Favourite game'],ny:['gamepad-2','Something new'],kveld:['moon','Evening']};
 const bossKl=t=>fmt(t,{hour:'2-digit',minute:'2-digit'}),bossDato=t=>fmt(t,{day:'numeric',month:'short'});
-const bossIkon=n=>n==='Coding'?ic('file-code'):n==='Music'?ic('music'):ico(n);
+const bossIkon=n=>n===SKJULTNAVN?skjultIko():n==='Coding'?ic('file-code'):n==='Music'?ic('music'):ico(n);
 const bossVenter='Your first hour on the PC this week starts the battle.';
+// Før ukas første time, og mens et spill er foran rett etter en start, finnes det ingen ny regning. Bossen som ikke er slått, står da med livet fra sist.
+function bossStaar(){
+  const b=store.boss;if(!b?.id||!(b.naa>0))return null;
+  const u=mandag(Date.now()),samme=b.fra===u,skj=skjulteNavn();
+  return{id:b.id,liv:b.liv,igjen:b.naa,sv:samme?b.sv[b.naa>b.liv/2?0:1]:'',treff:[],hist:b.hist,venter:true,
+    dager:b.dager+(b.fra<u?7:0),lag:(b.bytter.at(-1)?.lag||b.lag).filter(n=>bossSynlig(n,skj))};
+}
+const bossLukk='Close the game to see your hits.';
 function bossRad(){
-  const r=bossSjekk();if(!r)return{tt:'No boss yet',tom:bossVenter};
+  const r=bossSjekk()||bossStaar();if(!r)return{tt:'No boss yet',tom:bossVenter};
   return{stort:bossNavnet(r.id),under:r.igjen?nf(Math.ceil(r.igjen))+' health left':'Beaten',graf:`<div class="ufbo" style="background-image:var(--boss-${r.id}-${r.igjen/r.liv<=.5?'halv':'stor'})"></div>`,neste:r.igjen?'Boss card':'Next week',pst:100*(1-r.igjen/r.liv)};
 }
 function bossKort(x,stor=false){
@@ -19,13 +27,13 @@ function bossSeiersfelt(x){
 // De åtte siste vises først, og alle seirene ligger bak knappen.
 let bossAlle=false;
 function bossSamling(){const H=(store.boss?.hist||[]).toReversed(),kort=bossAlle?H:H.slice(0,8);return `${kort.length?`<section class="ukbosssam"><h2>Bosses</h2><div class="ukbosssr">${kort.map(x=>bossKort(x)).join('')}${('<div class="ukbosslaas">'+ic('lock')+'</div>').repeat(Math.max(0,8-kort.length))}</div>${H.length>8?`<button class="bt" data-do="bossalle">${bossAlle?'Show fewer':`Show all ${H.length}`}</button>`:''}</section>`:''}`}
-function bossSide(r=bossSjekk()){
-  if(!r)return '<section>'+tomSide('swords','No boss yet',playing()?'Close the game to see your hits.':bossVenter)+'</section>'+bossSamling();
+function bossSide(r=bossSjekk()||bossStaar()){
+  if(!r)return '<section>'+tomSide('swords','No boss yet',playing()?bossLukk:bossVenter)+'</section>'+bossSamling();
   const [ikon,sv]=bossSvakhet[r.sv]||[],liv=100*r.igjen/r.liv,siste=100*(r.treff[0]?.skade||0)/r.liv;
   const sum=new Map;
   for(const x of r.treff){const n=x.slag[0];sum.set(n,(sum.get(n)||0)+x.skade)}
-  const L=[...sum].sort((a,b)=>b[1]-a[1]),dag=store.boss.dager+1+(new Date().getDay()+6)%7;
-  const treff=x=>{const [n,t]=x.slag||[];return `<div>${n==='Music'||n==='Coding'?'<span class="ukbossi">'+bossIkon(n)+'</span>':bossIkon(n)}<span class="el">${esc(vis(n))}<small>${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
+  const L=[...sum].sort((a,b)=>b[1]-a[1]),dager=r.dager??store.boss.dager,dag=dager+1+(new Date().getDay()+6)%7;
+  const treff=x=>{const [n,t]=x.slag||[];return `<div>${n==='Music'||n==='Coding'?'<span class="ukbossi">'+bossIkon(n)+'</span>':bossIkon(n)}<span class="el">${esc(vis(n))}<small>${key(t)===key(Date.now())?'':fmt(t,{weekday:'short'})+' '}${bossKl(t)}</small></span><b class="${x.svak?'ukbosstreff':''}">${nf(Math.round(x.skade))}</b></div>`};
   const lag=n=>{
     const x=medNavn(n),b=spillBilde(x);VIST.set(x.id,x);
     return `<article data-spill="${esc(n)}"${b?'':' style="background-image:linear-gradient(160deg,'+spillfarge(n)+',#000)"'}>${b?spillPynt(x):ico(n)}<b class="el">${esc(vis(n))}</b><span>${nf(Math.round(sum.get(n)||0))} damage</span><a class="ukbossapne" href="${sideAdr(sideFor(x))}" aria-label="${esc(vis(n))}"></a></article>`;
@@ -39,9 +47,9 @@ function bossSide(r=bossSjekk()){
     ${!liv?bossSeiersfelt(r.hist.at(-1)):`<h2 class="bto">${bossNavnet(r.id)}</h2>${sv?`<div class="ukbosssv">Weak to <b>${ic(ikon)}${sv}</b></div>`:''}
     ${L.length?`<div class="ukbosssl"><h3>Last hits</h3>${r.treff.slice(0,4).map(treff).join('')}</div>`:''}
     <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
-    </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):''}>Change</button>`:''}</div>
+    </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):r.venter?sperret('Change',bossVenter):''}>Change</button>`:''}</div>
     ${r.lag.length?`<div class="ukbossk">${r.lag.map(lag).join('')}</div>`:'<p class="m">Play a game to add it to your team.</p>'}</section>
-    <section><div class="ukbosst"><h2>${store.boss.dager?'Damage so far':'Damage this week'}</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:'<p class="m">Play a game, code or listen to music to deal damage.</p>'}</section></div>
+    <section><div class="ukbosst"><h2>${dager?'Damage so far':'Damage this week'}</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:`<p class="m">${!r.venter?'Play a game, code or listen to music to deal damage.':playing()?bossLukk:bossVenter}</p>`}</section></div>
     ${bossSamling()}`;
 }
 function bossLagvalg(){
