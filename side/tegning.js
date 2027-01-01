@@ -56,4 +56,4 @@ function tegnRolig(){/* Leses før noe endres, ellers må nettleseren regne ut h
 const evigTakt=()=>{for(const a of document.getAnimations())if(a.startTime!==0&&a.playState==='running'&&a.effect?.getTiming().iterations===Infinity)a.startTime=0};
 // Listen over bevegelser kan bare leses når stilen til hele siden er regnet ut. Derfor én gang per bilde på skjermen, ikke for hver ting som settes inn. Med 250 skjermbilder ble den regnet ut 17 ganger på rad.
 let evigVent=0;const evigSnart=()=>{evigVent||=requestAnimationFrame(()=>{evigVent=0;evigTakt()})};
-new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigTakt);
+new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigSnart);
