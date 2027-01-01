@@ -60,7 +60,7 @@ function eksempel(tilstand){
         for(const s of ['tom','venter','spill','vanlig','halv','seier','lag']){
           await p.evaluate(s=>window.eksempel(s),s);
           if(s==='lag'){
-            a.match(await p.innerText('.ukbossh'),/Damage so far/);
+            a.match(await p.innerText('.ukbossh'),/Damage this week/);
             a.equal(await p.locator('.ukbossr b').last().innerText(),'12');
             await p.click('[data-do=bosslag]');
           }

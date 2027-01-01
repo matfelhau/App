@@ -34,7 +34,9 @@ async function prLes(){
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
-const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+// Mens mange spill hentes etter hverandre, skrives filen høyst hvert halve minutt (prSpar), og alltid til slutt.
+let prSpar=false,prSkrevet=0,prUskrevet=false;
+const prSkriv=()=>{if(prSpar&&Date.now()-prSkrevet<3e4&&Date.now()>=prSkrevet){prUskrevet=true;return prFilKo}prUskrevet=false;prSkrevet=Date.now();return prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e))},prSkrivRest=()=>{prSpar=false;if(prUskrevet)prSkriv()};
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
 const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde;let navn=!g?.s?.length||alderNaa(g.st||0,nå)>30*864e5;PRTID.set(id,nå);
@@ -138,5 +140,5 @@ function prIkonNeste(){
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.decoding='sync';i.src=PRI.get(e.dataset.pri).src;e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
-const prNullstill=()=>{prRunde++;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
+const prNullstill=()=>{prRunde++;prSpar=false;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};

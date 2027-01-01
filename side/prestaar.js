@@ -17,13 +17,13 @@ async function pqHent(alt=false,forut=false){
   if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):forut?!PR[id]:pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
   const runde=prRunde,g=pqGang={i:0,av:L.length,n:'',ny:L.some(x=>!PR[x.id])};let sviktet=0;pqStopp='';if(alt)pqUte=[];
   for(const x of L){
-    while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;
+    if(playing())prSkrivRest();while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;prSpar=true;
     g.n=x.n;if(pqAar&&g.ny)soft();const{id}=x;await prHent(id);g.i++;const f=prFeil.id===id&&prFeil.hva;if(f){if(prNokkel(f)||f==='konto'){pqStopp='nokkel';break}if(!forut)pqUte.push(id);else if(++sviktet>2)break}
     // Er profilen privat, sier Steam nei til alt. Da er det nok med tre.
     if(PR[id]?.nekt&&g.i>=3&&L.slice(0,3).every(q=>PR[q.id]?.nekt)){pqStopp='nekt';break}
     await new Promise(r=>setTimeout(r,1e3));
   }
-  pqGang=null;if(pqAar)soft();if(forut&&page==='prest'&&runde===prRunde)pqHent();
+  prSkrivRest();pqGang=null;if(pqAar)soft();if(forut&&page==='prest'&&runde===prRunde)pqHent();
 }
 /* ---------- Siden ---------- */
 const pqRad=(i,t,k,kl='')=>`<div class="pqs ${kl}">${ic(i)}<span>${t}</span>${k}</div>`;
@@ -34,7 +34,7 @@ function pqStatus(){
 }
 // Timene i spillet da du fikk den. Bare når alt er målt av MAYA, og ingen timer kom fra Steam eller er skrevet inn.
 function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Math.floor(m/60))} h`:m>=1?`, after ${dur(m)}`:''}
-function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqvis" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
+function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqboks" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
 function pqSide(){
   const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(Q);if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
   const{G,L:alle}=Q,L0=pqSp&&G.some(g=>g.id===pqSp)?alle.filter(q=>q.id===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>g.id===pqSp).x;
@@ -57,4 +57,4 @@ function pqHele(){
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
 const PQDO={pqaar:y=>{pqAar=y;pqM='';pqVis='mnd';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
-  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
+  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;$('dlg').close();prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};

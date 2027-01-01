@@ -151,14 +151,14 @@ const msMer=(n,av,steg=MSVIS)=>n<av?`<button class="bt mqm" data-do="msflere">Sh
 /* ---------- Grafen ---------- */
 // Punktene i en periode: timer per dag i uker og måneder, og per måned i år og alt.
 function msPunkter(p,per=msPer){
-  const nå=key(Date.now()),b=p.b<nå?p.b:nå;if(per==='aar'||per==='alt'&&until(b)-until(p.a)>62){const L=[];for(let m=p.a.slice(0,7);m<=b.slice(0,7);m=mndFlytt(m,1))L.push({k:m,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})});return L}
+  const nå=key(Date.now()),b=p.b<nå?p.b:nå;if(per==='mnder'||(per==='aar'||per==='alt')&&until(b)-until(p.a)>62){const L=[];for(let m=p.a.slice(0,7);m<=b.slice(0,7);m=mndFlytt(m,1))L.push({k:m,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})});return L}
   const L=[];for(let k=p.a;k<=b;k=pluss(k,1))L.push({k,l:per==='uke'?fmt(from(k),{weekday:'short'}):fmt(from(k),SH),full:k===nå?'Today':fmt(from(k),{weekday:'long',day:'numeric',month:'long'}).replace(',','')});return L;
 }
 const msFordel=(L,P)=>{const n=L[0]?.k.length===7?7:10,T=msRegn('fordelt'+n,P,()=>new Map,(T,P)=>{for(const x of P){const k=n===7?x.k.slice(0,7):x.k;T.set(k,(T.get(k)||0)+x.m/60)}return T},msKopi);return k=>T.get(k)||0};
 function msGraf(p,P,F){
   const L=msPunkter(p),t=msFordel(L,P),mnd=L[0].k.length===7;if(L.length<2)return'';const S=[{n:p.n,f:'var(--acc)',D:L.map(x=>x.k<(mnd?p.f.slice(0,7):p.f)?null:t(x.k))}];
-  // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned.
-  if(F){const Q=msPunkter({a:F.a,b:F.hel||F.b}),q=msFordel(Q,msInni({a:F.a,b:F.hel||F.b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
+  // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned når det har gått to måneder.
+  if(F){const b=mnd&&F.hel||F.b,Q=msPunkter({a:F.a,b},mnd?'mnder':'mnd'),q=msFordel(Q,msInni({a:F.a,b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
   return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
 }
 /* ---------- Når på dagen, og hva du gjorde imens ---------- */
@@ -191,7 +191,7 @@ function msSanger(p,P){
 }
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){
-  const L=msPunkter(p,'aar').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=msMnd(P),D=L.map(l=>{const q=M.get(l.k),S=sjAv(q?.A||[],q?.alt||0);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.alt),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.alt,sjVisU(S)?S.ukjent/S.alt:0]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
+  const L=msPunkter(p,'mnder').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=msMnd(P),D=L.map(l=>{const q=M.get(l.k),S=sjAv(q?.A||[],q?.alt||0);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.alt),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.alt,sjVisU(S)?S.ukjent/S.alt:0]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
   const x=i=>i/(L.length-1)*100,navn=[...N,'',null],bn=g=>g?sjNavn(g):g===''?'Other genres':SJUTEN;let under=I.map(()=>0);const B=navn.map((g,j)=>{const over=I.map((i,n)=>under[n]+D[i][j]),pkt=A=>A.map((v,n)=>[x(I[n]),100-v*100]),ned=curve(pkt(under).reverse()),h=over.some((v,n)=>v>under[n]+1e-6)?`<path style="fill:${g?f(g):g===''?MSREST:MSUTEN}" d="${curve(pkt(over))}L${ned.slice(1)}Z"/>`:'';under=over;return h}).join('');
   return`<section>${hdr('How your taste moved','')}<div class="mqv"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${B}</svg>${L.map((l,i)=>`<u style="left:${x(i)}%;width:${100/L.length}%" tabindex="0" role="img" data-tip="${esc([l.full,...(D[i]?navn.map((g,j)=>[g,D[i][j]]).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]).map(q=>`${bn(q[0])}\t${Math.round(q[1]*100)}%`):['No music'])].join('\n'))}"><s>${l.l}</s></u>`).join('')}</div></section>`;
 }

@@ -49,7 +49,7 @@ function bossSide(r=bossSjekk()||bossStaar()){
     <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
     </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):r.venter?sperret('Change',bossVenter):''}>Change</button>`:''}</div>
     ${r.lag.length?`<div class="ukbossk">${r.lag.map(lag).join('')}</div>`:'<p class="m">Play a game to add it to your team.</p>'}</section>
-    <section><div class="ukbosst"><h2>${dager?'Damage so far':'Damage this week'}</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:`<p class="m">${!r.venter?'Play a game, code or listen to music to deal damage.':playing()?bossLukk:bossVenter}</p>`}</section></div>
+    <section><div class="ukbosst"><h2>Damage this week</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:`<p class="m">${!r.venter?'Play a game, code or listen to music to deal damage.':playing()?bossLukk:bossVenter}</p>`}</section></div>
     ${bossSamling()}`;
 }
 function bossLagvalg(){

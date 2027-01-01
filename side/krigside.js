@@ -36,13 +36,13 @@ function krigRad(){
 const lengdeAv=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const krigMnd=m=>fmt(from(m+'-01'),{month:'long'}),krigDag=(m,i)=>m+'-'+String(i).padStart(2,'0'),krigNavn=n=>n?esc(vis(n)):'Hidden game';
 function krigDager(r){
-  const K=r.navn.length,siste=Array(K).fill(''),L=krig.visDager(r),tatt=r.navn.map(()=>[]);
+  const K=r.navn.length,siste=Array(K).fill(''),vaaken=Array(K).fill(false),L=krig.visDager(r),tatt=r.navn.map(()=>[]);
   for(const k of Object.keys(store.days))if(k<r.m+'-01')r.navn.forEach((n,j)=>{if(n&&store.days[k].a?.[n]>0&&k>siste[j])siste[j]=k});
   return L.map((d,i)=>{
     const k=krigDag(r.m,i),spilt=store.days[k]?.a;
-    r.navn.forEach((n,j)=>{if(n&&spilt?.[n]>=10)siste[j]=k});
+    r.navn.forEach((n,j)=>{if(n&&spilt?.[n]>0)siste[j]=k;if(n&&spilt?.[n]>=10)vaaken[j]=true}); // Ti minutter er grensen for soldater, ikke for å ha spilt.
     for(const [a,b]of d.tatt)if(r.navn[b])tatt[a].push(b);
-    const sterk=r.navn.map((n,j)=>n&&siste[j].startsWith(r.m));
+    const sterk=vaaken.slice();
     return{...d,i,land:krig.tell(d.E,K),siste:[...siste],tatt:tatt.map(v=>v.slice()),sterk,F:r.navn.map((n,j)=>!n?'#989da7':sterk[j]?krigPalett[j%12]:`hsl(${j*137.5},20%,60%)`)};
   });
 }
