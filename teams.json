@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T14:54:26Z",
+ "updated": "2027-01-01T14:58:50Z",
  "teams": [
   {
    "id": "development",
@@ -605,11 +605,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Codex's three tracks are reviewed and sent on. Codex continues when the PC is on",
-   "updated": "2027-01-01T09:10:53Z",
-   "next": "One text starts all four chats again",
+   "status": "working",
+   "doing": "Codex is back at work on the tests and the main program",
+   "updated": "2027-01-01T14:58:49Z",
    "log": [
+    [
+     "waiting",
+     "Codex's three tracks are reviewed and sent on. Codex continues when the PC is on",
+     "2027-01-01T09:10:53Z"
+    ],
     [
      "working",
      "Checking what Codex delivered in its three tracks",
@@ -654,11 +658,6 @@
      "waiting",
      "The tests from Codex are out, the next round is ready",
      "2027-01-01T04:06:47Z"
-    ],
-    [
-     "waiting",
-     "Nine reports from Codex confirmed, the next round is ready",
-     "2027-01-01T02:34:19Z"
     ]
    ]
   },
