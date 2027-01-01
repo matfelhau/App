@@ -1,7 +1,7 @@
 [
  {
   "v": "0.210.0",
-  "d": "2027-01-01T05:19Z",
+  "d": "2027-01-01T05:41Z",
   "n": [
    "AI projects: pick Claude or Codex as the boss of a project. The boss reads the answer when a chat is done and sends the next task, and you’re only asked when you’re needed. It’s off until you choose a boss",
    "AI projects: a new Team tab shows everyone at work in a wheel, a circle or a tree",
