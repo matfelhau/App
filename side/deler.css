@@ -8,7 +8,7 @@
   --d-peker:light-dark(#eef3fe,#2a303d); /* det du peker på i en liste eller meny */
   --d-fare:light-dark(#b93228,#ff8d82);  /* sletting og feil */
   --d-sperret:.45;                       /* gjennomsiktighet når noe ikke kan trykkes */
-  --d-skygge:0 14px 38px #0000002e;      /* alt som åpnes oppå siden */
+  --d-skygge:0 14px 38px light-dark(#0000002e,#000000a8); /* alt som åpnes oppå siden */
   --d-rad:36px;                          /* høyden på en linje i en liste eller meny */
 }
 
