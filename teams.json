@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T17:58:34Z",
+ "updated": "2027-01-01T18:02:28Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Finding how good apps solve the next pages",
-   "updated": "2027-01-01T17:52:53Z",
+   "status": "waiting",
+   "doing": "Findings are with the teams, game codes are checked next",
+   "updated": "2027-01-01T18:02:28Z",
    "log": [
+    [
+     "working",
+     "Finding how good apps solve the next pages",
+     "2027-01-01T17:52:53Z"
+    ],
     [
      "idle",
      "Findings for eight areas are with the teams",
@@ -294,11 +299,6 @@
      "working",
      "Looking up endgame modes in Honkai: Star Rail",
      "2026-12-28T21:57:15Z"
-    ],
-    [
-     "idle",
-     "List of numbers per game is finished",
-     "2026-12-28T21:35:47Z"
     ]
    ]
   },
