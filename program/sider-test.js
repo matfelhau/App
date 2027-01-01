@@ -138,6 +138,45 @@ R=ww(x('Convene',102,53,123,33),x('Test in Example',419,221,528,55),x('① Remai
 ta('Wuthering Waves: et event',ww(x('Featured Event',101,53,204,32),x('Example Up: A Test',1468,146,414,45),x('Limited-Time Rewards: 9d 1h',1507,240,360,30)),'event','Example Up: A Test',{igjenMin:13020});
 sjekk('Wuthering Waves: dagen går til Gacha',SD.daglig({n:'Wuthering Waves',e:[{t:1,til:2,type:'dag',k:'Activity',d:{v:100,tak:100},n:2,sikker:true}]}).map(e=>e.felt+e.v).join()==='daglig100')}
 
+// Skadet tekst i de fem spillene: et siffer lest som en bokstav, en linje som er delt eller borte, og sider som skifter. Det skal bli ingenting, aldri et galt tall.
+{const B=(n,...L)=>SD.bilde(SD.finnSpill(n),L),N='Neverness to Everness',E='Arknights: Endfield',P='Silver Palace',W='Wuthering Waves',D='Brown Dust 2',uten=(n,R,type)=>sjekk(n,!R.some(e=>e.type===type),j(R)),med=(n,R,type,k,d)=>sjekk(n,har(R,type,k,d),j(R));
+// Tiden som er igjen.
+const tid=t=>B(W,x('Featured Event',101,53,204,32),x('Example Up',1468,146,300,45),x('Limited-Time Rewards: '+t,1507,240,360,30)).find(e=>e.type==='event')?.d.igjenMin;
+for(const[t,m]of[['9d 11h',13620],['14d17h',21180],['⑤ 4d 2h',5880],['O 4d 2h',5880],['23h 14m',1394],['0d 5h',300]])sjekk('tiden «'+t+'»',tid(t)===m,tid(t));
+for(const t of['gd 11h','d 11h','9 11h','9d l1h','l2d 3h','1 2d 3h','9d','11h','gd 11h 5m','9d 25h'])sjekk('tiden «'+t+'» er ikke sikker',tid(t)===undefined,tid(t));
+R=B(P,x("Truthfinder's Warrant",104,38,169,27),x('7',43,222,83,65),x('300/1000',129,252,89,26),x('Time Remaining:l2d 3h',40,974,199,30));uten('Silver Palace: 12 dager lest som l2 blir ikke 2 dager',R,'pass');
+med('Wuthering Waves: uten mellomrom foran dagene',B(W,x('Convene',102,53,123,33),x('Test in Example',419,221,528,55),x('Remaining9d 1h',425,301,284,40),x('Testina',1532,641,101,43),x('Proceed to Trial',1520,738,165,30)),'banner','Test in Example',{hvem:'Testina',igjenMin:13020});
+// Brøker der et siffer i kanten er lest som en bokstav.
+const nk=(a,b)=>B(N,x(a,1331,40),x(b,1597,40),x('Anomaly Commission',1560,1000,250)),inn=(v,...L)=>B(N,x('Testing',1272,125,200,64),x('Recommended Team Lvl: 40',1272,210,300),x('Character Pixels Cost',1400,890,250),x(v,1599,40),...L);
+for(const t of['l44/360','144/36O'])uten('NTE: energien «'+t+'» er ikke sikker',inn(t),'dag');med('NTE: et ikon lest som O er ikke et siffer',inn('O144/360'),'dag','Character Pixels',{v:144,tak:360});
+uten('NTE: City Stamina alene er ikke energien',inn('300/500'),'dag');uten('NTE: energien av 860 er lest feil',nk('300/500','144/860'),'dag');
+uten('NTE: et navn lest i to deler er ikke navnet',inn('144/360',x('Grounds',1480,125,190,64)),'domene');
+const menyen=v=>B(E,x(v,664,156,146,43),x('Operators',244,257,136,40),x('Headhunt',131,607,144,41),x('Authority Level',431,909,148,38));uten('Endfield: Sanity «g9/150» er ikke 9',menyen('g9/150'),'dag');
+uten('Silver Palace: Vitality «g9/240» er ikke 9',B(P,x('Agenda',103,37,66,31),x('g9/240',1565,43,106,35)),'dag');
+const dc=(a,b)=>B(D,x('Daily Collection',277,28,274,47),x('Balance',1672,32,92,33),x(a,1423,34,74,30),x(b,1551,34,85,30),x('Mission Rewards',293,836,246,32),x('4h 12m left',238,1008,151,29));uten('Brown Dust 2: fakler av «6O» er ikke av 6',dc('11/90','77/6O'),'dag');
+// Participation: «00» er 100 uten ettallet, ikke 0.
+const del=v=>B(N,x('Participation',345,266,140,24),x(v,389,206,60,56),...[20,40,60,80,100].map((n,i)=>x(''+n,700+i*180,266,40,24)));uten('NTE: «00» er ikke 0',del('00'),'dag');med('NTE: 0 er 0',del('0'),'dag','Participation',{v:0,tak:100});
+// Knappen som sier at den betalte rekken er låst.
+const kn=(...L)=>B(N,x('Purchase Levels',1554,181,200),x('7',359,153,60,83),x('300/1000',455,168,150),x('Time Remaining: 9d 11h',119,1007,300),x('Standard Hunter',150,400,200),x('Elite Hunter',150,780,200),...L);uten('NTE: en feil lest knapp betyr ikke kjøpt',kn(x('Uniock Elite Hunter Supplies',1520,874,300)),'passkjop');uten('NTE: en delt knapp betyr ikke kjøpt',kn(x('Unlock',1520,874,70),x('Elite Hunter Supplies',1595,874,220)),'passkjop');
+// Kastene hører til det tidsbegrensede banneret bare når siden viser at det har en slutt.
+const nb=(...L)=>B(N,x('Arc Research',900,1000,150),x('Guaranteed S-Class Character',1150,310,300),x('12/90',1420,365,60),...L);uten('NTE: et banner uten slutt er ikke Limited Board',nb(),'garanti');med('NTE: et banner med slutt er det',nb(x('Remaining 14d17h',1200,250,200)),'garanti','Limited Board',{v:12,tak:90});
+// Endfield: en karakter som bare vises frem, også når ordet er lest litt feil.
+const pot=(...L)=>SD.bilde(SD.finnSpill(E),[x('Oda/Potential',90,37,199,30),x('Current Potential Phase',1465,867,241,28),x('3',1703,857,75,70,{felt:'fase'}),...L]);med('Endfield: din egen',pot(),'constellation','Oda',{v:3});for(const t of['Prev1ew','QPrcview','Previevv'])uten('Endfield: «'+t+'» er Preview',pot(x(t,912,64,96,31)),'constellation');
+// Silver Palace: «10O» er ikke 10.
+R=B(P,x('Revelation',103,50,112,33),x('Limited-Time Repertoire',1633,126,235,28),x('Limited 5-star character guaranteed within 10O',1397,346,484,30),x('You are guaranteed to obtain the limited 5-star character within 4 Revelations.',1054,914,826,31));uten('Silver Palace: garantien av «10O» er ikke av 10',R,'garanti');
+// Wuthering Waves: uten tiden kan det være uken.
+const akt=t=>B(W,x('Activity',101,50,107,41),x(t,1580,125,163,33),x('100',363,900,60,51),x('Activity Pts',369,966,134,36),...[20,40,60,80,100].map((n,i)=>x(''+n,675+i*255,966,44,35)));uten('Wuthering Waves: uten tiden vet vi ikke om det er dagen',akt('Resets after'),'dag');med('Wuthering Waves: under en time igjen',akt('Resets after 9m'),'dag','Activity',{v:100,tak:100});
+// Brown Dust 2: Dia, navnene, draktene og tallene.
+const dia=(...L)=>B(D,x('Draw Costume',279,30,236,42),...L).find(e=>e.k==='Paid Dia')?.d.v;for(const[t,v]of[['Paid 1,111',1111],['Paid 1.111',1111],['Paid 1 111',1111],['Paid1,111',1111],['Paid l,111',undefined],['Paid 1,l11',undefined]])sjekk('Brown Dust 2: «'+t+'» er '+v,dia(x(t,1347,40,154,34))===v,dia(x(t,1347,40,154,34)));
+const eier=n=>B(D,x('Swap Character',277,28,274,49),x('Test Club',988,454,110,24),x(n,987,474,80,30),x('Lv.7',1057,499,42,26)).find(e=>e.type==='eier')?.k;for(const[t,n]of[['Kyouka U.','Kyouka Uzen'],['Kyouka U',undefined],['Kyouka',undefined],['Lang Te.',undefined],['Glacia.','Glacia'],['Justia','Justia'],['Testina','Testina']])sjekk('Brown Dust 2: navnet «'+t+'» er '+n,eier(t)===n,eier(t));
+const drakt=(...L)=>B(D,x('Info',238,136,55,34),x('Costume',239,215,111,33),x('Gear',239,294,67,33),x('Used SP 4 Cooldown 5Turn',1370,221,343,33),x('Upgrade',1634,988,101,35),...L);med('Brown Dust 2: «+2» lest for seg',drakt(x('Example Holiday',279,30,260,45),x('+2',548,30,38,45)),'drakt','Example Holiday',{pluss:2,sp:4});for(const L of[[x('Example Holiday 2',279,30,307,45)],[x('Example Holiday t2',279,30,307,45)],[x('Example',279,30,130,45),x('Holiday +2',418,30,168,45)],[x('Gear',279,30,80,45)]])uten('Brown Dust 2: drakten «'+L.map(l=>l.t).join(' ¦ ')+'» er ikke sikker',drakt(...L),'drakt');
+{const st=(hp)=>SD.bilde(SD.finnSpill(D),[x('Gear',283,32,83,40),x('Info',238,136,55,34),x('Costume',239,215,111,33),x('Gear',239,294,67,33),x('Testina',127,347,71,26),x('Combat Power',568,100,154,32),...[['HP',hp],['ATK','318'],['Crit Rate','11%'],['Crit DMG','133%']].flatMap(([k,v],i)=>[x(k,455,364+i*39,80,32),x(v,822,365+i*39,120,31)])],(X,Y)=>Math.abs(Y-308)<4?210:28);med('Brown Dust 2: HP',st('1,042'),'stats','Testina',{hp:1042,atk:318,krit:11,kritskade:133});uten('Brown Dust 2: HP «1.042» er ikke litt over én',st('1.042'),'stats')}
+// Siden skifter fra en karakter til en annen, og navnet og tallene skifter ikke samtidig.
+{const k=(k,hp,atk)=>({type:'karakter',k,d:{element:'Cosmos',niva:40,maks:50,hp,atk,def:99}}),S=(...L)=>SD.samle(L.flatMap(([n,e],i)=>Array.from({length:n},(_,q)=>({t:i*3+q/2,e:[e]})))).map(e=>e.k+e.d.hp+(e.sikker?'':'?')).join();
+sjekk('navnet henger igjen: tallene til den neste blir ikke den forriges',S([4,k('Testina',7777,333)],[2,k('Testina',5555,222)],[5,k('Ekstra',5555,222)])==='Testina7777,Ekstra5555',S([4,k('Testina',7777,333)],[2,k('Testina',5555,222)],[5,k('Ekstra',5555,222)]));
+sjekk('tallene henger igjen: de blir ikke den nestes',S([5,k('Testina',7777,333)],[2,k('Ekstra',7777,333)])==='Testina7777');sjekk('sto de like lenge, vet vi ikke hvem',S([3,k('Testina',7777,333)],[3,k('Ekstra',7777,333)])==='');sjekk('to med ulike tall står begge',S([3,k('Testina',7777,333)],[3,k('Ekstra',7777,334)])==='Testina7777,Ekstra7777')}
+}
+
 // Kampene i Neverness to Everness. Tallene er funnet på.
 {const NT=SD.finnSpill('Neverness to Everness'),spillav=(B,fra=0)=>{const V=SD.kampvakt(NT.kamp,fra),ut=[],vil=[];for(const[t,x]of B){const v=V.vil(t);vil.push(v.join());if(v.length){const k=V.se(t,x);if(k)ut.push({t,e:[k]})}}return{ut,V,vil}},
   bilder=(a,b,f)=>Array.from({length:Math.round((b-a)*10)},(_,i)=>{const t=+(a+i/10).toFixed(1);return[t,f(t)]}),i=(teller,hp,niva='42')=>({merke:'Enemies Left',teller,hp,niva}),seier={merke:'',midt:'Challenge Successful'},tom={merke:'',midt:''};
