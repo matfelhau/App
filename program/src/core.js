@@ -697,7 +697,19 @@ while($true){
   // En ny liste gir andre datoer, så det som er lest, glemmes. En logg som leses akkurat nå, får bli ferdig først. Navnene kontrolleres, så en ødelagt data.json ikke stopper tellingen.
   const aiSettSoner=async s=>{let L=[];try{const J=s?JSON.parse(s):[];if(Array.isArray(J))for(const x of J.slice(-50))if(Array.isArray(x)&&Number.isFinite(x[0])&&typeof x[1]==='string'){if(!aiSonF.has(x[1]))aiSonF.set(x[1],aiSonFmt(x[1]));L.push([x[0],x[1]])}}catch{L=[]}L.sort((a,b)=>a[0]-b[0]);if(L.length<2)L=[];if(JSON.stringify(L)===JSON.stringify(aiSoner))return;
     aiSoner=L;for(const[f,S]of[...AIS]){if(S.les)await S.les;if(AIS.get(f)===S)AIS.delete(f)}};
-  const aiDatoHer=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiDato=t=>aiSoner.length<2?aiDatoHer(new Date(t)):aiDogn(t)[0],aiMerkT=(S,t)=>{const n=S.P.length;if(n&&t<=S.P[n-1])return;if(n&&t-S.P[n-1]<3e5)S.P[n-1]=t;else S.P.push(t,t)};
+  const aiDatoHer=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiDato=t=>aiSoner.length<2?aiDatoHer(new Date(t)):aiDogn(t)[0],aiMerkT=(S,t)=>{
+    const P=S.P,n=P.length;
+    if(!n||t>=P[n-1]){if(n&&t-P[n-1]<3e5)P[n-1]=t;else P.push(t,t);return}
+    // Etter at klokka er stilt tilbake, finn første tidsrom som slutter ved eller etter t.
+    // Bruk samme femminuttersgrense på begge sider og tell aldri overlapp to ganger.
+    let a=0,b=n/2;
+    while(a<b){const m=Math.floor((a+b)/2);if(P[2*m+1]<t)a=m+1;else b=m}
+    const i=2*a;if(P[i]<=t)return;
+    if(i&&t-P[i-1]<3e5){
+      if(P[i]-t<3e5)P.splice(i-1,2);else P[i-1]=t
+    }else if(P[i]-t<3e5)P[i]=t;
+    else P.splice(i,0,t,t)
+  };
   const aiHend=(S,t,k,f)=>{if(k==='vent')return;if(k==='endre'&&f&&t&&S.fd.size<3e3)S.fd.add(aiDato(t)+'\n'+f);S.hend.push([t,k,f]);if(S.hend.length>160)S.hend.shift();if(k==='endre'&&f&&t){S.fsist.delete(f);S.fsist.set(f,t);if(S.fsist.size>300)S.fsist.delete(S.fsist.keys().next().value)}if(k==='endre'&&f&&(S.filer.has(f)||S.filer.size<300))S.filer.set(f,(S.filer.get(f)||0)+1)};
   // Flere tall per dag til den store statistikksiden: [meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], hvor ofte hver type verktøy ble brukt, og tokens per modell. Bare tall og navnet på modellen.
   // Spør det siste svaret om noe? Bare ja eller nei går til siden, aldri teksten. Er vi i tvil, er svaret ja, så økta blir stående som din tur.
