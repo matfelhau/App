@@ -17,13 +17,17 @@ function dagRader(k,S,rad,naa){
   const K=S.filter(x=>erKort(x)&&!naa(x));if(K.length<2)return S.map(rad).join('');
   const op=korteVis===k;return S.filter(x=>!K.includes(x)).map(rad).join('')+`<button class="ok kte" data-do="korte" data-id="${k}" aria-expanded="${op}"><div class="n"><i class="app">${ic('chevron-down')}</i><b>${K.length} short sessions</b></div><span></span><span>${dur(add(K.map(x=>x.m)))}</span></button>`+(op?K.map(rad).join(''):'');
 }
-// En side uten innhold: ikon, overskrift, hva som skal til, og en knapp til neste steg.
-// Er en hel side tom, står beskjeden midt på den, både bortover og nedover. En overskrift over den blir stående øverst.
+// En side uten innhold: ikon, overskrift, hva som skal til, og en knapp til neste steg. farge 'tmok' gir grønt merke, når tomt er bra.
+// Er en hel side tom, står beskjeden midt på den, både bortover og nedover, med baner rundt merket. En overskrift, faner og valg over den blir stående øverst. Banene står stille, for siden tegnes ofte på nytt.
 function midtTom(){
-  const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches('.skjul,[hidden]')),s=S.length===1&&S[0].tagName==='SECTION'?S[0]:null,K=s?s.matches(T)?[s]:[...s.children].filter(e=>!e.matches('.t,.skjul,[hidden]')):[];
+  const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',U='.skjul,[hidden],.aprfn,.aikr',barn=e=>[...e.children].filter(e=>!e.matches('.t,.sktopp,.iqtopp,.iqhv,.skf[aria-expanded=false],.skjul,[hidden]')),S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches(U));let s=S.length===1&&S[0].matches('section,.aprch')?S[0]:null,K=s?s.matches(T)?[s]:barn(s):[];
+  if(K.length===1&&K[0].matches('.iqr,.aprch')){s=K[0];K=barn(s)}
   $('main').classList.toggle('midt',K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
+  // Står New chat midt på en tom fane, er den øverst ikke blå.
+  if(document.querySelector('#view .tms [data-do=ainy]'))document.querySelector('#head [data-do=ainy]')?.classList.remove('bk');
 }
-const tomSide=(i,t,s,k='')=>`<div class="tms"><i>${ic(i)}</i><b>${t}</b>${s?`<p>${s}</p>`:''}${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
+const TOMBANE='<svg class="tmsb" viewBox="-195 -195 390 390" aria-hidden="true"><circle r="104"/><circle r="190"/><circle cx="-181" cy="-58" r="7" fill="#d97757"/><circle cx="170" cy="85" r="7" fill="#6a3ee0"/><circle cx="74" cy="-73" r="5" fill="#2f6df0"/></svg>';
+const tomSide=(i,t,s,k='',farge='')=>`<div class="tms">${TOMBANE}<i${farge?` class="${farge}"`:''}>${ic(i)}</i><b>${t}</b>${s?`<p>${s}</p>`:''}${k}</div>`,seSpill='<a class="bt bk" href="#spill">See your games</a>';
 // Har snarveien et vindu åpent nå? Windows gir navnet på programfilen, og Steam sitt vindu eies av steamwebhelper.
 // vinduTil gir navnet på programfilen som har vinduet, eller ''.
 // Snarveien kan ha fått et eget navn. snProg gir navnet på programmet bak den.
