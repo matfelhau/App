@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:51:30Z",
+ "updated": "2027-01-01T23:51:37Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Round three is with Test: Events dates, Gacha, dialogs and speed",
-   "updated": "2027-01-01T23:29:46Z",
+   "status": "working",
+   "doing": "Making the Gacha cards even, and fixing the close button on dialogs",
+   "updated": "2027-01-01T23:51:36Z",
    "log": [
+    [
+     "waiting",
+     "Round three is with Test: Events dates, Gacha, dialogs and speed",
+     "2027-01-01T23:29:46Z"
+    ],
     [
      "working",
      "Merging updates to Events, Gacha and messages",
@@ -112,11 +117,6 @@
      "waiting",
      "Three outdated checks are fixed, and with the test team",
      "2027-01-01T12:03:54Z"
-    ],
-    [
-     "waiting",
-     "Cut-off text and moving buttons are fixed, and with the test team",
-     "2027-01-01T11:12:21Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -152,10 +152,14 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing fewer approval questions for cloud tasks",
-   "updated": "2027-01-01T23:14:03Z",
-   "next": "Checking the next big update",
+   "doing": "Testing the new Music pages, and waiting for the last fix for approval questions",
+   "updated": "2027-01-01T23:51:37Z",
    "log": [
+    [
+     "working",
+     "Testing fewer approval questions for cloud tasks",
+     "2027-01-01T23:14:03Z"
+    ],
     [
      "working",
      "Testing dictation, backup messages and lighter background work",
@@ -200,11 +204,6 @@
      "working",
      "Testing an urgent fix for the AI boss",
      "2027-01-01T17:22:47Z"
-    ],
-    [
-     "idle",
-     "Approved 0.214.0",
-     "2027-01-01T15:33:27Z"
     ]
    ]
   },
@@ -390,10 +389,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Making the Game Market list simpler, as chosen",
-   "updated": "2027-01-01T22:52:28Z",
-   "next": "The new Team page with helpers inside each team",
+   "doing": "Building the new Team page with helpers inside each team",
+   "updated": "2027-01-01T23:51:37Z",
+   "next": "Long breaks cost a little less in Game Market",
    "log": [
+    [
+     "working",
+     "Making the Game Market list simpler, as chosen",
+     "2027-01-01T22:52:28Z"
+    ],
     [
      "working",
      "Finding why PC stats got slower, and checking Game Market with five years of data",
@@ -438,11 +442,6 @@
      "idle",
      "Artists and songs in Game Market are out in 0.212.0",
      "2027-01-01T09:51:09Z"
-    ],
-    [
-     "waiting",
-     "Artists and songs in Game Market are approved for 0.212.0",
-     "2027-01-01T08:51:12Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -450,10 +449,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Store answers and League layout are with testing",
-   "updated": "2027-01-01T23:01:23Z",
+   "status": "working",
+   "doing": "Making the Achievements wall ready the moment it opens",
+   "updated": "2027-01-01T23:51:37Z",
    "log": [
+    [
+     "waiting",
+     "Store answers and League layout are with testing",
+     "2027-01-01T23:01:23Z"
+    ],
     [
      "working",
      "Keeping prices and dates right when a store answers wrong",
@@ -498,22 +502,21 @@
      "waiting",
      "Codes, faster Screenshots and months that fit are waiting for testing",
      "2027-01-01T20:26:39Z"
-    ],
-    [
-     "working",
-     "Making the months on a game page fit without scrolling sideways",
-     "2027-01-01T20:06:41Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Waiting to test locked files and the new recorder on Windows",
-   "updated": "2027-01-01T22:53:22Z",
-   "next": "A normal evening on Stats and Characters",
+   "status": "working",
+   "doing": "Making pictures appear one by one when you check what was read",
+   "updated": "2027-01-01T23:51:37Z",
    "log": [
+    [
+     "waiting",
+     "Waiting to test locked files and the new recorder on Windows",
+     "2027-01-01T22:53:22Z"
+    ],
     [
      "working",
      "Testing Clips on Windows and a new version of the recorder",
@@ -558,11 +561,6 @@
      "idle",
      "The song on each clip is out in 0.212.0",
      "2027-01-01T09:51:09Z"
-    ],
-    [
-     "waiting",
-     "The song on each clip is approved for 0.212.0",
-     "2027-01-01T08:51:12Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -750,9 +748,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Merging and testing five new motions on AI, Overview, League and Game Market",
-   "updated": "2027-01-01T22:52:28Z",
+   "doing": "Smoothing Arcade and narrow windows",
+   "updated": "2027-01-01T23:51:34Z",
    "log": [
+    [
+     "working",
+     "Merging and testing five new motions on AI, Overview, League and Game Market",
+     "2027-01-01T22:52:28Z"
+    ],
     [
      "working",
      "Merging and testing smoother League, Calendar, Wishlist and Spending",
@@ -797,13 +800,23 @@
      "idle",
      "The nicer empty project pages are out in 0.212.0",
      "2027-01-01T09:51:09Z"
-    ],
-    [
-     "idle",
-     "The nicer empty project pages are approved for 0.212.0",
-     "2027-01-01T08:51:13Z"
     ]
-   ]
+   ],
+   "helpers": [
+    {
+     "n": "Smooth Arcade",
+     "s": "working",
+     "w": "Looking for jumps in the Arcade games",
+     "at": "2027-01-01T23:51:34Z"
+    },
+    {
+     "n": "Smooth narrow windows",
+     "s": "working",
+     "w": "Checking settings and panels in small windows",
+     "at": "2027-01-01T23:51:34Z"
+    }
+   ],
+   "helped": "2027-01-01T23:51:34Z"
   }
  ],
  "jobs": [
