@@ -7,11 +7,12 @@ module.exports=d=>{
   // En disk som bare er koblet fra, er ikke en mappe som er flyttet. Da letes det ikke, og bare en mappe du har valgt selv, brukes i stedet.
   const disk=d.disk||(p=>d.erMappe(path.parse(path.resolve(p)).root));
   // [[hvor den lå, hvor den ligger, 1 når du valgte den selv]], den nyeste først.
-  const lesFlytt=()=>{
-    let t;
+  // naa kalles for hvert prosjekt. Er filen fortsatt låst, ventes det derfor bare den første gangen i løpet av fem sekunder.
+  let laast=0;const lesFlytt=()=>{
+    let t;const maks=Math.abs(Date.now()-laast)<5e3?0:3;
     for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
       if(e.code==='ENOENT')return [];
-      if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      if(i>=maks||!['EBUSY','EPERM','EACCES'].includes(e.code)){laast=Date.now();throw e}
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
     }
     let o;try{o=JSON.parse(t)}catch{}

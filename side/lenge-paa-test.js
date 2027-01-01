@@ -86,6 +86,8 @@ async function side(){
         return {biter,måneder}
       })()`));
       console.log('Markedsdager, innslag',biter.join(' '),'vekst per 30 datoer',måneder.join(' '));
+      // En dag til hver dag er riktig, så lenge de eldste kastes. Etter et år skal det stå stille.
+      a.equal(måneder.at(-1),måneder.at(-4));a.ok(måneder.at(-1)<=100);delete V.lmMinne
     }
     console.log('Sekunder',avr(process.uptime()));
     a.deepEqual(feil,[]);return V

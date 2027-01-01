@@ -1,4 +1,19 @@
 {
+// Bildet av en artist som var på vei da alt ble slettet, kommer ikke tilbake i minnet eller i køen (#383).
+const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirname+'/artbilde.js','utf8').split('\n'),
+  ta=(fra,til)=>{const i=L.findIndex(l=>l.startsWith(fra)),j=til?L.findIndex((l,n)=>n>i&&l===til):i;a.ok(i>=0&&j>=i,fra);return L.slice(i,j+1).join('\n')};
+(async()=>{
+  for(const slett of [false,true]){
+    let slipp;const desk={fs:{readFile:()=>new Promise(r=>slipp=()=>r('{"v":2,"n":"ArtistTest"}')),writeFile:async()=>{}}},M=()=>new Map;
+    const A=new Function('desk','settArtister','ARTB','ARTKO','ARTFEIL','ALBFEIL','OMSFEIL','ALBUM','ALBKO','FOTO','KOPI',
+      ta('let artRunde=')+'\n'+ta('async function artLes(','}')+'\n'+ta('const artFra=')+'\n'+ta('const artGlem=')+'\nreturn{artFra,artGlem,ARTB,ARTKO}')(desk,()=>{},M(),[],M(),M(),M(),M(),[],M(),M());
+    const p=A.artFra('id1');if(slett)A.artGlem();slipp();await p;
+    a.deepEqual([A.ARTB.size,A.ARTKO],slett?[0,[]]:[1,['id1']],'slettet '+slett)
+  }
+  console.log('OK: artisten blir borte etter sletting')
+})().catch(e=>{console.error(e);process.exitCode=1});
+}
+{
 // Gamle svar skal ikke endre filen som er hentet inn mens forespørselen ventet.
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
 const fn=(n,f)=>{const s=les(n),i=s.indexOf('async function '+f+'(');return s.slice(i,s.indexOf('\n}',i)+2)};
