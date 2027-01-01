@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:17:57Z",
+ "updated": "2027-01-01T21:26:43Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Going through Performance, the search at the top, and starting programs",
-   "updated": "2027-01-01T20:51:17Z",
+   "doing": "Search, Shortcuts and Performance fixes are with Test. Checking them on Windows",
+   "updated": "2027-01-01T21:26:42Z",
    "log": [
+    [
+     "working",
+     "Going through Performance, the search at the top, and starting programs",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "waiting",
      "Codes, faster Screenshots and months that fit are waiting for testing",
@@ -472,11 +477,6 @@
      "waiting",
      "Small fixes for Wishlist, Events and League are approved for 0.213.0",
      "2027-01-01T09:51:09Z"
-    ],
-    [
-     "idle",
-     "Read the checked League facts for the new season",
-     "2027-01-01T07:51:18Z"
     ]
    ]
   },
