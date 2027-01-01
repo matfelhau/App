@@ -28,8 +28,11 @@ function turverdi(R){
 // Et tydelig navn som ikke står i listen, er en karakter MAYA ikke kjenner ennå. Skaden etter det har ingen navn, og går aldri til den forrige.
 const UKJENT={hvem:null,navn:null};
 function hvem(R,A,finn){
-  const N=[];for(const r of R){if(!r.navn||r.navn[1]<.8)continue;const s=finn(r.navn[0])||(r.navn[1]>=.9&&/^\p{Lu}[\p{L} ,.:;!?'’&-]{5,}$/u.test(r.navn[0].trim())?UKJENT:null);if(!s)continue;const c=N.at(-1);if(c&&c.navn===s.navn&&c.hvem===s.hvem&&r.t-c.til<1.2)c.til=r.t;else N.push({...s,t:r.t,til:r.t})}
-  return A.map(a=>{const n=N.filter(n=>n.t<=a.t+.6).at(-1);return n?.hvem&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn,...(n.type?{type:n.type}:{})}:a})}
+  // «Bloom!gWinerFTakeisAll» rett etter «Bloom! Winner Takes All» er det samme navnet, lest dårlig. Et nytt navn må stå i minst to lesinger.
+  const b=s=>s.toLowerCase().replace(/[^\p{L}]/gu,'').slice(0,5),lik=(a,c)=>!!c&&(b(a).startsWith(b(c))||b(c).startsWith(b(a)));
+  let N=[];for(const r of R){if(!r.navn||r.navn[1]<.8)continue;const s=finn(r.navn[0])||(!lik(r.navn[0],N.at(-1)?.navn)&&r.navn[1]>=.9&&/^\p{Lu}[\p{L} ,.:;!?'’&-]{5,}$/u.test(r.navn[0].trim())?UKJENT:null);if(!s)continue;const c=N.at(-1);if(c&&c.navn===s.navn&&c.hvem===s.hvem&&r.t-c.til<1.2)c.til=r.t;else N.push({...s,t:r.t,til:r.t})}
+  N=N.filter(n=>n.hvem||n.til>n.t);
+  return A.map(a=>{const n=N.filter(n=>n.t<=a.t+(n.hvem?.6:0)).at(-1);return n?.hvem&&a.t-n.til<3.5?{...a,hvem:n.hvem,navn:n.navn,...(n.type?{type:n.type}:{})}:a})}
 // Deler et opptak i kamper: en kamp slutter når ingen av feltene i kampen har vært lest på en stund. Skill points står nederst gjennom hele kampen, så uten dem er det en annen side i spillet, og ingen kamp.
 function kamper(R,finn=()=>null){
   const ut=[];let K=null;for(const r of R){if(!(skadetall(r.tot)!==null||r.av?.[1]>=.95&&/^\d{1,4}$/.test(r.av[0])))continue;if(!K||r.t-K.til>PAUSE)ut.push(K={t:r.t,til:r.t});K.til=r.t}
