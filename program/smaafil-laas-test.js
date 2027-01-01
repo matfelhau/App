@@ -23,7 +23,7 @@ const les=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return e
   console.log('  mens det er låst: utkast '+await skriv('utkast:','{"mi":"ny tekst"}')+', pause '+await skriv('jobberpause:','1'));
   console.log('  jobber.json nå: '+JSON.stringify(les(path.join(D,'opptak/jobber.json')))+', svar: '+await p.evaluate(()=>claude.use('desktop').then(d=>d.fs.readFile('jobber:','utf8')).then(x=>'ok '+x,e=>'avvist '+e.message))+', logg: '+fs.readdirSync(D+'/opptak').map(n=>n+(/log/.test(n)?': '+fs.readFileSync(D+'/opptak/'+n,'utf8').slice(-400):'')).join(' | '));
   for(const n in G)if(win32)ok(n+': ikke skrevet over mens den er låst',!fs.existsSync(path.join(D,n+'.skadet')));
-  if(win32)ok('fortsatt låst etter rundturen',les(path.join(D,'aiflytt.json'))==='EBUSY',les(path.join(D,'aiflytt.json')));await slippLaas();await vent(8e3);await rundt();console.log('  etterpå: utkast '+await skriv('utkast:','{"mi":"ny tekst"}'));await vent(1500);ok('ingen feil på siden',!E.length,E);
+  if(win32)ok('fortsatt låst etter rundturen',les(path.join(D,'aiflytt.json'))==='EBUSY',les(path.join(D,'aiflytt.json')));await slippLaas();await vent(8e3);await rundt();console.log('  etterpå: utkast '+await skriv('utkast:','{"mi":"ny tekst"}')+', pause '+await skriv('jobberpause:','1'));await vent(1500);ok('ingen feil på siden',!E.length,E);
   const pr=a.process(),ferdig=new Promise(r=>pr.once('exit',r));a.evaluate(({app})=>app.quit()).catch(()=>{});await Promise.race([ferdig,vent(15e3).then(()=>{ok('MAYA lukkes av seg selv',false);pr.kill()})]);await vent(500);
   const N=n=>les(path.join(D,n));
   ok('utkast: det gamle er der',/gammelt utkast/.test(JSON.stringify(N('utkast.json'))),N('utkast.json'));console.log('  utkast nå: '+JSON.stringify(N('utkast.json')));
