@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T09:41:19Z",
+ "updated": "2027-01-01T09:51:13Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Gacha energy is with the test team",
-   "updated": "2027-01-01T09:00:39Z",
+   "doing": "Gacha energy is approved for 0.213.0",
+   "updated": "2027-01-01T09:51:09Z",
+   "version": "0.213.0",
    "log": [
+    [
+     "waiting",
+     "Gacha energy is with the test team",
+     "2027-01-01T09:00:39Z"
+    ],
     [
      "waiting",
      "The nicer empty pages are approved for 0.212.0",
@@ -112,11 +118,6 @@
      "idle",
      "All three layout checks are fixed, no mistakes found in MAYA",
      "2026-12-31T22:51:15Z"
-    ],
-    [
-     "working",
-     "Fixing the last layout check that fails only on GitHub",
-     "2026-12-31T21:51:19Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -124,12 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.212.0",
-   "updated": "2027-01-01T09:40:38Z",
-   "next": "Parts of 0.213.0",
-   "version": "0.212.0",
+   "status": "working",
+   "doing": "Testing many small fixes from Codex for 0.213.0",
+   "updated": "2027-01-01T09:51:08Z",
+   "next": "A full round on 0.213.0",
+   "version": "0.213.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.212.0",
+     "2027-01-01T09:40:38Z"
+    ],
     [
      "waiting",
      "Checked the parts of 0.212.0, waiting for the finished version",
@@ -174,11 +180,6 @@
      "idle",
      "Approved 0.209.0",
      "2027-01-01T05:19:00Z"
-    ],
-    [
-     "working",
-     "Testing 0.209.0 on Windows",
-     "2027-01-01T04:51:22Z"
     ]
    ]
   },
@@ -306,7 +307,7 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T08:51:12Z",
+   "updated": "2027-01-01T09:51:08Z",
    "log": [
     [
      "working",
@@ -363,11 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Artists and songs in Game Market are approved for 0.212.0",
-   "updated": "2027-01-01T08:51:12Z",
-   "version": "0.212.0",
+   "status": "idle",
+   "doing": "Artists and songs in Game Market are out in 0.212.0",
+   "updated": "2027-01-01T09:51:09Z",
    "log": [
+    [
+     "waiting",
+     "Artists and songs in Game Market are approved for 0.212.0",
+     "2027-01-01T08:51:12Z"
+    ],
     [
      "working",
      "Running all tests on artists and songs in Game Market",
@@ -412,11 +417,6 @@
      "working",
      "Testing two fixes: a game missing from Game Market, and slow streamer pages",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "idle",
-     "The numbers in Game Market add up after 2,000 random trades",
-     "2026-12-30T17:51:30Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +424,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Read the checked League facts for the new season",
-   "updated": "2027-01-01T07:51:18Z",
+   "status": "waiting",
+   "doing": "Small fixes for Wishlist, Events and League are approved for 0.213.0",
+   "updated": "2027-01-01T09:51:09Z",
+   "version": "0.213.0",
    "log": [
+    [
+     "idle",
+     "Read the checked League facts for the new season",
+     "2027-01-01T07:51:18Z"
+    ],
     [
      "idle",
      "Tried the first real list from Grok and sent one fix",
@@ -472,22 +478,21 @@
      "idle",
      "Library pictures stay on the PC, coming in 0.203.0",
      "2026-12-31T17:51:36Z"
-    ],
-    [
-     "waiting",
-     "Library pictures stay on the PC, with Test",
-     "2026-12-31T16:57:06Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "The song on each clip is approved for 0.212.0",
-   "updated": "2027-01-01T08:51:12Z",
-   "version": "0.212.0",
+   "status": "idle",
+   "doing": "The song on each clip is out in 0.212.0",
+   "updated": "2027-01-01T09:51:09Z",
    "log": [
+    [
+     "waiting",
+     "The song on each clip is approved for 0.212.0",
+     "2027-01-01T08:51:12Z"
+    ],
     [
      "waiting",
      "The song on each clip is built and with the testers",
@@ -532,11 +537,6 @@
      "waiting",
      "Cloud copies and reading of three more games are in testing",
      "2026-12-31T07:51:16Z"
-    ],
-    [
-     "working",
-     "Testing cloud upload and better reading of recordings on Windows",
-     "2026-12-31T06:51:39Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,9 +545,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing that Claude in the cloud can be the boss",
-   "updated": "2027-01-01T09:09:54Z",
+   "doing": "Testing the last fix for the AI boss on Windows",
+   "updated": "2027-01-01T09:51:09Z",
+   "version": "0.213.0",
    "log": [
+    [
+     "working",
+     "Testing that Claude in the cloud can be the boss",
+     "2027-01-01T09:09:54Z"
+    ],
     [
      "working",
      "Testing the choice of how much the AI boss can use",
@@ -592,11 +598,6 @@
      "working",
      "Building answers to Claude from a notification, and asking Claude and Codex at once",
      "2027-01-01T03:07:12Z"
-    ],
-    [
-     "waiting",
-     "Open time is being tested. Answering Claude from a notification waits for a yes",
-     "2027-01-01T02:41:05Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -724,9 +725,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "The nicer empty project pages are approved for 0.212.0",
-   "updated": "2027-01-01T08:51:13Z",
+   "doing": "The nicer empty project pages are out in 0.212.0",
+   "updated": "2027-01-01T09:51:09Z",
    "log": [
+    [
+     "idle",
+     "The nicer empty project pages are approved for 0.212.0",
+     "2027-01-01T08:51:13Z"
+    ],
     [
      "waiting",
      "The nicer empty project pages are with the testers",
@@ -771,11 +777,6 @@
      "working",
      "Making every page appear at once after a restart, and measuring speed",
      "2026-12-31T09:51:25Z"
-    ],
-    [
-     "idle",
-     "Fixed the check mark on voice command messages",
-     "2026-12-31T04:51:19Z"
     ]
    ]
   }
