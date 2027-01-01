@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:41:06Z",
+ "updated": "2027-01-01T05:47:00Z",
  "teams": [
   {
    "id": "development",
@@ -602,10 +602,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reviewing the fixes from Codex",
-   "updated": "2027-01-01T05:27:40Z",
+   "status": "waiting",
+   "doing": "All fixes from Codex are approved, a new round is ready",
+   "updated": "2027-01-01T05:46:59Z",
+   "next": "Review the next round",
    "log": [
+    [
+     "working",
+     "Reviewing the fixes from Codex",
+     "2027-01-01T05:27:40Z"
+    ],
     [
      "waiting",
      "Codex is working on the next round",
@@ -650,11 +656,6 @@
      "working",
      "Reading the cloud storage code before it is tested",
      "2026-12-31T06:02:04Z"
-    ],
-    [
-     "idle",
-     "The combined review of today's fixes is delivered",
-     "2026-12-30T17:26:36Z"
     ]
    ]
   },
