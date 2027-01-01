@@ -36,6 +36,12 @@ function loggAapent(n,fra,til){
     // Listen over vinduer kommer sjeldnere enn det som er foran, og kan begynne litt før stykket.
     if(L.length&&x<L.at(-2)&&L.at(-2)-x<60)x=L.at(-2);if(L.length&&loggSamme(L,x,60)){if(y>L.at(-1)){L[L.length-1]=y;dirty=true}}else if(y>x){L.push(x,y);dirty=true}a=b}
 }
+// Minuttene et spill var åpent uten å ligge foran, fra dag a til dag b siden. Dager uten .aap er fra før det ble målt, og gir ingenting.
+function bareAapent(n,a,b=a){
+  let m=0;for(let k=a;k>=b;k--){const d=store.days[dagNk(k)],L=d?.aap&&has(d.aap,n)?d.aap[n]:null;if(!L)continue;let s=0;for(let i=0;i<L.length;i+=2)s+=L[i+1]-L[i];m+=Math.max(0,s/60-(has(d.a,n)?d.a[n]:0))}return m;
+}
+// Under fem minutter er bare det å starte og lukke, og nevnes ikke.
+const AAPENTMIN=5,aapentTekst=(m,x)=>x>=AAPENTMIN?`, open ${dur(m+x)}`:'';
 // Da spillet som er åpent nå, ble åpnet. 0 når det ikke er åpent.
 function aapentSiden(n,nå=Date.now()){
   let D=new Date(nå),t=0,til=nå;for(;;){const midnatt=+new Date(D.getFullYear(),D.getMonth(),D.getDate()),L=store.days[key(midnatt)]?.aap?.[n];if(!L?.length||til-(midnatt+L.at(-1)*1e3)>=6e4)return t;t=midnatt+L.at(-2)*1e3;if(L.at(-2)>0)return t;til=midnatt;D=new Date(midnatt-36e5)}
