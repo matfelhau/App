@@ -13,7 +13,7 @@ try{
    p.gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await p.clock.runFor(350)};
    p.tast=async(s,k='Enter')=>{await p.locator(s).press(k);await p.clock.runFor(150)};
    p.lagret=async()=>JSON.parse(await p.evaluate(()=>__lagret())).lister[0].s;
-   await p.gaa('musikk');await hjelp.fane(p,'msfane','mulister');await p.clock.runFor(300);
+   await p.gaa('musikk');await require('./testhjelp.js').fane(p,'msfane','mulister');await p.clock.runFor(300);
    const under=await p.textContent(kort+' .m');
    await p.tast(kort);
    ok('navnet og tallene følger listen, '+ant,await p.textContent('.lsth h1')===navn&&await p.textContent(tall)===under&&under===({0:'0 songs',1:'1 song, 2 min',1000:'1,000 songs, 33 h 20 min'})[ant],under);

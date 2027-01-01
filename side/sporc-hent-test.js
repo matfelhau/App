@@ -8,7 +8,7 @@ try{
    days[new Date(s).toISOString().slice(0,10)]=dg({Valheim:60});sess.push({n:'Valheim',s,e:s+36e5,m:60})
  }
  const fil=MAPPE+'/data-kopi-1.json',ekstra=MAPPE+'/data-kopi-2.json';
- const p=await apne({theme:'dark',lstetter:false},{[fil]:seed({days,sess})[D],[ekstra]:seed({days:{'2026-12-22':dg({Valheim:120})}})[D]});
+ const p=await apne({},{[FIL]:seed({theme:'dark',lstetter:false})[D],[fil]:seed({days,sess})[D],[ekstra]:seed({days:{'2026-12-22':dg({Valheim:120})}})[D]});
  p.setDefaultTimeout(4000);
  const tast=async s=>{await p.locator(s).first().press('Enter');await p.clock.runFor(400)};
  await p.til('innstillinger');const hent='[data-do=hentkopi]';
@@ -20,7 +20,7 @@ try{
  ok('tallene ved dobbelttrykk',tall.join('|')==='Played|12 h|1,000 h|Sessions|0|1,000',tall);
  ok('fokus følger valgt kopi',await p.locator('.kpd button[aria-pressed=true]:focus').count()===1);
  await tast('#kpg');const d=await p.data();
- ok('samme økter og timer, innstillinger bevart',d.sess.length===1000&&d.sess.reduce((t,x)=>t+x.m,0)===60000&&d.theme==='dark'&&d.lstetter===false);
+ ok('samme økter og timer, innstillinger bevart',d.sess.length===1000&&d.sess.reduce((t,x)=>t+x.m,0)===60000&&d.theme==='dark'&&d.lstetter===false,[d.sess.length,d.theme,d.lstetter]);
  await p.til('innstillinger');await tast('[data-do=angrekopi]');await tast('#kpg');
  const g=await p.data();ok('angre gir de gamle tallene tilbake',!g.sess.length&&g.days['2026-12-24'].a.Valheim===60&&g.lstetter===false);
  ok('ingen sidefeil',!errs.length,errs);console.log(pass,'ok',fail,'feil');if(fail)process.exitCode=1

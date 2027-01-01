@@ -44,12 +44,22 @@ function sjekk(){
 }
 (async()=>{
  const b=await chromium.launch({headless:true,args:['--mute-audio']});let feil=0,ant=0;
- try{for(const width of [900,1280,1920,2560]){
+ try{
+ // #406. Kontroller første oppstart separat slik at en feil i League ikke stanser målingene på de andre sidene.
+ const start=await b.newContext({viewport:{width:900,height:1000},timezoneId:'Europe/Oslo'}),q=rolig(await start.newPage());
+ q.on('pageerror',e=>{feil++;console.error('FAIL oppstart',e.message)});
+ await q.addInitScript(mock,seed);await q.clock.install({time:tid});
+ try{await q.goto('file://'+__dirname+'/index.html');await q.clock.runFor(600)}
+ catch(e){feil++;console.error('FAIL oppstart',e.message)}
+ finally{await start.close()}
+ // Den samme historikken med en allerede startet liga, lik for alle fire bredder.
+ const klar={...seed,'~/AppData/Local/AltMulig/data.json':JSON.stringify({...data,league:{uke:'2026-12-21',lag:spill.slice(0,6),ut:{},hist:[]}})};
+ for(const width of [900,1280,1920,2560]){
   const c=await b.newContext({viewport:{width,height:1000},locale:'nb-NO',timezoneId:'Europe/Oslo',reducedMotion:'reduce'});
   const p=rolig(await c.newPage());p.setDefaultTimeout(5000);const rapport=(h,v)=>{feil++;console.error('FAIL',width,h,v)};
   p.on('pageerror',e=>rapport(p.url().split('#').at(-1),e.message));
   p.on('console',m=>{if(m.type()==='error')rapport(p.url().split('#').at(-1),m.text())});
-  await p.addInitScript(mock,seed);await p.clock.install({time:tid});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(600);
+  await p.addInitScript(mock,klar);await p.clock.install({time:tid});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(600);
   await p.evaluate(()=>__send({k:'b',l:[{b:'Steam',n:'Valheim',id:'892970',d:'D:/Spill/Valheim',gb:2,s:'ok'}]}));await p.clock.runFor(350);
   const maal=async h=>{await p.clock.runFor(350);await ro(p);ant++;const r=await p.evaluate(sjekk);if(r.length)rapport(h,r.slice(0,8))};
   const gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await maal(h)};
