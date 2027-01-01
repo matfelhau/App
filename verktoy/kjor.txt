@@ -1,1 +1,40 @@
+nychat-app-test
+nychat-grense-app-test
+aisok-app-test
+flyttet-app-test
+idemapper-app-test
+utkast-app-test
+kopislett-app-test
+hoyo-app-test
+nte-app-test
+starte-app-test stier
+tastatur-app-test
+svarvarsel-app-test
+itide-app-test events
+nychat-app-test
+nychat-grense-app-test
+aisok-app-test
+flyttet-app-test
+idemapper-app-test
+utkast-app-test
+kopislett-app-test
+hoyo-app-test
+nte-app-test
+starte-app-test stier
+tastatur-app-test
+svarvarsel-app-test
+itide-app-test events
+nychat-app-test
+nychat-grense-app-test
+aisok-app-test
+flyttet-app-test
+idemapper-app-test
+utkast-app-test
+kopislett-app-test
+hoyo-app-test
+nte-app-test
+starte-app-test stier
+tastatur-app-test
+svarvarsel-app-test
+itide-app-test events
 feil-app-test nychat
