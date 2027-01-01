@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:41:19Z",
+ "updated": "2027-01-01T04:45:07Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Circle, Wheel and Tree are chosen for the AI team",
-   "updated": "2027-01-01T04:20:49Z",
+   "status": "waiting",
+   "doing": "A new sketch for news from Grok is ready",
+   "updated": "2027-01-01T04:45:06Z",
    "log": [
+    [
+     "idle",
+     "Circle, Wheel and Tree are chosen for the AI team",
+     "2027-01-01T04:20:49Z"
+    ],
     [
      "waiting",
      "Three new views of the AI team are ready to try",
@@ -234,11 +239,6 @@
      "working",
      "Drawing the Grok bots on the AI page",
      "2027-01-01T01:56:46Z"
-    ],
-    [
-     "working",
-     "Checking every idea against what is already out",
-     "2027-01-01T01:52:37Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
