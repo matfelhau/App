@@ -55,7 +55,7 @@ async function trtApne(knapp){
   const u=b.querySelector('.knsu');if(!u)return;let B=null;try{const{v,...q}=r;B=JSON.parse(await desk.fs.readFile('lesttall:'+JSON.stringify(q),'utf8'))}catch{}if(nr!==trtNr)return;
   if(!B?.b)u.remove();else u.innerHTML=`<img src="${esc(B.b)}" alt="">${Array.isArray(B.r)?`<i style="left:${B.r[0]*100-1.5}%;top:${B.r[1]*100-4}%;width:${B.r[2]*100+3}%;height:${B.r[3]*100+8}%"></i>`:''}`;trtSted()}
 async function trtLagre(f){
-  const r=trtR,t=f.querySelector('input').value.trim().replace(/[\s,%]/g,''),n=Number(t);if(!r)return;if(!/^\d{1,9}(\.\d{1,2})?$/.test(t))return say('Write a number.');const v=r.i===undefined?n:r.v.map((x,i)=>i===r.i?n:x);if(n===trtTall(r))return trtLukk(true);
+  const r=trtR,t=f.querySelector('input').value.replace(/[\s%]/g,'').replace(/^(\d+),(\d{1,2})$/,'$1.$2').replace(/,(?=\d{3}(\D|$))/g,''),n=Number(t);if(!r)return;if(!/^\d{1,9}(\.\d{1,2})?$/.test(t))return say('Write a number.');const v=r.i===undefined?n:r.v.map((x,i)=>i===r.i?n:x);if(n===trtTall(r))return trtLukk(true);
   const kn=f.querySelector('button');kn.disabled=true;try{await desk.fs.writeFile('lestkontrollrett:',JSON.stringify({id:r.id,nr:`s|${r.type}|${r.k}|${r.t}`,felt:r.felt,v}));await svLes();const k=trtKnapp();if(trtR===r)trtLukk(true);lsNytt();
     if(k&&!blStille())k.firstElementChild.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,.8,.24,1)'})}
   catch(e){kn.disabled=false;say(/EINVAL/.test(e.message)?'That number doesn’t fit here.':'Couldn’t save it: '+grunn(e))}}
