@@ -217,6 +217,8 @@ const LT=(()=>{
     if(s==='C'){if(!e)return;const A=e.closest('.lt-st');K=rund(sti(A?A.querySelector('button'):e))}
     else if(s==='D'){const r=nd(k,'.lt-lr'),n=q('.lt-nl'),f=q('.lt-bossr');if(!r||!n||!f)return;const x=pos(n,kr).x+1,y=e=>{const p=pos(e,kr);return p.y+p.h/2};K=[[x,y(f)],[x,y(r)]]}
     else{if(!l)return;const n=l.getTotalLength();K=Array.from({length:41},(_,i)=>{const p=l.getPointAtLength(n*i/40);return[p.x,p.y]});midt=s!=='F';foran=q(s==='F'?'.lt-f1':s==='E'?'.lt-bsm':'#ltbo',kr)}
+    // Navnet under et stille team i Circle ligger over enden av streken. Lyset stopper før det.
+    if(s==='A'&&!smal()&&PO[k]&&!PO[k][2]&&PO[k][1]<-20)K=K.filter(p=>Math.hypot(p[0]-PO[k][0],p[1]-PO[k][1])>62);
     if(inn)K.reverse();(inn?s==='D'?null:e?.querySelector('.lt-ti')||null:s==='D'?null:B)?.animate([{scale:1},{scale:1.06},{scale:1}],{duration:320,easing:'ease-in-out'});await vent(160);if(!kr.isConnected)return;await glimt(kr,K,c,true,midt,foran);
     if(inn)s==='C'||s==='F'?kant(b,c):s!=='D'&&ring(B,c);else s==='A'||s==='E'?ring(e?.querySelector('.lt-ti'),c):kant(e,c);
   }
