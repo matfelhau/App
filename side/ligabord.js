@@ -59,7 +59,7 @@ function lgTopp(l,v){
   return hdr(tittel,(lgDag?`As it stood when ${fmt(from(pluss(uke,lgDag-1)),{weekday:'long'})} was over`:nå?(hva==='tid'?'':LHVA[hva][1].replace(/\.$/,'')):pspenn(uke,pluss(uke,6))+(hva==='tid'?'':`. ${LHVA[hva][1]}`))+halv,tr?`<button class="lgt9" data-do="lgtrone" aria-label="On the throne, last 7 days: ${esc(vis(tr.n))}, for ${fl(tr.dager,'day')}">${ico(tr.n)}<span>On the throne, last 7 days: <b>${esc(vis(tr.n))}</b>, ${tr.dager<2?'since today':`for ${fl(tr.dager,'day')}`}</span></button>`:'',tr?'lgtt':'')+lgPall(l,v);
 }
 function ligaTabell(l,v,fare){
-  const{T,S,hva,nå,iFjor,uke,F,N,i}=v,V=LHVA[hva],topp=Math.max(1,...T.map(x=>x.val)),spiller=nå&&!lgDag&&(playing()?.n||aapentSpill()?.n),DV=dagerVunnet(T.map(x=>x.n),uke,N),sum=add(T.map(x=>x.min))||1;lgTab={T,hva,uke};
+  const{T,S,hva,nå,iFjor,uke,F,N,i}=v,V=LHVA[hva],topp=Math.max(1,...T.map(x=>x.val)),spiller=nå&&!lgDag&&(playing()?.n||aapentSpill()?.n),DV=dagerVunnet(T.map(x=>x.n),uke,N),sum=add(T.map(x=>x.min))||1;lgTab={T,hva,uke,dag:lgDag,app:!!l.app};
   // Poengene fra alle ukene til og med den som vises. De følger alltid tida, uansett hva som ga plassene.
   const M=new Map(),pl=x=>M.set(x.n,(M.get(x.n)||0)+x.p),før=nå?l.hist:l.hist.slice(0,Math.max(0,i));if(!iFjor){før.forEach(h=>ferdigUke(h,true).forEach(pl));(nå||lgDag?hva==='tid'?T:(nå?førSpill:T=>T)(stillingAv(T.map(x=>x.n),F||[],uke,'tid',N)):ferdigUke(v.h,true)).forEach(pl)}
   const pil=(x,j)=>{const f=F?F.indexOf(x.n):-1,d=f<0?0:f-j,t=`${d>0?'Up':'Down'} ${fl(Math.abs(d),'place')} since the week before`;return d?`<i class="lpl ${d>0?'opp':'ned'}" role="img" title="${t}" aria-label="${t}">${ic(d>0?'arrow-up':'arrow-down')}</i>`:'<i class="lpl"></i>'};
@@ -110,4 +110,13 @@ function ligaside(){
   if(!l||l.lag.length<3)return[under,valg+(()=>{const G=[...new Set([...(l?l.lag:[]),...venter({lag:l?l.lag:[],ut:{}},key(dayAt(-1))).map(x=>x.n)])].slice(0,2),u=mandag(Date.now());return G.length?`<section>${hdr('League','')}${G.map((n,i)=>`<div class="hl"><em>${i+1}</em>${ico(n)}<div><b class="el">${esc(vis(n))}</b><span class="m">${dur(minutter(n,pluss(u,-21),28))} in the last four weeks</span></div></div>`).join('')}${empty(`Play ${G.length===1?'two more games':'one more game'} to start the league.`)}</section>`:`<section>${tomSide('trophy','The league needs three games','It starts when you have played them.',seSpill)}</section>`})()];
   const v=v0,fare=!l.app&&v.nå&&!lgDag&&l.lag.length>=LAG&&venter(l,key(dayAt(-1))).length&&v.S.length>=4?v.T.at(-1):null,topp=lgTopp(l,v),tab=ligaTabell(l,v,fare);
   return[under,valg+`<div class="lgom"><section class="lgo1">${topp}</section><section class="lgo2">${l.app?'':`<div>${lgVenter(l)}</div>`}<div>${lgMestre(l)}</div></section><section class="lt tb lgo3">${tab}</section></div>${ukeForUke(l,v.nå&&!lgDag?v.T:stilling(l,l.uke))}`];
+}
+/* Bytter du uke, dag eller det som vinner, glir hvert spill til den nye plassen sin i tabellen. */
+// Plassen måles fra tabellens topp, ikke fra siden. Da rører ikke radene seg når noe over dem folder seg ut eller inn, for da flytter hele tabellen seg. lgTab er det som står på siden. lgUke er alt byttet når siden skal tegnes.
+const lgtRader=()=>{const t=document.querySelector('#view .lgta');if(!t)return null;const o=t.getBoundingClientRect().top;return{t,app:lgTab?.app,hva:[lgTab?.uke,lgTab?.dag,lgTab?.hva].join(),M:new Map(glAlle('tr[data-lhvem]',t).map(e=>[e.dataset.lhvem,e.getBoundingClientRect().top-o]))}};
+function lgtGli(f){
+  const n=f&&glFersk()&&lgtRader();if(!n||f.hva===n.hva||f.app!==n.app)return;
+  // Leses før noe settes i gang. Et spill som ikke var med uka før, toner inn mens de andre gjør plass.
+  const B=glAlle('tr[data-lhvem]',n.t).map(e=>[e,f.M.has(e.dataset.lhvem)?f.M.get(e.dataset.lhvem)-n.M.get(e.dataset.lhvem):null]);
+  for(const[e,y]of B)if(y===null)glSpill(e,[{opacity:0},{opacity:1}],{duration:240});else if(Math.abs(y)>=1){const c=getComputedStyle(e).backgroundColor,background=/, 0\)$|transparent/.test(c)?'var(--card)':c;glSpill(e,[{transform:`translateY(${y}px)`,background},{transform:'none',background}],{duration:320,easing:GLSTOR})}
 }
