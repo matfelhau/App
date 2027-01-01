@@ -96,13 +96,20 @@ function stStripe(l){
 const stSe=l=>launch({n:stNavn(l),u:'https://www.twitch.tv/'+l}),stSeKnapp=(l,c='')=>`<button class="bt ${c}" data-do="stse" data-id="${l}" aria-label="Watch ${esc(stNavn(l))} on Twitch">${ic('play')}Watch</button>`;
 const stSeere=n=>n===1?'1 viewer':`${n>=1e4?nf(n/1e3,n<1e5?1:0)+'k':nf(n)} viewers`;
 function stKort(s){const u=stBildet('rute',s.l);return`<article class="stk2"><button class="stb" data-do="stse" data-id="${s.l}" aria-label="Watch ${esc(s.n)} on Twitch">${u?`<img src="${u}" alt="">`:ic('radio')}<span class="stl">Live</span><span class="stv">${stSeere(s.s)}</span></button><div>${stHode(s.l)}<div><b class="el">${esc(s.n)}</b><span class="m">${s.sp?esc(s.sp)+', ':''}${dur(Math.max(1,(Date.now()-s.fra)/6e4)).replace(/ /g,'\u00a0')}</span></div>${stSeKnapp(s.l,'bk')}</div>${s.T?`<p class="m el" title="${esc(s.T)}">${esc(s.T)}</p>`:''}</article>`}
+// Direkte først, så den som sender snart, så resten slik du la dem til. Rekkefølgen settes når du åpner siden, så ingenting flytter seg mens du ser på den.
+let stRekke=null;
+function stOrden(L){
+  const vet=!!stNaa()+2*L.some(([l])=>stOm(l)),nå=Date.now();
+  if(!stRekke||vet!==stRekke.vet||!document.querySelector('.stlst')){const S=new Set(stSender().map(s=>s.l)),n=l=>S.has(l)?0:stOm(l)?.plan.find(x=>x[0]>nå)?.[0]??Infinity,T=new Map(L.map(([l])=>[l,n(l)]));stRekke={vet,L:L.map(x=>x[0]).sort((a,b)=>T.get(a)===T.get(b)?0:T.get(a)-T.get(b))}}
+  const i=x=>{const j=stRekke.L.indexOf(x[0]);return j<0?1e3:j};return[...L].sort((a,b)=>i(a)-i(b));
+}
 function stSide(){
   const L=stL(),S=stSender(),paa=stPaa(),V=vValg('live'),topp=hdr('Streamers',!paa?'Not connected to Twitch yet':stFeil&&!demo?STFEIL[stFeil]:!demo&&!stLive&&L.length?'Asking Twitch…':S.length?`${S.length} of ${L.length} live now`:L.length?'Nobody is live right now':'',`<div class="ctl"><button class="bt" data-do="stny" ${L.length>=STMAKS?'disabled':''}>${ic('plus')}Add a streamer</button></div>`);
   const kobling=paa?'':`<div class="stko"><div><b>Connect Twitch to see who is live</b><span class="m">You do it once, in Settings</span></div><a class="bt bk" href="#innstillinger" data-del="Games">Open Settings</a></div>`;
   const rad=([l])=>{const s=S.find(x=>x.l===l),n=esc(stNavn(l)),av=!!stS().av?.[l];return`<div class="str ${s?'paa':''}">${stHode(l)}<div><b class="el">${n}${s?tag('Live','rd'):''}</b><span class="m">${stLinje(l,s)}</span></div>${stStripe(l)}<button class="bt liten ikon" data-do="stvarsel" data-id="${l}" aria-pressed="${!av}" aria-label="Tell me when ${n} goes live" title="${av?'You don’t get told':'You get told'} when ${n} goes live">${ic(av?'bell-off':'bell')}</button><button class="bt liten ikon" data-do="stse" data-id="${l}" aria-label="Open ${n} on Twitch" title="Open on Twitch">${ic('arrow-up-right')}</button><button class="bt liten ikon" data-do="stbort" data-id="${l}" aria-label="Remove ${n}" title="Remove">${ic('x')}</button></div>`};
   const harTid=L.some(([l])=>stOm(l)?.for?.length);
   if(!L.length)return`<section>${topp}${kobling}${tomSide('radio','No streamers yet','Add someone to see when they are live.')}</section>`;
-  return`<section>${topp}${kobling}${S.length?`<div class="stgr">${S.map(stKort).join('')}</div>`:''}</section><section>${hdr('When they stream','',V.m||V.w?'':`<button class="bt" data-do="stbjelle">${ic('bell-off')}Notifications are off</button>`)}<div class="stlst">${harTid?`<div class="str stak" aria-hidden="true"><span></span><span></span><div>${[0,6,12,18].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div></div>`:''}${L.map(rad).join('')}</div></section>`;
+  return`<section>${topp}${kobling}${S.length?`<div class="stgr">${S.map(stKort).join('')}</div>`:''}</section><section>${hdr('When they stream','',V.m||V.w?'':`<button class="bt" data-do="stbjelle">${ic('bell-off')}Notifications are off</button>`)}<div class="stlst">${harTid?`<div class="str stak" aria-hidden="true"><span></span><span></span><div>${[0,6,12,18].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div></div>`:''}${stOrden(L).map(rad).join('')}</div></section>`;
 }
 /* ---------- Overview ---------- */
 // Raden finnes bare når noen sender.
