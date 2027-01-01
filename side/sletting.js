@@ -2,7 +2,7 @@
    side/kveldsvakt-test.js feiler når et felt i koden verken står her eller i listen over det som skal slettes, så ingen glemmer å velge. */
 const SLETTIKKE=[
   // Utseendet, sidene og menyene
-  /^(theme|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|kortsort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aisyn|aivis|brikke)$/,
+  /^(theme|lagvis|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|kortsort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aisyn|aivis|brikke)$/,
   // Hvordan MAYA måler, varsler og lagrer
   /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|varselav|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|lstetter|moslutt|npregler|aipro|sakrep|idepanel|ringmaya|ringav|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|diskforr|diskmer|kopidisk|slettdisk|valg|vanlige)$/,
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
@@ -14,7 +14,7 @@ const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altm
 function tomVinduet(){
   // Ventende målinger skal ikke dukke opp i Windows etter sletting. Driftsmeldinger blir stående.
   oktNytt.clear();
-  for(const [id,v] of vVent)if(['kort','okt','utfordring','ai','aigrense','torn'].includes(v.t))vVent.delete(id);
+  for(const [id,v] of vVent)if(['kort','okt','utfordring','ai','aispor','aigrense','torn'].includes(v.t))vVent.delete(id);
   sistTom();bilTom();aprF={};aprMappe='';SETT=null;bossSist=null;lukketOkt=0;rdSett='';igarSett='';abSett=0;try{for(const k of SLETTVALG)localStorage.removeItem(k);if(!pauset)localStorage.removeItem('altmulig-pausespill')}catch{}}
 const beholdes=k=>SLETTIKKE.some(r=>r.test(k));
 function tomStore(s,nå=Date.now()){

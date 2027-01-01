@@ -10,7 +10,7 @@ const UNDER={
   challenges:{gjor:'fane',over:'alt',L:()=>{const T=utfTeller(),R=utfRekke();return['alt',...R,...(page==='challenges'&&fane!=='alt'&&!R.includes(fane)?[fane]:[])].map(k=>[k,UTFNAVN[k],0,T.has(k)])},naa:()=>fane},
   'pc-tid':{gjor:'pcfane',over:'pcover',L:()=>Object.entries(PCFANER),naa:()=>pcProg()?null:pcFane},
   musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
-  ai:{gjor:'aifane',L:()=>AIMENY.map(k=>[k,AIFANER[k][0]]),forst:()=>'ainaa',naa:()=>{const w=aprPaaW();return w!==null&&menyForm()==='liste'&&aprIMeny(w)?null:aiHer()?'ainaa':aiFane==='aiaar'?'aitid':AIMENY.includes(aiFane)?aiFane:'aipro'}},
+  ai:{gjor:'aifane',L:()=>AIMENY.map(k=>[k,AIFANER[k][0]]),forst:()=>'ainaa',naa:()=>{const w=aprPaaW();return w!==null&&menyForm()==='liste'&&aprIMeny(w)?null:aiHer()||beT()?'ainaa':aiFane==='aiaar'?'aitid':AIMENY.includes(aiFane)?aiFane:'aipro'}},
   to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
   prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'siste',naa:()=>pqVis},
   stats:{gjor:'alsfane',navn:'Stats',over:'',L:()=>[['','All'],...alsSider().map(k=>[k,ALSNAVN[k]])],naa:()=>alsHer().o}
@@ -59,7 +59,7 @@ function undHode(h,c){
 }
 // Undersiden som er åpen, eller null når du er lenger inne, som i et spill eller et prosjekt.
 // «Sessions / Habits»: siden foran, og undersiden som navn. Er du på siden selv, eller lenger inne, er navnet som før.
-function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||aiFane==='aipro'&&aiValgt||!AIMENY.includes(aiFane))||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
+function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||beT()||aiFane==='aipro'&&aiValgt||!AIMENY.includes(aiFane))||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
 function undTittel(){const p=tkHer(),k=undMeny()?undPaa(p):null;return k===null||k===UNDER[p].over?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
 // Har siden en egen oversikt, åpner navnet den. Ellers åpner det undersiden du sist var på.

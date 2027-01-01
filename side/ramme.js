@@ -8,7 +8,7 @@ function sti(){
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[visX(medNavn(sideNavn))]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcProg())return[[...P('pc-tid'),'pcover'],[vis(pcProg())]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
-  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aprNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return beT()?[[...P('ai'),'ainaa'],['Two answers']]:id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aprNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const{a,hva,n}=muAdr(),l=lstHer();return l?[[...P('musikk'),'muover'],[MUFANER.mulister,'musikk','mulister'],[l.n]]:a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
@@ -29,7 +29,7 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
+  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f.split('~')[0])){const[m,...g]=f.split('~'),v=g.join('~');if(aiFane===m&&aiValgt===v)return;if(v||AIMENY.includes(m)){aiFane=m;aiValgt=v}else aprInn(m)}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else if(f.startsWith('cm-')){if(cmVis===f.slice(3))return;cmVis=f.slice(3)}else if(f.startsWith('pq-')){if(pqVis===f.slice(3))return;pqVis=f.slice(3)}else return;if(samme)draw()});

@@ -5,7 +5,7 @@ let GN=[],gnHenter=false,gnNettT=0,gnSakT=0;const GNDAGER=14*864e5,gnEr=x=>x&&ty
 // gnFunn(slag) gir alt som fortsatt gjelder. gnNy(funn) sier om det er nytt: ikke sett, og funnet de siste 14 dagene.
 const gnErSett=i=>!!store.grok?.s?.[i],gnFersk=x=>Date.now()-x.t<GNDAGER,gnFunn=slag=>own&&!demo?GN.filter(x=>x.slag===slag):[],gnNy=x=>gnFersk(x)&&!gnErSett(x.i);
 // Merker ett funn som sett. Svarer om det var nytt.
-function gnSett(i){if(!i||gnErSett(i))return false;const G=store.grok=loggObj(store.grok)?store.grok:{};G.s=Object.fromEntries([...Object.entries(loggObj(G.s)?G.s:{}).filter(([,t])=>Date.now()-t<120*864e5),[i,Date.now()]].slice(-400));save();return true}
+function gnSett(i){if(!i||gnErSett(i))return false;const G=store.grok=loggObj(store.grok)?store.grok:{};G.s=Object.fromEntries([...Object.entries(loggObj(G.s)?G.s:{}).filter(([,t])=>Date.now()-t<120*864e5),[i,Date.now()]].slice(-600));save();return true}
 // Sakene i MAYA som Grok meldte: de som står i filen, og de som heter [Grok] på GitHub. Bare åpne saker som er i listen, så prikken alltid kan trykkes bort.
 const gnSak=x=>{if(!x||x.lukket||x.pr||!own||demo||gnErSett('issue-'+x.nr))return false;return!!x.gx&&Date.now()-x.laget<GNDAGER||gnFunn('issue').some(f=>f.nr===x.nr&&gnFersk(f))};
 const gnSaker=()=>own&&!demo&&aprMed()?(SKD.get(gnLager())?.L||[]).filter(gnSak).length:0,gnLager=()=>SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP,gnISak=x=>skVelg()?.r.toLowerCase()===ATREP&&gnSak(x);

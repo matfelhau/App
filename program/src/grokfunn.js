@@ -8,7 +8,7 @@ module.exports=d=>{
     if(!m[4])return[x,0];const t=Date.parse(x);if(!(t>0))return null;const l=new Date(t),p=n=>String(n).padStart(2,'0');return[`${l.getFullYear()}-${p(l.getMonth()+1)}-${p(l.getDate())}`,t]};
   const nett=x=>{try{const u=new URL(typeof x==='string'?x:'');return u.protocol==='https:'&&!u.username&&!u.password&&u.hostname.includes('.')&&u.href.length<600?u.href:''}catch{return''}};
   const over=(x,nå)=>x.bt?x.bt<nå:!!x.b&&+new Date(x.b+'T23:59:59')<nå;
-  const rens=o=>{const F=[],sett=new Set,nå=Date.now();for(const x of o.found.slice(0,200)){if(F.length>=60)break;
+  const rens=o=>{const F=[],sett=new Set,nå=Date.now();for(const x of o.found.slice(0,300)){if(F.length>=100)break;
       const S=x&&typeof x.kind==='string'&&Object.hasOwn(SLAG,x.kind)?SLAG[x.kind]:null,n=ren(x?.name,120),t=Date.parse(x?.at),u=nett(x?.url),sak=S?.[0]==='issue',nr=sak&&Number.isSafeInteger(x.number)&&x.number>0&&x.number<1e7?x.number:0,spill=sak?'':ren(x?.game,80),i=sak?nr?'issue-'+nr:'':typeof x?.id==='string'&&/^[a-z\d][\w-]{1,119}$/i.test(x.id)?x.id:'';
       if(!S||!n||!u||!i||sett.has(i)||!(t>0)||t>nå+DOGN||!sak&&!spill)continue;const a=tid(x.from),b=tid(x.to);if(!a||!b||(S[1]==='b'||S[1]==='e')&&!a[0]||a[0]&&b[0]&&b[0]<a[0])continue;
       sett.add(i);F.push({i,slag:S[0],spill,n,y:S[1],a:a[0],b:b[0],at:a[1],bt:b[1],u,p:S[0]==='price'?ren(x.price,24):'',f:S[0]==='price'?ren(x.before,24):'',nr,t})}return F};
