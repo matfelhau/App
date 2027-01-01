@@ -3,7 +3,9 @@ const fs=require('fs'),S=fs.readFileSync(__dirname+'/aisiden-test.js','utf8'),P=
 // Øktene kommer fra aisiden-test, idéene og GitHub fra prosjektside-test. Her kommer grensene til Claude og Codex i tillegg.
 const kjerne=P.slice(P.indexOf('const kjerne=')+13,P.indexOf('const kode=')).trim().replace(/;$/,'').replace("if(f.startsWith('ideer:'))","if(f==='aigrense:')return s(window.__AG);if(f.startsWith('ideer:'))");
 if(!kjerne.includes('__AG'))throw Error('prosjektside-test har fått en annen form');
-const kode=S.slice(S.indexOf('const{chromium}'),S.indexOf('await Promise.all([')).replaceAll('__dirname',JSON.stringify(__dirname)).replace("window.__les=[]`);","window.__les=[]`);await p.addInitScript(KJERNE);").replace("'/ai-'","'/topp-'");
+const kode=S.slice(S.indexOf('const{chromium}'),S.indexOf('await Promise.all([')).replaceAll('__dirname',JSON.stringify(__dirname)).replace("window.__les=[]`);","window.__les=[]`);await p.addInitScript(KJERNE);").replace("'/ai-'","'/topp-'").replace('chromium.launch()',"chromium.launch({args:['--font-render-hinting=none']})");
+// Noen Linux-maskiner runder hver bokstav av til hele piksler, og da blir den valgte fanen flere piksler bredere. Det gjør ikke Windows.
+if(!kode.includes('hinting=none'))throw Error('aisiden-test starter nettleseren på en annen måte');
 const K=`
 const{utenGlid}=require('./testhjelp.js');
 // Alt i øverste linje, målt fra venstre kant av siden. Fanene får avvike med én piksel, fordi den valgte er litt tykkere.
