@@ -1,14 +1,20 @@
 {
  "v": 1,
- "updated": "2027-01-01T11:12:22Z",
+ "updated": "2027-01-01T11:51:13Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "Collecting the next version for this afternoon",
-   "updated": "2027-01-01T09:51:29Z",
+   "doing": "0.213.0 is packed and being tested on Windows",
+   "updated": "2027-01-01T11:51:06Z",
+   "version": "0.213.0",
    "log": [
+    [
+     "waiting",
+     "Collecting the next version for this afternoon",
+     "2027-01-01T09:51:29Z"
+    ],
     [
      "working",
      "Collecting the next version",
@@ -53,11 +59,6 @@
      "working",
      "Packing the next version, with the Progress tab",
      "2027-01-01T06:25:22Z"
-    ],
-    [
-     "idle",
-     "0.210.0 is out",
-     "2027-01-01T06:25:19Z"
     ]
    ]
   },
@@ -125,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Checking 0.213.0 before release",
-   "updated": "2027-01-01T10:59:42Z",
-   "next": "Approval of 0.213.0",
+   "doing": "Testing Claude in the cloud as boss before 0.213.0 goes out",
+   "updated": "2027-01-01T11:51:06Z",
+   "version": "0.213.0",
    "log": [
+    [
+     "working",
+     "Checking 0.213.0 before release",
+     "2027-01-01T10:59:42Z"
+    ],
     [
      "waiting",
      "All parts of the next version are checked, waiting for the finished build",
@@ -173,11 +179,6 @@
      "idle",
      "Approved 0.210.0",
      "2027-01-01T06:24:46Z"
-    ],
-    [
-     "working",
-     "Testing 0.210.0 on Windows",
-     "2027-01-01T05:51:13Z"
     ]
    ]
   },
@@ -305,7 +306,7 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T10:51:07Z",
+   "updated": "2027-01-01T11:51:06Z",
    "log": [
     [
      "working",
@@ -362,10 +363,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "Artists and songs in Game Market are out in 0.212.0",
-   "updated": "2027-01-01T09:51:09Z",
+   "status": "waiting",
+   "doing": "Game Market opens faster after midnight, now with the testers",
+   "updated": "2027-01-01T11:51:06Z",
    "log": [
+    [
+     "idle",
+     "Artists and songs in Game Market are out in 0.212.0",
+     "2027-01-01T09:51:09Z"
+    ],
     [
      "waiting",
      "Artists and songs in Game Market are approved for 0.212.0",
@@ -410,11 +416,6 @@
      "waiting",
      "Game Market shows who owns and trades each game. Waiting for testing.",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "working",
-     "Testing two fixes: a game missing from Game Market, and slow streamer pages",
-     "2026-12-31T05:52:31Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
