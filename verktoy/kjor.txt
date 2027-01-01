@@ -1,2 +1,5 @@
-borte-app-test
 start395-app-test
+aisok-app-test
+borte-app-test
+aichat-test
+logg395-test
