@@ -5,9 +5,11 @@ const ARTB=new Map,ARTKO=[];let artGang=false,artVent=0,artPause=0,artLedig=fals
 // Rett etter at en ny artist er kjent, hentes bildet uten å vente. Er det artisten du ser på, går det foran.
 const artVekk=k=>{if(artLedig){artLedig=false;artVent=0}if(page==='musikk'&&(sjNokkel(msArtist())===k||document.querySelector(`[data-art="${CSS.escape(k)}"]`)))soft()};
 const artId=k=>(has(store.sjanger||{},k)&&store.sjanger[k][3])||'',artInfo=k=>ARTB.get(artId(k))||null;
+// artRunde økes når alt glemmes. Et svar som var på vei da, legges ikke inn etterpå.
+let artRunde=0;
 async function artLes(id,lager){
-  const r=JSON.parse(await desk.fs.readFile(`artistbilde:${id}${lager?'|lager':''}`,'utf8')||'null');if(!r)return false;const x={};for(const f of['n','l','k','t','w'])x[f]=typeof r[f]==='string'?r[f]:'';
-  if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});if(i.naturalWidth)x.i=i}x.gml=!(r.v>=(x.i?3:4));ARTB.set(id,x);settArtister();return x;
+  const runde=artRunde,glemt=()=>{if(runde!==artRunde)throw Error('GLEMT')},r=JSON.parse(await desk.fs.readFile(`artistbilde:${id}${lager?'|lager':''}`,'utf8')||'null');glemt();if(!r)return false;const x={};for(const f of['n','l','k','t','w'])x[f]=typeof r[f]==='string'?r[f]:'';
+  if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});glemt();if(i.naturalWidth)x.i=i}x.gml=!(r.v>=(x.i?3:4));ARTB.set(id,x);settArtister();return x;
 }
 // Til bildet er her, og når det ikke finnes, står coveret til albumet du har hørt mest på av dem. Uten album står lydbølgen.
 let artAlH=[];const artAlbum=k=>{const P=msAlle();if(artAlH[0]!==P){const M=new Map;for(const x of P)if(x.al){const r=M.get(x.ar)||M.set(x.ar,new Map).get(x.ar),l=likN(x.al),q=r.get(l)||r.set(l,{t:x.a+'\n'+x.al,m:0}).get(l);q.m+=x.m}artAlH=[P,new Map([...M].map(([k,r])=>[k,[...r.values()].sort((a,b)=>b.m-a.m)[0].t]))]}return artAlH[1].get(k)||''};
@@ -16,7 +18,7 @@ const artSett=(e,x)=>{const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false
 // data-topp: et stort felt, der ditt eget banner går foran ditt eget bilde av artisten.
 const artEget=e=>{const k=e.dataset.art;return mbBilde((has(e.dataset,'topp')&&mbRad('t|'+k)?.f?'t|':'a|')+k)};
 // Bildet fra PC-en. Ligger det ikke der, settes artisten i køen.
-const artFra=id=>{ARTB.set(id,null);return artLes(id,true).catch(()=>null).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{})};
+const artFra=id=>{const runde=artRunde;ARTB.set(id,null);return artLes(id,true).catch(()=>null).then(x=>{if(runde===artRunde&&(!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{})};
 function settArtister(){
   let nytt=false;
   for(const e of document.querySelectorAll('[data-art]')){const eg=artEget(e);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
@@ -30,7 +32,7 @@ function artNeste(){
   for(const[k]of[...M].sort((a,b)=>b[1]-a[1]).slice(0,300)){const id=artId(k);if(id&&!ARTB.has(id)&&!koVenter(ARTFEIL,id))return id}
 }
 async function hentArtist(){
-  if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||iVente(artVent,3e5))return;const id=artNeste();if(!id){artVent=Date.now()+6e4;artLedig=true;return}artLedig=false;artGang=true;if(!ARTB.has(id))ARTB.set(id,null);
-  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}ARTFEIL.delete(id);artPause=0}catch{if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
+  if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||iVente(artVent,3e5))return;const id=artNeste();if(!id){artVent=Date.now()+6e4;artLedig=true;return}artLedig=false;artGang=true;const runde=artRunde;if(!ARTB.has(id))ARTB.set(id,null);
+  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}ARTFEIL.delete(id);artPause=0}catch{if(runde!==artRunde)return;if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
 }
-const artGlem=()=>{ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBFEIL.clear();OMSFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};
+const artGlem=()=>{artRunde++;ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBFEIL.clear();OMSFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};

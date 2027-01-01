@@ -420,8 +420,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Bildet Steam har av et spill som ikke er på PC-en. Lagres, så det hentes bare én gang.
   // Et lagret bilde vises alltid med en gang. Er det tre til fem uker siden det ble hentet, sees det etter et nytt i bakgrunnen, og filen byttes bare når bildet er et annet.
   const vareSett=new Set,vareNy=async(id,slag,f)=>{if(spiller||vareSett.has(f))return;try{const s=await fs.promises.stat(f);if(Math.abs(Date.now()-s.mtimeMs)<(21+id%14)*864e5||vareSett.has(f))return;vareSett.add(f);
-    const b=await bildeko(async()=>{if(spiller)return null;const r=await nett('shared.fastly.steamstatic.com',`/store_item_assets/steam/apps/${id}/${{staa:'library_600x900_2x',scene:'library_hero','':'header'}[slag]}.jpg`);return Buffer.from(await r.arrayBuffer())});if(!b||!b.length||b.length>4e6||nativeImage.createFromBuffer(b).isEmpty())return;
-    if(b.equals(await fs.promises.readFile(f)))return void await fs.promises.utimes(f,new Date,new Date);await fs.promises.writeFile(f+'.ny',b);await fs.promises.rename(f+'.ny',f)}catch(e){if(e?.message==='NETT: 404')await fs.promises.utimes(f,new Date,new Date).catch(()=>{})}};
+    const b=await bildeko(async()=>{if(spiller){vareSett.delete(f);return null}const r=await nett('shared.fastly.steamstatic.com',`/store_item_assets/steam/apps/${id}/${{staa:'library_600x900_2x',scene:'library_hero','':'header'}[slag]}.jpg`);return Buffer.from(await r.arrayBuffer())});if(!b||!b.length||b.length>4e6||nativeImage.createFromBuffer(b).isEmpty())return;
+    if(b.equals(await fs.promises.readFile(f)))return void await fs.promises.utimes(f,new Date,new Date);await fs.promises.writeFile(f+'.ny',b);await fs.promises.rename(f+'.ny',f)}catch(e){if(e?.message==='BUSY: game')vareSett.delete(f);else if(e?.message==='NETT: 404')await fs.promises.utimes(f,new Date,new Date).catch(()=>{})}};
   const VAREB=path.join(DIR,'varebilder'),varebilde=async t=>{const[,id,slag='']=/^(\d{1,10})(?:\/(staa|scene))?$/.exec(t)||[];if(!id)throw Error('EINVAL: app');const staa=slag==='staa',f=path.join(VAREB,id+(slag&&'-'+slag)+(staa?'2':'')+'.jpg'),svar=b=>nativeImage.createFromBuffer(b).isEmpty()?'':'data:image/jpeg;base64,'+b.toString('base64');try{const u=svar(await fs.promises.readFile(f));if(u){vareNy(id,slag,f);return u}}catch{} // et lagret bilde som er ødelagt, hentes på nytt
     // Har ikke Steam bildet, spørres det igjen etter et døgn, og ikke hver halvtime.
     const uten=f+'.uten';try{if(Math.abs(Date.now()-(await fs.promises.stat(uten)).mtimeMs)<864e5)return''}catch{}
@@ -626,7 +626,8 @@ while($true){
   const aiLogg=async(k,hale,L)=>{const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
     const h=await fs.promises.open(x.f,'r');try{const b=Buffer.alloc(65536),{bytesRead:n}=await h.read(b,0,65536,0),m=/"cwd":"((?:[^"\\]|\\.)*)"/.exec(b.toString('utf8',0,n));try{x.raa=m?JSON.parse(`"${m[1]}"`):'';x.mappe=naaMappe(x.raa)}catch{x.raa=x.mappe=''}}finally{await h.close()}return x};
   // Loggene slettes etter omtrent en måned. Mappen til hver økt huskes derfor i en egen fil, så en ny økt fortsatt kan åpnes der. Siden sender bare id-ene, og får aldri se mappene. En tom liste sletter filen.
-  const AIHUSK=path.join(DIR,'aimapper.json'),aiHusket=()=>{try{const o=JSON.parse(fs.readFileSync(AIHUSK,'utf8'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return{}}},aiHuskM=id=>{const x=aiHusket()[id];return Array.isArray(x)&&typeof x[0]==='string'?naaMappe(x[0]):''};
+  const AIHUSK=path.join(DIR,'aimapper.json');
+  const aiHusket=()=>lesEgne(AIHUSK),aiHuskM=id=>{const x=aiHusket()[id];return Array.isArray(x)&&typeof x[0]==='string'?naaMappe(x[0]):''};
   let aiKo=Promise.resolve();const huskAi=d=>{const I=d?d.split(','):[];if(I.length>400||!I.every(x=>/^[cx][0-9a-f]{12}$/.test(x)))throw Error('EINVAL: sessions');return aiKo=aiKo.catch(()=>{}).then(async()=>{if(!I.length){fs.rmSync(AIHUSK,{force:true});flytt?.glem();return true}
     const H=aiHusket(),N=I.filter(x=>!H[x]);if(!N.length)return true;let ny=0;for(const k of['c','x']){const M=N.filter(x=>x[0]===k),L=M.length?await aiFiler(k):[];for(const id of M)try{const x=await aiLogg(k,id.slice(1),L);/* Der den lå i loggen, ikke der den er funnet igjen, så Undo og en disk som kommer tilbake, virker. */if(x?.raa){H[id]=[x.raa.slice(0,400),Math.round(x.t)];ny++}}catch{}}
     if(ny)put(AIHUSK,JSON.stringify(Object.fromEntries(Object.entries(H).sort((a,b)=>(b[1]?.[1]||0)-(a[1]?.[1]||0)).slice(0,3000))));return true})};
@@ -825,7 +826,19 @@ while($true){
   /* Tellingen per økt og dag, til statistikken: når økta jobbet, tokens, agenter og hvor mange filer. Bare tall og navnet på mappen, aldri titler, filnavn eller tekst.
      Tar øktene som er skrevet i etter tidspunktet siden sender, de eldste først, og gir seg etter åtte sekunder eller når et spill er foran. Da er «mer» satt, og siden spør igjen fra «til». */
   // En økt som ikke lot seg lese, huskes i en egen fil og prøves på nytt hver gang, til den går. Ellers ville tidspunktet gått forbi den for godt.
-  const AIFEIL=path.join(DIR,'ailogg-feil.json');let aiFeilS=null;const aiFeilet=()=>{if(!aiFeilS){aiFeilS=new Set;try{const L=JSON.parse(fs.readFileSync(AIFEIL,'utf8'));if(Array.isArray(L))for(const x of L)if(/^[cx][0-9a-f]{12}$/.test(x))aiFeilS.add(x)}catch{}}return aiFeilS};
+  const AIFEIL=path.join(DIR,'ailogg-feil.json');
+  const lesEgne=(f,liste=false)=>{
+    let t;
+    for(let i=0;;i++)try{t=fs.readFileSync(f,'utf8');break}catch(e){
+      if(e.code==='ENOENT')return liste?[]:{};
+      if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
+    }
+    let o;try{o=JSON.parse(t)}catch{}
+    if(liste?Array.isArray(o):o&&typeof o==='object'&&!Array.isArray(o))return o;
+    fs.copyFileSync(f,f+'.skadet');return liste?[]:{}
+  };
+  let aiFeilS=null;const aiFeilet=()=>{if(!aiFeilS)aiFeilS=new Set(lesEgne(AIFEIL,true).filter(x=>/^[cx][0-9a-f]{12}$/.test(x)));return aiFeilS};
   // Ikke la ett filstempel i framtiden sperre for andre økter. Husk også
   // hjelpernes størrelse og tid, siden hovedfilen kan stå stille.
   const aiFramtid=new Map;
@@ -888,7 +901,8 @@ while($true){
     if(u){const T=['[InternetShortcut]','URL='+u,...(ikonfil?['IconFile='+ikonfil,'IconIndex=0']:[]),''].join('\r\n');fs.writeFileSync(f,/^[\x00-\x7f]*$/.test(T)?T:Buffer.concat([Buffer.from([0xff,0xfe]),Buffer.from(T,'utf16le')]))}
     else if(!win32)fs.writeFileSync(f,'--spill='+encodeURIComponent(id));else if(!shell.writeShortcutLink(f,har?'replace':'create',{target:process.execPath,args:'--spill='+encodeURIComponent(id),description:`Start ${n}`,icon:ikonfil||process.execPath,iconIndex:0}))throw Error('EIO: shortcut');return'ok'};
   /* Minecraft Java: to små filer i hver verden, bare etter at det er slått på, og bare når verdenen er lukket. Alt åpnes for lesing, og filene med innlogging røres aldri. Siden får en id, aldri stien. */
-  const MCVALG=path.join(DIR,'minecraft.json'),mcValg=()=>{try{const o=JSON.parse(fs.readFileSync(MCVALG,'utf8'));return{valgt:Array.isArray(o.valgt)?o.valgt.map(String):[],egne:Array.isArray(o.egne)?o.egne.filter(p=>typeof p==='string'&&path.isAbsolute(p)):[],paa:!!o.paa}}catch{return{valgt:[],egne:[],paa:false}}},mcLagre=o=>put(MCVALG,JSON.stringify(o));
+  const MCVALG=path.join(DIR,'minecraft.json');
+  const mcValg=()=>{const o=lesEgne(MCVALG);return{valgt:Array.isArray(o.valgt)?o.valgt.map(String):[],egne:Array.isArray(o.egne)?o.egne.filter(p=>typeof p==='string'&&path.isAbsolute(p)):[],paa:!!o.paa}},mcLagre=o=>put(MCVALG,JSON.stringify(o));
   const mcId=t=>createHash('sha1').update(t.toLowerCase()).digest('hex').slice(0,12),mcFinnes=f=>fs.promises.stat(f).then(s=>s,()=>null),mcUnder=async d=>(await lesMappe(d)).filter(e=>e.isDirectory()||e.isSymbolicLink()).map(e=>e.name).slice(0,500);
   const mcVerdener=async saves=>{const R=[];for(const n of await mcUnder(saves)){const N=(await lesMappe(path.join(saves,n))).map(e=>e.name);if(['level.dat','session.lock','players','stats'].some(k=>N.includes(k)))R.push(n)}return R.slice(0,200)};
   // Kjente steder: spillmappen til Minecraft, og en mappe per oppsett hos de andre startprogrammene. Egne mapper godtas når de har saves i seg, eller når undermappene har det.
