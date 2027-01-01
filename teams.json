@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:14:15Z",
+ "updated": "2027-01-01T22:26:04Z",
  "teams": [
   {
    "id": "development",
@@ -422,10 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Building the four sketches chosen tonight",
-   "updated": "2027-01-01T21:53:28Z",
+   "status": "waiting",
+   "doing": "Four chosen sketches built, with Test now",
+   "updated": "2027-01-01T22:26:03Z",
    "log": [
+    [
+     "working",
+     "Building the four sketches chosen tonight",
+     "2027-01-01T21:53:28Z"
+    ],
     [
      "working",
      "Building the chosen changes to game pages, Library and League",
@@ -470,11 +475,6 @@
      "waiting",
      "Game and Library pages are approved and wait for the next version",
      "2027-01-01T16:51:18Z"
-    ],
-    [
-     "waiting",
-     "Game and Library pages are tidied up, and with the testers",
-     "2027-01-01T15:51:13Z"
     ]
    ]
   },
