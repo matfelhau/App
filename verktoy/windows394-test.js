@@ -53,8 +53,9 @@ async function prøv(sak){
         utenSærrettigheter();
         const tilgang=(...args)=>execFileSync('icacls.exe',[mål,...args]);
         const nektet=e=>['EPERM','EACCES'].includes(e.code);
-        tilgang('/deny','*S-1-1-0:(OI)(CI)(W)');
+        tilgang('/deny','*S-1-1-0:(WD,AD)');
         try{
+          a.deepEqual(fs.readdirSync(mål),[]);
           a.throws(()=>fs.writeFileSync(path.join(mål,'kontroll'),'x'),nektet);
           await a.rejects(lag(mål),nektet);
           a.deepEqual(fs.readdirSync(mål),[]);
