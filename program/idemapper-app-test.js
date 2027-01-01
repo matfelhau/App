@@ -14,12 +14,12 @@ fs.writeFileSync(path.join(L,'00000000-0000-4000-8000-'+id(6).slice(1)+'.jsonl')
 fs.utimesSync(path.join(L,'00000000-0000-4000-8000-'+id(6).slice(1)+'.jsonl'),naa/1e3-3600,naa/1e3-3600);
 fs.writeFileSync(D+'/app/data.json',JSON.stringify({v:1,imported:true,days:{[dag]:{a:{Claude:30},h:Array(24).fill(0),ai:Object.keys(ak),ak}},sess:[],apps:{Claude:{c:'AI'}},aipro:Object.fromEntries(Object.values(ak).map(x=>[x[1],{p:1}]))}));fs.writeFileSync(D+'/aimapper.json',JSON.stringify(husk));
 (async()=>{
-  const a=await _electron.launch({executablePath:__dirname+'/node_modules/electron/dist/electron'+(win32?'.exe':''),args:['--no-sandbox',__dirname+'/src/main.js'],env:{...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:H,...(win32?{}:{ALTMULIG_PS:H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1');await vent(2500);
+  const a=await _electron.launch({executablePath:__dirname+'/node_modules/electron/dist/electron'+(win32?'.exe':''),args:['--no-sandbox',__dirname+'/src/main.js'],env:{...process.env,CLAUDE_CONFIG_DIR:'',CODEX_HOME:'',ALTMULIG_HOME:H,...(win32?{}:{ALTMULIG_PS:H+'/pwsh.sh'}),ALTMULIG_URL:'http://127.0.0.1:9/x',ALTMULIG_NETT:'http://127.0.0.1:9',ALTMULIG_STEAMAPI:'http://127.0.0.1:9'}}),p=await a.firstWindow();p.on('pageerror',e=>ok('sidefeil',false,e.message));await p.waitForSelector('h1');
   if(await p.evaluate(()=>document.getElementById('dlg').open))await p.evaluate(()=>document.getElementById('dlg').close());
   const N=()=>p.evaluate(()=>[...document.querySelectorAll('.aprk>b')].map(e=>e.textContent).sort().join()),til=async(v,s=40)=>{for(let j=0;j<s*2;j++){if(await N()===v)return true;await vent(500)}return false};
-  await p.evaluate(()=>{location.hash='ai'});await vent(500);await p.click('[data-do=aifane][data-id=aipro]');
+  await p.evaluate(()=>{location.hash='ai'});await p.click('[data-do=aifane][data-id=aipro]');
   ok('bare de med en mappe som finnes',await til('Alfa,Moved,Tree'),await N());
-  const st=async n=>{await p.click(`.aprk:has-text("${n}")`);await p.click('[data-do=pjsfane][data-id=ideer]');await vent(1500);const t=await p.evaluate(()=>document.querySelector('.iqr').textContent);await p.click('#nav [data-id=aipro]');return t};
+  const st=async n=>{await p.click(`.aprk:has-text("${n}")`);await p.click('[data-do=pjsfane][data-id=ideer]');await p.locator('.iqr').filter({hasText:/A quiet idea|Ideas for|has moved/}).first().waitFor();const t=await p.evaluate(()=>document.querySelector('.iqr').textContent);await p.click('#nav [data-id=aipro]');return t};
   for(const n of['Tree','Moved','Alfa']){const t=await st(n);ok(n+' kan brukes',!/has moved/.test(t)&&(n==='Alfa'?/A quiet idea/:/Ideas for/).test(t),t)}
   if(process.env.BILDER)await p.screenshot({path:process.env.BILDER+'/idemapper.png'});
   fs.renameSync(m('Alfa'),m('Gjemt'));ok('borte når mappen er borte',await til('Moved,Tree'),await N());ok('aldri «has moved»',!/has moved/.test(await p.evaluate(()=>document.querySelector('#main').textContent)));
