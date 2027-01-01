@@ -76,6 +76,7 @@ function spillVelger(S){
   return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${navn}</span>${tid?`<span class="gvt">${tid}</span>`:''}${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="What to show"><h6>Time of day</h6>${delVelger()}${oktV?'':`<h6>Weeks as</h6>${ukevVelger()}`}<h6>Games</h6><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
 }
 function oktside(){
+  bliMerk([oktV,mnd,ukeVis,ukedagV??'',!!svUt,valgteS,delV].join('|'));
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
   const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
   return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+datoKnapp():'')+spillVelger(S0),
@@ -91,7 +92,7 @@ const tilTopp=()=>{scrollTo({top:0,behavior:'smooth'});$('main').scrollTo({top:0
 const velgSpill=n=>{valgteS=n?[n]:[];shown=30;gApen=false;ukeBare('')};
 const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;draw()},
   gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
-  dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'nearest'});document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
+  dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();oktSyn(document.querySelector(`.ur[data-id="${k}"]`));document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
   tilidag:()=>{mnd='';oktV='';ukeBare('');apen='';oktMrk='';shown=30;draw();tilTopp();document.querySelector('.ur[data-do=dag]')?.focus({preventScroll:true})}};
 document.addEventListener('click',e=>{if(gApen&&!e.target.closest?.('.gvw')){gApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gApen){gApen=false;draw();$('gvelg')?.focus()}});
