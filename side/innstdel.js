@@ -6,7 +6,8 @@ const IDGAMLE={Next:'Notifications',Pages:'Look',Connections:'Games',Recording:'
 const IDOVER={'Recording settings':'Games','Where games come from':'Games','Hours from before MAYA':'Games',Steam:'Games','Torn notifications':'Notifications'};
 // Valget huskes til MAYA lukkes, i sessionStorage. «alle» viser alt på én gang, og brukes bare av prøvene som ser på mange deler.
 // idFra er søket du kom fra, når du åpnet en underside rett fra et treff. Da går tilbakeknappen dit.
-let idApen=false,idSok='',idFra='';
+// idSted er hvor langt du hadde rullet da du åpnet en underside: [delen over, punktene].
+let idApen=false,idSok='',idFra='',idSted=null;
 const velgDel=n=>{idApen=false;idSok='';idFra='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
 const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||dkFeil().length):n==='Games'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
@@ -51,7 +52,12 @@ function innstSide(){
   return['Settings','','',v==='alle'?D.map(d=>d.html).join(''):`<div class="ids"><div class="idv"><h2 class="idh" aria-hidden="true">Settings</h2><label class="sfl sflb">${ic('search')}<input class="in" id="idq" maxlength="60" autocomplete="off" placeholder="Find a setting" aria-label="Find a setting" value="${esc(idSok)}"></label><nav class="idl" aria-label="Parts of Settings">${L.map(d=>knapp(d,idSokt()?'':'tabindex="-1"')).join('')}</nav>${bunn}</div><span class="kalw idw"><button class="bt" data-do="idapne" id="idb" aria-expanded="${idApen}" aria-label="Part of Settings: ${idSokt()?IDTREFF:over.n}">${idSokt()?IDTREFF:over.n}${annen?prikk(annen.n):''}${ic('chevron-down')}</button>${idApen?`<span class="kal meny idm" role="group" aria-label="Parts of Settings">${L.map(d=>knapp(d,'')).join('')}</span>`:''}</span><div class="idd">${idSokt()?idTreff(D):x.html}${idSokt()?'':`<div class="idsm">${bunn}</div>`}</div></div>`];
 }
 // Den nye delen begynner øverst, også når du har rullet langt ned i den forrige.
-function byttDel(n){const smal=idApen;velgDel(n);draw();const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}(document.querySelector('.idd .idt')||(smal?$('idb'):document.querySelector('.idl [aria-current]')))?.focus({preventScroll:true})}
+function idTopp(){const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}}
+// Går du tilbake fra en underside, står delen over der du forlot den.
+function byttDel(n){
+  const smal=idApen,idt=()=>document.querySelector('.idd .idt[data-do=idel]')?.dataset.id,y=faRuller()?.scrollTop||0,før=idt(),sted=før===n&&idSted?.[0]===n?idSted[1]:0;velgDel(n);draw();const over=idt();if(!over)idSted=null;else if(!før)idSted=[over,y];
+  if(sted)faRuller().scrollTop=sted;else idTopp();(document.querySelector('.idd .idt')||(smal?$('idb'):document.querySelector('.idl [aria-current]')))?.focus({preventScroll:true});
+}
 const lukkIdel=()=>{idApen=false;draw()};
 const IDELDO={idel:n=>{const q=idSokt()&&innstDeler().find(d=>d.n===n)?.u?idSok:'';if(!q)return byttDel(n);velgDel(n);idFra=q;draw();document.querySelector('.idd')?.scrollTo(0,0);document.querySelector('.idd .idt')?.focus({preventScroll:true})},
   idfra:()=>{const q=idFra;idFra='';idSok=q;draw();const e=$('idq');e?.focus();e?.setSelectionRange(q.length,q.length)},idapne:()=>{idApen=!idApen;draw();(idApen?document.querySelector('.idm [aria-current]'):$('idb'))?.focus()}};

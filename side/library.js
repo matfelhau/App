@@ -49,7 +49,6 @@ const ikonBak=x=>motiv(x.m||x.n,spillSti(x))[1]?`<i class="ikb" data-ikn="${esc(
 const storIko=x=>{if(skjultX(x))return skjultIko('stor');const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i class="stor" data-ikn="${esc(x.id)}"></i>`:spillIko(x,'stor')};
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
-// Alle breddene leses før det første bildet settes inn. Ellers regnes hele siden ut på nytt for hvert bilde.
 function settBilder(rot=document){
   // Breddene leses før det første bildet settes inn. Ellers regner nettleseren ut siden på nytt for hvert av dem. Hyllene og panelet er aldri så brede, så der måles det ikke.
   const E=[...rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')],stor=new Set(E.filter(e=>e.dataset.pic&&!e.closest(innerWidth>1100?'.hff,.bpb':'.hff')&&(e.closest('.plb,.uvb,.pekb')||e.clientWidth>BREDT)));

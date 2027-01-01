@@ -28,14 +28,14 @@ function kodeside(){
   setTimeout(kdrPaaSkjermen,300);  const A=kdrAlle();if(!A.length)return['Codes','','',`<section>${tomSide('ticket','No codes right now','New ones for your gacha games show up here.')}</section>`];
   if(kdrFilt&&!A.some(([n])=>n===kdrFilt))kdrFilt='';const V=A.filter(([n])=>!kdrFilt||n===kdrFilt),B=V.flatMap(([n,K])=>K.filter(x=>kdrBrukt(x.i)||kdrOver(x)).map(x=>[n,x])).sort(([,a],[,b])=>(kdrB()[b.i]?.[0]||kdrSlutt(b))-(kdrB()[a.i]?.[0]||kdrSlutt(a)));
   const valg=A.length>1?`<div class="kdrf" role="group" aria-label="Game"><button data-do="kdrfilt" data-id="" aria-pressed="${!kdrFilt}">All</button>${A.map(([n])=>`<button data-do="kdrfilt" data-id="${esc(n)}" aria-pressed="${n===kdrFilt}">${ico(n)}<span>${esc(vis(n))}</span></button>`).join('')}</div>`:'';
-  const spill=V.map(([n,K])=>{const L=kdrIgjen(K),vis4=kdrFilt||kdrMer.has(n)?L:L.slice(0,KDRVIS),s=kdrSted(n);return`<section class="kdrspill"><header>${ico(n)}<h2>${esc(vis(n))}</h2>${s.u?'':`<p class="m">In the game${s.s?`: ${esc(s.s)}`:''}</p>`}${L.length?`<button class="lnk kdralle" data-do="kdralle" data-id="${esc(n)}" aria-label="Mark all as used, ${esc(vis(n))}">Mark all as used</button>`:''}</header>${L.length?`<ul>${vis4.map(x=>kdrRad(n,x)).join('')}</ul>${L.length>vis4.length?`<button class="lnk kdrm" data-do="kdrmer" data-id="${esc(n)}">Show ${L.length-vis4.length} more</button>`:''}`:'<p class="m kdrt">No codes left</p>'}</section>`}).join('');
-  return['Codes','','',valg+spill+(B.length?`<section class="kdrspill"><button class="kdrv" data-do="kdrbunn" aria-expanded="${kdrBunn}">Used and expired<span>${nf(B.length)}</span>${ic('chevron-down')}</button>${kdrBunn?`<ul>${B.map(([n,x])=>kdrRad(n,x,true)).join('')}</ul>`:''}</section>`:'')];
+  const spill=V.map(([n,K])=>{const L=kdrIgjen(K),vis4=kdrFilt||kdrMer.has(n)?L:L.slice(0,KDRVIS),s=kdrSted(n);return`<section class="kdrspill"><header data-kdrg="h${esc(n)}">${ico(n)}<h2>${esc(vis(n))}</h2>${s.u?'':`<p class="m">In the game${s.s?`: ${esc(s.s)}`:''}</p>`}${L.length?`<button class="lnk kdralle" data-do="kdralle" data-id="${esc(n)}" aria-label="Mark all as used, ${esc(vis(n))}">Mark all as used</button>`:''}</header>${L.length?`<ul>${vis4.map(x=>kdrRad(n,x)).join('')}</ul>${L.length>vis4.length?`<button class="lnk kdrm" data-kdrg="m${esc(n)}" data-do="kdrmer" data-id="${esc(n)}">Show ${L.length-vis4.length} more</button>`:''}`:`<p class="m kdrt" data-kdrg="t${esc(n)}">No codes left</p>`}</section>`}).join('');
+  return['Codes','','',valg+spill+(B.length?`<section class="kdrspill"><button class="kdrv" data-kdrg="v" data-do="kdrbunn" aria-expanded="${kdrBunn}">Used and expired<span>${nf(B.length)}</span>${ic('chevron-down')}</button>${kdrBunn?`<ul>${B.map(([n,x])=>kdrRad(n,x,true)).join('')}</ul>`:''}</section>`:'')];
 }
 const kdrFinn=i=>{for(const[n,K]of kdrAlle()){const x=K.find(x=>x.i===i);if(x)return[n,x]}return null};
 // Merker kodene som brukt. Undo tar bare bort disse kryssene.
 function kdrMerk(X,t){
   const nå=Date.now(),H=new Set(demo?[]:GN.map(x=>x.i)),G=Object.fromEntries(Object.entries(kdrB()).filter(([i,r])=>H.has(i)||nå-r?.[0]<KDRBORTE)),I=X.map(x=>x.i);for(const x of X)G[x.i]=[nå,x.k,x.n,x.spill,x.t,x.b||''];
-  store.koder=G;undone=()=>kdrFjern(I);save();say(t,true);
+  store.koder=G;undone=()=>{kdrFjern(I);glBort()};save();say(t,true);
 }
 function kdrFjern(I){const G={...kdrB()};for(const i of I)delete G[i];if(Object.keys(G).length)store.koder=G;else delete store.koder}
 const kdrKopi=async(k,t)=>{try{await navigator.clipboard.writeText(k);say(t)}catch(e){say(`Couldn’t copy the code: ${grunn(e)}`)}};
@@ -44,15 +44,17 @@ function kdrPaaSkjermen(){if(page!=='koder'||document.hidden||!document.hasFocus
 document.addEventListener('scroll',kdrPaaSkjermen,{capture:true,passive:true});
 addEventListener('hashchange',()=>{if(location.hash!=='#koder'&&kdrSyn.size){for(const i of kdrSyn)gnSett(i);kdrSyn.clear()}});
 const KDRDO={
-  kdrfilt:n=>{kdrFilt=n||'';draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;draw()},
-  kdralle:n=>{if(dobbelt())return;const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);draw()},
+  kdrfilt:n=>{kdrFilt=n||'';draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;glBort();draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;glBort();draw()},
+  kdralle:n=>{if(dobbelt())return;const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);glBort();draw()},
   kdrbrukt:i=>{
     // Det andre trykket i et dobbelttrykk, og et trykk mens raden er på vei bort, gjelder ikke.
     if(dobbelt()||document.querySelector(`.kdrr[data-vekk][data-kdr="${CSS.escape(i)}"]`))return;
-    const f=kdrFinn(i);if(!f||venterPåFil())return;if(kdrBrukt(i)){const før=kdrB()[i];kdrFjern([i]);undone=()=>{store.koder={...kdrB(),[i]:før}};save();say(`${f[1].k} is not marked as used.`,true);return draw()}
-    const K=()=>[...document.querySelectorAll('.kdrr:not(.kdrb) .kdrk')],nr=K().findIndex(e=>e.dataset.id===i),r=K()[nr]?.closest('li'),fokus=K()[nr]===document.activeElement,ferdig=()=>{if(page!=='koder')return;draw();if(fokus)(K()[Math.min(nr,K().length-1)]||document.querySelector('.kdrv'))?.focus({preventScroll:true})};
+    const f=kdrFinn(i);if(!f||venterPåFil())return;if(kdrBrukt(i)){const før=kdrB()[i];kdrFjern([i]);undone=()=>{store.koder={...kdrB(),[i]:før};glBort()};save();say(`${f[1].k} is not marked as used.`,true);glBort();return draw()}
+    const K=()=>[...document.querySelectorAll('.kdrr:not(.kdrb) .kdrk')],nr=K().findIndex(e=>e.dataset.id===i),r=K()[nr]?.closest('li'),fokus=K()[nr]===document.activeElement,ferdig=()=>{if(page!=='koder')return;glBort();draw();if(fokus)(K()[Math.min(nr,K().length-1)]||document.querySelector('.kdrv'))?.focus({preventScroll:true})};
     kdrMerk([f[1]],`${f[1].k} is marked as used.`);if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return ferdig();
-    r.querySelector('.kdrk').setAttribute('aria-pressed','true');r.dataset.vekk='';r.style.overflow='hidden';r.animate([{height:r.offsetHeight+'px',opacity:1},{height:r.offsetHeight+'px',opacity:1,offset:.5},{height:0,minHeight:0,paddingBlock:0,opacity:0}],{duration:520,easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'}).finished.then(ferdig,()=>{});
+    r.querySelector('.kdrk').setAttribute('aria-pressed','true');r.dataset.vekk='';
+    // Raden toner ut, og så gjør de andre plass i den samme tegningen som henter fram den neste koden. Foldet den seg sammen først, gikk alt under opp og så ned igjen.
+    r.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:360,easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'}).finished.then(ferdig,()=>{});
   },
   kdrkopi:i=>{const f=kdrFinn(i);if(f)kdrKopi(f[1].k,`${f[1].k} is copied.`)},
   kdrapne:i=>{const f=kdrFinn(i);if(!f)return;const s=kdrSted(f[0]),k=f[1].k;if(!s.u)return;kdrKopi(k,`${k} is copied.`);launch({n:`the code page for ${vis(f[0])}`,u:s.u+(s.k?'?code='+encodeURIComponent(k):'')})}
