@@ -1,5 +1,22 @@
 [
  {
+  "v": "0.210.0",
+  "d": "2027-01-01T05:19Z",
+  "n": [
+   "AI projects: pick Claude or Codex as the boss of a project. The boss reads the answer when a chat is done and sends the next task, and you’re only asked when you’re needed. It’s off until you choose a boss",
+   "AI projects: a new Team tab shows everyone at work in a wheel, a circle or a tree",
+   "Cards: see your six best cards from 2026 until 7 January",
+   "Next: tick off dailies right on the page",
+   "Arcade: a picture of the boss, and five places on the road in World"
+  ],
+  "r": [
+   "Graphs show a week or a month that isn’t over as a dotted line",
+   "Library: Finished and Not installed have a full row each",
+   "Next: Coming up is at the bottom",
+   "The top of the page for a game you follow no longer runs out of space"
+  ]
+ },
+ {
   "v": "0.209.0",
   "d": "2027-01-01T04:28Z",
   "n": [

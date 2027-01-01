@@ -25,6 +25,11 @@ const kv0=y=>y==='alle'?'':y+':';
 function serieValg(Y=serieAar()){const år=iAar(),v=valgtSerie(Y);if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // De første dagene i januar: fjorårets kort er låst.
 const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:''};
+// De seks beste kortene fra året før, like lenge som beskjeden over. Et trykk åpner kortet i serien sin.
+function kortFjor(y){
+  const f=serieNytt(y)&&serieAar().find(a=>a<y);if(!f)return'';const K=krKort(f).filter(x=>rang(x.m)!==TOM);
+  return K.length?`<section class="kfj">${hdr(`Your ${f} cards`,'',`<button class="bt" data-do="serie" data-id="${f}">Show all ${nf(K.length)}</button>`)}<div class="kg ks">${[...K].sort((a,b)=>b.m-a.m).slice(0,6).map(x=>`<button data-do="album" data-id="${f}|${esc(x.n)}" aria-label="${esc(visX(x))}, ${rang(x.m)[0]}">${kort(x,false,kv0(f))}</button>`).join('')}</div></section>`:'';
+}
 // Samme dato i begge årene, så januar ikke måles mot et helt år.
 function sammenlign(a){
   const b=iAar(),til=key(Date.now()).slice(5),sum=y=>{const T=new Map;for(const k in store.days)if(k.startsWith(y+'-')&&k.slice(5)<=til)for(const n in store.days[k].a)if(catOf(n)==='Spill')T.set(n,(T.get(n)||0)+store.days[k].a[n]);return T},A=sum(a),C=sum(b),N=[...new Set([...A.keys(),...C.keys()])].filter(n=>(A.get(n)||0)>=1||(C.get(n)||0)>=1).sort((x,y)=>(C.get(y)||0)-(C.get(x)||0)||(A.get(y)||0)-(A.get(x)||0)),d=m=>m>=1?dur(m):'–';

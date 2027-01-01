@@ -15,7 +15,7 @@ const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].s
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
   try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);ncTa(o);beTa(o);
     const vis=JSON.stringify([acQ,[...acG],...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
     if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
@@ -124,9 +124,9 @@ function acSiSvar(e,S,k,Q){
 }
 const acHoyde=()=>sfHoyde('acf',200),acSporr=()=>sfSporr('acf',`${aiProg(acId)} is still working`,'A copy can change the same files at the same time.','Send to a copy','ackopi');
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
-function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp'))acPlassen(e)}
+function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp,#ltp'))acPlassen(e)}
 function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min({aich:1100,skp:skBred()?1100:720}[e.id]||480,m.width<760?m.width:m.width-96)+'px'})}
-function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();skLukkAlt();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}if(acFunn)csSiste();acId=id;ayPanel=false;acTegn();if(page==='ai')draw();($('acf')||$('aich')).focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
+function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();skLukkAlt();LT.lukk();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}if(acFunn)csSiste();acId=id;ayPanel=false;acTegn();if(page==='ai')draw();($('acf')||$('aich')).focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acFunn=null;acTegn();[...document.querySelectorAll('[data-do=acapne],[data-do=csapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
 /* ---------- Å slå det på i Claude Code ---------- */
 // Du ser nøyaktig hva som legges til, og hvor, før noe skrives.

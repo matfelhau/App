@@ -1,4 +1,4 @@
-// node side/alle.js [--changed] [--jobs N] [--del 2/6] [navn ...]
+// node side/alle.js [--changed] [--jobs N] [--del 2/6] [--dato 2027-02-28] [navn ...]
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const rot=path.dirname(__dirname),win=process.platform==='win32',start=Date.now();
@@ -16,6 +16,9 @@ function velg(){
       jobber=Number(process.argv[++i]);if(!Number.isSafeInteger(jobber)||jobber<1)throw Error('--jobs trenger et positivt heltall');
     }else if(s==='--del'){
       del=/^(\d+)\/(\d+)$/.exec(process.argv[++i])?.slice(1).map(Number);if(!del||!del[0]||del[0]>del[1])throw Error('--del trenger for eksempel 2/6');
+    }else if(s==='--dato'){
+      const d=process.argv[++i];if(!/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(d))throw Error('--dato trenger for eksempel 2027-02-28');
+      process.env.PROVEDATO=d;process.env.NODE_OPTIONS=`${process.env.NODE_OPTIONS||''} --require ${JSON.stringify(path.join(__dirname,'provedato.js').replaceAll('\\','/'))}`.trim()
     }else if(s.startsWith('-'))throw Error('Ukjent valg '+s);
     else ord.push(s.toLowerCase());
   }
