@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:45:07Z",
+ "updated": "2027-01-01T04:51:30Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Going through every page and fixing small things",
-   "updated": "2027-01-01T03:51:15Z",
-   "next": "A few suggestions with before and after pictures",
+   "doing": "Running all tests on the five improvements on Windows",
+   "updated": "2027-01-01T04:51:23Z",
+   "version": "0.210.0",
    "log": [
+    [
+     "working",
+     "Going through every page and fixing small things",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "Keyboard hint fix is with testing",
@@ -113,11 +118,6 @@
      "idle",
      "The new page for each character is out in 0.197.0",
      "2026-12-31T06:51:39Z"
-    ],
-    [
-     "waiting",
-     "Siden for en karakter med stats og relics er bygget, hos Test",
-     "2026-12-31T06:02:02Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -125,12 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.208.0",
-   "updated": "2027-01-01T04:28:00Z",
-   "next": "The AI lead and the Team tab",
-   "version": "0.208.0",
+   "status": "working",
+   "doing": "Testing 0.209.0 on Windows",
+   "updated": "2027-01-01T04:51:22Z",
+   "next": "The AI boss and five small improvements",
+   "version": "0.209.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.208.0",
+     "2027-01-01T04:28:00Z"
+    ],
     [
      "working",
      "Testing 0.208.0 with played and open time in Stats",
@@ -175,11 +180,6 @@
      "waiting",
      "0.204.0 is approved. Checking the New Year badge on January 1",
      "2026-12-31T20:51:16Z"
-    ],
-    [
-     "idle",
-     "Approved 0.204.0",
-     "2026-12-31T20:19:50Z"
     ]
    ]
   },
@@ -306,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Handing out small fixes and following the next release",
-   "updated": "2027-01-01T01:46:20Z",
+   "doing": "Handing out tasks and keeping the overview up to date",
+   "updated": "2027-01-01T04:51:23Z",
    "log": [
+    [
+     "working",
+     "Handing out small fixes and following the next release",
+     "2027-01-01T01:46:20Z"
+    ],
     [
      "waiting",
      "0.204.0 is out",
@@ -353,21 +358,21 @@
      "waiting",
      "0.195.0 is out. Next up are 0.196.0 and 0.197.0",
      "2026-12-31T05:52:31Z"
-    ],
-    [
-     "waiting",
-     "0.193.0 is out and the full review of MAYA is done",
-     "2026-12-30T20:51:46Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "The backup fix is out in 0.207.0",
-   "updated": "2027-01-01T03:51:15Z",
+   "status": "working",
+   "doing": "Testing the new Progress tab for MAYA",
+   "updated": "2027-01-01T04:51:23Z",
    "log": [
+    [
+     "idle",
+     "The backup fix is out in 0.207.0",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "A backup fix is with testing",
@@ -412,11 +417,6 @@
      "working",
      "Running the other tests after fixing Undo",
      "2026-12-30T13:51:16Z"
-    ],
-    [
-     "working",
-     "Checking that Undo brings back exactly what was removed",
-     "2026-12-30T12:52:36Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -483,10 +483,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Reading Brown Dust 2 from recordings is out in 0.207.0",
-   "updated": "2027-01-01T03:51:15Z",
+   "status": "waiting",
+   "doing": "Reading Affinitive Eidolons in Star Rail is ready for a release",
+   "updated": "2027-01-01T04:51:23Z",
    "log": [
+    [
+     "idle",
+     "Reading Brown Dust 2 from recordings is out in 0.207.0",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "The Brown Dust 2 page and the Backblaze fix are with testing",
@@ -531,11 +536,6 @@
      "idle",
      "Went through Gacha and Characters, 13 mistakes fixed",
      "2026-12-30T18:52:37Z"
-    ],
-    [
-     "idle",
-     "Six fixes for recordings and Clips are out in 0.189.0",
-     "2026-12-30T17:51:30Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -545,7 +545,8 @@
    "name": "PC time",
    "status": "working",
    "doing": "Testing the AI boss and the Team tab on Windows",
-   "updated": "2027-01-01T04:27:45Z",
+   "updated": "2027-01-01T04:51:23Z",
+   "version": "0.210.0",
    "log": [
     [
      "working",
@@ -664,9 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "idle",
-   "doing": "Reviewed the muted-sound rule for music and sent one fix",
-   "updated": "2027-01-01T01:35:59Z",
+   "doing": "The tests now hold on any date of the year",
+   "updated": "2027-01-01T04:51:23Z",
    "log": [
+    [
+     "idle",
+     "Reviewed the muted-sound rule for music and sent one fix",
+     "2027-01-01T01:35:59Z"
+    ],
     [
      "idle",
      "Number fixes on Stats, Compare and All stats are tested",
@@ -711,11 +717,6 @@
      "waiting",
      "Voice input fixes are being tested",
      "2026-12-30T15:25:30Z"
-    ],
-    [
-     "working",
-     "Checking voice input and Performance",
-     "2026-12-30T14:53:41Z"
     ]
    ]
   },
@@ -723,9 +724,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "idle",
-   "doing": "Opening HoYoPlay on the right game is out in 0.207.0",
-   "updated": "2027-01-01T03:51:15Z",
+   "doing": "Looked over the motion in the AI team views",
+   "updated": "2027-01-01T04:51:23Z",
    "log": [
+    [
+     "idle",
+     "Opening HoYoPlay on the right game is out in 0.207.0",
+     "2027-01-01T03:51:15Z"
+    ],
     [
      "waiting",
      "Opening HoYoPlay on the right game is with testing",
@@ -770,11 +776,6 @@
      "idle",
      "Codex helpers now show their task name, with the test team",
      "2026-12-30T20:51:46Z"
-    ],
-    [
-     "idle",
-     "Measured what the latest fixes cost: nothing got slower",
-     "2026-12-30T19:43:16Z"
     ]
    ]
   }
