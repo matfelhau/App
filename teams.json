@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T02:07:15Z",
+ "updated": "2027-01-01T02:09:33Z",
  "teams": [
   {
    "id": "development",
@@ -64,11 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Checking a hint on Habits that can go missing with the arrow keys",
-   "updated": "2027-01-01T01:52:37Z",
-   "next": "A fix, if the check fails",
+   "status": "waiting",
+   "doing": "Keyboard hint fix is with testing",
+   "updated": "2027-01-01T02:09:31Z",
    "log": [
+    [
+     "working",
+     "Checking a hint on Habits that can go missing with the arrow keys",
+     "2027-01-01T01:52:37Z"
+    ],
     [
      "idle",
      "All three layout checks are fixed, no mistakes found in MAYA",
@@ -112,11 +116,6 @@
     [
      "working",
      "Drawing the character page with stats, relics and Eidolons",
-     "2026-12-31T05:52:31Z"
-    ],
-    [
-     "waiting",
-     "Sharper character icons and one long list of fights are in testing",
      "2026-12-31T05:52:31Z"
     ]
    ],
