@@ -91,8 +91,10 @@ const sgErSpill=x=>{const n=sideFor(x);return!has(store.apps,n)||catOf(n)==='Spi
 function sgHode(){
   if(page!=='spill'||!sideNavn||komHer())return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
   h.insertAdjacentHTML('beforeend',`<button class="sgj" data-do="sgbytt" id="sgbytt" aria-haspopup="menu" aria-label="Go to another game" title="Go to another game">${ic('chevron-down')}</button>`);
-  h.insertAdjacentHTML('afterend',sgPlass(n));const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
+  const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}
 }
+// Perioden de fire tallene gjelder. Den står i raden med fanene, til venstre for Against.
+const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Choose which months the numbers are for">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
 const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)meny(V,r.left,r.bottom+6)},sgMenySok=(id,V,hale=[])=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)menySok(V,hale,r.left,r.bottom+6)};
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];

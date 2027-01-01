@@ -15,7 +15,7 @@ function linje(){
 }
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 // Går det ikke, må vinduet fram, ellers står beskjeden der ingen ser den. Går spillet alt, blir MAYA der den er.
-const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
+const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':spillVenter())}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
 globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='sky')skyStatus(v);else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='oppvent')sayFast('MAYA updates when your AI chats are done.','Update now anyway',()=>desk.fs.writeFile('oppdater:','trass').catch(()=>say('Couldn’t update. Try again.')));else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
@@ -47,7 +47,7 @@ function spillVakt(bak=false,første=false){
 const MED=new Map,medFor=g=>Array.isArray(store.medspill?.[g])?store.medspill[g]:[];
 function medStart(n){
   const x=medNavn(n),N=navnene(x);if(demo||Date.now()-(MED.get(x.id)||0)<9e5)return;MED.set(x.id,Date.now());
-  const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l));
+  const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l,true));
 }
 /* Kopi hver dag på ett eller flere andre steder. store.diskkopi='D:' er det første stedet, og store.diskkopiT er tiden den sist gikk bra der.
    store.diskmer=[{d:sted, T:tid}] er de andre. Slik finner en eldre utgave av MAYA fortsatt det første stedet. */
