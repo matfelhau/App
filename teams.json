@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T17:33:09Z",
+ "updated": "2027-01-01T17:44:29Z",
  "teams": [
   {
    "id": "development",
@@ -183,10 +183,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Helpers are looking for the best improvements, one page each",
-   "updated": "2027-01-01T17:32:56Z",
+   "status": "waiting",
+   "doing": "Improvements are drawn and ready for an answer",
+   "updated": "2027-01-01T17:44:28Z",
    "log": [
+    [
+     "working",
+     "Helpers are looking for the best improvements, one page each",
+     "2027-01-01T17:32:56Z"
+    ],
     [
      "idle",
      "The Codes page is being built",
@@ -231,11 +236,6 @@
      "waiting",
      "A sketch of limits for the AI boss is ready",
      "2027-01-01T07:27:24Z"
-    ],
-    [
-     "waiting",
-     "A sketch of songs on your clips is ready",
-     "2027-01-01T07:12:41Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
