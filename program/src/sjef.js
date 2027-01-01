@@ -64,8 +64,10 @@ module.exports=d=>{
   }
   const KOPIFEIL={utengit:'Git isn’t installed on this PC',plass:'the disk is almost full',stor:'the project is too big'};
   // Kopiene av prosjektet. Siden sender bare navnet på prosjektet og nummeret på kopien, aldri en mappe.
-  const kopiP=w=>{const p=P.get(w);if(!p||!d.kopi||!erMappe(p.mappe))throw Error('ENOENT: project');return p};
-  const kopier=async w=>P.has(w)&&d.kopi&&erMappe(P.get(w).mappe)?JSON.stringify(await d.kopi.liste(P.get(w).mappe)):'[]';
+  // Er selve mappen slettet, kan den hentes tilbake så lenge mappen den lå i, finnes.
+  const harMappe=m=>erMappe(m)||!fs.existsSync(m)&&erMappe(path.dirname(m));
+  const kopiP=w=>{const p=P.get(w);if(!p||!d.kopi||!harMappe(p.mappe))throw Error('ENOENT: project');return p};
+  const kopier=async w=>P.has(w)&&d.kopi&&harMappe(P.get(w).mappe)?JSON.stringify(await d.kopi.liste(P.get(w).mappe)):'[]';
   const kopisjekk=async t=>{const i=t.lastIndexOf('|');return JSON.stringify(await d.kopi.sjekk(kopiP(t.slice(0,i)).mappe,t.slice(i+1)))};
   const hentKopi=async t=>{const o=JSON.parse(t),p=kopiP(o.w);if(d.spiller())return'spill';if(p.driver||p.naa||A.opptatt?.())return'opptatt';return JSON.stringify(await d.kopi.tilbake(p.mappe,String(o.id),o.bare===true))};
   const TIDLIG=new Set;
