@@ -4,7 +4,7 @@
 const kilde=require('fs').readFileSync(__dirname+'/veiene-test.js','utf8'),slutt=kilde.indexOf('\n',kilde.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=kilde.slice(0,slutt)+String.raw`
 const bare=process.argv[2]||'',FOK='a[href],button,input,select,textarea,summary,[tabindex],video[controls]',SKALL='dialog,#smeny,#vp,#aich,#npp,#nyo,#skp,.bpn,#mpop,#side,#top,#main,#bfil';
-b=await chromium.launch();
+const{framme}=require('./testhjelp.js');b=await chromium.launch();
 const start=async(w,demo)=>{const p=await apne(data({}),{w,F:demo?{__own:false}:{}});await p.evaluate(([F,S])=>{window.TA={F,S,
   vis:e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden],[inert],select button')},
   kort:e=>e.outerHTML.slice(0,e.outerHTML.indexOf('>')+1).replace(/ (style|src|d)="[^"]*"/g,'').slice(0,170),
@@ -40,7 +40,7 @@ const TEGN=async()=>{const ut=[],{F,vis,kort,merke}=TA,A=()=>[...document.queryS
     if(ring(e)===f&&!e.matches('input[type=range]'))ut.push(['synlig','ingenting viser at du står på '+kort(e)]);const m=merke(e);INNE('draw()');await new Promise(r=>queueMicrotask(r));const a=document.activeElement;if(a===document.body)ut.push(['tegnet','fokus er borte etter '+kort(e)]);else if(merke(a)!==m)ut.push(['tegnet','fokus hopper fra '+kort(e)+' til '+kort(a)])}
   return ut};
 await Promise.all([[1300,true],[420,true],[1300,false],[420,false]].map(async([w,demo])=>{const p=await start(w,demo),S=samle(),hvor=(demo?'eksempeldata':'egne tall')+' ved '+w;
-  for(const h of p.sider){await p.til(h);for(const[t,x]of await p.evaluate(NAVN))S.legg(t,h,x);if(demo===(w===1300)){await p.keyboard.press('Tab');await p.keyboard.press('Escape');await p.vent(100);for(const[t,x]of await p.evaluate(TEGN))S.legg(t,h,x)}}
+  for(const h of p.sider){framme(h);await p.til(h);for(const[t,x]of await p.evaluate(NAVN))S.legg(t,h,x);if(demo===(w===1300)){await p.keyboard.press('Tab');await p.keyboard.press('Escape');await p.vent(100);for(const[t,x]of await p.evaluate(TEGN))S.legg(t,h,x)}}
   S.ut('alt har et navn, '+hvor,'navn');S.ut('alt du kan med musa, kan du med tastaturet, '+hvor,'mus');S.ut('rekkefølgen og pekerne stemmer, '+hvor,'rekke');if(demo===(w===1300)){S.ut('fokus blir stående når siden tegnes på nytt, '+hvor,'tegnet');S.ut('du ser hvor du er, '+hvor,'synlig')}ok('ingen feil, '+hvor,!p.feil.length,p.feil);await p.context().close()}));
 
 // En meny kan være åpen mens Overview redigeres. Escape lukker bare menyen.
@@ -48,8 +48,8 @@ await Promise.all([[1300,true],[420,true],[1300,false],[420,false]].map(async([w
 /* ---------- 3: Enter på hver slags knapp, så Escape ---------- */
 {const S=samle(),gjort=new Set;let n=0,ko;
 await Promise.all([0,1,2,3].map(async()=>{let p=await start(1300,true);ko??=p.sider.slice();
-  for(let h;(h=ko.shift());){await p.til(h);const L=(await p.evaluate(()=>[...new Set(TA.knapper().map(TA.id))])).filter(k=>!gjort.has(k)&&!/^(minst|maks|lukkvindu)/.test(k));for(const k of L)gjort.add(k);
-    for(const k of L){const finn=()=>p.evaluate(k=>{const e=TA.knapper().find(e=>TA.id(e)===k);e?.focus();return!!e},k);await p.til(h);if(!await finn()){await p.context().close();p=await start(1300,true);await p.til(h);if(!await finn())continue}
+  for(let h;(h=ko.shift());){framme(h);await p.til(h);const L=(await p.evaluate(()=>[...new Set(TA.knapper().map(TA.id))])).filter(k=>!gjort.has(k)&&!/^(minst|maks|lukkvindu)/.test(k));for(const k of L)gjort.add(k);
+    for(const k of L){framme(h+', '+k);const finn=()=>p.evaluate(k=>{const e=TA.knapper().find(e=>TA.id(e)===k);e?.focus();return!!e},k);await p.til(h);if(!await finn()){await p.context().close();p=await start(1300,true);await p.til(h);if(!await finn())continue}
       await p.keyboard.press('Enter');await p.vent(700);n++;const s=await p.evaluate(()=>TA.naa());if((s.dlg||s.meny)&&!s.inni)S.legg('trykk',h,k+' åpner noe uten å gi det fokus');else if(s.body)S.legg('trykk',h,'fokus er borte etter Enter på '+k);
       if(s.dlg||s.meny){if(s.dlg){for(let i=0;i<3;i++)await p.keyboard.press('Tab');const t=await p.evaluate(()=>TA.naa());if(t.dlg&&!t.inni&&!t.body)S.legg('trykk',h,'Tab går ut av boksen fra '+k)}
         for(let i=0;i<3&&(q=>q.dlg||q.meny)(await p.evaluate(()=>TA.naa()));i++){await p.keyboard.press('Escape');await p.vent(400)}const e=await p.evaluate(()=>TA.naa());if(e.dlg||e.meny)S.legg('esc',h,k+' lukkes ikke');else if(e.k!==k)S.legg('esc',h,'fra '+k+' til '+(e.body?'ingenting':e.hva))}
@@ -75,6 +75,6 @@ if(!bare)await Promise.all([420,1300].map(async w=>{const p=await start(w,true),
   await p.context().close()}));
 /* ---------- 5: det som leses opp av seg selv ---------- */
 if(!bare){const p=await start(1300,true),L=[];await p.evaluate(()=>{window.LEST=[];const Q='[role=status],[role=alert],[aria-live]:not([aria-live=off])',S=new WeakMap,t=e=>e.innerText.replace(/\s+/g,' ').trim();new MutationObserver(M=>{for(const m of M){for(const n of m.addedNodes)if(n.nodeType===1)for(const e of[n,...n.querySelectorAll('[role=alert]')])if(e.matches('[role=alert]')&&e.getClientRects().length&&t(e))LEST.push(t(e));const e=(m.target.nodeType===1?m.target:m.target.parentElement)?.closest?.(Q);if(e?.getClientRects().length&&S.get(e)!==t(e)){S.set(e,t(e));LEST.push(t(e))}}}).observe(document.body,{childList:true,subtree:true,characterData:true})});
-  for(const h of p.sider.filter(h=>!h.includes('~'))){await p.til(h);await p.evaluate(()=>{LEST.length=0});for(let i=0;i<13;i++)await p.vent(5000);const x=await p.evaluate(()=>LEST);if(x.length>1)L.push(h+': '+x.slice(0,3))}ok('ingenting leses opp om igjen mens siden står',!L.length,L);await p.context().close()}
+  for(const h of p.sider.filter(h=>!h.includes('~'))){framme(h);await p.til(h);await p.evaluate(()=>{LEST.length=0});for(let i=0;i<13;i++)await p.vent(5000);const x=await p.evaluate(()=>LEST);if(x.length>1)L.push(h+': '+x.slice(0,3))}ok('ingenting leses opp om igjen mens siden står',!L.length,L);await p.context().close()}
 await b.close();fs.rmSync(HTML,{force:true});console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0)`;
 new AsyncF('require','process','__dirname',kode)(require,process,__dirname).catch(e=>{console.log('FAIL prøven stoppet',e.stack);process.exit(1)});
