@@ -1,0 +1,32 @@
+name: Lesemodus i Claude Code og Codex
+# De ekte programmene mot en liksom-modell på maskinen. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  proever:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        del: ['c', 'x']
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: pwsh
+        run: |
+          mkdir $env:RUNNER_TEMP\ekte; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null
+          npm i "@openai/codex@0.180.0" "@anthropic-ai/claude-code@2.1.358"
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].DirectoryName
+          $k=(Get-ChildItem -Recurse -Filter claude.exe | Sort-Object Length -Descending)[0].DirectoryName
+          Write-Output $c $k; Get-ChildItem -Recurse "$c\.." | Select-Object -ExpandProperty FullName
+          "EKTEBIN=$k" >> $env:GITHUB_ENV; "CODEXBIN=$c" >> $env:GITHUB_ENV
+      - shell: pwsh
+        env: { VIS: '1' }
+        run: |
+          Write-Output "== ${{ matrix.del }}"
+          node program/lesemodus-ekte-test.js ${{ matrix.del }}
