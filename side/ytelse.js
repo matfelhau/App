@@ -37,7 +37,7 @@ function ytSpillTall(){
 }
 function ytSpillene(){
   const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games, all time','')}${empty('It fills in when you play.')}</section>`;
-  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b class="el" title="${esc(vis(r.n))}">${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:''}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
+  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b>${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
 }
 function ytside(){
   const igaar=ytTall(1).length>1;if(!igaar)ytDag=0;queueMicrotask(ytVis);
@@ -64,4 +64,10 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
 const YTDO={ytdag:i=>{ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
-addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='ytelse'){ytDag=0;ytAlle=false;ytPek=null}});
+// Åpner du et spill herfra og går tilbake, står siden som du forlot den: dagen, hele listen og stedet. Kommer du hit fra menyen, begynner den på i dag. oktNk og oktNokkel (oktpek.js) er plassen i historikken du forlot, og den du er på.
+const ytSteder=new Map;
+addEventListener('hashchange',e=>{
+  const fra=new URL(e.oldURL||location.href).hash,til=location.hash;if(fra===til)return;
+  if(fra==='#ytelse'&&page==='ytelse'&&oktNk)ytSteder.set(oktNk,[key(dayAt(ytDag)),ytAlle,faRuller().scrollTop]);ytDag=0;ytAlle=false;ytPek=null;
+  const s=til==='#ytelse'&&ytSteder.get(oktNokkel());if(!s)return;ytDag=s[0]===key(dayAt(1))?1:0;ytAlle=s[1];if(s[2])setTimeout(()=>{if(page==='ytelse')faRuller().scrollTo({top:s[2],behavior:'instant'})});
+});
