@@ -1,14 +1,20 @@
 // AI-sjefen for et prosjekt: en egen chat som bare kan lese. Når en chat MAYA sendte til, er ferdig, ser sjefen på svaret og velger: ferdig, neste oppgave, eller spør deg.
-// Valgt av Mathias 1.1.2027 (alt-mulig/skisser/ai-sjef-1/LES.md). Grensene håndheves her, ikke av sjefen: antall oppgaver om dagen, tre runder på samme chat, kvoten, og at penger, sletting og det som går ut av PC-en, alltid er ditt valg.
+// Valgt av Mathias 1.1.2027 (alt-mulig/skisser/ai-sjef-1/LES.md). Grensene håndheves her, ikke av sjefen: antall oppgaver om dagen og hvor mye av kvoten som er ditt (velges per AI i Settings), tre runder på samme chat, og at penger, sletting og det som går ut av PC-en, alltid er ditt valg.
 // Sjefen gir aldri lov til noe på dine vegne. Spør en chat om å få gjøre noe, kommer det til deg som før.
 // sjef.json har bare id-er og tall. Tekst fra samtalene ligger aldri der: stopper MAYA midt i noe, leser sjefen svaret på nytt.
 module.exports=d=>{
-  const{fs,path,crypto,DIR,A,erMappe}=d,FIL=path.join(DIR,'sjef.json'),ID=/^[cx][0-9a-f]{12}$/,RUNDER=3,LITE=20,NAVN={c:'Claude Code',x:'Codex'},dagen=()=>{const t=new Date;return`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`},vent=d.vent||15e3;
+  const{fs,path,crypto,DIR,A,erMappe}=d,FIL=path.join(DIR,'sjef.json'),ID=/^[cx][0-9a-f]{12}$/,RUNDER=3,NAVN={c:'Claude Code',x:'Codex'},dagen=()=>{const t=new Date;return`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`},vent=d.vent||15e3;
   const P=new Map,erTekst=(x,n)=>typeof x==='string'&&!!x.trim()&&x.length<=n;
-  const rens=o=>o&&erTekst(o.w,300)&&['c','x'].includes(o.k)&&erTekst(o.mappe,2000)?{w:o.w,k:o.k,mappe:o.mappe,paa:o.paa===true,maks:Number.isInteger(o.maks)&&o.maks>0&&o.maks<51?o.maks:10,id:ID.test(o.id)?o.id:'',G:(Array.isArray(o.G)?o.G:[]).filter(i=>ID.test(i)).slice(-20),dag:String(o.dag||''),n:Number.isInteger(o.n)&&o.n>0?o.n:0,T:Object.fromEntries(Object.entries(o.T||{}).filter(([i,n])=>ID.test(i)&&Number.isInteger(n)).slice(-200)),
+  const rens=o=>o&&erTekst(o.w,300)&&['c','x'].includes(o.k)&&erTekst(o.mappe,2000)?{w:o.w,k:o.k,mappe:o.mappe,paa:o.paa===true,id:ID.test(o.id)?o.id:'',G:(Array.isArray(o.G)?o.G:[]).filter(i=>ID.test(i)).slice(-20),dag:String(o.dag||''),n:Number.isInteger(o.n)&&o.n>0?o.n:0,T:Object.fromEntries(Object.entries(o.T||{}).filter(([i,n])=>ID.test(i)&&Number.isInteger(n)).slice(-200)),
     H:(Array.isArray(o.H)?o.H:[]).filter(h=>h&&Number.isFinite(h.t)&&/^[a-z]{2,10}$/.test(h.s)).map(h=>({t:h.t,s:h.s,id:ID.test(h.id)?h.id:''})).slice(-60),V:(Array.isArray(o.V)?o.V:[]).filter(i=>ID.test(i)).slice(-50).map(id=>({s:'svar',id})),naa:null,S:null,grunn:'',gen:0,prov:0}:null;
-  try{for(const o of JSON.parse(fs.readFileSync(FIL,'utf8')).P){const p=rens(o);if(p)P.set(p.w,p)}}catch{}
-  const lagre=()=>{const ut=[...P.values()].map(({w,k,mappe,paa,maks,id,G,dag,n,T,H,V,naa,S})=>({w,k,mappe,paa,maks,id,G,dag,n,T,H,V:[...new Set([naa,S?.fra,...V].map(e=>e?.id).filter(Boolean))]}));fs.writeFileSync(FIL+'.tmp',JSON.stringify({P:ut}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL)};
+  // Hvor mye sjefen får bruke, per AI og på tvers av prosjektene: h prosent av hver grense spares til deg, og d oppgaver om dagen. f: fortsett av seg selv når grensen er nullstilt. N teller dagens oppgaver, og H er de den venter på deg for.
+  const W={c:{h:20,d:10},x:{h:20,d:10}},B={f:true,dag:'',N:{c:0,x:0},H:{c:false,x:false}},STOPP={c:null,x:null},hel=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+  const teller=()=>{if(B.dag!==dagen()){B.dag=dagen();B.N={c:0,x:0}}return B.N};
+  try{const J=JSON.parse(fs.readFileSync(FIL,'utf8')),b=J.B;for(const o of J.P){const p=rens(o);if(p)P.set(p.w,p)}
+    if(b&&typeof b==='object'){for(const k in W){const w=b.W?.[k];if(hel(w?.h,0,90))W[k].h=w.h;if(hel(w?.d,1,50))W[k].d=w.d;B.H[k]=b.H?.[k]===true;if(hel(b.N?.[k],0,1e4))B.N[k]=b.N[k]}B.f=b.f!==false;B.dag=String(b.dag||'')}
+    // Før 0.212.0 gjaldt taket ett prosjekt. Har du endret det, beholdes tallet, og dagens oppgaver telles fra det som skjedde i dag.
+    else{const M=J.P.map(o=>o?.maks).filter(n=>hel(n,1,50)&&n!==10);if(M.length)W.c.d=W.x.d=Math.max(...M);const t=new Date;t.setHours(0,0,0,0);teller();for(const p of P.values())for(const h of p.H)if(h.s==='oppgave'&&h.t>=+t&&h.id)B.N[h.id[0]]++}}catch{}
+  const lagre=()=>{const ut=[...P.values()].map(({w,k,mappe,paa,id,G,dag,n,T,H,V,naa,S})=>({w,k,mappe,paa,id,G,dag,n,T,H,V:[...new Set([naa,S?.fra,...V].map(e=>e?.id).filter(Boolean))]}));fs.writeFileSync(FIL+'.tmp',JSON.stringify({P:ut,B:{W,...B}}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL)};
   const skjedd=(p,s,id='')=>{p.H=[...p.H.slice(-59),{t:Date.now(),s,id}];lagre()},idag=p=>{if(p.dag!==dagen()){p.dag=dagen();p.n=0}return p.n};
   const lik=(a,b)=>{const n=x=>path.resolve(x).replace(/[\\/]+$/,''),r=d.win32?n(a).toLowerCase()===n(b).toLowerCase():n(a)===n(b);return r},inni=async(p,id)=>{const m=await A.mappe(id);return!!m&&lik(m,p.mappe)},erSjef=id=>[...P.values()].some(p=>p.id===id||p.G.includes(id));
   // Det som alltid er ditt valg. To lag: sjefen må selv si hva oppgaven rører ved (touches), og ordene her ser etter det samme. Ett treff er nok, og gjør bare at du blir spurt. Heller én gang for mye.
@@ -34,18 +40,22 @@ module.exports=d=>{
   const spor=(p,e,q,valg,f)=>{const g=p.gen;if(!p.id)return;p.S={fra:{s:'svar',id:e.id},bort:A.spor(p.id,q,valg,v=>{if(p.gen!==g)return;p.S=null;f(v);lagre();driv(p)})};skjedd(p,'spurte',e.id)};
   const gjor=(p,e,v)=>{
     if(v.s==='ferdig')return skjedd(p,'ferdig',e.id);if(v.s==='spor')return spor(p,e,v.q,v.valg,a=>{if(a!==null)p.V.unshift({s:'du',id:e.id,q:v.q,svar:a})});
-    const o={s:'oppgave',id:e.id,tekst:v.tekst,ny:v.ny},hvorfor=v.ditt||erDitt(v.tekst)?'The boss wants to send this. It may be something you should choose yourself.':!v.ny&&(p.T[e.id]||0)>=RUNDER?`This chat has had ${RUNDER} rounds without getting done. Send this too?`:idag(p)>=p.maks?`The boss has given ${p.maks} tasks today. Send this one too?`:'';
+    const o={s:'oppgave',id:e.id,tekst:v.tekst,ny:v.ny},hvorfor=v.ditt||erDitt(v.tekst)?'The boss wants to send this. It may be something you should choose yourself.':!v.ny&&(p.T[e.id]||0)>=RUNDER?`This chat has had ${RUNDER} rounds without getting done. Send this too?`:teller()[e.id[0]]>=W[e.id[0]].d?fullt(e.id[0]):'';
     if(!hvorfor)return void p.V.unshift(o);spor(p,e,`${hvorfor}\n\n${v.tekst}`,['Send it','Don’t send it'],a=>{if(a==='Send it')p.V.unshift({...o,ja:true});else if(a!==null&&a!=='Don’t send it')p.V.unshift({s:'du',id:e.id,q:hvorfor+'\n'+v.tekst,svar:a})});
   };
   const igjen=(p,ms=vent)=>{clearTimeout(p.ur);p.ur=setTimeout(()=>driv(p),ms);p.ur.unref?.()};
   // Hvor mye som er igjen av kvoten. Uten et abonnement betales hver melding, og det er penger: da går sjefen aldri. Kan den ikke leses, venter sjefen, og gir seg etter tre forsøk.
-  const kvote=async k=>{try{const g=(await d.grense())[k];if(g?.st==='ingen')return'perbruk';if(g?.st!=='ok')return null;return 100-Math.max(0,...g.w.filter(v=>!v[3]&&(!v[2]||v[2]>Date.now())).map(v=>v[1]))}catch{return null}};
-  const harKvote=async(p,k)=>{const n=await kvote(k);if(n===null){if(++p.prov>=3){p.grunn='kvoteukjent'}igjen(p,p.prov>=3?4*vent*20:4*vent);return false}p.prov=0;if(n==='perbruk'){p.grunn='perbruk';igjen(p,4*vent*20);return false}if(n<LITE){p.grunn='kvote';igjen(p,4*vent*20);return false}p.grunn='';return true};
+  // Begge vinduene må være på din side av streken. til er når det siste av dem nullstilles.
+  const kvote=async k=>{try{const g=(await d.grense())[k];if(g?.st==='ingen')return'perbruk';if(g?.st!=='ok')return null;const L=g.w.filter(v=>!v[3]&&(!v[2]||v[2]>Date.now())),over=L.filter(v=>100-v[1]<=W[k].h);return{nede:over.length>0,til:over.length&&over.every(v=>v[2]>0)?Math.max(...over.map(v=>v[2])):0}}catch{return null}};
+  const harKvote=async(p,k)=>{const n=await kvote(k);if(n===null){if(++p.prov>=3){p.grunn='kvoteukjent'}igjen(p,p.prov>=3?4*vent*20:4*vent);return false}p.prov=0;if(n==='perbruk'){p.grunn='perbruk';igjen(p,4*vent*20);return false}if(n.nede){if(!STOPP[k])STOPP[k]={t:Date.now(),til:n.til};else STOPP[k].til=n.til;if(!B.f&&!B.H[k]){B.H[k]=true;lagre()}p.grunn='kvote';p.hvem=k;igjen(p,4*vent*20);return false}STOPP[k]=null;if(B.H[k]){p.grunn='trykk';p.hvem=k;igjen(p,4*vent*20);return false}p.grunn='';return true};
+  const fullt=k=>`The boss has given ${NAVN[k]} ${W[k].d} task${W[k].d===1?'':'s'} today. Send this one too?`;
   async function driv(p){
     if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
       if(d.spiller())return igjen(p);if(!erMappe(p.mappe)){p.grunn='flyttet';return igjen(p,4*vent)}const e=p.V[0];
       if(e.s==='oppgave'){
         const k=e.id[0];if(!await harKvote(p,k)||!ok()||p.V[0]!==e)return;if(d.spiller())return igjen(p);
+        // Et annet prosjekt kan ha gitt den siste oppgaven imens.
+        if(!e.ja&&teller()[k]>=W[k].d){p.V.shift();return spor(p,e,`${fullt(k)}\n\n${e.tekst}`,['Send it','Don’t send it'],a=>{if(a==='Send it')p.V.unshift({...e,ja:true});else if(a!==null&&a!=='Don’t send it')p.V.unshift({s:'du',id:e.id,q:fullt(k)+'\n'+e.tekst,svar:a})})}
         // Prosjektet kopieres i git før hver oppgave, så alt kan hentes tilbake. Går det ikke, sendes ikke oppgaven før du har sagt ja til det.
         if(d.kopi!==undefined&&!e.utenKopi&&!(Date.now()-e.kopiT<6e4)){let f='';try{if(!d.kopi)throw Error('feil');const k=await d.kopi.kopier(p.mappe),M=k.U.filter(u=>!['lages','lenke'].includes(u[1])).map(u=>u[0]),s=JSON.stringify(M);e.kopiT=Date.now();
             // Noe ble ikke med. Har du sagt ja til akkurat det før, spørres du ikke igjen.
@@ -55,7 +65,7 @@ module.exports=d=>{
         idag(p);let st,til=e.id;p.ute=e.ny?'':e.id;try{if(e.ny){const r=await A.ny(k,p.mappe,oppgaven(e.tekst,e.ja),false);st=r.st;til=r.id||''}else st=await A.send(e.id,oppgaven(e.tekst,e.ja))}finally{p.ute=''}
         // Trykket du Stop mens den var på vei, stoppes den, og den står ikke som gitt.
         if(!ok()){if(st==='sender'&&til)A.stopp(til);return}
-        if(st==='opptatt'||st==='spill')return igjen(p);p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til);if(d.kopi)setTimeout(()=>d.kopi.pakk(p.mappe).catch(()=>{}),3e5).unref?.()}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
+        if(st==='opptatt'||st==='spill')return igjen(p);p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;teller()[k]++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til);if(d.kopi)setTimeout(()=>d.kopi.pakk(p.mappe).catch(()=>{}),3e5).unref?.()}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
       if(p.id&&A.travel(p.id))return igjen(p);if(!await harKvote(p,p.k)||!ok()||p.V[0]!==e)return;const x=e.s==='svar'?await A.siste(e.id):null;if(!ok()||p.V[0]!==e)return;p.V.shift();if(e.s==='svar'&&!x?.svar)return igjen(p,50);if(d.spiller()){p.V.unshift(e);return igjen(p)}
       p.naa=e;const t=teksten(p,e,x);let st;if(p.id)st=await A.igjen(p.id,t);else{const r=await A.ny(p.k,p.mappe,t,true);st=r.st;if(r.id){if(p.gen!==g){A.stopp(r.id);return}p.id=r.id;p.G=[...p.G.slice(-19),r.id]}}if(p.gen!==g)return;
       if(st==='sender'){skjedd(p,'ser',e.id);if(TIDLIG.delete(p.id))svarte(p,'ferdig')}
@@ -88,13 +98,17 @@ module.exports=d=>{
   const stans=p=>{p.gen++;p.paa=false;clearTimeout(p.ur);p.S?.bort();p.S=p.naa=null;p.V=[];p.grunn='';p.prov=0;if(p.id&&A.travel(p.id))A.stopp(p.id);if(p.ute){A.stopp(p.ute);p.ute=''}};
   const sett=async t=>{const o=JSON.parse(t);if(!erTekst(o.w,300))throw Error('EINVAL: project');const p=P.get(o.w);
     if(o.gjor==='stopp'){if(!p)return'borte';stans(p);skjedd(p,'stopp');return'ok'}
-    if(o.gjor==='maks'){if(!p||!Number.isInteger(o.maks)||o.maks<1||o.maks>50)throw Error('EINVAL: limit');p.maks=o.maks;lagre();return'ok'}
     if(o.gjor!=='velg'||!['c','x',''].includes(o.k))throw Error('EINVAL: boss');
     // «You» tar bort sjefen. Chatten den hadde, blir stående, og kan fortsatt bare lese.
     if(!o.k){if(p){stans(p);p.id='';p.T={};skjedd(p,'du')}return'ok'}
     const m=ID.test(o.fra)?await A.mappe(o.fra):'';if(!m||!erMappe(m))return'flyttet';if(!d.finnProgram(o.k==='c'?'claude':'codex'))return'uten';
     if(p&&p.paa&&p.k===o.k&&lik(p.mappe,m))return'ok';if(p)stans(p);const n=p||rens({w:o.w,k:o.k,mappe:m});if(n.k!==o.k||!lik(n.mappe,m))n.id='';n.k=o.k;n.mappe=m;n.T={};n.paa=true;P.set(o.w,n);skjedd(n,'start');return'ok'};
-  const vis=()=>JSON.stringify([...P.values()].map(p=>({w:p.w,k:p.k,paa:p.paa,maks:p.maks,n:p.dag===dagen()?p.n:0,id:p.id,ser:p.naa?.id||'',vent:p.V.length,V:p.V.map(e=>e.id),G:p.G,spor:!!p.S,grunn:p.paa&&d.spiller()&&p.V.length?'spill':p.grunn,H:p.H})));
+  const vis=()=>JSON.stringify([...P.values()].map(p=>({w:p.w,k:p.k,paa:p.paa,n:p.dag===dagen()?p.n:0,id:p.id,ser:p.naa?.id||'',vent:p.V.length,V:p.V.map(e=>e.id),G:p.G,spor:!!p.S,grunn:p.paa&&d.spiller()&&p.V.length?'spill':p.grunn,hvem:p.hvem||'',H:p.H})));
+  // Settings: nivået, streken, antallet og «Go on». Alle som venter, ser etter med en gang.
+  const videre=()=>{for(const p of P.values())if(p.V.length&&['kvote','trykk'].includes(p.grunn)){p.grunn='';igjen(p,50)}};
+  const bruk=()=>{const t=new Date;t.setHours(0,0,0,0);return JSON.stringify({W,f:B.f,N:teller(),H:B.H,S:STOPP,I:[...new Set([...P.values()].flatMap(p=>p.H.filter(h=>h.s==='oppgave'&&h.t>=+t&&h.id).map(h=>h.id)))]})};
+  const settBruk=t=>{const o=JSON.parse(t);if(o.gjor==='fortsett'){if(typeof o.f!=='boolean')throw Error('EINVAL: go on');B.f=o.f;if(o.f)B.H={c:false,x:false}}else{if(!['c','x'].includes(o.k))throw Error('EINVAL: AI');
+      if(o.gjor==='videre')B.H[o.k]=false;else{if(!hel(o.h,0,90)||!hel(o.d,1,50))throw Error('EINVAL: limit');W[o.k]={h:o.h,d:o.d}}}lagre();videre();return'ok'};
   const start=setTimeout(()=>{for(const p of P.values())driv(p)},d.start??2e4);start.unref?.();
-  return{LES:{'sjef:':vis,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'prosjektkopi:':hentKopi},_:{lesValg,erDitt,P}};
+  return{LES:{'sjef:':vis,'sjefbruk:':bruk,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'sjefbruk:':settBruk,'prosjektkopi:':hentKopi},_:{lesValg,erDitt,P}};
 };
