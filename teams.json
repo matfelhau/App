@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:51:14Z",
+ "updated": "2027-01-01T18:53:54Z",
  "teams": [
   {
    "id": "development",
@@ -606,11 +606,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Testing what Codex delivered on Windows",
-   "updated": "2027-01-01T18:51:10Z",
-   "next": "The next round for Codex",
+   "status": "waiting",
+   "doing": "Codex's work from today is checked and sent on. The next eight tasks are ready",
+   "updated": "2027-01-01T18:53:53Z",
+   "next": "MAYA gives Codex the first task when its test message is answered",
    "log": [
+    [
+     "working",
+     "Testing what Codex delivered on Windows",
+     "2027-01-01T18:51:10Z"
+    ],
     [
      "working",
      "Reading what Codex delivered today",
@@ -655,11 +660,6 @@
      "waiting",
      "All fixes from Codex are approved, a new round is ready",
      "2027-01-01T05:46:59Z"
-    ],
-    [
-     "working",
-     "Reviewing the fixes from Codex",
-     "2027-01-01T05:27:40Z"
     ]
    ]
   },
