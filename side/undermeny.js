@@ -46,7 +46,7 @@ const undKnapp=(p,x,ikon='',naa=undNaa(p))=>`<button data-do="${UNDER[p].gjor}" 
 // En side: navnet, pilen når den har undersider, og undersidene under. Er den foldet inn, er det navnet som er merket.
 function undRad([p,n,i],{tall='',merk=true}={}){
   const L=undListe(p),ut=L.length&&undApne.has(p),her=merk&&tkHer()===p,barn=her&&ut&&undNaa(p)!==null;
-  return`<div class="ml${L.length?' undp':''}"><a href="#${p}" data-nk="${p}" ${her&&!barn?'aria-current="page"':''} ${barn?'class="undher"':''}>${ic(i)}<span>${n}</span>${tall?`<small>${tall}</small>`:''}</a>${L.length?`<button class="undpil" data-do="undpil" data-id="${p}" data-nk="pil-${p}" aria-expanded="${!!ut}" aria-label="Pages in ${n}">${ic('chevron-right')}</button><div class="undl${ut?' undut':''}"><div role="group" aria-label="${n}">${L.map(x=>undKnapp(p,x)).join('')}</div></div>`:''}</div>`;
+  return`<div class="ml${L.length?' undp':''}"><a href="#${p}" data-nk="${p}" ${her&&!barn?'aria-current="page"':''} ${barn?'class="undher"':''}>${ic(i)}<span>${n}</span>${tall?`<small>${tall}</small>`:''}${gkfMerke(p)}</a>${L.length?`<button class="undpil" data-do="undpil" data-id="${p}" data-nk="pil-${p}" aria-expanded="${!!ut}" aria-label="Pages in ${n}">${ic('chevron-right')}</button><div class="undl${ut?' undut':''}"><div role="group" aria-label="${n}">${L.map(x=>undKnapp(p,x)).join('')}</div></div>`:''}</div>`;
 }
 // AI og Music er alene i sin del, så der står undersidene rett i kolonnen, med ikoner. Oversikten er den første av dem.
 const UNDIKON={ai:k=>AIFANER[k][1],musikk:k=>({muover:'layout-dashboard',muart:'mic-vocal',musang:'music',musjang:'tag',muhist:'history',mulister:'list'})[k]};
