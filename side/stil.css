@@ -1815,4 +1815,9 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(max-width:600px){.ss button{justify-content:center;text-align:center}}
 /* Mens dataene leses etter start (lesInn i tegning.js). Tar det over fire sekunder, sier feltet nederst til venstre hva det venter på. */
 body.lesinn :is(#head,#view,#slin .slav){visibility:hidden}body.lesinn #head h1{visibility:visible}
+/* Settings og artistsiden har tittelen sin i innholdet, og det er skjult nå. */
+body.lesinn #head{display:flex!important}
+/* Sirkelen ved tittelen toner inn når lesingen tar over halvannet sekund. Den er det eneste tegnet i små vinduer, der feltet nederst ikke er med. */
+body.lesinn #head h1 .aysp{width:18px;height:18px;margin-left:12px;vertical-align:baseline;animation:lesvis .4s 1.5s both}@keyframes lesvis{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){body.lesinn #head h1 .aysp{animation:aysp 1.2s linear infinite,lesvis .4s 1.5s both}}
 body.lesinn #track{animation:lesinn 4s step-end}@keyframes lesinn{from{visibility:hidden}}
