@@ -101,6 +101,6 @@ let bliRed=false;
 function forsiden(){
   bliMerk(heVis,oppRed&&bliRed);bliRed=oppRed; // I Edit flytter du delene selv, og da følger ikke siden etter.
   if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),u.h,u.t,u.u]}
-  const h=dlrRad()+nxtFelt()+naaLinje()+oppBygg();
+  const h=dlrRad()+nxtFelt()+oppBygg();
   return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),`<span class="dli">${esc(dagLinje())}</span>`];
 }

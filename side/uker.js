@@ -1,6 +1,6 @@
 /* Sessions: én linje per dag, samlet i uker under samme klokke, og en kurve med måneder å hoppe til. Settes inn foran app.js av build.py. */
 // apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned, 'aar' et år, 'lengst' de lengste og 'alle' tabellen.
-let apen=null,valgteS=[],gApen=false,delV='',oktV='';
+let apen=null,valgteS=[],gApen=false,gvSok='',delV='',oktV='';
 // Denne uka og forrige står åpne, og eldre uker er én linje. ukeOp er det du har åpnet og lukket selv, og ukeKun uka du ble sendt til fra et annet sted.
 let ukeOp=new Map,ukeKun='';
 const ukeErOp=u=>ukeOp.has(u)?ukeOp.get(u):ukeKun?u===ukeKun:dagerSiden(u)<14,ukeBare=k=>{ukedagV=null;if(k)ukeVis='';ukeOp=new Map;ukeKun=k?mandag(+from(k)):''};
@@ -73,7 +73,7 @@ const mkey=t=>key(t).slice(0,7),mnavn=(k,o)=>fmt(from(k+'-01'),o);
 let MSUM=new Map;
 function spillVelger(S){
   const T=new Map;for(const x of S)T.set(x.n,(T.get(x.n)||0)+x.m);const R=rank(T);if(!R.length)return'';const navn=valgteS.length?valgteS.length===1?esc(vis(valgteS[0])):valgteS.length+' games':'All games',tid=!delV?'':delV.includes('-')?delNavn():DELER.find(d=>d[0]===delV)[1];
-  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${navn}</span>${tid?`<span class="gvt">${tid}</span>`:''}${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="What to show"><h6>Time of day</h6>${delVelger()}${oktV?'':`<h6>Weeks as</h6>${ukevVelger()}`}<h6>Games</h6><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
+  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${navn}</span>${tid?`<span class="gvt">${tid}</span>`:''}${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="What to show">${R.length>VSMIN?`<label class="vsq gvq">${ic('search')}<input id="gvsok" type="text" class="in" value="${esc(gvSok)}" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games"></label><p class="m gvtom" hidden></p>`:''}<h6>Time of day</h6>${delVelger()}${oktV?'':`<h6>Weeks as</h6>${ukevVelger()}`}<h6>Games</h6><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
 }
 function oktside(){
   bliMerk([oktV,mnd,ukeVis,ukedagV??'',!!svUt,valgteS,delV].join('|'));
@@ -90,10 +90,16 @@ function tilbakeLinje(){
 addEventListener('scroll',tilbakeLinje,{capture:true,passive:true});
 const tilTopp=()=>{scrollTo({top:0,behavior:'smooth'});$('main').scrollTo({top:0,behavior:'smooth'})};
 const velgSpill=n=>{valgteS=n?[n]:[];shown=30;gApen=false;ukeBare('')};
-const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;draw()},
-  gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
+const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;gvSok='';draw();if(gApen)$('gvsok')?.focus({preventScroll:true})},
+  gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();gvFinn();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
   dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();oktSyn(document.querySelector(`.ur[data-id="${k}"]`));document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
   tilidag:()=>{mnd='';oktV='';ukeBare('');apen='';oktMrk='';shown=30;draw();tilTopp();document.querySelector('.ur[data-do=dag]')?.focus({preventScroll:true})}};
+// Søket i menyen skjuler alt annet enn spillene som passer, med samme treff som i de andre listene. Enter velger det første.
+function gvFinn(){
+  const l=document.querySelector('.gvl'),q=gvSok.trim(),t=l?.querySelector('.gvtom');if(!t)return;let n=0;for(const b of l.querySelectorAll('[data-do=gta]')){const ja=!q||!!b.dataset.id&&vsRang(b.querySelector('.el').textContent,q.toLowerCase())<9;b.hidden=!ja;if(ja)n++}l.classList.toggle('sokt',!!q);t.hidden=n>0;t.textContent=n?'':`Nothing matches “${q}”.`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='gvsok'){gvSok=e.target.value;gvFinn()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='gvsok'&&e.key==='Enter'&&gvSok.trim()){e.preventDefault();document.querySelector('.gvl [data-do=gta]:not([hidden])')?.click()}});
 document.addEventListener('click',e=>{if(gApen&&!e.target.closest?.('.gvw')){gApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gApen){gApen=false;draw();$('gvelg')?.focus()}});
 addEventListener('hashchange',()=>{gApen=false;rettV='';slettet=null});

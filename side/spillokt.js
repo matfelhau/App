@@ -1,6 +1,6 @@
 /* Siden for et spill: månedene over øktene, de tre øktene som skilte seg ut, dagen som en stripe ved peking, og prestasjonene måned for måned. Settes inn foran start.js av build.py. */
 // sgMndV er '' (søyler øverst) eller 'liste' (til høyre). Valget huskes. sgMndN er måneden det ble hoppet til.
-let sgMndV='',sgMndN='';try{if(localStorage.getItem('altmulig-sgmnd')==='liste')sgMndV='liste'}catch{}
+let sgMndV='',sgMndN='',sgMndAlt=false;try{if(localStorage.getItem('altmulig-sgmnd')==='liste')sgMndV='liste'}catch{}
 const SGOKT=40,sgMndTittel=(k,m='long')=>fmt(from(k+'-01'),{month:m,...(k.startsWith(iAar())?{}:{year:'numeric'})}),sgSynlige=S=>[...S].reverse().slice(0,SGOKT*(sgAlleOkter+1));
 // Månedene fra den første økta til den siste, også dem uten spilling.
 function sgMnder(S){const M=new Map;if(!S.length)return M;const F=S.map(o=>key(o.s).slice(0,7)).sort();for(let k=F[0];k<=F.at(-1);k=mndFlytt(k,1))M.set(k,{n:0,m:0,L:[]});for(const o of S){const m=M.get(key(o.s).slice(0,7));m.n++;m.m+=o.m;m.L.push(o)}return M}
@@ -18,7 +18,9 @@ const sgMndKnapp=S=>sgMnder(S).size>1?`<span class="sgmv">${ssg('sgmndv',sgMndV,
 function sgOktfane(x,S,H=S){
   const vis=new Set(sgSynlige(S)),M=sgMnder(S),maks=Math.max(1,...S.map(o=>o.m)),K=[...M],topp=Math.max(1,...K.map(([,m])=>m.m)),E=[...H].sort((a,b)=>a.s-b.s),valgt=M.has(sgMndN)?sgMndN:K.at(-1)?.[0];
   const knapp=(k,m,inn)=>`<button data-do="sgmndhopp" data-id="${k}" ${k===valgt?'aria-current="true"':''} ${m.n?'':'disabled'} aria-label="${sgMndTittel(k)}, ${m.n?dur(m.m):'not played'}">${inn}</button>`;
-  const soyler=K.length<2?'':`<section class="sgms"><nav aria-label="Months">${K.map(([k,m])=>knapp(k,m,`<i><s style="height:${m.n?Math.max(4,m.m/topp*100).toFixed(1):0}%"></s></i><b>${fmt(from(k+'-01'),{month:'short',...(K[0][0].slice(0,4)!==K.at(-1)[0].slice(0,4)&&(k===K[0][0]||k.endsWith('-01'))?{year:'numeric'}:{})})}</b><span>${m.n?tt(m.m):''}</span>`)).join('')}</nav></section>`;
+  // Så mange måneder som får plass på én linje, de siste. Resten ligger bak knappen.
+  const pl=Math.max(4,Math.floor(($('main').clientWidth-44)/60)),KV=sgMndAlt?K:K.slice(-pl),KF=KV[0]?.[0];
+  const soyler=K.length<2?'':`<section class="sgms${sgMndAlt&&K.length>pl?' alle':''}"><nav aria-label="Months">${KV.map(([k,m])=>knapp(k,m,`<i><s style="height:${m.n?Math.max(4,m.m/topp*100).toFixed(1):0}%"></s></i><b>${fmt(from(k+'-01'),{month:'short',...(K[0][0].slice(0,4)!==K.at(-1)[0].slice(0,4)&&(k===KF&&!k.endsWith('-12')||k.endsWith('-01'))?{year:'numeric'}:{})})}</b><span>${m.n?tt(m.m):''}</span>`)).join('')}</nav>${K.length>pl?`<button class="bt" data-do="sgmndalt" aria-expanded="${sgMndAlt}">${sgMndAlt?'Show fewer':`Show all ${K.length} months`}</button>`:''}</section>`;
   const liste=K.length<2?'':`<nav class="sgml" aria-label="Months in a list">${[...K].reverse().filter(([,m])=>m.n).map(([k,m])=>knapp(k,m,`<b>${sgMndTittel(k)}</b><span>${tt(m.m)}</span>`)).join('')}</nav>`;
   const rad=o=>`<button data-do="eogaa" data-id="${mid(o)}" data-sgo="${mid(o)}"><b>${fmt(o.s,{weekday:'short',...SH}).replace(',','')}</b><span class="m">${klok(o.s)} to ${pagar(o)?'now':klokE(o)}</span><span class="m el">${esc(o.k||'')}</span><span class="bar"><i style="width:${o.m/maks*100}%"></i></span><b>${dur(o.m)}</b></button>`;
   const del=[...K].reverse().map(([k,m])=>[k,m,m.L.filter(o=>vis.has(o)).reverse()]).filter(q=>q[2].length).map(([k,m,L])=>{const R=H===S?sgMerkede(m.L,E):[];return`<section data-sgmnd="${k}">${hdr(sgMndTittel(k),`${dur(m.m)} in ${fl(m.n,'session')}`)}${R.length?`<div class="sgmk3">${R.map(([o,i,t,v])=>`<button data-do="eogaa" data-id="${mid(o)}" data-sgo="${mid(o)}"><span>${ic(i)}${t}</span><strong>${v}</strong><span>${fmt(o.s,{weekday:'long',...SH}).replace(',','')}</span></button>`).join('')}</div>`:''}<div class="sgol">${L.map(rad).join('')}</div></section>`}).join('');
@@ -49,12 +51,12 @@ function prTitt(id){
   return boksTopp(prIkon(o),esc(o.n),klok(o.t),`${dur((t-s.s)/6e4)} into a session of ${dur((s.e-s.s)/6e4)}`)+`<div class="spstr prds" style="--q:${spillfarge(s.n)}"><i class="na" style="left:0;width:100%"></i><u style="left:${p.toFixed(1)}%">${prIkon(o)}</u></div><div class="sgdk"><span>${klok(s.s)}</span><span>${pagar(s)?'now':klokE(s)}</span></div>`;
 }
 TITT.unshift(['[data-sgo]',0,e=>sgDagTitt(e.dataset.sgo),e=>'sgo'+e.dataset.sgo+e.parentElement.className],['.prl [data-prid]',0,e=>{setTimeout(prIkoner);return prTitt(e.dataset.prid)},e=>'pr'+e.dataset.prid]);
-addEventListener('hashchange',()=>{sgMndN='';prMnd.clear()});
+addEventListener('hashchange',()=>{sgMndN='';sgMndAlt=false;prMnd.clear()});
 // Måneden du har rullet til, er merket. Det gjøres uten å tegne siden på nytt.
 // Etter et hopp gjelder måneden du trykket på, til du ruller selv, for de eldste kan ikke komme helt opp.
 let sgRull=0,sgHopp=false;for(const t of['wheel','touchmove','pointerdown','keydown'])document.addEventListener(t,()=>{sgHopp=false},{capture:true,passive:true});
 document.addEventListener('scroll',e=>{if(sgRull||sgHopp||!document.querySelector('.sgomr'))return;sgRull=requestAnimationFrame(()=>{sgRull=0;const D=[...document.querySelectorAll('[data-sgmnd]')],topp=document.body.classList.contains('own')?$('main').getBoundingClientRect().top:0,d=D.findLast(d=>d.getBoundingClientRect().top<=topp+90)||D[0];if(!d||d.dataset.sgmnd===sgMndN)return;sgMndN=d.dataset.sgmnd;for(const b of document.querySelectorAll('[data-do=sgmndhopp]'))b.dataset.id===sgMndN?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')})},true);
-const SGODO={sgmndv:v=>{sgMndV=v;osHusk('sgmnd',v||'soyler');draw()},prmnd:k=>{const b=document.querySelector(`[data-do=prmnd][data-id="${k}"]`);prMnd.set(k,b?.getAttribute('aria-expanded')!=='true');draw();document.querySelector(`[data-do=prmnd][data-id="${k}"]`)?.focus({preventScroll:true})},
+const SGODO={sgmndalt:()=>{sgMndAlt=!sgMndAlt;draw()},sgmndv:v=>{sgMndV=v;osHusk('sgmnd',v||'soyler');draw()},prmnd:k=>{const b=document.querySelector(`[data-do=prmnd][data-id="${k}"]`);prMnd.set(k,b?.getAttribute('aria-expanded')!=='true');draw();document.querySelector(`[data-do=prmnd][data-id="${k}"]`)?.focus({preventScroll:true})},
   // Er måneden ikke tegnet ennå, tegnes nok økter til at den er med.
   sgmndhopp:k=>{sgMndN=k;sgHopp=true;const n=sideFor(medNavn(sideNavn)),S=sgUtvalgt(maalteOkter().filter(s=>s.n===n&&s.m>=1).sort((a,b)=>a.e-b.e));while(!sgSynlige(S).some(o=>key(o.s).startsWith(k))&&SGOKT*(sgAlleOkter+1)<S.length)sgAlleOkter++;draw();document.querySelector(`[data-sgmnd="${k}"]`)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 // Går du med Tab til en fane som ligger bak knappen til høyre, rulles raden så hele fanen vises.

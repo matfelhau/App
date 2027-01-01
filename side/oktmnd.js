@@ -55,6 +55,6 @@ function lengsteSide(L){
 }
 // Det du åpner, ruller fram, så du ser hvor på siden det ligger.
 const oktSyn=(e,block='nearest')=>e?.scrollIntoView({block,behavior:glRolig()?'instant':'smooth'});
-const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
+const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
   mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();oktSyn(document.querySelector('.mdd'))},
   langmer:()=>{langN+=3;draw()},oktlang:id=>{const x=merkOkt(id);if(!x)return;const G=valgteS;UDO.ukokt(key(x.s));valgteS=G;oktMrk=id;draw()}};

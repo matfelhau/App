@@ -50,10 +50,17 @@ function radTitt(n){
 }
 TITT.push(['button.kf',150,e=>tallTitt(e.dataset.id),e=>'tall'+e.dataset.id],['.prk [data-prikk]',0,e=>prikkTitt(+e.dataset.prikk),e=>'prikk'+e.dataset.prikk],['.dgr .mu>div[data-mest]',250,e=>oppRed||$('smeny')?'':radTitt(e.dataset.mest),e=>'mest'+e.dataset.mest,true]);
 /* ---------- Økta i grafen ---------- */
-// Trykk på et farget felt viser økta. Utenfor feltene velger trykket timen, som før.
+// Trykk på en økt under søylene, eller på et farget felt i grafen, viser økta, og der kan du si hva du gjorde.
 function oktBoks(e,s){
-  const går=playing()?.n===s.n&&s===gameSess().at(-1),A=gameSess().filter(x=>x.n===s.n&&x!==s).map(x=>x.m),kl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),m=går?Math.max(s.m,nowMin()):s.m;
-  tittVis(e,'okt'+s.s,`<h6 class="oh">${ico(s.n)}${esc(vis(s.n))}</h6>${ttL('Started',(key(s.s)===key(dayAt(dagK()))?'':fmt(s.s,{weekday:'short'})+' ')+kl(s.s))}${går?'':ttL('Ended',kl(s.e))}${ttL(går?'So far':'Played',dur(m))}${A.length>=3?ttL('Usually',dur(add(A)/A.length)):''}${ttL('Longest ever',dur(Math.max(m,...A)))}${aiOrd(s)}${TTHR}<button class="lenk" data-do="oktdag" data-id="${key(s.s)}">Open in Sessions</button>`,true);
+  const går=pagar(s),A=gameSess().filter(x=>x.n===s.n&&x!==s).map(x=>x.m),m=går?Math.max(s.m,nowMin()):s.m,dag=t=>key(t)===key(dayAt(dagK()))?'':fmt(t,{weekday:'short'})+' ',p=oktPlass(s);
+  tittVis(e,'okt'+s.s,`<div class="dsyb">${ico(s.n)}<div><b class="el" title="${esc(vis(s.n))}">${esc(vis(s.n))}</b><span class="m">${går?`Since ${dag(s.s)}${klok(s.s)}`:`${dag(s.s)}${klok(s.s)} to ${dag(s.e)}${klok(s.e)}`}, ${dur(m)}</span></div></div>${merkRad(s)}<div class="dsyt">${p&&!går?`<p class="${/longest this month$/i.test(p)?'up9':'m'}">${p}</p>`:''}${A.length>=3?ttL('Usually',dur(add(A)/A.length)):''}${ttL('Longest ever',dur(Math.max(m,...A)))}${aiOrd(s)}</div><button class="lenk" data-do="eogaa" data-id="${mid(s)}">Open the session</button>`,true);
+}
+// Tegnes siden på nytt mens boksen er oppe, tegnes boksen også. Husk den når et vindu åpnes fra den, så den er der igjen etterpå.
+let oktBoksId='';
+const oktBoksHusk=()=>{oktBoksId=tittFast&&/^okt\d/.test(tittVed)?tittVed:''};
+function oktBoksNy(){
+  if(tittFast&&tittVed)oktBoksHusk();const id=oktBoksId;oktBoksId='';if(!id||page!=='oversikt')return;
+  const e=document.querySelector(`.dgr .dsyo[data-s="${id.slice(3)}"],.dgr .spf[data-s="${id.slice(3)}"]`),s=e&&gameSess().find(x=>x.s===+e.dataset.s&&x.n===e.dataset.n);s?oktBoks(e,s):tittBort();
 }
 const spfVed=x=>{let b=null,av=8;for(const e of document.querySelectorAll('.dgr .spf')){const r=e.getBoundingClientRect(),d=x<r.left?r.left-x:x>r.right?x-r.right:0;if(d<av&&(d===0||r.width<10)){b=e;av=d;if(!d)break}}return b};
 document.addEventListener('click',e=>{if(!e.clientX||!e.target.closest?.('.dgr .col'))return;const f=spfVed(e.clientX),s=f&&gameSess().find(x=>x.s===+f.dataset.s&&x.n===f.dataset.n);if(!s)return;e.stopPropagation();e.preventDefault();oktBoks(f,s)},true);
