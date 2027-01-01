@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:34:44Z",
+ "updated": "2027-01-01T21:34:52Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Sending fixes for the January game updates to each team",
-   "updated": "2027-01-01T21:34:43Z",
+   "status": "waiting",
+   "doing": "Waiting for new answers to check and the next version to measure",
+   "updated": "2027-01-01T21:34:52Z",
    "log": [
+    [
+     "working",
+     "Sending fixes for the January game updates to each team",
+     "2027-01-01T21:34:43Z"
+    ],
     [
      "working",
      "Testing the January game updates before they arrive",
@@ -294,11 +299,6 @@
      "working",
      "Checking 28 new game codes against their sources",
      "2027-01-01T19:54:30Z"
-    ],
-    [
-     "working",
-     "Measuring every page before the next version",
-     "2027-01-01T19:30:08Z"
     ]
    ]
   },
