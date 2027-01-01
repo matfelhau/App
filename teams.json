@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T16:51:23Z",
+ "updated": "2027-01-01T17:20:29Z",
  "teams": [
   {
    "id": "development",
@@ -185,9 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "The Codes page is ready for your choice",
-   "updated": "2027-01-01T15:16:33Z",
+   "doing": "Waits for pictures of the Codes page",
+   "updated": "2027-01-01T17:20:27Z",
    "log": [
+    [
+     "waiting",
+     "The Codes page is ready for your choice",
+     "2027-01-01T15:16:33Z"
+    ],
     [
      "idle",
      "Checked the answers on Ideas. Nothing new today",
@@ -232,11 +237,6 @@
      "waiting",
      "A sketch of a quiet project page is ready",
      "2027-01-01T06:42:25Z"
-    ],
-    [
-     "idle",
-     "Music in Game Market goes to building",
-     "2027-01-01T06:34:33Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
