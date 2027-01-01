@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:28:38Z",
+ "updated": "2027-01-01T18:34:22Z",
  "teams": [
   {
    "id": "development",
@@ -127,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "idle",
-   "doing": "Checked the faster start",
-   "updated": "2027-01-01T18:28:37Z",
+   "doing": "Checked clips and character pages",
+   "updated": "2027-01-01T18:34:22Z",
    "next": "Codes page",
    "log": [
+    [
+     "idle",
+     "Checked the faster start",
+     "2027-01-01T18:28:37Z"
+    ],
     [
      "idle",
      "Approved 0.214.1",
@@ -175,11 +180,6 @@
      "working",
      "Testing Claude in the cloud as boss before 0.213.0 goes out",
      "2027-01-01T11:51:06Z"
-    ],
-    [
-     "working",
-     "Checking 0.213.0 before release",
-     "2027-01-01T10:59:42Z"
     ]
    ]
   },
