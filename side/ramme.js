@@ -28,8 +28,9 @@ function likGjor(a,b){
   while(a.childNodes.length>N.length)a.lastChild.remove();
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
+const faneNk=()=>page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';
 function huskFane(){
-  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
+  const f=faneNk();if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f.split('~')[0])){const[m,...g]=f.split('~'),v=g.join('~');if(aiFane===m&&aiValgt===v)return;if(v||AIMENY.includes(m)){aiFane=m;aiValgt=v}else aprInn(m)}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else if(f.startsWith('cm-')){if(cmVis===f.slice(3))return;cmVis=f.slice(3)}else if(f.startsWith('pq-')){if(pqVis===f.slice(3))return;pqVis=f.slice(3)}else return;if(samme)draw()});

@@ -186,12 +186,13 @@ function glOkt(F,nye){
 const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.dataset.uke||'');
 // Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
-let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if(glNed&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
+let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;if(tgMaal!==null)return tgNed();scrollTo(0,0);$('main').scrollTo(0,0)};
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
+const glSlutt=r=>{glVar={h:glHer(),b:bpan};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
-  if(glRolig()){const r=glTegn(tegn);glVar={h:glHer(),b:bpan};return r}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
-  const r=glTegn(tegn);if(F)try{glEtter(F)}catch{}glVar={h:glHer(),b:bpan};return r;
+  if(glRolig()){const r=glTegn(tegn);return glSlutt(r)}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=k.parentElement?.querySelector('[data-do]')?.dataset.do||''}catch{F=null}
+  const r=glTegn(tegn);if(F)try{glEtter(F)}catch{}return glSlutt(r);
 }
 /* ---------- Det som kommer og går uten at siden tegnes ---------- */
 const GLBOKS='#smeny,#mpop,#bfil';
