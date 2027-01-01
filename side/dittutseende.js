@@ -20,7 +20,7 @@ function ylSett(e,v){
 function ylBruk(v){
   const n=ylVanlig(),S=(k,x,std)=>{if(x===std)delete store[k];else store[k]=x};S('farge',v.farge,n.farge);S('ramme',v.ramme,ylRamme(v.farge));S('hjorne',v.hjorne,n.hjorne);S('storetall',v.tall,n.tall);S('meny',v.meny,n.meny);
   if(v.tekst)S('tekst',v.tekst,'n');if(v.bilder)osSett(v.bilder);
-  if(erKveld()){if(v.theme!=='dark'){store.morktV=v.theme;store.morktTil=kveldSlutt()}}else{delete store.morktV;delete store.morktTil}store.theme=v.theme;look();if(loaded)save();
+  if(erKveld()&&v.theme!=='dark'){store.morktV=v.theme;store.morktTil=kveldSlutt()}else{delete store.morktV;delete store.morktTil}store.theme=v.theme;look();if(loaded)save();
 }
 function renskLooks(s){
   if(s.hjorne!==undefined&&ylMellom(s.hjorne,0,8,null)===null)delete s.hjorne;if(s.storetall!==undefined&&ylMellom(s.storetall,85,120,null)===null)delete s.storetall;if(s.ramme!==undefined&&!YLRAMME.some(r=>r[0]===s.ramme))delete s.ramme;
