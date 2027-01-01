@@ -3,7 +3,7 @@
 // beP=[{c, x, t}]: id-ene til de to og når du spurte. Mangler den ene, startet den aldri.
 let beP=[],beHenter=false,beFane='c',beGaar=false;const beD=new Map,beTekst=new Map;
 const beId=/^[cx][0-9a-f]{12}$/,beAdr=t=>'ai/b'+t,beT=()=>page==='ai'?+(/^#ai\/b(\d{10,16})$/.exec(location.hash)?.[1]||0):0,beHer=()=>{const t=beT();return t?beP.find(p=>p.t===t)||null:null},beI=id=>beP.find(p=>p.c===id||p.x===id);
-function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id)}
+function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id);for(const t of beTekst.keys())if(Date.now()-t>6e4&&!beP.some(p=>p.t===t))beTekst.delete(t)}
 /* ---------- Hvordan det går ---------- */
 const beSvar=d=>(d?.S||[]).filter(m=>m[0]==='c'),beOver=d=>['ferdig','feil','stoppet','angret'].includes(d?.send?.st),beTok=d=>{const a=d.S.find(m=>m[0]==='m')?.[2],b=beSvar(d).at(-1)?.[2],s=Math.round((b-a)/1e3);return!(a&&b&&s>0)?'Done':s<60?`Took ${s} s`:`Took ${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
 // les, skriv, spor, ferdig eller stopp. Det første som leses, kan mangle svaret på om den er i gang. Da venter vi.

@@ -1,7 +1,7 @@
 // node side/aibryter-test.js. En eldre økt og en forsinket lesing, ingen filer fra AI-programmer.
 const fs=require('node:fs'),a=require('node:assert/strict'),kode=fs.readFileSync(__dirname+'/ailogg.js','utf8');
 async function prøv(valg,feil=false,slettet=false){
-  const t=1797866400000,k='2026-12-21',id='c123456abcdef',store={days:{},aiforav:1,ailogg2:1,ailogg3:1,ailogg4:1,ailogg5:1,ailogg6:1,ailogg7:1,ailest:t},logg=[];
+  const t=1797866400000,k='2026-12-21',id='c123456abcdef',store={days:{},aiforav:1,ailogg2:1,ailogg3:1,ailogg4:1,ailogg5:1,ailogg6:1,ailogg7:1,ailogg8:1,ailest:t},logg=[];
   if(slettet)store.aislett={c:t+86400000};
   let frigi;const vent=new Promise(ok=>frigi=ok);
   const h={store,key:n=>n===t+86400000?'2026-12-22':'2026-12-28',loggObj:x=>x&&typeof x==='object',has:Object.hasOwn,

@@ -64,10 +64,5 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
 const YTDO={ytdag:i=>{ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
-// Åpner du et spill herfra og går tilbake, står siden som du forlot den: dagen, hele listen og stedet. Kommer du hit fra menyen, begynner den på i dag. oktNk og oktNokkel (oktpek.js) er plassen i historikken du forlot, og den du er på.
-const ytSteder=new Map;
-addEventListener('hashchange',e=>{
-  const fra=new URL(e.oldURL||location.href).hash,til=location.hash;if(fra===til)return;
-  if(fra==='#ytelse'&&page==='ytelse'&&oktNk)ytSteder.set(oktNk,[key(dayAt(ytDag)),ytAlle,faRuller().scrollTop]);ytDag=0;ytAlle=false;ytPek=null;
-  const s=til==='#ytelse'&&ytSteder.get(oktNokkel());if(!s)return;ytDag=s[0]===key(dayAt(1))?1:0;ytAlle=s[1];if(s[2])setTimeout(()=>{if(page==='ytelse')faRuller().scrollTo({top:s[2],behavior:'instant'})});
-});
+// Kommer du hit fra menyen, begynner siden på i dag. Går du tilbake hit, står dagen, listen og stedet som du forlot dem (sted.js).
+addEventListener('hashchange',()=>{ytDag=0;ytAlle=false;ytPek=null});

@@ -84,7 +84,9 @@ async function aiTell(){
   // Dager der økta bare hadde én melding, manglet. De hentes én gang fra loggene som finnes (store.ailogg6).
   if(!store.ailogg6){store.ailogg6=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
   // Oppgavene AI-en ble ferdig med, commits og ventetiden kom senere. De hentes én gang fra loggene som finnes (store.ailogg7).
-  if(!store.ailogg7){store.ailogg7=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
+  if(!store.ailogg7){store.ailogg7=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}
+  // Fra 0.215.0 telles også meldingene du sender mens Claude Code jobber, så loggene leses på nytt én gang.
+  if(!store.ailogg8){store.ailogg8=1;if(store.ailest){store.ailogg2=2;store.ailest=undefined}dirty=true}let mer=false,lest=false;const st=store,valgt=aiForValg;
   if(store.ailest>Date.now()){store.ailest=undefined;dirty=true}
   try{const o=JSON.parse(await desk.fs.readFile('ailogg:'+(store.ailest||'')+soneListe()));if(st===store&&valgt===aiForValg&&o.st==='ok'){lest=true;const e=aiTaTelling(o),vent=o.vent&&++aiVentet<4;if(!o.vent)aiVentet=0;if(!vent&&Number.isSafeInteger(o.til)&&o.til>(store.ailest||0)){store.ailest=Math.min(o.til,Date.now());dirty=true}if(e){dirty=true;if(page==='ai')soft()}mer=!vent&&o.mer===true&&(o.L||[]).length>0;if(vent)lest=false}}catch{}finally{aiTeller=false}
   // Et gammelt svar må ikke flytte leseposisjonen etter at bryteren nullstilte den.

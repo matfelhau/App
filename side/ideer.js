@@ -11,7 +11,7 @@ const IDEPAN=/^https:\/\/claude\.ai\/[\w\/.?=&%#-]{4,300}$/;function renskIde(s)
 const ideP=()=>pjsI()?pjsProsjekt():null,ideHarSvart=x=>!x.s?'vent':['yes','a','b','both'].includes(x.s.v)?'yes':x.s.v,ideNokkel=x=>ideP()?.w+'|'+x.id,ideTekst=x=>IDEUTK.get(ideNokkel(x))??x.s?.k??'';
 const ideI=l=>{const L=(IDX.get(ideP()?.w)?.L||[]).filter(x=>ideHarSvart(x)===l);return l==='vent'?L:L.sort((a,b)=>(a.st?.v==='done')-(b.st?.v==='done')||b.s.t-a.s.t)},ideNaa=()=>{const L=ideI('vent');return L.find(x=>x.id===ideId)||L[0]||null};
 // Tegnes ikke på nytt mens du skriver en kommentar.
-const ideRolig=()=>['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
+const ideRolig=()=>aiMusa()||['iqk','iqom','miegen','milenke'].includes(document.activeElement?.id);
 /* ---------- Mappene ---------- */
 // IDEMAPPE={prosjekt: en økt der mappen finnes, eller '' når mappen er borte}. Bare visningen: idéer, svar, timer og filer røres aldri. Uten svar vises prosjektet som før.
 // Hvilke mapper som var borte, huskes til neste start (sist.js). Ellers sto de i menyen i et halvt sekund hver gang, og forsvant.
@@ -77,12 +77,15 @@ function ideJobbLinje(w){
   return`<div class="iqj" role="status">${k==='jobb'?aySpinn:ic(j.k==='c'?'logo-claude':'logo-codex')}<span>${k==='tom'?`${n} stopped without any new ideas`:k==='vent'?`${n} needs an answer from you`:`${n} is finding ideas for ${esc(aprNavn(w))}`}</span>${k==='jobb'&&m?`<span class="m">${m} min</span>`:''}<button class="bt" data-do="acapne" data-id="${j.id}">Open the chat</button>${k==='tom'?`<button class="bt ikon" data-do="iqlukk" aria-label="Close" title="Close">${ic('x')}</button>`:''}</div>`;
 }
 // Bildene hentes ett om gangen når de vises, og de siste 30 beholdes. Appen slipper bare bilder som data:, aldri blob:.
-const ideBilderBort=()=>IDEBI.clear();
+// Er listen endret, hentes bildene på nytt neste gang de trengs, men det gamle står til det nye er her.
+const IDEGML=new Set,ideBilderBort=()=>{for(const n of IDEBI.keys())IDEGML.add(n)};
 async function ideBilde(n){
-  if(IDEBI.has(n))return;IDEBI.set(n,'');let u='';try{const s=await desk.fs.readFile('ideebilde:'+n);if(/^data:image\/(?:webp|png|jpeg);base64,[\w+/=]+$/.test(s))u=s}catch{}
-  IDEBI.set(n,u);if(IDEBI.size>30){IDEBI.delete(IDEBI.keys().next().value)}for(const e of document.querySelectorAll('[data-iqb]'))if(e.dataset.iqb===n)ideFyll(e);
+  if(IDEBI.has(n)&&!IDEGML.delete(n))return;const før=IDEBI.get(n)||'';IDEBI.set(n,før);let u='';try{const s=await desk.fs.readFile('ideebilde:'+n);if(/^data:image\/(?:webp|png|jpeg);base64,[\w+/=]+$/.test(s))u=s}catch{}
+  IDEBI.delete(n);IDEBI.set(n,u);if(IDEBI.size>30){IDEBI.delete(IDEBI.keys().next().value)}if(u!==før)for(const e of document.querySelectorAll('[data-iqb]'))if(e.dataset.iqb===n){e.replaceChildren();ideFyll(e)}
 }
-const ideFyll=e=>{const u=IDEBI.get(e.dataset.iqb);if(u===undefined)return ideBilde(e.dataset.iqb);if(!u||e.firstChild)return;const i=new Image;i.alt='';i.src=u;e.append(i)};
+const ideFyll=e=>{const u=IDEBI.get(e.dataset.iqb);if(u===undefined)return ideBilde(e.dataset.iqb);if(IDEGML.has(e.dataset.iqb))ideBilde(e.dataset.iqb);if(!u||e.firstChild)return;const i=new Image;i.alt='';i.decoding='sync';i.src=u;e.append(i)};
+// Bildene til den neste idéen hentes mens du ser på denne, så den står ferdig når du blar eller svarer. Står du på en annen fane i prosjektet, hentes de til den første.
+function ideNeste(){if(!pjsI()||playing())return;const mi=miPaa(),p=mi?{id:MIFRA}:ideP(),L=mi?miI('vent'):ideI('vent'),x=L[L.indexOf(mi?miNaa():ideNaa())+ +ideVises()];if(p&&x)for(const b of x.B)if(!mi||b==='a')ideBilde(`${p.id}|${x.id}|${b}`)}
 /* ---------- Kortet ---------- */
 const ideBildeDel=(x,b,p)=>x.B.includes(b)?`<button class="iqb" data-do="iqstor" data-id="${esc(`${p.id}|${x.id}|${b}`)}" data-iqb="${esc(`${p.id}|${x.id}|${b}`)}" aria-label="Show the picture${x.v?` for ${b.toUpperCase()}`:''} in full size"></button>`:'';
 const ideKnapper=x=>{const K=x.v?[['a','A'],['b','B'],['both','Both'],['no','No'],['change','Change']]:[['yes','Yes'],['no','No'],['change','Change']];return`<div class="iqs" role="group" aria-label="Your answer">${K.map(([k,t])=>`<button class="bt${k==='yes'&&!x.s?' bk':''}" data-do="iqsvar" data-id="${k}" aria-pressed="${x.s?.v===k}" ${k==='yes'||k==='no'||k==='a'||k==='b'?`aria-keyshortcuts="${k[0].toUpperCase()}"`:''}>${t}</button>`).join('')}</div>`};
@@ -123,7 +126,7 @@ function ayIdeFane(){
 // Knappen øverst på siden for ett prosjekt. På fanen Ideas står den ved navnet på prosjektet.
 const ideKnapp=()=>{const p=pjsI()&&own&&!demo&&ideP();return p&&!IDEJOBB.has(p.w)&&ideFelt!==p.w&&!(IDX.get(p.w)?.st==='ok'&&!IDX.get(p.w).L.length)?`<button class="bt bk" data-do="iqflere" id="iqflere">${ic('lightbulb')}Give me ideas</button>`:''};
 setTimeout(ideMapSe,1500);
-function ideEtter(){if(!ideVises())return;setTimeout(ideMapSe);document.querySelectorAll('.iqr [data-iqb]').forEach(ideFyll);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes)}else if(w&&!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);
+function ideEtter(){if(!ideVises())return;setTimeout(ideMapSe);document.querySelectorAll('.iqr [data-iqb]').forEach(ideFyll);setTimeout(ideNeste);const w=ideP()?.w;if(miPaa()){if(!MI)setTimeout(miLes)}else if(w&&!IDX.has(w)&&!ideFeil.has(w)&&!ideHenter.has(w))setTimeout(ideHent);
   if(desk&&!nyKan&&!ideKanT){ideKanT=1;desk.fs.readFile('prosjektmulig:').then(s=>{nyKan=JSON.parse(s);if(ideVises())soft()}).catch(()=>{})}}
 /* ---------- Svaret ---------- */
 const ideGrunn=s=>({flyttet:'The folder of this project has moved, so your answer isn’t saved.',borte:'That idea is gone from the project, so your answer isn’t saved.',lenke:'The folder .maya in this project points to another place, so your answer isn’t saved.'})[s]||'Couldn’t save your answer. The disk may be full, or the folder is locked.';

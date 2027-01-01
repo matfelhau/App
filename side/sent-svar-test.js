@@ -5,8 +5,8 @@ const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirnam
 (async()=>{
   for(const slett of [false,true]){
     let slipp;const desk={fs:{readFile:()=>new Promise(r=>slipp=()=>r('{"v":2,"n":"ArtistTest"}')),writeFile:async()=>{}}},M=()=>new Map;
-    const A=new Function('desk','settArtister','ARTB','ARTKO','ARTFEIL','ALBFEIL','OMSFEIL','ALBUM','ALBKO','FOTO','KOPI',
-      ta('let artRunde=')+'\n'+ta('async function artLes(','}')+'\n'+ta('const artFra=')+'\n'+ta('const artGlem=')+'\nreturn{artFra,artGlem,ARTB,ARTKO}')(desk,()=>{},M(),[],M(),M(),M(),M(),[],M(),M());
+    const A=new Function('desk','bildeSnart','artLeser','page','ARTB','ARTKO','ARTFEIL','ALBFEIL','OMSFEIL','ALBUM','ALBKO','FOTO','KOPI',
+      ta('let artRunde=')+'\n'+ta('async function artLes(','}')+'\n'+ta('const artFra=')+'\n'+ta('const artGlem=')+'\nreturn{artFra,artGlem,ARTB,ARTKO}')(desk,()=>{},new Set,'',M(),[],M(),M(),M(),M(),[],M(),M());
     const p=A.artFra('id1');if(slett)A.artGlem();slipp();await p;
     a.deepEqual([A.ARTB.size,A.ARTKO],slett?[0,[]]:[1,['id1']],'slettet '+slett)
   }

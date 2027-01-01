@@ -52,7 +52,7 @@ function pvProgram(L,w,h,maks){
 }
 // Kartet: flaten er tiden. Først typene, og så programmene i hver type.
 function pvKart(){
-  const e=pB(),N=len(),a=e+N-1,G=new Map;for(const[n,m]of rank(group(a,e,'','a')))if(m>=1){const c=catOf(n);(G.get(c)||G.set(c,[]).get(c)).push([n,m])}if(!G.size)return empty('It fills in while you use the PC.');if(pvType&&!G.has(pvType))pvType='';
+  const dg=pcDagK(),e=dg<0?pB():dg,N=dg<0?len():1,a=e+N-1,G=new Map;for(const[n,m]of rank(group(a,e,'','a')))if(m>=1){const c=catOf(n);(G.get(c)||G.set(c,[]).get(c)).push([n,m])}if(!G.size)return empty(dg<0?'It fills in while you use the PC.':'The PC was not used then.');if(pvType&&!G.has(pvType))pvType='';
   const W=($('main').clientWidth||900)-44,H=W<620?520:430,sum=c=>add(G.get(c).map(x=>x[1])),tot=add([...G.keys()].map(sum)),hode=c=>pvBredde(visT(c),500,13)+22;
   const TT=pvType?[[pvType,1]]:[...G.keys()].map(c=>[c,sum(c)]),plass=(b,hoy)=>t=>t.w/100*W-6>=Math.max(b,hode(t.n))&&t.h/100*H-32>=hoy,R=pvRuter(TT,W/H,plass(112,60))||pvRuter(TT,W/H,plass(PVMIN,PVMIN))||bsRuter(rank(new Map(TT)),0,0,100,100,W/H);
   const rute=(r,w,h,c)=>{
@@ -64,7 +64,7 @@ function pvKart(){
 }
 // Hvor lenge du blir om gangen, av gangene og tiden på dager med nøyaktige tider. S er {program: [ganger, minutter]}.
 function pvGanger(){
-  const e=pB(),a=Math.min(age(),e+len()-1,e+PVUKER-1),S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
+  const dg=pcDagK(),e=dg<0?pB():dg,a=dg<0?Math.min(age(),e+len()-1,e+PVUKER-1):dg,S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
 }
 function pvGang(){
   const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&!pcUt.has(catOf(n))&&(!pcBare||catOf(n)===pcBare)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
@@ -74,16 +74,9 @@ function pvGang(){
 function pvStorst(){
   if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&!pcUt.has(catOf(x.n))&&(!pcBare||catOf(x.n)===pcBare));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}
 }
-/* ---------- Dagene som gjorde forskjellen ---------- */
-let pvForsk='';
-function pvForskjell(n){
-  const e=pB(),N=len(),sk=skift(),b=Math.max(1,Math.ceil(N/14)),R=[];for(let i=N-1;i>=0;i-=b){const a=e+i,til=e+Math.max(0,i-b+1);R.push({l:b>1?fmt(dayAt(a),SH):!a?'Today':N>7?String(dayAt(a).getDate()):fmt(dayAt(a),{weekday:'short'}),full:b>1?`${fmt(dayAt(a),SH)} to ${fmt(dayAt(til),SH)}`:near(a),m:span(a,til,'a:'+n),w:span(a+sk,til+sk,'a:'+n)})}
-  const M=Math.max(1,...R.flatMap(r=>[r.m,r.w])),kort=d=>{const x=Math.abs(d),h=Math.floor(x/60);return(d>0?'+':'−')+(h?`${h}:${p2(x%60)}`:x)};
-  return hdr(`${tilProg(n)}, day by day`,'',`<button class="bt ikon" data-do="pvforsk" data-id="" aria-label="Close">${ic('x')}</button>`)+`<div class="pvd" style="--q:${pkFarge(n)};--n:${R.length}">${R.map(r=>{const d=visMin(r.m)-visMin(r.w);return`<div tabindex="0" role="img" data-tip="${esc(`${r.full}\t${dur(r.m)}\n${førT(1).replace(/^t/,'T')}\t${dur(r.w)}`)}"><em class="${d>0?'up':''}">${d?kort(d):''}</em><span><u style="height:${(r.w/M*96).toFixed(0)}px"></u><i style="height:${(r.m/M*96).toFixed(0)}px"></i></span><s>${r.l}</s></div>`}).join('')}</div>`;
-}
 const PVDO={
   pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>[k===pvRing?'check':'',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{paa:k===pvRing}]),r.right-230,r.bottom+6)},
-  pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},pvbort:()=>{pvBort=key(dayAt(0));draw()},pvforsk:n=>{pvForsk=pvForsk===n?'':n;draw();document.querySelector(`[data-do=pvforsk]${n?`[data-id="${CSS.escape(n)}"]`:''}`)?.focus({preventScroll:true})},
+  pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},pvbort:()=>{pvBort=key(dayAt(0));draw()},
   pvmerkbort:()=>{merke=null;tegnMerke()}
 };
-addEventListener('hashchange',()=>{pvForsk=pvType='';pvSist=''});
+addEventListener('hashchange',e=>{pvSist='';if(pcNy(e))pvType=''});
