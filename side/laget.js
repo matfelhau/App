@@ -1,9 +1,8 @@
-/* Fanen Team på et prosjekt: AI-sjefen, chattene og teamene, i seks visninger (MAYA åpner med Wheel. Skisser: ai-sjef-1 til ai-sjef-5). Settes inn foran start.js av build.py.
+/* Fanen Team på et prosjekt: AI-sjefen, chattene og teamene, i tre visninger (MAYA åpner med Wheel. Skisser: ai-sjef-1 til ai-sjef-5). Settes inn foran start.js av build.py.
    Sjefen selv bor i program/src/sjef.js. Siden kjenner bare id-er og tall fra den, og tekstene kommer fra de samme stedene som på Chats.
    Alt her ligger i LT. Klassene skrives uten forstavelse og får lt- foran i X(). ~ foran et navn betyr at det er en felles klasse. */
-// LTVIS: nøkkelen lagres i store.lagvis når den ikke er Wheel.
-// Mathias kl. 04.10 UTC 1.1.2027: Wheel, Circle og Tree først. De tre i LTVENT er bygget, men vises ikke før Mathias har sett flere å velge mellom.
-const LTVIS={B:['Wheel','gauge'],A:['Circle','locate-fixed'],C:['Tree','network']},LTVENT={D:['Lanes','chart-gantt'],E:['Metro','route'],F:['Branches','git-branch']};
+// LTVIS: nøkkelen lagres i store.lagvis når den ikke er Wheel. Mathias 1.1.2027 kl. 04.20 UTC: bare disse tre nå. En ny visning trenger en linje her, en tegner i TEGN, og veien til lyset i lys().
+const LTVIS={B:['Wheel','gauge'],A:['Circle','locate-fixed'],C:['Tree','network']};
 const LT=(()=>{
   const X=h=>h.replace(/class="([^"]*)"/g,(m,c)=>`class="${c.split(/\s+/).filter(Boolean).map(x=>x[0]==='~'?x.slice(1):x==='i'||x==='aysp'||x==='el'?x:'lt-'+x).join(' ')}"`),R=()=>$('lagr'),q=(s,r=R())=>r?.querySelector(s),Q=(s,r=R())=>[...r?.querySelectorAll(s)||[]];
   const NV={c:'Claude',x:'Codex',d:'You'},FARGER=['#2f6df0','#7347d9','#0f8a9d','#c77700','#1c8a55','#d1356f','#d8601b','#148272','#c2409c','#5a6b85'],SVART='light-dark(#1b1b1f,#55565f)';
@@ -46,7 +45,7 @@ const LT=(()=>{
       N.push({k:'t'+x[0],n:x[0],i,q:f===-1?SVART:f===-2?farge(x[0]):FARGER[f],e:x[0].toLowerCase()==='codex'?'x':'c',st:du?'deg':gml?'idle':x[1]==='working'?'work':x[1]==='waiting'?'wait':'idle',s:gml?`Last seen ${aySiden(x[3])}`:esc(x[2]),H:[],T,t:x[3],L:E.filter(r=>r[2]>=midn).map(r=>[r[2],esc(r[1])])})}
     if(v.w!==APRMAYA)for(const r of AINAA?.L||[]){if(aiW2(r.id)!==v.w||ayFast(r)||erSjef(r.id)||aiVekk(r))continue;const k=aiKol(r),st=k==='vent'?'deg':k==='jobb'?'work':'idle',T=[],d0=midn;
       for(const j of[1,0]){const A=aiDag(j)?.akt?.[r.id]||[],m=+dayAt(j);for(let i=0;i<A.length;i+=2){const a=m+A[i]*1e3,b=m+A[i+1]*1e3,s=T.at(-1);if(s&&a-s[1]<3e5)s[1]=Math.max(s[1],b);else T.push([a,b,''])}}
-      if(st==='work'){const s=T.at(-1),a=Math.max(r.skrev||0,r.s||0);if(s&&nå-s[1]<9e5)s[1]=null;else T.push([Math.min(nå,a&&nå-a<864e5?a:nå),null,''])}for(const t of T)t[2]=t[1]?klok(t[1]):'';
+      if(st==='work'){const s=T.at(-1),a=Math.max(r.skrev||0,r.s||0);if(s&&nå-s[1]<9e5)s[1]=null;else T.push([Math.min(nå,a&&nå-a<864e5?a:nå),null,''])}
       const H=(r.A||[]).filter(a=>a.st==='jobber'||st!=='idle'&&a.st==='ferdig'&&a.e>=(r.skrev||r.s||0)).sort((a,b)=>(a.st==='jobber'?0:1)-(b.st==='jobber'?0:1)||b.s-a.s).slice(0,6).map(a=>[a.n||'Helper',a.st==='jobber'?'work':'ok']);
       N.push({k:r.id,id:r.id,n:aiTitR(r),i:r.id[0]==='x'?'logo-codex':'logo-claude',q:farge(r.id),e:r.id[0],st,s:aiStatT(r,k),H,T,t:r.e||r.s||0,L:[...(r.skrev>=d0?[[r.skrev,'You wrote to it']]:[]),...(r.svart>=d0?[[r.svart,'Answered']]:[])]})}
     // Plassene er de samme så lenge du er på prosjektet. De som er stille lengst, viker når det blir mange.
@@ -61,14 +60,14 @@ const LT=(()=>{
   }
   const GRUNN={kvote:k=>`Waits, less than 20% left of ${NV[k]}`,kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play'};
   /* ---------- Tegningen ---------- */
-  let D=null,VK='',PO={},C0=[0,0],fo='',vH='',vF='',SLT={},br=0,TEST=null;
+  let D=null,VK='',PO={},C0=[0,0],fo='',vH='',SLT={},br=0;
   const smal=()=>br<800,vis=()=>has(LTVIS,store.lagvis)?store.lagvis:'B',T=k=>D.N.find(x=>x.k===k),W=()=>D.N.filter(nær),O=()=>D.N.filter(x=>!nær(x)),lek=()=>!!playing();
   const lg=k=>k==='d'?`<span class="kl o">${ic('user')}</span>`:`<span class="kl ${k}">${ic(k==='c'?'logo-claude':'logo-codex')}</span>`;
   const ti=(x,c='')=>`<span class="ti ${c} ${nær(x)?'work':''}${x.st==='deg'?' deg':''}" style="--q:${x.q}">${ic(x.i)}</span>`,jo=`<span class="jo">${aySpinn}</span>`,nid=x=>`data-do="lagta" data-id="${esc(x.k)}" data-n="${esc(x.k)}"`;
   const lab=x=>esc(`${x.n}. `)+String(x.s).replace(/<[^>]*>/g,'').replace(/"/g,'&#34;');
   const apne=x=>x.id?`<button class="~bt aap" data-do="acapne" data-id="${x.id}">${ic('message-circle')}Open the chat</button>`:`<button class="~bt aap" data-do="lagteam" data-id="${esc(x.n)}">${ic('arrow-right')}Show what it has done</button>`;
   const hr=h=>`<div class="rd hr2 ${h[1]}"><i></i><span>${esc(h[0])}</span><em>${h[1]==='ok'?'Done':'Working'}</em></div>`;
-  const kl=(c,i)=>`<div class="kr ${c}${smal()?' liten':''}${!smal()&&W().length>(c==='kC'?6:c==='kF'?7:5)?' tett':''}${lek()?' hvil':''}" id="ltkr">${i}</div>`,svg=i=>`<svg viewBox="-540 -290 1080 580" width="1080" height="580" aria-hidden="true">${i}</svg>`;
+  const kl=(c,i)=>`<div class="kr ${c}${smal()?' liten':''}${!smal()&&W().length>(c==='kC'?6:5)?' tett':''}${lek()?' hvil':''}" id="ltkr">${i}</div>`,svg=i=>`<svg viewBox="-540 -290 1080 580" width="1080" height="580" aria-hidden="true">${i}</svg>`;
   const bo=(x=0,y=0)=>`<button class="bo${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo" data-do="lagsjef" style="transform:translate(${x}px,${y}px)" aria-label="${D.navn}${D.b==='d'?'':', the boss'}. ${D.sier}"><span>${lg(D.b)}</span><b>${D.navn}</b><small>${D.sier}</small></button>`;
   const liste=L=>`<section class="lst">${L.map(x=>`<button ${nid(x)}>${ti(x,'sm1')}<span><b>${esc(x.n)}</b><small>${x.s}</small></span>${ic('chevron-right')}</button>`).join('')}</section>`;
   const ramme=(c,i)=>kl(c,i)+(smal()?fo&&T(fo)?`<section class="lst">${T(fo).H.map(hr).join('')}</section>`:liste(W().length?W():O().slice(0,6)):'');
@@ -97,32 +96,14 @@ const LT=(()=>{
   const kort=x=>{const w=nær(x);return`<button class="tk${w?'':' ro'}${x.st==='deg'?' deg':''}" ${nid(x)}>${ti(x,'sm1')}<span><b>${esc(x.n)}</b><small>${x.s}</small></span>${w&&x.H.length?`<ul>${x.H.map(h=>`<li class="${h[1]}"><i></i>${esc(h[0])}</li>`).join('')}</ul>`:''}</button>`};
   const tre=()=>{const G=[['c',D.N.some(x=>x.k[0]==='t')?'Claude teams':'Claude'],['x','Codex']].map(([g,n])=>[g,n,D.N.filter(x=>x.e===g)]).filter(g=>g[2].length);
     return`<div class="te${lek()?' hvil':''} g${G.length}" id="ltte"><div class="bk${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo"><button data-do="lagsjef">${lg(D.b)}<span><b>${D.navn}</b><small>${D.sier}</small></span></button></div><div class="gs">${G.map(([g,n,L])=>{const w=L.filter(nær),o=L.filter(x=>!nær(x));return`<section class="g${g}"><h3>${n}<small>${w.length?w.length+' working':'Quiet'}</small></h3><div class="ar">${w.map(kort).join('')}</div>${o.length?`<div class="st">${o.map(x=>`<button ${nid(x)}>${ti(x,'xs')}<span class="el">${esc(x.n)}</span></button>`).join('')}</div>`:''}</section>`}).join('')}</div></div>`};
-  /* D: Lanes. Tiden står i minutter før nå. */
-  const LM=()=>smal()?75:125,rekke=()=>[...W(),...O()];
-  const lanes=()=>{C0=[0,0];const s=smal(),nå=Date.now(),m=LM(),px=t=>Math.max(0,Math.min(100,(1+(t-nå)/6e4/m)*100)),prikker=(D.p?.H||[]).filter(h=>h.s==='oppgave'&&nå-h.t<m*6e4);
-    return`<div class="kr kL${s?' liten':''}${lek()?' hvil':''}" id="ltkr"><div class="la"><div class="lx"><i></i><div>${(s?[60,30]:[120,90,60,30]).map(t=>`<span style="left:${px(nå-t*6e4)}%">${t} min</span>`).join('')}<b>Now</b></div></div><div class="lr bossr"><button data-do="lagsjef">${lg(D.b)}<b>${D.navn}</b></button><div class="lb">${prikker.map(h=>`<i style="left:${px(h.t)}%"></i>`).join('')}</div></div>${rekke().map(x=>`<div class="lr ${nær(x)?'':'ro'}" data-n="${esc(x.k)}"><button ${nid(x)} aria-label="${lab(x)}">${ti(x,'xs')}<b class="el">${esc(x.n)}</b></button><div class="lb">${x.T.filter(t=>t[1]===null||nå-t[1]<m*6e4).map(t=>{const a=px(t[0]),b=px(t[1]??nå),na=t[1]===null;return`<button class="bar${na?' na':''}${x.st==='deg'&&na?' deg':''}${b-a<(s?14:7)?' mini':''}" ${nid(x)} tabindex="-1" style="--q:${x.q};left:${a}%;width:max(${Math.max(0,b-a)}%,${na?'5px':'3px'})"><span>${na?x.s:esc(t[2])}</span>${na&&x.H.length?`<em>${x.H.slice(0,4).map(h=>`<i class="${h[1]}"></i>`).join('')}</em>`:''}</button>`}).join('')}</div></div>`).join('')}<i class="nl"></i></div></div>`};
-  /* E: Metro. Et team som venter på Testing, går inn på den stasjonen. Det står i meldingen til teamet, og gjettes ikke. */
-  const metro=()=>{const s=smal(),w=W(),V=D.N.filter(x=>x.st==='wait'&&/with (the )?test/i.test(x.s)),o=D.N.filter(x=>!w.includes(x)&&!V.includes(x)),G=[...w,...V],n=G.length,p=Math.min(s?30:48,(s?330:500)/Math.max(1,n)),bx=s?-150:-492,t0=-(n-1)/2*p-(s?0:22);C0=[bx,-(s?0:22)];PO={};const tx=s?146:428,ty=t0+(w.length+(V.length-1)/2)*p;let sv='',lb='';
-    G.forEach((x,i)=>{const y=t0+i*p,jobb=w.includes(x),st=bx+(s?24:58)+Math.abs(y-C0[1])*(s?.12:.16),x1=st+(s?14:34),H=x.T.filter(t=>t[1]!==null).slice(-2),SX=s?[-70,-10]:[-262,-40],ende=jobb?(s?70:170)+((i*53)%3)*(s?16:34):(s?104:330)-Math.abs(y-ty)*.28,kx=esc(x.k);
-      let d=`M${bx} ${C0[1]}C${st-6} ${C0[1]} ${st-(s?14:30)} ${y} ${x1+(s?10:24)} ${y}L${ende} ${y}`;d+=jobb?`C${ende} ${y} ${ende} ${y} ${ende} ${y}`:`C${ende+(tx-ende)*.55} ${y} ${ende+(tx-ende)*.45} ${ty} ${tx} ${ty}`;sv+=`<path data-l="${kx}" class="ml${jobb?'':' ven'}" style="--q:${x.q}" d="${d}"/>`;
-      H.forEach((h,j)=>{const xx=SX[H.length===1&&!jobb?1:j];sv+=`<circle class="sta" style="--q:${x.q}" cx="${xx}" cy="${y}" r="${s?4:5.5}"/>`;if(!s&&p>34)lb+=`<span class="stl" style="transform:translate(${xx}px,${y}px)"><span class="el">${esc(h[2])}</span></span>`});PO[x.k]=jobb?[ende,y,1]:[-262,y,0]});
-    return ramme('kM',svg(sv+(V.length?`<rect class="byt2" x="${tx-(s?9:13)}" y="${ty-(s?16:24)}" width="${s?18:26}" height="${s?32:48}" rx="${s?9:13}"/>`:''))+(V.length&&!s?`<span class="stl byl" style="transform:translate(${tx}px,${ty}px)">Testing</span>`:'')+lb+`<div class="bsm">${bo(C0[0],C0[1])}</div>`+G.map(x=>{const P=PO[x.k];return w.includes(x)?node(x,P):s?'':`<button class="nd mv" ${nid(x)} style="transform:translate(${P[0]}px,${P[1]}px)" aria-label="${lab(x)}"><b>${esc(x.n)}</b></button>`}).join('')+(s||!o.length?'':`<div class="mq"><span>Quiet</span>${o.slice(0,7).map(x=>`<button ${nid(x)}>${ti(x,'xs')}<span class="el">${esc(x.n)}</span></button>`).join('')}</div>`))};
-  /* F: Branches */
-  const grener=()=>{const s=smal(),w=W(),o=O();if(!T(vF))vF=(w.find(x=>x.H.length)||w[0]||o[0]).k;const x=T(vF),hj=()=>x.H.length?x.H.map(h=>`<div class="fh ${h[1]}"><i></i><span>${esc(h[0])}</span><em>${h[1]==='ok'?'Done':'Working'}</em></div>`).join(''):`<div class="fh tomt"><span>${nær(x)?'Works alone':x.s}</span></div>`,f3=`<div class="f3">${hj()}${apne(x)}</div>`;
-    return`<div class="kr kF${s?' liten':''}${w.length>7?' tett':''}${lek()?' hvil':''}" id="ltkr"><svg class="fs" aria-hidden="true"></svg><div class="f1"><button class="fb${D.ser?' lys':''}${D.deg?' deg':''}" id="ltbo" data-do="lagsjef">${lg(D.b)}<b>${D.navn}</b><small>${D.sier}</small></button></div><div class="f2">${w.map(y=>`<button class="ft${y===x?' valgt':''}${y.st==='deg'?' deg':''}" ${nid(y)} aria-pressed="${y===x}">${ti(y,'sm1')}<span><b class="el">${esc(y.n)}</b><small class="el">${y.s}</small></span>${y.H.length?`<em>${y.H.length}</em>`:''}</button>${s&&y===x?f3:''}`).join('')}<div class="fq">${o.map(y=>`<button ${nid(y)} aria-pressed="${y===x}">${ti(y,'xs')}<span class="el">${esc(y.n)}</span></button>`).join('')}</div>${s&&!nær(x)?f3:''}</div>${s?'':`<div class="f3"><h3>${ti(x,'xs')}<span class="el">${esc(x.n)}</span></h3>${hj()}${apne(x)}</div>`}</div>`};
   // Strekene måles etter at alt har fått plass. offset er i sidens egne mål, også når MAYA er forstørret.
   const pos=(e,r)=>{let x=0,y=0;for(let a=e;a&&a!==r;a=a.offsetParent){x+=a.offsetLeft;y+=a.offsetTop}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
-  function grenPos(){
-    const kr=q('.lt-kF');if(!kr)return;const s=smal(),p=(e,h)=>{const b=pos(e,kr);return[h?b.x+b.w:b.x,b.y+b.h/2]},b0=$('ltbo'),b=pos(b0,kr),B=s?[b.x+22,b.y+b.h]:p(b0,1),kurve=(a,b)=>s?`M${a[0]} ${a[1]}V${b[1]-8}Q${a[0]} ${b[1]} ${a[0]+8} ${b[1]}H${b[0]}`:`M${a[0]} ${a[1]}C${(a[0]+b[0])/2} ${a[1]} ${(a[0]+b[0])/2} ${b[1]} ${b[0]} ${b[1]}`;let o='';
-    for(const e of Q('.lt-ft',kr))o+=`<path data-l="${esc(e.dataset.n)}" class="lt-work" d="${kurve(B,p(e))}"/>`;const fq=q('.lt-fq',kr);if(fq.children.length&&!s)o+=`<path d="${kurve(B,p(fq))}"/>`;
-    const v=Q('.lt-f2 [data-n]',kr).find(e=>e.dataset.n===vF);if(v&&!s){const a=p(v,1);if(!v.classList.contains('lt-ft'))a[0]=Math.max(a[0],p(fq,1)[0]);for(const e of Q('.lt-fh',kr))o+=`<path class="lt-gre" style="--q:${T(vF).q}" d="${kurve(a,p(e))}"/>`}const S=q('.lt-fs',kr);if(S.innerHTML!==o)S.innerHTML=o;
-  }
   const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
   function les(v){
     const p=sjef(v.w),paa=!!p?.paa,N=lag(v),n=N.filter(nær).length,deg=paa&&p.spor;D={w:v.w,p,N,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=NV[D.b];
     D.sier=!har(p)?n?`${n} working`:'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](p.k):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:n?`${n} working`:'Waits for an answer';D.L=dagen(D.b==='d'?null:p,N);
   }
-  const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre(),D:()=>lanes(),E:()=>metro(),F:()=>grener()};
+  const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
   function inn(){return D.N.length?TEGN[vis()]()+dagHtml():empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
   // Bare det som er nytt, byttes. Noder kjennes igjen på data-n, data-l og data-key, så ingenting hopper eller begynner forfra.
   const nkl=e=>{const d=e.dataset||{},k=[d.n,d.l,d.key,d.id&&!d.n?d.do+d.id:undefined].filter(x=>x!==undefined).join('|');return k?e.nodeName+'|'+k:''};
@@ -133,11 +114,11 @@ const LT=(()=>{
   }
   function tegn(){
     const r=R(),v=pro();if(!r||!v)return;br=r.clientWidth||br||1000;const s=vis()+(smal()?'s':'')+(fo?'i':'')+v.w;les(v);const h=X(inn());r.classList.toggle('lt-sm',smal());
-    const k=document.createElement('div');k.innerHTML=h;const ny=!(VK===s&&r.firstChild),før=!ny&&!rolig()&&vis()!=='A'&&vis()!=='B'?rekt():null,gml=før&&new Map(Q('.lt-kM .lt-nd[data-n]').map(e=>[e.dataset.n,e.style.transform]));if(!ny){const inn=document.activeElement,f=r.contains(inn)&&nkl(inn);const H=document.createElement('div');H.id=r.id;H.className=r.className;H.append(...k.childNodes);lapp(r,H);if(f&&!r.contains(document.activeElement))Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})}else{r.replaceChildren(...k.childNodes);if(!utenInn)AK={};VA=null}VK=s;skala();grenPos();etter(før,gml,ny);const l=levert();if(l)lys(l,true);
+    const k=document.createElement('div');k.innerHTML=h;const ny=!(VK===s&&r.firstChild),før=!ny&&!rolig()&&vis()==='C'?rekt():null;if(!ny){const inn=document.activeElement,f=r.contains(inn)&&nkl(inn);const H=document.createElement('div');H.id=r.id;H.className=r.className;H.append(...k.childNodes);lapp(r,H);if(f&&!r.contains(document.activeElement))Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})}else{r.replaceChildren(...k.childNodes);if(!utenInn)AK={};VA=null}VK=s;skala();etter(før,ny);const l=levert();if(l)lys(l,true);
     for(const b of document.querySelectorAll('.lt-byt button'))b.setAttribute('aria-pressed',b.dataset.id===vis());panelTegn();
   }
   // De runde visningene er tegnet for 1040 punkter, eller 372 på smalt. De skaleres til plassen som er der.
-  const skala=()=>{const k=$('ltkr');if(k&&!k.matches('.lt-kL,.lt-kF'))k.style.zoom=smal()?Math.min(1.3,Math.max(.8,br/372)):Math.min(1.15,br/1040)};
+  const skala=()=>{const k=$('ltkr');if(k)k.style.zoom=smal()?Math.min(1.3,Math.max(.8,br/372)):Math.min(1.15,br/1040)};
   new ResizeObserver(()=>{const r=R();if(r&&Math.abs(r.clientWidth-br)>1)tegn()}).observe(document.getElementById('main'));
   /* ---------- Panelet til høyre ---------- */
   let PN='',PW='';const LAAS=[['coins','Spending money'],['trash-2','Deleting something'],['rocket','Sending something out'],['git-branch','Changing the plan']];
@@ -180,13 +161,13 @@ const LT=(()=>{
   const sti=e=>{const te=$('ltte'),m=pos($('ltbo'),te),b=pos(e,te),s=pos(e.closest('section'),te),ty=e.classList.contains('lt-tk')?b.y+30:b.y+b.h/2;if(smal())return[[8.5,m.y+m.h],[8.5,ty],[b.x,ty]];const gx=e.parentNode.classList.contains('lt-ar')&&b.x>s.x+60?b.x-16.5:s.x+1,by=s.y-21.5,bx=m.x+m.w/2;return Math.abs(bx-gx)<1?[[bx,m.y+m.h],[bx,ty],[b.x,ty]]:[[bx,m.y+m.h],[bx,by],[gx,by],[gx,ty],[b.x,ty]]};
   const rund=(K,R=8)=>{const U=[K[0]];for(let i=1;i<K.length-1;i++){const p=K[i],d=q=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,m=Math.min(R,l/2);return[p[0]+(q[0]-p[0])/l*m,p[1]+(q[1]-p[1])/l*m]},a=d(K[i-1]),b=d(K[i+1]);for(let t=0;t<=1.001;t+=.2)U.push([0,1].map(j=>(1-t)*(1-t)*a[j]+2*t*(1-t)*p[j]+t*t*b[j]))}U.push(K.at(-1));return U};
   let teO=null;function grein(){const te=$('ltte');if(!te)return;let s=te.querySelector('.lt-grn');if(!s){s=sv('svg','lt-grn');s.dataset.fri='';s.setAttribute('aria-hidden','true');s.append(sv('path'));te.prepend(s);teO?.disconnect();teO=new ResizeObserver(()=>grein());teO.observe(te)}const d=[...Q('.lt-ar .lt-tk',te),...Q('.lt-st',te).map(e=>e.querySelector('button'))].map(e=>punkter(rund(sti(e)))).join('');if(s.firstChild.getAttribute('d')!==d)s.firstChild.setAttribute('d',d)}
-  // Kortene i Tree, Branches og Lanes: rette flytt glir. Bytter noe både rad og kolonne, tones det inn på den nye plassen.
-  const FL='.lt-tk,.lt-st>button,.lt-ft,.lt-fq>button,.lt-la>.lt-lr',flk=e=>e.dataset.n||'sjef',rekt=()=>new Map(Q(FL).map(e=>{const b=e.getBoundingClientRect();return[flk(e),[b.left,b.top,e.classList.contains('lt-tk')]]}));
-  function gli(før){const r=R(),z=r.getBoundingClientRect().width/(r.offsetWidth||1)||1;for(const e of Q(FL)){const g=før.get(flk(e));if(!g)continue;const b=e.getBoundingClientRect(),x=(g[0]-b.left)/z,y=(g[1]-b.top)/z;if(Math.abs(x)+Math.abs(y)<=2)continue;if(g[2]!==e.classList.contains('lt-tk')||Math.abs(x)>8&&Math.abs(y)>8||Math.abs(y)>(e.classList.contains('lt-lr')?60:140))e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:0,transform:'translateY(5px)',offset:.35},{opacity:1,transform:'none'}],{duration:620,easing:UT});else e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:560,easing:STOR})}}
+  // Kortene i Tree: rette flytt glir. Bytter noe både rad og kolonne, tones det inn på den nye plassen.
+  const FL='.lt-tk,.lt-st>button',flk=e=>e.dataset.n,rekt=()=>new Map(Q(FL).map(e=>{const b=e.getBoundingClientRect();return[flk(e),[b.left,b.top,e.classList.contains('lt-tk')]]}));
+  function gli(før){const r=R(),z=r.getBoundingClientRect().width/(r.offsetWidth||1)||1;for(const e of Q(FL)){const g=før.get(flk(e));if(!g)continue;const b=e.getBoundingClientRect(),x=(g[0]-b.left)/z,y=(g[1]-b.top)/z;if(Math.abs(x)+Math.abs(y)<=2)continue;if(g[2]!==e.classList.contains('lt-tk')||Math.abs(x)>8&&Math.abs(y)>8||Math.abs(y)>140)e.animate([{opacity:0,transform:'translateY(5px)'},{opacity:0,transform:'translateY(5px)',offset:.35},{opacity:1,transform:'none'}],{duration:620,easing:UT});else e.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:560,easing:STOR})}}
   // Første gang en visning vises, kommer alt fram der det står, sjefen først.
   function innAnim(){
-    const pop=(e,i,f=.6)=>e?.animate([{opacity:0,scale:f},{opacity:1,scale:1}],{duration:460,delay:i,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}),b=$('ltbo');pop(b?.querySelector('span'),0,.8);Q('.lt-nd:not(.lt-hn)').forEach((e,i)=>{for(const c of e.children)pop(c,160+i*32)});Q('.lt-hn').forEach((e,i)=>pop(e,140+i*28));
-    for(const e of Q('.lt-kr>svg>path,.lt-fs path,.lt-grn'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:500,delay:260,fill:'backwards'});Q('.lt-sg').forEach((e,i)=>{e.style.transformOrigin='0 0';e.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:480,delay:60+i*28,easing:UT,fill:'backwards'})});Q('.lt-tk,.lt-st>button,.lt-ft,.lt-fh,.lt-la>.lt-lr').forEach((e,i)=>e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:420,delay:90+i*26,easing:UT,fill:'backwards'}));
+    const pop=(e,i,f=.6)=>e?.animate([{opacity:0,scale:f},{opacity:1,scale:1}],{duration:460,delay:i,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}),b=$('ltbo');pop(b?.querySelector('span'),0,.8);Q('.lt-nd:not(.lt-hn)').forEach((e,i)=>{for(const c of e.children)pop(c,160+Math.min(i*32,240))});Q('.lt-hn').forEach((e,i)=>pop(e,140+Math.min(i*28,240)));
+    for(const e of Q('.lt-kr>svg>path,.lt-grn'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:500,delay:260,fill:'backwards'});Q('.lt-sg').forEach((e,i)=>{e.style.transformOrigin='0 0';e.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:480,delay:60+Math.min(i*28,240),easing:UT,fill:'backwards'})});Q(FL).forEach((e,i)=>e.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:420,delay:90+Math.min(i*26,240),easing:UT,fill:'backwards'}));
   }
   // Circle, inn i et team og ut igjen: teamet glir til midten, og hjelperne vokser ut én etter én.
   function gaa(k,inn){
@@ -196,9 +177,8 @@ const LT=(()=>{
     for(const e of Q('.lt-kr>svg>path'))e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:360,delay:300,fill:'backwards'});
   }
   let utenInn=false,ferskVK=false;
-  function etter(før,gml,ny){
-    const s=vis();if(s==='C')grein();if(s==='A'&&!fo)flytt(PO);else if(s==='B')vri();else TW++;if(ny){if(!utenInn&&!rolig()&&ferskVK)innAnim();ferskVK=false;return}if(rolig())return;if(før)gli(før);
-    if(s==='E')for(const e of Q('.lt-nd[data-n]')){const g=gml?.get(e.dataset.n);if(g&&g!==e.style.transform)e.animate([{transform:g},{transform:e.style.transform}],{duration:800,easing:STOR})}
+  function etter(før,ny){
+    const s=vis();if(s==='C')grein();if(s==='A'&&!fo)flytt(PO);else if(s==='B')vri();if(ny){if(!utenInn&&!rolig()&&ferskVK)innAnim();ferskVK=false;return}if(før&&!rolig())gli(før);
   }
   // Selve glimtet. Gir beskjed når det er framme, og da lyser mottakeren opp.
   function glimt(vert,K,c,lag,midt,foran){
@@ -213,14 +193,13 @@ const LT=(()=>{
   }
   async function lys(k,inn){
     if(rolig()||!R()||!D||!T(k)||fo||performance.now()-lysT<LYSRO)return;lysT=performance.now();const c=inn?GRØ:BLÅ,s=vis();if(s==='B')return hjulLys(k,inn,c);
-    const kr=$('ltkr')||$('ltte'),b=$('ltbo'),B=b?.querySelector('span')||b,e=nd(k,s==='D'?'.lt-bar.lt-na':s==='C'?'.lt-tk,.lt-st>button':s==='F'?'.lt-ft':'.lt-nd:not(.lt-mv)'),l=Q('path[data-l]').find(x=>x.dataset.l===k);let K,midt=false,foran=null;if(!kr)return;
-    if(s==='C'){if(!e)return;const A=e.closest('.lt-st');K=rund(sti(A?A.querySelector('button'):e))}
-    else if(s==='D'){const r=nd(k,'.lt-lr'),n=q('.lt-nl'),f=q('.lt-bossr');if(!r||!n||!f)return;const x=pos(n,kr).x+1,y=e=>{const p=pos(e,kr);return p.y+p.h/2};K=[[x,y(f)],[x,y(r)]]}
-    else{if(!l)return;const n=l.getTotalLength();K=Array.from({length:41},(_,i)=>{const p=l.getPointAtLength(n*i/40);return[p.x,p.y]});midt=s!=='F';foran=q(s==='F'?'.lt-f1':s==='E'?'.lt-bsm':'#ltbo',kr)}
-    // Navnet under et stille team i Circle ligger over enden av streken. Lyset stopper før det.
-    if(s==='A'&&!smal()&&PO[k]&&!PO[k][2]&&PO[k][1]<-20)K=K.filter(p=>Math.hypot(p[0]-PO[k][0],p[1]-PO[k][1])>62);
-    if(inn)K.reverse();(inn?s==='D'?null:e?.querySelector('.lt-ti')||null:s==='D'?null:B)?.animate([{scale:1},{scale:1.06},{scale:1}],{duration:320,easing:'ease-in-out'});await vent(160);if(!kr.isConnected)return;await glimt(kr,K,c,true,midt,foran);
-    if(inn)s==='C'||s==='F'?kant(b,c):s!=='D'&&ring(B,c);else s==='A'||s==='E'?ring(e?.querySelector('.lt-ti'),c):kant(e,c);
+    const kr=$('ltkr')||$('ltte'),b=$('ltbo'),e=nd(k,s==='C'?'.lt-tk,.lt-st>button':'.lt-nd');let K;if(!kr||!e)return;
+    if(s==='C')K=rund(sti(e.closest('.lt-st')?.querySelector('button')||e));
+    else{const l=Q('path[data-l]').find(x=>x.dataset.l===k),P=PO[k];if(!l||!P)return;const n=l.getTotalLength();K=Array.from({length:41},(_,i)=>{const p=l.getPointAtLength(n*i/40);return[p.x,p.y]});
+      // Navnet under et stille team ligger over enden av streken. Lyset stopper før det.
+      if(!smal()&&!P[2]&&P[1]<-20)K=K.filter(p=>Math.hypot(p[0]-P[0],p[1]-P[1])>62)}
+    if(inn)K.reverse();(inn?e.querySelector('.lt-ti'):b.querySelector('span'))?.animate([{scale:1},{scale:1.06},{scale:1}],{duration:320,easing:'ease-in-out'});await vent(160);if(!kr.isConnected)return;await glimt(kr,K,c,true,s==='A',s==='A'?b:null);
+    if(s==='C')kant(inn?b:e,c);else ring(inn?b.querySelector('span'):e.querySelector('.lt-ti'),c);
   }
   // Uten en AI som sjef er det et svar fra en chat, eller noe et team har levert, som sender lyset. Det leses av tidene, og gjettes ikke.
   function levert(){const F=SLUTT,N={};for(const x of D.N)N[x.k]=Math.max(0,...x.T.map(t=>t[1]||0));SLUTT={w:D.w,N};if(!F||F.w!==D.w||D.p?.paa)return'';const nå=Date.now();return Object.keys(N).find(k=>k in F.N&&N[k]>F.N[k]&&nå-N[k]<18e4&&T(k).T.every(t=>t[1]!==null))||''}
@@ -232,9 +211,9 @@ const LT=(()=>{
   let GR=null,GF='';const inn2=()=>{const r=R();if(GR&&r&&r!==GR&&!GR.isConnected&&!r.firstChild){r.replaceWith(GR)}GR=R();const f=GF;GF='';tegn();if(f&&document.activeElement===document.body)Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})};
   const side=()=>{GR=R()||GR;if(GR?.contains(document.activeElement))GF=nkl(document.activeElement);queueMicrotask(inn2);if(!lest)setTimeout(hent);return'<section class="lagsek"><div id="lagr" class="lt-r"></div></section>'};
   const knapp=v=>{if(!kan(v)||!v.O.length)return'';const p=sjef(v.w),b=har(p)?p.k:'d';return X(`${b==='d'?'':`<button class="~bt ~ikon" data-do="lagstans" aria-label="${p.paa?'Stop the boss':'Start the boss again'}" title="${p.paa?'Stop the boss':'Start the boss again'}">${ic(p.paa?'pause':'play')}</button>`}<button class="~bt sjk" data-do="lagsjef">${lg(b)}<span>${b==='d'?'You are the boss':`${NV[b]} is the boss`}</span>${ic('chevron-down')}</button>`)};
-  setInterval(()=>{if(!own||demo||document.hidden||playing()&&!document.hasFocus())return;if(R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);setInterval(()=>{if(own&&!demo)hent()},2e4);setInterval(()=>{if(R()&&!lek()&&vis()==='D')tegn()},2e4);
+  setInterval(()=>{if(!own||demo||document.hidden||roBorte()||playing()&&!document.hasFocus())return;if(R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);setInterval(()=>{if(own&&!demo)hent()},2e4);
   const DOER={lagvis:k=>{if(!has(LTVIS,k))return;if(k==='B')delete store.lagvis;else store.lagvis=k;fo=vH='';VK='';ferskVK=true;save();tegn()},lagsjef:()=>{if(kan(pro())&&pro().O.length)panel('*')},lagvelg:k=>velg(k==='d'?'':k),lagstans:stans,lagtak:d=>tak(+d),laglukk:lukk,lagut:ut,
-    lagta:k=>{const x=D&&T(k);if(!x)return;const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'&&!smal()){const g=vH;vH=vH===k?'':k;tegn();vH?q('.lt-htb')?.focus({preventScroll:true}):fokus(g)}else if(s==='F'&&vF!==k){vF=k;tegn()}else if(x.id&&s==='F')acApne(x.id);else panel(k)},
+    lagta:k=>{const x=D&&T(k);if(!x)return;const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'&&!smal()){const g=vH;vH=vH===k?'':k;tegn();vH?q('.lt-htb')?.focus({preventScroll:true}):fokus(g)}else panel(k)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
   return{side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:DOER,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p)return;aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
 })();
