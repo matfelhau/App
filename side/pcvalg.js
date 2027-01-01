@@ -52,7 +52,7 @@ function pvProgram(L,w,h,maks){
 }
 // Kartet: flaten er tiden. Først typene, og så programmene i hver type.
 function pvKart(){
-  const e=pB(),N=len(),a=e+N-1,G=new Map;for(const[n,m]of rank(group(a,e,'','a')))if(m>=1){const c=catOf(n);(G.get(c)||G.set(c,[]).get(c)).push([n,m])}if(!G.size)return empty('It fills in while you use the PC.');if(pvType&&!G.has(pvType))pvType='';
+  const dg=pcDagK(),e=dg<0?pB():dg,N=dg<0?len():1,a=e+N-1,G=new Map;for(const[n,m]of rank(group(a,e,'','a')))if(m>=1){const c=catOf(n);(G.get(c)||G.set(c,[]).get(c)).push([n,m])}if(!G.size)return empty(dg<0?'It fills in while you use the PC.':'The PC was not used then.');if(pvType&&!G.has(pvType))pvType='';
   const W=($('main').clientWidth||900)-44,H=W<620?520:430,sum=c=>add(G.get(c).map(x=>x[1])),tot=add([...G.keys()].map(sum)),hode=c=>pvBredde(visT(c),500,13)+22;
   const TT=pvType?[[pvType,1]]:[...G.keys()].map(c=>[c,sum(c)]),plass=(b,hoy)=>t=>t.w/100*W-6>=Math.max(b,hode(t.n))&&t.h/100*H-32>=hoy,R=pvRuter(TT,W/H,plass(112,60))||pvRuter(TT,W/H,plass(PVMIN,PVMIN))||bsRuter(rank(new Map(TT)),0,0,100,100,W/H);
   const rute=(r,w,h,c)=>{
@@ -64,7 +64,7 @@ function pvKart(){
 }
 // Hvor lenge du blir om gangen, av gangene og tiden på dager med nøyaktige tider. S er {program: [ganger, minutter]}.
 function pvGanger(){
-  const e=pB(),a=Math.min(age(),e+len()-1,e+PVUKER-1),S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
+  const dg=pcDagK(),e=dg<0?pB():dg,a=dg<0?Math.min(age(),e+len()-1,e+PVUKER-1):dg,S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
 }
 function pvGang(){
   const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&!pcUt.has(catOf(n))&&(!pcBare||catOf(n)===pcBare)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');

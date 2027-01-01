@@ -2,6 +2,7 @@
 // pcDag er dagen ringen viser, som 'ÅÅÅÅ-MM-DD'. Den gjelder bare så lenge dagen er med i perioden.
 let pcDag='';
 const pcDagK=()=>{const k=pcDag&&page==='pc-tid'&&!pcProg()?-until(pcDag):-1,e=pB();return k>=e&&k<e+len()&&k>=0?k:-1};
+const pcNaar=()=>{const k=pcDagK();return k<0?plab():near(k)};
 /* ---------- Fra og til ---------- */
 // Et opphold på tre timer skiller to kvelder, ikke midnatt. Begynner kvelden mellom 00 og 04, hører den til dagen før.
 let pcSpennFor='',pcSpennM=new Map;
