@@ -19,6 +19,17 @@ const data={v:1,imported:true,days,sess,links:[],hide:[],apps:{...Object.fromEnt
 const prest={t:tid,st:tid,p:[['a',tid/1000-3600]],s:[['a','First Steps','Walk',0,''],['b','Winter','Walk again',0,'']],n:[],tall:[],h:[]};
 const seed={__own:1,'steamauto:':'1','~/AppData/Local/AltMulig/app/prestasjoner.json':JSON.stringify({spill:{892970:prest}}),'auto:':'1','synlig:':'2',['~/AppData/Local/AltMulig/data.json']:JSON.stringify(data)};
 function sjekk(){
+ const ruter=new Set;
+ // Ett tabbstopp i timekartet. Kontroller at piltastene faktisk når de øvrige rutene.
+ const start=document.querySelector('.tkart [data-do=sgrute][tabindex="0"]');
+ if(start){
+  start.focus({preventScroll:true});ruter.add(start);
+  for(const r of ruter)for(const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){
+   r.focus({preventScroll:true});r.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+   if(document.activeElement.matches('[data-do=sgrute]'))ruter.add(document.activeElement)
+  }
+  start.focus({preventScroll:true})
+ }
  const feil=new Set,navn=e=>[e.localName,e.id,e.className,e.dataset.do,e.innerText?.trim().slice(0,25)].filter(Boolean).join(' ');
  for(const e of [document.documentElement,document.querySelector('#main')])if(e.scrollWidth>e.clientWidth+1)feil.add('bredde '+navn(e));
  for(const e of document.querySelectorAll('#main *,#vp *,#hits *,#sokt *,#dlg *')){
@@ -28,10 +39,12 @@ function sjekk(){
    // Liste over deler i Settings bruker piltaster fra valgt del. En etikett aktiverer feltet sitt.
    const gruppe=e.closest('.idl'),felt=e.closest('label')?.control;
    const kopi=e.matches('[aria-hidden=true][data-do]')&&[...e.parentElement.querySelectorAll('button')].some(b=>b.dataset.do===e.dataset.do&&b.dataset.id===e.dataset.id&&b.tabIndex>=0&&!b.disabled&&b.getClientRects().length);
-   if(kopi)continue;
+   if(kopi||ruter.has(e))continue;
    if(!(gruppe?.querySelector('button[aria-current=true]')?.tabIndex===0||felt?.tabIndex>=0||e.parentElement?.closest('button,a[href]')?.tabIndex>=0))feil.add('tastatur '+navn(e));
   }
   if(e.clientWidth&&/auto|scroll/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1)feil.add('rulling '+navn(e));
+  // Tekst kun for skjermleser har ingen synlig flate å måle.
+  if(e.clientWidth<=1&&e.clientHeight<=1&&(c.clipPath!=='none'||c.opacity==='0'))continue;
   if(!e.clientWidth||e.closest('svg,select')||![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;
 
   if(!(e.scrollWidth>e.clientWidth+1&&/hidden|clip/.test(c.overflowX)||e.scrollHeight>e.clientHeight+2&&/hidden|clip/.test(c.overflowY)&&c.whiteSpace!=='nowrap'))continue;
@@ -77,7 +90,14 @@ function sjekk(){
   for(const h of ['musikk//mix','musikk/Nord','musikk/Nord/album/Vest','musikk/Nord/song/Natt','challenges'])await gaa(h);
   await valg('fane','boss','norge','krig');await gaa('wishlist');
   await p.locator('#bj').press('Enter');if(!await p.isVisible('#vp'))rapport('varsler','ikke åpnet');await maal('varsler');await p.keyboard.press('Escape');
-  await p.keyboard.press('/');await p.fill('#q','Valheim');await maal('søk');if(!await p.isVisible('#hits'))rapport('søk','ingen treff');await p.keyboard.press('Escape');
+  await p.keyboard.press('/');await p.fill('#q','Valheim');await maal('søk');if(!await p.isVisible('#hits'))rapport('søk','ingen treff');
+  if(width>=1000){
+   await p.locator('#hits [data-hit]').last().focus();
+   for(const knapp of await p.locator('#sokt [data-sokt]').all()){
+    await p.keyboard.press('Tab');if(!await knapp.evaluate(e=>e===document.activeElement))rapport('søk','Tab nådde ikke '+await knapp.textContent())
+   }
+  }
+  await p.keyboard.press('Escape');
   await p.evaluate(()=>sessionStorage.setItem('altmulig-idel','General'));await gaa('innstillinger');
   const deler=await p.locator('.idl button').evaluateAll(L=>L.map(e=>e.dataset.id));
   if(!deler.length)rapport('Settings','mangler deler');
