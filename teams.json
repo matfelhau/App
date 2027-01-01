@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T12:28:42Z",
+ "updated": "2027-01-01T12:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -185,9 +185,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "idle",
-   "doing": "No new ideas today",
-   "updated": "2027-01-01T08:00:15Z",
+   "doing": "Checked the answers on Ideas. Nothing new today",
+   "updated": "2027-01-01T12:51:18Z",
    "log": [
+    [
+     "idle",
+     "No new ideas today",
+     "2027-01-01T08:00:15Z"
+    ],
     [
      "waiting",
      "Six new ideas are ready for yes or no",
@@ -232,11 +237,6 @@
      "waiting",
      "A sketch of music in Game Market is ready",
      "2027-01-01T06:02:51Z"
-    ],
-    [
-     "idle",
-     "News from Grok goes to Events and Issues",
-     "2027-01-01T04:53:02Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -305,7 +305,7 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T11:51:06Z",
+   "updated": "2027-01-01T12:51:18Z",
    "log": [
     [
      "working",
@@ -422,11 +422,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Five more gacha games are recognised, approved for 0.213.0",
-   "updated": "2027-01-01T10:51:07Z",
-   "version": "0.213.0",
+   "status": "idle",
+   "doing": "Five more gacha games are recognised, out in 0.213.0",
+   "updated": "2027-01-01T12:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Five more gacha games are recognised, approved for 0.213.0",
+     "2027-01-01T10:51:07Z"
+    ],
     [
      "waiting",
      "Small fixes for Wishlist, Events and League are approved for 0.213.0",
@@ -471,11 +475,6 @@
      "idle",
      "Library pictures pick up where they stopped, coming in 0.204.0",
      "2026-12-31T19:51:11Z"
-    ],
-    [
-     "working",
-     "Making the saving of Library pictures continue where it stopped",
-     "2026-12-31T18:51:25Z"
     ]
    ]
   },
@@ -542,10 +541,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "The fix for answers from the cloud is ready for the next version",
-   "updated": "2027-01-01T12:28:41Z",
+   "status": "idle",
+   "doing": "The fix for answers from the cloud is approved for 0.214.0",
+   "updated": "2027-01-01T12:51:17Z",
    "log": [
+    [
+     "waiting",
+     "The fix for answers from the cloud is ready for the next version",
+     "2027-01-01T12:28:41Z"
+    ],
     [
      "working",
      "Fixing a lost answer from Claude in the cloud",
@@ -590,11 +594,6 @@
      "working",
      "Making the AI boss always ask before deleting",
      "2027-01-01T06:51:14Z"
-    ],
-    [
-     "working",
-     "Testing news from Grok and the AI boss on Windows",
-     "2027-01-01T05:41:05Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
