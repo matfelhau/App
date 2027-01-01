@@ -16,7 +16,7 @@ async function artLes(id,lager){
   if(/^data:image\/jpeg;base64,/.test(r.b)){const i=new Image;await new Promise(ja=>{i.onload=i.onerror=ja;i.src=r.b});glemt();if(i.naturalWidth)x.i=i}x.gml=!(r.v>=(x.i?3:4));ARTB.set(id,x);bildeSnart();return x;
 }
 // Til bildet er her, og når det ikke finnes, står coveret til albumet du har hørt mest på av dem. Uten album står lydbølgen.
-let artAlH=[];const artAlbum=k=>{const P=msAlle();if(artAlH[0]!==P){const M=new Map;for(const x of P)if(x.al){const r=M.get(x.ar)||M.set(x.ar,new Map).get(x.ar),l=likN(x.al),q=r.get(l)||r.set(l,{t:x.a+'\n'+x.al,m:0}).get(l);q.m+=x.m}artAlH=[P,new Map([...M].map(([k,r])=>[k,[...r.values()].sort((a,b)=>b.m-a.m)[0].t]))]}return artAlH[1].get(k)||''};
+let artAlH=[];const artAlbum=k=>{const P=msAlle();if(artAlH[0]!==P){const M=new Map;for(const r of msAlbum(P).values())if(!(M.get(r.ar)?.m>=r.m))M.set(r.ar,r);artAlH=[P,new Map([...M].map(([k,r])=>[k,r.a+'\n'+r.al]))]}return artAlH[1].get(k)||''};
 const artBolge=(k,c='')=>msBolge(k,c).replace('<span ',`<span data-art="${esc(k)}" `);
 const artSett=(e,x)=>{const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.classList.remove('omsl');e.replaceChildren(i);delete e.dataset.art;delete e.dataset.omsl;return i};
 // data-topp: et stort felt, der ditt eget banner går foran ditt eget bilde av artisten.

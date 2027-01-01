@@ -1,5 +1,5 @@
 /* Game Market: Automatic. Én knapp under Buy og Sell, og ett vindu med alle reglene, det de har gjort, og skjemaet for en regel. Reglene er i regelkjop.js, kjøp når prisen faller i bors.js og salg i marked.js. Settes inn etter regelkjop.js av build.py. */
-// kr er vinduet: {v: 'r' reglene, 'h' det som er gjort, eller skjemaet 'k' (kjopregel), 'f' (kjopved) og 's' (selgved), g: spillet, o: regelen slik den står i skjemaet, var: regelen som endres, eller null for en ny}.
+// kr er vinduet: {v: 'r' reglene, 'h' det som er gjort, eller skjemaet 'k' (kjopregel), 'f' (kjopved) og 's' (selgved), g: spillet, o: regelen slik den står i skjemaet, var: regelen som endres, eller null for en ny, fra: spillet den regelen står på}.
 let kr=null,krFlere=false;
 const AUNYE=[['tid','k','calendar','Buy on chosen days','Days and times','b'],['spill','k','gamepad-2','Buy while I play','Every hour, or when I finish','l'],['fall','f','trending-down','Buy when it falls','At a price you choose','r'],['salg','s','trending-up','Sell when it rises','At a price you choose','g']];
 const AUTITTEL={tid:'Buy on chosen days',spill:'Buy while I play',ferdig:'Buy when I finish',maya:'Buy while MAYA is open'},AUDAGER=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],AUDAGERL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -32,16 +32,17 @@ function auGjort(){
 }
 /* ---------- Skjemaet ---------- */
 const krTrinn=(k,t,under,min,maks)=>`<span class="stk krt"><button type="button" data-do="krsteg" data-id="${k}|-1" aria-label="Less" ${min?sperret('Less',typeof min==='string'?min:'This is the least'):''}>−</button><b role="status">${t}</b><button type="button" data-do="krsteg" data-id="${k}|1" aria-label="More" ${maks?sperret('More',typeof maks==='string'?maks:'This is the most'):''}>+</button></span>${under?`<span class="m">${under}</span>`:''}`;
-// Prisen går én og én coin under 30, og fem og fem over.
-const krPris=(p,d)=>p+d*.5<30?d>0?Math.floor(p)+1:Math.ceil(p)-1:d>0?Math.floor(p/5)*5+5:Math.ceil(p/5)*5-5,krRundt=p=>p<30?Math.ceil(p*1.2):Math.ceil(p*1.2/5)*5,krUnder=p=>p<30?Math.floor(p*.9):Math.floor(p*.9/5)*5;
+// Prisen går én og én coin under 30, fem og fem til 200, og så i større hopp, så det aldri er langt til tallet du vil ha. Andelene i et salg gjør det samme.
+const krHopp=(x,d,L)=>{const q=x+d*.01,s=L.find(l=>q<l[0])[1];return d>0?Math.floor(x/s+1e-9)*s+s:Math.ceil(x/s-1e-9)*s-s},krPris=(p,d)=>krHopp(p,d,[[30,1],[200,5],[500,10],[1e3,25],[1/0,50]]),krSalg=(n,d)=>krHopp(n,d,[[10,1],[50,5],[200,10],[1e3,50],[1/0,100]]),krRundt=p=>p<30?Math.ceil(p*1.2):Math.ceil(p*1.2/5)*5,krUnder=p=>p<30?Math.floor(p*.9):Math.floor(p*.9/5)*5;
 // Hvorfor regelen ikke kan lagres, eller ingenting.
 function auFeil(K){
-  const{v,g,o}=kr;if(!kr.var&&auAlle().filter(x=>x[1]===g).length>=KRMAKS)return'Five rules is the most for one game';if(v==='k')return'';
+  const{v,g,o}=kr;if((!kr.var||kr.fra!==g)&&auAlle().filter(x=>x[1]===g).length>=KRMAKS)return'Five rules is the most for one game';if(v==='k')return'';
   const p=naa(K,g),k=v==='f'?o.p:kjopved()[g]&&!kjopved()[g].av?kjopved()[g].p:0,s=v==='s'?o.p:selgved()[g]&&!selgved()[g].av?selgved()[g].p:0;
   if(v==='s'&&!eier(g))return'You don’t own any shares in this one yet';if(o.p<=bkBunn()*mxF(g))return'The price never goes as low as that';if(v==='s'&&o.opp?o.p<=p:o.p>=p)return`It has to be ${v==='s'&&o.opp?'higher':'lower'} than the price now`;
   return k&&s&&k>s*.95&&(v==='f'||o.opp)?`The buy price has to be at least 5% under the sell price, ${nf(v==='f'?s:k,2)}`:'';
 }
 function auBunn(K){const f=auFeil(K),{v,o}=kr;if(f)return f;if(v==='k'&&o.naar==='tid'){const x=krNeste(kr.var&&!kr.var.av?{...o,td:kr.var.td,tk:kr.var.tk}:o);return x?`Next on ${fmt(from(x.d),{weekday:'long',day:'numeric',month:'long'})} at ${x.t}`:''}return v==='k'?`You have ${nf(Math.floor(ubrukt()+1e-6))} coins to spend`:`It turns off after it has ${v==='f'?'bought':'sold'}`}
+const auKlar=()=>kr.var&&!kr.var.av?'Save':'Start';
 function auUke(K){
   const{g,o}=kr,U=krUke(g,o,K);if(age()<1)return'<span class="m">From tomorrow, you see what it would have bought.</span>';
   return`<div><span class="m">${age()<7?`The last ${fl(U.D.length,'day')}`:'Last week'} it would have bought</span><b class="pris">${U.n&&g!=='*'?`${nf(U.a,U.a%1?1:0)} ${U.a===1?'share':'shares'}`:U.n?fl(U.n,'time'):'Nothing'}</b><span class="m">${!U.n?o.naar==='tid'?'Try more days or a higher price':'Try a shorter time or a higher price':g==='*'?'of what you played that day':`for about ${fl(Math.round(U.c),'coin')}`}</span></div><div class="krd">${U.D.map(d=>`<div data-tip="${esc(`${fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'})}\nBuys\t${d.n}`)}"><span>${'<i></i>'.repeat(Math.min(d.n,6))}</span><em>${fmt(dayAt(d.k),{weekday:'short'})}</em><em>${o.naar==='tid'?d.t>1?fl(d.t,'time'):d.t?[...o.kl][0]:'–':o.naar==='ferdig'?d.t?fl(d.t,'session'):'–':d.t>=1?dur(d.t):'–'}</em></div>`).join('')}</div>`;
@@ -67,7 +68,7 @@ function krVindu(){
   const K=kurser(),{v}=kr,liste=v==='r'||v==='h',tittel=v==='s'?`Sell when it ${kr.o.opp?'rises':'falls'}`:v==='f'?'Buy when it falls':v==='k'?AUTITTEL[kr.o.naar]:'',f=liste?'':auFeil(K);
   $('dlg').innerHTML=`<form id="krf"><div class="krh"><h2>${liste?'Automatic':`<button type="button" class="aub" data-do="auvis" data-id="r">Automatic</button><i>/</i>${tittel}`}</h2>${liste?`<div class="ss" role="group" aria-label="Automatic">${[['r','Rules'],['h','What it did']].map(([k,t])=>`<button type="button" data-do="auvis" data-id="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:''}</div>
   <div class="aus">${v==='r'?auRegler(K):v==='h'?auGjort():auSkjema(K)}</div>
-  <div class="end"><span class="m krs" id="krs" role="status">${liste?`You have ${nf(Math.floor(ubrukt()+1e-6))} coins to spend`:auBunn(K)}</span>${liste?'<button type="button" class="bt" data-do="close">Close</button>':`${kr.var?'<button type="button" class="bt" data-do="krbort">Remove</button>':''}<button type="button" class="bt" data-do="auvis" data-id="r">Cancel</button><button class="bt bk" id="krok" ${f?'disabled':''}>${kr.var&&!kr.var.av?'Save':'Start'}</button>`}</div></form>`;
+  <div class="end"><span class="m krs" id="krs" role="status">${liste?`You have ${nf(Math.floor(ubrukt()+1e-6))} coins to spend`:auBunn(K)}</span>${liste?'<button type="button" class="bt" data-do="close">Close</button>':`${kr.var?'<button type="button" class="bt" data-do="krbort">Remove</button>':''}<button type="button" class="bt" data-do="auvis" data-id="r">Cancel</button><button class="bt bk" id="krok" ${f?'disabled':''}>${auKlar()}</button>`}</div></form>`;
 }
 const krAapent=()=>kr&&$('dlg').open&&!!$('krf');
 // Knappene står stille når du bytter mellom Rules og What it did, og når du velger noe annet under When. Listen ruller inni vinduet.
@@ -81,43 +82,54 @@ function krTegn(){
   krVindu();const F=$('krf');F.dataset.v=kr.v;krStaa(D,s,h0,t0);if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
 }
 // Noe er kjøpt eller solgt av seg selv. Skjemaet får stå mens du fyller det ut.
-function autoNytt(){if(krAapent()&&'rh'.includes(kr.v))krTegn();if(page==='challenges'&&!document.hidden)soft()}
+function autoNytt(){if(krAapent()){if('rh'.includes(kr.v))krTegn();else{const K=kurser();$('krs').textContent=auBunn(K);$('krok').disabled=!!auFeil(K);$('krok').textContent=auKlar()}}if(page==='challenges'&&!document.hidden)soft()}
 const krStandard=naar=>({e:'a',n:1,naar,dg:naar==='tid'?[krUkedag(key(Date.now()))]:[...KRALLE],kl:['18:00'],luk:'kjop',h:60,maks:3,hold:50,p:0});
 const auFinn=id=>{const[t,i,...g]=id.split('|'),n=g.join('|');return[t,n,t==='k'?krAlle()[n]?.[i]:(t==='f'?kjopved():selgved())[n]]};
 const auKopi=o=>({...o,...(o.dg?{dg:[...o.dg],kl:[...o.kl]}:{})});
 // Skjemaet for et spill. Finnes det alt en regel for fall eller salg der, er det den som endres.
 function auSkjemaFor(v,g,naar='tid'){
-  if(v==='k')return{v,g,var:null,o:krStandard(naar)};const x=(v==='f'?kjopved():selgved())[g],p=naa(kurser(),g);
-  return{v,g,var:x||null,o:x?auKopi(x):v==='f'?{e:'a',n:1,p:krUnder(p)}:{p:krRundt(p),opp:true}};
+  if(v==='k')return{v,g,var:null,o:krStandard(naar)};const x=(v==='f'?kjopved():selgved())[g],K=kurser(),p=naa(K,g),ny=v==='f'?{e:'a',n:1,p:krUnder(p)}:{p:krRundt(p),opp:true},før=kr;
+  // Har regelen alt gjort sitt, og prisen er forbi tallet, begynner skjemaet på et tall som går an.
+  kr={v,g,var:x,fra:g,o:x?auKopi(x):ny};if(x?.av&&auFeil(K))Object.assign(kr.o,v==='f'?{p:ny.p}:ny);const o=kr.o;kr=før;return{v,g,var:x||null,fra:g,o};
 }
+// Starter du en regel på pris selv, gjelder den med en gang, også når noe nettopp er handlet på pris. Det samme gjør et trykk i grafen.
+const auFri=g=>{if(has(store.autosist||{},g))delete store.autosist[g]};
+// Et klokkeslett som ikke går an, lagres aldri som det forrige: trykket som forlot feltet, stopper her.
+let auTull='';for(const t of['keydown','pointerdown'])addEventListener(t,()=>{auTull=''},true);
 const auFast=()=>{if(kr.v==='k'&&!auSpill(kr.g)&&kr.o.naar==='ferdig')kr.o.naar='maya'};
 document.addEventListener('change',e=>{
   if(e.target.id==='krp'&&kr){kr.o.p=e.target.checked?krRundt(naa(kurser(),kr.g)):0;krTegn();return}
-  if('krkl'in e.target.dataset&&kr?.o){const i=+e.target.dataset.krkl,m=/^\s*(\d{1,2})(?:[:. ]?(\d\d))?\s*$/.exec(e.target.value),t=m&&`${m[1].padStart(2,'0')}:${m[2]||'00'}`;if(t&&KLOKKE.test(t))kr.o.kl[i]=t;e.target.value=kr.o.kl[i];const K=kurser();$('krs').textContent=auBunn(K);$('krsu').innerHTML=auUke(K);return}
+  if('krkl'in e.target.dataset&&kr?.o){const i=+e.target.dataset.krkl,m=/^\s*(\d{1,2})(?:[:. ]?(\d\d))?\s*$/.exec(e.target.value),t=m&&`${m[1].padStart(2,'0')}:${m[2]||'00'}`,ok=t&&KLOKKE.test(t),skrev=e.target.value.trim();if(ok)kr.o.kl[i]=t;e.target.value=kr.o.kl[i];auTull=ok?'':e.target.dataset.krkl;const K=kurser();$('krs').textContent=ok?auBunn(K):`${skrev?`${skrev} is not a time`:'It needs a time'}. Write it like 18:30`;$('krsu').innerHTML=auUke(K);return}
   const id=e.target.dataset?.krpaa;if(id===undefined)return;if(venterPåFil())return krTegn();const[t,g,o]=auFinn(id);if(!o)return krTegn();
-  if(!e.target.checked)o.av=true;else{if(t==='s'&&!eier(g)){kr={v:'s',g,var:o,o:auKopi(o)};return krTegn()}delete o.av;if(t==='k')krStart(g,o);else{o.t=Date.now();const før=kr;kr={v:t,g,var:o,o};const f=auFeil(kurser());kr=før;if(f){o.av=true;kr={v:t,g,var:o,o:auKopi(o)};return krTegn()}}}
+  if(!e.target.checked)o.av=true;else{if(t==='s'&&!eier(g)){kr={v:'s',g,var:o,fra:g,o:auKopi(o)};return krTegn()}delete o.av;if(t==='k')krStart(g,o);else{o.t=Date.now();const før=kr;kr={v:t,g,var:o,fra:g,o};const f=auFeil(kurser());kr=før;if(f){o.av=true;kr={v:t,g,var:o,fra:g,o:auKopi(o)};return krTegn()}auFri(g)}}
   if(loaded)save();draw();krTegn();
 });
+// Tar én regel bort fra spillet den står på.
+function auBort(v,g,x){const k=v==='k'?'kjopregel':v==='f'?'kjopved':'selgved';if(!has(store[k]||{},g))return;const R=store[k]={...store[k]};if(v==='k')R[g]=R[g].filter(o=>o!==x);if(v!=='k'||!R[g].length)delete R[g];if(!Object.keys(R).length)delete store[k]}
 document.addEventListener('submit',e=>{
-  if(e.target.id!=='krf')return;e.preventDefault();if(!kr?.o||venterPåFil()||auFeil(kurser()))return;const{v,g,o}=kr,før=kr.var;delete o.av;
+  if(e.target.id!=='krf')return;e.preventDefault();if(!kr?.o||venterPåFil())return;if(auTull)return void $('krf').querySelector(`[data-krkl="${auTull}"]`)?.focus();if(auFeil(kurser()))return krTegn();const{v,g,o}=kr,før=kr.var,flytt=før&&kr.fra!==g;delete o.av;
   if(v==='k'){
     o.kl=[...new Set(o.kl)].sort();const L=krAlle()[g]||[],i=L.indexOf(før);
     if(i<0||før.av||før.naar!==o.naar||før.h!==o.h)krStart(g,o);else if(o.naar==='tid'&&(før.kl.join()!==o.kl.join()||før.dg.join()!==o.dg.join())){const d=key(Date.now()),w=klok(Date.now());if(o.td!==d||o.tk<w){o.td=d;o.tk=w}}else for(const k of['m','d','s','sist','td','tk','k','kd','mk'])o[k]=før[k];
     store.kjopregel={...krAlle(),[g]:i<0?[...L,o]:L.map((x,j)=>j===i?o:x)};
-  }else{o.t=Date.now();const k=v==='f'?'kjopved':'selgved';store[k]={...(v==='f'?kjopved():selgved()),[g]:o}}
+  }else{o.t=Date.now();auFri(g);const k=v==='f'?'kjopved':'selgved';store[k]={...(v==='f'?kjopved():selgved()),[g]:o}}
+  if(flytt)auBort(v,kr.fra,før);
   kr={v:'r'};if(loaded)save();draw();krTegn();
 });
 document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
 const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
-  krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
+  krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,fra:g,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
   krvelg:v=>{const[k,x]=v.split('|');if(!kr?.o)return;if(k==='e'&&(kr.o.e||'a')!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},kralle:v=>{if(!kr?.o)return;if(v)delete kr.o.n;else kr.o.n=kr.o.n||1;krTegn()},
   krdag:d=>{if(!kr?.o)return;const D=kr.o.dg;kr.o.dg=d==='alle'?[...KRALLE]:D.includes(+d)?D.length>1?D.filter(x=>x!==+d):D:[...D,+d].sort();krTegn()},
   krklny:()=>{if(!kr?.o||kr.o.kl.length>2)return;const L=kr.o.kl;let t=krMinutt(L.at(-1));do t=(t+60)%1440;while(L.some(x=>krMinutt(x)===t));L.push(p2(Math.floor(t/60))+':'+p2(t%60));krTegn();const f=$('dlg').querySelector(`[data-krkl="${L.length-1}"]`);f.focus();f.select()},krklbort:i=>{if(!kr?.o||kr.o.kl.length<2)return;kr.o.kl.splice(+i,1);krTegn();$('dlg').querySelector('[data-krkl]').focus()},
-  krsteg:v=>{if(!kr?.o)return;const[k,d]=v.split('|'),o=kr.o;if(k==='p')o.p=krPris(o.p,+d);else if(k==='salg')o.n=Math.max(1,Math.min(Math.ceil(eier(kr.g)),o.n+ +d));else{const L=KRTRINN[k==='n'?o.e==='c'?'c':'a':k],i=+d>0?L.findIndex(x=>x>o[k]):L.findLastIndex(x=>x<o[k]);if(i>=0)o[k]=L[i]}krTegn()},
-  // Et annet spill. En ny regel beholder valgene, bortsett fra prisen, som følger spillet.
-  krfor:g=>{if(!kr?.o||kr.g===g)return;if(kr.v==='k'&&!kr.var)kr={...kr,g,o:{...kr.o,p:kr.o.p&&g!=='*'?krRundt(naa(kurser(),g)):0}};else if(kr.v==='k'){kr={v:'k',g,var:null,o:{...auKopi(kr.o),p:kr.o.p&&g!=='*'?krRundt(naa(kurser(),g)):0}}}else kr=auSkjemaFor(kr.v,g);auFast();krTegn()},
+  krsteg:v=>{if(!kr?.o)return;const[k,d]=v.split('|'),o=kr.o;if(k==='p')o.p=krPris(o.p,+d);else if(k==='salg')o.n=Math.max(1,Math.min(Math.ceil(eier(kr.g)),krSalg(o.n,+d)));else{const L=KRTRINN[k==='n'?o.e==='c'?'c':'a':k],i=+d>0?L.findIndex(x=>x>o[k]):L.findLastIndex(x=>x<o[k]);if(i>=0)o[k]=L[i]}krTegn()},
+  // Et annet spill. Valgene står, bortsett fra prisen, som følger spillet. En regel du endrer, flytter dit når du lagrer. Har spillet alt en regel på pris, er det den som endres.
+  krfor:g=>{
+    if(!kr?.o||kr.g===g)return;const{v,o,fra}=kr,x=kr.var;
+    if(v==='k')kr={...kr,g,o:{...o,p:!o.p||g==='*'?0:x?.p&&g===fra?x.p:krRundt(naa(kurser(),g))}};
+    else{const ny=auSkjemaFor(v,g);if(!ny.var||ny.var===x){if(v==='f')Object.assign(ny.o,{e:o.e||'a',n:o.n});else{delete ny.o.n;if(o.n)ny.o.n=Math.min(o.n,Math.ceil(eier(g)))}if(x&&!x.av){ny.var=x;ny.fra=fra}}kr=ny}auFast();krTegn()},
   krbort:()=>{
-    if(!kr?.var||venterPåFil())return;const{v,g}=kr,k=v==='k'?'kjopregel':v==='f'?'kjopved':'selgved',før=store[k];store[k]={...før};if(v==='k')store[k][g]=før[g].filter(o=>o!==kr.var);if(v!=='k'||!store[k][g].length)delete store[k][g];if(!Object.keys(store[k]).length)delete store[k];
-    kr=null;$('dlg').close();undone=tilFør({[k]:før});if(loaded)save();draw();say('The rule is removed.',true);
+    if(!kr?.var||venterPåFil())return;const{v,fra}=kr,k=v==='k'?'kjopregel':v==='f'?'kjopved':'selgved',før=store[k],videre=fmNeste();auBort(v,fra,kr.var);
+    kr=null;$('dlg').close();undone=tilFør({[k]:før});if(loaded)save();draw();say('The rule is removed.',true);videre(document.querySelector('.auk'));
   }};

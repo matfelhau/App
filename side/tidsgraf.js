@@ -143,7 +143,7 @@ function stripeTil(a,b){
   merke=null;tallV='';perApen='';if(fast){peri=null;per=l}else peri={fra:key(dayAt(a)),til:key(dayAt(b))};zoom=z;draw();
 }
 document.addEventListener('pointerdown',e=>{
-  const s=e.button===0&&e.target.closest?.('[data-zoom]');if(!s)return;e.preventDefault();const r=s.getBoundingClientRect(),n=+s.dataset.zoom;let b=pB(),a=Math.min(n-1,b+len()-1);
+  const s=e.button===0&&e.target.closest?.('.zsl[data-zoom]');if(!s)return;e.preventDefault();const r=s.getBoundingClientRect(),n=+s.dataset.zoom;let b=pB(),a=Math.min(n-1,b+len()-1);
   if(!e.target.closest('.zsw')){const l=a-b,m=Math.round((1-(e.clientX-r.left)/r.width)*n-l/2);b=Math.max(0,Math.min(n-1-l,m));a=b+l;stripeTil(a,b)}tsStripe={r,n,a,b,x:e.clientX,kant:e.target.dataset?.kant||''};$('zsw')?.focus({preventScroll:true});
 });
 document.addEventListener('pointermove',e=>{

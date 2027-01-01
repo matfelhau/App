@@ -27,17 +27,19 @@ async function kopiTa(){
 // En sang du fant med «Find more songs», kan ha et kortere albumnavn enn Spotify bruker («Armageddon» og «Armageddon - The 1st Album»). Mangler raden cover, får den albumet Spotify oppgir, og dermed coveret.
 const omsHar=(a,al)=>{const k=albKey(a,al);return!!(KOPI.get(k)||ALBUM.get(k)?.i||mbBilde('b|'+k))};
 function omsRad(t,a,al){
-  const k=lstNk([t,a]);let ny=false;if(!KOPI.get(albKey(a,al)))return;
-  for(const l of store.lister||[])for(const x of l.s)if(x[0]&&lstNk(x)===k&&likN(x[2]||x[0])!==likN(al)&&KOPI.get(albKey(x[1],x[2]||x[0]))!==undefined&&!omsHar(x[1],x[2]||x[0])){x[2]=al;ny=true}
+  const k=lstNk([t,a]),lt=likN(t);let ny=false;if(!KOPI.get(albKey(a,al)))return;
+  for(const l of store.lister||[])for(const x of l.s)if(x[0]&&likN(x[0])===lt&&lstNk(x)===k&&likN(x[2]||x[0])!==likN(al)&&KOPI.get(albKey(x[1],x[2]||x[0]))!==undefined&&!omsHar(x[1],x[2]||x[0])){x[2]=al;ny=true}
   if(ny){dirty=true;if(page==='musikk')soft()}
 }
 // Cover til sanger i spillelistene som aldri er spilt her. Bare for det du ser på, og én sang om gangen. Først det som ligger på PC-en, så MusicBrainz og Cover Art Archive.
+// Radene i store.lytt med samme sang, så ikke hele listen må letes gjennom for hver rad uten cover.
+let omsH=[];const omsHort=x=>{const S=store.lytt||[];if(omsH[0]!==S||omsH[1]>S.length)omsH=[S,0,new Map];for(;omsH[1]<S.length;omsH[1]++){const s=S[omsH[1]];if(!s?.[0])continue;const k=lstNk(s),L=omsH[2].get(k);if(L)L.push(omsH[1]);else omsH[2].set(k,[omsH[1]])}return(omsH[2].get(lstNk(x))||[]).map(i=>S[i])};
 const omsLett=new Set,OMSFEIL=new Map;let omsGang=false,omsVent=0,omsPause=0;
 async function omsLet(){
-  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):(store.lister||[]).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||document.hidden||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):lstRekke().slice(0,lstFVis).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
   try{for(const x of S){
     if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al)||koVenter(OMSFEIL,k))continue;nå=k;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
-    const h=store.lytt?.find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
+    const h=omsHort(x).find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
     if(x[2]&&!ALBUM.get(k)&&artId(sjNokkel(a)))await albLes(a,al,true);if(omsHar(a,al)){settAlbum();continue}
     if(playing())return;const b=await desk.fs.readFile('sangomslag:'+[a,al,x[0]].join('\n'),'utf8');omsLett.add(k);OMSFEIL.delete(k);omsPause=0;if(b)await kopiLes(a,al);return}
   }catch{/* Den som feilet, venter for seg, så de andre i lista får sitt cover. */if(!playing()&&nå)koFeil(OMSFEIL,nå);omsVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(omsPause++)))}finally{omsGang=false}
@@ -54,8 +56,8 @@ function settAlbum(sent=false){const N=[];
 }
 // Først det du ser på nå, så det du har hørt mest på. Ett om gangen.
 function albNeste(){
-  for(let i;(i=ALBKO.findIndex(q=>!koVenter(ALBFEIL,albKey(...q))))>=0;){const q=ALBKO.splice(i,1)[0];const x=ALBUM.get(albKey(...q));if(!x||x.u)return q}const M=new Map;for(const x of msAlle())if(x.al&&x.ar){const k=albKey(x.a,x.al),r=M.get(k)||{q:[x.a,x.al],m:0};r.m+=x.m;M.set(k,r)}
-  for(const[k,r]of[...M].sort((a,b)=>b[1].m-a[1].m).slice(0,300))if(!ALBUM.has(k)&&artId(sjNokkel(r.q[0]))&&!koVenter(ALBFEIL,k))return r.q;
+  for(let i;(i=ALBKO.findIndex(q=>!koVenter(ALBFEIL,albKey(...q))))>=0;){const q=ALBKO.splice(i,1)[0];const x=ALBUM.get(albKey(...q));if(!x||x.u)return q}
+  for(const[k,r]of[...msAlbum(msAlle())].filter(x=>x[1].ar).sort((a,b)=>b[1].m-a[1].m).slice(0,300))if(!ALBUM.has(k)&&artId(r.ar)&&!koVenter(ALBFEIL,k))return[r.a,r.al];
 }
 async function hentAlbum(q){
   if(albGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||iVente(albVent,3e5))return;q||=albNeste();if(!q){albVent=Date.now()+6e4;albLedig=true;return}albLedig=false;const k=albKey(...q);albGang=true;if(!ALBUM.has(k))ALBUM.set(k,null);

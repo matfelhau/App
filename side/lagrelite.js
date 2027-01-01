@@ -42,7 +42,8 @@ async function litenLes(t,d){
   return s;
 }
 async function litenBytt(f,t){
-  await desk.fs.writeFile(f+'.tmp',t,'utf8');
+  // En full disk legger igjen en halv arbeidsfil. Tøm den, ellers er det ikke plass til den lille filen heller.
+  try{await desk.fs.writeFile(f+'.tmp',t,'utf8')}catch(e){await desk.fs.writeFile(f+'.tmp','','utf8').catch(()=>{});throw e}
   await desk.fs.rename(f+'.tmp',f);
 }
 // Skrivebordet har rename, ikke unlink. Bytt inn en tom fil før navnet

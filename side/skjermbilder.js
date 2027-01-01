@@ -1,6 +1,6 @@
 /* Screenshots: alle skjermbildene på ett sted. Settes inn foran start.js av build.py. */
 // Hovedprogrammet gir [id, kilde, hint, tid, i skyen]. Siden får aldri vite hvor filene ligger, og kan bare vise dem.
-let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false;
+let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false,sbFeil='';
 // store.bild={nøkkel på innholdet: {i:id, b:størrelse, f:1 når det er favoritt, n:'navn', h:1 når det er skjult, s:når det sist ble borte}}. store.sbkol er rutene i bredden, og store.sbsett tiden på det nyeste bildet du har sett.
 // sbBunke er bunken som er bredt ut, sbAlle det som vises helt, sbBare 'fav' eller 'skjult', og sbNyFra tiden bildene må være nyere enn for å hete New.
 let sbBunke='',sbBare='',sbNyFra=null,SBV=[],SBB=[],SBG=[];const sbAlle=new Set,sbValgt=new Set,SBN=new Map,SBR=new Map,SBM=new Map;
@@ -20,7 +20,7 @@ function sbListe(){
 }
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
-  try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
+  try{const t=await desk.fs.readFile('skjermbilder:','utf8'),feilet=sbFeil;sbFeil='';if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}else if(feilet)nytt=true}catch(e){if(!SB||sbFeil){SB=[];sbFeil=grunn(e);sbNr++;nytt=true}console.warn(e)}
   sbHenter=false;if(['ferdig','samlekort','okt','kveld','challenges'].includes(page)&&nytt||(page==='spill'||page==='clips')&&nytt||clBilder()||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
@@ -138,7 +138,7 @@ function skjermside(){
 
   const M=SBG.filter(g=>g.id.length===7&&g.B.some(b=>!b.U)),aar=new Set(M.map(g=>g.id.slice(0,4))),hopp=M.length>24?M.filter((g,i)=>!i||g.id.slice(0,4)!==M[i-1].id.slice(0,4)):M,har2=!kal&&!mo&&hopp.length>2;
   const skjult=skj?`<section>${hdr('Hidden pictures','They are only hidden here. The files are where they were',`<button class="bt" data-do="sbtilbake">Back to Screenshots</button>`)}<div class="sbg">${SBV.map(x=>`<div class="sbt" data-rute="h${x.id}">${sbRute({id:'h'+x.id,L:[x]})}<div class="sbc">${spillIko(medNavn(x.n))}<span><b class="el">${esc(visX(x))}</b><span class="m el">${sbNaar(x.t)}</span></span></div></div>`).join('')}</div></section>`:'';
-  const tom=SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
+  const tom=sbFeil?`<section>${tomSide('image','Your screenshots can’t be read right now',esc(stor1(sbFeil)))}</section>`:SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
   const rest=ute&&!skj?`<section class="srad"><div><b>${fl(ute,'picture')} from Windows ${ute===1?'is':'are'} not from a game</b><span class="m">They may be private, so they are left out until you turn them on.</span></div><button class="bt" data-do="sbvanlige">Show them too</button></section>`:'';
   return`${rad}<div class="sbw${har2?' har2':''}" style="--k:${k}"><div>${skjult||(kal?sbkSide():sbSok&&!SBV.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="sbsokalt">Show everything</button></p>`:mo?moSide(k):fav+SBG.map(del).join(''))||tom}${rest}</div>${har2?`<nav class="sbd" aria-label="Go to month">${hopp.map((g,i)=>{const y=g.id.slice(0,4),ny=aar.size>1&&(!i||hopp[i-1].id.slice(0,4)!==y);if(M.length>24)return`<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${y}">${y}</button>`;return`${ny?`<b>${y}</b>`:''}<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${fmt(from(g.id+'-01'),{month:'long',year:'numeric'})}">${fmt(from(g.id+'-01'),{month:'short'})}</button>`}).join('')}</nav>`:''}</div>${sbLinje()}`;
 }
@@ -177,7 +177,7 @@ function sbBla(o,i){
   b.dataset.sb=b.dataset.id=x.id;b.synes=true;b.setAttribute('aria-label',sbNavn(x));const s=c=>b.querySelector(c),hj=o.querySelector('.sbhj'),nr=s('.sbnr'),m=o.nextElementSibling?.matches('.sbc')&&o.nextElementSibling.querySelector('.m');if(nr)nr.textContent=i===null&&!o.matches('[class*=sbn]')?`${L.length} in a row`:`${j+1} of ${L.length}`;
   if(s('.sbin'))s('.sbin').textContent=sbTimer(x);if(s('.sbkl'))s('.sbkl').textContent=x.navn||sbKlokke(x.t);if(m)m.textContent=sbNaar(x.t);hj.dataset.id=x.id;hj.setAttribute('aria-pressed',x.f);sbHent(b);sbKjor();
 }
-let sbOver=null;const sbForlat=()=>{const o=sbOver;if(!o||$('smeny'))return;sbOver=null;if(o.isConnected&&!o.querySelector(':focus-visible'))sbBla(o,null)};
+let sbOver=null;const sbForlat=()=>{const o=sbOver;if(!o||$('smeny')||glVokser)return;sbOver=null;if(o.isConnected&&!o.querySelector(':focus-visible'))sbBla(o,null)};
 document.addEventListener('pointermove',e=>{const o=e.pointerType!=='touch'&&e.target.closest?.('.sbo');if(o!==sbOver&&sbOver)sbForlat();if(!o||!SBM.has(o.dataset.bunke)||e.target.closest('.sbring,.sbhj'))return;sbOver=o;const r=o.getBoundingClientRect(),N=SBM.get(o.dataset.bunke).length;if(N>1)sbBla(o,Math.floor((e.clientX-r.left)/r.width*N))});
 document.documentElement.addEventListener('pointerleave',sbForlat);
 document.addEventListener('focusout',e=>{const o=e.target.closest?.('.sbo');if(o&&!o.contains(e.relatedTarget)&&!o.matches(':hover')&&!e.relatedTarget?.closest?.('#smeny'))sbBla(o,null)});
@@ -201,18 +201,33 @@ let sbSistVist=0,sbTekstT=0;
 function sbForut(i){for(const j of[i,i+1,i-1,i+2,i-2]){const x=SBV[j];if(!x||x.sky&&j!==i||SBI.has(x.id)||SBK.some(e=>e.forut&&e.dataset.sb===x.id))continue;const e=document.createElement('span');e.innerHTML='<i></i>';e.dataset.sb=x.id;e.forut=()=>$('dlg').open&&!!$('sbv')&&Math.abs(SBV.indexOf(x)-sbApen)<3;SBK.push(e)}}
 // Det lille bildet kom etter at du åpnet det store. Det står til det store er lest.
 function sbLiten(id){const s=$('sbs');if(!s||SBV[sbApen]?.id!==id||s.dataset.vist===id)return;clearTimeout(sbTekstT);s.replaceChildren(SBI.get(id).cloneNode());s.dataset.vist=id}
-document.addEventListener('close',e=>{if(e.target.id==='dlg'&&!$('dlg').open)$('sbs')?.replaceChildren()},true); // et bilde i 4K tar mye minne, så det slippes når vinduet lukkes
-async function sbVis(i){
-  const x=SBV[i];if(!x)return;sbApen=i;const ny=!$('sbv'),b=SBB.find(b=>b.L.includes(x));
+// Ruta bildet ligger i på siden, helst den du åpnet det fra. Ligger det nede i en bunke, blar bunken fram til det. Er den ikke på skjermen, er svaret null.
+let sbFraB='';
+function sbRuteTil(id){
+  const B=e=>e.closest('[data-bunke]')?.dataset.bunke||'',finn=()=>glAlle(`#view [data-sb="${CSS.escape(id)}"]:not(.sbmer)`).filter(e=>e.dataset.vist===id).sort((a,b)=>(B(b)===sbFraB)-(B(a)===sbFraB)).map(e=>[e,glUtsnitt(e)]).find(r=>r[1]);let r=finn();
+  if(!r&&SBI.has(id)){const o=glAlle('#view .sbo[data-bunke]').filter(o=>SBM.get(o.dataset.bunke)?.some(x=>x.id===id)&&o.querySelector('.sbk:not(.sbmer)')&&glUtsnitt(o.querySelector('.sbk'))).sort((a,b)=>(B(b)===sbFraB)-(B(a)===sbFraB)||SBM.get(B(a)).length-SBM.get(B(b)).length)[0];if(o){sbBla(o,SBM.get(B(o)).findIndex(x=>x.id===id));sbOver=o;r=finn()}}
+  return r?{...r[1],b:B(r[0])}:null;
+}
+// Lukkes vinduet, går bildet tilbake til ruta si. Et bilde i 4K tar mye minne, så det slippes når det er borte.
+document.addEventListener('close',e=>{
+  const s=$('sbs'),d=$('dlg');if(e.target!==d||d.open)return;if(!s||glRolig()){glVoksSlutt();s?.replaceChildren();return}
+  const x=SBV[sbApen],i=s.querySelector('img'),S=s.getBoundingClientRect(),r=i&&S.width&&x&&s.dataset.vist===x.id?sbRuteTil(x.id):null;
+  if(r||glVokser&&i){glVoks(i,S,r,true,()=>s.classList.remove('sbreis'));if(r)s.replaceChildren()}else glVoksSlutt();
+  setTimeout(()=>{if(!d.open)s.replaceChildren()},300);
+},true);
+async function sbVis(i,fraRute=true){
+  const x=SBV[i];if(!x)return;glVoksSlutt();sbApen=i;const tr=trykket?.closest?.('.sbo,.sbt');if(!$('dlg').open)sbFraB=(tr?.matches('.sbt')?tr.querySelector('[data-bunke]'):tr)?.dataset.bunke||'';const rute=fraRute&&!$('dlg').open&&!glRolig()&&SBI.has(x.id)?sbRuteTil(x.id):null;const ny=!$('sbv'),b=SBB.find(b=>b.L.includes(x));
   if(ny){sbDet=false;moLag(sbListe().L);$('dlg').innerHTML=`<div class="f sbv" id="sbv"><div class="sbs" id="sbs"></div><div class="mon" id="mon" hidden></div><label class="sbnv">${ic('pencil')}<input class="in" id="sbnavn" maxlength="80" placeholder="Give it a name" aria-label="Name of the picture" autocomplete="off"></label><dl class="sbdt" id="sbdt" hidden></dl><div class="sbst" id="sbst"></div><div class="sbf"><div><button class="el" id="sbn" data-do="sbdet" aria-expanded="false" title="About this picture"></button><span class="m el" id="sbt"></span></div><button class="bt ikon sbhj2" id="sbhj" data-do="sbhjerte2" aria-label="Star" title="Star">${ic('star')}</button><button class="bt" id="sbkp" data-do="sbkopi2">${ic('copy')}<span>Copy</span></button><button class="bt" id="sbm" data-do="sbmappe">Show in folder</button><button class="bt ikon" id="sbsl" data-do="sbslett2" aria-label="Delete" title="Delete">${ic('trash-2')}</button><button class="bt ikon" id="sbf" data-do="sbforrige" aria-label="Newer picture" title="Newer picture">${ic('chevron-left')}</button><button class="bt ikon" id="sbe" data-do="sbneste" aria-label="Older picture" title="Older picture">${ic('chevron-right')}</button><button class="bt bk" data-do="close">Close</button></div></div>`}
   const t=sbTimer(x),N=b.L.length;$('sbn').textContent=x.n;$('sbt').textContent=`${stor1(sbDag(x.t,true))} at ${sbKlokke(x.t)}${t?', '+t:''}${N>1?`, ${N-b.L.indexOf(x)} of ${N} from this ${b.s?'session':'day'}`:''}${x.gjett?`, taken while you played`:x.n===x.k||t?'':`, from ${x.k}`}`;$('sbf').disabled=!i;$('sbe').disabled=i===SBV.length-1;$('sbhj').setAttribute('aria-pressed',x.f);$('sbkp').lastElementChild.textContent='Copy';
   const inn=$('sbnavn');inn.value=x.navn;inn.dataset.id=x.id;$('sbst').hidden=SBB.length<2;$('sbst').innerHTML=SBB.length<2?'':sbStripe(b);for(const q of $('sbst').querySelectorAll('[data-sb]')){q.synes=true;sbHent(q)}sbForut(i);sbOm(x,b);moRad(x);
   const liten=SBI.get(x.id);clearTimeout(sbTekstT);if(liten){$('sbs').replaceChildren(liten.cloneNode());$('sbs').dataset.vist=x.id}else{delete $('sbs').dataset.vist;const tekst=()=>{if(sbApen===i&&$('sbs')&&!$('sbs').dataset.vist)$('sbs').innerHTML=`<p>${x.sky?'Getting it from the cloud…':'Opening…'}</p>`};
     // Bildet før står til det nye er klart. Ellers ble det svart mellom hvert bilde når du blar fort.
-    if(x.sky||!$('sbs').querySelector('img'))tekst();else sbTekstT=setTimeout(tekst,300)}if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus()}sbKjor();
+    if(x.sky||!$('sbs').querySelector('img'))tekst();else sbTekstT=setTimeout(tekst,300)}if(!$('dlg').open){$('dlg').showModal();$('dlg').querySelector('.bk').focus();
+    // Det lille bildet vokser. Det store leses imens og ligger klart under når det er framme.
+    if(rute){const s=$('sbs');s.classList.add('sbreis');glVoks(SBI.get(x.id).cloneNode(),s.getBoundingClientRect(),rute,false,()=>s.classList.remove('sbreis'))}}sbKjor();
   // Holder du pilen nede, leses bare det bildet du stopper på. Et bilde i 4K kan være over ti megabyte.
   const n=Date.now(),fort=n-sbSistVist<250;sbSistVist=n;if(fort){await new Promise(r=>setTimeout(r,160));if(sbApen!==i||sbSistVist!==n||!$('dlg').open)return}
-  let borte=true;try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u)){borte=!SB?.some(q=>q[0]===x.id);throw 0}borte=false;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${visX(x)}`;await k.decode();if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id){clearTimeout(sbTekstT);$('sbs').replaceChildren(k);$('sbs').dataset.vist=x.id;sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id&&(borte||!$('sbs').dataset.vist)){clearTimeout(sbTekstT);$('sbs').dataset.vist=x.id;$('sbs').innerHTML='<p>Couldn’t open this picture. It may have been moved or deleted.</p>'}}
+  let borte=true;try{const u=await desk.fs.readFile('stortbilde:'+x.id);if(!/^data:image\/(png|jpeg|webp);base64,/.test(u)){borte=!SB?.some(q=>q[0]===x.id);throw 0}borte=false;const k=new Image;k.src=u;k.alt=x.navn||`Screenshot from ${visX(x)}`;await k.decode();if(sbApen===i&&$('dlg').open&&$('sbs')&&SBV[i]?.id===x.id){clearTimeout(sbTekstT);$('sbs').replaceChildren(k);$('sbs').dataset.vist=x.id;sbOm(x,b,k)}}catch{if(sbApen===i&&$('sbs')&&SBV[i]?.id===x.id&&(borte||!$('sbs').dataset.vist)){clearTimeout(sbTekstT);$('sbs').dataset.vist=x.id;$('sbs').innerHTML='<p>Couldn’t open this picture. It may have been moved or deleted.</p>'}}
 }
 async function sbOm(x,b,k=$('sbs')?.querySelector('img[alt]:not([alt=""])')){
   const e=$('sbdt');if(!e)return;if(!sbDet)e.hidden=true;$('sbn').setAttribute('aria-expanded',sbDet);if(!sbDet)return;let o={};try{o=JSON.parse(await desk.fs.readFile('bildeinfo:'+x.id))||{}}catch{}if(!$('sbdt')||!sbDet||SBV[sbApen]?.id!==x.id)return;
@@ -240,7 +255,7 @@ const sbPunkter=(x,velg)=>{const g=medNavn(x.n);return[['star',x.f?'Remove the s
 // Slette: ett eller flere bilder til papirkurven i Windows, alltid etter et spørsmål. sbSlettes er de som er spurt om, og sbSlettFra er plassen i det store bildet når det var åpent.
 let sbSlettes=[],sbSlettFra=-1;
 function sbSlettSpor(I,fra=-1){
-  const V=I.map(i=>sbFinn(i)||SBV.find(x=>x.id===i)).filter(Boolean),n=V.length;if(!n)return;sbSlettes=V.map(x=>x.id);sbSlettFra=fra;const f=V.filter(x=>x.f).length;
+  glVoksSlutt();  const V=I.map(i=>sbFinn(i)||SBV.find(x=>x.id===i)).filter(Boolean),n=V.length;if(!n)return;sbSlettes=V.map(x=>x.id);sbSlettFra=fra;const f=V.filter(x=>x.f).length;
   bekreft(n===1?'Delete this picture?':`Delete ${nf(n)} pictures?`,`${n===1?`${sbNavn(V[0])}. `:''}${f?n===1?'It has a star. ':`${f===n?'All of them have':f===1?'1 has':`${nf(f)} have`} a star. `:''}${n===1?'The file goes':'The files go'} to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'sbslettja');
 }
 async function sbSlettNaa(){
@@ -251,7 +266,7 @@ async function sbSlettNaa(){
   sbRaa='';sbSist=0;glBort();draw();hentSkjerm(0);
   say(feil||borte?`${bort.size?`${fl(bort.size,'picture')} deleted. `:''}Couldn’t delete ${fl(feil+borte,'picture')}: ${feil?'the file is in use, or Windows said no':'the file has been moved or changed'}.`:`${bort.size===1?'Picture':nf(bort.size)+' pictures'} deleted. You can get ${bort.size===1?'it':'them'} back from the Recycle Bin.`);
   // Gikk du gjennom bildene i det store vinduet, står du på det neste.
-  if(fra>=0&&!feil&&!borte&&SBV.length)sbVis(Math.min(fra,SBV.length-1));
+  if(fra>=0&&!feil&&!borte&&SBV.length)sbVis(Math.min(fra,SBV.length-1),false);
 }
 function sbMeny(e){
   const c=e.closest?.('#view .oqt[data-clb]');if(c){const x=sbFinn(c.dataset.clb);return x?sbPunkter(x):null}
