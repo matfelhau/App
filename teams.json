@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:18:14Z",
+ "updated": "2027-01-01T07:25:43Z",
  "teams": [
   {
    "id": "development",
@@ -543,9 +543,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing that the AI boss always asks before deleting",
-   "updated": "2027-01-01T07:03:06Z",
+   "doing": "Making it possible for Claude in the cloud to be the boss",
+   "updated": "2027-01-01T07:25:42Z",
    "log": [
+    [
+     "working",
+     "Testing that the AI boss always asks before deleting",
+     "2027-01-01T07:03:06Z"
+    ],
     [
      "working",
      "Making the AI boss always ask before deleting",
@@ -590,11 +595,6 @@
      "idle",
      "New Year's Eve works on 0.200.0, no mistakes found",
      "2026-12-31T08:48:46Z"
-    ],
-    [
-     "working",
-     "Trying New Year's Eve on the newest version",
-     "2026-12-31T07:51:28Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
