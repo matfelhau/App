@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:35:16Z",
+ "updated": "2027-01-01T07:36:17Z",
  "teams": [
   {
    "id": "development",
@@ -185,10 +185,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Boss limits and songs on clips go to building",
-   "updated": "2027-01-01T07:35:15Z",
+   "status": "working",
+   "doing": "Drawing five new ideas",
+   "updated": "2027-01-01T07:36:16Z",
    "log": [
+    [
+     "idle",
+     "Boss limits and songs on clips go to building",
+     "2027-01-01T07:35:15Z"
+    ],
     [
      "waiting",
      "A sketch of limits for the AI boss is ready",
@@ -233,11 +238,6 @@
      "idle",
      "Circle, Wheel and Tree are chosen for the AI team",
      "2027-01-01T04:20:49Z"
-    ],
-    [
-     "waiting",
-     "Three new views of the AI team are ready to try",
-     "2027-01-01T04:15:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
