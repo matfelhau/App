@@ -172,7 +172,7 @@ function glEtter(F){
 }
 // Neste kommer fra høyre og forrige fra venstre. Overskriften og pilene står stille.
 function glBla({d,s,gj}){
-  const b=document.querySelector(`#view [data-do="${gj}"],#head [data-do="${gj}"]`),sek=!s&&b?.closest('section'),E=sek?[...sek.children].filter(e=>!e.contains(b)&&!e.matches('.t,.mk')):[...$('view').children].filter(e=>!e.contains(b));
+  const b=document.querySelector(`#view [data-do="${gj}"],#head [data-do="${gj}"]`),sek=!s&&b?.closest('section'),E=sek?[...sek.children].filter(e=>!e.contains(b)&&!e.matches('.t,.mk,.kmrd,.kalpr')):[...$('view').children].filter(e=>!e.contains(b));
   for(const e of E.slice(0,8))if(glSynlig(e.getBoundingClientRect()))glSpill(e,[{transform:`translateX(${d*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260});
 }
 /* Siden for én AI-økt */

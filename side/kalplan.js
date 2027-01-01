@@ -18,7 +18,7 @@ function planBort(k,n){const gml=store.spilldag,x=medNavn(n),P={...gml,[k]:planP
 const dagNavn=k=>k===key(Date.now())?'today':k===key(dayAt(-1))?'tomorrow':fmt(from(k),{weekday:'long',day:'numeric',month:'long',...(k.slice(0,4)===iAar()?{}:{year:'numeric'})});
 function planGjor(k,n,fra=''){
   if(venterPåFil()||k===fra)return;const x=medNavn(n);if(k<key(Date.now()))return say('That day has passed. Choose today or later.');if(planEr(k,x))return say(`${visX(x)} is there already.`);
-  const u=planPutt(k,n,fra);if(!u)return say(`That day has ${DAGMAKS} games already.`);kalTatt='';kalDag=k;undone=u;save();draw();say(`${visX(x)} is planned for ${dagNavn(k)}.`,true);
+  const u=planPutt(k,n,fra);if(!u)return say(`That day has ${DAGMAKS} games already.`);kalTatt='';kalDag=k;undone=u;save();kalGli();say(`${visX(x)} is planned for ${dagNavn(k)}.`,true);
 }
 // Spillene du kan sette på en dag: køen først, så Later, så dem du spilte sist.
 function planSpill(){
@@ -85,7 +85,7 @@ document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&b.dataset.id>=
 document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(b.dataset.id,n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
 const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
-const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';draw();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},
-  planbort:t=>{const[k,...N]=t.split('|'),n=N.join('|');undone=planBort(k,n);save();draw();say(`${medNavn(n).n} is off ${dagNavn(k)}.`,true)},
+const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';kalGli();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},
+  planbort:t=>{const[k,...N]=t.split('|'),n=N.join('|');undone=planBort(k,n);save();kalGli();say(`${medNavn(n).n} is off ${dagNavn(k)}.`,true)},
   kalsok:()=>{kalSok='';draw();$('kalq')?.focus()},
   kaltreff:k=>{if(k.startsWith('side:'))return DO.slippside(k.slice(5));const d=from(k),n=new Date;kalSok=null;kalDag=k;kalSteg=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${k}"]`)?.focus();kalFram()}};
