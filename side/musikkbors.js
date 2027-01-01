@@ -80,7 +80,7 @@ function mxListe(K,G,sort){
   const S=new Map;for(const g of G)if(mxSlag(g)==='sang'&&V.has(mxArtNk(g)))(S.get(mxArtNk(g))||S.set(mxArtNk(g),[]).get(mxArtNk(g))).push(g);
   return flere(G.filter(g=>mxSlag(g)==='art'||!V.has(mxArtNk(g))),g=>mxSlag(g)==='sang'?gmsRad(K,g,true):gmsRad(K,g,false,S.get(g)?.length||0)+(mxApen.has(g)&&S.has(g)?`<div class="mxs" data-mxs="${esc(g)}"><div>${S.get(g).map(s=>gmsRad(K,s)).join('')}</div></div>`:''),20);
 }
-const mxTom=()=>tomSide('music','No prices yet',`An artist or a song gets a price when you have played it ${MX.ANT===10?'ten':MX.ANT} times in four weeks.`,'<a class="bt bk" href="#musikk">Open Music</a>');
+const mxTom=()=>tomSide('music','No prices yet',`An artist or a song gets a price after ten plays on at least three days.`,'<a class="bt bk" href="#musikk">Open Music</a>');
 // Linjen under prisen når noe står i fare, eller er borte.
 const mxRedd=g=>mxSlag(g)==='art'?'One song saves it.':'Play it once to save it.';
 const mxFold=(a,ut)=>{const e=document.querySelector(`[data-mxs="${CSS.escape(a)}"]`);if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();const h=e.offsetHeight,K=[{height:0,opacity:0},{height:h+'px',opacity:1}];return e.animate(ut?K:K.reverse(),{duration:280,easing:'cubic-bezier(.32,.72,0,1)',fill:ut?'none':'forwards'}).finished.catch(()=>{})};

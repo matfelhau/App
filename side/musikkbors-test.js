@@ -22,7 +22,7 @@ const start=k=>k<'2027-01-02'?Array(4).fill([9,200]):k<='2027-01-05'?[[0,200],[1
  const n=JSON.parse(await p.e('JSON.stringify(store.musbors.n)'));
  ok('to skrivemåter er én sang',n[LL]?.[1]==='Lost Letters'||n[LL]?.[1]==='Lost Letters (feat. Other)',n);ok('bare det som er hørt ti ganger på tre dager',JSON.stringify(Object.keys(n).sort())===JSON.stringify([NL,VH,LL].sort()),Object.keys(n));
  ok('pris fra midnatt etter',Object.values(n).every(x=>x[0]==='2027-01-06'),n);ok('ingen pris før det',!(await p.e('[...kurser().keys()].some(mxEr)')));
- await marked(p,'m');ok('tomt før noe er på børsen',/No prices yet/.test(await t(p,'#main'))&&await p.locator('.tms a[href="#musikk"]').count()===1);
+ await marked(p,'m');ok('tomt før noe er på børsen',/No prices yet[^]*ten plays on at least three days/.test(await t(p,'#main'))&&await p.locator('.tms a[href="#musikk"]').count()===1);
  await til(p,T('2027-01-06','00:00')+1000);const P=JSON.parse(await p.e(`JSON.stringify([naa(kurser(),'${VH}'),naa(kurser(),'${LL}')])`));ok('en artist starter på 10 og en sang på 5',nær(P[0],10,.1)&&nær(P[1],5,.05),P);
  ok('dagens endring måles mot startprisen',await p.e(`Math.abs(knIgår(kurser().get('${VH}'))-10)<.01`));await p.context().close()}
 // Et halvt år: to artister du hører hver dag, og en du slutter med i mars og begynner på igjen i juni.
@@ -50,6 +50,7 @@ const fram=`(()=>{const ekte=Date.now;for(const k of Object.keys(store.days).fil
  ok('andelene står under navnet',/shares/.test(await t(p,`.gmsr[data-id="${VH}"]`)));await trykk(p,`.gmsr[data-id="${VH}"]`);await new Promise(r=>setTimeout(r,500));await p.clock.runFor(600);ok('et nytt trykk lukker dem',await p.locator(`[data-mxs="${VH}"]`).count()===0);
  ok('ingen liste over eiere',await p.locator('.lveier').count()===0);await trykk(p,`.gmsr[data-id="${VH}"]`);await trykk(p,`.gmsr[data-id="${LL}"]`);ok('artisten står under sangen over grafen',/Lost Letters.*Velvet Harbor/.test(await t(p,'.gmsh h2')));
  await p.selectOption('#gmssort','opp');await p.clock.runFor(200);ok('Biggest rise er én liste, med artisten under sangen',await p.locator('.mxs').count()===0&&(await p.$$eval('#gmsi .gmsr small',L=>L.map(e=>e.textContent))).includes('Velvet Harbor'));await p.selectOption('#gmssort','pris');
+ ok('artisten står under sangen også når du eier den',await p.e(`handle('${LL}',1)`)&&await p.e(`gmsRad(kurser(),'${LL}',true)`).then(x=>/Velvet Harbor/.test(x)&&!/share/.test(x)));await p.e(`handle('${LL}',-eier('${LL}'));1`);
  await p.fill('#gmsq','nora');ok('søket finner sanger på artistens navn',JSON.stringify((await navn()).sort())===JSON.stringify(['Night Seat','Nora Lune']),await navn());await p.fill('#gmsq','');
  for(const v of['x','d','w','m','a']){await p.e(`bsV='${v}';draw();1`);await p.clock.runFor(1200);ok('grafen tegnes: '+v,await p.locator('#bsfelt svg path').count()>0)}
  for(const w of[1400,900,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(300);const q=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);ok(`uten sideveis rulling: ${w}`,q<=0,q)}await p.setViewportSize({width:1400,height:940});
