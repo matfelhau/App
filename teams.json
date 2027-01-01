@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:51:25Z",
+ "updated": "2027-01-01T23:51:30Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.214.5 is next: fewer approval questions from Codex. Waiting for the fix, then it is tested and sent out",
-   "updated": "2027-01-01T22:14:14Z",
+   "status": "working",
+   "doing": "Measuring how much memory MAYA uses after a whole day",
+   "updated": "2027-01-01T23:51:28Z",
    "log": [
+    [
+     "waiting",
+     "0.214.5 is next: fewer approval questions from Codex. Waiting for the fix, then it is tested and sent out",
+     "2027-01-01T22:14:14Z"
+    ],
     [
      "working",
      "Getting ready to send out 0.214.5, which stops repeated approval questions",
@@ -53,11 +58,6 @@
      "working",
      "Making MAYA open faster",
      "2027-01-01T19:04:38Z"
-    ],
-    [
-     "working",
-     "Merging finished parts into the next release",
-     "2027-01-01T18:54:50Z"
     ]
    ]
   },
