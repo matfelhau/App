@@ -56,7 +56,7 @@ function kalTreff(){
   for(const[k,E]of H)for(const e of E)if(kalPasser(q,e))T.push({k,e});T.sort((a,b)=>(a.k<idag)-(b.k<idag)||(a.k<idag?rekke(b.k,a.k):rekke(a.k,b.k)));
   if(kalVises('slipp'))for(const x of kalSlipp())if(x.d.length!==10&&kalPasser(q,{n:x.n}))T.push({k:'',e:{k:'s',n:x.n,x}});return T;
 }
-const kalHva={s:'Comes out',g:'Free until then',k:'',p:'Planned'};
+const kalHva={s:'Comes out',g:'Free until then',k:'',p:'Planned',j:'',f:'',a:''};
 function kalTreffListe(){
   const T=kalTreff();if(!kalSokt())return'';if(!T.length)return'<p class="m">Nothing in the calendar with that name.</p>';
   return T.slice(0,8).map(({k,e})=>{const x=e.n&&medNavn(e.n);return`<button data-do="kaltreff" data-id="${esc(k||'side:'+e.x.id)}">${x?spillIko(x):`<i class="app">${ic('layers')}</i>`}<span><b class="el">${esc(e.n||e.t)}</b><span class="m el">${k?[e.k==='s'&&erUte(e.x)?'Came out':e.k==='k'&&e.n?'Battle pass ends':kalHva[e.k],fmt(from(k),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '):e.x.d?`No day yet, ${esc(slippTekst(e.x.d,true))}`:'No day yet'}</span></span></button>`}).join('')+(T.length>8?`<p class="m">And ${T.length-8} more. Write more of the name.</p>`:'');

@@ -65,7 +65,7 @@ function ukeside(){
   // Uka som kommer, er bare planen.
   const topp=['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke),undefined,topp[1]];
-  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):''),undefined,topp[1]];
+  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&(upHar(uke)||avHar(uke))?upPlan(uke):''),undefined,topp[1]];
 }
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=pluss(mandag(Date.now()),7)){uke=u;ukdag='';draw()}},
   uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>{ukdag=ukdag===k?'':k;draw()},

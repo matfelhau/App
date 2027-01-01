@@ -1,0 +1,8 @@
+/* Avtaler og vakter i kalenderen og i Your week */
+.kh-j{background:light-dark(#ece6fc,#33285c);color:light-dark(#5330b0,#cbb8ff)}.kh-a{background:light-dark(#dff1f4,#1b3a42);color:light-dark(#0f6070,#9bd8e4)}
+.kru em.kh-f{background:none;color:var(--mut);padding-inline:0;font-weight:400}
+/* Er det to på dagen, står bare når det begynner. Hele tida står i raden under. */
+@media(min-width:601px){.kru button:has(em~em) :is(.kh-j,.kh-a)>i:not(.app){display:inline;margin-left:6px}.kru button:has(em~em) :is(.kh-j,.kh-a) i>span{display:none}}
+.avl{font-size:12.5px;line-height:17px;padding:5px 8px;border-radius:var(--d-hjorne);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;min-width:0}.avl b{font-weight:500;max-width:100%}.avl+.avl{margin-top:-6px}
+.av-j{background:light-dark(#ece6fc,#33285c);color:light-dark(#5330b0,#cbb8ff)}.av-a{background:light-dark(#dff1f4,#1b3a42);color:light-dark(#0f6070,#9bd8e4)}.av-f{color:var(--mut);padding-inline:0}.av-f b{font-weight:400}
+@media(max-width:600px){.kru em.kh-f{display:none}}
