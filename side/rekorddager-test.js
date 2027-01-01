@@ -1,6 +1,6 @@
 // Hele resultatet mot de tre tidligere gjennomgangene av dagene.
 process.env.TZ='Europe/Oslo';
-const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>les(n).split('\n').find(l=>l.startsWith(t));
+const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>require('./testhjelp.js').setning(les(n),t);
 const s=les('overtall'),start=les('start');
 let tid=+new Date('2026-12-31T23:59:59');
 class Klokke extends Date{constructor(...p){super(...(p.length?p:[tid]))}static now(){return tid}}

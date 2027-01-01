@@ -8,14 +8,14 @@ const lag=new Function('store',`
   const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:'){V=JSON.parse(t);V.ute=(V.ute||[]).map(norm)}}}};
   const dokument={},document={addEventListener:(k,f)=>{if(k!=='change')return;const før=endre;endre=før?e=>{før(e);f(e)}:f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
   const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;
-  ${les('start').split('\n').find(l=>l.startsWith('const EN='))}
+  ${require('./testhjelp.js').setning(les('start'),'const EN=')}
   ${del(les('programmer'),'function angreType','// Bytter type')}
   ${del(les('programmer'),'function settType','function nyType')}
   ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
   ${del(klipp,'const OQSEK=','const oqIgjen=')}
   ${del(klipp,'// topp er de to bryterne','/* Der kameraet')}
   ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
-  ${motor.split('\n').find(l=>l.startsWith('const NEI='))}
+  ${require('./testhjelp.js').setning(motor,'const NEI=')}
   ${del(motor,'  // ute er navn','let rekke=')}
   const KVAL={liten:1,vanlig:2,stor:3};
   renskOpptak(store);oqSend();

@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.214.0",
+  "d": "2027-01-01T13:38Z",
+  "n": [
+   "Game Market is ready sooner after midnight, and when you open MAYA"
+  ],
+  "r": [
+   "Recordings MAYA hasn’t read yet are never deleted to save space. If some can’t be read, they can use more space than the limit you picked",
+   "Claude in the cloud: an answer no longer gets lost when a file is busy, and MAYA doesn’t ask again right after a no",
+   "Long names and dates fit better on Gacha, Cards, Compare, Arcade, League and Sessions",
+   "You see the whole name when you point at a cut name on Shortcuts, in War and in Game Market",
+   "Small windows say what MAYA is waiting for when it opens slowly"
+  ]
+ },
+ {
   "v": "0.213.0",
   "d": "2027-01-01T10:52Z",
   "n": [
@@ -12,7 +26,7 @@
    "MAYA does less work while a game is in front",
    "Gacha: the right time for a new day in Punishing: Gray Raven, RAID: Shadow Legends and Summoners War",
    "Gacha: energy in Brown Dust 2, and Vigor in Stella Sora",
-   "Epic Seven, Arknights, Etheria: Restart, Chaos Zero Nightmare and The Seven Deadly Sins: Origin are seen as games again",
+   "Epic Seven, Arknights, Etheria: Restart, Chaos Zero Nightmare and The Seven Deadly Sins: Origin are seen as games",
    "League of Legends is recognised if its file gets a new name",
    "Small mistakes in the numbers on Library, Cards, Compare, Spending, War and PC time",
    "Online copies: MAYA waits longer between tries when the internet is down",

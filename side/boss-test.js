@@ -6,7 +6,7 @@ const p2=n=>String(n).padStart(2,'0'),key=t=>{const d=new Date(t);return[d.getFu
 const from=k=>new Date(k+'T00:00:00'),pluss=(k,n)=>{const d=from(k);return key(d.setDate(d.getDate()+n))};
 const mandag=t=>pluss(key(t),-((new Date(t).getDay()+6)%7)),tid=(k,h=12,m=0)=>from(k).setHours(h,m,0,0);
 const lesKilde=del('logg','function loggSlaaI','// Øktene i Claude')+del('musai','const maKutt=','// En sang hører')+
-  del('musai','const maBiter=','function maLedig')+les('lytt').split('\n').find(l=>l.startsWith('const lyDag='))+'\n'+les('boss');
+  del('musai','const maBiter=','function maLedig')+require('./testhjelp.js').setning(les('lytt'),'const lyDag=')+'\n'+les('boss');
 function lag(){
   const store={days:{},sess:[],apps:{A:'Spill',B:'Spill',C:'Spill',D:'Spill'},skjulte:[],lytt:[['Tune','Band']]};
   let spiller=false;

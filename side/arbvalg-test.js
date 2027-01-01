@@ -1,5 +1,5 @@
 // #330 og #331. Et nytt bilde med samme mål og lengde er et nytt bilde, og 30 % er også et valg. Alt er oppdiktet. Kjør: node side/arbvalg-test.js
-const a=require('node:assert/strict'),kode=require('fs').readFileSync(__dirname+'/arbanner.js','utf8').replaceAll('\r\n','\n'),rad=s=>kode.split('\n').find(l=>l.startsWith(s));
+const a=require('node:assert/strict'),kode=require('fs').readFileSync(__dirname+'/arbanner.js','utf8').replaceAll('\r\n','\n'),rad=s=>require('./testhjelp.js').setning(kode,s);
 const lagre=kode.slice(kode.indexOf('function arbLagre'),kode.indexOf('\n}',kode.indexOf('function arbLagre'))+2);
 const f=new Function(`let arbF=null;const store={musbild:{}},mbRad=k=>store.musbild[k]||null,mbU=k=>mbRad(k).u,venterPåFil=()=>false,save=()=>{},arbUt=()=>arbF=null;
 ${rad('const ARBSTREKK=')}
