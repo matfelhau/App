@@ -1,5 +1,5 @@
 name: alle
-# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. Tre runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt etter at fire prøver til er rettet.
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. Tre runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt 1. januar etter at femten prøver er rettet.
 on:
   workflow_dispatch:
   push:

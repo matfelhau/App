@@ -107,7 +107,7 @@ function bilder(){
         await e('void mcLast()');await e('void gnLes()');await p.waitForTimeout(100);
         if(!mål){if(await e('testTegning'))feil.push(['#372','ekstra tegning']);return await e('[...kall]')}
         if(mål==='bilde')await e('holdBilde()');
-        else if(!await e('!!window.slipp'))throw Error('Kallet ble ikke gjentatt på '+side);
+        else if(!await p.waitForFunction(()=>window.slipp,null,{timeout:4000}).then(()=>1,()=>0))throw Error('Kallet ble ikke gjentatt på '+side);
         await e('saving');
         if(modus==='omvendt'){
           if(mål==='bilde'){await e('nyttBilde()');await p.waitForFunction(()=>E('BIL').get('steam:123567')?.width===5)}
