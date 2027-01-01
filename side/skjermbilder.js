@@ -1,6 +1,6 @@
 /* Screenshots: alle skjermbildene på ett sted. Settes inn foran start.js av build.py. */
 // Hovedprogrammet gir [id, kilde, hint, tid, i skyen]. Siden får aldri vite hvor filene ligger, og kan bare vise dem.
-let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false;
+let SB=null,sbRaa='',sbSist=0,sbSpill='',sbNr=0,sbTegnet=-1,sbApen=-1,sbHenter=false,sbFeil='';
 // store.bild={nøkkel på innholdet: {i:id, b:størrelse, f:1 når det er favoritt, n:'navn', h:1 når det er skjult, s:når det sist ble borte}}. store.sbkol er rutene i bredden, og store.sbsett tiden på det nyeste bildet du har sett.
 // sbBunke er bunken som er bredt ut, sbAlle det som vises helt, sbBare 'fav' eller 'skjult', og sbNyFra tiden bildene må være nyere enn for å hete New.
 let sbBunke='',sbBare='',sbNyFra=null,SBV=[],SBB=[],SBG=[];const sbAlle=new Set,sbValgt=new Set,SBN=new Map,SBR=new Map,SBM=new Map;
@@ -20,7 +20,7 @@ function sbListe(){
 }
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||Date.now()-sbSist<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
-  try{const t=await desk.fs.readFile('skjermbilder:','utf8');if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}}catch(e){if(!SB){SB=[];sbNr++;nytt=true}console.warn(e)}
+  try{const t=await desk.fs.readFile('skjermbilder:','utf8'),feilet=sbFeil;sbFeil='';if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}else if(feilet)nytt=true}catch(e){if(!SB||sbFeil){SB=[];sbFeil=grunn(e);sbNr++;nytt=true}console.warn(e)}
   sbHenter=false;if(['ferdig','samlekort','okt','kveld','challenges'].includes(page)&&nytt||(page==='spill'||page==='clips')&&nytt||clBilder()||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
@@ -121,7 +121,7 @@ function skjermside(){
 
   const M=SBG.filter(g=>g.id.length===7&&g.B.some(b=>!b.U)),aar=new Set(M.map(g=>g.id.slice(0,4))),hopp=M.length>24?M.filter((g,i)=>!i||g.id.slice(0,4)!==M[i-1].id.slice(0,4)):M,har2=!kal&&!mo&&hopp.length>2;
   const skjult=skj?`<section>${hdr('Hidden pictures','They are only hidden here. The files are where they were',`<button class="bt" data-do="sbtilbake">Back to Screenshots</button>`)}<div class="sbg">${SBV.map(x=>`<div class="sbt" data-rute="h${x.id}">${sbRute({id:'h'+x.id,L:[x]})}<div class="sbc">${spillIko(medNavn(x.n))}<span><b class="el">${esc(visX(x))}</b><span class="m el">${sbNaar(x.t)}</span></span></div></div>`).join('')}</div></section>`:'';
-  const tom=SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
+  const tom=sbFeil?`<section>${tomSide('image','Your screenshots can’t be read right now',esc(stor1(sbFeil)))}</section>`:SB||demo?`<section>${tomSide('image','No screenshots yet',`Take one in a game with ${oq().bilde?`${OQBILDE.find(t=>t[0]===oq().bildetast)?.[1]||OQBILDE[0][1]} in MAYA, F12`:"F12"} in Steam, or Windows + Alt + Print Screen. It shows up here.`)}</section>`:`<section>${empty('Looking for your pictures…')}</section>`;
   const rest=ute&&!skj?`<section class="srad"><div><b>${fl(ute,'picture')} from Windows ${ute===1?'is':'are'} not from a game</b><span class="m">They may be private, so they are left out until you turn them on.</span></div><button class="bt" data-do="sbvanlige">Show them too</button></section>`:'';
   return`${rad}<div class="sbw${har2?' har2':''}" style="--k:${k}"><div>${skjult||(kal?sbkSide():sbSok&&!SBV.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="sbsokalt">Show everything</button></p>`:mo?moSide(k):fav+SBG.map(del).join(''))||tom}${rest}</div>${har2?`<nav class="sbd" aria-label="Go to month">${hopp.map((g,i)=>{const y=g.id.slice(0,4),ny=aar.size>1&&(!i||hopp[i-1].id.slice(0,4)!==y);if(M.length>24)return`<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${y}">${y}</button>`;return`${ny?`<b>${y}</b>`:''}<button data-do="sbhopp" data-id="${g.id}" aria-label="Go to ${fmt(from(g.id+'-01'),{month:'long',year:'numeric'})}">${fmt(from(g.id+'-01'),{month:'short'})}</button>`}).join('')}</nav>`:''}</div>${sbLinje()}`;
 }
