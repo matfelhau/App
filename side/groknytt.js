@@ -5,13 +5,15 @@ let GN=[],gnHenter=false,gnNettT=0,gnSakT=0;const GNDAGER=14*864e5,gnEr=x=>x&&ty
 // gnFunn(slag) gir alt som fortsatt gjelder. gnNy(funn) sier om det er nytt: ikke sett, og funnet de siste 14 dagene.
 const gnErSett=i=>!!store.grok?.s?.[i],gnFersk=x=>Date.now()-x.t<GNDAGER,gnFunn=slag=>own&&!demo?GN.filter(x=>x.slag===slag):[],gnNy=x=>gnFersk(x)&&!gnErSett(x.i);
 // Merker ett funn som sett. Svarer om det var nytt.
-function gnSett(i){if(!i||gnErSett(i))return false;const G=store.grok=loggObj(store.grok)?store.grok:{};G.s=Object.fromEntries([...Object.entries(loggObj(G.s)?G.s:{}).filter(([,t])=>Date.now()-t<120*864e5),[i,Date.now()]].slice(-400));save();return true}
+function gnSett(i){if(!i||gnErSett(i))return false;const G=store.grok=loggObj(store.grok)?store.grok:{};G.s=Object.fromEntries([...Object.entries(loggObj(G.s)?G.s:{}).filter(([,t])=>Date.now()-t<120*864e5),[i,Date.now()]].slice(-600));save();return true}
 // Sakene i MAYA som Grok meldte: de som står i filen, og de som heter [Grok] på GitHub. Bare åpne saker som er i listen, så prikken alltid kan trykkes bort.
 const gnSak=x=>{if(!x||x.lukket||x.pr||!own||demo||gnErSett('issue-'+x.nr))return false;return!!x.gx&&Date.now()-x.laget<GNDAGER||gnFunn('issue').some(f=>f.nr===x.nr&&gnFersk(f))};
 const gnSaker=()=>own&&!demo&&aprMed()?(SKD.get(gnLager())?.L||[]).filter(gnSak).length:0,gnLager=()=>SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP,gnISak=x=>skVelg()?.r.toLowerCase()===ATREP&&gnSak(x);
 const gnPrikk=(n,t='')=>n?`<i class="gnp"${t?` role="img" aria-label="${t}"`:' aria-hidden="true"'}></i>`:'';
+// Den aller første listen er alt Grok vet om, ikke nyheter. Det som alt har startet, eller som mangler dato, regnes som sett. Det som kommer, og sakene, er nytt.
+function gnForst(){if(store.grok||!GN.length)return;const nå=Date.now(),idag=key(nå);store.grok={s:Object.fromEntries(GN.filter(x=>x.slag!=='issue'&&(x.at?x.at<=nå:!x.a||x.a<=idag)).map(x=>[x.i,nå]))};save()}
 // Det som ligger på PC-en fra sist, står klart så snart dataene er lest (regelen fra 31.12.2026).
-async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr)}
+async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr);gnForst()}
 setTimeout(function f(){if(!loaded)return void setTimeout(f,250);if(own&&!demo&&!playing())gnInn().then(()=>{if(GN.length)soft()},()=>{})});
 // Leser det som er hentet, og henter nytt i bakgrunnen én gang i timen. Aldri mens et spill er foran.
 async function gnLes(){
