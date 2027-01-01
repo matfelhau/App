@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T10:09:04Z",
+ "updated": "2027-01-01T10:51:11Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Gacha energy is approved for 0.213.0",
-   "updated": "2027-01-01T09:51:09Z",
+   "doing": "Energy and new days in gacha games are approved for 0.213.0",
+   "updated": "2027-01-01T10:51:07Z",
    "version": "0.213.0",
    "log": [
+    [
+     "waiting",
+     "Gacha energy is approved for 0.213.0",
+     "2027-01-01T09:51:09Z"
+    ],
     [
      "waiting",
      "Gacha energy is with the test team",
@@ -113,11 +118,6 @@
      "working",
      "Checking a hint on Habits that can go missing with the arrow keys",
      "2027-01-01T01:52:37Z"
-    ],
-    [
-     "idle",
-     "All three layout checks are fixed, no mistakes found in MAYA",
-     "2026-12-31T22:51:15Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -306,7 +306,7 @@
    "name": "Planning",
    "status": "working",
    "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T09:51:08Z",
+   "updated": "2027-01-01T10:51:07Z",
    "log": [
     [
      "working",
@@ -424,10 +424,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Small fixes for Wishlist, Events and League are approved for 0.213.0",
-   "updated": "2027-01-01T09:51:09Z",
+   "doing": "Five more gacha games are recognised, approved for 0.213.0",
+   "updated": "2027-01-01T10:51:07Z",
    "version": "0.213.0",
    "log": [
+    [
+     "waiting",
+     "Small fixes for Wishlist, Events and League are approved for 0.213.0",
+     "2027-01-01T09:51:09Z"
+    ],
     [
      "idle",
      "Read the checked League facts for the new season",
@@ -472,11 +477,6 @@
      "working",
      "Making the saving of Library pictures continue where it stopped",
      "2026-12-31T18:51:25Z"
-    ],
-    [
-     "idle",
-     "Library pictures stay on the PC, coming in 0.203.0",
-     "2026-12-31T17:51:36Z"
     ]
    ]
   },
