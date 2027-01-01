@@ -80,7 +80,7 @@ function alsOmrade(o,v,u){
   const H=alsHver(o),valgt=v&&H?.L.find(x=>x.id===v),A=alsRegn(o),G=valgt?alsRegn(o,v):A,her=valgt?'':A.some(g=>g.id===alsGr)?alsGr:A[0]?.id,tomme=STATOMR[o]?.tomme||{},uten=valgt?A.filter(g=>has(tomme,g.id)&&!G.some(x=>x.id===g.id)):[];
   const venstre=STATOMR[o].liste?STATOMR[o].liste(H,valgt?v:'',u):`<nav class="alsv" aria-label="${ALSNAVN[o]}">${H?.L.length?`<h6>${esc(H.alle)}</h6>`:''}${A.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
   const vei=[['','Stats'],[o,ALSNAVN[o]]].map(([a,n])=>`<a href="${alsAdr(a)}">${n}</a><i aria-hidden="true">/</i>`).join('');
-  return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC')}</section>`)}</div></div>`;
+  return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC.')}</section>`)}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
 // Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
@@ -112,7 +112,7 @@ const ALSBILDE={
 };
 // Games er to ruter bred, de andre én. Den siste i hver rad fyller det som er igjen, så det aldri blir et hull når et område mangler.
 function alsAlt1(){
-  const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC');
+  const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC.');
   const R=[];let r=[],n=0;for(const o of B){const b=o==='games'?2:1;if(n+b>3){R.push(r);r=[];n=0}r.push([o,b]);n+=b}if(r.length)R.push(r);
   for(const x of R)x.at(-1)[1]+=3-add(x.map(y=>y[1]));
   return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}${alsSe(o)}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}${alsSe('maya')}</section>`:''}</div></div>`;

@@ -10,8 +10,8 @@ const blStille=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!!play
 // av er tiden som er målt, men ikke hører til en økt ennå. Den legges på hele linjen, så enden alltid er prisen nå.
 // Fyller inn sekundene som mangler, også dem fra før du åpnet siden.
 function blFyll(K,g,nå){
-  if(blG!==g){blG=g;blP=new Map;blAkse=null}const S=store.sess.filter(x=>x.n===g),B=new Map,T=[],ny=førsteDag(K,g),av=naa(K,g)-prisBane(K,g,key(nå*1e3),S,true)(nå*1e3);for(const s of blP.keys())if(s<nå-301||s>nå)blP.delete(s);
-  for(let s=nå-301;s<=nå;s++){if(!blP.has(s)){const k=key(s*1e3);if(!B.has(k))B.set(k,!ny||until(k)===0?prisBane(K,g,k,S,true):()=>nyKurs(k)?BK.NY:10);const p=B.get(k)(s*1e3)+av;blP.set(s,nyKurs(k)?p:Math.max(10,p+blDrag(g,s,p)))}T.push(blP.get(s))}
+  if(blG!==g){blG=g;blP=new Map;blAkse=null}const S=mkOkter(g),B=new Map,T=[],ny=førsteDag(K,g),av=naa(K,g)-prisBane(K,g,key(nå*1e3),S,true)(nå*1e3);for(const s of blP.keys())if(s<nå-301||s>nå)blP.delete(s);
+  for(let s=nå-301;s<=nå;s++){if(!blP.has(s)){const k=key(s*1e3);if(!B.has(k))B.set(k,!ny||until(k)===0?prisBane(K,g,k,S,true):()=>nyKurs(k)?BK.NY*mxF(g):10);const p=B.get(k)(s*1e3)+av;blP.set(s,nyKurs(k)?p:Math.max(10,p+blDrag(g,s,p)))}T.push(blP.get(s))}
   return T;
 }
 function blTegn(K,g,nå){

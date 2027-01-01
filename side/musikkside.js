@@ -148,6 +148,8 @@ const msValg=()=>`<button class="bt" data-do="msinnst">${ic('settings')}Settings
 // Menyen spør om sidene flere ganger per tegning, så artistene i en liste over avspillinger samles én gang.
 const msArH=new WeakMap,msArNokler=P=>{let A=msArH.get(P);if(!A)msArH.set(P,A=[...new Set(P.map(x=>x.ar))]);return A};
 const msSider=(P=msAlle())=>P.length?Object.keys(MUFANER).filter(k=>k!=='musjang'||msArNokler(P).some(a=>sjFor(a).length)):store.lister?.length?['mulister']:[];
+// Er perioden tom, sier siden når du sist hørte på noe. Ser du bakover, går knappen tilbake til nå.
+const msTom=(p,P)=>tomSide('music',`No music ${msIPer(p)}`,`You last listened ${muSist(P.at(-1).k)}.`,msBak?`<button class="bt bk" data-do="msper" data-id="${msPer}">Go to this ${MSPER[msPer].toLowerCase()}</button>`:'');
 function musikkside(){
   const q=muAdr(),l=lstHer();if(l)return listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),nå=key(Date.now()),idag=P.filter(x=>x.k===nå),f=P[0]?.k;
   const under=idag.length?`${msTid(add(idag.map(x=>x.m)))} today, ${fl(idag.filter(x=>x.m>=MSFULL).length,'song')}`:'No music today yet';
@@ -155,7 +157,7 @@ function musikkside(){
   abPeriode();const første=!!f&&-until(f)<7,av=lyPaa()?'':'<section class="mqa"><span>MAYA isn’t counting your music right now.</span><button class="bt" data-do="lypaa">Turn on</button></section>',N=msSider(P);if(f&&!N.includes(muFane))muFane='muover';if(!f)muFane='mulister';if(muFane==='mulister')return['Music',under,msValg(),av+msFaner(N)+lstFane()];
   if(første){const p={...msPeriode('alt',0)},per=msPer;msPer='alt';try{return['Music',under,muFane==='muhist'?hiValg():msValg(),av+msFaner(N)+(muFane==='muart'?msArtister(p,P,null):muFane==='musang'?msSanger(p,P):muFane==='musjang'?msSjangrer(p,P):muFane==='muhist'?msHistorie():msForste(P,f))]}finally{msPer=per}}
   const p=msPeriode(),I=msInni(p,P),F=msForrige(p),eldre=msPer!=='alt'&&p.a>f,velg=`<span class="mqper"><div class="ss" role="group" aria-label="Period">${Object.entries(MSPER).map(([k,t])=>`<button data-do="msper" data-id="${k}" aria-pressed="${msPer===k}">${t}</button>`).join('')}</div>${msPer==='alt'?'':`<button class="bt" data-do="msvelg" id="msvelg" aria-haspopup="menu">${esc(p.n)}${ic('chevron-down')}</button><button class="bt ikon" data-do="msbla" data-id="1" aria-label="Earlier" title="Earlier" ${eldre?'':'disabled'}>${ic('chevron-left')}</button><button class="bt ikon" data-do="msbla" data-id="-1" aria-label="Later" title="Later" ${msBak?'':'disabled'}>${ic('chevron-right')}</button>`}</span>`;
-  const inn=muFane==='muhist'?msHistorie():!I.length?`<section>${empty(`No music ${msIPer(p)}.`)}</section>`:muFane==='muart'?msArtister(p,I,F):muFane==='musang'?msSanger(p,I):muFane==='musjang'?msSjangrer(p,I):msOversikt(p,I,F);
+  const inn=muFane==='muhist'?msHistorie():!I.length?`<section>${msTom(p,P)}</section>`:muFane==='muart'?msArtister(p,I,F):muFane==='musang'?msSanger(p,I):muFane==='musjang'?msSjangrer(p,I):msOversikt(p,I,F);
   return['Music',under,muFane==='muhist'?hiValg():velg,av+msFaner(N)+inn];
 }
 const MSDO={msfane:k=>{muFane=k;msAntall=1;abVis=ABMER;if(page==='musikk'&&!msArtist()&&!lstHer())draw();else location.hash='musikk'},msper:k=>{msPer=k;msBak=0;msAntall=1;draw()},msbla:d=>{msBak=Math.max(0,msBak+ +d);msAntall=1;draw()},msflere:()=>{msAntall++;draw()},msinnst:()=>tilInnst('Music history','Menu and bars')(),

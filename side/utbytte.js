@@ -6,14 +6,14 @@ const utbRad=h=>typeof h[4]==='string'&&h[4][0]==='u',utbHandler=()=>handler().f
 // uke er mandagen uken begynte. Var PC-en av hele uken, er satsen null.
 // Hvor mye du spilte av det du pleier den uken, fra 0 til 1, eller null når PC-en var av hele uken.
 function utbAndel(K,g,uke){
-  const n=K.get(g)?.length||0,T=K.st?.get(g);let M=0,s=null,på=false;for(let j=0;j<7;j++){const k=pluss(uke,j),i=n-1-dgSiden(k);if(i<0||i>=n)continue;if(!bkAv(k))på=true;M+=store.days[k]?.a?.[g]||0;s||=T?.[i]}
+  const n=K.get(g)?.length||0,T=K.st?.get(g);let M=0,s=null,på=false;for(let j=0;j<7;j++){const k=pluss(uke,j),i=n-1-dgSiden(k);if(i<0||i>=n)continue;if(!bkAv(k))på=true;M+=mkMin(k,g);s||=T?.[i]}
   if(!på)return null;const U=s?.alder>=14?Math.max(GM.UTBMIN,s.E):Math.max(BK.MINUKE,s?.E||0);return Math.min(1,M/U);
 }
 const utbSpill=(K,g,uke)=>{const a=utbAndel(K,g,uke);return a===null?0:GM.UTB+GM.UTBTILL*a};
 // Et fond får snittet av det som er i det, vektet slik fondet er.
 function utbSats(K,g,uke){
   const S=K.utb||=new Map,id=g+'|'+uke;let v=S.get(id);if(v!==undefined)return v;
-  const L=fnEr(g)?Object.entries(fnFinn(g)?.S.at(-1).u||{}).filter(x=>K.has(x[0])).map(([n,x])=>[n,x*naa(K,n)]):inEr(g)?inMed(inFinn(g)||{M:[]}).filter(n=>K.has(n)).map(n=>[n,inFinn(g).hv?1+add(Array.from({length:28},(_,i)=>store.days[key(dayAt(i))]?.a?.[n]||0)):1]):[[g,1]],sum=add(L.map(x=>x[1]));
+  const L=fnEr(g)?Object.entries(fnFinn(g)?.S.at(-1).u||{}).filter(x=>K.has(x[0])).map(([n,x])=>[n,x*naa(K,n)]):inEr(g)?inMed(inFinn(g)||{M:[]}).filter(n=>K.has(n)).map(n=>[n,inFinn(g).hv?1+add(Array.from({length:28},(_,i)=>mkTid(key(dayAt(i)),n))):1]):[[g,1]],sum=add(L.map(x=>x[1]));
   S.set(id,v=sum>0?add(L.map(([n,w])=>w*utbSpill(K,n,uke)))/sum:0);return v;
 }
 // Andelene i snitt fra mandag kl. 06:00 til mandagen etter. H er [tid, andeler inn eller ut]. Dagene før regelen kom, gir ingenting.
