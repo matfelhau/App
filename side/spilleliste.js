@@ -97,7 +97,7 @@ function lstLim(l,I,med=[]){
 }
 // Lenken til selve listen gir ikke sangene uten innlogging, så da vises de to trinnene. Innlimingen virker også her.
 let lstVeiL=null;function lstVei(l){
-  if(venterPåFil())return;lstVeiL=l;$('dlg').innerHTML=`<div class="f" id="lstvei"><h2>Songs from Spotify</h2><ol class="lsts"><li><span>Open the playlist in Spotify on this PC and press one of the songs</span></li><li><span>Press Ctrl + A, then Ctrl + C</span></li><li><span>Come back here and press Ctrl + V</span></li></ol><p class="er" role="alert" id="lstve"></p><div class="end"><button type="button" class="bt" data-do="close">Cancel</button></div></div>`;if(!$('dlg').open)$('dlg').showModal();
+  if(venterPåFil())return;lstVeiL=l;$('dlg').innerHTML=`<div class="f" id="lstvei"><h2>Songs from Spotify</h2><ol class="lsts"><li><span>Open the playlist in Spotify on this PC and press one of the songs</span></li><li><span>Press Ctrl + A, then Ctrl + C</span></li><li><span>Come back here and press Ctrl + V</span></li></ol><p class="er" role="alert" id="lstve"></p>${kryss}</div>`;if(!$('dlg').open)$('dlg').showModal();
 }
 document.addEventListener('paste',e=>{
   if(!lstKan()||page!=='musikk'||e.defaultPrevented)return;const t=e.clipboardData?.getData('text/plain')||'',I=lstLimt(t),liste=/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/|spotify:playlist:)[A-Za-z0-9]{22}/.test(t),D=$('dlg'),vei=D.open&&!!$('lstvei'),vindu=D.open&&!!$('lstq')&&lstVindu;

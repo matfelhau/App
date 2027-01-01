@@ -166,7 +166,7 @@ async function mcFinn(hva){
 async function mcBruk(){
   const V=mcVelg;try{await desk.fs.writeFile('minecraft:',JSON.stringify([...V.paa]),'utf8')}catch(e){return say('Couldn’t save the folders: '+grunn(e))}if(!mcPaa&&MC.t0)MC.pause=true;mcPaa=true;MC.mapper=Object.fromEntries(V.L.filter(k=>V.paa.has(k.id)).map(k=>[k.id,k.n]));MC.borte=[];mcVelg=null;mcSkriv();draw();mcLes();
 }
-const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
+const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt ven" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
   const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;

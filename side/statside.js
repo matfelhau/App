@@ -115,6 +115,6 @@ function sttListe(H,v,u=[]){
 const STTDO={sttvelg:id=>{
     const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};
     if(!f)return meny(['Sort by',...g.sortering.map((o,i)=>['',o.navn,sett(o.id),{valgt:V.s?V.s===o.id:!i}])],r.right-210,r.bottom+6);
-    const F=g.filtre.find(x=>x.id===f),P=F.verdier.map(sttPar),med=P.some(x=>x[2]),foran=(valgt,ikon)=>med?`${valgt?ic('check'):'<i></i>'}${ikon?tkIkon(ikon):'<span class="tkik"></span>'}`:'';meny([[foran(V.f[f]===undefined),'All',sett(undefined),{valgt:V.f[f]===undefined}],...P.map(([k,t,ikon])=>[foran(V.f[f]===k,ikon),t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
+    const F=g.filtre.find(x=>x.id===f),P=F.verdier.map(sttPar),med=P.some(x=>x[2]),foran=ikon=>!med?'':ikon?tkIkon(ikon):'<span class="tkik"></span>';meny([[foran(),'All',sett(undefined),{valgt:V.f[f]===undefined}],...P.map(([k,t,ikon])=>[foran(ikon),t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
   sttnull:gr=>{sttVis(alsHer().v,gr).f={};draw()},
   sttprest:n=>{const x=medNavn(n),g=PR?.[prId(x)],o=g&&prFaatt(g)[0];if(!o)return;prGaa={...o,n:''};location.hash=sideAdr(sideFor(x))}};
