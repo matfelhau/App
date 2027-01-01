@@ -3,7 +3,7 @@
 // Alt må stå på den siden oppskriften kjenner. Passer det ikke, blir det ingenting. Hele teksten lagres aldri, bare disse feltene. UID-en står under det som leses.
 // Øk VERSJON når en oppskrift endres, så opptakene leses på nytt.
 module.exports=()=>{
-  const VERSJON=6,tall=t=>{const s=String(t).replace(/[\s,]/g,'');return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
+  const VERSJON=6,/* «27,77» mangler et siffer, og er aldri 2777. */tall=t=>{const u=String(t).replace(/\s/g,''),s=u.replace(/,/g,'');if(s!==u&&!/^\d{1,3}(,\d{3})+$/.test(u))return null;return/^\d{1,10}$/.test(s)&&!/^0\d/.test(s)?+s:null},brok=t=>{const m=/^\D{0,2}(\d[\d,]{0,8})\s*\/\s*(\d[\d,]{0,8})\D{0,2}$/.exec(t);if(!m)return null;const v=tall(m[1]),tak=tall(m[2]);return v===null||!tak?null:[v,tak]};
   const midt=x=>x.y+x.h/2,mx=x=>x.x+x.b/2,god=L=>L.filter(x=>x.p>=.8),har=(L,re,f)=>L.find(x=>re.test(x.t)&&(!f||f(x)));
   // Navn skrives av spillet. Tegn som bare er støy fra lesingen, gjør at linjen ikke brukes.
   const navn=t=>{const s=t.replace(/^[^\p{L}\d]+|[^\p{L}\d.!?)]+$/gu,'').replace(/\s+/g,' ');return/^[\p{Script=Latin}\d][\p{Script=Latin}\d '’.,:&()!?/-]{1,60}$/u.test(s)?s:''};
@@ -146,7 +146,7 @@ module.exports=()=>{
   // Sidene til en karakter har «Path / navn» øverst til venstre, og navnet på siden rett over. Pathene står ikke i en liste her, så en ny Path leses med en gang.
   const srNavn=t=>{const s=t.replace(/\s*[•·∙★*]\s*/g,' • ').trim();return navn(s.replace(/ • /g,' '))?s.replace(/^[^\p{L}\d]+/u,'').replace(/[^\p{L}\d.!?)]+$/u,'').replace(/\s+/g,' '):''};
   // «TheHunt» og «Destructlon» er The Hunt og Destruction. En Path som ikke ligner på noen av dem, står som den ble lest.
-  const SRVEI=['Destruction','The Hunt','Erudition','Harmony','Nihility','Preservation','Abundance','Remembrance','Elation'],srVei=v=>SRVEI.find(x=>fold(x)===fold(v)||ett(fold(x),fold(v)))||v;
+  const SRVEI=['Destruction','The Hunt','Erudition','Harmony','Nihility','Preservation','Abundance','Remembrance','Elation','Finality'],srVei=v=>SRVEI.find(x=>fold(x)===fold(v)||ett(fold(x),fold(v)))||v;
   const srHode=(L,re)=>{if(!har(L,re,x=>x.y<62&&x.x<200))return null;const T=L.filter(x=>x.y>48&&x.y<80&&x.x<160).map(x=>/^\W*([a-z][a-z ]{2,20}?)\s*\/\s*(.{2,40})$/i.exec(x.t)).filter(Boolean),h=en1(T),n=h&&srNavn(h[2]);return n?{n,vei:srVei(h[1].trim())}:null},pst=t=>{const m=/^\D{0,2}(\d{1,3}\.\d)\s*%/.exec(t);return m?+m[1]:null};
   const srNiva=H=>{const m=en1(H.map(x=>/^\W*(?:lv\W{0,2})?(\d{1,2})\s*\/\s*(\d{2})\W*$/i.exec(x.t)).filter(Boolean));return m&&trinn(+m[1],+m[2],[20,30,40,50,60,70,80,90])?[+m[1],+m[2]]:null},srRad=(H,re,f=helt)=>{const a=en1(H.filter(x=>re.test(x.t)&&x.x<1640));if(!a)return null;return en1(H.filter(x=>x!==a&&x.x>1700&&Math.abs(midt(x)-midt(a))<14).map(x=>f(x.t)).filter(x=>x!==null))};
   // Én oppgradering av en egenskap på en relic med fem stjerner gir alltid mellom disse to tallene. En med fire stjerner gir 80 % av det. Rekkefølgen er navnet, om den er i prosent, minst og mest.
@@ -409,6 +409,46 @@ module.exports=()=>{
     // Kampen får navnet på stedet du gikk inn, også når du tar den om igjen med en gang.
     let sted=null;for(const f of F.filter(f=>f.type==='domene'||f.type==='kamp').sort((a,b)=>a.t-b.t))if(f.type==='domene')sted=f;else if(sted&&f.t-sted.til<120){f.k=sted.k;sted={k:f.k,til:f.til}}
     const usikre=overgang(F);return[...laant(bytter(F)).map(f=>{const{s,ett,...x}=f;return{...x,sikker:!usikre.has(f)&&(f.type==='merke'?f.n>1&&f.til-f.t>=.9:f.n>1||!!ett)}}),...ting(R0)].sort((a,b)=>a.t-b.t)}
+  /* ---------- Tall som ikke kan stemme ---------- */
+  // Reglene gjelder når tallene brukes, ikke når de lagres, så de virker også på det som er lest før, og en regel kan endres uten å lese på nytt. Ingenting rettes: det som ikke kan stemme, er bare ikke sikkert.
+  // Energien kan stå over taket sitt. Alt annet som har et tak, kan ikke det.
+  const OVERTAK=/^(original resin|character pixels|sanity|vitality|battery charge|willpower|rice|torches)$/i,DAGMAKS=99;
+  // Det ett funn sier alene. kl er når det sto der, og folk er navnene på karakterene i spillet. Et banner eller et pass varer i noen uker, så tre siffer er for mange dager.
+  const umulig=(spill,{type,k,d},kl,folk)=>{const over=(v,m)=>Number.isFinite(v)&&Number.isFinite(m)&&v>m,ekte=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return!!m&&!!dato(m[1],m[2],m[3],2020)},etter=(s,dager)=>!ekte(s)||Number.isFinite(kl)&&Date.parse(s)>kl+dager*864e5;
+    if(d.tak>0&&/^(dag|uke|oppdrag|pass|garanti|lager|samling)$/.test(type)&&!OVERTAK.test(k)&&over(d.v,d.tak)||over(d.niva,d.maks)||type==='utforsk'&&over(d.pst,100))return true;
+    if(/^(banner|pass|passkjop)$/.test(type)&&(over(d.igjenDager,DAGMAKS)||over(d.igjenMin,(DAGMAKS+1)*1440)))return true;
+    if(type==='banner'&&typeof d.slutt==='string'&&etter(d.slutt,DAGMAKS)||/^(fikk|kast)$/.test(type)&&typeof d.dag==='string'&&etter(d.dag,1.5))return true;
+    // Taket heves først når nivået er nådd, og det er aldri mer enn 20 mellom to tak. «8/80» mangler et siffer. Genshin og Star Rail har de nøyaktige takene i oppskriftene.
+    if(type==='karakter'&&/^(Neverness to Everness|Arknights: Endfield)$/.test(spill)&&d.maks>20&&d.niva<d.maks-20)return true;
+    return type==='vaapen'&&!!folk?.has(fold(String(d.navn)))};
+  // Ett siffer er falt ut eller kommet til foran komma: 13111 og 1311, 61.2 og 161.2.
+  const sifferfeil=(a,b)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return false;const[x,y]=[a,b].map(String).sort((p,q)=>p.length-q.length);if(y.length!==x.length+1||String(Math.trunc(a)).length===String(Math.trunc(b)).length)return false;let i=0;while(i<x.length&&x[i]===y[i])i++;return x.slice(i)===y.slice(i+1)};
+  // Det som aldri går ned. Equilibrium Level er ikke med, for det er ikke sikkert at det ikke kan senkes. Våpen er ikke med, for du kan bytte til et annet av samme slag.
+  const STIGER={karakter:d=>[d.niva,d.maks??0],eier:d=>[d.niva],constellation:d=>[d.v],talenter:d=>d.nivaer,samling:d=>[d.v],rang:(d,k)=>k==='Equilibrium Level'?null:[d.v],drakt:(d,k)=>k.includes(' | ')?[d.pluss]:null},
+    IKKETALL=/^(niva|maks|vennskap)$/,antall=L=>new Set(L.map(e=>e.id)).size;
+  // Funnene fra alle opptakene av alle spill, eldste først. Svarer med dem som ikke stemmer med resten. Hvert opptak har én stemme, så den samme feilen flere ganger i ett opptak teller ikke mer. Står det likt, gjelder det eldste til et opptak til sier det samme.
+  // Det du har rettet (rettet), er alltid med. kjede er den i oppskrifter.js, og klasse(spill,navn) er våpentypen til en karakter.
+  function motsagt(L,{kjede,klasse}={}){
+    const ut=new Set,bort=e=>{if(!e.rettet)ut.add(e)},grupper=(med,nokkel)=>{const M=new Map;for(const e of L)if(!ut.has(e)&&med(e)){const n=nokkel(e);M.has(n)?M.get(n).push(e):M.set(n,[e])}return M.values()},hvem=e=>`${e.spill}|${e.type}|${e.k}|${e.d.element||e.d.vei||''}`;
+    // Nivåer. I Genshin kan en annen på laget gi ett nivå til på de to første talentene, så der er ett ned lov.
+    for(const A of grupper(e=>{const v=STIGER[e.type]?.(e.d,e.k);return Array.isArray(v)&&v.every(Number.isFinite)},hvem)){
+      const V=new Map(A.map(e=>[e,STIGER[e.type](e.d,e.k)])),slakk=A[0].type==='talenter'&&A[0].spill==='Genshin Impact'?[1,1]:[],kan=(a,b)=>V.get(a).every((v,i)=>!(v>V.get(b)[i]+(slakk[i]||0)));if(A.every((e,i)=>!i||kan(A[i-1],e)))continue;
+      const sum={};for(const e of A)sum[e.id]=(sum[e.id]||0)+(e.n||1);const S=[],F=[];let best=0;A.forEach((e,i)=>{let j=-1;for(let q=i-1;q>=Math.max(0,i-200);q--)if((j<0||S[q]>S[j]+1e-9)&&kan(A[q],e))j=q;S[i]=(e.rettet?1e4:(e.n||1)/sum[e.id])+(j<0?0:S[j]);F[i]=j;if(S[i]>S[best]+1e-9)best=i});
+      const med=new Set;for(let i=best;i>=0;i=F[i])med.add(A[i]);
+      // Sier de tre nyeste opptakene det samme lavere tallet, er det noe annet enn en lesefeil, som en ny konto. Mangler det bare et siffer, må de være flere enn de gamle.
+      let i=A.length;while(i>best+1&&(i===A.length||kan(A[i-1],A[i])))i--;const H=A.slice(i);if(antall(H)>2&&![...med].some(e=>e.rettet)&&!H.some(e=>V.get(e).some((v,q)=>sifferfeil(v,V.get(A[best])[q]))))H.forEach(e=>med.add(e));
+      for(const e of A)if(!med.has(e))bort(e)}
+    // HP, ATK og de andre tallene ved samme nivå. Utstyr kan endre dem mye, så bare et siffer for mye eller for lite teller, og da gjelder det flest opptak har vist like mange siffer av. Små tall, som CRIT, må være det eneste som er endret.
+    for(const A of grupper(e=>/^(karakter|stats)$/.test(e.type),e=>hvem(e)+'|'+e.d.niva)){const siffer=v=>String(Math.trunc(v)).length,felt=e=>Object.keys(e.d).filter(f=>Number.isFinite(e.d[f])&&!IKKETALL.test(f)),feil=(a,b)=>{const F=felt(a).filter(f=>Number.isFinite(b.d[f]));return F.find(f=>sifferfeil(a.d[f],b.d[f])&&(Math.min(a.d[f],b.d[f])>=100||F.length>2&&F.every(x=>x===f||a.d[x]===b.d[x])))};
+      const B=[];for(const e of A){let f;while(B.length&&(f=feil(B.at(-1),e))){const a=B.at(-1),[x,y]=[a,e].map(o=>A.filter(q=>Number.isFinite(q.d[f])&&siffer(q.d[f])===siffer(o.d[f]))),d=antall(y)-antall(x)||(a.id===e.id?(e.n||1)-(a.n||1):0);if(d<=0){bort(e);break}bort(B.pop())}if(!ut.has(e))B.push(e)}}
+    // Penger går både opp og ned. Mangler det et siffer i ett opptak, og er tallet tilbake der det var i det neste, er det lest feil. Det nyeste tallet står til da.
+    for(const A of grupper(e=>e.type==='valuta'&&Number.isFinite(e.d.v),hvem)){const R=[];for(const e of A)R.at(-1)?.[0].d.v===e.d.v?R.at(-1).push(e):R.push([e]);for(let i=1;i<R.length-1;i++){const[a,x,b]=[R[i-1],R[i],R[i+1]].map(r=>r[0].d.v);if(Math.min(a,x)>=100&&sifferfeil(a,x)&&Math.abs(b-a)<=a*.05&&antall(R[i])<2){R[i].forEach(bort);if(!R[i].some(e=>e.rettet)){R.splice(i,1);i--}}}}
+    // Et våpen har én type, og en karakter bruker bare én. Står våpenet til en annen under navnet, gjelder typen flest opptak har vist.
+    const stem=(A,type)=>{const M=new Map;for(const e of A){const t=type(e);if(t)M.has(t)?M.get(t).push(e):M.set(t,[e])}if(M.size<2)return;const[v]=[...M.values()].reduce((a,b)=>antall(b)>antall(a)?b:a);for(const e of A)if(type(e)&&type(e)!==type(v))bort(e)};
+    if(klasse)for(const A of grupper(e=>e.type==='vaapen'&&klasse(e.spill,e.k),e=>e.spill+'|'+e.d.navn))stem(A,e=>klasse(e.spill,e.k));for(const A of grupper(e=>e.type==='vaapen'&&e.spill==='Arknights: Endfield',hvem))stem(A,e=>e.d.slag);
+    // Månedskortet mister én dag om dagen, og passet går ikke ned før et nytt begynner. De samme reglene som for de andre tallene.
+    if(kjede)for(const[type,lag]of[['kort',d=>({v:d.igjen})],['pass',d=>({...d,igjenMin:d.igjenMin??(d.igjenDager?d.igjenDager*1440:undefined)})]])for(const A of grupper(e=>e.type===type,hvem)){const K=A.map(e=>({...lag(e.d),kl:e.kl,kl0:e.kl0,id:e.id,rettet:e.rettet,e})),god=new Set(kjede({felt:type},K).map(o=>o.e));for(const e of A)if(!god.has(e))bort(e)}
+    return ut}
   // Er dagens oppdrag gjort? 4 av 4 er gjort, og er belønningen hentet hos Katheryne også, er dagen ferdig.
   const daglig=o=>{const spill=finnSpill(o.n)?.navn,S=o.e.filter(e=>e.sikker);
     if(spill==='Neverness to Everness')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'&&e.k==='Participation'?F('daglig'):e.type==='dag'&&e.k==='Character Pixels'?F('energi'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
@@ -430,5 +470,5 @@ module.exports=()=>{
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},
     svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
-  return{VERSJON,SPILL,finnSpill,bilde,samle,navnerett,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
+  return{VERSJON,SPILL,finnSpill,bilde,samle,umulig,motsagt,fold,navnerett,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
 };
