@@ -8,4 +8,10 @@ const spurt=[];let nede=false;const srv=http.createServer((q,r)=>{const x=decode
   const b=await les('sangomslag:Violet','Comet','Comet');ok('coveret hentes, og en plate uten bilde hoppes over',/^data:image\/jpeg;base64,/.test(b)&&spurt.some(x=>x.includes(G('1')))&&spurt.some(x=>x.includes(G('2'))),[b.slice(0,80),spurt]);ok('og ligger der listen leser det',await les('omslagkopi:Violet','Comet')===b);
   const m=n();await les('sangomslag:Violet','Comet','Comet');ok('hentes én gang',n()===m,spurt);ok('finnes ikke',await les('sangomslag:Violet','Nei','Nei')==='');const k=n();ok('et nei huskes',await les('sangomslag:Violet','Nei','Nei')===''&&n()===k&&k===m+1,spurt);
   nede=true;ok('svarer de ikke, er det en feil',/^FEIL/.test(await les('sangomslag:Violet','Annen','Annen')));nede=false;ok('og da spørres det igjen',await les('sangomslag:Violet','Annen','Annen')===''&&n()>k+1,spurt);
-}catch(e){ok('krasj',false,e.stack)}const pr=a.process();await Promise.race([a.close().catch(()=>{}),new Promise(r=>setTimeout(r,3e3))]);pr.kill('SIGKILL');srv.close();fs.rmSync(H,{recursive:true,force:true});console.log(f?f+' feil':'alt ok');process.exit(f?1:0)})();
+}catch(e){ok('krasj',false,e.stack)}const pr=a.process();
+  if(pr.exitCode===null&&pr.signalCode===null){
+    const ute=new Promise(r=>pr.once('exit',r)),vakt=setTimeout(()=>pr.kill('SIGKILL'),3000);
+    a.evaluate(({app})=>app.quit()).catch(()=>{});
+    await ute;clearTimeout(vakt);
+  }
+  srv.close();fs.rmSync(H,{recursive:true,force:true,maxRetries:5,retryDelay:100});console.log(f?f+' feil':'alt ok');process.exit(f?1:0)})();
