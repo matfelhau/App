@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.214.0",
+  "d": "2027-01-01T13:38Z",
+  "n": [
+   "Game Market is ready sooner after midnight, and when you open MAYA"
+  ],
+  "r": [
+   "Recordings MAYA hasn’t read yet are never deleted to save space. If some can’t be read, they can use more space than the limit you picked",
+   "Claude in the cloud: an answer no longer gets lost when a file is busy, and MAYA doesn’t ask again right after a no",
+   "Long names and dates fit better on Gacha, Cards, Compare, Arcade, League and Sessions",
+   "You see the whole name when you point at a cut name on Shortcuts, in War and in Game Market",
+   "Small windows say what MAYA is waiting for when it opens slowly"
+  ]
+ },
+ {
   "v": "0.213.0",
   "d": "2027-01-01T10:52Z",
   "n": [
