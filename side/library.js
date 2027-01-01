@@ -25,7 +25,8 @@ function nettBilde(x,eget=egetBilde(x),form='l'){
 function spillBilde(x){
   if(!own||skjultX(x))return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
   const nb=nettBilde(x,e);if(nb!==undefined)return nb;
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||butikkBilde(x)||bhSkjerm(x)||appBilde(x);
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const ulest=bilUlest,s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;if(bilUlest>ulest)return null;if(s)return steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null);
+  for(const f of[hoyoBilde,epicBilde,butikkBilde,bhSkjerm,appBilde]){const i=f(x);if(i||bilUlest>ulest)return i}return null;
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
