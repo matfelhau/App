@@ -80,7 +80,7 @@ function krEtter(){
   if(f.fane&&kvFane){const p=e.querySelector('.kzp');p?.animate([{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1}],{duration:280,easing:GLSTOR})}
 }
 function krAapne(n){tittBort();const c=trykket?.closest?.('.ks [data-do=kort]')?.querySelector('canvas');krFra={r:c?.isConnected&&c.closest(`[data-id="${CSS.escape(n)}"]`)?c.getBoundingClientRect():null};valgt=n;krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()}
-const krLukk=()=>{valgt='';krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()};
+const krLukk=()=>{if(serieFra!==null&&page==='samlekort')serie=serieFra;serieFra=null;valgt='';krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()};
 function krVelg(k){const c=document.querySelector('.kv .ksf .kort>canvas');if(c&&!glRolig()){const g=document.createElement('canvas');g.width=c.width;g.height=c.height;try{g.getContext('2d').drawImage(c,0,0);krFra={bilde:g}}catch{}}kSnu='';krVis=krVis===k?'':k;const x=krKort(valgtSerie()).find(x=>x.n===valgt);if(x&&rang(x.m)[0]===krVis)krVis='';draw()}
 async function krFane(k){
   if(kvFane!==k){krFra={fane:!kvFane};kvFane=k;motN='';return draw()}

@@ -24,6 +24,7 @@ function krigPrøve(K){
     store=medNytt(før,etter,store);draw();
     return [borte,krigVis.r.navn[j]===n,store.krig.hist.every((b,i)=>b.navn.includes(n)&&b.kart===før.krig.hist[i].kart)];
   };
+  window.twMange=n=>{const x=store.krig.hist.at(-1);store.krig.hist=Array.from({length:n},(_,i)=>({...x,m:key(new Date(2026,11-n+i,1)).slice(0,7)}));krig.slett(store,new Set);draw()};
   window.twStans=()=>{
     const c=$('twoy'),før=c.toDataURL();
     cur={n:spill[0]};krigUtsnitt.k=2;krigTegn();
@@ -33,6 +34,27 @@ function krigPrøve(K){
     const mål=f=>{const tider=[];for(let i=0;i<9;i++){const t=performance.now();f(i);tider.push(performance.now()-t)}return tider.sort((a,b)=>a-b)[4]};
     return [mål(()=>krigTegn()),mål(i=>twVelg(i+12)),mål(i=>$('twoy').parentElement.querySelectorAll('[data-zoom]')[i%2].click())];
   };
+  // Et spill kommer foran og lukkes igjen. Kartet skal stå, også etter et besøk på en annen fane, og aldri tegnes imens.
+  window.twForan=()=>{
+    krigVis.i=krigVis.L.length-1;draw();krigTegn();const c=$('twoy'),før=c.toDataURL(),ut=[];cur={n:spill[0]};draw();ut.push($('twoy')===c,$('twoy')?.toDataURL()===før);
+    velgFane('alt');draw();ut.push(!/No war yet/.test($('view').textContent));velgFane('krig');draw();ut.push($('twoy')===c);
+    krigVis.el=null;draw();ut.push(/The war is waiting/.test($('view').textContent)&&!$('twoy'));cur=null;draw();ut.push(!!$('twoy')&&$('twoy')!==c);return ut;
+  };
+  // Siden tegnes på nytt hvert femte sekund. Øya står når ingenting er nytt.
+  window.twStille=async()=>{
+    const bilde=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));draw();await bilde();const c=$('twoy'),d=c.vist,x=c.getContext('2d');let n=0;const tegn=x.drawImage;x.drawImage=function(...a){n++;return tegn.apply(this,a)};
+    for(let i=0;i<3;i++){soft();await bilde()}return [$('twoy')===c,n];
+  };
+  // Første dag i neste måned, før noe er spilt: spillet som vant, skjules. Og klokka stilles tilbake.
+  window.twSkift=()=>{
+    const t=+from('2027-01-01')+36e5,r=krigSjekk(t),x=r.hist.at(-1);
+    // To på delt førsteplass, og vinneren får dagens siste soldater.
+    store.skjulte=[x.navn[x.vinner]];const y=krigSjekk(t).hist.at(-1);store.skjulte=[];const z=krigSjekk(t).hist.at(-1);
+    return [[y.vinner,y.kart===x.kart,y.navn[y.vinner]],[x.vinner,true,null],z.navn[z.vinner]===x.navn[x.vinner]];
+  };
+  window.twFørste=()=>{const nå=Date.now;try{const t=+from('2027-01-01')+36e5;Date.now=()=>t;draw();const b=$('twspill'),m=document.querySelector('.twk .m');b.click();
+    return [b.getAttribute('aria-disabled'),$('twspill').textContent,m.offsetHeight<30,document.querySelectorAll('.twf article').length]}finally{Date.now=nå}};
+  window.twTilbake=()=>{const nå=Date.now;try{const t=+from('2026-11-20');Date.now=()=>t;draw();return $('view').textContent}finally{Date.now=nå;draw()}};
   return krigVis.r.navn.length;
 }
 (async()=>{
@@ -77,6 +99,15 @@ function krigPrøve(K){
       }
       await p.setViewportSize({width:1400,height:1590});
       await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
+      a.deepEqual(await p.evaluate(()=>window.twStille()),[true,0]);
+      a.deepEqual(await p.evaluate(()=>window.twForan()),[true,true,true,true,true,true]);
+      {const [y,x,z]=await p.evaluate(()=>window.twSkift());a.deepEqual(y,x);a.ok(z)}
+      a.deepEqual(await p.evaluate(()=>window.twFørste()),['true','Play the month',true,3]);
+      a.match(await p.evaluate(()=>window.twTilbake()),/The war is waiting\s*It goes on when the date/);
+      // Alle krigene, ikke bare de tre siste
+      await p.evaluate(()=>window.twMange(15));a.equal(await p.locator('.twf article').count(),3);await p.click('#twalle');a.equal(await p.locator('.twf article').count(),15);
+      a.match(await p.locator('.twf article').nth(13).innerText(),/ 2025/);a.doesNotMatch(await p.locator('.twf article').first().innerText(),/20\d\d/);
+      a.ok(await p.evaluate(()=>[...document.querySelectorAll('.twf canvas')].every(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0)));await bilde('alle');await p.click('#twalle');a.equal(await p.locator('.twf article').count(),3);
       a.deepEqual(await p.evaluate(()=>window.twSlett()),[true,true,true]);
       a.equal(await lag(7),0);a.match(await p.locator('#view').innerText(),/at least an hour played. You have 7 so far/);await bilde('tom');
       for(const k of [8,20,60,40])a.equal(await lag(k),Math.min(k,40));

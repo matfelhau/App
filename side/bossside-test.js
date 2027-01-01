@@ -22,6 +22,11 @@ function eksempel(tilstand){
     store.boss.dager=7;
     for(let i=1;i<=6;i++)treff.push({skade:2,slag:['Extra '+i,t(28)]});
   }
+  // Mandag før ukas første time: bossen fra uka før lever
+  if(tilstand==='mandag'){store.boss.fra=pluss(fra,-7);store.boss.naa=512.4;store.days={};store.sess=[];bossSist=null}
+  // MAYA startet mens et spill var foran
+  if(tilstand==='omstart'){store.boss.naa=512.4;cur={n:lag[0],s:Date.now()};bossSist=null}
+  if(tilstand==='skjult'){store.skjulte=[lag[1]];hist.push({id:'lag',u:fra,dager:3,sjelden:true,slag:[lag[1],t(30,'20:47')]});store.boss.naa=0;store.days[key(Date.now())]={a:{'Game one':75}};bossSist=null}
   if(tilstand==='ny'){delete store.boss;store.days[key(Date.now())]={a:{'Game one':75}};bossSist=null}
   draw();
 }
@@ -31,11 +36,22 @@ function eksempel(tilstand){
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1440,height:1330}});
       p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});p.setDefaultTimeout(8000);p.setDefaultNavigationTimeout(9e4);
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.eksempel='+eksempel+';</script></body>')}));
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.rad=()=>bossRad();window.siste=()=>{for(const x of bossSist.r.treff)x.slag[1]-=2*864e5;draw()};window.eksempel='+eksempel+';</script></body>')}));
       require('./testhjelp.js').rolig(p);await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       await p.locator('#nav [data-id=boss]').first().click();
       await p.evaluate(()=>window.eksempel('ny'));a.equal(await p.locator('.ukbossliv b').innerText(),'510');
+      // Bossen forsvinner ikke mandag morgen eller når MAYA starter med et spill foran
+      for(const [s,dag,hint] of [['mandag',10,/Your first hour/],['omstart',3,/Close the game/]]){
+        await p.evaluate(s=>window.eksempel(s),s);a.equal(await p.locator('.ukbossliv b').innerText(),'513',s);a.match(await p.innerText('.ukbossliv'),new RegExp('Day '+dag+'$'));
+        a.match(await p.innerText('.ukbossr,.ukbossh section+section'),hint);a.match(await p.locator('[data-do=bosslag]').getAttribute('data-tip'),hint);
+        a.equal(await p.locator('.ukbossk article').count(),3);a.equal(await p.evaluate(()=>window.rad().under),'513 health left');
+        if(mappe)await p.screenshot({path:mappe+'/'+tema+'-'+s+'.jpg',quality:88});
+      }
+      await p.evaluate(()=>window.eksempel('skjult'));a.match(await p.innerText('.ukbossslag'),/^Hidden game/);a.doesNotMatch(await p.innerText('.ukboss'),/Game two/);
+      // Treff fra en annen dag sier hvilken dag
+      await p.evaluate(()=>window.eksempel('lag'));a.match(await p.innerText('.ukbosssl'),/\n21:12/);
+      await p.evaluate(()=>window.siste());a.match(await p.innerText('.ukbosssl'),/\nMon 21:12/);
       // Alle seirene kan vises, ikke bare de åtte siste
       await p.evaluate(()=>window.eksempel('mange'));a.equal(await p.locator('.ukbosskort').count(),8);
       await p.click('[data-do=bossalle]');a.equal(await p.locator('.ukbosskort').count(),30);await p.click('[data-do=bossalle]');a.equal(await p.locator('.ukbosskort').count(),8);
@@ -44,7 +60,7 @@ function eksempel(tilstand){
         for(const s of ['tom','venter','spill','vanlig','halv','seier','lag']){
           await p.evaluate(s=>window.eksempel(s),s);
           if(s==='lag'){
-            a.match(await p.innerText('.ukbossh'),/Damage so far/);
+            a.match(await p.innerText('.ukbossh'),/Damage this week/);
             a.equal(await p.locator('.ukbossr b').last().innerText(),'12');
             await p.click('[data-do=bosslag]');
           }

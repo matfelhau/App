@@ -4,17 +4,28 @@ const sosNorm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/&/g,' an
 // Teksten det letes i. Har den en bokstav som ofte skrives om, står den der begge veier, så «soroya» finner Sørøya, og «ø» fortsatt bare finner ø.
 const SOSB={ø:'o',æ:'ae',œ:'oe',ß:'ss',ł:'l',đ:'d',ð:'d',þ:'th',ı:'i'},sosBrett=n=>n.replace(/[øæœßłđðþı]/g,b=>SOSB[b]),sosTekst=s=>{const n=sosNorm(s),b=sosBrett(n);return' '+(b===n?n:n+' '+b)};
 // Navnene gjort klare til søk huskes, for listen regnes på nytt hver gang en sang er ferdig.
-const SOSN=new Map,sosKlar=(t,a)=>{const k=t+'\n'+a;let r=SOSN.get(k);if(!r){if(SOSN.size>4e4)SOSN.clear();const nt=sosNorm(t);SOSN.set(k,r={nt,nb:sosBrett(nt),w:sosTekst(t+' '+a),no:sosNorm(t.replace(SOSTIL,'')).split(' ')})}return r};
+const SOSN=new Map,sosKlar=(t,a)=>{const k=t+'\n'+a;let r=SOSN.get(k);if(!r){if(SOSN.size>4e4)SOSN.clear();const nt=sosNorm(t);SOSN.set(k,r={nt,nb:sosBrett(nt),w:sosTekst(t+' '+a),no:sosNorm(t.replace(SOSTIL,'')).split(' ')})}return r},sosNk=(t,a)=>{const r=sosKlar(t,a);return r.nk??=sjNokkel(a)+'\n'+likN(t)};
 // Listen regnes én gang for hver endring i musikken, for det kan være mange tusen. De du har hørt mest, står først.
-let sosH={};
+// Avspillingene og listene regnes hver for seg, så en ny avspilling ikke går gjennom alle listene igjen. Albumet er det første som er kjent.
+let sosH={},sosG=null;
+const sosHort=P=>msRegn('søk',P,()=>new Map,(M,P)=>{const egen=new Set;for(const x of P){if(!x.t||!x.a)continue;let r=M.get(x.i);if(!egen.has(r)){M.set(x.i,r=r?{...r}:{t:x.t,a:x.a,al:x.al||'',c:0,m:0});egen.add(r)}if(!r.al&&x.al)r.al=x.al;r.m+=x.m;if(x.m>=MSFULL)r.c++}return M},msKopi);
+// Listene regnes på nytt når en av dem er en annen, eller når et navn eller album er kommet.
+const sosTa=(G,x)=>{if(!x[0]||!x[1])return;const k=sosNk(x[0],x[1]),r=G.get(k);if(!r)G.set(k,{t:x[0],a:x[1],al:x[2]||'',c:0,m:0});else if(!r.al&&x[2])r.al=x[2]};
+const sosMerke=()=>{const L=(store.lister||[]).map(l=>l.s);let n=0;for(const s of L)for(const x of s)n+=(x[0]?1:0)+(x[1]?1:0)+(x[2]?1:0);return{L,N:L.map(s=>s.length),n}},sosLikt=(a,b)=>!!a&&a.n===b.n&&a.L.length===b.L.length&&b.L.every((s,i)=>s===a.L[i]&&s.length===a.N[i]);
+function sosLister(){const I=sosMerke();if(sosLikt(sosG,I))return sosG;const G=new Map;for(const s of I.L)for(const x of s)sosTa(G,x);return sosG={...I,G}}
 function sosAlle(){
-  const P=msAlle(),L=store.lister||[],n=L.map(l=>l.id+l.s.length+(l.at||'')).join();if(sosH.P===P&&sosH.n===n)return sosH;
-  const S=new Map,A=new Map,ta=(t,a,al)=>{const k=sjNokkel(a)+'\n'+likN(t);let r=S.get(k);if(!r)S.set(k,r={t,a,al:al||'',c:0,m:0});else if(!r.al&&al)r.al=al;return r};
-  for(const x of P){if(!x.t||!x.a)continue;const r=ta(x.t,x.a,x.al);r.m+=x.m;if(x.m>=MSFULL)r.c++;if(x.al){const k=x.ar+'\n'+likN(x.al),q=A.get(k)||{al:x.al,a:x.a,m:0};q.m+=x.m;A.set(k,q)}}
-  for(const l of L)for(const x of l.s)if(x[0]&&x[1])ta(x[0],x[1],x[2]);
-  for(const r of S.values())Object.assign(r,sosKlar(r.t,r.a));for(const r of A.values())Object.assign(r,sosKlar(r.al,r.a));
-  return sosH={P,n,S:[...S.values()].sort((a,b)=>b.c-a.c||b.m-a.m),A:[...A.values()].sort((a,b)=>b.m-a.m)};
+  const P=msAlle(),I=sosLister();if(sosH.P===P&&sosH.I===I)return sosH;const H=sosHort(P),G=I.G;
+  const S=new Map;for(const r of H.values()){const k=sosNk(r.t,r.a),q=S.get(k);if(q){q.m+=r.m;q.c+=r.c;q.al||=r.al}else S.set(k,{...r,...sosKlar(r.t,r.a)})}for(const[k,g]of G){const r=S.get(k);if(!r)S.set(k,{...g,...sosKlar(g.t,g.a)});else if(!r.al&&g.al)r.al=g.al}
+  const A=[];for(const r of msAlbum(P).values())if(r.a)A.push({al:r.al,a:r.a,m:r.m,...sosKlar(r.al,r.a)});
+  return sosH={P,I,S:[...S.values()].sort((a,b)=>b.c-a.c||b.m-a.m),A:A.sort((a,b)=>b.m-a.m)};
 }
+// Navnene gjøres klare litt om gangen etter start, så den første bokstaven i søket og «Add to» ikke må vente på dem. Aldri mens et spill er foran.
+async function sosVarm(){
+  let t=0;const ro=async ms=>{do await new Promise(r=>setTimeout(r,ms));while(!loaded||playing()||document.hidden?ms=3e4:0);t=performance.now()};await ro(14e3);
+  const st=store,S=(st.lytt||[]).filter(Boolean),I=sosMerke(),G=new Map;for(const L of[S,...I.L,S.map(s=>[s[3],s[1]])]){const liste=L!==S&&I.L.includes(L);for(const x of[...L]){if(liste)sosTa(G,x);else if(x[0]&&x[1])sosNk(x[0],x[1]);if(performance.now()-t>12)await ro(20);if(st!==store)return}}
+  if(sosLikt(I,sosMerke())&&!sosLikt(sosG,I))sosG={...I,G};await ro(20);if(st===store)sosHort(msAlle());
+}
+sosVarm();
 // Hvert ord må være begynnelsen av et ord i sangen eller artisten, så «clear glass» finner Clear Fruit av Glass Orchard. Skrift uten mellomrom kan treffe midt i.
 // «ft.», «by» og «and» står ofte bare det ene stedet, og trengs ikke når det er andre ord.
 const SOSFYLL=new Set(['and','og','by','av','ft','feat','featuring','with']),SOSTIL=/\s*[([].*$|\s[-–]\s.*$|\s(?:feat|ft)\.?\s.*$/i,sosDel=q=>{const O=sosNorm(q).split(' ').filter(Boolean),V=O.filter(o=>!SOSFYLL.has(o));return V.length?V:O};
@@ -68,7 +79,7 @@ function sosInn(G,M,q){
 /* ---------- Sanger du ikke har hørt ---------- */
 // Teksten i feltet sendes til ListenBrainz når du velger raden, og aldri før. Aldri mens et spill er foran.
 // Passer teksten på navnet til en artist du har hørt, følger id-en til artisten med etter en tabulator, så de mest kjente sangene kommer raskt.
-const sosArtist=q=>{const m=sosOrd(q),M=new Map;for(const x of msAlle())if(x.a)M.set(x.ar,(M.get(x.ar)||0)+x.m);const ar=[...M].filter(([k])=>m(' '+sosNorm(k))).sort((a,b)=>b[1]-a[1])[0]?.[0],id=ar&&artId(ar);return id?'\t'+id:''};
+const sosArtist=q=>{const m=sosOrd(q),ar=msSum(msAlle()).A.find(x=>m(' '+sosNorm(x.k)))?.k,id=ar&&artId(ar);return id?'\t'+id:''};
 let sosNr=0;
 async function sosFinn(q){
   const nr=++sosNr,v={ikon:sokSy('search'),navn:q,sp:'Songs called…',H:[],tom:'Looking…',alt:true};if(lstForan())return say('Songs can’t be looked up while a game is in front.');sokInn(v);const mitt=sokVed;
