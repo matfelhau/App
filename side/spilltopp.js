@@ -21,10 +21,14 @@ function sgMerMeny(){
     ...(p?[['ticket','Battle pass level',()=>DO.pniva(p.id),{h:nf(p.L.at(-1)[1])}]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',etter(sgVelgBilde)]]:[]),...(own||sgErSpill(x)?[null]:[]),
     ...L.slice(0,12).map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),['plus','Add a link',()=>sgLenke()]]);
 }
-// De siste sju dagene, i dag i blått. Peking viser dagen og tiden, trykk åpner den.
+// Uka i tall. Åpen tid nevnes bare når spillet sto åpent bak noe annet.
+function sgUke(n,uke){
+  const x=bareAapent(n,6,0),kort=m=>dur(m).replace(/(h \d+) min$/,'$1');return x>=AAPENTMIN?`7 days: ${kort(uke)}, open ${kort(uke+x)}`:`${dur(uke)} the last 7 days`;
+}
+// De siste sju dagene, i dag i blått. Lyst øverst er tiden spillet bare var åpent. Peking viser dagen og tiden, trykk åpner den.
 function sgSoyler(n){
-  if(sgTid||sgDato)return'';const D=Array.from({length:7},(_,i)=>[6-i,mins(6-i,'a:'+n)]),m=Math.max(...D.map(d=>d[1]));if(m<1)return'';
-  return`<span class="hxu" role="group" aria-label="The last 7 days">${D.map(([i,v])=>{const dag=i?fmt(dayAt(i),{weekday:'long'}):'Today';return v>=1?`<button class="${i?'':'hxd'}" data-do="sgdag" data-id="${key(dayAt(i))}" data-tip="${dag}\t${dur(v)}" aria-label="${dag}, ${dur(v)}"><i style="height:${Math.max(5,Math.round(v/m*34))}px"></i></button>`:`<span class="hxn" data-tip="${dag}\tNot played"><i></i></span>`}).join('')}</span>`;
+  if(sgTid||sgDato)return'';const D=Array.from({length:7},(_,i)=>[6-i,mins(6-i,'a:'+n),mestBare(bareAapent(n,6-i))]),m=Math.max(...D.map(d=>d[1]+d[2]));if(m<1)return'';
+  return`<span class="hxu" role="group" aria-label="The last 7 days">${D.map(([i,v,x])=>{const dag=i?fmt(dayAt(i),{weekday:'long'}):'Today';const t=v>=1?dur(v)+aapentTekst(v,x):x?`Only open, ${dur(x)}`:'';return t?`<button class="${i?'':'hxd'}" data-do="sgdag" data-id="${key(dayAt(i))}" data-tip="${dag}\t${t}" aria-label="${dag}, ${t}">${x?`<i class="hxb" style="height:${Math.max(3,Math.round(x/m*34))}px"></i>`:''}${v>=1?`<i style="height:${Math.max(5,Math.round(v/m*34))}px"></i>`:''}</button>`:`<span class="hxn" data-tip="${dag}\tNot played"><i></i></span>`}).join('')}</span>`;
 }
 const HXDO={sgmer:sgMerMeny};
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.hxr p[data-do]')){e.preventDefault();SGDO.sgdag(e.target.dataset.id)}});
