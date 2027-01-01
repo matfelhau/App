@@ -63,7 +63,7 @@ async function hentAlbum(q){
 // Linjen under overskriften når sanglisten mangler. Siden som er åpen, går foran i køen.
 function albStatus(a,al){
   const k=albKey(a,al),x=ALBUM.get(k),ar=sjNokkel(a);if(x||!own||demo||!lyPaa())return'';
-  if(!artId(ar))return sjTrengs(ar,Date.now())?'The full list comes when MAYA has looked up the artist':'';
+  if(!artId(ar))return sjTrengs(ar,Date.now())?'Finding the full list':'';
   if(koVenter(ALBFEIL,k))return'MusicBrainz didn’t answer. MAYA tries again later';const i=ALBKO.findIndex(q=>albKey(...q)===k);if(i>0)ALBKO.unshift(...ALBKO.splice(i,1));if(!albGang&&i<0&&!ALBUM.has(k))queueMicrotask(()=>{albVekk();hentAlbum([a,al])});return'Finding the full list';
 }
 /* ---------- Det store bildet av artisten ---------- */
@@ -86,7 +86,7 @@ async function sangHent(a,t,d){
 }
 function sangTekst(a,t,d,nå){
   if(!own||demo)return lyrTom('mic-vocal','Lyrics','The words show up here in the app.');if(SANGX?.k!==t+'\n'+a){if(playing())return lyrTom('gamepad-2','Lyrics wait until you are done playing','MAYA fetches nothing while a game is open.');sangHent(a,t,d)}
-  const x=SANGX;if(x.h==='henter')return'<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>';if(x.h==='feil')return lyrTom('wifi-off','No contact right now','The rest of the page works as usual.','<button class="bt" data-do="sangigjen">Try again</button>');
+  const x=SANGX;if(x.h==='henter')return'<div class="lyt" role="status"><span class="m">Finding the lyrics</span></div>';if(x.h==='feil')return lyrTom('wifi-off','No contact right now','','<button class="bt" data-do="sangigjen">Try again</button>');
   if(x.h==='ingen')return lyrTom('search','No lyrics for this song','They may show up later.');if(x.instr&&!x.L.length&&!x.R.length)return lyrTom('music','Just music','This one has no words.');
   const med=nå&&x.L.length>0,kilde=`<p class="m snk"><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB. Nothing is saved.</span></p>`;
   return`<div class="snlt ${med?'med':''}" ${med?'tabindex="0" role="region" aria-label="Lyrics"':''}>${(x.L.length?x.L.map(q=>q[1]):x.R).map(l=>`<p>${l?esc(l):med?LYRPAUSE:'&nbsp;'}</p>`).join('')}</div>${med?'<button class="bt bk snfo" data-do="sangfolg" hidden>Back to the song</button>':''}${kilde}`;
