@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:56:31Z",
+ "updated": "2027-01-01T20:00:05Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking 28 new game codes against their sources",
-   "updated": "2027-01-01T19:54:30Z",
+   "status": "waiting",
+   "doing": "Codes checked and every page measured, ready for the next task",
+   "updated": "2027-01-01T20:00:04Z",
    "log": [
+    [
+     "working",
+     "Checking 28 new game codes against their sources",
+     "2027-01-01T19:54:30Z"
+    ],
     [
      "working",
      "Measuring every page before the next version",
@@ -293,11 +298,6 @@
      "working",
      "Finding how good apps solve the next pages",
      "2027-01-01T17:52:53Z"
-    ],
-    [
-     "idle",
-     "Findings for eight areas are with the teams",
-     "2027-01-01T17:52:18Z"
     ]
    ]
   },
