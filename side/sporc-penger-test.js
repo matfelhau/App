@@ -1,0 +1,48 @@
+// Spor C. Spending uten ekte kjøp eller opptak. Kjør etter build.py.
+const hjelp=require('./testhjelp.js'),Async=Object.getPrototypeOf(async()=>{}).constructor;
+new Async('require','__dirname',hjelp.start()+String.raw`
+try{
+ const rad=(id,n,b,d='2026-12-26')=>({id,n,p:'Pack '+id,b,d,t:'topp',k:'selv'});
+ const side=async(kj=[],ab=[],x={},sone='Europe/Oslo',tid)=>{
+  const d={v:1,imported:true,days:{},apps:{},links:[],hide:[],sess:[],penger:{val:'kr',kj,ab},...x};
+  const p=await mk(1400,990,{__own:1,'auto:':'1','synlig:':'2',[D]:JSON.stringify(d)},{timezoneId:sone});
+  p.setDefaultTimeout(4000);
+  if(tid)await p.clock.setFixedTime(new Date(tid));
+  await p.evaluate(()=>location.hash='spending');await p.clock.runFor(250);
+  p.tast=async(s,k='Enter')=>{await p.locator(s).first().press(k);await p.clock.runFor(200)};
+  p.t=s=>p.textContent(s);p.kpi=i=>p.locator('.kp>div').nth(i).textContent();
+  return p
+ };
+ {const p=await side([rad('a','constructor',125)]);await p.tast('[data-do=pzny]');
+  ok('constructor kan velges igjen',await p.locator('#dlg[open] [data-pzk="0"]').count()===1,errs);await p.close()}
+ {const p=await side();ok('ingen kjøp', (await p.t('#view')).includes('Nothing here yet'));
+  await p.tast('[data-do=pzny]');await p.fill('[data-pzb="0"]','59,90');await p.tast('[data-pzb="0"]');
+  ok('Enter på pakkepris fører bare den pakken',!await p.locator('#dlg[open]').count()&&await p.locator('[data-do=pzendre]').count()===1&&(await p.kpi(0)).includes('59.90 kr'));await p.close()}
+ {const n='Alpha <& 🎲 '+'z'.repeat(100),days={'2026-12-26':{a:{[n]:120},h:Array(24).fill(0),ai:[]}};
+  const p=await side([rad('a',n,125.25),rad('b','Beta',20),rad('c','Gamma',40,'2025-12-01')],[],{days,apps:{[n]:{c:'Spill'},Beta:{c:'Spill'}},skjulte:['Beta']});
+  const g='.pzg u[data-tip]',h=await p.getAttribute(g,'data-tip'),v=await p.kpi(0),t=await p.kpi(2),r=await p.t('.pzl1 li');
+  ok('måned, år og grafhint stemmer til øret',h.includes('December\t145.25 kr')&&h.includes('Games\t145.25 kr')&&v.includes('145.25 kr')&&(await p.kpi(1)).includes('145.25 kr'),[h,v]);
+  ok('navn og pris per time',r.includes(n)&&r.includes('125.25 kr')&&r.includes('62.63 kr per hour')&&t.includes('62.63 kr'),[r,t]);
+  await p.focus(g);ok('grafhint med tastatur',await p.isVisible('#tip')&&(await p.t('#tip')).includes('145.25 kr'));
+  await p.tast('[data-do=pzny]');ok('skjult spill mangler blant forslagene',!(await p.t('#dlg')).includes('Beta'));
+  await p.keyboard.press('Escape');await p.clock.runFor(200);
+  await p.locator('[data-do=pzslett]').first().dblclick();await p.clock.runFor(200);
+  ok('dobbelttrykk sletter kun ett kjøp',await p.locator('[data-do=pzendre]').count()===2);
+  await p.tast('[data-do=pzaar][data-id="2025"]');await p.tast('#undo');
+  ok('Angre etter årsbytte gjenoppretter kjøpet uten å flytte året',await p.locator('[data-do=pzendre]').count()===3&&(await p.kpi(1)).includes('202540 kr'),await p.kpi(1));
+  await p.fill('#q','Pack a');await p.clock.runFor(150);ok('ikke beløp i søk',!(await p.t('#hits')).includes('125.25 kr'));await p.close()}
+ for(const [sone,navn,beløp] of [['Europe/Oslo','January','71 kr'],['America/New_York','December','30 kr']]){
+  const p=await side([rad('a','Alpha',11,'2027-01-01')],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-01',30],['2027-01-01',60]]}],{},sone,'2026-12-31T23:30Z');
+  const t=await p.kpi(0),h=await p.getAttribute('.pzg .na','data-tip');ok('midnatt, nyttår og endret pris i '+sone,t.includes(navn+beløp)&&h.includes(navn+'\t'+beløp),[t,h]);await p.close()}
+ {const p=await side([],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-31',150]]}],{},'Europe/Oslo','2027-02-28T11:00Z');
+  const v=await p.kpi(0),h=await p.kpi(1);ok('31. og kort februar',v.includes('February150 kr')&&v.includes('The same as Jan by now')&&h.includes('2027300 kr'),[v,h]);
+  await p.tast('[data-do=pzabo]');const s=await p.t('#dlg');ok('neste fornyelse og beløp i dialog og på siden',s.includes('31 Mar')&&s.includes('150 kr')&&(await p.t('.pzl')).includes('31 Mar'),s);await p.close()}
+ {const p=await side([rad('a','Alfa',60)],[],{apps:{Alfa:{c:'Spill'}},days:{'2026-12-26':{a:{Alfa:60},h:Array(24).fill(0),ai:[]}}});
+  for(let i=0;i<5;i++){await p.evaluate(()=>__send({k:'t',n:'alfa',p:'',d:'Alfa',t:'',i:0}));await p.clock.runFor(5000)}
+  await p.tast('[data-do=pzny]');await p.keyboard.press('Escape');
+  const v=await p.kpi(2),t=await p.t('.pzh small');ok('samme pris per time i pågående økt',v.includes(t.replace(' per hour','')),[v,t]);await p.close()}
+ {const kj=Array.from({length:1000},(_,i)=>rad('a'+i,'Game '+i%10,10,new Date(Date.UTC(2022+i%5,Math.floor(i/5)%12,1)).toISOString().slice(0,10)));
+  const p=await side(kj);const ms=await p.evaluate(()=>{const t=__ekteTid();document.querySelector('[data-do=pzalle]').click();document.querySelector('#view').getBoundingClientRect();return __ekteTid()-t});
+  console.log('Spending, fem år og tusen kjøp',Math.round(ms),'ms');ok('alle kjøp, riktig årssum',await p.locator('[data-do=pzendre]').count()===1000&&(await p.kpi(1)).includes('2,000 kr'),await p.kpi(1));await p.close()}
+ ok('ingen sidefeil',!errs.length,errs);console.log(pass,'ok',fail,'feil');process.exitCode=fail?1:0
+}finally{await b.close()}`)(require,__dirname).catch(e=>{console.error(e);process.exit(1)});
