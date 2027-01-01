@@ -3,8 +3,8 @@
 const lvAlle=K=>K.ldr?ldrAlleSp(K):[],lvAnt=n=>inTall(Math.abs(n)).replace(/\.0+$/,'');
 function lvEiere(K,g){
   if(knBorte(K,g)||mkSkjult(g))return'';const A=lvAlle(K),E=A.map(o=>[o,o.E.get(g)||0]).filter(x=>x[1]>0),du=eier(g),sist=A.flatMap(o=>{const h=o.N.findLast(h=>h[1]===g);return h?[[o,h]]:[]}).sort((a,b)=>b[1][0]-a[1][0])[0];if(!E.length&&!sist)return'';
-  const L=[...E,...(du>0?[[null,du]]:[])].sort((a,b)=>b[1]-a[1]),duNr=L.findIndex(x=>!x[0]),t=sist?.[1][0],naar=sist&&(key(t)===key(Date.now())?`at ${klok(t)}`:lav(near(-until(key(t)))));
-  return`<div class="lveier">${L.length?`<b>Who owns it</b>${(duNr>3?[...L.slice(0,3),L[duNr]]:L.slice(0,4)).map(([o,n])=>o?`<button data-do="ldrvelg" data-id="${o.id}">${ldrIko(o)}${o.n} <span>${gmsAnt(n)}</span></button>`:`<span class="lvdeg">${ldrIko({id:'du',f:'var(--acc)'})}<span>${gmsAnt(n)}</span></span>`).join('')}${L.length>4?`<span class="m">and ${L.length-4} more</span>`:''}`:''}${sist?`<button class="lvsist" data-do="ldrvelg" data-id="${sist[0].id}">${ldrIko(sist[0])}${sist[0].n} ${sist[1][2]>0?'bought':'sold'} ${lvAnt(sist[1][2])} ${naar}</button>`:''}</div>`;
+  const L=[...E,...(du>0?[[null,du]]:[])].sort((a,b)=>b[1]-a[1]),duNr=L.findIndex(x=>!x[0]),n=L.length>4?3:4,vist=duNr>=n?[...L.slice(0,n-1),L[duNr]]:L.slice(0,n),t=sist?.[1][0],naar=sist&&(key(t)===key(Date.now())?`at ${klok(t)}`:lav(near(-until(key(t)))));
+  return`<div class="lveier">${L.length?`<b>Who owns it</b>${vist.map(([o,n])=>o?`<button data-do="ldrvelg" data-id="${o.id}">${ldrIko(o)}${o.n} <span>${gmsAnt(n)}</span></button>`:`<span class="lvdeg">${ldrIko({id:'du',f:'var(--acc)'})}<span>${gmsAnt(n)}</span></span>`).join('')}${L.length>n?`<span class="m">and ${L.length-n} more</span>`:''}`:''}${sist?`<button class="lvsist" data-do="ldrvelg" data-id="${sist[0].id}">${ldrIko(sist[0])}${sist[0].n} ${sist[1][2]>0?'bought':'sold'} ${lvAnt(sist[1][2])} ${naar}</button>`:''}</div>`;
 }
 // Ansiktene på grafen: de største handlene som vises, høyst seks, og aldri oppå hverandre.
 function lvAnsikt(K,g,V,w,y){

@@ -3,6 +3,13 @@
 const SKT=9e3,SKMIN=3,SKMAKS=5,SKB=new Map,SKFEIL=new Set;let sk={n:'',i:0,t:0},skNaa=null,sgFolger=null;
 // Bildene av spillet, det nyeste først. De ligger også klare for det store bildet, så piltastene går gjennom dem.
 function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n===x.n&&(!sgDatoInne||b.t<=Date.now()));SBB=sbBunker(SBV);return SBV}
+// Listene over bilder og opptak leses på nytt etter hver start. Åpner du et spill før de er lest, holdes plassen av med antallene fra sist: fanen Screenshots og raden med klipp, så ingenting skyves ned.
+// sistTa('spillmed')={spill: [antall bilder, antallet over raden]}.
+const sgListerVent=()=>own&&!demo&&!playing()&&(SB===null||!OQL&&!oqFeil),sgSist=()=>{const o=sistTa('spillmed')?.[sideNavn];return sgListerVent()&&Array.isArray(o)?o:null},sgAntBilder=()=>SBV.length||+sgSist()?.[0]||0;
+function sgKlippRad(x){
+  if(own)oqLes();const o=sgSist(),n=o&&/^[\d,]{1,9}$/.test(o[1])?o[1]:'';if(n)return`<section class="cls" aria-hidden="true">${hdr(`Clips and screenshots<small>${n}</small>`,'','<button class="bt" data-do="clalle" tabindex="-1">See all</button>')}<div class="oqgr">${'<div class="oqt"><div class="oqtb"><span class="oqb"></span></div><div class="oqtn"><b>&nbsp;</b></div></div>'.repeat(Math.min(+n.replace(/,/g,''),CLSTRIPE))}</div></section>`;
+  const h=clStripe(x);if(own&&!demo&&SB&&OQL&&!sgDatoInne){const ny=[SBV.length,/<small>([\d,]+)</.exec(h)?.[1]||''],{[sideNavn]:f,...R}=sistTa('spillmed')||{};if(f?.join()!==ny.join())sistGjem('spillmed',Object.fromEntries([...Object.entries(R).slice(-79),[sideNavn,ny]]))}return h;
+}
 const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
 // Toppbildet bytter bare mellom bilder som spillet selv, Steam eller Minecraft har lagret. Et bilde fra Windows vises aldri uten at du ber om det.
 function sgSkift(x){
@@ -17,19 +24,22 @@ async function skBilde(b){
   SKB.set(b.id,c);if(SKB.size>SKMAKS+1)SKB.delete(SKB.keys().next().value);return c;
 }
 const skRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let skGang=0; // går bare mens siden for et spill er åpen
+let sgPaa='',skGang=0; // går bare mens siden for et spill er åpen
 // Settes inn etter hver tegning, så bildet ikke forsvinner når tallene på siden er nye.
+// Var linjen øverst framme før tegningen (sgPaa), står den der med en gang. Ellers var den borte til observatøren svarte, og blinket hver gang.
 function settSkift(){
-  sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;return}
-  sgMndSynlig();const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
+  sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){SKB.clear();skNaa=null;sgPaa='';return}
+  sgMndSynlig();const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&sgPaa===location.hash){fl.firstElementChild.style.transition='none';fl.classList.add('paa');fl.inert=false}if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute;fl.firstElementChild.style.transition='';sgPaa=ute?location.hash:''},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
   if(he&&skStart(medNavn(sideNavn))){skVis(false);skGang=setInterval(skNeste,1e3)}
 }
 // Hvor mange bilder toppbildet bytter mellom nå.
 function skStart(x){const S=sgSkift(x);if(sk.n!==x.n)sk={n:x.n,i:0,t:Date.now()};if(sk.i>=S.length)sk.i=0;return S.length}
+// Første gang leses bildet fra disken, og da står bildet av spillet der alt. Det glir over, slik det gjør når toppbildet bytter selv. Tegnes siden på nytt imens, fortsetter det der det var.
+let skGlir={id:'',t:0};
 async function skVis(myk=true){
-  const x=medNavn(sideNavn),S=sgSkift(x),b=S[sk.i],n=sk.n;if(!b)return;let c;try{c=await skBilde(b)}catch{c=null}
-  const he=document.querySelector('#view .hs>.he');if(!he||sk.n!==n||S[sk.i]!==b||page!=='spill'||!sideNavn)return;if(!c){SKFEIL.add(b.id);draw();return}
-  const e=document.createElement('span'),gml=he.querySelectorAll('.sgsk');e.className='bi sgsk'+(myk&&!skRolig()?' inn':'');const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);e.dataset.bilde=b.id;e.append(k);const siste=[...he.querySelectorAll(':scope>.bi')].at(-1);siste?siste.after(e):he.prepend(e);he.classList.add('harsk');gml.length&&setTimeout(()=>gml.forEach(g=>g.remove()),myk?900:0);
+  const x=medNavn(sideNavn),S=sgSkift(x),b=S[sk.i],n=sk.n;if(!b)return;if(!SKB.has(b.id))myk=true;let c;try{c=await skBilde(b)}catch{c=null}
+  const he=document.querySelector('#view .hs>.he');if(!he||sk.n!==n||S[sk.i]!==b||page!=='spill'||!sideNavn)return;if(!c){SKFEIL.add(b.id);skStart(x)?skVis(false):draw();return}
+  const e=document.createElement('span'),gml=he.querySelectorAll('.sgsk');e.className='bi sgsk';if(myk&&!gml.length)skGlir={id:b.id,t:Date.now()};const gaatt=Date.now()-skGlir.t,midt=skGlir.id===b.id&&gaatt<800;if(!skRolig()&&(myk||midt)){e.classList.add('inn');if(midt)e.style.animationDelay=-gaatt+'ms'}const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);e.dataset.bilde=b.id;e.append(k);const siste=[...he.querySelectorAll(':scope>.bi')].at(-1);siste?siste.after(e):he.prepend(e);he.classList.add('harsk');gml.length&&setTimeout(()=>gml.forEach(g=>g.remove()),myk?900:0);
 }
 // Bytter aldri mens et spill er foran, mens noe er åpent oppå siden, eller når Windows er satt til å vise færre bevegelser.
 function skNeste(){if(page!=='spill'||!sideNavn||!skStart(medNavn(sideNavn))||Date.now()-sk.t<SKT||skRolig()||document.hidden||playing()||$('dlg').open||$('smeny'))return;const N=skStart(medNavn(sideNavn));sk.t=Date.now();if($('sgfl')?.classList.contains('paa'))return;sk.i=(sk.i+1)%N;skVis()}
