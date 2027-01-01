@@ -28,7 +28,7 @@ function veVei(){
 }
 function norgeside(){
   const g=veHent();
-  if(!g)return ['',veSide?.s===store?veSide.h:empty('Your trip continues when you close the game.')];
+  if(!g)return ['',veSide?.s===store?veSide.h:`<section>${tomSide('map','Your trip is waiting','It goes on when you close the game.')}</section>`];
   if(veDag&&(!verdenDato(veDag)||veDag>=g.idag))veDag='';
   const t=verdenTall(g,veDag||g.idag),r=t.r,P=r.P,T=P.at(-1)[1],pass=verdenPass(g,t),ant=pass.length+' of '+veSteder.length+' places',j=P.length-VERDENBYER.length;
   const sted=i=>VERDENBYER[Math.max(0,i-j)],her=sted(r.i),fly=sted(r.i+1)?.fly;
@@ -82,4 +82,4 @@ function veEtter(){
   if(veSpiller()){if(veSide.kart)c.parentElement.replaceWith(veSide.kart);return}
   veSide.kart=c.parentElement;veGlobus(c,t,pass);veVelkomst(c,pass);
 }
-const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veHilsen=null;veValg='pass';draw();const h=document.querySelector('.vewpas');h?.scrollIntoView({block:'start'});h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()},veidag:()=>{veDag='';veUtsnitt=null;draw()},venorge:()=>{veValg=veValg==='norge'?'':'norge';draw();document.querySelector('.veien')?.scrollIntoView({block:'center'})}};
+const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veHilsen=null;veValg='pass';draw();const h=document.querySelector('.vewpas');h?.scrollIntoView({block:'start'});h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()},veidag:()=>{veDag='';veUtsnitt=null;draw();$('velinje')?.focus({preventScroll:true})},venorge:()=>{veValg=veValg==='norge'?'':'norge';draw();document.querySelector('.veien')?.scrollIntoView({block:'center'})}};

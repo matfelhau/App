@@ -17,6 +17,10 @@ module.exports=d=>{
       if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
     }
+    brukValg(t)
+  };
+  const brukValg=t=>{
+    if(lest)return;
     let x;try{x=JSON.parse(t)}catch{}
     if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
     else D={...D,...x,opp:x.opp||{},halv:x.halv||{}};
@@ -35,8 +39,14 @@ module.exports=d=>{
   const gyldig=t=>{const x=JSON.parse(t);return Array.isArray(x)&&x.length===2&&x.every(s=>/^[A-Za-z0-9/+=_-]{8,120}$/.test(s))};
   // Bare tjenesten selv får se nøkkelen eller filene, uansett hvilken adresse svaret oppgir.
   const adresse=u=>{const x=new URL(u);if(x.protocol!=='https:'||!/(^|\.)backblazeb2\.com$/.test(x.hostname))throw feil('nett');return x.href};
+  // Sendes med Node sin egen https. Electron sin fetch merker alt som en nettleser uten nettside (sec-fetch-mode: no-cors), og da svarer Backblaze 400 på alt unntatt innloggingen.
+  // Node sin fetch gir opp når svaret ikke er kommet etter fem minutter, også mens filen fortsatt sendes, så på en treg linje kom en stor del aldri fram. Her er det bare stillhet som teller: så lenge noe går ut eller kommer inn, ventes det.
+  const fetch=d.fetch||((u,{method,headers,body,signal})=>new Promise((ja,nei)=>{const til=new URL(d.til?d.til(u):u),B=body===undefined?null:Buffer.from(body),STILLE=d.stille||6e5;let ur=0;
+    const q=require(til.protocol==='http:'?'http':'https').request(til,{method,signal,agent:false,headers:{'user-agent':d.navn||'MAYA',...headers,...(B?{'content-length':B.length}:{})}}),liv=()=>{clearTimeout(ur);ur=setTimeout(()=>q.destroy(Error('ETIMEDOUT')),STILLE)},feilet=e=>{clearTimeout(ur);nei(e)};liv();q.on('error',feilet);
+    q.on('response',r=>{const D=[];let n=0;r.on('error',feilet);r.on('data',b=>{liv();D.push(b);if((n+=b.length)>4e7)q.destroy(Error('EFBIG'))});r.on('end',()=>{clearTimeout(ur);ja({ok:r.statusCode>=200&&r.statusCode<300,status:r.statusCode,json:async()=>JSON.parse(Buffer.concat(D).toString('utf8'))})})});
+    let i=0;const mer=()=>{while(B&&i<B.length){const b=B.subarray(i,i+=65536);liv();if(!q.write(b)&&i<B.length)return q.once('drain',mer)}q.end()};mer()}));
   async function hent(u,o,stopp,ms=6e4){
-    let r;try{r=await d.fetch(adresse(u),{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');throw e.sky?e:feil('nett')}
+    let r;try{r=await fetch(adresse(u),{method:'POST',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');throw e.sky?e:feil('nett')}
     let j={};try{j=await r.json()}catch{if(r.ok)throw feil('nett')}if(r.ok)return j;
     const k=String(j?.code||'');// Forklaringen fra tjenesten tas med uten ord med tall i, for de kan være fra nøkkelen eller bøtta.
     logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}${typeof j?.message==='string'&&j.message?': '+j.message.replace(/[^\s]*\d[^\s]*/g,'#').replace(/[^\w\s#=.,-]/g,'').slice(0,120):''}`);
@@ -64,11 +74,17 @@ module.exports=d=>{
   /* ---------- Hva som skal opp ---------- */
   // Klipp med stjerne først, så resten av klippene, så øktene med stjerne. De nyeste først i hver gruppe.
   const rang=x=>x.type==='klipp'?x.hold?0:1:2,skal=x=>x.type==='klipp'||x.type==='okt'&&x.hold,filer=x=>[['f',x.f],...(D.kam&&x.k?[['k',x.k]]:[])];
-  async function finn(){lesValg();
+  async function finn(){
+    // Jobbkøen tar nye forsøk ved lås. Ikke erstatt et nyere valg fra siden.
+    if(!lest){
+      let t;try{t=await P.readFile(FIL,'utf8')}catch(e){if(e.code!=='ENOENT')throw e;lest=true}
+      if(d.spiller?.())return[];
+      brukValg(t)
+    }
     vent=[];full=0;if(!har()){return[]}
     if(['nokkel','laast'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
     const L=opptak.liste(),finnes=new Set(L.filter(skal).map(x=>x.id)),ut=[];let ledig=D.tak*GB*.99-brukt();
-    for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true;break}mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
+    for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true}if(d.spiller?.())return[];if(borte)break;mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
       if(borte||!mangler)continue;if(b>ledig){full++;continue}ledig-=b;ut.push({for:x.id,v:1,vis:{n:x.n,s:x.s},omigjen:.5})}
     // Noe som var halvveis, og som er slettet eller har mistet stjernen, skal ikke fortsette.
     const rydd=Object.keys(D.halv).filter(k=>!finnes.has(k.split('|')[0])||k.endsWith('|k')&&!D.kam);
@@ -84,7 +100,7 @@ module.exports=d=>{
   /* ---------- Én fil ---------- */
   const navnFor=(x,f)=>`${x.n.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'').trim().slice(0,80)||'Game'}/${path.basename(f.replace(/\\/g,'/')).replace(/[\x00-\x1f\x7f]/g,'')}`,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
   // Adressen for opplasting gjelder til den feiler. Da hentes en ny, slik Backblaze ber om, høyst fem ganger.
-  async function send(ny,b,hoder,stopp,fra){let feilen;for(let i=0;i<5;i++){let a=fra?.a;try{a=a||await ny();if(fra){fra.a=a;fra.n=i}return await hent(a.uploadUrl,{headers:{authorization:a.authorizationToken,'content-type':'application/octet-stream',...hoder},body:b},stopp,6e5)}catch(e){if(fra)fra.a=null;if(!e.sky||!['nett','utlopt'].includes(e.sky)||e.status===400||fra?.en&&a&&!e.status)throw e;feilen=e;await new Promise(r=>setTimeout(r,(d.pause??1e3)*2**i));if(stopp.aborted)throw Error('STOPPET')}}throw feilen.sky==='utlopt'?feil('nett'):feilen}
+  async function send(ny,b,hoder,stopp,fra){let feilen;for(let i=0;i<5;i++){let a=fra?.a;try{a=a||await ny();if(fra){fra.a=a;fra.n=i}return await hent(a.uploadUrl,{headers:{authorization:a.authorizationToken,'content-type':'application/octet-stream',...hoder},body:b},stopp,36e5)}catch(e){if(fra)fra.a=null;if(!e.sky||!['nett','utlopt'].includes(e.sky)||e.status===400||fra?.en&&a&&!e.status)throw e;feilen=e;await new Promise(r=>setTimeout(r,(d.pause??1e3)*2**i));if(stopp.aborted)throw Error('STOPPET')}}throw feilen.sky==='utlopt'?feil('nett'):feilen}
   async function last(x,k,f,stopp,pst){
     const n=x.id+'|'+k,h=await P.open(f,'r');try{
       const s=await h.stat(),navn=navnFor(x,f);if(!s.size)throw Error('EINVAL: empty');

@@ -20,8 +20,11 @@ module.exports=d=>{
   // Call Maya: prosjektet ditt rett i Claude-appen, uten nettleseren. claude://claude.ai/project/… er dokumentert. claude://claude.ai/code/project/… er ikke det (sett 30.12.2026), men den er meldt å virke, og ellers står Claude-appen åpen likevel.
   const skyen=async t=>{if(/^https:\/\/claude\.ai\/(code\/)?project\/[\w-]{8,80}$/.test(t))return har('claude')?apneLenke(t.replace('https:','claude:')):'uten';if(t!=='sky')throw Error('EINVAL: app');return har('claude')?apneLenke('claude://code/new'):'uten'};
   // Om Claude Code og Codex finnes, utgaven, og om de er logget inn. Programmene svarer selv. Innloggingsfilene leses aldri, og bare ja eller nei går til siden, ikke hvem du er.
-  const kjor=(n,a,inn)=>new Promise(ja=>{const m=d.finnProgram(n);if(!m)return ja(null);const exe=path.join(m,win32?n+'.exe':n),env={...process.env,NoDefaultCurrentDirectoryInExePath:'1',PATH:(process.env.PATH||'')+path.delimiter+m};for(const k of Object.keys(env))if(/^(ANTHROPIC_(API_KEY|AUTH_TOKEN)|(OPENAI|CODEX)_API_KEY|CLAUDECODE)$/i.test(k))delete env[k];
-    const v={cwd:DIR,env,windowsHide:true,stdio:[inn?'pipe':'ignore','pipe','pipe'],timeout:inn?6e4:12e3};let t='',p,rest='',feil='';try{p=fs.existsSync(exe)?spawn(exe,a,v):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),['/d','/c',n,...a],v)}catch{return ja({k:-1,t:''})}if(inn){p.stdin.on('error',()=>{});p.stdout.setEncoding('utf8');p.stderr.on('data',b=>{if(feil.length<4e3)feil+=b});const frist=setTimeout(()=>{ja({k:-1,h:'treg'});p.kill()},45e3);p.stdout.on('data',b=>{rest+=b;for(let i;(i=rest.indexOf('\n'))>=0;rest=rest.slice(i+1)){let o;try{o=JSON.parse(rest.slice(0,i))}catch{continue}const r=inn.svar(o);if(r!==undefined){clearTimeout(frist);ja({k:0,o:r});p.stdin.end();setTimeout(()=>{if(p.exitCode===null)p.kill()},3e3).unref?.()}}if(rest.length>1e6)rest=''});p.stdin.write(inn.linjer.map(l=>JSON.stringify(l)+'\n').join(''));p.on('error',()=>{clearTimeout(frist);ja({k:-1,h:'stopp'})});p.on('close',k=>{clearTimeout(frist);ja({k:k||-1,h:/unknown (option|command|argument)|unexpected argument|unrecognized/i.test(feil)?'gammel':'stopp'})});return}const les=b=>{if(t.length<2e4)t+=b};p.stdout.on('data',les);p.stderr.on('data',les);p.on('error',()=>ja({k:-1,t:''}));p.on('close',k=>ja({k,t}))});
+  const finnes=f=>P.access(f).then(()=>true,()=>false);
+  const kjor=async(n,a,inn)=>{const m=d.finnProgram(n);if(!m)return null;const exe=path.join(m,win32?n+'.exe':n),env={...process.env,NoDefaultCurrentDirectoryInExePath:'1',PATH:(process.env.PATH||'')+path.delimiter+m};for(const k of Object.keys(env))if(/^(ANTHROPIC_(API_KEY|AUTH_TOKEN)|(OPENAI|CODEX)_API_KEY|CLAUDECODE)$/i.test(k))delete env[k];
+    const direkte=await finnes(exe);if(d.spiller?.())return{k:-1,t:''};
+    return new Promise(ja=>{
+    const v={cwd:DIR,env,windowsHide:true,stdio:[inn?'pipe':'ignore','pipe','pipe'],timeout:inn?6e4:12e3};let t='',p,rest='',feil='';try{p=direkte?spawn(exe,a,v):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),['/d','/c',n,...a],v)}catch{return ja({k:-1,t:''})}if(inn){p.stdin.on('error',()=>{});p.stdout.setEncoding('utf8');p.stderr.on('data',b=>{if(feil.length<4e3)feil+=b});const frist=setTimeout(()=>{ja({k:-1,h:'treg'});p.kill()},45e3);p.stdout.on('data',b=>{rest+=b;for(let i;(i=rest.indexOf('\n'))>=0;rest=rest.slice(i+1)){let o;try{o=JSON.parse(rest.slice(0,i))}catch{continue}const r=inn.svar(o);if(r!==undefined){clearTimeout(frist);ja({k:0,o:r});p.stdin.end();setTimeout(()=>{if(p.exitCode===null)p.kill()},3e3).unref?.()}}if(rest.length>1e6)rest=''});p.stdin.write(inn.linjer.map(l=>JSON.stringify(l)+'\n').join(''));p.on('error',()=>{clearTimeout(frist);ja({k:-1,h:'stopp'})});p.on('close',k=>{clearTimeout(frist);ja({k:k||-1,h:/unknown (option|command|argument)|unexpected argument|unrecognized/i.test(feil)?'gammel':'stopp'})});return}const les=b=>{if(t.length<2e4)t+=b};p.stdout.on('data',les);p.stderr.on('data',les);p.on('error',()=>ja({k:-1,t:''}));p.on('close',k=>ja({k,t}))})};
   const aistatus=async()=>{await d.nyesteProgram?.('claude');await d.nyesteProgram?.('codex');const utg=r=>/(\d+\.\d+\.\d+)/.exec(r?.t||'')?.[1]||'',[cv,ci,xv,xi]=await Promise.all([kjor('claude',['--version']),kjor('claude',['auth','status','--json']),kjor('codex',['--version']),kjor('codex',['login','status'])]);let c='?';if(!cv)c='uten';else try{const o=JSON.parse(ci.t.slice(ci.t.indexOf('{'),ci.t.lastIndexOf('}')+1));c=o.loggedIn===true?'inn':o.loggedIn===false?'ut':'?'}catch{}
     return JSON.stringify({c:{st:c,v:utg(cv)},x:{st:!xv?'uten':/not logged in/i.test(xi.t)?'ut':/logged in/i.test(xi.t)&&xi.k===0?'inn':'?',v:utg(xv)}})};
   // Hvor mye som er brukt av grensene. Programmene spør selv, med innloggingen de alt har, og ingen melding sendes til noen AI. MAYA kaller ingen adresse og leser ingen innloggingsfil.
@@ -41,27 +44,38 @@ module.exports=d=>{
   let grenseT=0,grenseSvar=null;const grense=()=>{if(d.spiller?.())return'{"st":"spill"}';if(!grenseSvar||Date.now()-grenseT>6e4){grenseT=Date.now();grenseSvar=Promise.all([grenseC(),grenseX()]).then(async([c,x])=>{if(c.st==='ingen'){const i=await kjor('claude',['auth','status','--json']);if(/"loggedIn"\s*:\s*false/.test(i?.t||''))c={st:'ut'}}return JSON.stringify({t:Date.now(),c,x})})}return grenseSvar};
   const kopi=t=>{if(!t||t.length>1e5)throw Error('EINVAL: text');klipp(t);return'ok'};
   /* ---------- Reglene som gjelder overalt ---------- */
-  const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24),les=async f=>{let b;try{b=await P.readFile(f)}catch(e){if(e.code==='ENOENT')return null;throw e}const t=b.toString('utf8');if(!Buffer.from(t).equals(b))throw Error('KODING');return t},rot={c:()=>process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),x:()=>process.env.CODEX_HOME||path.join(HOME,'.codex')},FIL={c:()=>path.join(rot.c(),'rules','maya.md'),x:()=>path.join(rot.x(),'AGENTS.md')};
-  const skrevet=()=>{
-    let t;
-    for(let i=0;;i++)try{t=fs.readFileSync(SKREV,'utf8');break}catch(e){
-      if(e.code==='ENOENT')return {};
+  const vedLås=async gjor=>{
+    for(let i=0;;i++)try{return await gjor()}catch(e){
       if(i>=3||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
+      await new Promise(r=>setTimeout(r,25))
     }
+  };
+  const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,24),les=async f=>{let b;try{b=await vedLås(()=>P.readFile(f))}catch(e){if(e.code==='ENOENT')return null;throw e}const t=b.toString('utf8');if(!Buffer.from(t).equals(b))throw Error('KODING');return t},rot={c:()=>process.env.CLAUDE_CONFIG_DIR||path.join(HOME,'.claude'),x:()=>process.env.CODEX_HOME||path.join(HOME,'.codex')},FIL={c:()=>path.join(rot.c(),'rules','maya.md'),x:()=>path.join(rot.x(),'AGENTS.md')};
+  const skrevet=async()=>{
+    let t;try{t=await vedLås(()=>P.readFile(SKREV,'utf8'))}catch(e){if(e.code==='ENOENT')return{};throw e}
     let o;try{o=JSON.parse(t)}catch{}
     if(o&&typeof o==='object'&&!Array.isArray(o))return o;
-    fs.copyFileSync(SKREV,SKREV+'.skadet');return {}
+    await vedLås(()=>P.copyFile(SKREV,SKREV+'.skadet'));return {}
   };
   // Filen til Claude Code er vår alene. Hos Codex eier vi bare det som står mellom merkene.
   const del=(k,t)=>{if(t===null)return{naa:null,for:'',etter:''};if(k==='c')return{naa:t.replace(/\r\n/g,'\n').trim(),for:'',etter:''};const a=t.split(START),b=t.split(SLUTT);if(a.length===1&&b.length===1)return{naa:null,for:t,etter:''};if(a.length!==2||b.length!==2||t.indexOf(SLUTT)<t.indexOf(START))return null;return{for:a[0],naa:a[1].split(SLUTT)[0].replace(/\r\n/g,'\n').trim(),etter:b[1]}};
-  const stand=async k=>{const fil=FIL[k]();try{if(k==='x'&&(await les(path.join(rot.x(),'AGENTS.override.md')))?.trim())return{st:'overstyrt',fil};const t=await les(fil),D=del(k,t);if(!D)return{st:'merker',fil};return{st:D.naa===null?'av':skrevet()[k]===hash(D.naa)?'paa':'endret',fil,naa:D.naa||'',h:hash(t??'')}}catch(e){return{st:e.message==='KODING'?'koding':'feil',fil}}};
-  const regler=async()=>JSON.stringify({c:{...await stand('c'),har:fs.existsSync(rot.c())},x:{...await stand('x'),har:fs.existsSync(rot.x())}});
+  const stand=async k=>{const fil=FIL[k]();try{if(k==='x'&&(await les(path.join(rot.x(),'AGENTS.override.md')))?.trim())return{st:'overstyrt',fil};const t=await les(fil),D=del(k,t);if(!D)return{st:'merker',fil};return{st:D.naa===null?'av':(await skrevet())[k]===hash(D.naa)?'paa':'endret',fil,naa:D.naa||'',h:hash(t??'')}}catch(e){return{st:e.message==='KODING'?'koding':'feil',fil}}};
+  const regler=async()=>JSON.stringify({c:{...await stand('c'),har:await finnes(rot.c())},x:{...await stand('x'),har:await finnes(rot.x())}});
   // Bare en fil som blir helt lik når teksten skrives tilbake, røres. Den første kopien blir stående, og den nyeste ligger ved siden av.
-  const trygt=async(f,t)=>{const n=f+'.maya-ny';await P.writeFile(n,t);await P.rename(n,f)};
-  const settRegler=async t=>{const o=JSON.parse(t),k=o.sted,tekst=typeof o.tekst==='string'?o.tekst.replace(/\r\n?/g,'\n').trim():null;if(!['c','x'].includes(k)||tekst===null||tekst.length>1e5||tekst.includes(START)||tekst.includes(SLUTT))throw Error('EINVAL: rules');const s=await stand(k);if(!s.h)return s.st;if(s.h!==o.h)return'byttet';let f=s.fil;const gml=await les(f),D=del(k,gml);if(tekst===''&&D.naa===null)return'ok';
+  const trygt=async(f,t,før)=>{
+    const n=f+'.maya-ny';if(t)await vedLås(()=>P.writeFile(n,t));
+    return vedLås(async()=>{
+      if(før!==undefined&&await les(f)!==før)return false;
+      if(t)await P.rename(n,f);else await P.rm(f,{force:true});
+      return true
+    })
+  };
+  const settRegler=async t=>{const o=JSON.parse(t),k=o.sted,tekst=typeof o.tekst==='string'?o.tekst.replace(/\r\n?/g,'\n').trim():null;if(!['c','x'].includes(k)||tekst===null||tekst.length>1e5||tekst.includes(START)||tekst.includes(SLUTT))throw Error('EINVAL: rules');const s=await stand(k);if(!s.h)return s.st;if(s.h!==o.h)return'byttet';let f=s.fil;const gml=await les(f),D=del(k,gml);if(!D||hash(gml??'')!==o.h)return'byttet';if(tekst===''&&D.naa===null)return'ok';
     let ny;if(k==='c')ny=tekst?tekst+'\n':'';else if(tekst){const b=`${START}\n${tekst}\n${SLUTT}`;ny=D.naa===null?(D.for&&D.for+'\n\n')+b+'\n':D.for+b+D.etter}else{const a=D.for.replace(/\n\n$/,''),b=D.etter.replace(/^\r?\n/,'');ny=a+(a&&b&&!/\n$/.test(a)&&!/^\r?\n/.test(b)?'\n':'')+b}
     if(k==='x'&&tekst&&Buffer.byteLength(ny)>32768)return'stor';await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(gml!==null){await P.writeFile(f+'.before-maya',gml,{flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e});await P.writeFile(f+'.before-maya-last',gml);if(await les(f)!==gml)return'byttet'}
-    const S=skrevet();if(!ny)await P.rm(f,{force:true});else await trygt(f,ny);if(tekst)S[k]=hash(tekst);else delete S[k];await trygt(SKREV,JSON.stringify(S));return'ok'};
-  return{mappe:id=>M.get(id)||'',LES:{'prosjektmulig:':mulig,'prosjektmappe:':mappe,'regler:':regler,'aistatus:':aistatus,'aigrense:':grense},SKRIV:{'prosjekt:':start,'kopier:':kopi,'aiapp:':skyen,'regler:':settRegler}};
+    const S=await skrevet();if(!await trygt(f,ny,gml))return'byttet';if(tekst)S[k]=hash(tekst);else delete S[k];await trygt(SKREV,JSON.stringify(S));return'ok'};
+  // Begge klienter bruker den samme oversikten. Les neste valg først når begge filene er byttet.
+  let kø=Promise.resolve();
+  const etter=fn=>t=>{const svar=kø.then(()=>fn(t));kø=svar.catch(()=>{});return svar};
+  return{mappe:id=>M.get(id)||'',LES:{'prosjektmulig:':mulig,'prosjektmappe:':mappe,'regler:':etter(regler),'aistatus:':aistatus,'aigrense:':grense},SKRIV:{'prosjekt:':start,'kopier:':kopi,'aiapp:':skyen,'regler:':etter(settRegler)}};
 };

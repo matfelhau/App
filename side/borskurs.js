@@ -45,7 +45,7 @@ const bkTeller=(x,U)=>Math.min(x,2*U)+.5*Math.max(0,Math.min(x-2*U,2*U)); // ful
 // s.ny er dager med den nye balansen (mynt.js): ingen rett linje over 100 coins, og w er minuttene så langt denne uken, fra mandag, akkurat som for coins.
 // s er spillet da dagen begynte: L grunnverdien, E minutter i en vanlig uke, topp det høyeste L har vært, w og w14 minuttene de siste 6 og 13 dagene, alder i dager, S svingningen.
 function bkGrunn(s,m,f=1,pause=false){
-  const U=Math.max(BK.MINUKE,s.E),opp=BK.K*(s.alder<BK.NYDAGER?BK.NYGANG:1)*(s.ny?s.L:Math.min(s.L,BK.TAK))*(s.o?lmVane(s,m,f,U):bkTeller(s.w+m,U)-bkTeller(s.w,U))/U;
+  const U=Math.max(BK.MINUKE,s.E),opp=BK.K*(s.alder<BK.NYDAGER&&!s.mm?BK.NYGANG:1)*(s.ny?s.L:Math.min(s.L,BK.TAK))*(s.o?lmVane(s,m,f,U):bkTeller(s.w+m,U)-bkTeller(s.w,U))/U;
   const gulv=Math.min(s.L,Math.max(10,BK.GULV*s.topp)),savn=pause||s.alder<14||s.E<=0?0:Math.max(0,1-(s.w14+m)/s.E);
   return(s.L+opp-(s.L-gulv)*BK.FALL*savn*f)*(s.o?Math.exp(lmNytt(s.o,m)):1)*(s.fall&&!pause?knFall(s,m,f):1);
 }
@@ -57,9 +57,10 @@ const bkAv=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&
 function bkGang(g,M,P,i0,fra,D,del){
   const n=M.length,T=[],Z=fra<i0?M.slice(Math.max(0,i0-13),i0):[],a=1-2**(-1/BK.HALV),kast=bkKastene(g),G={T,Z,s:null,kon:[]};
   G.apne=i=>{
-    const x=G.kon.at(-1);if(x&&x[1]===null){if(!(M[i]>=1&&i>x[0])){P[i]=0;return}x[1]=i;Z.length=0;G.s={L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
+    const x=G.kon.at(-1);if(x&&x[1]===null){if(!(i>x[0]&&(mxEr(g)?mxNok(g,D[x[0]].k,D[i-1].k):M[i]>=1))){P[i]=0;return}x[1]=i;Z.length=0;G.s={L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
     if(!G.s){if(fra<0||i<fra){P[i]=BK.NY;return}G.s=fra<i0?{L:P[i0-1],E:add(M.slice(Math.max(0,i0-28),i0))/4,topp:P[i0-1],alder:99,S:0}:{L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
-    const s=G.s={...G.s,w:bkSum(Z,6),w14:bkSum(Z,13)};if(D[i].ny){s.ny=true;s.w=0;for(let j=i-D[i].ud;j<i;j++)s.w+=M[j]||0}if(D[i].liv)s.o=lmDag(g,D[i].k,s,kast);else delete s.o;s.kts||=0;s.fall=knPaa(D[i].k)&&s.tom>=KN.KORT&&s.tom>=knVent(M,i);if(D[i].tr){s.r=rtNeste(g,D[i].k,s.r,s);s.o.r=rtDrag(s.r);if(s.fall)s.o.u*=RT.FALLURO}T[i]=s;
+    const s=G.s={...G.s,w:bkSum(Z,6),w14:bkSum(Z,13)};if(mxEr(g))s.mm=true; // ny musikk vokser ikke dobbelt, som nye spill gjør
+    if(D[i].ny){s.ny=true;s.w=0;for(let j=i-D[i].ud;j<i;j++)s.w+=M[j]||0}if(D[i].liv)s.o=lmDag(g,D[i].k,s,kast);else delete s.o;s.kts||=0;s.fall=knPaa(D[i].k)&&s.tom>=KN.KORT&&s.tom>=knVent(M,i);if(D[i].tr){s.r=rtNeste(g,D[i].k,s.r,s);s.o.r=rtDrag(s.r);if(s.fall)s.o.u*=RT.FALLURO}T[i]=s;
   };
   G.lukk=i=>{
     let s=G.s;if(!T[i])return;const m=M[i],{k,av,pause}=D[i];
@@ -82,9 +83,9 @@ function bkDager(n){
 }
 // Den ekte prisen på et klokkeslett den dagen.
 function bkBane(K,g,k,S,graf){
-  const P=K.get(g)||[],i=P.length-1-dgSiden(k),s=K.st?.get(g)?.[i],m=dagBit(g,k,S,graf);if(!s)return Object.assign(()=>P[i]??BK.NY,{okter:m.okter,m});
-  if(bkAv(k)&&!s.r){const p=Math.max(1,s.L*Math.exp(s.S));return Object.assign(()=>p,{okter:m.okter,m})}
-  const fro=bkFro(g,k),pause=bkPause(k),a=+from(k);return Object.assign(T=>bkPris(s,m(T)+bkTillegg(g,k,(T-a)/1e3),dagdel(T,k),fro,pause),{okter:m.okter,m});
+  const P=K.get(g)||[],i=P.length-1-dgSiden(k),s=K.st?.get(g)?.[i],m=dagBit(g,k,S,graf),mf=mxF(g);if(!s)return Object.assign(()=>P[i]??BK.NY*mf,{okter:m.okter,m});
+  if((bkAv(k)||mxEr(g)&&mxStille(k))&&!s.r){const p=Math.max(1,s.L*Math.exp(s.S))*mf;return Object.assign(()=>p,{okter:m.okter,m})}
+  const fro=bkFro(g,k),pause=bkPause(k),a=+from(k);return Object.assign(T=>mf*bkPris(s,m(T)+bkTillegg(g,k,(T-a)/1e3),dagdel(T,k),fro,pause),{okter:m.okter,m});
 }
 // Var spillet på børsen da dagen for d dager siden var over?
 const paaBors=(K,g,d,min=10)=>{const P=K.get(g),i=P?P.length-1-d:-1;return i>=0&&i>=(K.spfra?.get(g)??K.fra?.get(g)??0)&&!knVed(K,g,i)&&(P[i]>min||nyKurs(key(dayAt(d))))};

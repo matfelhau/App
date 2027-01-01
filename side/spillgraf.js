@@ -97,7 +97,13 @@ const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];
   $('dlg').innerHTML=`<form id="sgl"><h2>${l?'Change the link':`Add a link to ${esc(vis(n))}`}</h2><label>Web address or folder<input class="in" id="sglu" required autocomplete="off" placeholder="https:// or C:\\Games" value="${esc(l?.u||'')}"></label><label>Name, optional<input class="in" id="sgln" maxlength="40" autocomplete="off" placeholder="For example Map" value="${esc(l?.n||'')}"></label><p class="fm" id="sgle" role="alert" hidden></p><div class="end">${l?'<button type="button" class="bt red" id="sglx">Remove</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;
-  if(l)$('sglx').onclick=()=>{$('dlg').close();undone=()=>{store.sider={...store.sider,[n]:{...sgInfo(n),lenker:L}}};const u=undone;sgSett(n,{lenker:L.filter(o=>o.id!==l.id)});undone=u;say(`Removed ${l.n}.`,true)};
+  if(l)$('sglx').onclick=()=>{
+    $('dlg').close();const i=L.findIndex(o=>o.id===l.id);if(i<0)return;
+    sgSett(n,{lenker:L.filter(o=>o.id!==l.id)});
+    // Sett bare den fjernede lenken tilbake. Andre kan være endret eller lagt til siden.
+    undone=()=>{const info=sgInfo(n),lenker=[...info.lenker||[]];if(lenker.some(o=>o.id===l.id))return;lenker.splice(i,0,l);store.sider={...store.sider,[n]:{...info,lenker}}};
+    say(`Removed ${l.n}.`,true)
+  };
   $('sgl').onsubmit=e=>{e.preventDefault();let u=$('sglu').value.trim(),t=$('sgln').value.trim();if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u))u='https://'+u;
     if(!/^https?:\/\/[^\s"]+$/i.test(u)&&!/^[a-z]:\\[^"<>|?*]*$/i.test(u)){$('sgle').hidden=false;$('sgle').textContent='Type a web address, or a folder like C:\\Games.';return}
     try{t||=/^http/i.test(u)?new URL(u).hostname.replace(/^www\./,''):u.split('\\').filter(Boolean).pop()}catch{$('sgle').hidden=false;$('sgle').textContent='That web address isn’t complete.';return}
@@ -122,7 +128,7 @@ const SGDO={
   sgtid:()=>sgMeny('sgtid',medDato(()=>sgPerioder(sgHvem())).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};angreType(n,()=>store.apps[n]=a);save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
-    ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).slice(0,10).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
+    ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
   sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgmer',[['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
     sgMeny('sgmer',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,KOPLASS-1).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),['history','Later',()=>leggIKo(x.n,{l:true})]])},
 };

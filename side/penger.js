@@ -55,7 +55,7 @@ const pzFornyes=n=>{const i=key(Date.now());return pzP().ab.filter(a=>!a.til).fl
 function pzAlt(til=key(Date.now())){const P=pzP();return[...P.kj.filter(x=>x.d<=til),...P.ab.flatMap(a=>pzGanger(a,til).map(([d,b])=>({id:a.id,d,n:a.n,p:a.p,t:'abo',b})))].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)}
 const pzSum=L=>add(L.map(x=>x.b)),pzDag1=()=>key(dayAt(Math.max(0,age())));
 // Månedskortene varer i 30 dager, og et nytt kjøp legges bak det gamle. De fornyes ikke av seg selv.
-function pzKort(){const i=key(Date.now()),M=new Map;for(const x of pzP().kj.filter(x=>x.t==='kort').sort((a,b)=>a.d<b.d?-1:1)){const k=x.n+'|'+x.p,f=M.get(k),a=f&&f.slutt>=x.d?pluss(f.slutt,1):x.d;M.set(k,{x,slutt:pluss(a,29)})}return[...M.values()].filter(k=>pluss(k.slutt,7)>=i)}
+function pzKort(){const i=key(Date.now()),M=new Map;for(const x of pzP().kj.filter(x=>x.t==='kort'&&x.d<=i).sort((a,b)=>a.d<b.d?-1:1)){const k=x.n+'|'+x.p,f=M.get(k),a=f&&f.slutt>=x.d?pluss(f.slutt,1):x.d;M.set(k,{x,slutt:pluss(a,29)})}return[...M.values()].filter(k=>pluss(k.slutt,7)>=i)}
 function pzKommer(){
   const L=[];for(const a of pzP().ab){const x=pzNeste(a);if(x)L.push({d:x[0],n:a.n,s:`${a.p?a.p+' renews':'Renews'}`,b:x[1],ab:a.id})}
   for(const k of pzKort()){const u=until(k.slutt);L.push({d:k.slutt,n:k.x.n,s:`${k.x.p} ${u<0?'ran out':u?'runs out':'ends today'}`,kort:u<=3?k.x.id:''})}return L.sort((a,b)=>a.d<b.d?-1:1);
@@ -95,7 +95,7 @@ function pzTall(t){t=String(t).replace(/\s|kr\.?|nok/gi,'').replace(/,-$/,'');if
 const pzSkriv=()=>store.penger||=structuredClone(pzP()),pzLagre=()=>{if(loaded)save();draw()};
 // Det du har kjøpt før, med prisen du betalte sist, og så pakkene MAYA kjenner.
 function pzPakker(n){
-  const M=new Map;for(const x of [...pzP().kj].sort((a,b)=>a.d<b.d?-1:1))if(x.n===n){const k=x.t+'|'+x.p;M.set(k,{p:x.p,t:x.t,b:x.b,c:(M.get(k)?.c||0)+1})}const L=[...M.values()].sort((a,b)=>b.c-a.c).slice(0,PZPK[n]?4:12),K=PZPK[n];
+  const M=new Map;for(const x of [...pzP().kj].sort((a,b)=>a.d<b.d?-1:1))if(x.n===n){const k=x.t+'|'+x.p;M.set(k,{p:x.p,t:x.t,b:x.b,c:(M.get(k)?.c||0)+1})}const K=has(PZPK,n)&&PZPK[n],L=[...M.values()].sort((a,b)=>b.c-a.c).slice(0,K?4:12);
   if(K)for(const x of[...K[2].map(([p,b])=>({p,t:'kort',b})),...K[3].map(([p,b])=>({p,t:'pass',b})),...K[1].map((b,i)=>({p:`${PZANT[i]} ${K[0]}`,t:'topp',b}))])if(!M.has(x.t+'|'+x.p))L.push(x);return L;
 }
 function pzSpill(){
@@ -122,7 +122,8 @@ function pzSkjema(slag='',dato=key(Date.now())){
   const F=$('pzf'),D=()=>$('pzdato').value||key(Date.now()),inn=o=>{const d=$('pzdato').value;if(!pzErDag(d)||d>key(Date.now()))return pzFeil('Choose a day up to today.',$('pzdato'));pzInn({d,k:'selv',...o})};pzValg(F);if($('pztil'))$('pztil').onclick=()=>pzSkjema('',D());
   for(const b of F.querySelectorAll('[data-pzs]'))b.onclick=()=>{const i=+b.dataset.pzs;if(i>=0)pzValgt=N[i];pzSkjema(i<0?'spill':'',D())};
   const ta=i=>{const e=F.querySelector(`[data-pzb="${i}"]`),b=pzTall(e.value);if(b===null)return pzFeil(pzPrisfeil,e);inn({n:pzValgt,t:L[i].t,p:L[i].p,b})};for(const b of F.querySelectorAll('[data-pzk]'))b.onclick=()=>+b.dataset.pzk<0?pzSkjema('ny',D()):ta(+b.dataset.pzk);
-  F.onsubmit=e=>{e.preventDefault();if(!skriv){const i=document.activeElement?.dataset.pzb;if(i!==undefined)ta(+i);return}const n=slag==='spill'?pzNavn($('pzsp').value):pzValgt,p=$('pzp').value.trim(),b=pzTall($('pzb').value);if(!n)return pzFeil('Write the name of the game.',$('pzsp'));if(!p)return pzFeil('Write what you bought.',$('pzp'));if(b===null)return pzFeil(pzPrisfeil,$('pzb'));inn({n,t:pzV(),p,b})};
+  F.onkeydown=e=>{const i=e.target.dataset.pzb;if(e.key==='Enter'&&i!==undefined&&!e.isComposing){e.preventDefault();if(!e.repeat)ta(+i)}};
+  F.onsubmit=e=>{e.preventDefault();if(!skriv)return;const n=slag==='spill'?pzNavn($('pzsp').value):pzValgt,p=$('pzp').value.trim(),b=pzTall($('pzb').value);if(!n)return pzFeil('Write the name of the game.',$('pzsp'));if(!p)return pzFeil('Write what you bought.',$('pzp'));if(b===null)return pzFeil(pzPrisfeil,$('pzb'));inn({n,t:pzV(),p,b})};
   if(!$('dlg').open)$('dlg').showModal();(slag==='spill'?$('pzsp'):skriv?$('pzp'):F.querySelector('[data-pzs][aria-pressed=true]'))?.focus();
 }
 function pzInn(o){if(venterPåFil())return;const P=pzSkriv(),x={id:uid(),...o};P.kj.push(x);pzValgt=x.n;$('dlg').close();undone=()=>{const Q=store.penger;Q.kj=Q.kj.filter(y=>y.id!==x.id)};pzLagre();say(`${x.p} is added.`,true)}

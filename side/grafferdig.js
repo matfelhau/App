@@ -48,7 +48,7 @@ function gfTimer(S){
   R.sort((a,b)=>a.t-b.t).forEach((r,i)=>{r.nr=(i+1)*st});return{R,st};
 }
 function gfTimerInn(S){
-  const{R,st}=gfTimer(S),G=gfSpill(S),F=Object.fromEntries(G.L.map(g=>[g.id,g.f]));gfRuter=R;if(!R.length)return empty('Shows up after your first whole hour in a game.');
+  const{R,st}=gfTimer(S),G=gfSpill(S),F=Object.fromEntries(G.L.map(g=>[g.id,g.f]));gfRuter=R;if(!R.length)return tomSide('clock','No whole hours yet','The first one shows up when you have played a game for an hour.');
   const rute=r=>`<i data-gft="${r.nr/st-1}" style="--f:${F[G.for(r.n)]}"></i>`,felt=(t,L,iko='')=>`<div class="gzgtf"><h3>${iko}${esc(t)}<span class="m">${L.length*st} h</span></h3><div class="gzgtr">${L.map(rute).join('')}</div></div>`,del=(f,navn,sort)=>{const M=new Map;for(const r of R){const k=f(r);M.has(k)||M.set(k,[]);M.get(k).push(r)}return(sort?[...M].sort((a,b)=>a[0]-b[0]):[...M]).map(([k,L])=>felt(navn(k),L)).join('')};
   const inn=gfT==='g'?G.L.map(g=>{const L=R.filter(r=>G.for(r.n)===g.id);return L.length?felt(g.navn,L,g.ico):''}).join(''):gfT==='u'?del(r=>(new Date(r.t).getDay()+6)%7,k=>EDAG[k],1):gfT==='m'?del(r=>key(r.t).slice(0,7),k=>mNavn(k,true)):`<div class="gzgtr">${R.map(rute).join('')}</div>`;
   return`<div class="gzgtl">${G.L.map(g=>`<span><i style="background:${g.f}"></i>${esc(g.navn)}</span>`).join('')}${st>1?`<span class="m">One square is ${st} hours</span>`:''}</div><div class="gzgta" tabindex="0" role="group" aria-label="${fl(R.length*st,'hour')}. Use the arrow keys">${inn}</div>`;
@@ -97,11 +97,12 @@ function gfNy(){
 function gfSide(k){
   if(k==='ny')return gfNy();const S=gfOkter(),lagret=(store.grafer||[]).find(g=>g.kl===k),tot=add(S.map(x=>x.m));
   const topp=(k==='timer'?`<div class="ss" role="group" aria-label="Sort">${[['o','In order'],['g','By game'],['u','By weekday'],['m','By month']].map(([id,t])=>`<button data-do="gfsort" data-id="${id}" aria-pressed="${gfT===id}">${t}</button>`).join('')}</div>`:'')+(k==='steg'?`<button class="bt" data-do="gfpaanytt" ${gfS.length<2&&gfS[0].d==='spill'?'disabled':''}>${ic('rotate-ccw')}Start over</button>`:'')+sel('gfper',gfPer,GFPER,'Period')+(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button>`:`<button class="bt bk" data-do="gflagre" data-id="${k}">Save graph</button>`);
-  if(!S.length)return[GFV[k],'',topp,`<section>${empty('No sessions in this time.')}</section>`];let inn='';
+  if(!S.length)return[GFV[k],'',topp,`<section>${tomSide('history','No sessions in this time',gfPer==='alt'?'Play a game, and it shows up here.':'Pick a longer time at the top.')}</section>`];let inn='';
   if(k==='flyt'){const{K,B}=gfFlytTall(S);inn=`<div class="gzgfk"><span>When you started</span><span>What you played</span><span>How long it lasted</span></div>${gfFlytbilde(K,B,420,GFV[k])}`}
-  if(k==='neste'){const{K,B,topp:t,ant}=gfNesteTall(S);if(!ant)inn=empty('Shows up 30 minutes after your first session.');else{const[a,b]=t?t[0].split('\n'):[];inn=gfFlytbilde(K,B,400,GFV[k])+(t?`<div class="gzgfv">${ico(a)}${ic('arrow-right')}${ico(b)}<span><b>Your most common change</b><span class="m">${esc(vis(a))} to ${esc(vis(b))}, ${fl(t[1],'time')}</span></span></div>`:'')}}
+  if(k==='neste'){const{K,B,topp:t,ant}=gfNesteTall(S);if(!ant)inn=tomSide('route','Nothing to show yet','It shows up 30 minutes after your first session.');else{const[a,b]=t?t[0].split('\n'):[];inn=gfFlytbilde(K,B,400,GFV[k])+(t?`<div class="gzgfv">${ico(a)}${ic('arrow-right')}${ico(b)}<span><b>Your most common change</b><span class="m">${esc(vis(a))} to ${esc(vis(b))}, ${fl(t[1],'time')}</span></span></div>`:'')}}
   if(k==='timer')inn=gfTimerInn(S);if(k==='steg'){gfRydd(S);inn=gfStegInn(S)}
-  return[GFV[k],'',topp,`<section class="gf-${k}">${inn}${k==='steg'?'':`<p class="m gfsum">${gfTid(tot)} since ${fmt(S[0].s,{day:'numeric',month:'long',year:'numeric'})}</p>`}</section>`];
+  // Er det ingenting å vise, står beskjeden alene, uten summen under.
+  return[GFV[k],'',topp,`<section class="gf-${k}">${inn}${k==='steg'||inn.startsWith('<div class="tms"')?'':`<p class="m gfsum">${gfTid(tot)} since ${fmt(S[0].s,{day:'numeric',month:'long',year:'numeric'})}</p>`}</section>`];
 }
 const GFDO={
   gfmal:i=>{const[,g]=gfMaler()[i];eg={...g,n:[...g.n]};location.hash='graf'},gfapne:k=>{gfValgt='';location.hash='graf/'+k},gftom:()=>{eg={n:[],v:'t',p:'u',l:'12'};location.hash='graf'},

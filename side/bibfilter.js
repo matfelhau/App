@@ -2,7 +2,7 @@
 // Ett filter med to innganger: det du velger i vinduet og det du skriver i søket, er de samme merkene. Gjelder til du lukker MAYA.
 const BFTOM=()=>({over:0,under:0,ikke:'',ram:'',gbo:0,gbu:0,type:'',utv:''});
 let bfV=BFTOM(),bfNr=0,bfFra='';const BFTRINN=[0,1,5,10,25,50,100,200,500,1000];
-const BFIKKE={maaned:'Not played this month',aar:'Not played this year',aldri:'Never played'},bfMinst=()=>new Set(RANG.map(r=>r[0]));
+const BFIKKE={maaned:'Not played this month',aar:'Not played this year',aldri:'Never played'};
 const bfTreff=(x,V=bfV)=>(!V.over||x.min>=V.over*60)&&(!V.under||x.min<V.under*60)&&(!V.ikke||(V.ikke==='aldri'?x.min<1&&!kjorer(x):!kjorer(x)&&!(x.sist&&key(x.sist).startsWith(key(Date.now()).slice(0,V.ikke==='aar'?4:7)))))&&(!V.ram||(bfRamme.get(x.m)||TOM)[0]===V.ram)&&(!V.gbo||x.gb>V.gbo)&&(!V.gbu||x.gb>0&&x.gb<V.gbu)&&(!V.type||omTyper(x).includes(V.type))&&(!V.utv||omLaget(x).some(u=>likt(u)===likt(V.utv)));
 // Kategoriene spillene dine har, den største først: [[navn, antall]].
 const bfTyper=()=>{const M=new Map;for(const x of synlige())for(const t of omTyper(x))M.set(t,(M.get(t)||0)+1);return[...M].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en'))};
@@ -36,7 +36,7 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)r
 // Når ingenting passer, sier siden hva som er nærmest.
 function bfTomt(A){
   const M=bfMerker(),q=bsok.trim(),n=bfV.over&&M.length===1&&!q?[...A].sort((a,b)=>b.min-a.min)[0]:null;
-  return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
+  return tomSide('search',n?`No games over ${fl(bfV.over,'hour')}`:'No games fit',n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.','<button class="bt bk" data-do="bfnull">Show all</button>');
 }
 // Kommer du fra About, står kategorien eller utvikleren for seg selv over spillene, med veien tilbake.
 const bfLinje=()=>bfV.type||bfV.utv?`<div class="bfvei">${bfFra?`<button class="bt" data-do="omtilbake">${ic('arrow-left')}<span class="el">${esc(vis(bfFra))}</span></button>`:''}${bfMerker().filter(([k])=>['type','utv'].includes(k)).map(bfMerke).join('')}</div>`:'',bfMerke=([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`;

@@ -6,12 +6,12 @@ if(!(CMV.time>=1&&CMV.time<=23))CMV.time=17;
 const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},cmSs=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,hv])=>`<button data-do="cmval" data-hva="${hva}" data-id="${k}" aria-pressed="${CMV[hva]===k}" ${hv?sperret(t,hv):''}>${t}</button>`).join('')}</div>`;
 const cmDato=(k,aar=false)=>fmt(dayAt(k),{day:'numeric',month:'short',...(aar&&dayAt(k).getFullYear()!==dayAt(0).getFullYear()?{year:'numeric'}:{})});
 /* ---------- Hvem leder i dag, denne uka, denne måneden og i alt ---------- */
-function cmNaa(V){
-  const a=Math.max(0,age()),P={dag:[0,'today'],uke:[(dayAt(0).getDay()+6)%7,'this week'],mnd:[dayAt(0).getDate()-1,'this month'],alt:[a,'in total']},[k,t]=P[CMV.peri]||P.uke,L=V.map(n=>({n,m:k?span(Math.min(a,k),0,toFilter(n)):mins(0,toFilter(n))})).sort((x,y)=>y.m-x.m),d=visDiff(L[0].m,L[1].m),spilt=L[0].m>=1;
+function cmNaa(V,X){
+  const a=Math.max(0,age()),P={dag:[0,'today'],uke:[(dayAt(0).getDay()+6)%7,'this week'],mnd:[dayAt(0).getDate()-1,'this month'],alt:[a,'in total']},[k,t]=P[CMV.peri]||P.uke,L=(CMV.peri==='alt'?[...X]:V.map(n=>({n,m:k?span(Math.min(a,k),0,toFilter(n)):mins(0,toFilter(n))}))).sort((x,y)=>y.m-x.m),d=visDiff(L[0].m,L[1].m),spilt=L[0].m>=1;
   return`<div class="cnn">${spilt&&d>=1?hvIko(L[0].n):`<span class="sy">${ic('swords')}</span>`}<div><b>${!spilt?'Nothing yet':d<1?'Level':`${dur(cmSkiller(L[0].m,L[1].m))} ahead`}</b><span class="m">${!spilt?`${V.length>2?'None':'Neither'} of them ${V.every(hvOkt)?'played':'used'} ${t}`:d<1?`${hvE(L[0].n)} and ${hvE(L[1].n)} ${t}`:`${hvE(L[0].n)} ${n1(L[0].n)==='are'?'lead':'leads'} ${hvE(L[1].n)} ${t}`}</span></div>${cmSs('Who leads','peri',[['dag','Today'],['uke','Week'],['mnd','Month'],['alt','Total']])}</div>`;
 }
 /* ---------- Tallene i alt, eller regnet om per dag, uke eller måned ---------- */
-const CMENH={sum:['Total',0],dag:['Per day',1],uke:['Per week',7],mnd:['Per month',365.25/12]},cmEnhValg=()=>{const a=age()+1;return`<span class="cenh">${cmSs('Show time as','enhet',Object.entries(CMENH).map(([k,[t,d]])=>[k,t,k==='uke'&&a<7?'Ready after a week of tracking':k==='mnd'&&a<28?'Ready after four weeks of tracking':'']))}</span>`};
+const CMENH={sum:['Total',0],dag:['Per day',1],uke:['Per week',7],mnd:['Per month',365.25/12]};
 const cmEnh=()=>{const e=CMENH[CMV.enhet]||CMENH.sum;return age()+1<(CMV.enhet==='uke'?7:CMV.enhet==='mnd'?28:0)?CMENH.sum:e};
 const cmOm=(m,dager)=>{const[,d]=cmEnh();return d?m/Math.max(1,dager)*d:m},cmOmT=t=>{const[n,d]=cmEnh();return d?`${n}, ${t}`:t==='all time'?'In total':t[0].toUpperCase()+t.slice(1)};
 /* ---------- Ukene: søyler ut fra midten, eller de klareste seirene ---------- */
@@ -38,7 +38,7 @@ const cmUkesnitt=(V,alder)=>V.map(n=>{const s=Array(7).fill(0),c=Array(7).fill(0
 const cmRamme=(B,hva,n,F)=>B?.hva===hva?`<span class="csk ${B.i>n/2?'h':''}" style="left:${B.i/n*100}%;width:${(B.l||1)/n*100}%;--c:${F[B.q]}"><b>${B.t}</b></span>`:'';
 /* ---------- Dagen ledelsen snudde ---------- */
 function cmSnuBoks(e){
-  const[k,j]=e.dataset.cmsn.split('|').map(Number),V=toValgt();if(!V)return'';const a=+dayAt(k),t=+dayAt(k-1),S=V.every(hvOkt)?gameSess().filter(s=>s.s>=a&&s.s<t&&V.some(n=>hvMed(n,s.n))).slice(0,6):[],L=ledelse(V),i=L?L.k0-k:-1,d=L?.D[0][i]===undefined?0:Math.abs(L.D[0][i]-L.D[1][i]);
+  const[k,j]=e.dataset.cmsn.split('|').map(Number),V=toValgt();if(!V)return'';const a=+dayAt(k),t=+dayAt(k-1),S=V.every(hvOkt)?gameSess().filter(s=>s.s>=a&&s.s<t&&V.some(n=>hvMed(n,s.n))).slice(0,6):[],L=ledelse(V),i=L?L.k0-k:-1,d=L?.D[0][i]===undefined?0:cmSkiller(L.D[0][i],L.D[1][i]);
   return`<h6>${fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'})}</h6>${S.map(s=>`<div class="ttr">${ico(s.n)}<span>${klok(s.s)} to ${klokE(s)}</span><b>${dur(s.m)}</b></div>`).join('')||V.map(n=>`<div class="ttr">${hvIko(n)}<span class="el">${hvE(n)}</span><b>${dur(mins(k,toFilter(n)))}</b></div>`).join('')}<p class="m">${hvE(V[j])} went ${d>=1?dur(d)+' ahead':'past'} that day</p>`;
 }
 TITT.push(['[data-cmsn]',0,cmSnuBoks,e=>'snu'+e.dataset.cmsn]);

@@ -28,7 +28,21 @@ module.exports=d=>{
   // Den vanlige brukes til du har valgt Nordlyd og den er hentet ferdig. Mangler den du har valgt, brukes den andre.
   const valgt=()=>{const n=klar('nordlyd');return n&&(fs.existsSync(VALG)||!klar('norsk'))?'nordlyd':'norsk'};
   // v er den som brukes, og hv er den som hentes nå, eller den hentingen med feil gjaldt.
-  const status=()=>{const v=valgt(),st=x=>henter&&hv===x?'henter':klar(x)?'klar':'mangler',mb=x=>Math.round(M[x].alt/1e6);return JSON.stringify({st:st(v),pst,feil,...(henter&&pauset?{vent:true}:{}),mb:mb(v),v,hv,M:Object.fromEntries(Object.keys(M).map(x=>[x,{st:st(x),mb:mb(x)}]))})},si=()=>d.si(status());
+  const lesKlar=async v=>{
+    const{rot,deler,merke,u}=M[v];
+    try{
+      if(JSON.parse(await P.readFile(merke,'utf8')).u!==u)return false;
+      for(const x of deler)if(x.f!=='motor.zip'&&(await P.stat(path.join(rot,x.f))).size!==x.b)return false;
+      if(v!=='nordlyd'&&!d.exe)await P.access(path.join(rot,'whisper-cli.exe'));
+      return true
+    }catch{return false}
+  };
+  const lesStatus=async()=>{
+    const K=Object.fromEntries(await Promise.all(Object.keys(M).map(async v=>[v,await lesKlar(v)])));
+    const n=K.nordlyd&&(!K.norsk||await P.access(VALG).then(()=>true,()=>false));
+    return svar(n?'nordlyd':'norsk',x=>K[x])
+  };
+  const status=()=>svar(valgt(),klar),svar=(v,har)=>{const st=x=>henter&&hv===x?'henter':har(x)?'klar':'mangler',mb=x=>Math.round(M[x].alt/1e6);return JSON.stringify({st:st(v),pst,feil,...(henter&&pauset?{vent:true}:{}),mb:mb(v),v,hv,M:Object.fromEntries(Object.keys(M).map(x=>[x,{st:st(x),mb:mb(x)}]))})},si=()=>d.si(status());
   const velg=async v=>{if(v==='nordlyd'){await P.mkdir(ROT,{recursive:true});await P.writeFile(VALG,'nordlyd')}else await P.rm(VALG,{force:true})};
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const pakkUt=(f,rot)=>new Promise((r,j)=>{const c=d.pakkUt?d.pakkUt(f,rot):spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',f,'-C',rot,'--strip-components','1','Release/whisper-cli.exe','Release/whisper.dll','Release/ggml*.dll'],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('PAKKE')):r())});
@@ -109,7 +123,7 @@ module.exports=d=>{
     if(no===null&&en===null)return JSON.stringify({st:await hel('kommando')?'feil':'skadet'});return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
   }
   // opptatt: MAYA skal ikke starte på nytt av seg selv nå. slipp: siden er borte, og med den det som ble sagt.
-  return{opptatt:()=>!!(S||K||henter),slipp:()=>{avbryt();komAvbryt()},LES:{'tale:':status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt,'komstart:':t=>komStart(t),'komlyd:':komSkriv,'komavbryt:':komAvbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt();komAvbryt()}};
+  return{opptatt:()=>!!(S||K||henter),slipp:()=>{avbryt();komAvbryt()},LES:{'tale:':d.asynkronStatus?lesStatus:status},SKRIV:{'talehent:':hent,'taleslett:':slett,'talevelg:':bruk,'talestopp:':()=>{avbrutt?.abort();return'ok'},'talestart:':start,'talelyd:':skriv,'taleavbryt:':avbryt,'komstart:':t=>komStart(t),'komlyd:':komSkriv,'komavbryt:':komAvbryt},slutt:()=>{slutter=true;avbrutt?.abort();avbryt();komAvbryt()}};
 };
 // Lyder som er beskrevet i klammer eller stjerner, er ikke noe du sa.
 // Noen navn høres ut som vanlige ord. Her er det alltid programmene det er snakk om.
