@@ -151,10 +151,14 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
       const navn=f=>likn(f.slice(0,-4)).startsWith(n),L=[...F.filter(navn),...(k?[]:F.filter(f=>!navn(f)&&/launcher/i.test(f)))];for(const f of L.slice(0,4)){const u=await ikon(P.join(d,f)).catch(()=>'');if(u)return u}}return''};
   const ekteSti=p=>dev&&process.env.ALTMULIG_NABO?path.join(process.env.ALTMULIG_NABO,...p.slice(3).split('\\')):p;
   // Ikonet til programmet snarveien i startmenyen peker på. Bare navnet kommer fra siden, og bare de to startmenyene ses gjennom.
-  let startL=null;const startikon=async t=>{const n=String(t).trim().toLowerCase(),l=likn(n);if(!n||n.length>80)return'';
+  let startL=null;const startSnarvei=async t=>{const n=String(t).trim().toLowerCase(),l=likn(n);if(!n||n.length>80)return'';
     if(!startL||Date.now()-startL.t>6e5){const M=new Map,gaa=async(d,dyp)=>{for(const e of await fs.promises.readdir(d,{withFileTypes:true}).catch(()=>[]))if(e.isDirectory()){if(dyp<4)await gaa(path.join(d,e.name),dyp+1)}else if(/\.lnk$/i.test(e.name)&&M.size<3000&&!M.has(e.name.slice(0,-4).toLowerCase()))M.set(e.name.slice(0,-4).toLowerCase(),path.join(d,e.name))};
       for(const d of win32?[path.join(app.getPath('appData'),'Microsoft','Windows','Start Menu','Programs'),path.join(process.env.ProgramData||'C:\\ProgramData','Microsoft','Windows','Start Menu','Programs')]:[path.join(HOME,'Start Menu')])await gaa(d,0);startL={t:Date.now(),M}}
-    const f=startL.M.get(n)||l&&[l,l+'launcher'].map(q=>[...startL.M].find(([k])=>likn(k)===q)?.[1]).find(Boolean);if(!f)return'';let mål='';if(win32)try{mål=shell.readShortcutLink(f).target||''}catch{}return mål&&await ikon(mål).catch(()=>'')||uteneget(await etIkon(f))};
+    return startL.M.get(n)||l&&[l,l+'launcher'].map(q=>[...startL.M].find(([k])=>likn(k)===q)?.[1]).find(Boolean)||''};
+  const hoyoSnarvei=async(biz,id)=>{const f=await startSnarvei('HoYoPlay');let mål='';try{mål=f&&shell.readShortcutLink(f).target||''}catch{}
+    const p=[mål,id].find(p=>/^[a-z]:\\[^"<>|?*]+\\launcher\.exe$/i.test(p)&&fs.existsSync(p));if(!p)return'';
+    const d=path.join(DIR,'snarveier'),l=path.join(d,`hoyoplay-${biz}.lnk`);fs.mkdirSync(d,{recursive:true});return shell.writeShortcutLink(l,'create',{target:p,args:'--game='+biz,cwd:path.dirname(p)})?l:''};
+  const startikon=async t=>{const f=await startSnarvei(t);if(!f)return'';let mål='';if(win32)try{mål=shell.readShortcutLink(f).target||''}catch{}return mål&&await ikon(mål).catch(()=>'')||uteneget(await etIkon(f))};
   // Leser ikonene i en programfil. Bare lesing, og bare ikondelen av filen. gjør får en liste med ikonene, og en funksjon som henter ett av dem i én størrelse.
   const medIkoner=(p,gjør)=>{if(!/^[a-z]:\\[^"<>|?*]+\.exe$/i.test(p)&&!dev)return'';let f;try{f=fs.openSync(p,'r');
     const rd=(o,n)=>{if(!(n>0&&n<4e6))throw 0;const b=Buffer.alloc(n);if(fs.readSync(f,b,0,n,o)<n)throw 0;return b},h=rd(rd(60,4).readUInt32LE(0),264),opt=24,dir=opt+(h.readUInt16LE(opt)===0x20b?112:96)+16,rva=h.readUInt32LE(dir),pe=rd(60,4).readUInt32LE(0),n=h.readUInt16LE(6),T=rd(pe+opt+h.readUInt16LE(20),n*40);
@@ -1088,6 +1092,9 @@ while($true){
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       // Et program i Programmer åpnes av Explorer. Adressen står alltid i anførselstegn: et komma eller = uten mellomrom deler den ellers i to, og da åpnes Documents.
       const forsk=(k,A,o)=>new Promise((ja,nei)=>{const p=spawn(k,A,{detached:true,stdio:'ignore',...o});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
+      // HoYoPlay åpner siden til ett spill med --game, slik snarveiene den lager selv gjør. Er den alt åpen, bytter den spill. Explorer kan ikke sende valget videre til et program i Programmer, så det legges i en snarvei. Finnes ikke launcheren, åpnes HoYoPlay uten valg.
+      const valg=c==='explorer.exe'&&a?.length===2&&/^--game=([a-z0-9]{2,12}_global)$/.exec(String(a[0]))?.[1];
+      if(valg&&win32&&/^shell:AppsFolder\\[^"]+$/i.test(u))return hoyoSnarvei(valg,u.slice(17)).catch(()=>'').then(l=>forsk('explorer.exe',[`"${l||u}"`],{windowsVerbatimArguments:true}));
       if(c==='explorer.exe'&&/^shell:AppsFolder\\[^"]+$/i.test(u))return forsk('explorer.exe',[win32?`"${u}"`:u],{windowsVerbatimArguments:true});
       // Et program åpnes av Explorer med en snarvei som sier hvilken mappe det skal starte i. Ellers starter det i system32, og da finner noen spill ikke filene sine. MAYA er aldri det som starter selve spillet. Andre filer og mapper åpnes som ved et dobbelttrykk. Er filen borte, sier vi det selv.
       const egenMappe=async()=>{const d=path.join(DIR,'snarveier'),l=path.join(d,'start-'+require('crypto').createHash('sha1').update(u.toLowerCase()).digest('hex').slice(0,16)+'.lnk');let v=u;try{fs.mkdirSync(d,{recursive:true});if(shell.writeShortcutLink(l,'create',{target:u,cwd:path.dirname(u)}))v=l}catch{}return forsk('explorer.exe',[`"${v}"`],{windowsVerbatimArguments:true})};
