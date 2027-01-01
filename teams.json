@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:56:50Z",
+ "updated": "2027-01-01T23:59:14Z",
  "teams": [
   {
    "id": "development",
@@ -449,10 +449,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making the Achievements wall ready the moment it opens",
-   "updated": "2027-01-01T23:51:37Z",
+   "status": "waiting",
+   "doing": "Achievement icons that show at once are with testing",
+   "updated": "2027-01-01T23:59:13Z",
    "log": [
+    [
+     "working",
+     "Making the Achievements wall ready the moment it opens",
+     "2027-01-01T23:51:37Z"
+    ],
     [
      "waiting",
      "Store answers and League layout are with testing",
@@ -497,11 +502,6 @@
      "working",
      "Going through Performance, the search at the top, and starting programs",
      "2027-01-01T20:51:17Z"
-    ],
-    [
-     "waiting",
-     "Codes, faster Screenshots and months that fit are waiting for testing",
-     "2027-01-01T20:26:39Z"
     ]
    ]
   },
