@@ -89,7 +89,7 @@ function bibLag(){
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
 const BIBSORT={lenge:(a,b)=>a.sist-b.sist||a.n.localeCompare(b.n,'en'),sist:(a,b)=>b.sist-a.sist||a.n.localeCompare(b.n,'en'),mest:(a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en'),navn:(a,b)=>a.n.localeCompare(b.n,'en')};
-// Kommandoen som starter spillet gjennom butikken. HoYoPlay kan ikke starte et spill utenfra, så der åpnes bare launcheren.
+// Kommandoen som starter spillet gjennom butikken. HoYoPlay kan ikke starte et spill utenfra, så der åpnes launcheren med spillet valgt (Mathias 1.1.2027), og Start trykkes for hånd. Et eldre skall ser bare den siste delen, og åpner HoYoPlay uten valg.
 // Neverness to Everness må startes fra sin egen launcher, ellers blir det feil i spillet (Mathias 29.12.2026). Steam og Epic åpner launcheren selv. Ellers brukes snarveien, filen Windows kjenner, eller filen ytterst i mappen til spillet, og aldri spillfilen (htgame).
 const erNte=n=>likt(n||'').endsWith('nevernesstoeverness'),NTELF=/\\nte(?:global)?launcher\.exe$/i,NTELN=/^(?:nte(?:global)?|(?:nte\W*)?neverness to everness)(?: ?launcher)?$/i;
 const nteStart=e=>{const a=start.find(a=>NTELF.test(a.id))||start.find(a=>NTELN.test(a.n.trim())&&!/htgame\.exe$/i.test(a.id)&&!/^steam:|^com\.epic/i.test(a.id)),p=STIER.find(p=>NTELF.test(p)),r=/^([a-z]:\\.+?)\\Client\\WindowsNoEditor\\/i.exec(e.p||'')?.[1];return a?['explorer.exe',['shell:AppsFolder\\'+a.id]]:p||r?['explorer.exe',[p||r+'\\NTEGlobalLauncher.exe']]:null};
@@ -102,7 +102,7 @@ const launcherFor=(x,e=x?.v)=>!e?'':e.b==='HoYoPlay'?'HoYoPlay':e.u?'':erNte(x.n
 function startKommando(e){
   if(!e||e.s!=='ok')return null;if(!e.b&&erNte(e.n))return nteStart(e);if(!e.b&&arkL(e.n))return arkStart(e);const app=id=>['explorer.exe',['shell:AppsFolder\\'+id]],url=u=>['rundll32.exe',['url.dll,FileProtocolHandler',u]];
   if(e.b==='Steam')return url('steam://rungameid/'+e.id);if(e.b==='Epic')return url(`com.epicgames.launcher://apps/${e.id.split(':').join('%3A')}?action=launch&silent=true`);
-  if(!e.b&&!e.id)return e.p?['explorer.exe',[e.p]]:null;if(e.b==='Xbox'||!e.b)return app(e.id);const h=start.find(a=>/^hoyoplay$/i.test(a.n));return h?app(h.id):null;
+  if(!e.b&&!e.id)return e.p?['explorer.exe',[e.p]]:null;if(e.b==='Xbox'||!e.b)return app(e.id);const h=start.find(a=>/^hoyoplay$/i.test(a.n));if(!h)return null;const k=app(h.id);if(/^[a-z0-9]{2,12}_global$/.test(e.id||''))k[1].unshift('--game='+e.id);return k;
 }
 // Spill uten butikk startes med snarveien fra startmenyen, når den finnes.
 // Snarveien kan ha et litt annet navn enn spillet. Da kjennes den igjen på at den peker inn i mappen til spillet.
