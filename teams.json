@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:14:04Z",
+ "updated": "2027-01-01T23:21:29Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Measuring the speed of every page in the next version",
-   "updated": "2027-01-01T22:51:20Z",
+   "status": "waiting",
+   "doing": "No page got slower. Next speed check is tomorrow afternoon",
+   "updated": "2027-01-01T23:21:29Z",
    "log": [
+    [
+     "working",
+     "Measuring the speed of every page in the next version",
+     "2027-01-01T22:51:20Z"
+    ],
     [
      "waiting",
      "Waiting to measure the speed of the next version",
@@ -293,11 +298,6 @@
      "working",
      "Sending the findings on clicks and messages to each team",
      "2027-01-01T21:17:02Z"
-    ],
-    [
-     "working",
-     "Counting clicks and checking error messages on every page",
-     "2027-01-01T20:32:51Z"
     ]
    ]
   },
