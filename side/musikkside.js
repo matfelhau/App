@@ -94,7 +94,7 @@ function msGraf(p,P,F){
   const L=msPunkter(p),t=msFordel(L,P),mnd=L[0].k.length===7;if(L.length<2)return'';const S=[{n:p.n,f:'var(--acc)',D:L.map(x=>x.k<(mnd?p.f.slice(0,7):p.f)?null:t(x.k))}];
   // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned.
   if(F){const Q=msPunkter({a:F.a,b:F.hel||F.b}),q=msFordel(Q,msInni({a:F.a,b:F.hel||F.b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
-  return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,ord:'Listened',tom:'Not counted yet'})}</section>`;
+  return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
 }
 /* ---------- Når på dagen, og hva du gjorde imens ---------- */
 function msNaar(P){

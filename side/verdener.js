@@ -115,7 +115,7 @@ function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMi
 function mcKurve(x){
   const R=mcRaderne(),[navn,,,,ord]=MCTALL[mcGraf],vis=mcGraf==='r'?v=>mcKm(v*1e5):v=>nf(v),start=mandag(MC.t0),U=[];for(let u=start;u<=mandag(Date.now());u=pluss(u,7))U.push(u);const D=U.map(u=>add(R.filter(r=>mandag(r[0])===u).map(r=>r[3][mcGraf]||0))/(mcGraf==='r'?1e5:1)).slice(-26),V=U.slice(-26);
   const topp=`<div class="ss" role="group" aria-label="What the graph shows">${[['b','Blocks'],['m','Mobs'],['r','Distance'],['d','Deaths']].map(([k,n])=>`<button data-do="mcgraf" data-id="${k}" aria-pressed="${mcGraf===k}">${n}</button>`).join('')}</div>`;
-  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
+  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,naa:true,ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
   return`<section>${hdr(navn,`Each week since you turned this on, ${fmt(MC.t0,{day:'numeric',month:'long'})}`,topp)}${inni}</section>`;
 }
 function mcTabell(){

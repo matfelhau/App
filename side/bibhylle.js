@@ -26,11 +26,11 @@ const bdSett=()=>{const d=renskDeler(store.bibdeler)||{r:[],f:[],a:[]};return{..
 // Hele overskriften er knappen, og pilen står foran navnet.
 const bdKnapp=(k,t,m,f)=>`<button class="bdf" data-do="bdfold" data-id="${esc(k)}" aria-expanded="${!f}">${ic('chevron-right')}${t}${m?`<span class="m">${m}</span>`:''}</button>`,bdLukket=k=>(bdSett().g||[]).includes(k);
 const bdHode=(k,m='')=>{const f=bdSett().f.includes(k);return`<h3 class="bgr bdh"><button class="bdg" data-bdg="${k}" aria-label="Move ${BDEL[k]}. Use the arrow keys" title="Drag to move">${ic('grip')}</button>${bdKnapp(k,BDEL[k],m,f)}</h3>`};
-// D er {del: [overskriften, innholdet, feltet som følger etter]}. Feltet for å feste står utenfor delen, ellers følger det ikke med når du ruller. Ferdige og avinstallerte står ved siden av hverandre når de følger etter hverandre.
+// D er {del: [overskriften, innholdet, feltet som følger etter]}. Feltet for å feste står utenfor delen, ellers følger det ikke med når du ruller.
 // Ved søk og filter vises alt som passer, også i deler som er foldet eller slått av.
 function bdTegn(D,alt){
   const d=alt?{...bdSett(),f:[],a:[]}:bdSett(),K=d.r.filter(k=>D[k]&&!d.a.includes(k)),del=k=>!D[k][0]&&!D[k][1]?D[k][2]:`<div class="bdb" data-bdb="${k}">${D[k][0]}${D[k][0]&&d.f.includes(k)?'':D[k][1]}</div>${D[k][2]||''}`;let ut='';
-  for(let i=0;i<K.length;i++){const smal=k=>k==='ferdig'||k==='borte';if(smal(K[i])){const par=smal(K[i+1]);ut+=`<div class="osr">${del(K[i])}${par?del(K[++i]):''}</div>`}else ut+=del(K[i])}return ut;
+  for(const k of K)ut+=k==='ferdig'||k==='borte'?`<div class="osr">${del(k)}</div>`:del(k);return ut;
 }
 const bdFlytt=(k,til)=>{const d=bdSett(),r=d.r.filter(v=>v!==k),i=til?r.indexOf(til):-1;r.splice(i<0?r.length:i,0,k);bdLagre({...d,r})};
 function bdVindu(fokus=''){

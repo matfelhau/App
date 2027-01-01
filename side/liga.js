@@ -42,7 +42,7 @@ function ukeForUke(l,T){
   if(v==='d')return`<section class="uu">${topp(lgUke?`Hours, ${pspenn(lgUke,pluss(lgUke,6))}`:'Hours so far this week')}${dag||empty('The lines start when a game has been played on two days.')}</section>`;
   if(v==='t'){
     const F=ulikeFarger(T.map(x=>x.n)),S=T.map((x,i)=>{const f=førsteUke(x.n);return{n:x.n,f:F[i],D:H.map(h=>f&&h.u>=f?minutter(x.n,h.u,7):null)}}).filter(s=>s.D.some(v=>v>=1));
-    return`<section class="uu">${topp('Hours each week')}${linjer(S,H.map(h=>({l:`wk ${week(from(h.u))}`,full:h.u===l.uke?'This week':ukeNavn(h.u)})),{ende:true,vis:v=>v>=1?dur(v):'Not played',tom:'Not there yet'})}</section>`;
+    return`<section class="uu">${topp('Hours each week')}${linjer(S,H.map(h=>({l:`wk ${week(from(h.u))}`,full:h.u===l.uke?'This week':ukeNavn(h.u)})),{ende:true,naa:true,vis:v=>v>=1?dur(v):'Not played',tom:'Not there yet'})}</section>`;
   }
   const N=[...new Set(H.flatMap(h=>h.L))],R=Math.max(...H.map(h=>h.L.length)),x=i=>i/(n-1)*100,y=p=>p/(R-1)*100,inn=H[0].L,M=new Map(N.map(g=>[g,H.map(h=>minutter(g,h.u,7))])),mest=Math.max(1,...[...M.values()].flat()),b=(g,i)=>.5+M.get(g)[i]/mest*4;
   const band=d=>{const o=d.length>1?d:[[d[0][0]-1,d[0][1],d[0][2]],[d[0][0]+1,d[0][1],d[0][2]]];return curve(o.map(([x,y,t])=>[x,y-t]))+curve([...o].reverse().map(([x,y,t])=>[x,y+t])).replace('M','L')+'Z'};

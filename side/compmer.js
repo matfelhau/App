@@ -49,6 +49,7 @@ function cmGraf(V,kurver,P,g,sub){
   const sk=cmSkNaa(),ord={d:'day',u:'week',m:'month'}[g],to=V.length===2,paa=to&&cmSkyvPaa&&cmSkalaPaa()&&P.length>3,s=paa?Math.max(3-P.length,Math.min(P.length-3,cmSkyv)):0;
   const K=kurver.map(x=>{if(sk==='t')return x;const D=x.D.slice(0,-1).filter(v=>v>=1),m=sk==='b'?Math.max(1,...x.D):Math.max(1,add(x.D.slice(0,-1))/Math.max(1,x.D.length-1));return{...x,D:x.D.map(v=>D.length||v?v/m*100:0)}}),valg=sk==='t'?{}:sk==='b'?{tid:false,vis:v=>Math.round(v)+'%',aks:v=>v+'%'}:{tid:false,vis:v=>cmPst(v-100),aks:v=>v===100?'Usual':cmPst(v-100)};
   if(s){const D=K[1].D;K[1]={...K[1],D:D.map((_,i)=>D[i+s]??null)};valg.tom='–'}
+  if(g!=='d'&&!s)valg.naa=true;
   const tekst=s?`${hvE(V[1])} moved ${fl(Math.abs(s),ord)} ${s>0?'back':'forward'}`:paa?`Drag the graph to move ${hvE(V[1])}`:sk==='b'?`${sub}, 100% is the best ${ord} for each`:sk==='v'?`${sub}, against a usual ${ord} for each`:sub;
   return{tekst,knapp:paa?`<button class="bt" data-do="cmskyv">Put it back</button>`:'',html:P.length>1?paa?`<div class="csy" tabindex="0" role="slider" aria-label="Move ${hvE(V[1])}" aria-valuemin="${3-P.length}" aria-valuemax="${P.length-3}" aria-valuenow="${s}" aria-valuetext="${s?`${fl(Math.abs(s),ord)} ${s>0?'back':'forward'}`:'Not moved'}" data-n="${P.length}">${linjer(K,P,valg)}</div>`:linjer(K,P,valg):empty('Shows up after two days.')};
 }

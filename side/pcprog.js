@@ -16,7 +16,7 @@ function ppGraf(n){
   const uker=ppVis==='u',alder=Math.max(0,age()),dow=(dayAt(0).getDay()+6)%7,kan=alder-dow>=14,a=uker&&kan?null:Math.min(alder,29);let P;
   if(a===null){P=[];for(let b=0,w=0;b<=alder&&w<52;w++){const e=Math.min(alder,dow+w*7);P.unshift({a:e,b,l:w?fmt(dayAt(e),SH):'This week',full:w?pspenn(key(dayAt(e)),key(dayAt(b))):'This week'});b=e+1}}else P=punkter(a,0,30);
   const D=P.map(p=>span(p.a,p.b,'a:'+n)),velg=`<div class="ss" role="group" aria-label="Show">${[['d','Days'],['u','Weeks']].map(([k,t])=>`<button data-do="ppvis" data-id="${k}" aria-pressed="${(uker&&kan?'u':'d')===k}" ${k==='u'&&!kan?sperret(t,'It needs two whole weeks'):''}>${t}</button>`).join('')}</div>`;
-  return`<section>${hdr(a===null?'Week by week':'Day by day','',velg)}${P.length>1?linjer([{n:vis(n),f:spillfarge(n),D}],P,{flate:true}):`<p class="m">${dur(D[0])} today. The graph starts tomorrow.</p>`}</section>`;
+  return`<section>${hdr(a===null?'Week by week':'Day by day','',velg)}${P.length>1?linjer([{n:vis(n),f:spillfarge(n),D}],P,{flate:true,naa:a===null}):`<p class="m">${dur(D[0])} today. The graph starts tomorrow.</p>`}</section>`;
 }
 function ppDogn(n,H){
   const M=Math.max(...H);if(M<1)return`<section>${hdr('Through the day')}${empty('It fills in while you use it.')}</section>`;const topp=H.indexOf(M);
