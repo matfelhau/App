@@ -14,11 +14,13 @@ const handler=()=>Array.isArray(store.market)?store.market:[];
 const hviler=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&(!has(store.days,k)&&!store.pausedag?.includes(k)||rpPaa(k)&&mins(-until(k),'c:Spill')<1);
 // Mens siden tegnes, brukes de samme prisene hele veien. En handel eller en annen lagring midt i gir nye.
 const kurser=()=>bibBuf?bibBuf.P||=kursLag():kursLag();
-function kursLag(){ // pris per dag for hvert spill, fra første dag med måling til i dag
+const kursLag=()=>{const G=kursGang();for(;;){const r=G.next();if(r.done)return r.value}};
+// Stopper ved hver yield, så det kan gjøres i små biter (lmVarm i markedet.js). Med varm er den ferdig når dagene til og med i går er husket.
+function* kursGang(varm){ // pris per dag for hvert spill, fra første dag med måling til i dag
   const n=Math.max(0,age())+1,K=new Map,D=Array.from({length:n},(_,i)=>store.days[key(dayAt(n-1-i))]?.a||{}),R=D.map((_,i)=>hviler(key(dayAt(n-1-i))));
-  const f=dagdel(Date.now()),ny=bkDager(n);K.fra=new Map;K.st=new Map;K.uspilt=new Set;K.spfra=new Map;K.min=new Map;K.kon=new Map;const GG=new Map,NT=ntDager(),MB=mxBors(n),DM=MB.size&&ny?ny.D.map(x=>x&&mxStille(x.k)?{...x,av:true}:x):null;K.mxAv=DM?DM.slice(ny.i0,-1).map(x=>+x.av).join(''):''; // dagen i dag er ikke ferdig, så bare en del av fallet er kommet
+  const f=dagdel(Date.now()),ny=bkDager(n);K.fra=new Map;K.st=new Map;K.uspilt=new Set;K.spfra=new Map;K.min=new Map;K.kon=new Map;K.hv=R.map(x=>+x).join('');const GG=new Map,NT=ntDager(),MB=mxBors(n),DM=MB.size&&ny?ny.D.map(x=>x&&mxStille(x.k)?{...x,av:true}:x):null;K.mxAv=DM?DM.slice(ny.i0,-1).map(x=>+x.av).join(''):''; // dagen i dag er ikke ferdig, så bare en del av fallet er kommet
   for(const g of new Set([...D.flatMap(Object.keys),...NT.keys(),...MB.keys()].filter(g=>!nettSp(g)||NT.has(g)))){let s=0,tot=0,fra=-1;const mb=MB.get(g),nt=!!mb||NT.has(g),nett=nettSp(g),ni=mb?mb.i:nt?Math.max(0,n-1-dgSiden(NT.get(g))):0,bunn=nt?BK.NY:10,M=mb?mb.M:D.map((a,i)=>has(a,g)&&!(nett&&i<ni)?a[g]:0),P=M.map((m,i)=>{tot+=m;if(m>0&&fra<0)fra=i;if(ny&&i>=ny.i0)return 0;if(i===n-1)return bunn+s*(1-.07*f)+m*.1;return bunn+(s=R[i]?s:PRIS(s,m))});if(tot<1&&!nt)continue;if(tot<1&&!mb)K.uspilt.add(g);if(nt){const i=ni;if(nett)K.spfra.set(g,Math.max(fra<0?i:fra,n-1-dgSiden(NETTFRA)));else if(!mb&&fra>i&&NT.get(g)>=NTSP)K.spfra.set(g,fra);if(fra<0||i<fra)fra=ny?Math.max(i,Math.min(ny.i0,fra<0?n:fra)):i}K.set(g,P);K.min.set(g,M);K.fra.set(g,fra);if(ny){const MA=M.map((m,i)=>i>=ny.i0?m+bkTillegg(g,ny.D[i].k):m),G=bkGang(g,MA,P,ny.i0,fra,mb?DM:ny.D,f);G.M=M;G.MA=MA;GG.set(g,G);K.kon.set(g,G.kon);K.st.set(g,G.T)}}
-  if(ny)lmKjor(K,GG,ny,n);for(const g of MB.keys()){const P=K.get(g),f=mxF(g);if(!P)continue;for(let i=0;i<n;i++)P[i]*=f;P.ny=BK.NY*f} // regnet som et spill, vist i sin egen størrelse
+  if(ny)yield*lmGang(K,GG,ny,n,varm);if(varm)return;for(const g of MB.keys()){const P=K.get(g),f=mxF(g);if(!P)continue;for(let i=0;i<n;i++)P[i]*=f;P.ny=BK.NY*f} // regnet som et spill, vist i sin egen størrelse
   for(const[g,L]of K.kon)if(!L.length)K.kon.delete(g);
   K.gml=ny&&lmHusk?`${n}|${R.map(x=>x?1:0).join('')}`:'';
   return inKurser(fnKurser(K,n),n);
@@ -28,7 +30,8 @@ const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+
 // Klokka på PC-en står bak dagene som alt er målt. Da er prisene fra en annen tid, og ingenting kan kjøpes, selges eller lånes. Én dag foran kan være en reise eller en klokke som var feil, så det må være minst tre.
 // En handel litt fram i tid sier det samme, ellers kunne klokka stilles fram og tilbake om igjen. Er den over fire dager fram, var det klokka som sto feil da, og markedet låses ikke for det.
 const klBak=(nå=Date.now())=>{if(handler().some(h=>h[0]>nå+36e5&&h[0]<nå+3456e5))return true;const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.',false,'Undo',{slag:'feil'}),true);
-function handle(g,a,K=kurser()){const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
+// Gikk det konkurs ved midnatt, er andelene alt tapt, også før sjekken har skrevet raden. Et salg da ville tatt dem to ganger, og et kjøp ville gått til prisen fra i går.
+function handle(g,a,K=kurser()){if(knBorte(K,g)){knSist=0;knSjekk();return false}const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
 // Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står. Utbytte som ble coins, har ingen andeler og røres ikke.
 function mkSplitt(gjor){
   const H=handler().map(h=>[h,h[1]]);if(demo||!H.length)return gjor();const K=kurser();gjor();const N=kurser(),M=new Set(handler());

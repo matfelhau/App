@@ -3,7 +3,7 @@
 // Så, stille og ett om gangen, det som aldri er hentet: prestasjonene i spill, alle ikonene deres, og About til spillene du bruker. Aldri mens et spill er foran.
 let klarT=0;
 function klarStart(){
-  clearTimeout(klarT);if(!own||demo)return;
+  clearTimeout(klarT);if(!own||demo)return;lmVarm();
   // Åpnet du AI-siden før dataene var lest, ventet chattene ellers på neste runde, i opptil seks sekunder.
   if(page==='ai')setTimeout(aiHent);
   klarT=setTimeout(async()=>{

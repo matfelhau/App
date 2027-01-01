@@ -43,7 +43,7 @@ function utbAndre(K,S,mon,pris){
 }
 /* ---------- Siden ---------- */
 // Summen av tallene slik de vises, så det øverst alltid stemmer med radene under.
-const utbVist=L=>add(L.map(c=>c<100?Math.round(c*10)/10:Math.round(c))),utbTall=c=>c<100?ett(c):mtal(c),utbPst=s=>`${nf(s*100,2)}%`,utbNaar=()=>key(Date.now())===mandag(Date.now())&&Date.now()<utbKl(mandag(Date.now()))?'Today':'On Monday',utbSum=g=>add(handler().filter(h=>utbRad(h)&&(!g||h[1]===g)).map(h=>h[5]??h[3]));
+const utbVist=L=>add(L.map(c=>c<100?Math.round(c*10)/10:Math.round(c))),utbTall=c=>c<.05?'0':c<100?ett(c):mtal(c),utbPst=s=>`${nf(s*100,2)}%`,utbNaar=()=>key(Date.now())===mandag(Date.now())&&Date.now()<utbKl(mandag(Date.now()))?'Today':'On Monday',utbSum=g=>add(handler().filter(h=>utbRad(h)&&(!g||h[1]===g)).map(h=>h[5]??h[3]));
 const utbBytt=(v,g)=>`<div class="ss" role="group" aria-label="When it comes">${[['m','Buy more'],['c','Keep coins']].map(([k,t])=>`<button data-do="utbvalg" data-id="${k}|${esc(g)}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`;
 // Er det ulike valg på det du eier, er ingen av de to valgt.
 const utbAlle=()=>{const V=new Set([...new Set(handler().map(h=>h[1]))].filter(g=>eier(g)>0).map(utbValg));return V.size>1?'':[...V][0]||(store.mynt?.uc?'c':'m')};

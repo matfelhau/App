@@ -1,5 +1,5 @@
 // #377. Oppdiktede vindusmeldinger og grenseverdier fra lagrede data.
-const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),del=(n,f,t)=>{const s=les(n);return s.slice(s.indexOf(f),s.indexOf(t,s.indexOf(f)+1))};
+const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),del=(n,f,t)=>{const s=les(n);return require('./testhjelp.js').utsnitt(s,f,t)};
 {
  const lag=new Function(`
   const own=true,loaded=true,demo=false,store={},ut=[],bibliotek=()=>[false,store.synlig!==false],spillApent=x=>x,playing=()=>false,spillVakt=(...x)=>ut.push(x),skall=(...x)=>ut.push(x);

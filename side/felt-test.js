@@ -1,7 +1,7 @@
 // node side/felt-test.js. Les de samme radkontrollene og samme del av load som i appen.
 const fs=require('node:fs'),a=require('node:assert/strict');
 const les=f=>fs.readFileSync(__dirname+'/'+f+'.js','utf8');
-const rad=(f,k)=>les(f).split('\n').find(l=>l.startsWith('const '+k+'='));
+const rad=(f,k)=>require('./testhjelp.js').setning(les(f),'const '+k+'=');
 const f=les('reddlogg-test'),kode=f.slice(0,f.indexOf('const dag=')).replace('const helMus=',[
   "const key=t=>new Date(t).toISOString().slice(0,10),from=d=>new Date(d+'T12:00:00Z');",
   rad('penger','pzNy'),rad('programlogg','plOk'),rad('skjermkort','stmOkNaa'),rad('ytlogg','YTBOLK'),rad('ytlogg','ytOk'),'const helMus='

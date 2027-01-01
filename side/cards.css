@@ -43,3 +43,4 @@
 @media(min-width:2700px){:root{--bredt:1.6}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(8,minmax(0,1fr))}.mfv{max-width:1800px}}
 @media(min-width:3600px){:root{--bredt:2}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(min-width:4600px){:root{--bredt:2.6}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(13,minmax(0,1fr))}}
+@media(min-width:861px) and (max-width:1120px){.alorg{display:none}}

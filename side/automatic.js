@@ -63,6 +63,7 @@ function auSkjema(K){
     +spillene+`<div class="krsu" id="krsu">${auUke(K)}</div>`;
 }
 /* ---------- Vinduet ---------- */
+document.addEventListener('close',e=>{if(e.target.id==='dlg')e.target.style.margin=''},true); // Det samme vinduet brukes av resten av MAYA.
 function krVindu(){
   const K=kurser(),{v}=kr,liste=v==='r'||v==='h',tittel=v==='s'?`Sell when it ${kr.o.opp?'rises':'falls'}`:v==='f'?'Buy when it falls':v==='k'?AUTITTEL[kr.o.naar]:'',f=liste?'':auFeil(K);
   $('dlg').innerHTML=`<form id="krf"><div class="krh"><h2>${liste?'Automatic':`<button type="button" class="aub" data-do="auvis" data-id="r">Automatic</button><i>/</i>${tittel}`}</h2>${liste?`<div class="ss" role="group" aria-label="Automatic">${[['r','Rules'],['h','What it did']].map(([k,t])=>`<button type="button" data-do="auvis" data-id="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:''}</div>
@@ -71,8 +72,11 @@ function krVindu(){
 }
 const krAapent=()=>kr&&$('dlg').open&&!!$('krf');
 function krTegn(){
-  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,s=$('krf')?.dataset.v;
-  krVindu();const F=$('krf');F.dataset.v=kr.v;if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
+  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,G=$('krf'),s=G?.dataset.v,liste=v=>v==='r'||v==='h',topp=liste(s)&&liste(kr.v)&&(s!==kr.v||D.style.marginTop)?D.getBoundingClientRect().top:null;
+  krVindu();const F=$('krf');F.dataset.v=kr.v;
+  // Vinduet står midt på siden, og de to fanene er ikke like høye. Toppen blir stående når du bytter, ellers flytter fanene seg under musa.
+  D.style.margin='';if(topp!==null){const h=D.offsetHeight;D.style.marginTop=Math.max(8,Math.min(topp,innerHeight-18-h))+'px';D.style.marginBottom='auto'}
+  if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
 }
 // Noe er kjøpt eller solgt av seg selv. Skjemaet får stå mens du fyller det ut.
 function autoNytt(){if(krAapent()&&'rh'.includes(kr.v))krTegn();if(page==='challenges'&&!document.hidden)soft()}
@@ -102,7 +106,7 @@ document.addEventListener('submit',e=>{
   kr={v:'r'};if(loaded)save();draw();krTegn();
 });
 document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
-const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
+const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';$('dlg').style.margin='';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
   krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
   krvelg:v=>{const[k,x]=v.split('|');if(!kr?.o)return;if(k==='e'&&(kr.o.e||'a')!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},kralle:v=>{if(!kr?.o)return;if(v)delete kr.o.n;else kr.o.n=kr.o.n||1;krTegn()},

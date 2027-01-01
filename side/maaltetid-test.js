@@ -6,9 +6,9 @@ const s=les('lengder'),k=les('ko'),start=les('start'),hent=new Function('store',
   ${start.slice(start.indexOf('const dayAt='),start.indexOf('const PER='))}
   const skjulteNavn=()=>new Set,page='okter',valgteS=[],pagar=()=>false,likt=n=>n;
   let bibBuf=null;
-  ${k.split('\n').find(l=>l.startsWith('const medBuf='))}
+  ${require('./testhjelp.js').setning(k,'const medBuf=')}
   ${les('regning')}
-  ${s.split('\n').find(l=>l.startsWith('const lnOkter='))}
+  ${require('./testhjelp.js').setning(s,'const lnOkter=')}
   return {medBuf,lnOkter,gameSess,mins,span,group,age,key,okter:()=>maalteOkter(),dager:()=>maalteDager()}
 `);
 for(const dag of ['2026-12-31','2027-03-28','2027-10-31']){

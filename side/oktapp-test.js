@@ -1,6 +1,6 @@
 // Bare skadde programtider fra samme entydige økt skal tilbake.
 const a=require('node:assert/strict'),s=require('node:fs').readFileSync(__dirname+'/lagring.js','utf8');
-const linje=n=>s.split('\n').find(x=>x.startsWith('const '+n+'='));
+const linje=n=>require('./testhjelp.js').setning(s,'const '+n+'=');
 const {helOkt,reddOkter}=new Function(linje('erObj')+'\n'+linje('helOkt')+'\n'+s.slice(s.indexOf('function reddOkt('),s.indexOf('const feltForm='))+';return {helOkt,reddOkter}')();
 const x={n:'Spill',s:1,e:1800001,m:30},y={...x,ap:{Editor:10,Test:8}},skade={Editor:12,Test:'?'};
 function redd(ap,K=[y],L=[]){const d={sess:[{...x,ap:structuredClone(ap)},...L]};reddOkter(d,{sess:K});a.ok(d.sess.every(helOkt));return d.sess[0].ap}
