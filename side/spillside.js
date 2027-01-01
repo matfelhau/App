@@ -22,8 +22,11 @@ function sgForste(x,n){
 // Prisen i Game Market. Den følger minuttene, så den regnes ut igjen når det er gått et minutt, når du har spilt mer eller når du har handlet, ikke ved hvert trykk på siden.
 // Like etter start gjøres prisene klare litt om gangen (lmVarm). Da vises de fra sist, ellers sto siden stille til to år med kurser var regnet ut. De nye kommer når de er klare.
 let sgKursM={},sgPrisT=0;const sgKursVent=()=>own&&!demo&&loaded&&!lmHusk&&(lmVarmer()||!!playing());
+// Ett tall for alle dagene, som blir et annet når en gammel økt kuttes, flyttes eller to spill slås sammen. Rundt ti tusen ledd for tre år, langt under ett millisekund mot selve kursene.
+const SGNT=new Map,sgNavnTall=n=>{let t=SGNT.get(n);if(!t){t=7;for(let i=0;i<n.length;i++)t=(t*31+n.charCodeAt(i))%9973;SGNT.set(n,++t)}return t};
+function sgFinger(){let t=0;for(const k in store.days){const a=store.days[k]?.a;let d=0;for(const n in a)d+=a[n]*sgNavnTall(n);t=(t*31+d)%1e9}return t}
 function sgKurser(){
-  const H=handler(),i=key(Date.now()),id=[i,Math.floor(Date.now()/6e4),H.length,H.at(-1)?.[0],add(Object.values(store.days[i]?.a||{})),store.sess.length,loaded,demo].join();if(sgKursM.s===store&&sgKursM.id===id)return sgKursM.K;
+  const H=handler(),i=key(Date.now()),id=[i,Math.floor(Date.now()/6e4),H.length,H.at(-1)?.[0],sgFinger(),store.sess.length,loaded,demo].join();if(sgKursM.s===store&&sgKursM.id===id)return sgKursM.K;
   const K=kurser();sgKursM={s:store,id,K};
   if(own&&!demo&&alderNaa(sgPrisT)>6e5){sgPrisT=Date.now();const S=nSkjult();sistGjem('sgpris',Object.fromEntries([...K].filter(([g])=>catOf(g)==='Spill'&&!S(g)).map(([g,P])=>[g,[naa(K,g),knIgår(P)]])))}return K;
 }
