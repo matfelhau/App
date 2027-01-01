@@ -32,6 +32,8 @@ module.exports=d=>{
     if(r.k===401){o=await forny();r=await ett()}if(g!==gang)throw feil('mangler');
     if(r.k===429){const t=Number(r.h.get('ratelimit-reset'))*1e3;stopp=Math.min(nå()+6e5,Math.max(nå()+3e4,t||0));throw feil('mange')}
     if(r.k===404)return null;if(r.k!==200||!r.j)throw feil('svar');return r.j};
+  // Listen i et svar. Mangler den, svarte ikke Twitch på det vi spurte om, og det er ikke det samme som ingen.
+  const liste=j=>{if(!Array.isArray(j?.data))throw feil('svar');return j.data};
   const navn=t=>{const L=[...new Set(String(t).split(',').filter(Boolean))].slice(0,100);if(!L.length||!L.every(l=>LOGIN.test(l)))throw feil('navn');return L},spm=(k,L)=>L.map(l=>k+'='+l).join('&');
   /* ---------- Innloggingen: du skriver en kode på siden til Twitch ---------- */
   const start=async t=>{const id=t||(await les())?.id||'';if(!/^[a-z0-9]{20,40}$/.test(id))throw feil('form');if(!await laas.kan())throw feil('kryptering');const g=++gang,{k,j}=await post('device',{client_id:id,scopes:'',scope:''});if(g!==gang)throw feil('mangler');
@@ -46,19 +48,19 @@ module.exports=d=>{
   const info=async()=>{const o=await les();minnes();return o?JSON.stringify({paa:!!o.a}):''};
   /* ---------- Hvem som sender nå ---------- */
   const naa=async t=>{const L=navn(t),n=L.join();if(spiller())throw feil('spill');if(svar&&svar.n===n&&nå()-svar.t<5e4&&nå()>=svar.t)return svar.s;const g=gang,j=await kall('streams?first=100&'+spm('user_login',L));if(g!==gang)throw feil('mangler');
-    const S=(Array.isArray(j?.data)?j.data:[]).filter(x=>x?.type==='live'&&L.includes(x.user_login)&&tid(x.started_at));rutene=new Map(S.map(x=>[x.user_login,String(x.thumbnail_url)]));
+    const S=liste(j).filter(x=>x?.type==='live'&&L.includes(x.user_login)&&tid(x.started_at));rutene=new Map(S.map(x=>[x.user_login,String(x.thumbnail_url)]));
     const s=JSON.stringify({t:nå(),L:S.map(x=>({l:x.user_login,n:kort(x.user_name,40),sp:kort(x.game_name,80),T:kort(x.title,200),s:Number.isFinite(x.viewer_count)?x.viewer_count:0,fra:tid(x.started_at)}))});svar={n,t:nå(),s};return s};
   /* ---------- Når de pleier å sende ---------- */
   const varighet=x=>{const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(x||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0};
   const en=async u=>{
-    const[P,V]=await Promise.all([kall('schedule?first=10&broadcaster_id='+u.id),kall('videos?type=archive&first=30&user_id='+u.id)]),f=P?.data?.vacation,fri=f&&[tid(f.start_time),tid(f.end_time)||Infinity];
+    const[P,V]=await Promise.all([kall('schedule?first=10&broadcaster_id='+u.id),kall('videos?type=archive&first=30&user_id='+u.id)]);if(P&&!P.data)throw feil('svar');const f=P?.data?.vacation,fri=f&&[tid(f.start_time),tid(f.end_time)||Infinity];
     return{n:kort(u.display_name,40),id:u.id,plan:(Array.isArray(P?.data?.segments)?P.data.segments:[]).filter(x=>x&&!x.canceled_until&&tid(x.start_time)&&!(fri&&tid(x.start_time)>=fri[0]&&tid(x.start_time)<fri[1])).slice(0,5).map(x=>[tid(x.start_time),tid(x.end_time),kort(x.category?.name,80)]),
-      ferie:fri&&fri[0]<=nå()&&fri[1]>nå()?fri[1]===Infinity?1:fri[1]:0,for:(Array.isArray(V?.data)?V.data:[]).filter(x=>x?.type==='archive'&&tid(x.created_at)&&nå()-tid(x.created_at)<30*DOGN).map(x=>[tid(x.created_at),varighet(x.duration)]).filter(x=>x[1]>0)}};
-  // Høyst hver tredje time for hver, og én om gangen. Et navn som ikke finnes på Twitch, får svaret null.
-  const omFolk=async t=>{const L=navn(t);await minnes();const g=gang,mangler=L.filter(l=>!(nå()-(folk.get(l)?.t??-Infinity)<3*TIME));
-    if(mangler.length){const j=await kall('users?'+spm('login',mangler)),U=new Map((Array.isArray(j?.data)?j.data:[]).filter(u=>u&&/^\d{1,20}$/.test(u.id)).map(u=>[u.login,u]));
-      for(const l of mangler){const u=U.get(l),x=u?await en(u):null;if(g!==gang)throw feil('mangler');folk.set(l,{t:nå(),x,b:u?String(u.profile_image_url):''})}husk()}
-    return JSON.stringify(Object.fromEntries(L.map(l=>[l,folk.get(l)?.x??null])))};
+      ferie:fri&&fri[0]<=nå()&&fri[1]>nå()?fri[1]===Infinity?1:fri[1]:0,for:liste(V).filter(x=>x?.type==='archive'&&tid(x.created_at)&&nå()-tid(x.created_at)<30*DOGN).map(x=>[tid(x.created_at),varighet(x.duration)]).filter(x=>x[1]>0)}};
+  // Høyst hver tredje time for hver, og én om gangen. Et navn som ikke finnes på Twitch, får svaret null. Et som feiler, stopper ikke resten: det beholder det vi hadde, eller mangler i svaret.
+  const omFolk=async t=>{const L=navn(t);await minnes();const g=gang,mangler=L.filter(l=>!(nå()-(folk.get(l)?.t??-Infinity)<3*TIME));let galt=null,rad=0;
+    if(mangler.length){const j=await kall('users?'+spm('login',mangler)),U=new Map(liste(j).filter(u=>u&&/^\d{1,20}$/.test(u.id)).map(u=>[u.login,u]));
+      for(const l of mangler){const u=U.get(l);let x=null;try{x=u?await en(u):null}catch(e){if(g!==gang)throw feil('mangler');galt=e;if(!/svar$/.test(e.message)||++rad>2)break;continue}if(g!==gang)throw feil('mangler');rad=0;folk.set(l,{t:nå(),x,b:u?String(u.profile_image_url):''})}husk()}
+    const S=L.filter(l=>nå()-folk.get(l)?.t<3*TIME);if(galt&&!S.length)throw galt;return JSON.stringify(Object.fromEntries(S.map(l=>[l,folk.get(l).x])))};
   /* ---------- Bildene: bare fra bildetjeneren til Twitch. Bildene av sendingene ligger bare i minnet ---------- */
   const bilde=async(u,maks)=>{if(!u.startsWith(BILDE))return'';let r;try{r=await hent(u,{})}catch{return''}if(!r.ok)return'';const b=Buffer.from(await r.arrayBuffer());if(b.length>2e6)return'';const t=b.length<9?'':b.readUInt16BE(0)===0xffd8?'jpeg':b.readUInt32BE(0)===0x89504e47?'png':'';return t?(d.liten?.(b,maks)||`data:image/${t};base64,${b.toString('base64')}`):''};
   const medBilde=async(n,u,maks,alder)=>{const g=gang,h=bilder.get(n);if(h&&nå()-h.t<alder)return h.b;if(spiller()||!(await les())?.a)return h?.b||'';const b=await bilde(u,maks);if(g===gang&&b){bilder.set(n,{t:nå(),b});if(n[0]==='h')husk()}return b};
