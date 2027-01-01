@@ -18,7 +18,7 @@ function delMin(x,til=Infinity){
 const delSum=L=>add(L.map(x=>delMin(x)));
 // Timene til hvert spill, mest først.
 const perSpill=L=>{const M=new Map;for(const x of L)M.set(x.n,(M.get(x.n)||0)+delMin(x));return rank(M).filter(x=>x[1]>=.5)};
-const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth()===s.getMonth()?{day:'numeric'}:SH)}–${fmt(s,{day:'numeric',month:m.getMonth()===s.getMonth()?'long':'short',...(s.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})}`};
+const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth()===s.getMonth()?{day:'numeric'}:SH)}–${fmt(s,{day:'numeric',month:m.getMonth()===s.getMonth()?'long':'short',...medAar(s)})}`};
 const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':ukeSpenn(u)};
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function vanligUke(u,A){
@@ -60,7 +60,7 @@ function ukeRad(k,S,L,D,na,rek,pg,ramR){
   const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)>P(s)?P(e)-P(s):(Math.min(b,e)-Math.max(a,s))/864e3}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
   const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
   // Knappen for én ukedag ligger ved siden av raden, rett oppå navnet. En knapp inni en annen leses som én.
-  urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${ukedagV===null?`Only ${fmt(a,{weekday:'long'})}s`:'Every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})})}</small></b>`;
+  urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${ukedagV===null?`Only ${fmt(a,{weekday:'long'})}s`:'Every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...medAar(a)})}</small></b>`;
   if(!S.length&&slettet?.k!==k)return`<div class="urw" data-k="${k}"><div class="ur tomd" data-k="${k}">${navn}${linje}<span class="sg"></span><b>${I.length?`Until ${klok(Math.max(...I.map(x=>x.e)))}`:'No games'}</b></div>${urn}</div>`;
   const live=S.includes(pg)&&okLive(pg,sum);
   return`<div class="urw" data-k="${k}"><button class="ur" data-do="dag" data-id="${k}" data-k="${k}" aria-expanded="${op}">${navn}${linje}<span class="sg">${(SP.length>3?`<span class="m">+${SP.length-2}</span>`:'')+SP.slice(0,SP.length>3?2:3).map(n=>ico(n)).join('')}</span><b>${live||(S.length?dur(sum):'–')}</b>${ic('chevron-down')}</button>${urn}</div>${op?dagBoks(k,S,na,rek,new Set([...D].filter(d=>d[1].length).map(d=>d[0]))):''}`;
