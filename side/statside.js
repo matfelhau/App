@@ -45,7 +45,7 @@ function sttSider(n,G){
 const sttSted=(n,g)=>{const s=sttSider(n,alsRegn('games',n)).find(s=>s.grupper.some(x=>x.id===g));return s?.id?'/'+encodeURIComponent(s.id):''};
 // Timene er de samme som i listen til venstre og på Cards, også de fra før MAYA.
 function sttTopp(n,G){
-  const rad=(g,id)=>G.find(x=>x.id===g)?.rader.find(r=>r.id===id)?.v,S=stsSpill(),x=S.find(x=>x.n===n),L=[[sttTimer(x.m),'Hours played']];
+  const rad=(g,id)=>G.find(x=>x.id===g)?.rader.find(r=>r.id===id)?.v,S=stsSpill(),x=S.find(x=>x.n===n),L=[[sttTimer(x.m),foer(n)>=1?'In total':'Hours played']]; // «Hours played» i listen under er bare det MAYA har målt
   if(rad('okter','okter')>0){
     const a=rad('okter','apnet'),p=rad('prest','prest'),i=rad('prest','prest-igjen'),r=rad('vaner','rad');L.push([nf(rad('okter','okter')),'Sessions']);if(a>0)L.push([nf(a),'Times opened']);
     if(p!==undefined&&i!==undefined)L.push([`${nf(p)} of ${nf(p+i)}`,'Achievements']);if(L.length<4&&r>0)L.push([nf(r),'Days in a row']);
