@@ -94,6 +94,6 @@ document.addEventListener('submit',e=>{
   const ny=!r;inRed=null;if(loaded)save();draw();$('main').scrollTo(0,0);say(ny?`${inNavn(inAlle().at(-1))} is on the market.`:`${inNavn(r)} is saved.`);
 });
 addEventListener('hashchange',()=>{inRed=null});
-const IXDO={invelg:id=>{inValgt=id;inRed=null;fnSlutt();hnNull();mvis='x';draw();$('main').scrollTo(0,0)},intid:k=>{inTid=k;draw()},
+const IXDO={invelg:id=>{inValgt=id;inRed=null;fnSlutt();hnNull();mvis='x';draw();$('main').scrollTo(0,0)},intid:k=>{inTid=k;bljGli(draw)},
   inny:()=>{inRed={id:'',n:'',hv:false,V:new Set,q:''};mvis='x';draw();$('main').scrollTo(0,0);$('innavn')?.focus()},inendre:()=>{const r=inAlle().find(x=>x.id===inValgt);if(!r)return;inRed={id:r.id,n:r.n||'',hv:!!r.hv,V:new Set(inMed(r)),q:''};draw();$('main').scrollTo(0,0)},inavbryt:()=>{inRed=null;draw()},
   inslett:()=>{const r=inAlle().find(x=>x.id===inValgt);if(!r||!inUkjent(r)||klStopp())return;const g='ind:'+r.id,n=eier(g),p=naa(kurser(),g),solgt=n&&handle(g,-n)?handler().at(-1):null;r.b=true;inValgt='';undone=()=>{delete r.b;store.market=handler().filter(h=>h!==solgt)};undone.salg=!!solgt;if(loaded)save();draw();say(n?`${inNavn(r)} is closed. Your ${krAnt(n)} sold for ${mtFl(n*p)}.`:`${inNavn(r)} is closed.`,true)}};

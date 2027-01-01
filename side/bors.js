@@ -28,6 +28,7 @@ function bsRegn(K,g,R){
   const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1-(K.fra?.get(g)??0));if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
   return R.L.map(([a,b])=>{const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første){const x=f(+from(k),+from(pluss(k,1)));if(x)D.push(x)}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null});
 }
+const bsLapp=p=>p<1e3?p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):ett(p);
 // Tallet på aksen skjules når lappen med prisen nå ligger oppå det.
 const bsBak=(a,p)=>Math.abs(a-p)<7.5?' bak':'';
 const bsSkala=(lo,hi)=>{const v=hi-lo,st=[.05,.1,.2,.5,1,2,5,10,20,25,50,100,200,500].find(s=>(v+s*.3)/s<=4)||myTrinn((v)/3.7),A=Math.max(lo>=0?0:-Infinity,Math.floor((lo-st*.1)/st)*st);return[st,A,Math.max(A+st*2,Math.ceil((hi+st*.1)/st)*st)]};
@@ -44,7 +45,7 @@ function bsGraf(K,g,R,V){
   const sist=V.findLastIndex(Boolean),felt=V.map((x,i)=>{if(!x)return'';const D=new Map;for(const[t,,a,q]of H)if(t>=x.t0&&t<x.t1){const s=a<0?'You sold':'You bought',o=D.get(s)||{n:0,v:0};o.n+=Math.abs(a);o.v+=Math.abs(a)*q;D.set(s,o)}
     const tip=`${bsNaar(R,x)}\nPrice\t${ett(x.o)} to ${ett(x.c)}${[...D].map(([s,o])=>`\n${s}\t${krAnt(o.n)} at ${ett(o.v/o.n)}`).join('')}`;
     return`<div role="img" tabindex="${i===sist?0:-1}" class="col" style="left:${nf2((i+.5)*w)}%;width:${nf2(w)}%" data-tip="${esc(tip)}"></div>`}).join(''),prikker=H.map(([t,,a,q])=>{const i=V.findIndex(x=>x&&t>=x.t0&&t<x.t1);return i<0?'':`<i class="hpk ${a<0?'s':'b'}" data-p="${q}" style="left:${nf2((i+(t-V[i].t0)/(V[i].t1-V[i].t0))*w)}%;top:${nf2(Math.max(0,Math.min(100,y(q))))}%"></i>`}).join('');
-  return`<div class="bsg${strek?` blj ${ned?'n':''}`:''}" id="bsg" data-akse="${A},${Y}" ${bsFri?'data-fri="1"':''} style="--n:${n}">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl${bsBak(y(A+i*st),y(p))}" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lys}</svg><div class="bsl ${ned?'n':''}" style="top:${nf2(y(p))}%">${strek?`<i style="left:${nf2(Q.at(-1)[0])}%"></i>`:''}<b>${p<1e3?p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):ett(p)}</b></div>${felt}${prikker}${lvAnsikt(K,g,V,w,y)}${bsMerker(R)}</div>`;
+  return`<div class="bsg${strek?` blj ${ned?'n':''}`:''}" id="bsg" data-akse="${A},${Y}" ${bsFri?'data-fri="1"':''} style="--n:${n}">${Array.from({length:Math.round((Y-A)/st)+1},(_,i)=>`<div class="gl${bsBak(y(A+i*st),y(p))}" style="bottom:${nf2(i*st/(Y-A)*100)}%"><em>${nf(A+i*st,d)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lys}</svg><div class="bsl ${ned?'n':''}" style="top:${nf2(y(p))}%">${strek?`<i style="left:${nf2(Q.at(-1)[0])}%"></i>`:''}<b>${bsLapp(p)}</b></div>${felt}${prikker}${lvAnsikt(K,g,V,w,y)}${bsMerker(R)}</div>`;
 }
 /* ---------- To spill i samme kurs ---------- */
 function bsTo(K,g,h,R){
@@ -126,5 +127,5 @@ document.addEventListener('click',e=>{if(bsMeny&&e.target.isConnected&&!e.target
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-do=mkjop],[data-do=mselg]'))bsLaas={g:hnG,p:naa(kurser(),hnG),t:Date.now()}},true);
 const bsPris=(K,g)=>bsLaas?.g===g&&Date.now()-bsLaas.t<3e3&&Date.now()>=bsLaas.t?bsLaas.p:naa(K,g);
 addEventListener('hashchange',()=>{bsMeny=false;bsDra=null});
-const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);draw()},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},
+const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);bljGli(draw)},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},
   bssort:k=>{bsSort=bsSort.k===k?{k,o:-bsSort.o}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));draw()},bsflis:k=>{bsFlis=k==='1';bsMine=k==='2';draw()},bstid:k=>{bsTid=k;draw()}};
