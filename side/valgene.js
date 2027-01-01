@@ -21,7 +21,8 @@ function dagRader(k,S,rad,naa){
 // Er en hel side tom, står beskjeden midt på den, både bortover og nedover. En overskrift over den blir stående øverst.
 function midtTom(){
   const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches('.skjul,[hidden]')),s=S.length===1&&S[0].tagName==='SECTION'?S[0]:null,K=s?s.matches(T)?[s]:[...s.children].filter(e=>!e.matches('.t,.skjul,[hidden]')):[];
-  $('main').classList.toggle('midt',K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
+  const e=S.at(-1),sist=S.length>1&&e.tagName==='SECTION'&&e.lastElementChild?.matches('.tms')&&[...e.children].filter(x=>!x.matches('.skjul,[hidden]')).length===1;
+  $('main').classList.toggle('midt',sist||K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
 }
 const TMBANER='<svg class="tmsb" viewBox="-540 -290 1080 580" aria-hidden="true"><circle r="104"/><circle r="190"/><path d="M-181-58h.01M170 85h.01M74-73h.01"/></svg>';
 // Banene bak merket er bare pynt. Den ytterste vises når beskjeden har hele siden. Merket kommer inn én gang, i glInnSide.

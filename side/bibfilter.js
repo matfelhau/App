@@ -36,7 +36,7 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)r
 // Når ingenting passer, sier siden hva som er nærmest.
 function bfTomt(A){
   const M=bfMerker(),q=bsok.trim(),n=bfV.over&&M.length===1&&!q?[...A].sort((a,b)=>b.min-a.min)[0]:null;
-  return`<div class="bftom"><b>${n?`No games over ${fl(bfV.over,'hour')}`:'No games fit'}</b><p class="m">${n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.'}</p><button class="bt" data-do="bfnull">Show all</button></div>`;
+  return tomSide('search',n?`No games over ${fl(bfV.over,'hour')}`:'No games fit',n&&n.min>=1?`${esc(visX(n))} is closest, with ${n.min<600?dur(n.min):heleTimer(n.min)}.`:'Take away a filter to see more.','<button class="bt bk" data-do="bfnull">Show all</button>');
 }
 // Kommer du fra About, står kategorien eller utvikleren for seg selv over spillene, med veien tilbake.
 const bfLinje=()=>bfV.type||bfV.utv?`<div class="bfvei">${bfFra?`<button class="bt" data-do="omtilbake">${ic('arrow-left')}<span class="el">${esc(vis(bfFra))}</span></button>`:''}${bfMerker().filter(([k])=>['type','utv'].includes(k)).map(bfMerke).join('')}</div>`:'',bfMerke=([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`;

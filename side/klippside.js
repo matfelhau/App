@@ -44,7 +44,8 @@ function klippside(){
   oqTegnet=oqTegn();const lin=oqLinje(A),naa=OQ?oqNaa():'';
   if(bilde)return['Clips','',kn,`<div class="oqs">${naa}${lin}</div>${skjermside()}`];
   SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);
-  return['Clips','',kn,`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${clTom(A)}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
+  const tom=clTom(A);if(!naa&&!lin&&tom.startsWith('<div class="tms'))return['Clips','',kn,`<section class="oqs">${tom}</section>`];
+  return['Clips','',kn,`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${tom}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
 }
 /* ---------- Uten å tegne hele siden på nytt ---------- */
 const oqPaaSiden=()=>page==='clips'&&!clBilder()&&!!$('oqres');
