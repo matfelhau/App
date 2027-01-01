@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:51:35Z",
+ "updated": "2027-01-01T20:58:49Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Checking tonight's pages in the next version",
-   "updated": "2027-01-01T20:51:34Z",
+   "status": "waiting",
+   "doing": "New Team sketch with helpers is ready for an answer",
+   "updated": "2027-01-01T20:58:49Z",
    "log": [
+    [
+     "working",
+     "Checking tonight's pages in the next version",
+     "2027-01-01T20:51:34Z"
+    ],
     [
      "waiting",
      "New Team sketch with helpers is ready for an answer",
@@ -234,11 +239,6 @@
      "waiting",
      "The Codes page is ready for your choice",
      "2027-01-01T15:16:33Z"
-    ],
-    [
-     "idle",
-     "Checked the answers on Ideas. Nothing new today",
-     "2027-01-01T12:51:18Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
