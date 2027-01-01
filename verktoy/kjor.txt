@@ -1,5 +1,5 @@
-start395-app-test
-aisok-app-test
+sky-app-test
+stille-test
+svikt395-test
+minne395-test
 borte-app-test
-aichat-test
-logg395-test
