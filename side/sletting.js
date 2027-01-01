@@ -12,6 +12,7 @@ const SLETTIKKE=[
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
 const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altmulig-igar','altmulig-aiborte','altmulig-prosjektfarge','altmulig-mayamappe','altmulig-sist']);
 function tomVinduet(){
+  lySist=lyStum=null;lyApp={};try{localStorage.removeItem('altmulig-lysist')}catch{}
   // Ventende målinger skal ikke dukke opp i Windows etter sletting. Driftsmeldinger blir stående.
   oktNytt.clear();
   for(const [id,v] of vVent)if(['kort','okt','utfordring','ai','aispor','aigrense','torn'].includes(v.t))vVent.delete(id);
