@@ -1,7 +1,7 @@
 [
  {
   "v": "0.212.0",
-  "d": "2027-01-01T08:49Z",
+  "d": "2027-01-01T08:55Z",
   "n": [
    "Game Market: artists and songs you listen to are on the market too",
    "Clips: see the song that played under the video, and every song in a long session",
@@ -15,7 +15,7 @@
    "Empty pages look nicer, and the tabs in an AI project say what belongs there",
    "Music: songs with ft. and feat. count as the same song",
    "Online copies: large clips get through on a slow line",
-   "AI projects: Claude and Codex always ask before a task from the boss deletes something",
+   "AI projects: Claude and Codex ask before a task from the boss deletes something",
    "Recordings: character names in Silver Palace, Wuthering Waves and Brown Dust 2 are read better",
    "Start a chat on Team works in a project without chats"
   ]
