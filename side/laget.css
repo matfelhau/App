@@ -66,7 +66,7 @@
 #lagr .lt-lst span:nth-child(2){flex:1;min-width:0}
 #lagr .lt-lst b,#lagr .lt-tk b{display:block;font-weight:500;font-size:15px;line-height:20px}
 #lagr .lt-lst small,#lagr .lt-tk small{display:block;color:var(--mid);font-size:13.5px;line-height:18px}
-#lagr .lt-lst>button>svg{color:var(--mid)}
+#lagr .lt-lst>button>svg{color:var(--mid)}#lagr .lt-lst .lt-kl{width:36px;height:36px}#lagr .lt-lst .lt-kl>svg{width:20px!important;height:20px!important}
 #lagr .lt-te{position:relative;max-width:1040px;margin:0 auto}
 #lagr .lt-bk{width:280px;margin:0 auto;border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--edge),0 8px 26px #4b2bb01f}
 #lagr .lt-bk.lt-lys{box-shadow:0 0 0 2px #6a3ee0,0 8px 26px #4b2bb033}
