@@ -177,8 +177,8 @@ function lstFlytt(l,fra,til){if(til<0||til>=l.s.length||fra===til)return;const S
 const lstMenyFlytt=(l,i,til)=>{lstFlytt(l,i,til);const q=k=>document.querySelector(`[data-lstd="${k}"]`);(Math.abs(til-i)===1&&q(til)||q(i))?.focus({preventScroll:true})};
 // Drar du en av flere valgte sanger, går alle samlet, i den rekkefølgen de står. Plassen er mellomrommet du slipper i.
 function lstFlyttFlere(l,I,plass){
-  const V=new Set(I),S=l.s.filter((_,i)=>!V.has(i));S.splice(plass-I.filter(i=>i<plass).length,0,...I.map(i=>l.s[i]));if(S.every((x,i)=>x===l.s[i]))return;const før=l.s.map(lstNk);l.s=S;
-  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){const P=new Map(før.map((k,i)=>[k,i])),p=x=>P.get(lstNk(x))??1e9;q.s=[...q.s].sort((a,b)=>p(a)-p(b))}};save();draw();say(`${fl(I.length,'song')} moved.`,true);
+  const V=new Set(I),S=l.s.filter((_,i)=>!V.has(i));S.splice(plass-I.filter(i=>i<plass).length,0,...I.map(i=>l.s[i]));if(S.every((x,i)=>x===l.s[i]))return;const før=l.s;l.s=S;
+  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(q){/* Navnene kan ha kommet imens, så radene selv huskes. */const P=new Map(før.flatMap((x,i)=>[[x,i],[lstNk(x),i]])),p=x=>P.get(x)??P.get(lstNk(x))??1e9;q.s=[...q.s].sort((a,b)=>p(a)-p(b))}};save();draw();say(`${fl(I.length,'song')} moved.`,true);
 }
 const lstMaal=y=>{const R=[...document.querySelectorAll('.lstl>li')];let i=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(i<0)i=R.length;return{R,i}};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-lstd]');if(!b||e.button||!lstHer()||venterPåFil())return;const I=lvgHer();lstDra={fra:+b.dataset.lstd,med:I.length>1&&I.includes(+b.dataset.lstd)?I:null,y:e.clientY,nå:e.clientY,i:null};b.setPointerCapture(e.pointerId)});
