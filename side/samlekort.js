@@ -79,9 +79,9 @@ const KORTNAER=1500;let kortSer=null,kortRot;
 const kortBredde=b=>Math.max(200,Math.min(480,Math.ceil(b*devicePixelRatio*1.5/20)*20));
 function kortLag(x,W,naa){const e=document.createElement('canvas');e.width=W;e.height=Math.round(W*1.42);e.lite=W<600;if(e.lite&&kxKan(x))e.classList.add('kx');e.style.aspectRatio=`${W}/${e.height}`;e.tegnes=(b=0)=>{e.tegnet=true;tegn(x,e.lite&&b?kortBredde(b):W,naa,e)};kortTekst(e,x);return e}
 const kortSlipp=e=>{if(!e.tegnet)return;e.tegnet=false;e.kx=undefined;const w=e.width,h=e.height;e.width=1;e.height=1;e.width=w;e.height=h};
-// Å slippe et kort får siden til å males på nytt. Det gjøres derfor først når du ikke har rullet på en stund, noen få om gangen.
+// Å slippe et kort får siden til å males på nytt. Det gjøres derfor først når du ikke har rullet på en stund, noen få om gangen. Et kort som venter på å bli lagret, slippes etterpå. Ellers tegnes det på nytt neste gang.
 const KORTUT=new Set;let kortUtT=0;
-const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
+const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){if(KXLKO.has(e))continue;KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
 // Blir rutene større, tegnes kortene om, så de fortsatt er skarpe.
 const kortLite=e=>e.lite&&e.tegnet&&e.isConnected&&e.width<480&&$('main').contains(e)&&kortBredde(e.clientWidth)>e.width;
 addEventListener('resize',()=>{for(const{e}of KORT.values())if(kortLite(e)&&!KORTUT.has(e)){e.tegnet=false;KORTKO.add(e)}kortNeste()});
