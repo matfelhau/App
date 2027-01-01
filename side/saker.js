@@ -25,7 +25,7 @@ async function skBak(){
 }
 setTimeout(skBak,2e4);setInterval(skBak,3e5);
 const skHar=(x,m)=>x.merk.some(q=>q.toLowerCase()===m),skNaar=x=>x.lukket?`${x.pr===2?'Merged':x.pr||x.ikke?'Closed':'Fixed'} ${aySiden(x.slutt||x.endret)}`:`Opened ${aySiden(x.laget)}`;
-const skRad=x=>`<li><button data-do="sakapne" data-id="${x.nr}" aria-pressed="${skId===x.nr}"><small>#${x.nr}</small><b class="el">${esc(x.t)}</b>${x.lukket?'':x.ut?'<span class="ayp">Draft</span>':skHar(x,'fixing')?`<span class="ayp ay-jobb">${ic('git-branch')}Being fixed</span>`:skHar(x,'confirmed')?`<span class="ayp ay-ok">${ic('check')}Confirmed</span>`:x.merk[0]?`<span class="ayp">${esc(x.merk[0].slice(0,24))}</span>`:''}<time>${skNaar(x)}</time><span class="skn"${x.n>0?` role="img" aria-label="${fl(x.n,'reply','replies')}">${ic('message-circle')}${x.n}`:'>'}</span></button></li>`;
+const skRad=x=>`<li${gnISak(x)?' class="gns"':''}><button data-do="sakapne" data-id="${x.nr}" aria-pressed="${skId===x.nr}"><small>#${x.nr}</small><b class="el">${esc(x.t)}</b>${x.lukket?'':x.ut?'<span class="ayp">Draft</span>':skHar(x,'fixing')?`<span class="ayp ay-jobb">${ic('git-branch')}Being fixed</span>`:skHar(x,'confirmed')?`<span class="ayp ay-ok">${ic('check')}Confirmed</span>`:x.merk[0]?`<span class="ayp">${esc(x.merk[0].slice(0,24))}</span>`:''}${gnISak(x)?gnPrikk(1,'New'):''}<time>${skNaar(x)}</time><span class="skn"${x.n>0?` role="img" aria-label="${fl(x.n,'reply','replies')}">${ic('message-circle')}${x.n}`:'>'}</span></button></li>`;
 // Hva listen viser: saker eller pull requests. Valget huskes bare til MAYA lukkes.
 let skPull=false;const skType=D=>D.L.filter(x=>!x.pr===!skPull);
 function aySakFane(){
@@ -48,7 +48,7 @@ async function skInn(S,x){
 // Listen er hentet på nytt mens en sak er åpen. Er den endret, vises det nye.
 const skOppdater=async()=>{const S=skSak;if(!S?.D)return;S.x=SKD.get(S.r)?.L.find(x=>x.nr===S.nr)||S.x;if(!await skInn(S,'|lager').catch(()=>true)&&S===skSak)skInn(S,'').catch(()=>{})};
 async function skApne(nr,rep){
-  const v=rep?{r:rep}:skVelg();if(!v||rep&&skSak&&skSak.r===rep&&skSak.nr===+nr)return;const y=skY();if(!rep)skSti=[];else if(skSak)skSti=[...skSti.slice(-9),{S:skSak,y}];else skSti=acId?[{id:acId,y}]:[];nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;skSak={r,nr:skId,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
+  const v=rep?{r:rep}:skVelg();if(!v||rep&&skSak&&skSak.r===rep&&skSak.nr===+nr)return;const y=skY();if(!rep)skSti=[];else if(skSak)skSti=[...skSti.slice(-9),{S:skSak,y}];else skSti=acId?[{id:acId,y}]:[];nyLukk();npLukk();acLukk();skId=+nr;const r=v.r;if(r.toLowerCase()===ATREP&&gnSak(SKD.get(r)?.L.find(x=>x.nr===skId)))gnSett('issue-'+skId);skSak={r,nr:skId,x:SKD.get(r)?.L.find(x=>x.nr===skId)||null,D:null,feil:false};skTegn();$('skp').focus({preventScroll:true});draw();const S=skSak;
   if(!await skInn(S,'|lager'))try{await skInn(S,'')}catch{if(S===skSak){S.feil=true;skTegn()}}
 }
 // Ett steg tilbake, til samme sted i teksten.

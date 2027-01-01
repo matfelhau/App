@@ -14,7 +14,7 @@ function sistSkriv(){
 const sistTom=()=>{clearTimeout(sistT);sistT=0;sistD=new Map};
 // Når dataene er lest, settes det som manglet. Er noe ødelagt, hentes det som om det var første gang.
 function sistInn(){
-  const tekst=x=>typeof x==='string',tall=Number.isFinite,liste=(L,f)=>Array.isArray(L)&&L.every(f);
+  miSist();const tekst=x=>typeof x==='string',tall=Number.isFinite,liste=(L,f)=>Array.isArray(L)&&L.every(f);
   const gyldig={
     teamene:v=>liste(v.L,x=>Array.isArray(x)&&tekst(x[0])&&has(ATST,x[1])&&tekst(x[2])&&tall(x[3]))&&(v.J===undefined||liste(v.J,x=>Array.isArray(x)&&tekst(x[0])&&x.slice(1,4).every(tall)&&typeof x[4]==='boolean')),
     lagrene:v=>liste(v,x=>Array.isArray(x)&&tekst(x[0])&&tekst(x[1])&&SKRE.test(x[1])),
