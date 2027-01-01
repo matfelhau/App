@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T17:52:55Z",
+ "updated": "2027-01-01T17:56:27Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing an urgent fix for the AI boss",
-   "updated": "2027-01-01T17:22:47Z",
+   "status": "idle",
+   "doing": "Approved 0.214.1",
+   "updated": "2027-01-01T17:56:27Z",
+   "version": "0.214.1",
    "log": [
+    [
+     "working",
+     "Testing an urgent fix for the AI boss",
+     "2027-01-01T17:22:47Z"
+    ],
     [
      "idle",
      "Approved 0.214.0",
@@ -174,11 +180,6 @@
      "waiting",
      "All parts of the next version are checked, waiting for the finished build",
      "2027-01-01T09:54:47Z"
-    ],
-    [
-     "working",
-     "Testing many small fixes from Codex for 0.213.0",
-     "2027-01-01T09:51:08Z"
     ]
    ]
   },
