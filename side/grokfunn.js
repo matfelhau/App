@@ -25,7 +25,7 @@ const gkfSe=i=>{if(i.startsWith('g:')&&!gnErSett(i.slice(2)))gnSett(i.slice(2))}
 // Ba du om beskjed om noe Grok fant, og MAYA finner det selv etterpå, følger beskjeden med.
 function gkfFlytt(f){let endret=false;for(const i in f)if(i.startsWith('g:'))for(const n of gqSpill()){const x=gkfAlle(n).find(x=>x.i===i),y=x&&gkfHar(n).find(y=>y.y!=='o'&&gkfLik(x,y));if(y){f[y.i]??=f[i];delete f[i];endret=true;break}}return endret}
 /* ---------- Wishlist ---------- */
-const GKFBUTIKK={'gog.com':'GOG','store.epicgames.com':'Epic','epicgames.com':'Epic','humblebundle.com':'Humble','fanatical.com':'Fanatical','greenmangaming.com':'Green Man Gaming','xbox.com':'Xbox','microsoft.com':'Microsoft'},gkfVert=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},gkfButikk=u=>GKFBUTIKK[gkfVert(u)]||gkfVert(u);
+const GKFBUTIKK={'gog.com':'GOG','epicgames.com':'Epic','humblebundle.com':'Humble','fanatical.com':'Fanatical','greenmangaming.com':'Green Man Gaming','xbox.com':'Xbox','microsoft.com':'Microsoft'},gkfVert=u=>{try{return new URL(u).hostname.replace(/^(www|store)\./,'')}catch{return''}},gkfButikk=u=>GKFBUTIKK[gkfVert(u)]||gkfVert(u);
 const gkfKr=p=>{const m=/^(\d[\d\s.]*)(?:,(\d\d))?\s*(?:kr|nok)\b/i.exec(p);return m?+(m[1].replace(/\D/g,'')+(m[2]||'00')):null};
 // Prisen på Steam leser MAYA selv, så den er aldri et funn. Et annet sted må være billigere enn den.
 function gkfPris(x){
@@ -38,10 +38,10 @@ const gkfSyn=new Set;function gkfPaaSkjermen(){if(page!=='wishlist'||document.hi
 document.addEventListener('scroll',gkfPaaSkjermen,{capture:true,passive:true});
 addEventListener('hashchange',()=>{if(location.hash!=='#wishlist'&&gkfSyn.size){for(const i of gkfSyn)if(!gnErSett(i))gnSett(i);gkfSyn.clear()}});
 /* ---------- Prikken og «2 new» ---------- */
-const gkfPrikk=t=>`<i class="gnp" role="img" aria-label="${t}"></i>`,gkfTall=p=>p==='events'?gkfNye():p==='wishlist'?gkfPriser().length:0,gkfMerke=(...P)=>{const n=P.reduce((s,p)=>s+gkfTall(p),0);return n?gkfPrikk(`${nf(n)} new`):''};
+const gkfPrikk=t=>gnPrikk(1,t),gkfTall=p=>p==='events'?gkfNye():p==='wishlist'?gkfPriser().length:p==='ai'?gnSaker():0,gkfMerke=(...P)=>{const n=P.reduce((s,p)=>s+gkfTall(p),0);return n?gkfPrikk(`${nf(n)} new`):''};
 const gkfKnapp=(n,gjor)=>n?`<button class="gkfny" data-do="${gjor}">${nf(n)} new</button>`:'';
 // I et smalt vindu ligger menyen bak navnet på siden, så prikken står der når det nye er på en annen side.
-const gkfMob=()=>gkfMerke(...['events','wishlist'].filter(p=>p!==page));
+const gkfMob=()=>gkfMerke(...['events','wishlist','ai'].filter(p=>p!==page));
 const GKFDO={
   gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny);if(i)evlFram(i)},
   gkfpris:()=>{const V=new Set(gkfPriser().map(([,f])=>f.i));if(!V.size)return;const finn=()=>[...document.querySelectorAll('.gkflk')].find(e=>V.has(e.dataset.id));if(!finn()){olnAlle=true;draw()}const e=finn();if(!e)return;const i=e.dataset.id;gnSett(i);draw();const n=document.querySelector(`.gkflk[data-id="${CSS.escape(i)}"]`);n?.focus({preventScroll:true});n?.closest('.oln').scrollIntoView({block:'center',behavior:evlMyk()})},

@@ -157,7 +157,7 @@ for(const h of['pointerup','pointercancel'])document.addEventListener(h,()=>{if(
 /* ---------- Beskjed dagen før ---------- */
 function evlVarsle(){
   const f=store.evdato?.f;if(!own||demo||!loaded||!f||!Object.keys(f).length)return;const nå=Date.now(),A=new Map(evlAlle().map(x=>[x.i,x]));let endret=gkfFlytt(f);
-  for(const i in f){const x=A.get(i),t=x&&x[f[i]];if(!x){if(!i.startsWith('o:')&&evlL().some(y=>y.i===i))continue;delete f[i];endret=true;continue}if(!t||t-nå>864e5)continue;delete f[i];endret=true;
+  for(const i in f){const x=A.get(i),t=x&&x[f[i]];if(!x){if(!i.startsWith('o:')&&evlL().some(y=>y.i===i)||i.startsWith('g:')&&!GN.length)continue;delete f[i];endret=true;continue}if(!t||t-nå>864e5)continue;delete f[i];endret=true;
     if(t>nå)varsle('event',{id:'event'+i,T:`${x.n} ${evlVerb(x,t)} ${key(t)===key(nå)?'today':'tomorrow'}`,s:vis(x.g),n:x.g,k:['Show','#events'],kort:true})}
   if(endret){save();soft()}
 }
