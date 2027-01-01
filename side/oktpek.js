@@ -38,7 +38,7 @@ function oktMeny(e){
   const u=e.closest?.('.ukf>button,.uk>.t');if(!u||e.closest('[data-uspi]'))return null;const k=u.dataset.id||u.parentElement.dataset.uke,alle=v=>()=>{ukeKun='';const S=gameSess();for(let q=mandag(Date.now());S.length&&q>=mandag(S[0].s);q=pluss(q,-7))ukeOp.set(q,v);if(!v)apen='';draw()};
   return[['calendar','See the week',()=>UDO.uke(k)],null,['chevron-down','Expand all',alle(true)],['minus','Collapse all',alle(false)]];
 }
-function oktRett(x){oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag(x.s),true)}apen=key(x.s);oktMrk=oktId(x);if(erKort(x))korteVis=apen;RETTDO.rett(oktId(x))})}
+function oktRett(x){if(opnRett(x))return;oktTilDagen(x,()=>{if(oktV!=='mnd'){oktV='';ukeOp.set(mandag(x.s),true)}apen=key(x.s);oktMrk=oktId(x);if(erKort(x))korteVis=apen;RETTDO.rett(oktId(x))})}
 /* ---------- Boksene ved peking ---------- */
 function oktTitt(id,dag=''){
   const x=merkOkt(id);if(!x)return'';const N=nyttIOkta(x),R=[...(N.ramme?[`${N.ramme[0]} frame`]:[]),...(N.rekord?['Longest so far']:[]),...(eoPrest(x).length?[fl(eoPrest(x).length,'achievement')]:[]),...(x.k?[x.k]:[])];

@@ -1,6 +1,6 @@
 /* Siden for én økt: tallene, kvelden rundt, øktene i samme spill, det som sto åpent, prestasjoner og bilder, sammenligning og deling. Settes inn foran start.js av build.py. */
 // eoMot er økta du sammenligner med: '' (ingen), 'før', 'lengst' eller id-en til en annen. eoRad er 'siste' eller 'mnd', og eoDagen dagen der alt annet på PC-en er foldet ut.
-let eoMot='',eoVelg=false,eoRad='siste',eoDagen='';
+let eoMot='',eoRad='siste',eoDagen='';
 const eoAdr=x=>`okt/${x.s}/${encodeURIComponent(x.n)}`,eoGaa=x=>{if(x)location.hash=eoAdr(x)};
 function eoHer(){const[,s,...R]=location.hash.slice(1).split('/');let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return store.sess.findLast(x=>x.s===+s&&x.n===n&&catOf(n)==='Spill')}
 const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klokE(x)}`;
@@ -59,7 +59,7 @@ function eoSammen(x,t){
   const y=eoMot==='før'?t.forrige:eoMot==='lengst'?eoLengst(t,x):merkOkt(eoMot);if(!y||y===x||y.n!==x.n){eoMot='';return eoVanlig(x,t,eoBilder(x),pagar(x))}
   const u=eoTall(y),d=visMin(x.m)-visMin(y.m),navn=eoMot==='før'?'The session before':eoMot==='lengst'?'Your longest':'Another session',rad=(a,o,b,v)=>`<div><b class="${v>0?'up':''}">${a}</b><span class="m">${o}</span><b class="${v<0?'up':''}">${b}</b></div>`;
   const hode=(z,n)=>`<div><h3>${eoDagNavn(z)}</h3><span class="m">${n}</span></div>`,h=z=>dagTime(from(key(z.s)),z.s),fra=Math.floor(Math.min(h(x),h(y))),til=Math.ceil(Math.max(dagTime(from(key(x.s)),x.e),dagTime(from(key(y.s)),y.e))),linje=z=>{const a=from(key(z.s));return eoLinje([z],z,dagPunkt(a,fra),Math.max(z.e,dagPunkt(a,Math.max(fra+1,til))),eoPrest(z),true)};
-  return`<section>${hdr('Compare',d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than ${eoMot==='før'?'the session before':eoMot==='lengst'?'your longest session':'the other one'}`:'Just as long',`<div class="ctl"><div class="ss" role="group" aria-label="Compare with">${[['før','Session before',t.forrige],['lengst','Your longest',eoLengst(t,x)!==x]].map(([k,l,kan])=>`<button data-do="eomot" data-id="${k}" aria-pressed="${eoMot===k}" ${kan?'':sperret(l,k==='før'?'This was the first one':'This one is your longest')}>${l}</button>`).join('')}</div><span class="kalw eov"><button class="bt" id="eovelg" data-do="eovelg" aria-expanded="${eoVelg}">Pick another${ic('chevron-down')}</button>${eoVelg?`<div class="kal meny gvl" role="group" aria-label="Sessions">${[...t.E].reverse().filter(z=>z!==x).slice(0,60).map(z=>`<button data-do="eomot" data-id="${mid(z)}" aria-pressed="${z===y}"><i>${ic('check')}</i><b class="el">${eoDagNavn(z)}</b><span class="m">${dur(z.m)}</span></button>`).join('')}</div>`:''}</span></div>`)}
+  return`<section>${hdr('Compare',d?`${dur(Math.abs(d))} ${d>0?'longer':'shorter'} than ${eoMot==='før'?'the session before':eoMot==='lengst'?'your longest session':'the other one'}`:'Just as long',`<div class="ctl"><div class="ss" role="group" aria-label="Compare with">${[['før','Session before',t.forrige],['lengst','Your longest',eoLengst(t,x)!==x]].map(([k,l,kan])=>`<button data-do="eomot" data-id="${k}" aria-pressed="${eoMot===k}" ${kan?'':sperret(l,k==='før'?'This was the first one':'This one is your longest')}>${l}</button>`).join('')}</div><span class="bt sel eov"><select id="eovelg" aria-label="Pick another session"><button>Pick another</button>${[...t.E].reverse().filter(z=>z!==x).map(z=>`<option value="${mid(z)}" ${z===y?'selected':''}>${eoDagNavn(z)}<small>${dur(z.m)}</small></option>`).join('')}</select>${ic('chevron-down')}</span></div>`)}
   <div class="eoc"><div>${hode(x,'This session')}<span></span>${hode(y,navn)}</div>${rad(dur(x.m),'Length',dur(y.m),d)}${rad(plass(t.plassen),`Of ${fl(t.E.length,'session')}`,plass(u.plassen),u.plassen-t.plassen)}${rad(fsT(t.etter),'In the game by then',fsT(u.etter),0)}${rad(eoSiden(t),'Since the time before',eoSiden(u),0)}</div></section><div class="r lik"><section><h2>${fmt(x.s,{day:'numeric',month:'long'})}</h2>${linje(x)}</section><section><h2>${fmt(y.s,{day:'numeric',month:'long',...(key(y.s).startsWith(iAar())?{}:{year:'numeric'})})}</h2>${linje(y)}</section></div>`;
 }
 /* ---------- Del en økt i to ---------- */
@@ -83,9 +83,13 @@ function eoSkill(a,b,fra,til){
   for(const k of['e','m','b','mu','ap','k'])if(fra[k]===undefined)delete a[k];else a[k]=fra[k];
   store.sess.push(b);store.sess.sort((p,r)=>p.s-r.s);
 }
+// Merket begynner der du kom tilbake etter den lengste pausen. Uten en pause som deler økta i to, står det midt i. Svaret er minutter fra starten.
+function eoDelStart(x,T){
+  const B=opnPauser(x).map(([p,q])=>[q-p,Math.min(T-1,Math.floor((q-x.s)/6e4))]).filter(([,v])=>v>=1&&eoDeler(x,x.s+v*6e4).every(m=>m>=1)).sort((a,b)=>b[0]-a[0]);return B[0]?.[1]??Math.max(1,Math.round(T/2));
+}
 function eoDelVindu(x){
   const T=Math.floor((x.e-x.s)/6e4),til=v=>x.s+v*6e4;if(x.m<2||T<2)return say('This session is too short to split.');
-  $('dlg').innerHTML=`<form id="eod" class="eod" style="--q:${spillfarge(x.n)}"><h2>Split ${esc(vis(x.n))}</h2><p class="m">Drag the mark. Your hours stay the same.</p><input type="range" min="1" max="${T-1}" step="1" value="${Math.max(1,Math.round(T/2))}" aria-label="Where to split"><div class="eoe"><div><b></b><span class="m"></span></div><div><b></b><span class="m"></span></div></div><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Split</button></div></form>`;
+  $('dlg').innerHTML=`<form id="eod" class="eod" style="--q:${spillfarge(x.n)}"><h2>Split ${esc(vis(x.n))}</h2><p class="m">Drag the mark. Your hours stay the same.</p><input type="range" min="1" max="${T-1}" step="1" value="${eoDelStart(x,T)}" aria-label="Where to split"><div class="eoe"><div><b></b><span class="m"></span></div><div><b></b><span class="m"></span></div></div><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Split</button></div></form>`;
   const f=$('eod'),r=f.querySelector('input'),[a,b]=f.querySelectorAll('.eoe>div'),vis2=()=>{const t=til(+r.value),D=eoDeler(x,t);a.firstChild.textContent=`${klok(x.s)}–${klok(t)}`;b.firstChild.textContent=`${klok(t)}–${klokE(x)}`;a.lastChild.textContent=dur(D[0]);b.lastChild.textContent=dur(D[1]);r.style.setProperty('--p',(r.value-1)/Math.max(1,T-2)*100+'%');r.setAttribute('aria-valuetext',`${dur(D[0])} and ${dur(D[1])}`);f.querySelector('.bk').disabled=D[0]<1||D[1]<1};
   r.oninput=vis2;f.onsubmit=e=>{e.preventDefault();const t=til(+r.value);$('dlg').close();eoDelOkt(x,t)};vis2();if(!$('dlg').open)$('dlg').showModal();r.focus();
 }
@@ -100,9 +104,8 @@ function eoAlt(k){
   const L=rank(new Map(Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&!['Spill',HIDE].includes(catOf(n)))));if(!L.length)return'';const op=eoDagen===k;
   return`<button class="eod2" data-do="eoalt" data-id="${k}" aria-expanded="${op}">Everything that day<span class="m">${dur(add(L.map(a=>a[1])))} outside games</span>${ic('chevron-down')}</button>${op?`<div class="eox">${L.slice(0,8).map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<b class="el">${esc(vis(n))}</b>${bar(m/L[0][1]*100)}<span>${dur(m)}</span></div>`).join('')}<p>${L.length>8?`<span class="m">and ${fl(L.length-8,'more program','more programs')}. </span>`:''}<button class="lnk" data-do="eodag" data-id="${k}">Open on Overview</button></p></div>`:''}`;
 }
-document.addEventListener('click',e=>{if(eoVelg&&!e.target.closest?.('.eov')){eoVelg=false;draw()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eoVelg){eoVelg=false;draw();$('eovelg')?.focus()}});
-addEventListener('hashchange',()=>{eoMot='';eoVelg=false;eoDagen=''});
-const EODO={eogaa:id=>eoGaa(merkOkt(id)),eomot:k=>{eoMot=k;eoVelg=false;draw();document.querySelector('.eov button')?.closest('section').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},eovelg:()=>{eoVelg=!eoVelg;draw()},eorad:k=>{eoRad=k;draw()},
+document.addEventListener('change',e=>{if(e.target.id==='eovelg'){eoMot=e.target.value;draw()}});
+addEventListener('hashchange',()=>{eoMot='';eoDagen=''});
+const EODO={eogaa:id=>eoGaa(merkOkt(id)),eomot:k=>{eoMot=k;draw();document.querySelector('.eov button')?.closest('section').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},eorad:k=>{eoRad=k;draw()},
   eoalle:n=>OADO.asse(n),eoalt:k=>{eoDagen=eoDagen===k?'':k;draw()},eodag:k=>{heVis='';dagNull();dagV=k===key(Date.now())?'':k;location.hash='oversikt'},
   eomer:()=>{const x=eoHer(),r=trykket?.getBoundingClientRect?.()||{x:200,bottom:120};if(x)meny(oktValg(x),r.x,r.bottom+6)}};
