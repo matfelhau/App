@@ -22,10 +22,12 @@ const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].s
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
+    // Samtalen hentes samtidig med spørsmålene, ikke etter dem. Ellers står panelet tomt dobbelt så lenge.
+    les=id&&!playing()?acLes('aichat',id+(acAlle===id?'|alle':'')).then(d=>[d],e=>[null,e]):null;
   try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);aiOmstart=o.A&&typeof o.A==='object'?o.A:{};ncTa(o);beTa(o);
     const vis=JSON.stringify([acQ,[...acG],...(Object.keys(aiOmstart).length?[aiOmstart]:[]),...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
-    if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
+    if(les&&!playing()){const[d,nei]=await les;if(!d)throw nei;if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();const hook=async()=>{if(!acHook)acHook=(await acLes('aihook')).st};if(!acSpor(id).length&&aiKolId(id)==='vent')await hook();if(id!==acId)return;acEtterSvar();acTegn();await hook()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
 // Teksten går ut av feltet med en gang du sender, og står bare i samtalen. Kom den ikke fram, legges den tilbake i feltet, foran det du har begynt på siden.
@@ -111,11 +113,20 @@ const acKoen=()=>(acD?.koe||[]).filter(x=>x.st!=='tilbake'&&!(x.st==='styres'&&a
 async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr),videre=fmNeste();if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
   if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();if(s==='ok')videre($('acf'));acHent()}
 const acBobler=(S,fra)=>S.map(([a,t,n,kuttet],i)=>`<div class="acb ac-${a}"${fra===undefined?'':` data-i="${fra+i}"`}><small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the chat.</em>':''}</div>`).join('');
+// Bytter bare det som er nytt i samtalen. Det som står der fra før, røres ikke, så en bred tabell du har rullet i, og det som har fokus, blir stående når neste svar kommer.
+function acBytt(n,h){
+  const t=document.createElement('template');t.innerHTML=h;const G=[...n.childNodes],N=[...t.content.childNodes];let i=0,a=G.length,b=N.length;
+  while(i<a&&i<b&&G[i].isEqualNode(N[i]))i++;while(a>i&&b>i&&G[a-1].isEqualNode(N[b-1]))a--,b--;
+  const foer=G[a]||null;for(const x of G.slice(i,a))x.remove();for(const x of N.slice(i,b))n.insertBefore(x,foer);
+}
+// Nederst i samtalen? Da følger den med når det kommer mer, og når feltet under vokser.
+const acNede=R=>R.scrollHeight-R.scrollTop-R.clientHeight<60;
 function acTegn(){
-  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a chat');e.innerHTML='<header></header><div class="acr"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
-  const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;n.innerHTML=h;if(f?.do)[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
+  let e=$('aich');if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a chat');e.innerHTML='<header></header><div class="acr" style="overflow-anchor:none"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
+  const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;q==='.acr'?acBytt(n,h):n.innerHTML=h;if(f?.do&&!n.contains(document.activeElement))[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
+  const R=e.querySelector('.acr'),hoy=R.clientHeight,nede=!R.acH||acNede(R);
   D(':scope>header',`${ayHvem({id:acId})}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
-  const R=e.querySelector('.acr'),nede=!R.acH||acIgjen(R)<60,hoy=R.clientHeight,steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
+  const steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
   const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
    ${Q.map(acBoks).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the chat, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}${acKoen()}`);
@@ -125,7 +136,7 @@ function acTegn(){
   $('acf').readOnly=acSend;sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
   // Feltet tar av plassen til samtalen, så det rulles ned først når det står der. Ellers lå slutten av svaret bak feltet, og svaret ble aldri regnet som lest.
-  if(!acFunn){if(nede&&(ny||R.clientHeight<hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}
+  if(!acFunn){if(nede&&(ny||R.clientHeight!==hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}
   acMerk();acSiSvar(e,S,k,Q);
 }
 // En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.

@@ -54,9 +54,7 @@ const ABPAN=sipLag({valgt:()=>abPan,sett:id=>{abPan=id},rekke:()=>abRekke,aapen:
 /* ---------- Søk, sjanger og sortering ---------- */
 const abNytt=()=>{abVis=ABMER;bfHold()};
 // Et trykk på en sjanger, uansett hvor: biblioteket med den valgt, fra alt du har hørt. Tilbake går dit du var (huskFane i ramme.js).
-function abSjanger(g){muFane='muart';abPeriode();msPer='alt';msBak=0;abSj=g;abQ='';abPan='';abVis=ABMER;abRull=0;if(location.hash==='#musikk'){draw();faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='musikk'}
-// Kommer du tilbake fra en artist, står du der du var i biblioteket, og fra en spilleliste der du var blant listene.
-let abRull=0;addEventListener('hashchange',e=>{const fra=new URL(e.oldURL||location.href).hash,listene=()=>!!document.querySelector('.lstg');if(fra==='#musikk'&&(document.querySelector('.abv')||listene())){abRull=faRuller().scrollTop;return}const r=abRull;abRull=0;if(r&&location.hash==='#musikk'&&fra.startsWith('#musikk/'))setTimeout(()=>{if(abHer()||listene())faRuller().scrollTo({top:r,behavior:'instant'})});else if(fra.startsWith('#musikk/')&&location.hash.startsWith('#musikk/'))abRull=r});
+function abSjanger(g){muFane='muart';abPeriode();msPer='alt';msBak=0;abSj=g;abQ='';abPan='';abVis=ABMER;if(location.hash==='#musikk'){draw();faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='musikk'}
 const abFaneNk=()=>muFane==='muart'&&abSj?'muart~'+abSj:muFane;
 document.addEventListener('input',e=>{if(e.target.id!=='absok'||e.isComposing)return;abQ=e.target.value;abNytt()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='absok'&&abQ){e.preventDefault();abQ='';abNytt()}});

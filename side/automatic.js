@@ -64,7 +64,6 @@ function auSkjema(K){
     +spillene+`<div class="krsu" id="krsu">${auUke(K)}</div>`;
 }
 /* ---------- Vinduet ---------- */
-document.addEventListener('close',e=>{if(e.target.id==='dlg')e.target.style.margin=''},true); // Det samme vinduet brukes av resten av MAYA.
 function krVindu(){
   const K=kurser(),{v}=kr,liste=v==='r'||v==='h',tittel=v==='s'?`Sell when it ${kr.o.opp?'rises':'falls'}`:v==='f'?'Buy when it falls':v==='k'?AUTITTEL[kr.o.naar]:'',f=liste?'':auFeil(K);
   $('dlg').innerHTML=`<form id="krf"><div class="krh"><h2>${liste?'Automatic':`<button type="button" class="aub" data-do="auvis" data-id="r">Automatic</button><i>/</i>${tittel}`}</h2>${liste?`<div class="ss" role="group" aria-label="Automatic">${[['r','Rules'],['h','What it did']].map(([k,t])=>`<button type="button" data-do="auvis" data-id="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:''}</div>
@@ -118,7 +117,7 @@ document.addEventListener('submit',e=>{
   kr={v:'r'};if(loaded)save();draw();krTegn();
 });
 document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
-const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';$('dlg').style.margin='';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
+const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
   krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,fra:g,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
   krvelg:v=>{const[k,x]=v.split('|');if(!kr?.o)return;if(k==='e'&&(kr.o.e||'a')!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},kralle:v=>{if(!kr?.o)return;if(v)delete kr.o.n;else kr.o.n=kr.o.n||1;krTegn()},
