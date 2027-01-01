@@ -10,11 +10,13 @@ module.exports=d=>{
   // Hvor mye sjefen får bruke, per AI og på tvers av prosjektene: h prosent av hver grense spares til deg, og d oppgaver om dagen. f: fortsett av seg selv når grensen er nullstilt. N teller dagens oppgaver, og H er de den venter på deg for.
   const W={c:{h:20,d:10},x:{h:20,d:10}},B={f:true,dag:'',N:{c:0,x:0},H:{c:false,x:false}},STOPP={c:null,x:null},hel=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
   const teller=()=>{if(B.dag!==dagen()){B.dag=dagen();B.N={c:0,x:0}}return B.N};
-  try{const J=JSON.parse(fs.readFileSync(FIL,'utf8')),b=J.B;for(const o of J.P){const p=rens(o);if(p)P.set(p.w,p)}
+  // Er filen låst, er den ikke tom: da prøver vi igjen, og skriver ikke over den før den er lest. Er den skadet, tas den vare på ved siden av.
+  let ulest=false,bytta=new Set;const lesInn=()=>{let t;try{t=fs.readFileSync(FIL,'utf8')}catch(e){ulest=e.code!=='ENOENT';return}ulest=false;
+  try{const J=JSON.parse(t),b=J.B;for(const o of J.P){const p=rens(o);if(p&&!P.has(p.w))P.set(p.w,p)}
     if(b&&typeof b==='object'){for(const k in W){const w=b.W?.[k];if(hel(w?.h,0,90))W[k].h=w.h;if(hel(w?.d,1,50))W[k].d=w.d;B.H[k]=b.H?.[k]===true;if(hel(b.N?.[k],0,1e4))B.N[k]=b.N[k]}B.f=b.f!==false;B.dag=String(b.dag||'')}
     // Før 0.212.0 gjaldt taket ett prosjekt. Har du endret det, beholdes tallet, og dagens oppgaver telles fra det som skjedde i dag.
-    else{const M=J.P.map(o=>o?.maks).filter(n=>hel(n,1,50)&&n!==10);if(M.length)W.c.d=W.x.d=Math.max(...M);const t=new Date;t.setHours(0,0,0,0);teller();for(const p of P.values())for(const h of p.H)if(h.s==='oppgave'&&h.t>=+t&&h.id)B.N[h.id[0]]++}}catch{}
-  const lagre=()=>{const ut=[...P.values()].map(({w,k,mappe,paa,fra,id,G,dag,n,T,H,V,naa,S})=>({w,k,mappe,paa,fra,id,G,dag,n,T,H,V:k==='s'?[]:[...new Set([naa,S?.fra,...V].map(e=>e?.id).filter(Boolean))]}));fs.writeFileSync(FIL+'.tmp',JSON.stringify({P:ut,B:{W,...B}}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL)};
+    else{const M=J.P.map(o=>o?.maks).filter(n=>hel(n,1,50)&&n!==10);if(M.length)W.c.d=W.x.d=Math.max(...M);const t=new Date;t.setHours(0,0,0,0);teller();for(const p of P.values())for(const h of p.H)if(h.s==='oppgave'&&h.t>=+t&&h.id)B.N[h.id[0]]++}}catch{try{fs.copyFileSync(FIL,FIL+'.skadet')}catch{}}};lesInn();
+  const lagre=()=>{if(ulest)return;const ut=[...P.values()].map(({w,k,mappe,paa,fra,id,G,dag,n,T,H,V,naa,S})=>({w,k,mappe,paa,fra,id,G,dag,n,T,H,V:k==='s'?[]:[...new Set([naa,S?.fra,...V].map(e=>e?.id).filter(Boolean))]}));fs.writeFileSync(FIL+'.tmp',JSON.stringify({P:ut,B:{W,...B}}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL)};
   const skjedd=(p,s,id='')=>{p.H=[...p.H.slice(-59),{t:Date.now(),s,id}];lagre()},idag=p=>{if(p.dag!==dagen()){p.dag=dagen();p.n=0}return p.n};
   const lik=(a,b)=>{const n=x=>path.resolve(x).replace(/[\\/]+$/,''),r=d.win32?n(a).toLowerCase()===n(b).toLowerCase():n(a)===n(b);return r},inni=async(p,id)=>{const m=await A.mappe(id);return!!m&&lik(m,p.mappe)},erSjef=id=>[...P.values()].some(p=>p.id===id||p.G.includes(id));
   // Det som alltid er ditt valg. To lag: sjefen må selv si hva oppgaven rører ved (touches), og ordene her ser etter det samme. Ett treff er nok, og gjør bare at du blir spurt. Heller én gang for mye.
@@ -115,7 +117,9 @@ module.exports=d=>{
   const videre=()=>{for(const p of P.values())if(p.V.length&&['kvote','trykk'].includes(p.grunn)){p.grunn='';igjen(p,50)}};
   const bruk=()=>{const t=new Date;t.setHours(0,0,0,0);return JSON.stringify({W,f:B.f,N:teller(),H:B.H,S:STOPP,I:[...new Set([...P.values()].flatMap(p=>p.H.filter(h=>h.s==='oppgave'&&h.t>=+t&&h.id).map(h=>h.id)))]})};
   const settBruk=t=>{const o=JSON.parse(t);if(o.gjor==='fortsett'){if(typeof o.f!=='boolean')throw Error('EINVAL: go on');B.f=o.f;if(o.f)B.H={c:false,x:false}}else{if(!['c','x'].includes(o.k))throw Error('EINVAL: AI');
-      if(o.gjor==='videre')B.H[o.k]=false;else{if(!hel(o.h,0,90)||!hel(o.d,1,50))throw Error('EINVAL: limit');W[o.k]={h:o.h,d:o.d}}}lagre();videre();return'ok'};
+      if(o.gjor==='videre')B.H[o.k]=false;else{if(!hel(o.h,0,90)||!hel(o.d,1,50))throw Error('EINVAL: limit');W[o.k]={h:o.h,d:o.d};bytta.add(o.k)}}lagre();videre();return'ok'};
+  // Det du valgte mens filen var låst, står fortsatt etterpå.
+  if(ulest){const ur=setInterval(()=>{const V=JSON.stringify(W);lesInn();if(ulest)return;clearInterval(ur);for(const k of bytta)Object.assign(W[k],JSON.parse(V)[k]);lagre();for(const p of P.values())driv(p)},d.lesVent??2e3);ur.unref?.()}
   const start=setTimeout(()=>{for(const p of P.values())driv(p);seSky()},d.start??2e4);start.unref?.();
   return{LES:{'sjef:':vis,'sjefbruk:':bruk,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'sjefbruk:':settBruk,'prosjektkopi:':hentKopi},_:{seSky,lesValg,erDitt,P}};
 };
