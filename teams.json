@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:41:28Z",
+ "updated": "2027-01-01T06:42:26Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Music in Game Market goes to building",
-   "updated": "2027-01-01T06:34:33Z",
+   "status": "waiting",
+   "doing": "A sketch of a quiet project page is ready",
+   "updated": "2027-01-01T06:42:25Z",
    "log": [
+    [
+     "idle",
+     "Music in Game Market goes to building",
+     "2027-01-01T06:34:33Z"
+    ],
     [
      "waiting",
      "A sketch of music in Game Market is ready",
@@ -232,11 +237,6 @@
      "waiting",
      "Five views of the AI team are ready to choose from",
      "2027-01-01T03:38:30Z"
-    ],
-    [
-     "waiting",
-     "Sketch of an AI boss for a project is ready",
-     "2027-01-01T03:16:46Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
