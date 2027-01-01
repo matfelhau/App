@@ -7,8 +7,9 @@ function dlrGrupper(O,k){
   const M=new Map;for(const o of O){const x=k==='d'?o.dag:o.uke;if(!x||k==='u'&&x.slutt-Date.now()>=1728e5)continue;const t=k==='u'||gqValg(o.n).vet?x.slutt:0;M.has(t)||M.set(t,[]);M.get(t).push([o,x.ferdig])}
   const G=[...M].map(([t,L])=>({k,t,L}));return G.some(g=>g.L.some(x=>!x[1]))?G.sort((a,b)=>(a.t||Infinity)-(b.t||Infinity)):[];
 }
-function dlrRad(){
-  if(!loaded&&!demo||nxtS().over===false||oppRed)return'';const av=nxtAv();if(av.includes('daglig')&&av.includes('ukentlig'))return'';
+// På Next vises den også når Overview ikke viser det som trenger deg.
+function dlrRad(next=false){
+  if(!loaded&&!demo||!next&&(nxtS().over===false||oppRed))return'';const av=nxtAv();if(av.includes('daglig')&&av.includes('ukentlig'))return'';
   const O=gqOppgaver(),G=[...(av.includes('daglig')?[]:dlrGrupper(O,'d')),...(av.includes('ukentlig')?[]:dlrGrupper(O,'u'))];if(!G.length)return'';
   return`<section class="dlrad" aria-label="Dailies"><div class="dlrgr">${G.map(({k,t,L})=>{const T=t?`${k==='u'?'Weeklies reset':'Resets'} in ${gqOm(t-Date.now())}`:'';
     return`<div role="group" aria-label="${T||'Dailies'}"><h6>${T||'Dailies'}</h6><div>${L.map(([o,f])=>`<button class="${f?'gjort':''}" data-do="gqhak" data-id="${k}|${esc(o.n)}" aria-pressed="${f}" aria-label="${esc(vis(o.n))}, ${k==='u'?'weeklies':'dailies'}">${ico(o.n)}<span class="el">${esc(dlrNavn(o.n))}</span><i class="dlrok">${ic('check')}</i></button>`).join('')}</div></div>`}).join('')}</div></section>`;

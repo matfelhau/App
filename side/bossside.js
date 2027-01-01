@@ -6,7 +6,7 @@ const bossIkon=n=>n==='Coding'?ic('file-code'):n==='Music'?ic('music'):ico(n);
 const bossVenter='Your first hour on the PC this week starts the battle.';
 function bossRad(){
   const r=bossSjekk();if(!r)return{tt:'No boss yet',tom:bossVenter};
-  return{stort:bossNavnet(r.id),under:r.igjen?nf(Math.ceil(r.igjen))+' health left':'Beaten',graf:'',neste:r.igjen?'Boss card':'Next week',pst:100*(1-r.igjen/r.liv)};
+  return{stort:bossNavnet(r.id),under:r.igjen?nf(Math.ceil(r.igjen))+' health left':'Beaten',graf:`<div class="ufbo" style="background-image:var(--boss-${r.id}-${r.igjen/r.liv<=.5?'halv':'stor'})"></div>`,neste:r.igjen?'Boss card':'Next week',pst:100*(1-r.igjen/r.liv)};
 }
 function bossKort(x,stor=false){
   const t=x.slag?.[1];

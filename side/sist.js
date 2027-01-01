@@ -14,7 +14,16 @@ function sistSkriv(){
 const sistTom=()=>{clearTimeout(sistT);sistT=0;sistD=new Map};
 // Når dataene er lest, settes det som manglet. Er noe ødelagt, hentes det som om det var første gang.
 function sistInn(){
-  const inn=(k,mangler,f,maks)=>{if(!mangler)return;const v=sistTa(k,maks);if(v)try{f(v)}catch{sistGlem(k)}};
-  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('utenmappe',!IDEMAPPE.size,v=>{for(const w of v.w)IDEMAPPE.set(String(w),'')});inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});
-  inn('torn',!tnD&&tnHar!==false&&tnVent(),v=>{if(!(v.t>0)||!loggObj(v.b))throw 0;tnEst(v);tnD=v;tnSist=v.t;tnGml=true},1728e5);
+  miSist();const tekst=x=>typeof x==='string',tall=Number.isFinite,liste=(L,f)=>Array.isArray(L)&&L.every(f);
+  const gyldig={
+    teamene:v=>liste(v.L,x=>Array.isArray(x)&&tekst(x[0])&&has(ATST,x[1])&&tekst(x[2])&&tall(x[3]))&&(v.J===undefined||liste(v.J,x=>Array.isArray(x)&&tekst(x[0])&&x.slice(1,4).every(tall)&&typeof x[4]==='boolean')),
+    lagrene:v=>liste(v,x=>Array.isArray(x)&&tekst(x[0])&&tekst(x[1])&&SKRE.test(x[1])),
+    faste:v=>liste(v.L,x=>loggObj(x)&&tekst(x.id)&&x.id&&(x.k==='c'||x.k==='x'))&&loggObj(v.R)&&(v.feil===undefined||liste(v.feil,k=>k==='c'||k==='x')),
+    utenmappe:v=>liste(v.w,tekst),
+    gratis:v=>liste(v,x=>loggObj(x)&&tekst(x.n)&&tekst(x.id)&&tekst(x.u)&&tall(x.d)),
+    torn:v=>tall(v.t)&&v.t>0&&loggObj(v.b)&&Object.values(v.b).every(b=>b===null||liste(b,tall)&&b.length===5)&&[v.c,v.r,v.f,v.p].every(o=>o==null||loggObj(o))&&(!v.o||loggObj(v.o)&&liste(v.o.p,loggObj))
+  };
+  const inn=(k,mangler,f,maks)=>{if(!mangler)return;const v=sistTa(k,maks);if(v)try{if(!gyldig[k](v))return sistGlem(k);f(v)}catch{sistGlem(k)}};
+  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('utenmappe',!IDEMAPPE.size,v=>{for(const w of v.w)IDEMAPPE.set(w,'')});inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});
+  inn('torn',!tnD&&tnHar!==false&&tnVent(),v=>{tnEst(v);tnD=v;tnSist=v.t;tnGml=true},1728e5);
 }

@@ -1,5 +1,93 @@
 [
  {
+  "v": "0.211.0",
+  "d": "2027-01-01T06:29Z",
+  "n": [
+   "AI: a new Progress tab on the MAYA project shows what is being made, what is up to you, what comes next and what is out now",
+   "News that Grok finds shows up on Events, Wishlist and Issues, with a blue dot until you’ve seen it"
+  ],
+  "r": [
+   "Drafts, moved folders and other saved choices stay when another program holds the file for a moment",
+   "Clips: two equal clips show once",
+   "Delete everything: late answers no longer bring back pictures, Steam hours or artists"
+  ]
+ },
+ {
+  "v": "0.210.0",
+  "d": "2027-01-01T05:41Z",
+  "n": [
+   "AI projects: pick Claude or Codex as the boss of a project. The boss reads the answer when a chat is done and sends the next task, and you’re only asked when you’re needed. It’s off until you choose a boss",
+   "AI projects: a new Team tab shows everyone at work in a wheel, a circle or a tree",
+   "Cards: see your six best cards from 2026 until 7 January",
+   "Next: tick off dailies right on the page",
+   "Arcade: a picture of the boss, and five places on the road in World"
+  ],
+  "r": [
+   "Graphs show a week or a month that isn’t over as a dotted line",
+   "Library: Finished and Not installed have a full row each",
+   "Next: Coming up is at the bottom",
+   "The top of the page for a game you follow no longer runs out of space"
+  ]
+ },
+ {
+  "v": "0.209.0",
+  "d": "2027-01-01T04:28Z",
+  "n": [
+   "New chat: pick Both to ask Claude and Codex at once. You see the two answers next to each other and go on with one",
+   "Answer a question from Claude or Codex right from the Windows notification",
+   "Honkai: Star Rail: MAYA reads the Affinitive Eidolon and shows it on the page for the character"
+  ],
+  "r": [
+   "An AI chat that has stopped no longer asks for your attention. Choose what you hear about in Settings, Notifications",
+   "A question you answer in the Claude Code window goes away in MAYA too",
+   "Compare: the tabs stay in place when you change month",
+   "Dates show the year only when they are far away",
+   "Cards, Frames: the pin no longer covers the name"
+  ]
+ },
+ {
+  "v": "0.208.0",
+  "d": "2027-01-01T03:47Z",
+  "n": [
+   "Stats: see both the time you played a game and the time it was open, in Most played and on the page for a game"
+  ],
+  "r": [
+   "MAYA uses less memory for the saved game pictures"
+  ]
+ },
+ {
+  "v": "0.207.0",
+  "d": "2027-01-01T02:41Z",
+  "n": [
+   "Brown Dust 2: MAYA reads missions, pulls, costumes, characters and teams from your recordings, with its own page under Stats",
+   "Daily run: take a game out of the run and put it back later",
+   "HoYoPlay now opens on the game you picked. You still press Start yourself"
+  ],
+  "r": [
+   "Road and Cards: finished cards and icons are ready as soon as you open the page",
+   "If MAYA takes a while to start, a small spinner next to the title shows that it is working, also in small windows",
+   "Habits: the hint stays when you move with the arrow keys or Tab",
+   "Recordings: no internet no longer counts as a failed try at reading one",
+   "Turn backups back on after deleting your time, and the first copy comes the same day"
+  ]
+ },
+ {
+  "v": "0.206.0",
+  "d": "2027-01-01T02:28Z",
+  "n": [],
+  "r": [
+   "Cloud storage: MAYA connects to Backblaze after the key is accepted, and the form tells you what is missing in a key"
+  ]
+ },
+ {
+  "v": "0.205.0",
+  "d": "2027-01-01T01:36Z",
+  "n": [],
+  "r": [
+   "Music: songs no longer count while the sound is off, either for the music app or for the whole PC"
+  ]
+ },
+ {
   "v": "0.204.0",
   "d": "2026-12-31T19:51Z",
   "n": [],

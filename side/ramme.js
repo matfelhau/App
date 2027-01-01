@@ -8,7 +8,7 @@ function sti(){
   if(page==='spill')return sideNavn?[P('spill'),komHer()?[FANENAVN.ko,'spill','ko']:[FANENAVN.bib,'spill','bib'],[visX(medNavn(sideNavn))]]:[P('spill'),[FANENAVN[spillFane()]]];
   if(page==='pc-tid'&&pcProg())return[[...P('pc-tid'),'pcover'],[vis(pcProg())]];
   if(page==='pc-tid'&&pcFane!=='pcover')return[[...P('pc-tid'),'pcover'],[PCFANER[pcFane]]];
-  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aprNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
+  if(page==='ai'){const id=aiHer(),r=id&&AINAA?.L.find(r=>r.id===id);return beT()?[[...P('ai'),'ainaa'],['Two answers']]:id?[[...P('ai'),'ainaa'],[r?.tit?r.tit.length>26?r.tit.slice(0,25).trimEnd()+'…':r.tit:'Session']]:aiFane==='ainaa'?[P('ai')]:aiFane==='aipro'&&aiValgt?[[...P('ai'),'ainaa'],[AIFANER.aipro[0],'ai','aipro'],[aprNavn(aiValgt==='?'?'':aiValgt)]]:[[...P('ai'),'ainaa'],[AIFANER[aiFane][0]]]}
   if(page==='musikk'){const{a,hva,n}=muAdr(),l=lstHer();return l?[[...P('musikk'),'muover'],[MUFANER.mulister,'musikk','mulister'],[l.n]]:a?[[...P('musikk'),'muover'],...(hva?[[artNavnet(a),artAdr(a).slice(1)],[n]]:[[MUFANER.muart,'musikk','muart'],[artNavnet(a)]])]:muFane==='muover'?[P('musikk')]:[[...P('musikk'),'muover'],[MUFANER[muFane]]]}
   return page==='challenges'&&fane!=='alt'?[[...P('challenges'),'alt'],[UTFNAVN[fane]]]:[P(page)];
 }
@@ -29,7 +29,7 @@ function likGjor(a,b){
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
 function huskFane(){
-  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
+  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f.split('~')[0])){const[m,...g]=f.split('~'),v=g.join('~');if(aiFane===m&&aiValgt===v)return;if(v||AIMENY.includes(m)){aiFane=m;aiValgt=v}else aprInn(m)}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else if(f.startsWith('cm-')){if(cmVis===f.slice(3))return;cmVis=f.slice(3)}else if(f.startsWith('pq-')){if(pqVis===f.slice(3))return;pqVis=f.slice(3)}else return;if(samme)draw()});
@@ -37,7 +37,7 @@ function tegnSti(){
   huskFane();
   const S=sti();
   // Toppen har ingen vei. Den står foran navnet på siden (vei.js), og her bare for skjermlesere.
-  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(undTittel()?.[0]||S.at(-1)[0])}"><span class="el">${(u=>u?`<i class="mobover">${esc(u[1])} / </i>`:'')(undTittel())}${esc(undTittel()?.[0]||S.at(-1)[0])}</span>${ic('chevron-down')}</button>`:`<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
+  menySett($('where'),menyForm()==='mob'?`<button id="mobk" data-do="mobmeny" aria-expanded="${mobApen}" aria-label="Menu, ${esc(undTittel()?.[0]||S.at(-1)[0])}"><span class="el">${(u=>u?`<i class="mobover">${esc(u[1])} / </i>`:'')(undTittel())}${esc(undTittel()?.[0]||S.at(-1)[0])}</span>${gkfMob()}${ic('chevron-down')}</button>`:`<nav class="skjul" aria-label="You are here">${S.map(([n],i)=>i===S.length-1?`<b>${esc(n)}</b>`:`<span>${esc(n)}</span>`).join('')}</nav>`);
 }
 // Alt og pil, og knappene på siden av musa, går fram og tilbake som i en nettleser.
 document.addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!/^Arrow(Left|Right)$/.test(e.key)||$('dlg').open||e.target.closest?.('input,textarea,select,[contenteditable],[aria-keyshortcuts*="Alt+Arrow"]'))return;e.preventDefault();e.key==='ArrowLeft'?history.back():history.forward()});
@@ -45,7 +45,7 @@ for(const h of['mousedown','mouseup'])document.addEventListener(h,e=>{if(e.butto
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 // Tiden i dag for et spill i menyen, skrevet likt enten det er åpent eller ikke. Klokka med sekunder står bare på Overview.
-const menyTid=(åpent,m)=>kortTid(m)||(åpent?'Just started':'Not today');
+const menyTid=(åpent,m)=>(m>=1?dur(m):'')||(åpent?'Just started':'Not today');
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
 const menyTall={
   // Skjermbilder du ikke har sett ennå.
@@ -61,7 +61,7 @@ function menySpill(){const SK=skjulteNavn(),G=aapentSpill(),V=new Set,L=[];for(c
 function tegnMeny(){
   const F=menyForm(),kol=F==='liste',bred=F==='fliser'||F==='mob',app=$('app');app.dataset.meny=F;if(bred&&F!=='mob'&&underApen)app.dataset.under='';else delete app.dataset.under;
   undKom(tkHer());const her=menySide(),k=kol?tegnKolonner():(tkRydd(),''),spilt=page==='spill'&&sideNavn&&undSpill();
-  const lenke=([p,n,i])=>`<div class="ml"${F==='fliser'?` style="--fk:${FFARGE[p]||'var(--acc)'}"`:''}><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&spilt)?'aria-current="page"':''}>${ic(i)}<span>${n}</span><small>${loaded||demo?menyTall[p]?.()||'':''}</small></a>${p==='spill'&&bred?`<button data-do="under" data-nk="under" aria-expanded="${underApen}" aria-label="Pages in Games">${ic('chevron-down')}</button>`:''}</div>${p==='spill'&&underApen&&bred?`<div class="mu2">${Object.entries(FANENAVN).map(([k,t])=>`<button data-do="undertil" data-id="${k}" data-nk="u-${k}" ${page==='spill'&&!sideNavn&&spillFane()===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`:''}`;
+  const lenke=([p,n,i])=>`<div class="ml"${F==='fliser'?` style="--fk:${FFARGE[p]||'var(--acc)'}"`:''}><a href="#${p}" data-nk="${p}" ${her===p&&!(p==='spill'&&spilt)?'aria-current="page"':''}>${ic(i)}<span>${n}</span>${gkfMerke(p)}<small>${loaded||demo?menyTall[p]?.()||'':''}</small></a>${p==='spill'&&bred?`<button data-do="under" data-nk="under" aria-expanded="${underApen}" aria-label="Pages in Games">${ic('chevron-down')}</button>`:''}</div>${p==='spill'&&underApen&&bred?`<div class="mu2">${Object.entries(FANENAVN).map(([k,t])=>`<button data-do="undertil" data-id="${k}" data-nk="u-${k}" ${page==='spill'&&!sideNavn&&spillFane()===k?'aria-current="page"':''}>${t}</button>`).join('')}</div>`:''}`;
   if(F==='mob')menySett($('nav'),[...TKDELER.flatMap(d=>tkSider(d[0])),PAGES.at(-1)].map(p=>undRad(p,{tall:loaded||demo?menyTall[p[0]]?.()||'':'',merk:!(p[0]==='spill'&&spilt)})).join(''));else if(!kol)menySett($('nav'),menySider().map(lenke).join('')+`<div class="ml"><button data-do="mermeny" data-nk="mer" aria-haspopup="menu" ${menyForm()==='topp'&&menySide()==='clips'?'aria-current="page"':''}>${ic('ellipsis')}<span>More</span></button></div>`);
   const G=aapentSpill(),L=menySpill(),her2=page==='spill'&&sideNavn?likt(medNavn(sideNavn).m||sideNavn):'';
   menySett($('minespill'),(!kol||k==='spille')&&(L.length||planIdag())?`<h6>Your games</h6>${menyPlan(F==='ikoner')}${L.filter(n=>n!==planIdag()).map(n=>{const m=mins(0,'a:'+n);return`<a href="${sideAdr(sideFor(medNavn(n)))}" data-nk="s-${esc(n)}" ${F==='ikoner'?`data-tip="${esc(vis(n))}" `:`data-spill="${esc(n)}" `}${likt(n)===her2?'aria-current="page"':''}>${kol?`<span class="tki">${spillIko(medNavn(n))}${G?.n===n?'<i class="gaar" role="img" aria-label="Running"></i>':''}</span><span class="tks"><b class="el">${esc(vis(n))}</b><small>${menyTid(G?.n===n,m)}</small></span>`:`${spillIko(medNavn(n))}<span class="el">${esc(vis(n))}</span><small>${G?.n===n?`<i class="gaar" role="img" aria-label="Running"></i>${menyTid(true,m)}`:kortTid(m)}</small>`}</a>`}).join('')}`:'');

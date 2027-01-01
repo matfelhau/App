@@ -16,15 +16,31 @@ const apne=async(d,nu,w=1400)=>{const p=await(await b.newContext({viewport:{widt
 const trykk=async(p,s)=>{await p.evaluate(s=>document.querySelector(s).click(),s);await p.clock.runFor(200)},marked=async(p,v)=>{await p.evaluate(()=>location.hash='challenges');await new Promise(r=>setTimeout(r,60));await p.clock.runFor(300);await p.e(`fane='market';mvis='${v}';draw();1`);await p.clock.runFor(200)},t=(p,s)=>p.textContent(s).then(x=>x.replace(/[\u00a0\u202f]/g,' '));
 
 
-const HIST="(()=>{const K=kurser(),D=ldrTavle(K),n=K.get('Alfa').length,dag=i=>key(dayAt(n-1-i));return{torn:Object.fromEntries((K.get('Torn')||[]).map((p,i)=>[dag(i),p])),pris:Object.fromEntries([...K].filter(([g])=>g!=='Torn'&&!g.startsWith('ind:')).map(([g,P])=>[g,Object.fromEntries(P.map((p,i)=>[dag(i),p]))])),ldr:Object.fromEntries(D.L.slice(1).map(o=>[o.n,Object.fromEntries(o.V.map((p,i)=>[dag(i+n-o.V.length),p]))])),nk:JSON.stringify(store.nykurs)}})()";
+const HIST="(()=>{const K=kurser(),D=ldrTavle(K),n=K.get('Alfa').length,dag=i=>key(dayAt(n-1-i));return{fra:key(dayAt(ldrFra())),torn:Object.fromEntries((K.get('Torn')||[]).map((p,i)=>[dag(i),p])),pris:Object.fromEntries([...K].filter(([g])=>g!=='Torn'&&!g.startsWith('ind:')).map(([g,P])=>[g,Object.fromEntries(P.map((p,i)=>[dag(i),p]))])),ldr:Object.fromEntries(D.L.slice(1).map(o=>[o.n,Object.fromEntries(o.V.map((p,i)=>[dag(i+n-o.V.length),p]))])),nk:JSON.stringify(store.nykurs)}})()";
 const FK='2026-11-22',mk=(til,o={},m=()=>50)=>{const d=data(til,{...o,torn:{}});Object.assign(d.nykurs,{o:FK,kd:FK,t:FK});d.apps.Torn={c:'Spill'};for(const k in d.days)d.days[k].a.Torn=m(k);return d};
 const les=async(d,t)=>{const p=await apne(d,t),r=await p.e(HIST);await p.context().close();return r};
-const avvik=(a,b,før)=>{const ut=[];for(const k in a)for(const d in a[k])if(d<før&&b[k]&&d in b[k]&&Math.abs(a[k][d]-b[k][d])>1e-6){ut.push([k,d,a[k][d],b[k][d]]);break}return ut};
+const avvik=(a,b,før,fra='')=>{
+ const ut=[];
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+  const x=a[k]||{},y=b[k]||{};
+  for(const d of new Set([...Object.keys(x),...Object.keys(y)]))if(d>=fra&&d<før&&!(Math.abs(x[d]-y[d])<=1e-6)){ut.push([k,d,x[d],y[d]]);break}
+ }
+ return ut;
+};
+
+{
+ const d=pl(D0,-10),a={A:{[d]:55}};
+ ok('en manglende dag gir avvik',avvik(a,{A:{}},D0).length===1);
+ ok('en manglende serie gir avvik',avvik(a,{},D0).length===1);
+ ok('også om dagen mangler i første rekke',avvik({A:{}},a,D0).length===1);
+ ok('utenfor felles tidsrom teller ikke',!avvik(a,{},D0,pl(d,1)).length);
+}
 
 const plussD=(s,til)=>{const n=mk(til,{});for(const k in n.days)if(!s.days[k]){s.days[k]=n.days[k];s.sess.push(...n.sess.filter(x=>new Date(x.s+36e5).toISOString().slice(0,10)===k))}return s};
 const kjede=async(nt,D)=>{const U={};let s=mk('2026-12-20');for(const N of['2026-12-20',...D]){s=plussD(s,N);if(nt===N)s.notert={...s.notert,Torn:N};const p=await apne(s,T(N,'20:00'));U[N]=await p.e(HIST);s=await p.e('store');s=JSON.parse(JSON.stringify(s));await p.context().close()}return U};
 const D=['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05','2027-01-11'];
 const [B,...R]=await Promise.all([kjede('',D),...['2026-12-31','2027-01-01','2027-01-03','2027-01-05'].map(n=>kjede(n,D))]);
-[B,...R].forEach((U,r)=>{const nt=['uten','2026-12-31','2027-01-01','2027-01-03','2027-01-05'][r];for(let i=1;i<D.length;i++){const a=U[D[i-1]],b=U[D[i]],l=avvik(a.ldr,b.ldr,D[i-1]),p=avvik(a.pris,b.pris,D[i-1]),t=avvik({T:a.torn},{T:b.torn},D[i-1]);ok(nt+' til '+D[i]+': fortiden står',!l.length&&!p.length&&!t.length,[t,l.slice(0,3),p.slice(0,3)])}
- if(r)for(const N of D){const l=avvik(B[N].ldr,U[N].ldr,nt),p=avvik(B[N].pris,U[N].pris,nt);ok(nt+' '+N+': som uten Torn før den kom',!l.length&&!p.length,[l.slice(0,3),p.slice(0,3)])}});
+// På noteringsdagen får Torn en ny serie med startpriser også bakover i tid. Bare fra da av har begge målingene den.
+[B,...R].forEach((U,r)=>{const nt=['uten','2026-12-31','2027-01-01','2027-01-03','2027-01-05'][r];for(let i=1;i<D.length;i++){const a=U[D[i-1]],b=U[D[i]],l=avvik(a.ldr,b.ldr,D[i-1],b.fra),p=avvik(a.pris,b.pris,D[i-1]),t=avvik({T:a.torn},{T:b.torn},D[i-1],nt===D[i]?nt:"");ok(nt+' til '+D[i]+': fortiden står',!l.length&&!p.length&&!t.length,[t,l.slice(0,3),p.slice(0,3)])}
+ if(r)for(const N of D){const l=avvik(B[N].ldr,U[N].ldr,nt,[B[N].fra,U[N].fra].sort()[1]),p=avvik(B[N].pris,U[N].pris,nt);ok(nt+' '+N+': som uten Torn før den kom',!l.length&&!p.length,[l.slice(0,3),p.slice(0,3)])}});
 ok('ingen feil på siden',!errs.length,errs);console.log(pass,'ok',feil,'feil');await b.close();process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,11 @@
-// node side/alle.js [--changed] [--jobs N] [--del 2/6] [navn ...]
+// node side/alle.js [--changed] [--jobs N] [--del 2/6] [--dato 2027-02-28] [navn ...]
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync,spawn}=require('node:child_process');
 const rot=path.dirname(__dirname),win=process.platform==='win32',start=Date.now();
+// Prøvene legger siden i mappen for midlertidige filer. Skriften til MAYA ligger klar ved siden av, så teksten er like bred her som i appen, på alle maskiner.
+const BASE=fs.mkdtempSync(path.join(os.tmpdir(),'alle-')),TMP=path.join(BASE,'t');
+for(const m of[BASE,TMP]){const til=path.join(m,'program/src/web');fs.mkdirSync(til,{recursive:true});fs.copyFileSync(path.join(rot,'program/src/web/geist.woff2'),path.join(til,'geist.woff2'))}
+process.on('exit',()=>{try{fs.rmSync(BASE,{recursive:true,force:true,maxRetries:3})}catch{}});
 const tid=t=>((Date.now()-t)/1000).toFixed(1)+' s';
 function velg(){
   const ord=[];let endret=false,del=null,jobber=Math.max(1,Math.min(4,os.availableParallelism()-1));
@@ -12,6 +16,9 @@ function velg(){
       jobber=Number(process.argv[++i]);if(!Number.isSafeInteger(jobber)||jobber<1)throw Error('--jobs trenger et positivt heltall');
     }else if(s==='--del'){
       del=/^(\d+)\/(\d+)$/.exec(process.argv[++i])?.slice(1).map(Number);if(!del||!del[0]||del[0]>del[1])throw Error('--del trenger for eksempel 2/6');
+    }else if(s==='--dato'){
+      const d=process.argv[++i];if(!/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(d))throw Error('--dato trenger for eksempel 2027-02-28');
+      process.env.PROVEDATO=d;process.env.NODE_OPTIONS=`${process.env.NODE_OPTIONS||''} --require ${JSON.stringify(path.join(__dirname,'provedato.js').replaceAll('\\','/'))}`.trim()
     }else if(s.startsWith('-'))throw Error('Ukjent valg '+s);
     else ord.push(s.toLowerCase());
   }
@@ -29,7 +36,7 @@ function velg(){
 }
 function prøv(f){
   return new Promise(ferdig=>{
-    const t=Date.now(),p=spawn(process.execPath,[path.join(__dirname,f)],{cwd:rot,detached:!win,stdio:['ignore','pipe','pipe']});
+    const t=Date.now(),p=spawn(process.execPath,[path.join(__dirname,f)],{cwd:rot,env:{...process.env,TMPDIR:TMP,TEMP:TMP,TMP},detached:!win,stdio:['ignore','pipe','pipe']});
     let ut='',stopp=false,vakt,sist=0;
     for(const r of [p.stdout,p.stderr])r.setEncoding('utf8').on('data',s=>{ut+=s;if(!stopp)vent()});
     p.on('error',e=>ut+=e.message);

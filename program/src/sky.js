@@ -8,9 +8,23 @@ module.exports=d=>{
   let D={bok:'',bid:'',tak:10,kam:false,opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0,usikker:false},okt=null,gang=0,vent=[],full=0,naa=null;
   // Det brukeren endrer mens noe lastes opp, gjelder med en gang: frakobling, kameraet, stjernen og taket. naa={k: nøkkelen i opp, c: bryteren}.
   const bryt=vil=>{if(naa&&vil(naa.k))naa.c.abort()};
-  try{const x=JSON.parse(fs.readFileSync(FIL,'utf8'));if(x&&typeof x==='object')D={...D,...x,opp:x.opp||{},halv:x.halv||{}}}catch{}
+  let lest=false;
+  const lesValg=()=>{
+    if(lest)return;
+    let t;
+    for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
+      if(e.code==='ENOENT'){lest=true;return}
+      if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
+    }
+    let x;try{x=JSON.parse(t)}catch{}
+    if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
+    else D={...D,...x,opp:x.opp||{},halv:x.halv||{}};
+    lest=true;
+    if(RETTES.includes(D.feil))D.neste=0
+  };
   // Feil brukeren retter hos Backblaze. MAYA spør igjen ved start og høyst hver time, og da logges det inn på nytt og bøtta sjekkes før noe sendes.
-  const RETTES=['aapen','lov','bok'];if(RETTES.includes(D.feil))D.neste=0;
+  const RETTES=['aapen','lov','bok'];
   const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('sky.json: '+e.message)}};
   const har=()=>fs.existsSync(NOKKEL),feil=k=>Object.assign(Error('SKY: '+k),{sky:k}),iVente=(t,maks)=>{const n=t-Date.now();return n>0&&n<=maks};
   // Det som er halvveis, betaler man også for. Det regnes med til det er ferdig eller avbrutt.
@@ -24,7 +38,8 @@ module.exports=d=>{
   async function hent(u,o,stopp,ms=6e4){
     let r;try{r=await d.fetch(adresse(u),{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');throw e.sky?e:feil('nett')}
     let j={};try{j=await r.json()}catch{if(r.ok)throw feil('nett')}if(r.ok)return j;
-    const k=String(j?.code||'');logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}`);
+    const k=String(j?.code||'');// Forklaringen fra tjenesten tas med uten ord med tall i, for de kan være fra nøkkelen eller bøtta.
+    logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}${typeof j?.message==='string'&&j.message?': '+j.message.replace(/[^\s]*\d[^\s]*/g,'#').replace(/[^\w\s#=.,-]/g,'').slice(0,120):''}`);
     throw Object.assign(/cap_exceeded/.test(k)?feil('tak'):r.status===401&&/unauthorized/.test(k)||r.status===403?feil('lov'):r.status===401?feil('utlopt'):feil('nett'),{status:r.status,kode:k})}
   async function logginn(n,stopp){
     let j;try{j=await hent('https://api.backblazeb2.com/b2api/v4/b2_authorize_account',{method:'GET',headers:{authorization:'Basic '+Buffer.from(n.join(':')).toString('base64')}},stopp)}catch(e){throw e.status===401||e.status===400?feil('nokkel'):e}
@@ -49,7 +64,7 @@ module.exports=d=>{
   /* ---------- Hva som skal opp ---------- */
   // Klipp med stjerne først, så resten av klippene, så øktene med stjerne. De nyeste først i hver gruppe.
   const rang=x=>x.type==='klipp'?x.hold?0:1:2,skal=x=>x.type==='klipp'||x.type==='okt'&&x.hold,filer=x=>[['f',x.f],...(D.kam&&x.k?[['k',x.k]]:[])];
-  async function finn(){
+  async function finn(){lesValg();
     vent=[];full=0;if(!har()){return[]}
     if(['nokkel','laast'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
     const L=opptak.liste(),finnes=new Set(L.filter(skal).map(x=>x.id)),ut=[];let ledig=D.tak*GB*.99-brukt();
@@ -90,14 +105,14 @@ module.exports=d=>{
   // Først når Backblaze svarer med samme størrelse, regnes filen som kopiert.
   const ferdig=(n,r,navn,b,flere=false)=>{if(!r.fileId||+r.contentLength!==b)throw feil('nett');delete D.halv[n];D.opp[n]=[navn,r.fileId,b];D.usikker=flere;lagre();logg(`copied ${n.split('|')[0]}, ${(b/1e6).toFixed(0)} MB`);si()};
   /* ---------- Fra Settings og Clips ---------- */
-  const settNokkel=async t=>{
+  const settNokkel=async t=>{lesValg();
     if(!t){gang++;bryt(()=>true);okt=null;laas.slett(NOKKEL);D={...D,bok:'',bid:'',opp:{},halv:{},andre:0,lest:0,feil:'',neste:0,forsok:0};lagre();vent=[];full=0;si();d.runde?.();return true}
     let n;try{n=JSON.parse(t)}catch{}if(!Array.isArray(n)||!n.every(s=>typeof s==='string')||!gyldig(JSON.stringify(n)))throw feil('form');if(!await laas.kan())throw feil('kryptering');
-    const o=await logginn(n),g=++gang;bryt(()=>true);const gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;throw e}if(g!==gang)throw feil('nett');
+    const o=await logginn(n),g=++gang;bryt(()=>true);const gml=okt;okt=o;let b;try{b=await privat()}catch(e){okt=gml;/* Nøkkelen er godtatt, og nettet virker. */throw e.sky==='nett'&&e.status?feil('svar'):e}if(g!==gang)throw feil('nett');
     if(!await laas.lagre(NOKKEL,JSON.stringify(n)))throw feil('nett');if(D.bid!==o.bid)Object.assign(D,{opp:{},halv:{},andre:0});Object.assign(D,{bok:b.bucketName,bid:o.bid,lest:0,feil:'',neste:0,forsok:0});lagre();
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
-  const slett=async t=>{for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
-  const valg=t=>{const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
-  return{LES:{'sky:':()=>status()},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',finn,kjor}};
+  const slett=async t=>{lesValg();for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
+  const valg=t=>{lesValg();const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
+  return{LES:{'sky:':()=>{lesValg();return status()}},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',finn,kjor:(...a)=>{lesValg();return kjor(...a)}}};
 };

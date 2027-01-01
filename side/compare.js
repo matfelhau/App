@@ -10,9 +10,10 @@ const parLikt=(a,b)=>a.length===b.length&&a.every(n=>b.includes(n)),parHer=V=>(s
 // Par med et spill som er skjult eller borte, vises ikke før spillet er tilbake.
 const parSynlige=()=>{if(!store.par?.length)return[];const fins=hvFinnes();return store.par.filter(p=>p.n.every(fins))};
 /* ---------- Regningen ---------- */
-// Summen dag for dag for hvert spill, fra den første dagen ett av dem ble spilt. Ledelsen teller som byttet når den nye lederen kommer minst en time foran.
+// Summen dag for dag for hvert spill, fra den første dagen ett av dem ble spilt. Timene fra før MAYA er med fra start, så summen til slutt er den samme som øverst på siden. Ledelsen teller som byttet når den nye lederen kommer minst en time foran.
+const hvFoer=n=>{let m=0;for(let k=Math.max(0,age());k>=0;k--)m+=mins(k,toFilter(n));m=hvTall(n).m-m;return m<1?0:m};
 function ledelse(N,fra=''){
-  const F=N.map(forsteDag).filter(Boolean).sort();if(!F.length)return null;const k0=-until(F[0]<fra?fra:F[0]),S=N.map(()=>0),D=N.map(()=>[]),foran=N.map(()=>0),bytter=[];let leder=-1,start=-1,ny=-1;
+  const F=N.map(forsteDag).filter(Boolean).sort();if(!F.length)return null;const k0=-until(F[0]<fra?fra:F[0]),S=N.map(n=>fra?0:hvFoer(n)),D=N.map(()=>[]),foran=N.map(()=>0),bytter=[];let leder=-1,start=-1,ny=-1;
   for(let k=k0;k>=0;k--){const i=k0-k;N.forEach((n,j)=>{S[j]+=mins(k,toFilter(n));D[j].push(S[j])});
     const top=Math.max(...S),L=S.map((v,j)=>top-v<1?j:-1).filter(j=>j>=0);if(L.length>1){ny=-1;continue}const j=L[0];foran[j]++;
     if(j===leder){ny=-1;continue}if(ny!==j){ny=j;start=i}const nest=Math.max(...S.filter((_,q)=>q!==j));if(top-nest>=60){if(leder>=0)bytter.push({i:start,j});leder=j;ny=-1}}
@@ -60,7 +61,7 @@ function cmLedet(V,F){
   return`<section>${hdr('Who was ahead',L.bytter.length?`Changed ${L.bytter.length===1?'once':L.bytter.length===2?'twice':L.bytter.length+' times'}`:'',`<div class="ss" role="group" aria-label="Show">${[['l','Lead'],['t','Totals']].map(([k,t])=>`<button data-do="cmled" data-id="${k}" aria-pressed="${cmLed===k}">${t}</button>`).join('')}</div>`)}${lead?'':toNokkel(V,F)}
   <div class="tog lin cml ${lead?'fors':''}">${streker.map(v=>`<div class="gl ${v?'':'null'}" style="bottom:auto;top:${y(v)}%"><em>${akse(v)}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lead?`<clipPath id="cmo"><rect x="0" y="-5" width="100" height="${y(0)+5}"/></clipPath><clipPath id="cmn"><rect x="0" y="${y(0)}" width="100" height="110"/></clipPath>${['cmo','cmn'].map((k,q)=>`<g clip-path="url(#${k})"><path class="fl" style="fill:${F[q]}" d="${bane(d)}L100 ${y(0)}L0 ${y(0)}Z"/><path class="c" style="stroke:${F[q]}" d="${bane(d)}"/></g>`).join('')}`:V.map((_,q)=>`<path class="c" style="stroke:${F[q]}" d="${bane(L.D[q])}"/>`).join('')}</svg>
   ${B.map((b,q)=>`<i class="cmv" tabindex="0" role="img" aria-label="${hvE(V[b.j])} passed ${dato(b.i)}" data-cmsn="${L.k0-b.i}|${b.j}" style="left:${x(b.i)}%;--c:${F[b.j]}"></i>${vis.includes(q)?`<span class="cmw ${x(b.i)>78?'h':''}" style="left:${x(b.i)}%">${hvIko(V[b.j])}<span><b class="el">${hvE(V[b.j])}</b><small class="m">Passed ${dato(b.i,{month:'short'})}</small></span></span>`:''}`).join('')}
-  ${I.map((i,q)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/Math.max(1,I.length-1)}%" data-tip="${esc(`${i===n-1?'Today':dato(i)}\n${hvTip(V[0])}\t${dur(L.D[0][i])}\n${hvTip(V[1])}\t${dur(L.D[1][i])}\n${Math.abs(d[i])<1?'Level':`${hvNavn(V[d[i]>0?0:1])} ahead by\t${dur(Math.abs(d[i]))}`}`)}">${(I.length-1-q)%steg?'':`<s>${i===n-1?'Today':fmt(dayAt(L.k0-i),SH)}</s>`}</div>`).join('')}</div></section>`;
+  ${I.map((i,q)=>`<div class="col" tabindex="0" role="img" style="left:${x(i)}%;width:${100/Math.max(1,I.length-1)}%" data-tip="${esc(`${i===n-1?'Today':dato(i)}\n${hvTip(V[0])}\t${dur(L.D[0][i])}\n${hvTip(V[1])}\t${dur(L.D[1][i])}\n${Math.abs(d[i])<1?'Level':`${hvNavn(V[d[i]>0?0:1])} ahead by\t${dur(Math.abs(d[i]))}`}`)}">${(I.length-1-q)%steg?'':`<s>${i===n-1?'Today':fmt(dayAt(L.k0-i),n>330?{month:'short',year:'numeric'}:SH)}</s>`}</div>`).join('')}</div></section>`;
 }
 /* ---------- Tabellen for tre og fire ---------- */
 function cmTabell(V,F,X,T7,TA){
@@ -69,8 +70,17 @@ function cmTabell(V,F,X,T7,TA){
   return`<section class="cmtb"><table><thead><tr><th scope="col"><label><input type="checkbox" class="sw" id="cmdiff" aria-label="Show differences" ${cmDiff?'checked':''}><span>${cmDiff?`Difference from ${hvE(V[0])}`:'Show differences'}</span></label></th>${V.map(n=>`<th scope="col"><span>${hvIko(n)}<span class="el">${hvE(n)}</span></span></th>`).join('')}</tr></thead><tbody>${R.map(([n,L,f])=>{const top=Math.max(...L),en=top>0&&L.filter(x=>x===top).length===1;return`<tr><th scope="row">${n}</th>${L.map((v,i)=>{const m=en&&v===top;return`<td>${cmDiff&&i?`<span class="${v>L[0]?'cmpl':'m'}">${forskj(v,L[0],f)}</span>`:`<span class="${m&&!cmDiff||cmDiff?'cmb1':''}">${f(v)}</span>${m&&!cmDiff?`<i style="background:${F[i]}" role="img" aria-label="Most"></i>`:''}`}</td>`}).join('')}</tr>`}).join('')}</tbody></table></section>`;
 }
 /* ---------- To måneder ---------- */
+// Måneden slik den står i et valg. Boksene er like brede, bredt nok til det lengste navnet, så ingenting ved siden av flytter seg når du velger en annen.
+const mndNavn=m=>fmt(from(m+'-01'),{month:'long',...(m.slice(0,4)===iAar()?{}:{year:'numeric'})});let mndB=['',0];
+function mndBredde(L){
+  const T=L.map(mndNavn),nok=T.join('|')+document.fonts.check('13.5px Geist');
+  if(mndB[0]!==nok){const c=document.createElement('canvas').getContext('2d');c.font='13.5px Geist,"Segoe UI",system-ui,sans-serif';mndB=[nok,Math.ceil(Math.max(0,...T.map(t=>c.measureText(t).width)))]}return mndB[1];
+}
+const mndAlle=()=>{const nå=key(Date.now()).slice(0,7),alder=age(),først=alder<0?nå:key(dayAt(alder)).slice(0,7),L=[];for(let m=nå;m>=først;m=mndFlytt(m,-1))L.push(m);return L};
+// Plassen raden med valg kan trenge i hodet: det bredeste spillet, «vs» og to måneder. Da avgjør vinduet hvor tett fanene står, ikke hva du har valgt.
+const cmRad=()=>{const L=mndAlle();return L.length<2?0:368+2*mndBredde(L)};
 function cmMaaneder(){
-  const nå=key(Date.now()),alder=age(),først=alder<0?nå.slice(0,7):key(dayAt(alder)).slice(0,7),L=[];for(let m=nå.slice(0,7);m>=først;m=mndFlytt(m,-1))L.push(m);
+  const nå=key(Date.now()),alder=age(),L=mndAlle();
   if(L.length<2)return['Added up day by day','',`<section>${tomSide('calendar','Two months are needed','Come back next month, and you can compare it with this one.')}</section>`];
   const n=cmG&&hvFinnes()(cmG)?cmG:ALLE,okt=hvOkt(n),f=toFilter(n);let[A,B]=cmM;if(!L.includes(B))B=L[0];if(!L.includes(A)||A===B)A=L[Math.min(L.length-1,L.indexOf(B)+1)];if(A===B)A=L[L.indexOf(B)-1];cmM=[A,B];
   // Måneden som ikke er ferdig, måles mot de samme dagene i den andre. Er begge ferdige, er hele måneden med.
@@ -78,7 +88,7 @@ function cmMaaneder(){
   // Dagene som er målt av de som sammenlignes. Måneden MAYA begynte i, har færre, og er ingen av dem målt, sies det ikke hvem som har mest.
   const målt=(m,q)=>Math.max(0,q-Math.max(0,-until(m+'-01')-Math.max(0,alder))),ma=målt(A,na),mb=målt(B,nb),kan=ma>0&&mb>0,tall=(m,q)=>{const k=-until(m+'-01');return toTall(n,k,k-q+1,true)},TB=tall(B,nb),TA=tall(A,na),far=n===ALLE?'var(--acc)':hvFarge(n),grå='light-dark(#a0a0aa,#7d7d88)',d=v=>v>=1?dur(v):'–';
   const top=Math.max(60,a.at(-1),b.at(-1)),st=[30,60,120,300,600,1200,3000,6000].find(s=>top/s<=5)||12000,Y=Math.ceil(top/st)*st,x=i=>i/(X-1)*100,y=m=>100-m/Y*100,bane=L=>'M'+L.map((m,i)=>`${x(i).toFixed(2)} ${y(m).toFixed(2)}`).join('L');
-  const valg=(i,v)=>`<span class="bt sel"><i class="cmq" style="background:${i?far:grå}"></i><select id="cmm${i}" aria-label="${i?'Month':'Compared with'}"><button><selectedcontent></selectedcontent></button>${L.map(m=>{const k=-until(m+'-01');return`<option value="${m}" ${m===v?'selected':''}>${fmt(from(m+'-01'),{month:'long',...(m.slice(0,4)===nå.slice(0,4)?{}:{year:'numeric'})})}<small>${d(span(k,Math.max(0,k-dager(m)+1),f))}</small></option>`}).join('')}</select>${ic('chevron-down')}</span>`;
+  const valg=(i,v)=>`<span class="bt sel"><i class="cmq" style="background:${i?far:grå}"></i><select id="cmm${i}" style="width:${mndBredde(L)+41}px" aria-label="${i?'Month':'Compared with'}"><button><selectedcontent></selectedcontent></button>${L.map(m=>{const k=-until(m+'-01');return`<option value="${m}" ${m===v?'selected':''}>${mndNavn(m)}<small>${d(span(k,Math.max(0,k-dager(m)+1),f))}</small></option>`}).join('')}</select>${ic('chevron-down')}</span>`;
   const spill=`<span class="bt sel medspill">${hvIko(n)}<select id="cmg" aria-label="What to compare"><button><selectedcontent></selectedcontent></button><option value="" ${n===ALLE?'selected':''}>All games</option>${hvLag(n)?`<option value="${esc(n)}" selected>${hvE(n)}</option>`:''}${toNavn().map(q=>`<option value="${esc(q)}" ${q===n?'selected':''}>${hvE(q)}</option>`).join('')}${hvAndre([ALLE],n)}</select>${ic('chevron-down')}</span>`,T=[far,grå];
   return[`${hvNavn(n)}, ${halv?`the first ${fl(lik,'day')} of each month`:'the whole of each month'}`,spill+valg(1,B)+'<span class="m">vs</span>'+valg(0,A),
   `<div class="tkr">${cmKort(okt?'Played':'Time',TB.m,TA.m,d,T)}${cmKort(okt?'Days played':'Days used',TB.d,TA.d,nf,T)}${okt?cmKort('Longest session',TB.l,TA.l,d,T)+cmKort('Average session',TB.s,TA.s,d,T):cmKort('Biggest day',TB.st,TA.st,d,T)+cmKort('Per day',TB.m/Math.max(1,mb),TA.m/Math.max(1,ma),d,T)}</div>

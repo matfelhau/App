@@ -21,13 +21,15 @@ function stsMnd(D,L,dag,f){let M=null,maalt;return()=>{if(!M){M=stsSamlet(L,dag)
 const stsRekord=(x,f,k,n)=>x&&f(x)>0?[f(x),{k:k(x),...(n?{n:n(x)}:{})}]:0;
 /* ---------- Time ---------- */
 const stsUker=D=>{const U=new Map;for(const d of D){const u=mandag(+from(d.k));U.set(u,(U.get(u)||0)+d.m)}return[...U]};
+// Hvor lenge spillet var åpent denne uka, når det også sto åpent bak noe annet.
+const stsAapent=(n,m)=>{const x=bareAapent(n,-until(stsUke()),0);return x>=AAPENTMIN?{naar:{tekst:`Open ${dur(m+x)} this week`}}:{}};
 function stsTid(n,D){
   const u=stsUke(),idag=key(Date.now()),siden=D[0]?.k,U=D.filter(d=>d.k>=u),sum=L=>add(L.map(d=>d.m)),tot=sum(D),f=n?foer(n):add(Object.keys(store.foer||{}).filter(x=>catOf(x)==='Spill').map(foer)),R=[];
   const dag=d=>d.k,mnd=f=>stsMnd(D,D,dag,f),helg=L=>{const s=sum(L);return s>=1?sum(L.filter(d=>[0,6].includes(from(d.k).getDay())))/s*100:null},snitt=L=>L.length?sum(L)/L.length:null;
   if(tot>=1){
     // Snittet går over hele dager, så dagen i dag er ikke med.
     const H=D.filter(d=>d.k<idag),P=D.filter(d=>d.m>=1),topp=stsStoerst(D,d=>d.m),W=stsStoerst(stsUker(D),w=>w[1]),del=(m,L)=>{const s=sum(L);return s>=1?m/s*100:null};
-    R.push({id:'timer',navn:'Hours played',v:tot,f:'tid',uke:sum(U),pluss:true,siden,mnd:mnd(sum)});
+    R.push({id:'timer',navn:'Hours played',v:tot,f:'tid',uke:sum(U),pluss:true,siden,mnd:mnd(sum),...(n?stsAapent(n,sum(U)):{})});
     if(n){const A=stsDager('');R.push({id:'andel',navn:'Share of your gaming',v:del(tot,A),f:'pst',uke:del(sum(U),A.filter(d=>d.k>=u))??undefined,siden,mnd:()=>{const M=stsSamlet(D,dag),N=stsSamlet(A,dag);return stsMaaneder(siden,m=>del(sum(M.get(m)||[]),N.get(m)||[]))}})}
     else R.push({id:'snitt',navn:'Average day',v:snitt(H),f:'tid',uke:snitt(U.filter(d=>d.k<idag))??undefined,siden,mnd:()=>{const M=stsSamlet(H,dag);return stsMaaneder(siden,m=>M.has(m)?snitt(M.get(m)):null)}});
     R.push({id:'mest-dag',navn:'Most in one day',v:topp.m,f:'tid',uke:Math.max(0,...U.map(d=>d.m)),siden,naar:{k:topp.k},mnd:mnd(L=>stsRekord(stsStoerst(L,d=>d.m),d=>d.m,dag)),sok:'biggest day record'});

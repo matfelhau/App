@@ -9,9 +9,16 @@ module.exports=d=>{
   let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
   // Et antivirus kan holde på filen et øyeblikk, så det prøves noen ganger. Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil.
   const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
-  const les=f=>{try{return JSON.parse(iro(()=>fs.readFileSync(f,'utf8')))}catch{return null}},skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
+  const les=f=>{
+    let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}
+    try{return JSON.parse(t)}catch{fs.copyFileSync(f,f+'.skadet');return null}
+  },skriv=(f,o)=>{fs.mkdirSync(path.dirname(f),{recursive:true});const h=fs.openSync(f+'.tmp','w');try{fs.writeSync(h,JSON.stringify(o));fs.fsyncSync(h)}finally{fs.closeSync(h)}iro(()=>fs.renameSync(f+'.tmp',f))};
   // En låst fil er ikke en tom fil. Bare en fullført runde kan gjenbrukes.
   let skadet=new Set;
+  const skrivFunn=(id,o)=>{
+    const f=fil(id);if(skadet.has(id)){fs.copyFileSync(f,f+'.skadet');skadet.delete(id)}
+    skriv(f,o)
+  };
   const funn=()=>{
     if(cache)return cache;
     const M=new Map,U=new Set;let N;
@@ -29,11 +36,12 @@ module.exports=d=>{
   const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
 
   const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
+  const innen=(p,ms=d.stille||6e4)=>{let k;return Promise.race([p,new Promise((_,j)=>k=setTimeout(()=>j(Error('NETT stopped')),ms))]).finally(()=>clearTimeout(k))};
   // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
   async function klar(stopp){
     if(verkOk)return;for(const H of HENT){let god=true;for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n)).catch(()=>'')!==s)god=false;if(god)continue;
       if(d.leseverk)throw Error('VERKTOY');logg('getting what is needed to read recordings');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
-      try{const r=await d.fetch(H.url);if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;try{for await(const b of r.body){if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}finally{await w.close()}if(await sum(z)!==H.sum)throw Error('SUM');
+      try{const r=await innen(d.fetch(H.url));if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;const L=(r.body[Symbol.asyncIterator]||r.body[Symbol.iterator]).call(r.body);try{for(let q;!(q=await innen(Promise.resolve(L.next()))).done;){const b=q.value;if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}catch(e){Promise.resolve(L.return?.()).catch(()=>{});throw e}finally{await w.close()}/* Kom ikke alt, ble nettet borte, eller siden til et nett du må logge inn på svarte i stedet. */if(n<H.b)throw Error('NETT stopped');if(await sum(z)!==H.sum)throw Error('SUM');
         await new Promise((r,j)=>{const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',VERK,'--strip-components',String(H.fra.split('/').length-1),...Object.keys(H.ut).map(n=>H.fra+n)],{windowsHide:true,stdio:'ignore'});c.on('error',j);c.on('close',k=>k?j(Error('VERKTOY')):r())});
         for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
     verkOk=true}
@@ -52,7 +60,7 @@ module.exports=d=>{
       // Det Mathias har rettet, står. Nye lesinger går aldri foran det.
       // Det samme gjelder et tall som ikke var der.
       const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
-      skriv(fil(x.id),o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
+      skrivFunn(x.id,o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
   const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
@@ -92,7 +100,7 @@ module.exports=d=>{
     const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
   // Er filen låst, kastes feilen, ellers ville en tom liste blitt skrevet over den. Er den ødelagt, brukes kopien.
-  const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
+  const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}fs.copyFileSync(f,f+'.skadet');logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
   const skrivNokler=()=>{skriv(NOKLER,nokler);try{skriv(NOKLER+'.kopi',nokler)}catch(e){logg('copy of the keys: '+e.message)}};
   // Alle tallene samlet, til sikkerhetskopien og til å angre en sletting.
   const alt=()=>({funn:Object.fromEntries([...funn()].filter(([,o])=>!o.slettet)),nokler:hentNokler(),...(KJ?{kamper:KJ.alt()}:{}),...(KS?{sider:KS.alt()}:{})});
@@ -111,7 +119,7 @@ module.exports=d=>{
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
-      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))},bort=(Array.isArray(x.bort)?x.bort:[]).filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til)&&tall(e.v));if(bort.length)f.bort=bort;if(x.v>0){skriv(fil(id),f);funn().set(id,f)}}
+      const f={v:x.v,n:x.n,type:x.type==='klipp'?'klipp':'okt',s:x.s,l:x.l,e:x.e.filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til))},bort=(Array.isArray(x.bort)?x.bort:[]).filter(e=>erO(e)&&typeof e.felt==='string'&&tall(e.t)&&tall(e.til)&&tall(e.v));if(bort.length)f.bort=bort;if(x.v>0){skrivFunn(id,f);funn().set(id,f)}}
     // Opptak som ikke var lest da spillet ble slettet, leses igjen når du angrer.
     if(o.angre&&Array.isArray(o.fraFør)){
       const før=new Set(o.fraFør),spill=new Set((o.spill||[]).map(n=>String(n).toLowerCase()));
@@ -126,7 +134,7 @@ module.exports=d=>{
   const KO=d.kontroll?.({opptak,O,SD:d.sider,funn:id=>{const o=funn().get(id);return o&&!o.slettet?o.e:[]},sider:id=>KS?.ett(id)||[],kamper:id=>(KAMP||KJ?.kamper()||[]).filter(k=>k.id===id),feilet,ugjort:x=>ugjort().some(y=>y.id===x.id)||!!KJ?.ugjort(x.id)||!!KS?.ugjort(x.id),klar,kjor,ledig:d.ledig||(async()=>true),logg});
   // nr er det kontrollsiden viser til: f for tallene øverst på skjermen, s for sidene i spillet og k for kampene.
   const kontrollrett=async t=>{const{id,nr,v}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
-  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])],// En økt som ikke er lest, slettes aldri for plassgrensen, heller ikke når oppskriftene er nye og den skal leses om igjen. Er lesingen slått av, eller ga MAYA opp opptaket, gjelder grensen. Er selve disken full, stopper opptaket.
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>Object.assign(T,{nett:true})),// En økt som ikke er lest, slettes aldri for plassgrensen, heller ikke når oppskriftene er nye og den skal leses om igjen. Er lesingen slått av, eller ga MAYA opp opptaket, gjelder grensen. Er selve disken full, stopper opptaket.
     // Kampene leses etter tallene, og sidene etter begge. Er det første som mangler gitt opp, kommer resten aldri i gang, og da holder de ikke på opptaket.
     venter:x=>{if(!paa)return false;for(const[n,u,v]of[['les',()=>ugjort().some(y=>y.id===x.id),()=>O.VERSJON],['kamp',()=>KJ?.ugjort(x.id),()=>KJ.VERSJON],['side',()=>KS?.ugjort(x.id),()=>KS.versjon(x.n)]])if(u())return!d.gittOpp?.(`${n}|${x.id}|${v()}`);return false},
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.

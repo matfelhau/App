@@ -22,8 +22,8 @@ const aiFarge=w=>AIPAL[aprNr(w)],aiMerke=w=>aprFlis(w);
 const AIVENT=3e4;
 // Bare et ferdig oppslag på akkurat den økta (aiSlaatt) kan si at den er borte, og bare så lenge listen er fra det oppslaget. Velger du en annen imens, slås den opp med en gang.
 async function aiHent(meny){
-  const stille=meny==='stille';if(aiHenter&&!(aiHenter.stille&&!stille)&&!(!stille&&aiHer()&&aiHenter.id!==aiHer())||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer())||!stille&&document.hidden||playing())return;const id=stille?'stille':aiHer(),merke=aiHenter={stille,id};aiSpurt=Date.now();
-  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;const ny=!stille&&id&&!o.mer&&aiSlaatt!==id;aiSlaatt=!stille&&id&&!o.mer?id:'';if(ny||JSON.stringify(AINAA)!==før)page==='ai'?soft():tegnMeny()}
+  const stille=meny==='stille';if(aiHenter&&!(aiHenter.stille&&!stille)&&!(!stille&&aiHer()&&aiHenter.id!==aiHer())||!own||demo||!stille&&meny!==true&&(page!=='ai'||!['ainaa','aipro','aisak'].includes(aiFane)&&!aiHer()&&!beT())||!stille&&document.hidden||playing())return;const id=stille?'stille':aiHer(),merke=aiHenter={stille,id};aiSpurt=Date.now();
+  try{const o=JSON.parse(await Promise.race([desk.fs.readFile('ainaa:'+id),new Promise((_,nei)=>setTimeout(nei,AIVENT))]));if(aiHenter!==merke||o.st==='spill')return;if((o.snart||o.mer)&&!stille)setTimeout(aiHent,o.mer?300:1500,meny===true);if(o.mer&&!o.L?.length&&!AINAA)return;const L=(Array.isArray(o.L)?o.L:[]).filter(x=>x&&/^[cx][0-9a-f]{12}$/.test(x.id)&&x.e>0).map(x=>({...x,A:Array.isArray(x.A)?x.A:[],tok:Array.isArray(x.tok)?x.tok.map(Number):[0,0,0],naa:Array.isArray(x.naa)?x.naa:null})),før=JSON.stringify(AINAA);AINAA={st:o.st,cc:typeof o.cc==='string'?o.cc:'',L};aiFeil=false;const ny=!stille&&id&&!o.mer&&aiSlaatt!==id;aiSlaatt=!stille&&id&&!o.mer?id:'';if(ny||JSON.stringify(AINAA)!==før)page!=='ai'?tegnMeny():beT()?(beTegn(),tegnMeny()):soft()}
   catch{if(aiHenter!==merke)return;if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{if(aiHenter===merke)aiHenter=false}
 }
 setInterval(aiHent,6e3);
@@ -33,7 +33,7 @@ setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. Uten sikker status sier vi aldri at den venter.
 // lagt = satt på pause, selv = en fast jobb i økta var det siste som skjedde, lest = du har sett svaret, og det spør ikke om noe (aipause.js).
 function aiKol(r,utenPause=false){
-  const k=aiKol0(r);if(r.pro&&(k==='tur'||k==='stopp'))return'lest';if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
+  const k=aiKol0(r);if((r.pro||LT.ro(r))&&(k==='tur'||k==='stopp'))return'lest';if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
   if(r.selv)return r.svart&&ayNylig({e:r.svart})&&!aiLest(r)?'tur':ayJobbTil(r)||ayJobber.feil.includes(r.id[0])?'selv':'lest';return k==='tur'&&(aiLest(r)||!ayNylig({e:r.svart||(r.ferdig&&r.svart===0?0:r.e)}))?'lest':k;
 }
 function aiKol0(r){
@@ -53,7 +53,7 @@ const aiJobbT=r=>{const s=r.naa?0:(r.steg||[]).at(-1),q=r.stille>=2&&!r.status?`
 const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,aiJobbNavn=id=>{const j=ayJobber.L.find(j=>j.til===id)||ayJobber.L.find(j=>j.id&&j.id===ayJobber.R[id]);return j?.n||''},
   // En fast jobb har sitt eget navn. Er tittelen bare en adresse, vises det siste av den.
   aiTitR=r=>{const t=aiTitRaa(r);return r.tit&&AINAA?.L.some(x=>x.id!==r.id&&(x.kort||x.tit)===(r.kort||r.tit)&&aiW2(x.id)===aiW2(r.id)&&!aiJobbNavn(x.id))&&!aiJobbNavn(r.id)?`${t}, ${aiNaarT(r.s||r.e)}`:t},
-  aiTitRaa=r=>aiJobbNavn(r.id)||ncTit(r)||(/^https?:\/\/\S+$/.test(r.tit||'')?r.tit.replace(/^https?:\/\/(www\.)?/,'').replace(/^github\.com\//,'').replace(/\/$/,''):r.kort||r.tit)||`Chat from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),
+  aiTitRaa=r=>LT.tittel(r.id)||aiJobbNavn(r.id)||ncTit(r)||(/^https?:\/\/\S+$/.test(r.tit||'')?r.tit.replace(/^https?:\/\/(www\.)?/,'').replace(/^github\.com\//,'').replace(/\/$/,''):r.kort||r.tit)||`Chat from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),
   // Navnet er kort. Hele meldingen står når du peker på det, også når navnet ikke får plass.
   aiTitHel=(r,n=44)=>{const t=aiJobbNavn(r.id)?'':r.kort?r.hel||r.tit:(r.tit||'').length>n?r.tit:'';return t?` title="${esc(t)}"`:''},aiJobbet=id=>{const o=aiAlleOkter().find(o=>o.id===id);return o?.m??null};
 const aiKnapp2=(r,k)=>acKan(r)&&!r.fast&&k==='vent'?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">${ic('arrow-right')}Answer</button>`:k==='jobb'||r.lever?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:`<button class="bt liten" data-do="${k==='lagt'?'aividere':'acapne'}" data-id="${r.id}">${ic('play')}Continue</button>`;
@@ -121,7 +121,7 @@ const aiKnapper=()=>!own?'':aiFane==='aitid'?pcPeriode()+(AIFANER.aiaar?`<button
 const aiMedKn=h=>{const k=aiKn();return!k||h.includes('class="aikn"')?h:`<div class="aikr">${aiFane==='aitid'?'<h2>Your AI time</h2>':''}${k}</div>${h}`};
 const aiNyKnapp=()=>own?`<button class="bt bk hdsn" data-do="aiveny" id="aiveny">${ic('plus')}<span>New chat</span></button>`:'';
 function aiHoved(){
-  const id=aiHer();if(id)return aiOktSide(id);const tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null;
+  const id=aiHer();if(id)return aiOktSide(id);if(beT())return beSide();const tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null;
   if(aiFane==='aipro'&&aiValgt&&aprFinn(aiValgt))return[aprNavn(aiValgt==='?'?'':aiValgt),'',aiKnRad(aprKnapper()),aprSide()];
   if(aiFane==='aiaar'||aiFane==='aisak')return[AIFANER[aiFane]?.[0]||'AI','','',aiFane==='aisak'?aySakFane():aiAarFane()];
   return['AI','',(aiFane==='ainaa'?agDel():'')+(aiKnOppe()?aiKnRad(aiKnapper()):''),`<nav class="fnr pcfn" aria-label="Pages in AI">${AIMENY.map(k=>[k,AIFANER[k]]).map(([k,[t,i]])=>`<button data-do="aifane" data-id="${k}" aria-pressed="${aiFane===k}">${ic(i)}${t}</button>`).join('')}</nav>`+aiMedKn(tid?aiTidFane(a,e,O)+aprUke()+aiTidDel(a,e):aiFane==='aipro'?aprSide():aiNaaFane())];

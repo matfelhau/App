@@ -12,7 +12,7 @@ function tvOver(){
   if(page==='versjoner'||page==='lest')return til('Settings','innstillinger/');
   if(page==='utenom')return utNavn?['What stands out','utnavn','']:til('Overview','oversikt/');
   if(page==='pc-tid')return pcProg()?til('PC time','pc-tid/pcover'):null;
-  if(page==='ai'){const id=aiHer(),w=id&&aiW2(id);return id?w?[aprNavn(w),'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til('Projects','ai/aipro'):aiFane==='aiaar'?til('Time','ai/aitid'):aiFane==='aisak'?til('Projects','ai/aipro'):null}
+  if(page==='ai'){if(beT())return til('Now','ai/ainaa');const id=aiHer(),w=id&&aiW2(id);return id?w?[aprNavn(w),'veiprosjekt',aiVId(w),['AI','stitil','ai/ainaa']]:til('AI','ai/ainaa'):aiFane==='aipro'&&aiValgt?til('Projects','ai/aipro'):aiFane==='aiaar'?til('Time','ai/aitid'):aiFane==='aisak'?til('Projects','ai/aipro'):null}
   return null;
 }
 // Settes inn etter at siden er tegnet, foran navnet: i sidehodet, eller der navnet står når det er lenger nede.
