@@ -1,6 +1,6 @@
 /* Klikk utenfor lukker panelene på AI-siden og alle boksene, på samme måte som krysset og Escape. Settes inn foran start.js av build.py. */
 // Teksten du har skrevet i et panel, ligger der når du åpner det igjen. Har du skrevet noe i en boks, lukkes den bare med knappene, for der ville teksten blitt borte.
-const PLPANEL='#aich,#npp,#nyo,#skp';let plNed=null;
+const PLPANEL='#aich,#npp,#nyo,#skp,#ltp';let plNed=null;
 const plLukk=()=>{if(skId)return skLukk();acLukk();npLukk();nyLukk()};
 // Siden bak blir litt mørkere, så det synes at du kan trykke der.
 new MutationObserver(()=>{const p=document.querySelector(PLPANEL);let b=$('plb');if(!p)return void b?.remove();if(!b){b=document.createElement('div');b.id='plb';document.body.append(b)}const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top);Object.assign(b.style,{top:t+'px',left:m.left+'px',width:m.width+'px',height:Math.min(innerHeight,m.bottom)-t+'px'})}).observe(document.body,{childList:true});

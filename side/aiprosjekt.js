@@ -122,7 +122,7 @@ function aprChats(v){
   const sky=maya?atDel():'';
   return`${inn||!sky?`<div class="aprch">${aiMangler(v.O)}${inn||empty('No chats here yet.')}</div>`:''}${sky}${v.w&&v.w!==APRMAYA&&own&&!demo?pjsEndringer(v):''}`;
 }
-const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
+const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+LT.knapp(v)+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
 // Menyen til et prosjekt: fra de tre prikkene på siden, og med høyreklikk på et kort eller en rad.
 function aprValg(v){
   const p=aprFinn(v);if(!p||!own||demo)return null;const w=p.w,uten=ideUten(w),skjul=['eye-off',aprEr(p)||w===APRMAYA?'Hide project':'Hide',()=>aprSkjul(w)];if(w===APRMAYA||!w)return[...(w?[['pencil','Change name, icon and colour',()=>aprEndre(w)]]:[]),skjul];

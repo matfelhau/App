@@ -68,7 +68,7 @@ module.exports=d=>{
     if(!o.k){if(p){stans(p);p.id='';p.T={};skjedd(p,'du')}return'ok'}
     const m=ID.test(o.fra)?await A.mappe(o.fra):'';if(!m||!erMappe(m))return'flyttet';if(!d.finnProgram(o.k==='c'?'claude':'codex'))return'uten';
     if(p&&p.paa&&p.k===o.k&&lik(p.mappe,m))return'ok';if(p)stans(p);const n=p||rens({w:o.w,k:o.k,mappe:m});if(n.k!==o.k||!lik(n.mappe,m))n.id='';n.k=o.k;n.mappe=m;n.T={};n.paa=true;P.set(o.w,n);skjedd(n,'start');return'ok'};
-  const vis=()=>JSON.stringify([...P.values()].map(p=>({w:p.w,k:p.k,paa:p.paa,maks:p.maks,n:p.dag===dagen()?p.n:0,id:p.id,ser:p.naa?.id||'',vent:p.V.length,spor:!!p.S,grunn:p.paa&&d.spiller()&&p.V.length?'spill':p.grunn,H:p.H})));
+  const vis=()=>JSON.stringify([...P.values()].map(p=>({w:p.w,k:p.k,paa:p.paa,maks:p.maks,n:p.dag===dagen()?p.n:0,id:p.id,ser:p.naa?.id||'',vent:p.V.length,V:p.V.map(e=>e.id),G:p.G,spor:!!p.S,grunn:p.paa&&d.spiller()&&p.V.length?'spill':p.grunn,H:p.H})));
   const start=setTimeout(()=>{for(const p of P.values())driv(p)},d.start??2e4);start.unref?.();
   return{LES:{'sjef:':vis},SKRIV:{'sjef:':sett},_:{lesValg,DITT,P}};
 };

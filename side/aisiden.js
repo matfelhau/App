@@ -33,7 +33,7 @@ setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<
 // vent = venter på deg, jobb = jobber, tur = har svart, stopp = stanset. Uten sikker status sier vi aldri at den venter.
 // lagt = satt på pause, selv = en fast jobb i økta var det siste som skjedde, lest = du har sett svaret, og det spør ikke om noe (aipause.js).
 function aiKol(r,utenPause=false){
-  const k=aiKol0(r);if(r.pro&&(k==='tur'||k==='stopp'))return'lest';if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
+  const k=aiKol0(r);if((r.pro||LT.ro(r))&&(k==='tur'||k==='stopp'))return'lest';if(utenPause!==true&&k!=='jobb'&&aiVekk(r))return'lest';if(utenPause!==true&&aiPaaPause(r,k))return'lagt';if(r.galt||r.tom||!['tur','stopp'].includes(k))return k;
   if(r.selv)return r.svart&&ayNylig({e:r.svart})&&!aiLest(r)?'tur':ayJobbTil(r)||ayJobber.feil.includes(r.id[0])?'selv':'lest';return k==='tur'&&(aiLest(r)||!ayNylig({e:r.svart||(r.ferdig&&r.svart===0?0:r.e)}))?'lest':k;
 }
 function aiKol0(r){
@@ -53,7 +53,7 @@ const aiJobbT=r=>{const s=r.naa?0:(r.steg||[]).at(-1),q=r.stille>=2&&!r.status?`
 const aiNaarT=t=>key(t)===key(Date.now())?klok(t):`${lav(nearT(t))} ${klok(t)}`,aiJobbNavn=id=>{const j=ayJobber.L.find(j=>j.til===id)||ayJobber.L.find(j=>j.id&&j.id===ayJobber.R[id]);return j?.n||''},
   // En fast jobb har sitt eget navn. Er tittelen bare en adresse, vises det siste av den.
   aiTitR=r=>{const t=aiTitRaa(r);return r.tit&&AINAA?.L.some(x=>x.id!==r.id&&(x.kort||x.tit)===(r.kort||r.tit)&&aiW2(x.id)===aiW2(r.id)&&!aiJobbNavn(x.id))&&!aiJobbNavn(r.id)?`${t}, ${aiNaarT(r.s||r.e)}`:t},
-  aiTitRaa=r=>aiJobbNavn(r.id)||ncTit(r)||(/^https?:\/\/\S+$/.test(r.tit||'')?r.tit.replace(/^https?:\/\/(www\.)?/,'').replace(/^github\.com\//,'').replace(/\/$/,''):r.kort||r.tit)||`Chat from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),
+  aiTitRaa=r=>LT.tittel(r.id)||aiJobbNavn(r.id)||ncTit(r)||(/^https?:\/\/\S+$/.test(r.tit||'')?r.tit.replace(/^https?:\/\/(www\.)?/,'').replace(/^github\.com\//,'').replace(/\/$/,''):r.kort||r.tit)||`Chat from ${aiNaarT(r.s||r.e)}`,aiTit=r=>esc(aiTitR(r)),
   // Navnet er kort. Hele meldingen står når du peker på det, også når navnet ikke får plass.
   aiTitHel=(r,n=44)=>{const t=aiJobbNavn(r.id)?'':r.kort?r.hel||r.tit:(r.tit||'').length>n?r.tit:'';return t?` title="${esc(t)}"`:''},aiJobbet=id=>{const o=aiAlleOkter().find(o=>o.id===id);return o?.m??null};
 const aiKnapp2=(r,k)=>acKan(r)&&!r.fast&&k==='vent'?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:k==='vent'?`<button class="bt bk liten" data-do="aivindu" data-id="${r.id}">${ic('arrow-right')}Answer</button>`:k==='jobb'||r.lever?`<button class="bt liten" data-do="acapne" data-id="${r.id}">${ic('message-circle')}Chat</button>`:`<button class="bt liten" data-do="${k==='lagt'?'aividere':'acapne'}" data-id="${r.id}">${ic('play')}Continue</button>`;

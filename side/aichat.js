@@ -124,7 +124,7 @@ function acSiSvar(e,S,k,Q){
 }
 const acHoyde=()=>sfHoyde('acf',200),acSporr=()=>sfSporr('acf',`${aiProg(acId)} is still working`,'A copy can change the same files at the same time.','Send to a copy','ackopi');
 // Panelet dekker høyre side av siden, fra toppen av den til bunnen.
-function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp'))acPlassen(e)}
+function acPlass(){for(const e of document.querySelectorAll('#aich,#npp,#nyo,#skp,#ltp'))acPlassen(e)}
 function acPlassen(e){const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top),b=Math.min(innerHeight,m.bottom);Object.assign(e.style,{top:t+'px',height:b-t+'px',right:Math.max(0,document.documentElement.clientWidth-m.right)+'px',width:Math.min({aich:1100,skp:skBred()?1100:720}[e.id]||480,m.width<760?m.width:m.width-96)+'px'})}
 function acApne(id){if(!own)return;if(page!=='ai')location.hash='ai';nyLukk();npLukk();skLukkAlt();if(acId!==id){acD=acHusk.has(id)?{kan:'ser',S:acHusk.get(id),spor:[]}:null;acFeil='';$('aich')?.remove()}if(acFunn)csSiste();acId=id;ayPanel=false;acTegn();if(page==='ai')draw();($('acf')||$('aich')).focus({preventScroll:true});acSist=0;acHenter=false;acHent()}
 function acLukk(){const id=acId;if(!id)return;acId='';acD=null;acFeil='';acFunn=null;acTegn();[...document.querySelectorAll('[data-do=acapne],[data-do=csapne]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})}
