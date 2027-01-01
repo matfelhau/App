@@ -15,7 +15,7 @@ function ferdigUke(h,etterTid=false){const eget=has(LHVA,h.h)?h.h:'tid',hva=ette
 // Spillene utenfor ligaen: mest tid siste 28 dager før «til», så lengst siden det var med, så navn.
 function venter(l,til){
   const S=new Set;for(const k of maalteDager())if(k<til)for(const n in store.days[k]?.a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1&&!l.lag.includes(n))S.add(n);
-  const fra=pluss(til,-28);return[...S].map(n=>({n,m:minutter(n,fra,28)})).sort((a,b)=>b.m-a.m||(l.ut[a.n]||'').localeCompare(l.ut[b.n]||'')||a.n.localeCompare(b.n,'en'));
+  const fra=pluss(til,-28),ute=n=>has(l.ut,n)?l.ut[n]:'';return[...S].map(n=>({n,m:minutter(n,fra,28)})).sort((a,b)=>b.m-a.m||ute(a.n).localeCompare(ute(b.n))||a.n.localeCompare(b.n,'en'));
 }
 function liga(){ // gjør opp ukene som er ferdige, én etter én, og gir null før det finnes tre spill
   const naaU=mandag(Date.now()),imorgen=key(dayAt(-1));let l=store.league,endret=false;

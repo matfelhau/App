@@ -44,7 +44,7 @@ function kalVanlig(k){
 
 /* Raden med måneder. Antallet er spillene du følger som kommer den måneden, også når bare måneden er kjent. */
 function kalMaaneder(){
-  const S=store.slipp||[];if(!S.length||!kalVises('slipp'))return'';const n=new Date,fra=Math.floor(kalSteg/12)*12,A={};for(const x of S)if(/^\d{4}-\d\d/.test(x.d)){const m=x.d.slice(0,7);A[m]=(A[m]||0)+1}
+  const S=kalSlipp();if(!S.length||!kalVises('slipp'))return'';const n=new Date,fra=Math.floor(kalSteg/12)*12,A={};for(const x of S)if(/^\d{4}-\d\d/.test(x.d)){const m=x.d.slice(0,7);A[m]=(A[m]||0)+1}
   return`<div class="kmrd" role="group" aria-label="Months">${Array.from({length:12},(_,i)=>{const s=fra+i,M=new Date(n.getFullYear(),n.getMonth()+s,1),a=A[key(M).slice(0,7)]||0;return`<button data-do="kalmnd" data-id="${s}" aria-pressed="${s===kalSteg}" class="${a?'':'ingen'}"><b>${fmt(M,{month:'short'})}${i&&M.getMonth()?'':`<i> ${M.getFullYear()}</i>`}</b><span>${a?fl(a,'game'):'None'}</span></button>`}).join('')}</div>`;
 }
 
@@ -52,9 +52,9 @@ function kalMaaneder(){
 const kalSokt=()=>(kalSok||'').trim().toLowerCase();
 const kalPasser=(q,e)=>[e.t,e.l,e.n].some(t=>t&&t.toLowerCase().includes(q))||!!e.n&&nesten(q,e.n);
 function kalTreff(){
-  const q=kalSokt();if(!q)return[];const idag=key(Date.now()),D=(store.slipp||[]).map(x=>x.d).filter(d=>d.length===10).sort(),H=kalHendelser([key(dayAt(366)),D[0]||idag].sort()[0],[key(dayAt(-366)),D.at(-1)||idag].sort()[1]),T=[];
+  const q=kalSokt();if(!q)return[];const idag=key(Date.now()),D=kalSlipp().map(x=>x.d).filter(d=>d.length===10).sort(),H=kalHendelser([key(dayAt(366)),D[0]||idag].sort()[0],[key(dayAt(-366)),D.at(-1)||idag].sort()[1]),T=[];
   for(const[k,E]of H)for(const e of E)if(kalPasser(q,e))T.push({k,e});T.sort((a,b)=>(a.k<idag)-(b.k<idag)||(a.k<idag?rekke(b.k,a.k):rekke(a.k,b.k)));
-  if(kalVises('slipp'))for(const x of store.slipp||[])if(x.d.length!==10&&kalPasser(q,{n:x.n}))T.push({k:'',e:{k:'s',n:x.n,x}});return T;
+  if(kalVises('slipp'))for(const x of kalSlipp())if(x.d.length!==10&&kalPasser(q,{n:x.n}))T.push({k:'',e:{k:'s',n:x.n,x}});return T;
 }
 const kalHva={s:'Comes out',g:'Free until then',k:'',p:'Planned'};
 function kalTreffListe(){

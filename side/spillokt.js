@@ -25,7 +25,9 @@ function sgOktfane(x,S,H=S){
   return`<div class="sgomr${sgMndV&&liste?' liste':''}">${soyler}<div>${del}<section class="sgmer">${vis.size<S.length?`<button class="bt" data-do="sgflere">Show more</button>`:''}<button class="bt" data-do="spillokt" data-id="${esc(x.id)}">Open in Sessions</button></section></div>${liste}</div>`;
 }
 // Etter hver tegning: den valgte fanen er synlig når det er smalt, og den valgte måneden er synlig i søylene.
-function sgMndSynlig(){const f=document.querySelector('.sgfa'),v=f?.querySelector('[data-do=sgfane][aria-pressed=true]');if(v&&f.scrollWidth>f.clientWidth)f.scrollLeft=v.offsetLeft-f.offsetLeft-40;const n=document.querySelector('.sgms nav'),b=n?.querySelector('[aria-current]');if(b&&n.scrollWidth>n.clientWidth)n.scrollLeft=b.offsetLeft-n.clientWidth+b.offsetWidth+40}
+// Raden ruller bare når fanen du valgte, ikke er helt synlig. Ellers står knappene der de var.
+let sgFaneRull=['',0];document.addEventListener('scroll',e=>{if(e.target.matches?.('.sgfa'))sgFaneRull=[sideNavn,e.target.scrollLeft]},true);
+function sgMndSynlig(){const f=document.querySelector('.sgfa'),v=f?.querySelector('[data-do=sgfane][aria-pressed=true]');if(v&&f.scrollWidth>f.clientWidth){const k=f.querySelector('.sgmk,.sgmv'),a=v.offsetLeft-f.offsetLeft,b=a+v.offsetWidth+(k?k.offsetWidth:0)+14;let x=sgFaneRull[0]===sideNavn?sgFaneRull[1]:0;if(b-x>f.clientWidth)x=b-f.clientWidth;if(a<x)x=Math.max(0,a-14);f.scrollLeft=x;sgFaneRull=[sideNavn,x]}const n=document.querySelector('.sgms nav'),b=n?.querySelector('[aria-current]');if(b&&n.scrollWidth>n.clientWidth)n.scrollLeft=b.offsetLeft-n.clientWidth+b.offsetWidth+40}
 /* ---------- Peking på en økt: hele dagen, med spillene før og etter ---------- */
 function sgDagTitt(id){
   const x=merkOkt(id);if(!x)return'';const k=key(x.s),K=[k,pluss(k,-1)].map(kveldFor).find(q=>q.includes(x)),S=[...new Set([...(K||[]),...gameSess().filter(y=>key(y.s)===k),x])].sort((a,b)=>a.s-b.s),i=S.indexOf(x),a=S[0].s,b=Math.max(...S.map(y=>y.e)),p=t=>((t-a)/Math.max(1,b-a)*100).toFixed(2),før=S.slice(0,i).findLast(y=>y.n!==x.n),etter=S.slice(i+1).find(y=>y.n!==x.n);

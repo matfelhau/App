@@ -70,9 +70,15 @@ function krVindu(){
   <div class="end"><span class="m krs" id="krs" role="status">${liste?`You have ${nf(Math.floor(ubrukt()+1e-6))} coins to spend`:auBunn(K)}</span>${liste?'<button type="button" class="bt" data-do="close">Close</button>':`${kr.var?'<button type="button" class="bt" data-do="krbort">Remove</button>':''}<button type="button" class="bt" data-do="auvis" data-id="r">Cancel</button><button class="bt bk" id="krok" ${f?'disabled':''}>${kr.var&&!kr.var.av?'Save':'Start'}</button>`}</div></form>`;
 }
 const krAapent=()=>kr&&$('dlg').open&&!!$('krf');
+// Knappene står stille når du bytter mellom Rules og What it did, og når du velger noe annet under When. Listen ruller inni vinduet.
+function krStaa(D,fra,h0,t0){
+  const A=D.querySelector('.aus'),v=kr.v;if(v==='h'&&fra==='r')krHoyde=h0;if(v==='h'&&krHoyde)A.style.height=krHoyde+'px';
+  D.style.marginTop='';if(!fra||fra!==v||v==='r'||v==='h')return;A.style.minHeight=h0+'px';D.style.marginTop=Math.max(18,Math.min(t0,innerHeight-D.offsetHeight-18))+'px';
+}
+let krHoyde=0;const krSlipp=()=>{document.getElementById('dlg').style.marginTop='';krHoyde=0};document.getElementById('dlg').addEventListener('close',krSlipp);addEventListener('resize',krSlipp);
 function krTegn(){
-  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,s=$('krf')?.dataset.v;
-  krVindu();const F=$('krf');F.dataset.v=kr.v;if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
+  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,s=$('krf')?.dataset.v,h0=D.querySelector('.aus')?.offsetHeight||0,t0=D.getBoundingClientRect().top;
+  krVindu();const F=$('krf');F.dataset.v=kr.v;krStaa(D,s,h0,t0);if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
 }
 // Noe er kjøpt eller solgt av seg selv. Skjemaet får stå mens du fyller det ut.
 function autoNytt(){if(krAapent()&&'rh'.includes(kr.v))krTegn();if(page==='challenges'&&!document.hidden)soft()}
