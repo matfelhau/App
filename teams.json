@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:44:13Z",
+ "updated": "2027-01-01T15:51:16Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "idle",
-   "doing": "Page fixes are approved and wait for the next version",
-   "updated": "2027-01-01T12:27:30Z",
+   "doing": "The page fixes are out in 0.214.0",
+   "updated": "2027-01-01T15:51:12Z",
    "log": [
+    [
+     "idle",
+     "Page fixes are approved and wait for the next version",
+     "2027-01-01T12:27:30Z"
+    ],
     [
      "waiting",
      "Three outdated checks are fixed, and with the test team",
@@ -112,11 +117,6 @@
      "idle",
      "The five improvements are approved for 0.210.0",
      "2027-01-01T05:51:13Z"
-    ],
-    [
-     "working",
-     "Running all tests on the five improvements on Windows",
-     "2027-01-01T04:51:23Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -304,10 +304,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Handing out tasks and keeping the overview up to date",
-   "updated": "2027-01-01T14:51:30Z",
-   "version": "0.214.0",
+   "doing": "Preparing the first task from Claude in the cloud",
+   "updated": "2027-01-01T15:51:13Z",
    "log": [
+    [
+     "working",
+     "Handing out tasks and keeping the overview up to date",
+     "2027-01-01T14:51:30Z"
+    ],
     [
      "working",
      "Giving Grok research tasks and keeping the overview up to date",
@@ -352,22 +356,21 @@
      "waiting",
      "0.201.0 is out. Next up is 0.202.0",
      "2026-12-31T10:51:26Z"
-    ],
-    [
-     "waiting",
-     "0.200.0 is out. 0.201.0 is in testing",
-     "2026-12-31T09:51:25Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "Game Market opens faster, approved for 0.214.0",
-   "updated": "2027-01-01T14:51:29Z",
-   "version": "0.214.0",
+   "status": "idle",
+   "doing": "Game Market opens faster after midnight, out in 0.214.0",
+   "updated": "2027-01-01T15:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Game Market opens faster, approved for 0.214.0",
+     "2027-01-01T14:51:29Z"
+    ],
     [
      "waiting",
      "Prices stay right when an old day is removed, now with the testers",
@@ -412,11 +415,6 @@
      "idle",
      "The backup fix is out in 0.207.0",
      "2027-01-01T03:51:15Z"
-    ],
-    [
-     "waiting",
-     "A backup fix is with testing",
-     "2027-01-01T02:51:21Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,10 +422,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "idle",
-   "doing": "Five more gacha games are recognised, out in 0.213.0",
-   "updated": "2027-01-01T12:51:17Z",
+   "status": "waiting",
+   "doing": "Game and Library pages are tidied up, and with the testers",
+   "updated": "2027-01-01T15:51:13Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "idle",
+     "Five more gacha games are recognised, out in 0.213.0",
+     "2027-01-01T12:51:17Z"
+    ],
     [
      "waiting",
      "Five more gacha games are recognised, approved for 0.213.0",
@@ -472,11 +476,6 @@
      "idle",
      "Library pictures pick up where they stopped, out in 0.204.0",
      "2026-12-31T20:51:16Z"
-    ],
-    [
-     "idle",
-     "Library pictures pick up where they stopped, coming in 0.204.0",
-     "2026-12-31T19:51:11Z"
     ]
    ]
   },
@@ -484,10 +483,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "Recordings that were never read are kept, approved for 0.214.0",
-   "updated": "2027-01-01T14:51:30Z",
-   "version": "0.214.0",
+   "doing": "Recordings that were never read are kept, out in 0.214.0. The rest waits for a quiet PC",
+   "updated": "2027-01-01T15:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Recordings that were never read are kept, approved for 0.214.0",
+     "2027-01-01T14:51:30Z"
+    ],
     [
      "waiting",
      "Recordings that were never read are kept, now with the testers",
@@ -532,11 +535,6 @@
      "working",
      "Checking on Windows that recordings wait when the internet is down",
      "2027-01-01T01:52:37Z"
-    ],
-    [
-     "waiting",
-     "Needs a recording to learn to read one more game",
-     "2027-01-01T00:51:07Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -722,11 +720,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Small windows say what a slow start waits for, approved for 0.214.0",
-   "updated": "2027-01-01T14:51:30Z",
-   "version": "0.214.0",
+   "status": "idle",
+   "doing": "Small windows say what a slow start waits for, out in 0.214.0",
+   "updated": "2027-01-01T15:51:13Z",
    "log": [
+    [
+     "waiting",
+     "Small windows say what a slow start waits for, approved for 0.214.0",
+     "2027-01-01T14:51:30Z"
+    ],
     [
      "waiting",
      "Small windows say what a slow start waits for, now with the testers",
@@ -771,11 +773,6 @@
      "idle",
      "Faster startup is out in 0.202.0",
      "2026-12-31T12:51:18Z"
-    ],
-    [
-     "idle",
-     "Startup and page checks done, fixes are with Test",
-     "2026-12-31T11:22:18Z"
     ]
    ]
   }
