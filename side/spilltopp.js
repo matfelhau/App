@@ -19,7 +19,7 @@ function sgMerMeny(){
   const x=medNavn(sideNavn),p=sgPass(x),L=sgInfo(sgHvem()).lenker||[],etter=f=>()=>setTimeout(f);
   sgMeny('sgmer',[...(sgIkkeFerdig(x)?[['check','Finish',()=>DO.ferdig(x.n)]]:[]),...(sgErSpill(x)?[['list',iKo(x)>=0?'In your queue':'Add to queue',etter(()=>DO.sgko())]]:[]),
     ...(p?[['ticket','Battle pass level',()=>DO.pniva(p.id),{h:nf(p.L.at(-1)[1])}]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',etter(sgVelgBilde)]]:[]),...(own||sgErSpill(x)?[null]:[]),
-    ...L.slice(0,12).map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),['plus','Add a link',()=>sgLenke()]]);
+    ...L.map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),['plus','Add a link',()=>sgLenke()]]);
 }
 // Uka i tall. Åpen tid nevnes bare når spillet sto åpent bak noe annet.
 function sgUke(n,uke){

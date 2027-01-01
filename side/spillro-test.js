@@ -102,8 +102,7 @@ async function fireTimer(b,skjult){
     console.log('Påbegynt lagring',tell(sent.disk),'sent nettsvar',tell(sent.svar),'sen logg',tell(sent.ai),'minutter på disk',sent.lagret);
     if(process.argv.includes('--alle'))console.log(JSON.stringify({r,sent}));
     const arbeid=await require('../program/stille-test.js')(r.under);
-    // «sjef:» svarer fra minnet, tre ganger i minuttet. Det starter og leser ingenting.
-    const lov=new Set(['spør sjef:']);
+    const lov=new Set;
     // På en annen skjerm skal tallene være høyst ett minutt gamle. Alt en slik tegning gjør, gjøres høyst én gang i minuttet.
     if(!skjult){
       a.ok(U['tegn innstillinger']>=230&&U['tegn innstillinger']<=250,'tegnes én gang i minuttet: '+U['tegn innstillinger']);
