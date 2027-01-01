@@ -24,9 +24,10 @@ function bsRom(K,g){
   else{const steg=type==='w'?(($('main').clientWidth||900)<620?6:3):type==='t'?1:.5;for(let k=a;k>=b;k--){const d=dayAt(k),s=+dayAt(k-1);for(let t=0;t<24;t+=steg){const q=+new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(t),t%1*60);if(q>=start&&q<s&&(!L.length||q>L.at(-1)[0])){if(L.length)L.at(-1)[1]=q;L.push([q,s])}}}const slutt=L.findIndex(x=>x[0]>nå);if(slutt>0)L.length=Math.min(L.length,Math.max(type==='w'?1:4,slutt))}
   return{L,type:type==='t'?'w':type};
 }
+let bsTegnet={g:'',M:null};
 function bsRegn(K,g,R){
   const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1-(K.fra?.get(g)??0));if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
-  return R.L.map(([a,b])=>{const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første){const x=f(+from(k),+from(pluss(k,1)));if(x)D.push(x)}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null});
+  const i0=+dayAt(0);if(bsTegnet.g!==g)bsTegnet={g,M:new WeakMap};try{return R.L.map(([a,b])=>{bkTegnet=b<=i0?bsTegnet.M:null;const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første){const x=f(+from(k),+from(pluss(k,1)));if(x)D.push(x)}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null})}finally{bkTegnet=null}
 }
 // Tallet på aksen skjules når lappen med prisen nå ligger oppå det.
 const bsBak=(a,p)=>Math.abs(a-p)<7.5?' bak':'';

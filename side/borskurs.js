@@ -35,10 +35,16 @@ const BKHALV=2**(-1/BK.TILBAKE),bkNeste=(S,norm)=>S*BKHALV+BK.SVING*norm;
 // Dagens kast for et spill, regnet én gang.
 const bkDagN=new Map,bkKastene=g=>{const b=bkFro(g,'');let M=bkDagN.get(b);if(!M)bkDagN.set(b,M=new Map);return k=>{let v=M.get(k);if(v===undefined)M.set(k,v=bkNorm(b+k));return v}};
 // Svingningen når f av dagen er gått. Halver tiden igjen og igjen, så samme sekund alltid gir samme svar, uansett hva som vises.
+// Dagene som er over, regnes med de samme klokkeslettene hver gang All tegnes. bkTegnet har svaret for dem, bare mens bsRegn tegner, og bare for ett spill. Handlene de andre har gjort, legges til utenom.
+let bkTegnet=null;
 function bkSving(S,fro,f,o){
+  if(bkTegnet&&o){let h=bkTegnet.get(o);if(h?.S!==S)bkTegnet.set(o,h={S,M:new Map});let v=h.M.get(f);if(v===undefined)h.M.set(f,v=bkSvingFor(S,fro,f,o));return v+lmHopp(o,f)}
+  return bkSvingFor(S,fro,f,o)+(o?lmHopp(o,f):0);
+}
+function bkSvingFor(S,fro,f,o){
   const V=BK.SVING*(o?o.u:1);let a=0,b=1,A=S,B=o?S*LM.HALV+V*o.n+(o.r||0):bkNeste(S,bkNorm(fro)),i=1;
   for(let n=0;n<17&&f!==a;n++){const m=(a+b)/2,M=(A+B)/2+V*Math.sqrt(b-a)/2*(o?lmBit(o,fro,i):bkNorm(fro+':'+i));if(f<m){b=m;B=M;i=2*i}else{a=m;A=M;i=2*i+1}}
-  return A+(B-A)*(f-a)/(b-a)+(o?lmHopp(o,f):0);
+  return A+(B-A)*(f-a)/(b-a);
 }
 /* ---------- Grunnverdien ---------- */
 const bkTeller=(x,U)=>Math.min(x,2*U)+.5*Math.max(0,Math.min(x-2*U,2*U)); // fullt til dobbel uke, halvt til firedobbel, så ingenting
