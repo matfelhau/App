@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:09:16Z",
+ "updated": "2027-01-01T03:10:01Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Shipping a fix for connecting Backblaze in 0.206.0",
-   "updated": "2027-01-01T02:51:21Z",
-   "next": "0.207.0 with Brown Dust 2 and faster Cards",
-   "version": "0.206.0",
+   "status": "idle",
+   "doing": "0.206.0 is out",
+   "updated": "2027-01-01T03:10:00Z",
    "log": [
+    [
+     "working",
+     "Shipping a fix for connecting Backblaze in 0.206.0",
+     "2027-01-01T02:51:21Z"
+    ],
     [
      "working",
      "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
@@ -55,11 +58,6 @@
      "waiting",
      "Collecting more for 0.204.0 before it goes out",
      "2026-12-31T19:51:10Z"
-    ],
-    [
-     "idle",
-     "0.203.0 is out",
-     "2026-12-31T18:51:25Z"
     ]
    ]
   },
