@@ -22,11 +22,13 @@ function bsPunkter(K,g,R,V){
 }
 // Det som trengs for å flytte enden hvert sekund uten å tegne alt på nytt.
 let bljNaa=null;
+// Lappen ved prisen nå. Den og tallet over grafen er samme pris, så begge følger prisTikk, også med lys.
+const blPris=p=>p<1e3?p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):ett(p);
 function bsLinje(P,y,R,n){
   const D=(b,Q=P.at(-1)[2]?P:P.slice(0,-1))=>Q.map(([x,p,ny],i)=>`${ny?b(x,Q[i-1][0]):i?'L':'M'}${nf2(x)} ${nf2(y(p))}`).join('')||`M0 ${nf2(y(P[0][1]))}`,L=D(()=>'M'),F=D((x,f)=>`V100H${nf2(x)}L`),x0=P[0][0];bljNaa={L,F,x0,y,slutt:P.at(-1)[1],x:P.at(-1)[0]};return blFlateTil(bljNaa);
 }
 const blFlateTil=o=>{const e=`L${nf2(o.x)} ${nf2(Math.max(0,Math.min(100,o.y(o.slutt))))}`,d=o.L+e;return`<path class="blf" d="${o.F+e}V100H${nf2(o.x0)}Z"/><path class="c" d="${d}"/>`};
 function bljTikk(v0){
-  const E=$('bsg'),e=E?.classList.contains('blj')&&E.querySelector('.bsl');if(!e||!bljNaa||E.dataset.fri)return;bljNaa.slutt=v0;E.querySelector('svg').innerHTML=blFlateTil(bljNaa);e.style.top=nf2(Math.max(0,Math.min(100,bljNaa.y(v0))))+'%';
+  const E=$('bsg'),b=E?.querySelector('.bsl b');if(b)b.textContent=blPris(v0);const e=E?.classList.contains('blj')&&E.querySelector('.bsl');if(!e||!bljNaa||E.dataset.fri)return;bljNaa.slutt=v0;E.querySelector('svg').innerHTML=blFlateTil(bljNaa);e.style.top=nf2(Math.max(0,Math.min(100,bljNaa.y(v0))))+'%';
 }
 const BLJDO={blform:k=>{blForm=k;bsHusk('prisform',k);draw()}};
