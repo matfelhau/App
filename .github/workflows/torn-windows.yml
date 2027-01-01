@@ -1,0 +1,46 @@
+name: AI-sjefen og Team-fanen
+# Liksom-modell på maskinen og oppdiktede data. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  ekte:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { del: ['skysjef-test.js', 'mapperepo-test.js', 'sjef-test.js'] } }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: pwsh
+        run: |
+          mkdir $env:RUNNER_TEMP\ekte; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null
+          npm i "@openai/codex@0.180.0" "@anthropic-ai/claude-code@2.1.358"
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].DirectoryName
+          $k=(Get-ChildItem -Recurse -Filter claude.exe | Sort-Object Length -Descending)[0].DirectoryName
+          "EKTEBIN=$k" >> $env:GITHUB_ENV; "CODEXBIN=$c" >> $env:GITHUB_ENV
+      - shell: pwsh
+        run: node program/${{ matrix.del }}
+  side:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: bash
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node side/alle.js reglene-ai laget aiprosjekt minide aiunder
+# 12
+# 13
+# 14
+# 22
