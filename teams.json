@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:34:22Z",
+ "updated": "2027-01-01T18:46:36Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Improvements are drawn and ready for an answer",
-   "updated": "2027-01-01T17:44:28Z",
+   "status": "working",
+   "doing": "Choosing the next improvements",
+   "updated": "2027-01-01T18:46:35Z",
    "log": [
+    [
+     "waiting",
+     "Improvements are drawn and ready for an answer",
+     "2027-01-01T17:44:28Z"
+    ],
     [
      "working",
      "Helpers are looking for the best improvements, one page each",
@@ -234,11 +239,6 @@
      "idle",
      "Boss limits and songs on clips go to building",
      "2027-01-01T07:35:15Z"
-    ],
-    [
-     "waiting",
-     "A sketch of limits for the AI boss is ready",
-     "2027-01-01T07:27:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
