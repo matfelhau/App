@@ -50,3 +50,4 @@
 /* Compare, Two periods: fargen på vinduet står på knappen med datoene. */
 .dpkw>.bt>i{width:14px;height:3px;border-radius:2px;flex:none}
 @media(max-width:600px){.kalw.dpkw{position:relative}.dpkw+.dpkw .dpkl{left:auto;right:0}}
+@media(max-width:700px){.t:has(>.ctl>.dpkw){flex-wrap:wrap}.t>.ctl:has(>.dpkw){flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap}}
