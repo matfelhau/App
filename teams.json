@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-01T02:41:06Z",
+ "updated": "2027-01-01T02:51:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
-   "updated": "2027-01-01T02:26:13Z",
+   "doing": "Shipping a fix for connecting Backblaze in 0.206.0",
+   "updated": "2027-01-01T02:51:21Z",
+   "next": "0.207.0 with Brown Dust 2 and faster Cards",
+   "version": "0.206.0",
    "log": [
+    [
+     "working",
+     "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
+     "2027-01-01T02:26:13Z"
+    ],
     [
      "idle",
      "0.205.0 is out",
@@ -53,11 +60,6 @@
      "idle",
      "0.203.0 is out",
      "2026-12-31T18:51:25Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next changes",
-     "2026-12-31T17:54:03Z"
     ]
    ]
   },
@@ -362,10 +364,16 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "Torn on Game Market and faster streamer pages are out in 0.198.0",
-   "updated": "2026-12-31T07:51:16Z",
+   "status": "waiting",
+   "doing": "A backup fix is with testing",
+   "updated": "2027-01-01T02:51:21Z",
+   "version": "0.207.0",
    "log": [
+    [
+     "idle",
+     "Torn on Game Market and faster streamer pages are out in 0.198.0",
+     "2026-12-31T07:51:16Z"
+    ],
     [
      "waiting",
      "Game Market shows who owns and trades each game. Waiting for testing.",
@@ -410,11 +418,6 @@
      "working",
      "Running the last tests of how time is counted",
      "2026-12-30T11:52:05Z"
-    ],
-    [
-     "working",
-     "Reviewing how MAYA counts time",
-     "2026-12-30T10:52:08Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -422,11 +425,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Checking that icons and cards on Road and other pages show right away",
-   "updated": "2027-01-01T01:52:37Z",
-   "next": "Taking a game out of Daily run",
+   "status": "waiting",
+   "doing": "Road icons and the Daily run choice are with testing",
+   "updated": "2027-01-01T02:51:21Z",
+   "version": "0.207.0",
    "log": [
+    [
+     "working",
+     "Checking that icons and cards on Road and other pages show right away",
+     "2027-01-01T01:52:37Z"
+    ],
     [
      "idle",
      "Library pictures pick up where they stopped, out in 0.204.0",
@@ -471,22 +479,22 @@
      "waiting",
      "Official icons for NTE and Genshin are with Test",
      "2026-12-31T06:48:38Z"
-    ],
-    [
-     "waiting",
-     "Pages show what was saved last at once. Waiting for testing.",
-     "2026-12-31T05:52:31Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Checking on Windows that recordings wait when the internet is down",
-   "updated": "2027-01-01T01:52:37Z",
-   "next": "Reading Brown Dust 2 from recordings, in a later release",
+   "status": "waiting",
+   "doing": "The Brown Dust 2 page and the Backblaze fix are with testing",
+   "updated": "2027-01-01T02:51:21Z",
+   "next": "Checking a game as soon as it closes",
    "log": [
+    [
+     "working",
+     "Checking on Windows that recordings wait when the internet is down",
+     "2027-01-01T01:52:37Z"
+    ],
     [
      "waiting",
      "Needs a recording to learn to read one more game",
@@ -531,11 +539,6 @@
      "waiting",
      "Six fixes for recordings and Clips are with the test team",
      "2026-12-30T16:51:32Z"
-    ],
-    [
-     "waiting",
-     "Fixes for starting games are being tested in 0.188.0",
-     "2026-12-30T15:51:34Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -722,10 +725,16 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Checking whether small windows stay empty during a slow start",
-   "updated": "2027-01-01T01:52:37Z",
+   "status": "waiting",
+   "doing": "Opening HoYoPlay on the right game is with testing",
+   "updated": "2027-01-01T02:51:21Z",
+   "version": "0.207.0",
    "log": [
+    [
+     "working",
+     "Checking whether small windows stay empty during a slow start",
+     "2027-01-01T01:52:37Z"
+    ],
     [
      "idle",
      "Faster startup is out in 0.202.0",
@@ -770,11 +779,6 @@
      "working",
      "Measuring what MAYA uses in the background on Windows",
      "2026-12-30T18:52:37Z"
-    ],
-    [
-     "working",
-     "Measuring if today's changes made MAYA slower",
-     "2026-12-30T16:51:32Z"
     ]
    ]
   }
