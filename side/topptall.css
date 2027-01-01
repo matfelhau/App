@@ -1,6 +1,7 @@
 /* Tallene ved siden av logoen (topptall.js). */
 #tpt{position:relative;flex:1 1 0;min-width:0;margin-left:8px;color:var(--ink)}#tpt[hidden]{display:none}#tpt.uplass .tpp{visibility:hidden}#tpt.uplass:not(:has(.tpv:not([hidden]))){pointer-events:none}
 #app:not([data-meny=mob]) #top:has(#tpt:not([hidden])) .brand{width:auto;flex:none}#top:has(#tpt:not([hidden]))>#sf:not(.stor){flex-shrink:1}
+@media(max-width:760px){#app[data-smal]:not([data-meny=mob]) #top:has(#tpt:not([hidden])) .brand{width:84px}}
 .tpp{display:flex;flex-wrap:wrap;gap:0 2px;height:36px;overflow:hidden}
 .tpk{position:relative;display:flex;align-items:center;gap:7px;flex:none;height:36px;padding:0 9px 2px;border:0;border-radius:var(--d-hjorne);background:none;color:var(--ink);font:500 14px/20px Geist,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}:is(.tpk,.tpr):focus-visible{outline-offset:-2px}.tpk b{font-weight:500}.tpk em{font-style:normal;color:var(--mid)}.tpp.utenhvor .tpk em,.tpp.bareikon .tpk em{display:none}.tpp.bareikon .tpk:first-child{width:36px;padding:0 0 2px;justify-content:center}.tpp.bareikon .tpk:first-child b{display:none}.tpk:hover{background:var(--fill)}.tpk[aria-expanded=true]{background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
 :is(.tpk,.tpr,.tprd,.tpc,.tpg label) svg.i{width:16px;height:16px;flex:none;color:color-mix(in srgb,var(--c,var(--mut)) 88%,var(--ink))}:is(.tpk,.tpr,.tprd,.tpc,.tpg label) .app{width:18px;height:18px;margin:0;flex:none;border-radius:4px}

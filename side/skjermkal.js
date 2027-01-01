@@ -43,4 +43,4 @@ const SBKMAKS=8,sbkPanel=d=>{const R=sbSerier([...d.P].reverse()),alle=sbAlle.ha
 const SBKDO={sbkvis:k=>{sbkV=k;sbkM=sbkD='';sbBunke='';bsHusk('sbkal',k);draw()},
   sbkbla:d=>{const M=sbkMnd(),m=M[M.indexOf(sbkNaa(M))+ +d];if(!m)return;sbkM=m;sbkD='';draw()},
   // Er det bare ett bilde fra dagen, og ingenting annet, åpnes det rett opp.
-  sbkdag:k=>{const A=sbkAlt(),d=sbkDager(k.slice(0,7),A).get(k);if(!d)return;if(d.P.length===1&&!d.K.length&&!d.S.length)return GDO.sbapne(d.P[0].id);sbkD=sbkD===k?'':k;draw();$('sbkp2')?.scrollIntoView({block:'nearest'})}};
+  sbkdag:k=>{const A=sbkAlt(),d=sbkDager(k.slice(0,7),A).get(k);if(!d)return;if(d.P.length===1&&!d.K.length&&!d.S.length)return GDO.sbapne(d.P[0].id);sbkD=sbkD===k?'':k;sbGli(()=>{draw();$('sbkp2')?.scrollIntoView({block:'nearest'})})}};

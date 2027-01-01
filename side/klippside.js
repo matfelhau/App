@@ -98,9 +98,15 @@ addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker='';if(!/^#(
 document.addEventListener('click',e=>{oqShift=e.shiftKey},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oqValgt.size&&oqPaaSiden()&&!$('dlg').open&&!$('smeny')){e.preventDefault();e.stopImmediatePropagation();oqTom()}},true);
 // Som i Music: Ctrl og trykk tar med ett til, Shift og trykk alle imellom blant klippene, og Ctrl og A alt i listen som vises.
-const clRuten=e=>{if(e.target.closest?.('.oqst,.oqme,.oqkr,.sbring,.sbhj,.sbmer,input,textarea'))return null;if(oqPaaSiden())return e.target.closest?.('.oqt[data-oqt]');const o=clBilder()&&!e.shiftKey&&(e.target.closest?.('.sbo')||e.target.closest?.('.sbt')?.querySelector('.sbo'));return o&&SBM.has(o.dataset.bunke)?o:null};
+const clRuten=e=>{if(e.target.closest?.(`.oqst,.oqme,.oqkr,.sbhj,.sbmer,input,textarea${clBilder()&&e.shiftKey?'':',.sbring'}`))return null;if(oqPaaSiden())return e.target.closest?.('.oqt[data-oqt]');const o=clBilder()&&(e.target.closest?.('.sbo')||e.target.closest?.('.sbt')?.querySelector('.sbo'));return o&&SBM.has(o.dataset.bunke)?o:null};
 document.addEventListener('mousedown',e=>{if(e.shiftKey&&clRuten(e))e.preventDefault()});
-document.addEventListener('click',e=>{const r=(e.ctrlKey||e.metaKey||e.shiftKey)&&clRuten(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();if(r.dataset.oqt)oqKryss(r.dataset.oqt);else GDO.sbring(r.dataset.bunke)},true);
+document.addEventListener('click',e=>{const r=(e.ctrlKey||e.metaKey||e.shiftKey)&&clRuten(e);if(!r)return;e.preventDefault();e.stopImmediatePropagation();if(r.dataset.oqt)oqKryss(r.dataset.oqt);else if(e.shiftKey)clTil(r);else{clAnker=r.dataset.bunke;GDO.sbring(r.dataset.bunke)}},true);
+// Fra det siste du valgte og hit, i rekkefølgen på skjermen. Er ingenting valgt ennå, velges bare dette.
+let clAnker='';document.addEventListener('click',e=>{const o=e.target.closest?.('.sbring');if(o&&clBilder())clAnker=o.dataset.id},true);
+function clTil(r){
+  const R=[...document.querySelectorAll('.sbw .sbo[data-bunke]')].filter(e=>SBM.has(e.dataset.bunke)),t=R.indexOf(r),f=sbValgt.size?R.findLastIndex(e=>e.dataset.bunke===clAnker):-1,a=f<0?t:Math.min(f,t),b=f<0?t:Math.max(f,t);
+  for(const e of R.slice(a,b+1))for(const x of SBM.get(e.dataset.bunke))sbValgt.add(x.id);clAnker=r.dataset.bunke;sbMerk();
+}
 function clAlle(){
   if(clBilder()){
     if(!document.querySelector('.sbg .sbring')||!SBV.length)return false;

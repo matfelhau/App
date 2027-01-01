@@ -63,6 +63,7 @@ function auSkjema(K){
     +spillene+`<div class="krsu" id="krsu">${auUke(K)}</div>`;
 }
 /* ---------- Vinduet ---------- */
+document.addEventListener('close',e=>{if(e.target.id==='dlg')e.target.style.margin=''},true); // Det samme vinduet brukes av resten av MAYA.
 function krVindu(){
   const K=kurser(),{v}=kr,liste=v==='r'||v==='h',tittel=v==='s'?`Sell when it ${kr.o.opp?'rises':'falls'}`:v==='f'?'Buy when it falls':v==='k'?AUTITTEL[kr.o.naar]:'',f=liste?'':auFeil(K);
   $('dlg').innerHTML=`<form id="krf"><div class="krh"><h2>${liste?'Automatic':`<button type="button" class="aub" data-do="auvis" data-id="r">Automatic</button><i>/</i>${tittel}`}</h2>${liste?`<div class="ss" role="group" aria-label="Automatic">${[['r','Rules'],['h','What it did']].map(([k,t])=>`<button type="button" data-do="auvis" data-id="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`:''}</div>
@@ -70,9 +71,15 @@ function krVindu(){
   <div class="end"><span class="m krs" id="krs" role="status">${liste?`You have ${nf(Math.floor(ubrukt()+1e-6))} coins to spend`:auBunn(K)}</span>${liste?'<button type="button" class="bt" data-do="close">Close</button>':`${kr.var?'<button type="button" class="bt" data-do="krbort">Remove</button>':''}<button type="button" class="bt" data-do="auvis" data-id="r">Cancel</button><button class="bt bk" id="krok" ${f?'disabled':''}>${kr.var&&!kr.var.av?'Save':'Start'}</button>`}</div></form>`;
 }
 const krAapent=()=>kr&&$('dlg').open&&!!$('krf');
+// Knappene står stille når du bytter mellom Rules og What it did, og når du velger noe annet under When. Listen ruller inni vinduet.
+function krStaa(D,fra,h0,t0){
+  const A=D.querySelector('.aus'),v=kr.v;if(v==='h'&&fra==='r')krHoyde=h0;if(v==='h'&&krHoyde)A.style.height=krHoyde+'px';
+  D.style.marginTop='';if(!fra||fra!==v||v==='r'||v==='h')return;A.style.minHeight=h0+'px';D.style.marginTop=Math.max(18,Math.min(t0,innerHeight-D.offsetHeight-18))+'px';
+}
+let krHoyde=0;const krSlipp=()=>{document.getElementById('dlg').style.marginTop='';krHoyde=0};document.getElementById('dlg').addEventListener('close',krSlipp);addEventListener('resize',krSlipp);
 function krTegn(){
-  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,s=$('krf')?.dataset.v;
-  krVindu();const F=$('krf');F.dataset.v=kr.v;if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
+  if(!kr)return;const D=$('dlg'),a=document.activeElement?.closest?.('#dlg [data-do],#dlg [data-krpaa],#dlg [data-krkl]'),k=a&&['do','krpaa','krkl'].find(k=>k in a.dataset),q=a&&`[data-${k}="${CSS.escape(a.dataset[k])}"]${k==='do'&&'id'in a.dataset?`[data-id="${CSS.escape(a.dataset.id)}"]`:''}`,id=document.activeElement?.id,y=D.querySelector('.aus')?.scrollTop||0,s=$('krf')?.dataset.v,h0=D.querySelector('.aus')?.offsetHeight||0,t0=D.getBoundingClientRect().top;
+  krVindu();const F=$('krf');F.dataset.v=kr.v;krStaa(D,s,h0,t0);if(s===kr.v)D.querySelector('.aus').scrollTop=y;((q||id&&id!=='dlg')&&D.querySelector(q||'#'+CSS.escape(id))||D.querySelector('.krh button[aria-pressed=true],.krh button')||D.querySelector('button'))?.focus({preventScroll:true});
 }
 // Noe er kjøpt eller solgt av seg selv. Skjemaet får stå mens du fyller det ut.
 function autoNytt(){if(krAapent()&&'rh'.includes(kr.v))krTegn();if(page==='challenges'&&!document.hidden)soft()}
@@ -102,7 +109,7 @@ document.addEventListener('submit',e=>{
   kr={v:'r'};if(loaded)save();draw();krTegn();
 });
 document.addEventListener('utbvalg',()=>{if(krAapent())krTegn()});
-const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
+const KRDO={auapne:()=>{kr={v:'r'};krVindu();$('krf').dataset.v='r';$('dlg').style.margin='';if(!$('dlg').open)$('dlg').showModal()},auvis:v=>{kr={v};krTegn()},krflere:()=>{krFlere=!krFlere;krTegn()},
   krapne:id=>{const[t,g,o]=auFinn(id);if(!o)return krTegn();kr={v:t,g,var:o,o:auKopi(o)};krTegn()},
   krny:k=>{const v=AUNYE.find(x=>x[0]===k)[1],eide=auEide(),g0=aksje&&omsettes(aksje)&&auPrisbar(aksje)?aksje:gameSess().at(-1)?.n||[...kurser().keys()].find(auPrisbar);if(!g0&&v!=='k')return;kr=auSkjemaFor(v,v==='s'?eide.includes(g0)?g0:eide[0]:g0||'*',k);krTegn()},
   krvelg:v=>{const[k,x]=v.split('|');if(!kr?.o)return;if(k==='e'&&(kr.o.e||'a')!==x)kr.o.n=x==='a'?1:25;kr.o[k]=x;krTegn()},kralle:v=>{if(!kr?.o)return;if(v)delete kr.o.n;else kr.o.n=kr.o.n||1;krTegn()},
