@@ -37,6 +37,7 @@ async()=>{const p=await apne({lytt:LYTT,days:rekke('2026-11-01','2026-12-31',k=>
 // Milestones og Cards
 async()=>{const D=rekke('2026-11-01','2027-01-05',(k,n)=>dag(k>='2026-12-21'||n<13?{Valheim:60}:{Kode:60})),p=await apne({days:D,apps:{Valheim:{c:'Spill'},Kode:{c:'Annet'}}},T('2027-01-05T20:00:00+01:00'),'milepaeler');
   const r=()=>p.e("const x=mmTall().find(x=>x.id==='rekke');return[x.v,x.har,x.n]");ok('rekka nå og rekorden',String(await r())==='16,16,30',await r());
+  ok('en lang rekke er ikke nesten framme like etter et trinn',await p.e("return mmTall().find(x=>x.id==='rekke').naer.toFixed(3)")==='0.125');
   // En brutt rekke
   await p.e("for(const k of['2026-12-21','2026-12-22','2026-12-23'])store.days[k].a={Kode:60};store.days['2027-01-05'].a={Kode:60};store.days['2027-01-04'].a={Kode:60};if(bibBuf)bibBuf=null;draw()");
   ok('brutt rekke: 14 dager mangler, ikke én',String(await r())==='13,0,14',await r());const n=await p.textContent('.mmn');ok('og den står ikke som nærmest',!/days in a row/.test(n),n);if(mappe)await p.screenshot({path:mappe+'/mile.png'});

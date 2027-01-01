@@ -30,7 +30,7 @@ function mmTall(){
     ['rammer','Frames earned','layers','#8b63e6',rammer,mmStige([1,3,5,10,15,20,25,30,40,50],25),nf,0,v=>`${fl(v,'more frame')} to`,nf,'frames'],
     ['liga','Weeks in the league','trophy','#dfa128',uker,mmStige([1,5,10,25,52,75,100],50),nf,0,v=>`${fl(v,'more week')} to`,nf,'weeks in the league'],
     ['norge','Km across Norway','footprints','#3f9d98',km(alleMus),mmStige([10,50,100,250,500,750,1000,1500,2000],500),v=>nf(Math.floor(v))+' km',km(museDager)/d,v=>`${nf(Math.ceil(v))} km to`,v=>nf(v)+' km','km across Norway'],
-  ].filter(x=>x[4]>=1).map(([id,navn,ikon,farge,v,neste,vis,fart,igjen,tekst,av])=>{const n=neste(v);const har=id==='rekke'?rekke:v,fra=id==='rekke'?0:mmForrige(neste,v);return{id,navn,ikon,farge,v,n,har,naer:(har-fra)/(n-fra),etter:neste(n),vis,fart,igjen,tekst,av,trinn:mmTrinn(neste,v),p:Math.min(99.5,v/n*100)}});
+  ].filter(x=>x[4]>=1).map(([id,navn,ikon,farge,v,neste,vis,fart,igjen,tekst,av])=>{const n=neste(v);const har=id==='rekke'?rekke:v,f0=mmForrige(neste,v),fra=har<f0?0:f0;return{id,navn,ikon,farge,v,n,har,naer:(har-fra)/(n-fra),etter:neste(n),vis,fart,igjen,tekst,av,trinn:mmTrinn(neste,v),p:Math.min(99.5,v/n*100)}});
 }
 /* Det som kan klares flere ganger. treff er [dagen, spillet eller '', tallet], den eldste først, og naer er hvor langt den beste er fra første gang. */
 function mmIgjen(){
