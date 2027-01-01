@@ -16,7 +16,8 @@ const data={v:1,imported:true,days,sess,links:[],hide:[],apps:{...Object.fromEnt
  lytt:[['Natt','Nord',180,'Vest']],sjanger:{nord:[tid,['pop']]},lister:[{id:'mix',n:'Test',s:[['Natt','Nord','Vest',180]]}],
  onsker:{t:tid,l:[{s:'7',n:'Fjord',e:1,p:4900,f:9800,h:[[dag(1),9800],[dag(0),4900]]}]},
  varsler:[{id:'test',t:'kort',T:'Valheim',s:'Test',at:tid-1e4,k:['Show','#spill']}]};
-const seed={__own:1,'auto:':'1','synlig:':'2',['~/AppData/Local/AltMulig/data.json']:JSON.stringify(data)};
+const prest={t:tid,st:tid,p:[['a',tid/1000-3600]],s:[['a','First Steps','Walk',0,''],['b','Winter','Walk again',0,'']],n:[],tall:[],h:[]};
+const seed={__own:1,'steamauto:':'1','~/AppData/Local/AltMulig/app/prestasjoner.json':JSON.stringify({spill:{892970:prest}}),'auto:':'1','synlig:':'2',['~/AppData/Local/AltMulig/data.json']:JSON.stringify(data)};
 function sjekk(){
  const feil=new Set,navn=e=>[e.localName,e.id,e.className,e.dataset.do,e.innerText?.trim().slice(0,25)].filter(Boolean).join(' ');
  for(const e of [document.documentElement,document.querySelector('#main')])if(e.scrollWidth>e.clientWidth+1)feil.add('bredde '+navn(e));
@@ -26,10 +27,13 @@ function sjekk(){
   if(e.matches('a[href],button,input,select,textarea,summary,[data-do],[onclick],[role=button],[role=link],[role=slider],[role=tab]')&&e.tabIndex<0){
    // Liste over deler i Settings bruker piltaster fra valgt del. En etikett aktiverer feltet sitt.
    const gruppe=e.closest('.idl'),felt=e.closest('label')?.control;
+   const kopi=e.matches('[aria-hidden=true][data-do]')&&[...e.parentElement.querySelectorAll('button')].some(b=>b.dataset.do===e.dataset.do&&b.dataset.id===e.dataset.id&&b.tabIndex>=0&&!b.disabled&&b.getClientRects().length);
+   if(kopi)continue;
    if(!(gruppe?.querySelector('button[aria-current=true]')?.tabIndex===0||felt?.tabIndex>=0||e.parentElement?.closest('button,a[href]')?.tabIndex>=0))feil.add('tastatur '+navn(e));
   }
+  if(e.clientWidth&&/auto|scroll/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1)feil.add('rulling '+navn(e));
   if(!e.clientWidth||e.closest('svg,select')||![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim()))continue;
-  if(/auto|scroll/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1)feil.add('rulling '+navn(e));
+
   if(!(e.scrollWidth>e.clientWidth+1&&/hidden|clip/.test(c.overflowX)||e.scrollHeight>e.clientHeight+2&&/hidden|clip/.test(c.overflowY)&&c.whiteSpace!=='nowrap'))continue;
   if(e.closest('[title]:not([title=""]),[data-tip]:not([data-tip=""])'))continue;
   // valgene.js gir også hint ved avkorting uten et fast title-attributt.
@@ -42,29 +46,39 @@ function sjekk(){
  const b=await chromium.launch({headless:true,args:['--mute-audio']});let feil=0,ant=0;
  try{for(const width of [900,1280,1920,2560]){
   const c=await b.newContext({viewport:{width,height:1000},locale:'nb-NO',timezoneId:'Europe/Oslo',reducedMotion:'reduce'});
-  const p=rolig(await c.newPage()),rapport=(h,v)=>{feil++;console.error('FAIL',width,h,v)};
+  const p=rolig(await c.newPage());p.setDefaultTimeout(5000);const rapport=(h,v)=>{feil++;console.error('FAIL',width,h,v)};
   p.on('pageerror',e=>rapport(p.url().split('#').at(-1),e.message));
   p.on('console',m=>{if(m.type()==='error')rapport(p.url().split('#').at(-1),m.text())});
   await p.addInitScript(mock,seed);await p.clock.install({time:tid});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(600);
+  await p.evaluate(()=>__send({k:'b',l:[{b:'Steam',n:'Valheim',id:'892970',d:'D:/Spill/Valheim',gb:2,s:'ok'}]}));await p.clock.runFor(350);
   const maal=async h=>{await p.clock.runFor(350);await ro(p);ant++;const r=await p.evaluate(sjekk);if(r.length)rapport(h,r.slice(0,8))};
   const gaa=async h=>{await p.evaluate(h=>location.hash=h,h);await maal(h)};
   const valg=async(d,...ids)=>{for(const id of ids){await fane(p,d,id);await maal(d+' '+id)}};
   await gaa('spill');await valg('sfane','bib','ko');await p.evaluate(()=>document.querySelector('[data-do=kovis][data-id=kal]').click());await maal('kalender');
-  await gaa('hylle/a');await gaa('spill/Valheim');await p.evaluate(()=>document.querySelector('.sgfa [data-id=prest]').click());await maal('prestasjoner');
+  await gaa('hylle/a');await gaa('spill/Valheim');for(const id of ['okter','hist','prest']){
+   const knapp=p.locator('.sgfa [data-id='+id+']');
+   if(!await knapp.count()){rapport('spill/Valheim','mangler '+id);continue}
+   await knapp.first().press('Enter');await maal('Valheim '+id)
+  }
   await gaa('pc-tid');await valg('pcfane','pckal','pcdogn','kapplop');
   await gaa('okter');await valg('oktvis2','vaner');await gaa('to');await valg('cmvis','mnd','dato');
   for(const h of ['spending','gacha','samlekort','progkort','jakten','milepaeler','veien','albumet','snart','musikk'])await gaa(h);
   await valg('msfane','muart','musang','musjang','muhist','mulister');
   for(const h of ['musikk//mix','musikk/Nord','musikk/Nord/album/Vest','musikk/Nord/song/Natt','challenges'])await gaa(h);
   await valg('fane','boss','norge','krig');await gaa('wishlist');
-  await p.locator('#bj').press('Enter');await maal('varsler');await p.keyboard.press('Escape');
-  await p.keyboard.press('/');await p.fill('#q','Valheim');await maal('søk');await p.keyboard.press('Escape');
+  await p.locator('#bj').press('Enter');if(!await p.isVisible('#vp'))rapport('varsler','ikke åpnet');await maal('varsler');await p.keyboard.press('Escape');
+  await p.keyboard.press('/');await p.fill('#q','Valheim');await maal('søk');if(!await p.isVisible('#hits'))rapport('søk','ingen treff');await p.keyboard.press('Escape');
   await p.evaluate(()=>sessionStorage.setItem('altmulig-idel','General'));await gaa('innstillinger');
   const deler=await p.locator('.idl button').evaluateAll(L=>L.map(e=>e.dataset.id));
   if(!deler.length)rapport('Settings','mangler deler');
-  for(const id of [...deler,'Bring back a copy']){
-   await p.evaluate(id=>[...document.querySelectorAll('[data-do=idel]')].find(e=>e.dataset.id===id)?.click(),id);
-   await maal('Settings '+id)
+  for(const id of [...deler,'About MAYA']){
+   await p.evaluate(id=>[...document.querySelectorAll('[data-do=idel]')].find(e=>e.dataset.id===id).click(),id);
+   await maal('Settings '+id);
+   const under=await p.locator('.idd [data-do=idel]:not(.idt)').evaluateAll(L=>L.map(e=>e.dataset.id));
+   for(const del of under){
+    await p.evaluate(del=>[...document.querySelectorAll('.idd [data-do=idel]')].find(e=>e.dataset.id===del).click(),del);
+    await maal('Settings '+del);await p.locator('.idd .idt').first().press('Enter')
+   }
   }
   console.log(width,'ferdig',ant,'visninger så langt');await c.close()
  }}finally{await b.close()}
