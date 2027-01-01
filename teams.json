@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:04:39Z",
+ "updated": "2027-01-01T19:05:02Z",
  "teams": [
   {
    "id": "development",
@@ -246,10 +246,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Finding facts for three new gacha games and how apps show many clips",
-   "updated": "2027-01-01T18:54:02Z",
+   "status": "waiting",
+   "doing": "Facts for three gacha games are with the teams, game codes next",
+   "updated": "2027-01-01T19:05:01Z",
    "log": [
+    [
+     "working",
+     "Finding facts for three new gacha games and how apps show many clips",
+     "2027-01-01T18:54:02Z"
+    ],
     [
      "waiting",
      "Findings are with the teams, game codes are checked next",
@@ -294,11 +299,6 @@
      "working",
      "Checking research answers from Grok",
      "2027-01-01T07:42:24Z"
-    ],
-    [
-     "idle",
-     "Endgame research for Star Rail is finished",
-     "2026-12-28T21:59:38Z"
     ]
    ]
   },
