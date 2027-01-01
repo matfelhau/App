@@ -45,7 +45,7 @@ for(const h of['mousedown','mouseup'])document.addEventListener(h,e=>{if(e.butto
 /* ---------- Menyen ---------- */
 // Korte tall til høyre i menyen. Under ett minutt står det ingenting.
 // Tiden i dag for et spill i menyen, skrevet likt enten det er åpent eller ikke. Klokka med sekunder står bare på Overview.
-const menyTid=(åpent,m)=>kortTid(m)||(åpent?'Just started':'Not today');
+const menyTid=(åpent,m)=>(m>=1?dur(m):'')||(åpent?'Just started':'Not today');
 const kortTid=m=>m<1?'':egenTid(m)||(m<60?`${Math.floor(m)} min`:`${Math.floor(m/60)} h ${p2(Math.floor(m%60))}`);
 const menyTall={
   // Skjermbilder du ikke har sett ennå.
