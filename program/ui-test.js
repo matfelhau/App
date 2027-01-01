@@ -10,7 +10,7 @@ function data(slag){
   const s={v:1,days:{},sess:[],apps:{},links:[],hide:[],off:false,imported:true};if(slag==='tom')return s;
   const spill=[['Spill med ekte ikon',300,CHROME],['Alt mulig-spillet',120,EXE],['Slettet spill',60,'C:\\Finnes\\ikke\\spill.exe'],['Uten sti',30],['S.T.A.L.K.E.R. 2: Heart of Chornobyl Ultimate Collectors Edition',1250],['原神',11],['<b>Fet & "rar"</b>',12],['Rett under',9.9]];
   if(slag==='mye')for(let i=0;i<60;i++)spill.push([`Spill nummer ${i+1}`,2+i*3]);
-  for(const[n,t,p]of spill){s.apps[n]={c:'Spill',...(p?{p}:{})};const K=Math.min(slag==='mye'?400:40,Math.max(1,Math.ceil(t/3)));for(let k=0;k<K;k++){const d=s.days[dag(k+1)]||={a:{},h:Array(24).fill(0),ai:[]};d.a[n]=t*60/K;const st=Date.now()-(k+1)*864e5;s.sess.push({n,s:st,e:st+t*6e4*60/K,m:t*60/K})}}
+  for(const[n,t,p]of spill){s.apps[n]={c:'Spill',...(p?{p}:{})};const K=Math.min(slag==='mye'?400:40,Math.max(1,Math.ceil(t/3)));for(let k=0;k<K;k++){/* Cards viser året vi er i, så 1. januar må spillet også være spilt i dag. */const d=s.days[dag(!k&&dag(0).slice(0,4)!==dag(1).slice(0,4)?0:k+1)]||={a:{},h:Array(24).fill(0),ai:[]};d.a[n]=t*60/K;const st=Date.now()-(k+1)*864e5;s.sess.push({n,s:st,e:st+t*6e4*60/K,m:t*60/K})}}
   s.sess.sort((a,b)=>a.s-b.s);s.links=[{id:'a1',n:'Et ganske langt navn på en snarvei som ikke får plass',u:'https://example.com/',g:'Spillkveld'},{id:'a2',n:'Mappe',u:'C:\\Windows',g:'Spillkveld'}];return s;
 }
 const stopp=()=>sh('taskkill /F /T /IM "Alt mulig.exe"');
