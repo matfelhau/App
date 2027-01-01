@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:44:20Z",
+ "updated": "2027-01-01T23:51:20Z",
  "teams": [
   {
    "id": "development",
@@ -271,10 +271,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Tonight's checks are done. Next speed check is tomorrow afternoon",
-   "updated": "2027-01-01T23:35:14Z",
+   "status": "working",
+   "doing": "Checking keyboard, contrast and screen reader support on every page",
+   "updated": "2027-01-01T23:51:19Z",
    "log": [
+    [
+     "waiting",
+     "Tonight's checks are done. Next speed check is tomorrow afternoon",
+     "2027-01-01T23:35:14Z"
+    ],
     [
      "working",
      "Checking how Windows can keep coding assistants inside one folder",
@@ -319,11 +324,6 @@
      "working",
      "Sending fixes for the January game updates to each team",
      "2027-01-01T21:34:43Z"
-    ],
-    [
-     "working",
-     "Testing the January game updates before they arrive",
-     "2027-01-01T21:17:57Z"
     ]
    ]
   },
