@@ -2,13 +2,13 @@
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
 const del=(n,f,t)=>{const s=les(n);return require('./testhjelp.js').utsnitt(s,f,t)};
 const lag=new Function('store',`
-const has=Object.hasOwn;let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
+let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
 const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',save=()=>{},draw=()=>{};
 const liteFeil=()=>{},beskInn=(m,t)=>{m.firstElementChild.textContent=t},msgPlass=()=>{},setTimeout=()=>0,has=Object.hasOwn;
 ${del('tegning','let roDag=', 'let feilet=')}
 ${del('innst','function tilFør(', '// Sletting beholder tomme')}
 ${del('ko','const koBakerst=',"\n")}
-${del('kodel','function koInfoFor(','const skjulteNavn=')require('./testhjelp.js').setning(les('kodel'),'koInfoFor')}
+${require('./testhjelp.js').setning(les('kodel'),'koInfoFor')}
 ${require('./testhjelp.js').setning(les('kodel'),'koQ')}
 const koLagre=()=>koTid();
 ${del('kolater','const KOPLASS=',"const koOpp=")}
