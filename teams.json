@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:54:52Z",
+ "updated": "2027-01-01T19:04:39Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Merging finished parts into the next release",
-   "updated": "2027-01-01T18:54:50Z",
+   "doing": "Making MAYA open faster",
+   "updated": "2027-01-01T19:04:38Z",
    "log": [
+    [
+     "working",
+     "Merging finished parts into the next release",
+     "2027-01-01T18:54:50Z"
+    ],
     [
      "working",
      "Putting together the next version and making MAYA open faster",
@@ -53,11 +58,6 @@
      "waiting",
      "Collecting the next version for tomorrow",
      "2027-01-01T11:58:03Z"
-    ],
-    [
-     "idle",
-     "0.213.0 is out",
-     "2027-01-01T11:55:33Z"
     ]
    ]
   },
