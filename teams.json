@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:35:15Z",
+ "updated": "2027-01-01T23:37:40Z",
  "teams": [
   {
    "id": "development",
@@ -691,10 +691,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Merging the music pages and running every test three times on Windows",
-   "updated": "2027-01-01T22:52:28Z",
-   "version": "0.215.0",
+   "doing": "Running every check three times on Windows",
+   "updated": "2027-01-01T23:37:39Z",
    "log": [
+    [
+     "working",
+     "Merging the music pages and running every test three times on Windows",
+     "2027-01-01T22:52:28Z"
+    ],
     [
      "working",
      "Merging the music pages with the new Overview",
@@ -739,11 +743,6 @@
      "waiting",
      "Music pages reviewed against the design rules, waiting for testing",
      "2027-01-01T15:16:17Z"
-    ],
-    [
-     "idle",
-     "Checked music in Game Market against the music numbers",
-     "2027-01-01T08:51:13Z"
     ]
    ]
   },
