@@ -1,10 +1,13 @@
 /* En ny økt i Claude Code eller Codex, skrevet og fulgt i MAYA. Settes inn foran start.js av build.py.
    Panelet er det samme som samtalen (aichat.js). Når den første meldingen er sendt, går det over i samtalen med den nye økta. Mappen velges av programmet, siden får aldri se den. */
-// NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c' eller 'x', sender, feil}
+// NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c', 'x' eller 'b' (begge, begge.js), sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 // Et prosjekt der mappen er borte fra PC-en, er ikke med (IDEMAPPE i ideer.js). Det kommer tilbake av seg selv når mappen gjør det.
 const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:aiProOkt(p)}));
-const nyFinnes=k=>!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
+const nyFinnes=k=>k==='b'?nyFinnes('c')&&nyFinnes('x'):!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
+// Both er grå når et av programmene mangler, når det ikke er noe igjen av en av kvotene, og mens et spill er åpent.
+const nyTom=k=>agVindu(k).some(v=>!v[3]&&agIgjen(v)<=0),nyBeNei=()=>{const m=['c','x'].find(k=>!nyFinnes(k)),t=['c','x'].find(nyTom);return m?`${aiProg(m)} wasn’t found on this PC`:t?`There is nothing left of your ${AGN[t]} limit`:ncSpill()?'Close the game first':''};
+const nyKvote=()=>{const R=['c','x'].map(k=>[k,agHoved(k)]).filter(x=>x[1]);return R.length?`<div class="bekv">${R.map(([k,v])=>{const p=agIgjen(v);return`<div class="${p<15?'lav':''}">${ic(k==='c'?'logo-claude':'logo-codex')}<span>${AGN[k]}</span><u><i style="width:${p}%"></i></u><em>${p}% left</em></div>`}).join('')}</div>`:''};
 // fra er en økt i prosjektet. Uten den tas det siste prosjektet du jobbet i.
 async function nyApne(fra){
   if(!own)return;const P=nyProsjekter(),w=fra?aiW2(fra):P[0]?.w,id=(fra&&aiW2r(fra)!==w&&P.find(p=>p.w===w)?.id)||fra||P[0]?.id||'';npLukk();acLukk();ayPanel=false;NY={fra:id,w:w||'',k:(id||'x')[0],feil:'',sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf')?.focus();
@@ -15,12 +18,12 @@ function nyLukk(){if(!NY)return;nyUtkast=$('nyf')?.value||'';NY=null;nyTegn();$(
 function nyTegn(){
   let e=$('nyo');if(!NY){e?.remove();return}
   if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New chat');e.innerHTML=`<header><h2>New chat</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p>${sfHtml('nyf','nysend','Your first message')}</footer>`;document.body.append(e);acPlass();$('nyf').value=nyUtkast;nyUtkast='';sfHoyde('nyf',260)}
-  const P=nyProsjekter(),med=P.some(p=>p.w===NY.w),n=aiProg(NY.k),mangler=!nyFinnes(NY.k),f=document.activeElement?.dataset,h=`<section><h3>Project</h3><div class="nyp">${(med||!NY.w?P:[{w:NY.w,id:NY.fra},...P]).slice(0,8).map(p=>`<button data-do="nypro" data-id="${esc(p.id)}" aria-pressed="${p.w===NY.w}"${aiStiHint(p.w)}>${aiMerke(p.w)}<span class="el">${esc(aprNavn(p.w))}</span></button>`).join('')}<button data-do="nymappe">${ic('folder-open')}<span class="el">Another folder…</span></button></div></section>
-   <section><h3>With</h3><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button data-do="nyk" data-id="${k}" aria-pressed="${NY.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}</div>${mangler?`<p class="m">${n} wasn’t found on this PC. <a class="under" href="${NY.k==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">How to install it</a></p>`:''}</section>`,R=e.querySelector('.acr');
+  const P=nyProsjekter(),med=P.some(p=>p.w===NY.w),b=NY.k==='b',nei=nyBeNei(),n=b?'Claude Code and Codex':aiProg(NY.k),mangler=!b&&!nyFinnes(NY.k),f=document.activeElement?.dataset,h=`<section><h3>Project</h3><div class="nyp">${(med||!NY.w?P:[{w:NY.w,id:NY.fra},...P]).slice(0,8).map(p=>`<button data-do="nypro" data-id="${esc(p.id)}" aria-pressed="${p.w===NY.w}"${aiStiHint(p.w)}>${aiMerke(p.w)}<span class="el">${esc(aprNavn(p.w))}</span></button>`).join('')}<button data-do="nymappe">${ic('folder-open')}<span class="el">Another folder…</span></button></div></section>
+   <section><h3>With</h3><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button data-do="nyk" data-id="${k}" aria-pressed="${NY.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}<button data-do="nyk" data-id="b" aria-pressed="${b}"${nei&&!b?` disabled title="${esc(nei)}"`:''}><span class="beto2">${ic('logo-claude')}${ic('logo-codex')}</span>Both</button></div>${b?nyKvote():''}${mangler?`<p class="m">${n} wasn’t found on this PC. <a class="under" href="${NY.k==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">How to install it</a></p>`:''}</section>`,R=e.querySelector('.acr');
   if(R.acH!==h){R.acH=h;R.innerHTML=h;if(f?.do)[...R.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true})}
-  const T=$('nyf');T.placeholder=NY.w?`What should ${n} do in ${aprNavn(NY.w)}?`:'Choose a project first';T.readOnly=NY.sender;$('nyer').textContent=NY.feil;
-  const spill=!!playing(),vindu=/^[cx][0-9a-f]{12}$/.test(NY.fra||'')?'<button class="sfu" data-do="nyvindu">Open in a window instead</button>':'',plan=vindu||mangler?null:sfForst(NY.k);
-  sfTegn('nyf',{t:'Start',spill,av:spill||NY.sender||mangler||!NY.fra||!T.value.trim(),v:NY.sender?sfV(aySpinn,`Starting ${n}`):spill?sfV('','Close the game to start'):vindu?sfV('','',{k:vindu}):plan});
+  const T=$('nyf');T.placeholder=NY.w&&b?'What do you want to ask both?':NY.w?`What should ${n} do in ${aprNavn(NY.w)}?`:'Choose a project first';T.readOnly=NY.sender;$('nyer').textContent=NY.feil;
+  const spill=b?ncSpill():!!playing(),vindu=!b&&/^[cx][0-9a-f]{12}$/.test(NY.fra||'')?'<button class="sfu" data-do="nyvindu">Open in a window instead</button>':'',plan=vindu||mangler?null:b&&nei?sfV('',nei):sfForst(NY.k);
+  sfTegn('nyf',{t:b?'Ask both':'Start',spill,av:spill||NY.sender||mangler||b&&!!nei||!NY.fra||!T.value.trim(),v:NY.sender?sfV(aySpinn,`Starting ${b?'both':n}`):spill?sfV('','Close the game to start'):vindu?sfV('','',{k:vindu}):plan});
 }
 // Starter økta og husker hva den heter til loggen er lest. Brukes av New project også.
 async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);nyFra.set(r.id,{fra,w,k});acFor.set(r.id,tekst);acG.add(r.id)}return r}
@@ -28,9 +31,13 @@ async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await d
 function nyTilbake(id,tekst,feil){const N=nyFra.get(id);if(!N)return false;nyFra.delete(id);acG.delete(id);acLukk();NY={...N,feil:`${aiProg(N.k)} stopped before it could start. ${feil?feil+' ':''}Your message is still here.`,sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf').value=tekst;$('nyf').dispatchEvent(new Event('input',{bubbles:true}));$('nyf').focus();return true}
 const nyFeil=(st,k)=>({spill:'MAYA doesn’t start anything while a game is in front.',flyttet:'The folder of this project has been moved. Choose it with Another folder.',uten:`${aiProg(k)} wasn’t found on this PC.`})[st]||`${aiProg(k)} didn’t start. Check that you are signed in to it, and try again.`;
 async function nySend(){
-  const t=$('nyf')?.value.trim(),N=NY;if(!t||!N?.fra||N.sender||!nyFinnes(N.k)||playing())return;N.sender=true;N.feil='';nyTegn();const r=await nyStart(N.k,N.fra,t,N.w);N.sender=false;
+  const t=$('nyf')?.value.trim(),N=NY;if(!t||!N?.fra||N.sender||!nyFinnes(N.k)||playing()||N.k==='b'&&nyBeNei())return;N.sender=true;N.feil='';nyTegn();if(N.k==='b')return nySendBegge(N,t);const r=await nyStart(N.k,N.fra,t,N.w);N.sender=false;
   if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);const apen=NY===N;if(apen){NY=null;nyTegn();if(page==='ai')acApne(r.id)}else say(`${aiProg(r.id)} started in ${aiW(N.w)}.`);return}
   N.feil=nyFeil(r.st,N.k);if(NY===N)nyTegn();
+}
+async function nySendBegge(N,t){
+  const r=await beStart(N.fra,t,N.w);N.sender=false;if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);if(NY===N){NY=null;nyTegn();beFane='c';location.hash=beAdr(r.t)}else say(`Claude and Codex started in ${aiW(N.w)}.`);return}
+  N.feil=r.st==='feil'?'Neither of them started. Check that you are signed in to both, and try again.':nyFeil(r.st,r.k||'c');if(NY===N)nyTegn();
 }
 // Skyøktene ligger i Claude-appen, og assistenten din i ChatGPT-appen. Nettleseren brukes bare når appen ikke finnes, og du sier ja.
 const nyNett=(n,u,t)=>box(`${n} isn’t on this PC`,`<p class="m">${t}</p><div class="end"><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="nynett" data-id="${u}">Open in the browser</button></div>`);
