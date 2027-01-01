@@ -64,4 +64,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
 const YTDO={ytdag:i=>{ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
-addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='ytelse'){ytDag=0;ytAlle=false;ytPek=null}});
+// Kommer du tilbake fra et spill, står dagen, listen og hvor langt nede du var. Åpner du siden på nytt, er plassen i historikken tom, og da begynner den forfra.
+let ytRull=0;
+addEventListener('hashchange',e=>{
+  if(/#ytelse$/.test(e.oldURL)){ytPek=null;ytRull=faRuller().scrollTop;return}if(location.hash!=='#ytelse')return;if(!history.state){ytDag=ytRull=0;ytAlle=false}
+  const r=ytRull;ytRull=0;if(r)setTimeout(()=>{if(location.hash==='#ytelse')faRuller().scrollTo({top:r,behavior:'instant'})});
+},true);
