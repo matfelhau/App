@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T09:10:54Z",
+ "updated": "2027-01-01T09:40:39Z",
  "teams": [
   {
    "id": "development",
@@ -124,11 +124,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "waiting",
-   "doing": "Checked the parts of 0.212.0, waiting for the finished version",
-   "updated": "2027-01-01T08:42:19Z",
-   "next": "Full check of 0.212.0 on Windows",
+   "status": "idle",
+   "doing": "Approved 0.212.0",
+   "updated": "2027-01-01T09:40:38Z",
+   "next": "Parts of 0.213.0",
+   "version": "0.212.0",
    "log": [
+    [
+     "waiting",
+     "Checked the parts of 0.212.0, waiting for the finished version",
+     "2027-01-01T08:42:19Z"
+    ],
     [
      "waiting",
      "Approved two deliveries for 0.212.0, waiting for the AI boss fixes",
@@ -173,11 +179,6 @@
      "working",
      "Testing 0.209.0 on Windows",
      "2027-01-01T04:51:22Z"
-    ],
-    [
-     "idle",
-     "Approved 0.208.0",
-     "2027-01-01T04:28:00Z"
     ]
    ]
   },
