@@ -1,6 +1,6 @@
 /* Det Grok har funnet, der det hører hjemme (Mathias valgte A, 1.1.2027, skisser/grok-ai-2): en blå prikk til du har sett det, ellers ingenting. Settes inn foran start.js av build.py.
    Filen ligger i det private lageret og leses av program/src/grokfunn.js. Alt i den er skrevet av andre og vises som ren tekst. Ingen varsler. */
-// store.grok={s: {id på et funn: når du så det}}. GN er funnene, [{i, slag: 'event', 'price' eller 'issue', spill, n, y: 'b' banner, 'v' versjon, 'e' hendelse, a, b: dagene eller '', at, bt: tidspunktene eller 0, u: lenke, p, f: prisen nå og før, nr: saken, t: når det ble funnet}].
+// store.grok={s: {id på et funn: når du så det}, f: 1 når den første listen er lest}. GN er funnene, [{i, slag: 'event', 'price' eller 'issue', spill, n, y: 'b' banner, 'v' versjon, 'e' hendelse, a, b: dagene eller '', at, bt: tidspunktene eller 0, u: lenke, p, f: prisen nå og før, nr: saken, t: når det ble funnet}].
 let GN=[],gnHenter=false,gnNettT=0,gnSakT=0;const GNDAGER=14*864e5,gnEr=x=>x&&typeof x.i==='string'&&/^[\w-]{2,120}$/.test(x.i)&&typeof x.n==='string'&&x.t>0;
 // gnFunn(slag) gir alt som fortsatt gjelder. gnNy(funn) sier om det er nytt: ikke sett, og funnet de siste 14 dagene.
 const gnErSett=i=>!!store.grok?.s?.[i],gnFersk=x=>Date.now()-x.t<GNDAGER,gnFunn=slag=>own&&!demo?GN.filter(x=>x.slag===slag):[],gnNy=x=>gnFersk(x)&&!gnErSett(x.i);
@@ -11,7 +11,9 @@ const gnSak=x=>{if(!x||x.lukket||x.pr||!own||demo||gnErSett('issue-'+x.nr))retur
 const gnSaker=()=>own&&!demo&&aprMed()?(SKD.get(gnLager())?.L||[]).filter(gnSak).length:0,gnLager=()=>SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP,gnISak=x=>skVelg()?.r.toLowerCase()===ATREP&&gnSak(x);
 const gnPrikk=(n,t='')=>n?`<i class="gnp"${t?` role="img" aria-label="${t}"`:' aria-hidden="true"'}></i>`:'';
 // Det som ligger på PC-en fra sist, står klart så snart dataene er lest (regelen fra 31.12.2026).
-async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr)}
+async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr);gnForste()}
+// Den aller første listen er alt som gjelder akkurat nå, ikke nyheter. Den regnes som sett, så bare det Grok finner etterpå, får prikk. Saker er unntaket, for de er feil du ikke har hørt om.
+function gnForste(){const L=GN.filter(x=>x.slag!=='issue');if(!L.length||store.grok?.f)return;const G=store.grok=loggObj(store.grok)?store.grok:{};G.f=1;G.s={...Object.fromEntries(L.map(x=>[x.i,Date.now()])),...(loggObj(G.s)?G.s:{})};save()}
 setTimeout(function f(){if(!loaded)return void setTimeout(f,250);if(own&&!demo&&!playing())gnInn().then(()=>{if(GN.length)soft()},()=>{})});
 // Leser det som er hentet, og henter nytt i bakgrunnen én gang i timen. Aldri mens et spill er foran.
 async function gnLes(){
