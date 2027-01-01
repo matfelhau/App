@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T10:59:42Z",
+ "updated": "2027-01-01T11:12:22Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Energy and new days in gacha games are approved for 0.213.0",
-   "updated": "2027-01-01T10:51:07Z",
-   "version": "0.213.0",
+   "doing": "Cut-off text and moving buttons are fixed, and with the test team",
+   "updated": "2027-01-01T11:12:21Z",
    "log": [
+    [
+     "waiting",
+     "Energy and new days in gacha games are approved for 0.213.0",
+     "2027-01-01T10:51:07Z"
+    ],
     [
      "waiting",
      "Gacha energy is approved for 0.213.0",
@@ -113,11 +117,6 @@
      "waiting",
      "Keyboard hint fix is with testing",
      "2027-01-01T02:09:31Z"
-    ],
-    [
-     "working",
-     "Checking a hint on Habits that can go missing with the arrow keys",
-     "2027-01-01T01:52:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
