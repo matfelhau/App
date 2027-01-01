@@ -116,7 +116,14 @@ function veGlobus(c,t,pass){
   c.onpointermove=e=>{if(!fra||veSpiller())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
   c.onlostpointercapture=()=>fra=null;
   c.zoom=f=>{if(veSpiller())return;if(f)s.z=Math.max(1,Math.min(4,s.z*f));else Object.assign(s,start());veUtsnitt=f?s:null;be()};
-  c.onkeydown=e=>{if(['+','-','Home'].includes(e.key)){e.preventDefault();c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0)}};
+  c.onkeydown=e=>{
+    if(veSpiller())return;
+    const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+    if(k){s.l+=k[0]*12/s.z;s.b+=k[1]*12/s.z;veUtsnitt=s;be()}
+    else if(['+','-','Home'].includes(e.key))c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0);
+    else return;
+    e.preventDefault();e.stopPropagation()
+  };
   tegn();
 }
 addEventListener('resize',()=>$('vekart')?.nytt?.());
