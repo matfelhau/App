@@ -45,8 +45,10 @@ const ikonBak=x=>motiv(x.m||x.n,spillSti(x))[1]?`<i class="ikb" data-ikn="${esc(
 const storIko=x=>{if(skjultX(x))return skjultIko('stor');const[i,ekte]=motiv(x.m||x.n,spillSti(x));return ekte?`<i class="stor" data-ikn="${esc(x.id)}"></i>`:spillIko(x,'stor')};
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
+// Alle breddene leses før det første bildet settes inn. Ellers regnes hele siden ut på nytt for hvert bilde.
 function settBilder(rot=document){
-  for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb,.uvb,.pekb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
+  const P=[];for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb,.uvb,.pekb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);P.push([e,k])}
+  for(const[e,k]of P)e.replaceChildren(k);
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
