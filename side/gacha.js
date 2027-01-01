@@ -157,6 +157,8 @@ function gqEndre(n,f,t){
 function gqHak(n,k){
   const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),på=!F[k],a=gqAuto(n,x,I,k);if(F[k]===null)return;
   gqEndre(n,x=>{const nå=k==='d'?gqDag(I.nt):gqUke(I.nt,I.uk);laHak(x,k,nå,på);if(på)x[k]=nå;else{delete x[k];if(a)x.nei=[...(x.nei||[]),a.nokkel].slice(-60)}},`${k==='d'?'Dailies':'Weeklies'} in ${vis(n)} ${på?'are done':'are not done'}.`);
+  // Beskjeden om dailies følger med haken, i stedet for å vente på neste minutt.
+  if(k==='d'&&own&&!demo&&loaded&&!itSpill()){itDaglig();if(itKort.length)itTegn()}
 }
 function gqSett(n){
   const x=gqX(n),e=gqEnergi(n,x);if(!e)return;

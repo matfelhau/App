@@ -1,6 +1,0 @@
-// Henter det ekte Codex og Claude Code og kjører sjef-slett-test.js mot liksom-modellen. Ingen konto.
-const cp=require('child_process'),path=require('path'),fs=require('fs'),m=path.join(require('os').tmpdir(),'ekte');fs.mkdirSync(m,{recursive:true});
-for(const c of fs.existsSync(path.join(m,'node_modules/@openai'))?[]:['npm init -y','npm i --no-audit --no-fund @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0']){const r=cp.spawnSync(c,{shell:true,encoding:'utf8',cwd:m});if(r.status){console.log('FEIL '+c,r.stdout,r.stderr);process.exit(1)}}
-let bin=path.join(m,'node_modules/.bin');if(process.platform==='win32'){const x=fs.readdirSync(path.join(m,'node_modules'),{recursive:true}).find(f=>/[\\/]codex\.exe$/.test(f));bin=path.dirname(path.join(m,'node_modules',x));fs.copyFileSync(path.join(m,'node_modules/@anthropic-ai/claude-code/bin/claude.exe'),path.join(bin,'claude.exe'))}
-const r=cp.spawnSync(process.execPath,[path.join(__dirname,'sjef-slett-test.js'),process.argv[2]||'xc'],{encoding:'utf8',maxBuffer:1e9,env:{...process.env,EKTEBIN:bin},timeout:22*6e4});
-const L=(r.stdout+r.stderr).split('\n');for(const l of L)if(!/^ok /.test(l))for(let i=0;i<Math.min(l.length,1400);i+=280)console.log((i?'      … ':'')+l.slice(i,i+280));process.exit(r.status??1);
