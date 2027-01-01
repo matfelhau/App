@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:51:16Z",
+ "updated": "2027-01-01T16:51:23Z",
  "teams": [
   {
    "id": "development",
@@ -423,10 +423,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "waiting",
-   "doing": "Game and Library pages are tidied up, and with the testers",
-   "updated": "2027-01-01T15:51:13Z",
+   "doing": "Game and Library pages are approved and wait for the next version",
+   "updated": "2027-01-01T16:51:18Z",
    "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "Game and Library pages are tidied up, and with the testers",
+     "2027-01-01T15:51:13Z"
+    ],
     [
      "idle",
      "Five more gacha games are recognised, out in 0.213.0",
@@ -471,11 +476,6 @@
      "working",
      "Checking that icons and cards on Road and other pages show right away",
      "2027-01-01T01:52:37Z"
-    ],
-    [
-     "idle",
-     "Library pictures pick up where they stopped, out in 0.204.0",
-     "2026-12-31T20:51:16Z"
     ]
    ]
   },
@@ -543,9 +543,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI, Torn, PC time and Performance fixes are with Test",
-   "updated": "2027-01-01T15:20:51Z",
+   "doing": "AI, Torn, PC time and Performance fixes are approved and wait for the next version",
+   "updated": "2027-01-01T16:51:18Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "AI, Torn, PC time and Performance fixes are with Test",
+     "2027-01-01T15:20:51Z"
+    ],
     [
      "working",
      "Checking the AI, Torn, PC time and Performance pages against your rules",
@@ -590,11 +596,6 @@
      "working",
      "Testing the safer AI boss on Windows",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "working",
-     "Making it possible for Claude in the cloud to be the boss",
-     "2027-01-01T07:25:42Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -662,9 +663,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "waiting",
-   "doing": "Music pages reviewed against the design rules, waiting for testing",
-   "updated": "2027-01-01T15:16:17Z",
+   "doing": "Music page fixes are approved and wait for the next version",
+   "updated": "2027-01-01T16:51:19Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "waiting",
+     "Music pages reviewed against the design rules, waiting for testing",
+     "2027-01-01T15:16:17Z"
+    ],
     [
      "idle",
      "Checked music in Game Market against the music numbers",
@@ -709,11 +716,6 @@
      "working",
      "Checking the numbers on Stats",
      "2026-12-30T17:51:25Z"
-    ],
-    [
-     "idle",
-     "Eleven fixes for voice input and Performance are out in 0.188.0",
-     "2026-12-30T16:51:32Z"
     ]
    ]
   },
