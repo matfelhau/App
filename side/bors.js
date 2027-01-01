@@ -126,5 +126,5 @@ document.addEventListener('click',e=>{if(bsMeny&&e.target.isConnected&&!e.target
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('[data-do=mkjop],[data-do=mselg]'))bsLaas={g:hnG,p:naa(kurser(),hnG),t:Date.now()}},true);
 const bsPris=(K,g)=>bsLaas?.g===g&&Date.now()-bsLaas.t<3e3&&Date.now()>=bsLaas.t?bsLaas.p:naa(K,g);
 addEventListener('hashchange',()=>{bsMeny=false;bsDra=null});
-const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);draw()},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},
+const BSDO={prvis:k=>{bsV=k;bsFri=null;if(BLSEK[k])bsMed='';bsHusk('prisvis',k);bljGli(draw)},bslik:k=>{bsLik=k==='1';draw()},bsmeny:()=>{bsMeny=!bsMeny;draw();if(bsMeny)document.querySelector('.bskm .meny button')?.focus()},bsmed:g=>{bsMed=g;if(g&&BLSEK[bsV])bsV='h';bsMeny=false;draw()},
   bssort:k=>{bsSort=bsSort.k===k?{k,o:-bsSort.o}:{k,o:-1};bsHusk('prissort',JSON.stringify(bsSort));draw()},bsflis:k=>{bsFlis=k==='1';bsMine=k==='2';draw()},bstid:k=>{bsTid=k;draw()}};
