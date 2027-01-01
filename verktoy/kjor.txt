@@ -1,3 +1,4 @@
-# Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen.
-starte-app-test stier
-utkast-test
+feil-app-test aisok
+feil-app-test flyttet
+feil-app-test idemapper
+feil-app-test utkast
