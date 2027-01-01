@@ -1,39 +1,7 @@
-les-ko-app-test
-tale-app-test
-valg394 kopisjekk
-les-app-test
-tale-kom-app-test
-automatic-app-test
-sky-app-test
-start395-app-test
-plass-app-test
+borte-app-test
 sangomslag-app-test
 borte-app-test
-valg394 laas
-valg394 slettlaas
-les-ko-app-test
-tale-app-test
-valg394 kopisjekk
-les-app-test
-tale-kom-app-test
-automatic-app-test
-sky-app-test
-start395-app-test
-plass-app-test
 sangomslag-app-test
 borte-app-test
-valg394 laas
-valg394 slettlaas
-les-ko-app-test
-tale-app-test
-valg394 kopisjekk
-les-app-test
-tale-kom-app-test
-automatic-app-test
-sky-app-test
-start395-app-test
-plass-app-test
 sangomslag-app-test
-borte-app-test
-valg394 laas
-valg394 slettlaas
+maal394
