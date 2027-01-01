@@ -10,7 +10,7 @@ jobs:
   prove:
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent, oppdater, avslag, drept, smaa, utkast, rulltilbake] } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { del: [slettlaas, laas, kopi, lukk, krasj, drap, redde, data, kopihent, oppdater, avslag, drept, smaa, utkast, rulltilbake] } }
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v7

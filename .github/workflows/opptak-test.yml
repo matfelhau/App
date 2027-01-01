@@ -5,7 +5,8 @@ on:
     paths: ['program/src/opptak.*', 'program/src/sky.js', 'program/sky*-test.js', 'program/opptak-test.js', 'program/opptak-valg-test.js', 'program/opptakgjennomgang-test.js', 'program/gachagjennomgang-test.js', 'program/utsnitt-test.js', 'program/verktoy-test.js', 'program/klippliste-test.js', 'program/mangeklipp-test.js', 'program/opptak-app-test.js', 'program/src/jobber.js', 'program/src/kontroll.js', 'program/kontroll-test.js', 'program/src/les*.js', 'program/src/oppskrifter.js', 'program/les-*test.js', 'program/src/kamp*.js', 'program/src/side*.js', 'program/side*-test.js', 'program/kamp*-test.js', 'side/klipp*', 'side/maling.js', 'program/skjermkort-test.js', 'program/pakk.js', 'program/test/*.mp4', 'program/trygglagring-test.js', '.github/workflows/opptak-test.yml']
 jobs:
   opptak:
-    strategy: { fail-fast: false, matrix: { del: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'app', 'les', 'strom', 'drap', 'laas', 'full', 'to', 'av', 'ko', 'sky'] } }
+    # Få om gangen, så utgaven som skal ut, slipper å vente
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { del: ['bytte', 'les', 'app', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'strom', 'drap', 'laas', 'full', 'to', 'av', 'ko', 'sky'] } }
     runs-on: windows-latest
     timeout-minutes: 40
     defaults: { run: { working-directory: program } }
@@ -13,12 +14,20 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 26 }
+      # Byttet prøves fra den gamle. Resten prøves med den nye FFmpeg fra start
+      - if: matrix.del == 'bytte'
+        run: node ffmpegbytte-test.js
+      - if: matrix.del != 'bytte'
+        shell: bash
+        run: |
+          node -e "const fs=require('fs'),f='src/opptak.js';let s=fs.readFileSync(f,'utf8');const ny=/NYFF=\{v:'9\.1',(url:[^}]+)\}/.exec(s)[1];s=s.replace(/^const FF=\{[^}]+\}/m,()=>'const FF={'+ny+'}');if(!s.includes('const FF={'+ny))process.exit(1);fs.writeFileSync(f,s)"
+          grep -o '^const FF={url:[^,]*' src/opptak.js
       - name: Lag et liksom-spill 
         shell: powershell
         run: |
           Start-Service AudioEndpointBuilder,Audiosrv -ErrorAction SilentlyContinue
           Add-Type -OutputAssembly "$PWD\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition 'using System;using System.Drawing;using System.Windows.Forms; public class P:Form { int i; bool bytt=System.IO.File.Exists("liksomspill.txt"); P(){ Text="Liksom-spill"; ClientSize=new Size(1000,600); TopMost=true; DoubleBuffered=true; Timer t=new Timer(); t.Interval=30; t.Tick+=delegate{ i++; Invalidate(); if(i%20==0) Activate(); if(bytt&&i==400) ClientSize=new Size(1200,700); if(bytt&&i==800) RecreateHandle(); }; t.Start(); } protected override void OnPaint(PaintEventArgs e){ e.Graphics.Clear(Color.FromArgb(i%255,80,160)); e.Graphics.FillEllipse(Brushes.Gold,(i*7)%900,200,120,120); } [STAThread] public static void Main(){ Application.Run(new P()); } }'
-      - if: ${{ !contains(fromJSON('["app", "les", "strom", "drap", "laas", "full", "to", "av", "ko", "sky"]'), matrix.del) }}
+      - if: ${{ !contains(fromJSON('["bytte", "app", "les", "strom", "drap", "laas", "full", "to", "av", "ko", "sky"]'), matrix.del) }}
         run: node opptak-test.js ${{ matrix.del }} && node opptak-valg-test.js && node verktoy-test.js && node klippliste-test.js && node opptakliste-test.js && node --test opptakgjennomgang-test.js gachagjennomgang-test.js && node utsnitt-test.js && node mangeklipp-test.js && node kamper-test.js && node kampjobb-test.js && node sider-test.js && node kontroll-test.js && node umuligetall-test.js
       # Appen pakkes med en nøkkel som bare finnes i denne kjøringen, så koden på grenen er den som prøves.
       - name: Hele appen
@@ -31,7 +40,7 @@ jobs:
           npm ci && node node_modules/electron/install.js
           npm i --no-save playwright@1.66.1
           case ${{ matrix.del }} in drap|laas|full|av) node trygglagring-test.js ${{ matrix.del }}; exit;; ko) node les-ko-app-test.js; exit;; sky) node sky-test.js && node skybevis-test.js && node skytreg-test.js && node sky-app-test.js; exit;; to) node trygglagring-test.js to; r=$?; for t in tom nuller halv 'bare null' 'uten dager' 'halv lagring' mangler 'skadet state' 'rare felt'; do node data-test.js "$t" || r=1; done; exit $r;; esac
-          if [ ${{ matrix.del }} = app ]; then node opptak-app-test.js bilder; else node ffmpegbytte-test.js && node les-test.js && node les-app-test.js && node installert-test.js; fi
+          if [ ${{ matrix.del }} = app ]; then node opptak-app-test.js bilder; else node les-test.js && node les-app-test.js && node installert-test.js; fi
       - if: always() && matrix.del == 'app'
         uses: actions/upload-artifact@v7
         with: { name: bilder, path: program/bilder, if-no-files-found: ignore }
