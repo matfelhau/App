@@ -1,0 +1,34 @@
+name: Hva MAYA bruker (Torn)
+# Oppdiktede data og et liksom-spill. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-maal.yml']
+permissions: { contents: read }
+concurrency: { group: 'torn-maal-${{ github.workflow }}-${{ github.ref }}', cancel-in-progress: true }
+env: { PYTHONUTF8: '1', FOER: 8e228ee2f }
+jobs:
+  maal:
+    runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { del: ['framme hjem', 'lukket hjem', 'lukket prosjekt', 'spill hjem', 'spill-dekket hjem', 'spill prosjekt'] } }
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26 }
+      - shell: bash
+        run: |
+          (cd program && npm ci --no-audit --no-fund && node node_modules/electron/install.js)
+          B="require('./winhjelp.js').byggSrc(process.argv[1],'side:()=>page,spill:()=>playing()?.n||\"\",aapne:n=>{aiFane=\"aipro\";aiValgt=n;draw()}')"
+          (cd program && node -e "$B" src-bruk-etter)
+          git worktree add --detach "$RUNNER_TEMP/foer" "$FOER"
+          (cd "$RUNNER_TEMP/foer/program" && node -e "$B" src-bruk-foer) && cp -r "$RUNNER_TEMP/foer/program/src-bruk-foer" program/
+      - shell: bash
+        working-directory: program
+        run: |
+          set -- ${{ matrix.del }}
+          for v in foer etter; do echo "=== $v"; SRC=src-bruk-$v node maal-bruk.js $1 5 $2 | sed "s/title=/title=$v /"; done
+      - if: matrix.del == 'framme hjem'
+        shell: bash
+        run: node program/startvent-test.js && cd program && npx electron ramme-test.js
