@@ -5,7 +5,7 @@ const del=(n,fra,til)=>{const t=les(n),i=t.indexOf(fra),j=t.indexOf(til,i);a.ok(
 const prøv=new Function('store',[
   'let dirty=false;const demo=false,addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,navnEkte=n=>n,HIDE="Ikke mål";',
   'const pluss=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return key(d)};',del('start','const $=','// Datoene'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
-  del('norgemer','function renskNorge2','const NMDO'),les('norgekart').split('\n').find(s=>s.startsWith('function renskAlbum')),
+  del('norgemer','function renskNorge2','const NMDO'),require('./testhjelp.js').setning(les('norgekart'),'function renskAlbum'),
   del('logg','function loggSlaaI','// Øktene'),del('musai','const maKutt','function maAktive'),del('musai','const maBiter','function maLedig'),
   les('norge'),les('verden-byer'),les('verden'),
   'return {verdenPass,verdenEtappe,B:VERDENBYER,reise,renskNorge:s=>{renskNorge(s);renskVerden(s)},verdenStart,verdenGrunn,verdenTall,skrevet:()=>dirty}'
