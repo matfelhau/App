@@ -121,7 +121,7 @@ function aiAarFane(){
 // Øverste linje er lik på alle fanene: fanene til venstre, og Claude og Codex til høyre. Knappene til en fane står på den første linjen under (aiKn). Står undersidene i menyen, er det plass til knappene øverst, med Claude og Codex fast ytterst. Et prosjekt har egne faner, og der står knappene under dem. Har fanen ingen slik linje, lager aiMedKn en.
 const aiKnapper=()=>!own?'':aiFane==='aitid'?pcPeriode()+(AIFANER.aiaar?`<button class="bt" data-do="aifane" data-id="aiaar">${ic('sparkles')}Your year</button>`:''):aiFane==='aipro'?aiValgt?pjsCtl():demo?'':(aprProValg().length?aprMer('More for your projects'):'')+`<button class="bt bk" data-do="npny">${ic('plus')}New project</button>`:demo?'':aiFane==='ainaa'?aprMer('More on this page')+aiNyKnapp():'',aiKnRad=k=>k?`<div class="aikn">${k}</div>`:'',aiKnOppe=()=>undMeny()&&!(aiFane==='aipro'&&aiValgt),aiKn=()=>aiKnOppe()?'':aiKnRad(aiKnapper());
 const aiMedKn=h=>{const k=aiKn();return!k||h.includes('class="aikn"')?h:`<div class="aikr">${aiFane==='aitid'?'<h2>Your AI time</h2>':''}${k}</div>${h}`};
-const aiNyKnapp=()=>own?`<button class="bt bk hdsn" data-do="aiveny" id="aiveny">${ic('plus')}<span>New chat</span></button>`:'';
+const aiNyKnapp=()=>own?`<button class="bt${aiFane==='ainaa'&&!aiValgt&&acSkyQ().length?'':' bk'} hdsn" data-do="aiveny" id="aiveny">${ic('plus')}<span>New chat</span></button>`:'';
 function aiHoved(){
   const id=aiHer();if(id)return aiOktSide(id);if(beT())return beSide();const tid=aiFane==='aitid',N=len(),e=pB(),a=e+N-1,O=tid?aiOkter(a,e):null;
   if(aiFane==='aipro'&&aiValgt&&aprFinn(aiValgt))return[aprNavn(aiValgt==='?'?'':aiValgt),'',aiKnRad(aprKnapper()),aprSide()];

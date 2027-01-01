@@ -6,8 +6,14 @@ const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gan
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
-const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
-const acTit=q=>q.V?'Has a question for you':q.gjor?`Wants to ${q.gjor}`:`Wants to use ${esc(q.v)}`;
+const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?acBoss(q)+aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('');
+// Spørsmålet fra sjefen: hvorfor du spørres, hele oppgaven bak et trykk, og rådet. Rådet er bare tekst, så ingenting er valgt for deg.
+const acOppe=new Set,acBoss=q=>!q.b?'':`${q.b.hv?`<p class="aqm">${esc(q.b.hv)}</p>`:''}${q.b.full?`<details class="aqo" data-oppg="${q.nr}"${acOppe.has(q.nr)?' open':''}><summary>${ic('chevron-right')}Show the task</summary><pre tabindex="0">${esc(q.b.full)}</pre></details>`:''}${q.b.raad!==undefined&&q.V?.[0]?.o[q.b.raad]?`<p class="aqr"><b>${aspRaad(q)}</b><span>${esc(q.b.grunn)}</span></p>`:''}`;
+document.addEventListener('toggle',e=>{const n=+e.target.dataset?.oppg;if(n)acOppe[e.target.open?'add':'delete'](n)},true);
+const acBoks=q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`;
+// Claude i skyen har ingen chat her. Spørsmålene står øverst på Now, og i panelet til sjefen på Team.
+const acSkyQ=()=>acQ.filter(q=>q.b?.k==='s'),acSky=()=>{const Q=acSkyQ();return Q.length?`<div class="aqsky">${Q.map(acBoks).join('')}</div>`:''};
+const acTit=q=>q.b?esc(q.b.T)||'The boss has a question':q.V?'Has a question for you':q.gjor?`Wants to ${q.gjor}`:`Wants to use ${esc(q.v)}`;
 const acKnapper=q=>`<div class="aqk"><button class="bt" data-do="acnei" data-id="${q.nr}|${q.h}">${q.V?'Skip it':'Deny'}</button>${q.lang?'':`<button class="bt bk" data-do="acja" data-id="${q.nr}|${q.h}"${q.V?` data-svk="${q.nr}" disabled>Send answer`:'>Allow once'}</button>`}</div>`;
 // På kortet står spørsmålet bare når alt får plass. Ellers åpnes det i panelet, så ingen sier ja til noe de ikke har sett.
 const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:''}${q.mappe?`<small>In ${esc(q.mappe)}</small>`:''}`;
@@ -111,7 +117,7 @@ function acTegn(){
   D(':scope>header',`${ayHvem({id:acId})}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const R=e.querySelector('.acr'),nede=!R.acH||acIgjen(R)<60,hoy=R.clientHeight,steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
   const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
-   ${Q.map(q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
+   ${Q.map(acBoks).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the chat, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}${acKoen()}`);
   if(ny&&acFunn)csMerk();
   const F=e.querySelector(':scope>footer'),f=acFot(r,k);
