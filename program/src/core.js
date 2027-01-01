@@ -13,8 +13,19 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
   // Kopien får navnet sitt først når den er hel. Går det ikke, for eksempel når disken er full, prøves det igjen neste gang MAYA starter.
-  const backup=()=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
-    try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
+  let ryddVedStart=false;
+  const ryddKopier=async()=>{
+    try{
+      const L=[];
+      for(const n of await fs.promises.readdir(DATA))if(/^data-for-.*\.json$/.test(n)){
+        const f=path.join(DATA,n);
+        L.push([(await fs.promises.stat(f)).mtimeMs,f])
+      }
+      for(const [,f] of L.sort((a,b)=>b[0]-a[0]).slice(5))await fs.promises.rm(f)
+    }catch(e){console.error(e)}
+  };
+  const backup=(start=false)=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
+    if(start)ryddVedStart=true;else ryddKopier();state.data=bundle.v;saveState()};backup(true);
   let win,tray,plassen=null,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
   // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
   const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)},VAKT=dev&&+process.env.ALTMULIG_VAKT;
@@ -70,7 +81,8 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const TEMA=['system','light','dark'];if(TEMA.includes(state.tema))nativeTheme.themeSource=state.tema;
   const login=()=>app.getLoginItemSettings({args:['--skjult']}).openAtLogin;
   const setLogin=v=>{app.setLoginItemSettings({openAtLogin:!!v,args:['--skjult']});menu();return login()};
-  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?[{label:`Update to ${ready}`,click:()=>apply(true)}]:motor?.klar()&&!spillApent?[{label:'Update MAYA',click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:()=>app.quit()}]));
+  let ventAi=0;
+  const menu=()=>tray?.setContextMenu(Menu.buildFromTemplate([{label:'Open MAYA',click:show},...(pause?[{label:pause==='1'?'Resume tracking':'Pause until I start a game',click:()=>side('pause')}]:[]),{label:'Start with Windows',type:'checkbox',checked:login(),click:i=>setLogin(i.checked)},...(ready?ventAi?[{label:`Updates to ${ready} when your AI chats are done`,enabled:false},{label:'Update now anyway',click:()=>apply(true,false,true)}]:[{label:`Update to ${ready}`,click:()=>apply(true)}]:motor?.klar()&&!spillApent?[{label:'Update MAYA',click:()=>apply(true)}]:[]),{type:'separator'},{label:'Quit',click:avslutt}]));
   // Appen het Alt mulig før. Gir appens egne snarveier og navnet i listen over installerte programmer nytt navn. Programfilen, id-en og mappene beholder det gamle.
   // Electron lager selv en snarvei for å få vise varsler. Den har id-en Windows trenger, så av to like snarveier er det den som beholdes.
   const nyttNavn=()=>{if(!win32||dev)return;const vår=f=>{try{return shell.readShortcutLink(f).target.toLowerCase()===process.execPath.toLowerCase()}catch{return false}};let endret=state.navn!=='MAYA';
@@ -89,16 +101,26 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Lagrer først, og starter så på nytt eller avslutter. Gir false når tallene ikke kom på disken. En side som ikke svarer tre ganger på rad, stopper ikke en oppdatering, for den kan være det oppdateringen retter.
   let flushed=false;let lagret=true,taus=0;const flush=(streng=false)=>new Promise(r=>{lagret=!streng;const ferdig=ok=>{clearTimeout(t);ipcMain.removeListener('avsluttet',svar);taus=ok===null?taus+1:0;r(ok===null?!streng&&taus>2:ok)},svar=()=>ferdig(lagret),t=setTimeout(()=>ferdig(null),2500);ipcMain.once('avsluttet',svar);send('avslutt')});
   const restart=vis=>{app.relaunch({args:process.argv.slice(1).filter(a=>a!=='--skjult'&&!a.startsWith('--spill=')).concat(vis?[]:['--skjult'])});app.quit()};
-  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','sjef.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','ntenavn.js','typeikon.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','vindusplass.js','ideer.js','minide.js','grokfunn.js','endringer.js','utkast.js','mappeflytt.js','sky.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
+  const annenKode=()=>['core.js','skall.js','opptak.js','opptak.cs','aichat.js','sjef.js','sletter.js','prosjektkopi.js','aisok.js','nylogg.js','prosjekt.js','twitch.js','bildekilde.js','spillfiler.js','appbilde.js','jobber.js','leseopptak.js','leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','kampjobb.js','sider.js','sidejobb.js','kontroll.js','srnavn.js','ginavn.js','ntenavn.js','typeikon.js','sangko.js','tale.js','kopi.js','saker.js','omspill.js','slettmappe.js','vindusplass.js','ideer.js','minide.js','grokfunn.js','endringer.js','utkast.js','mappeflytt.js','sky.js'].some(n=>next.files[n]!==bundle.files[n])||JSON.stringify(next.skall)!==JSON.stringify(bundle.skall);
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
   const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
-  let busy=false;const apply=async(vis,selv)=>{
+  // En omstart stopper AI-chattene som jobber. Trykker du på Update imens, ventes det til de er ferdige, og så kommer utgaven av seg selv. «Update now anyway» venter ikke.
+  const slippVent=()=>{if(!ventAi)return;clearInterval(ventAi);ventAi=0;menu()};
+  const ventPaaAi=()=>{
+    if(!ventAi)ventAi=setInterval(()=>{if(!next||quitting)return slippVent();if(!(spillApent||spillBak||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()))apply(win.isVisible())},5e3);
+    menu();if(win.isVisible())side('oppvent');else api.note('MAYA updates when your AI chats are done.')};
+  // Windows som slås av, og installasjonsfilen, går ikke hit. De skal aldri stoppes av et spørsmål.
+  async function avslutt(){
+    if(aichat?.opptatt()&&(await dialog.showMessageBox({type:'question',title:'MAYA',message:'An AI chat is still working. Quit anyway?',detail:'It stops when MAYA quits, and goes on if you open MAYA again within half an hour.',buttons:['Keep MAYA open','Quit anyway'],defaultId:0,cancelId:0,noLink:true})).response!==1)return;
+    app.quit()
+  }
+  let busy=false;const apply=async(vis,selv,trass)=>{
     if(!next)return byttMotor(vis);
     if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
     // Et spill kan ha blitt åpnet mens det ble lagret.
-    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode())return restart(vis);
+    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode()){if(!trass&&aichat?.opptatt())return ventPaaAi();return restart(vis)}
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
     // En opptatt PC kan bruke lang tid én gang. Derfor prøves utgaven en gang til etter en omstart før main.js legger den bort.
     vakt(VAKT||30,()=>{state.trying=bundle.v;state.tries=1;lagreState();restart(win.isVisible())});
@@ -993,6 +1015,7 @@ while($true){
     if(p==='ramme:')return settRamme(String(d));
     if(p==='minecraft:')return settMinecraft(String(d));
     if(p==='spiller:'){spillBak=d==='3';spillMålt=spillBak||d===''||d==='1'||d==='2';spiller=d==='1';spillApent=spiller||d==='2';if(spillApent||spillBak)motor?.avbryt();jobber?.spill();if(spiller){varselBort();varselBort(true)}tastReg();if(!spillApent){quiet();if(asked&&Math.abs(Date.now()-asked)>5*MIN)sjekk()}return true}
+    if(p==='oppdater:'){if(d!=='trass')throw Error('EINVAL: update');apply(true,false,true);return true}
     if(p==='lagret:'){lagret=d==='1';return true}
     if(p==='auto:'){state.auto=d!=='0';saveState();if(state.auto)quiet();else motor?.avbryt();return true}
     if(p==='spilliste:')return spilliste(String(d));
@@ -1032,12 +1055,12 @@ while($true){
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
   flytt=last('mappeflytt.js',{put,spiller:()=>spiller,kjente:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),dine:()=>dev?[path.join(HOME,'Documents')]:['documents','desktop','downloads'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),
     logger:async p=>{const L=[],H=Object.entries(aiHusket()).filter(([,x])=>Array.isArray(x)&&x[0]===p).sort((a,b)=>b[1][1]-a[1][1]).slice(0,40);for(const k of['c','x']){const N=H.filter(([i])=>i[0]===k);if(N.length)for(const o of await aiFiler(k))if(N.some(([i])=>i.slice(1)===o.hale))L.push([H.findIndex(([i])=>i===k+o.hale),o.f])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}});
-  const aichat=last('aichat.js',{http:require('http'),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
+  const aichat=last('aichat.js',{http:require('http'),sletter:last('sletter.js',{}),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   if(aichat?.fraLogg&&bundle.files['nylogg.js']){
     aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
     for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())
   }
-  const sjef=aichat?.SJEF?last('sjef.js',{A:aichat.SJEF,spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
+  const sjef=aichat?.SJEF?last('sjef.js',{A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
   const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
@@ -1054,7 +1077,7 @@ while($true){
   const aiIBruk=async(p,under,samme)=>{const i=m=>typeof m==='string'&&!!m&&path.isAbsolute(m)&&(samme(m,p)||under(m,p)),stat=await aiStatus(true)||[];if(stat.some(x=>x.status&&(i(x.cwd)||i(aiHuskM('c'+String(x.sessionId||'').slice(-12))))))return true;
     const nå=Date.now();for(const k of['c','x'])for(const o of await aiFiler(k)){if(!i(aiHuskM(k+o.hale)))continue;try{if(nå-(await fs.promises.stat(o.f)).mtimeMs<6e5)return true}catch{}if(k==='x'&&await aiLaas(o.id)==='apen')return true}return false};
   const slettmappe=last('slettmappe.js',{finnProgram,mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id),mapper:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),iBruk:aiIBruk,egne:()=>[DATA,path.dirname(process.execPath)],dine:()=>dev?[]:['desktop','documents','downloads','pictures','videos','music'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),papirkurv:f=>dev&&global.__papirkurv?global.__papirkurv(f):shell.trashItem(f)});
-  const tale=last('tale.js',{spiller:()=>spillApent,spillBak:()=>spillBak,foran:()=>spillForan(),fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
+  const tale=last('tale.js',{asynkronStatus:true,spiller:()=>spillApent,spillBak:()=>spillBak,foran:()=>spillForan(),fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
   const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
   const appbilde=last('appbilde.js',{fs,path,likn,nativeImage,nett,nettJson,VAREB});
   const spillfiler=last('spillfiler.js',{fs,path,likn,nativeImage,nett,VAREB,ikonFra:async p=>{const e=ekteSti(p),i=storikon(e)||iFilen(e);return i||(win32?ikon(p):'')},ekte:p=>ekteSti(p),EPIC:dev&&process.env.ALTMULIG_EPIC||path.join(process.env.ProgramData||'C:\\ProgramData','Epic','EpicGamesLauncher','Data','Catalog','catcache.bin')});
@@ -1073,8 +1096,7 @@ while($true){
   let tallfra=null;if(jobber)try{const kode={};for(const n of['leser.js','lesbilde.js','oppskrifter.js','battlepass.js','kamper.js','sider.js'])kode[n]=bundle.files[n];const m={exports:{}};new Function('module','require','process',kode['battlepass.js'])(m,require,process);
     tallfra=last('leseopptak.js',{opptak,kode,oppskrifter:last('oppskrifter.js',m.exports),kampjobb:hentJs('kampjobb.js'),kamper:hentJs('kamper.js'),sidejobb:hentJs('sidejobb.js'),sider:hentJs('sider.js')(),kontroll:hentJs('kontroll.js'),ledig:jobber.ledig,prøvIgjen:jobber.prøvIgjen,srnavn:typeikon?.srnavn()||hentJs('srnavn.js'),ginavn:hentJs('ginavn.js'),leseverk:dev?global.__opptak?.leseverk:undefined,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),gittOpp:jobber.gittOpp,endret:()=>jobber.runde(),si:()=>side('jobber',jobber.LES['jobber:']())});if(tallfra){opptak.kobl({...tallfra,slipp:jobber.slipp});tallfra.jobber.forEach(jobber.type)}}catch(e){console.error('tallfra',e)}
   // Kopien av klippene i skyen. Laster aldri opp noe før brukeren har lagt inn sin egen nøkkel i Settings.
-  // Node sin fetch, ikke Electron sin: Electron merker alt som en nettleser uten nettside (sec-fetch-mode: no-cors), og da svarer Backblaze 400 på alt unntatt innloggingen.
-  const sky=jobber&&last('sky.js',{laas,opptak,runde:()=>jobber.runde(),si:t=>side('sky',t),fetch:(u,o)=>{const N=dev&&process.env.ALTMULIG_NETT,x=new URL(u);return fetch(N?`${N}/${x.host}${x.pathname}${x.search}`:u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers}}).then(tak)},...(dev?global.__sky||{}:{})});if(sky)jobber.type(sky.jobb);
+  const sky=jobber&&last('sky.js',{laas,opptak,spiller:()=>spillApent||spillBak,runde:()=>jobber.runde(),si:t=>side('sky',t),navn:'MAYA/'+bundle.v,til:u=>{const N=dev&&process.env.ALTMULIG_NETT,x=new URL(u);return N?`${N}/${x.host}${x.pathname}${x.search}`:u},...(dev?global.__sky||{}:{})});if(sky)jobber.type(sky.jobb);
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
@@ -1160,6 +1182,7 @@ while($true){
     win.on('close',e=>{if(quitting)return;e.preventDefault();plassen?.lagre();win.hide();if(tale?.opptatt?.())side('tale','lukket');if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
+    if(ryddVedStart)win.once('ready-to-show',ryddKopier);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
     // Første gang ventes det til MAYA vet om et spill er åpent, men høyst tre minutter.
     const første=()=>spillMålt||process.uptime()>180?sjekk():setTimeout(første,2e3);setTimeout(første,dev?1500:2e4);

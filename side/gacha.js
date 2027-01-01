@@ -133,17 +133,9 @@ function gqRadH(n,M){
   return`<li><div class="gqR"><button class="gqn" data-do="gqapne" data-id="${esc(n)}" aria-expanded="${å}">${ico(n)}<b class="el">${esc(vis(n))}</b></button><div class="gqre">${e&&e.v!==null?`${gqRing(e,'liten')}<span class="${e.full-Date.now()<144e5?'us':''}">${gqFullT(e)}</span>`:''}</div>${gqHake(n,'d',F.d,gqDagT(I),true)}${I.uk===null?'<span></span>':gqHake(n,'u',F.u,gqUkeT(I),true)}<span class="gqp ${t&&!t.klarer?'us':''}">${p?`Level ${nf(t.naa)}, ${until(p.slutt)?fl(until(p.slutt),'day')+' left':'ends today'}`:''}</span><span class="gqb">${b?pzKr(b):''}</span><button class="gqv" data-do="gqapne" data-id="${esc(n)}" tabindex="-1" aria-hidden="true">${ic('chevron-down')}</button></div>${å?gqKort(n,M,true):''}</li>`;
 }
 /* ---------- Siden ---------- */
-// Vises ikke lenger (Mathias, 28.12.). Ryddes bort når siden har stått slik noen dager.
-function gqKommer(N){
-  const E=[],nå=Date.now(),slutt=d=>+from(d)+GQDAG-1;
-  for(const n of N){const x=gqX(n),e=gqEnergi(n,x),k=gqKortet(n),s=gqLestI(n)?.eksp;if(e&&e.v!==null&&!e.gammel)E.push({n,T:`${esc(e.navn)} ${/[^s]s$/.test(e.navn)?'are':'is'} full`,t:e.full});if(s&&Number.isFinite(s.kl)&&s.igjenMin>0&&s.kl+s.igjenMin*6e4>nå)E.push({n,T:'The next expedition is back',t:s.kl+s.igjenMin*6e4});
-    for(const p of gqPass(n))E.push({n,T:'Battle pass ends',t:slutt(p.slutt),d:p.slutt});if(k)E.push({n,T:'Monthly card runs out',t:slutt(k.slutt),d:k.slutt});for(const v of gqEvs(x))E.push({n,T:esc(v[1])+' ends',t:slutt(v[2]),d:v[2],ev:v[0]})}
-  return E.sort((a,b)=>a.t-b.t);
-}
-const gqDagOm=d=>{const u=until(d);return u<1?'Today':u===1?'Tomorrow':`${fmt(from(d),SH)}, in ${u} days`};
 function gachaside(){
   const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha games">'+ic('settings')+'Choose games</a>',kj=`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button><button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
-  if(!N.length)return['Gacha','',`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button>`,`<section class="pasm">${ic('star')}<b>No gacha games yet</b><p class="m">Genshin Impact, Honkai: Star Rail and the others MAYA knows show up when you play them. You can also choose your own.</p><button class="bt bk" data-do="gqvelg">Choose games</button></section>${passDel1()}`];
+  if(!N.length)return['Gacha','',`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button>`,`<section>${tomSide('star','No gacha games yet','Play one MAYA knows, like Genshin Impact, or choose your own.','<button class="bt bk" data-do="gqvelg">Choose games</button>')}</section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7));
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`;
   return['Gacha','',inn+kj,drnDel()+(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+

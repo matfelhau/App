@@ -73,7 +73,7 @@ function taMeldt(v){if(v==='lukket'){tlkLukk();return TA?.st==='aapner'?taAvbryt
 const taLinje=()=>!taSt?'':taHenter()?`${taSt.vent?'Paused while you play':'Downloading '+taNavn(taHenter())}, ${taSt.pst}%`:taSt.st==='klar'?'On this PC. Your voice never leaves it':'Not downloaded';
 let taSpurt=0;
 function taInnst(row){
-  if(Date.now()-taSpurt>5e3){taSpurt=Date.now();const før=JSON.stringify(taSt);taStatus().then(()=>{if(før!==JSON.stringify(taSt)&&page==='innstillinger')soft()})}
+  if(!roSpillForan()&&Date.now()-taSpurt>5e3){taSpurt=Date.now();const før=JSON.stringify(taSt);taStatus().then(()=>{if(!roSpillForan()&&før!==JSON.stringify(taSt)&&page==='innstillinger')soft()})}
   return row('Speak your messages',`<span id="tast">${taLinje()}</span>`,taSt?.st==='klar'?`<button class="bt" data-do="taleslett" aria-label="Remove the ${taNavn(taSt.v)} speech model">Remove</button>`:taSt?.st==='mangler'&&!taHenter()?'<button class="bt" data-do="talevindu">Download</button>':'')
     +(taSt?.st!=='klar'?'':row('Speech model','',taSt?`<div class="ss" role="group" aria-label="Speech model">${TAM.map(([v,n])=>`<button data-do="talevelg" data-id="${v}" aria-pressed="${v===taSt.v}">${n}, ${taStr(v)}</button>`).join('')}</div>`:''));
 }

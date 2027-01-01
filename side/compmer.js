@@ -11,7 +11,7 @@ function cmNaa(V,X){
   return`<div class="cnn">${spilt&&d>=1?hvIko(L[0].n):`<span class="sy">${ic('swords')}</span>`}<div><b>${!spilt?'Nothing yet':d<1?'Level':`${dur(cmSkiller(L[0].m,L[1].m))} ahead`}</b><span class="m">${!spilt?`${V.length>2?'None':'Neither'} of them ${V.every(hvOkt)?'played':'used'} ${t}`:d<1?`${hvE(L[0].n)} and ${hvE(L[1].n)} ${t}`:`${hvE(L[0].n)} ${n1(L[0].n)==='are'?'lead':'leads'} ${hvE(L[1].n)} ${t}`}</span></div>${cmSs('Who leads','peri',[['dag','Today'],['uke','Week'],['mnd','Month'],['alt','Total']])}</div>`;
 }
 /* ---------- Tallene i alt, eller regnet om per dag, uke eller måned ---------- */
-const CMENH={sum:['Total',0],dag:['Per day',1],uke:['Per week',7],mnd:['Per month',365.25/12]},cmEnhValg=()=>{const a=age()+1;return`<span class="cenh">${cmSs('Show time as','enhet',Object.entries(CMENH).map(([k,[t,d]])=>[k,t,k==='uke'&&a<7?'Ready after a week of tracking':k==='mnd'&&a<28?'Ready after four weeks of tracking':'']))}</span>`};
+const CMENH={sum:['Total',0],dag:['Per day',1],uke:['Per week',7],mnd:['Per month',365.25/12]};
 const cmEnh=()=>{const e=CMENH[CMV.enhet]||CMENH.sum;return age()+1<(CMV.enhet==='uke'?7:CMV.enhet==='mnd'?28:0)?CMENH.sum:e};
 const cmOm=(m,dager)=>{const[,d]=cmEnh();return d?m/Math.max(1,dager)*d:m},cmOmT=t=>{const[n,d]=cmEnh();return d?`${n}, ${t}`:t==='all time'?'In total':t[0].toUpperCase()+t.slice(1)};
 /* ---------- Ukene: søyler ut fra midten, eller de klareste seirene ---------- */

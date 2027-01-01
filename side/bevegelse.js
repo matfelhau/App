@@ -127,7 +127,7 @@ function glUt(e,inni,o={}){
 // Bruk transform her, ikke translate: plasserKal flytter boksen inn i vinduet med translate, og en animasjon av den ville slått av flyttingen.
 // Boksen vokser fra hjørnet nærmest det du trykket på.
 const glInn=(e,x=null)=>{const r=e.getBoundingClientRect();e.style.transformOrigin=x===null?'100% 0':`${Math.max(0,Math.min(r.width,x-r.left))}px 0`;glSpill(e,[{opacity:0,transform:'translateY(-5px) scale(.95)'},{opacity:1,transform:'none'}],{duration:170})};
-function glInnSide(){glSpill($('view'),[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:190})}
+function glInnSide(){glSpill($('view'),[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:190});const m=document.querySelector('#view .tms>i');if(m)glSpill(m,[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,.8,.24,1)'})}
 function glEtter(F){
   glPlater(F.gr);glMinutt();const h=glHer();
   if(h!==F.side){

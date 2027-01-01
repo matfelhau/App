@@ -1,6 +1,6 @@
 {
 // Bildet av en artist som var på vei da alt ble slettet, kommer ikke tilbake i minnet eller i køen (#383).
-const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirname+'/artbilde.js','utf8').split('\n'),
+const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirname+'/artbilde.js','utf8').split(/\r?\n/),
   ta=(fra,til)=>{const i=L.findIndex(l=>l.startsWith(fra)),j=til?L.findIndex((l,n)=>n>i&&l===til):i;a.ok(i>=0&&j>=i,fra);return L.slice(i,j+1).join('\n')};
 (async()=>{
   for(const slett of [false,true]){
