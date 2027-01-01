@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:30:08Z",
+ "updated": "2027-01-01T19:41:29Z",
  "teams": [
   {
    "id": "development",
@@ -426,9 +426,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building the Codes page, and making Library easier to use",
-   "updated": "2027-01-01T17:51:22Z",
+   "doing": "Moving games in the queue from their own page, then Screenshots and League",
+   "updated": "2027-01-01T19:41:28Z",
    "log": [
+    [
+     "working",
+     "Building the Codes page, and making Library easier to use",
+     "2027-01-01T17:51:22Z"
+    ],
     [
      "waiting",
      "Game and Library pages are approved and wait for the next version",
@@ -473,11 +478,6 @@
      "idle",
      "Road icons and the Daily run choice are out in 0.207.0",
      "2027-01-01T03:51:15Z"
-    ],
-    [
-     "waiting",
-     "Road icons and the Daily run choice are with testing",
-     "2027-01-01T02:51:21Z"
     ]
    ]
   },
