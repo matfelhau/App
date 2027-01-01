@@ -70,7 +70,7 @@ const LT=(()=>{
   /* ---------- Tegningen ---------- */
   let D=null,VK='',PO={},C0=[0,0],fo='',vH='',SLT={},br=0;
   const smal=()=>br<800,vis=()=>has(LTVIS,store.lagvis)?store.lagvis:'B',T=k=>D.N.find(x=>x.k===k),W=()=>D.N.filter(nær),O=()=>D.N.filter(x=>!nær(x)),lek=()=>!!playing();
-  const lg=k=>k==='d'?`<span class="lt-kl lt-o">${ic('user')}</span>`:`<span class="lt-kl ${k==='s'?'c':k}">${ic(k==='x'?'logo-codex':'logo-claude')}</span>`;
+  const lg=k=>k==='d'?`<span class="lt-kl lt-o">${ic('user')}</span>`:`<span class="lt-kl ${k==='s'?'c':k}">${ic(k==='x'?'logo-codex':'logo-claude')}${k==='s'?`<em class="skb">${ic('cloud')}</em>`:''}</span>`;
   const ti=(x,c='')=>`<span class="lt-ti ${c} ${nær(x)?'work':''}${x.st==='deg'?' deg':''}" style="--q:${x.q}">${ic(x.i)}</span>`,jo=`<span class="lt-jo">${aySpinn}</span>`,nid=x=>`data-do="lagta" data-id="${esc(x.k)}" data-n="${esc(x.k)}"`;
   const lab=x=>esc(`${x.n}. `)+String(x.s).replace(/<[^>]*>/g,'').replace(/"/g,'&#34;');
   const apne=x=>x.id?`<button class="~bt aap" data-do="acapne" data-id="${x.id}">${ic('message-circle')}Open the chat</button>`:`<button class="~bt aap" data-do="lagteam" data-id="${esc(x.n)}">${ic('arrow-right')}Show what it has done</button>`;
@@ -114,7 +114,7 @@ const LT=(()=>{
   const pos=(e,r)=>{let x=0,y=0;for(let a=e;a&&a!==r;a=a.offsetParent){x+=a.offsetLeft;y+=a.offsetTop}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
   const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
   function les(v){
-    const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=D.b==='s'?NV.c:NV[D.b];
+    const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=D.b==='s'?'In the cloud':NV[D.b];
     D.sier=!har(p)?talt(N)||'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](['kvote','trykk'].includes(p.grunn)&&p.hvem||(p.k==='s'?'x':p.k)):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:talt(N)||(p.k==='s'?'Waits for a task':'Waits for an answer');D.L=dagen(D.b==='d'?null:p,N0);
   }
   const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
