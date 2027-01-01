@@ -54,7 +54,7 @@ async varslene(){
 async next(){
   const p=await apne(data()),src=[...fs.readFileSync(__dirname+'/trenger.js','utf8').matchAll(/k:\['[^']+','(\w+)','?([\w/-]*)'?/g)].map(m=>[m[1],m[2]]).filter(([d])=>['nxtaapne','slgaa','undertil','nxtgratis'].includes(d));ok('Next har lenker',src.length>8,src.length);
   for(const[d,k]of src.filter((x,i,A)=>A.findIndex(y=>y+''===x+'')===i)){await hjem(p);await p.e(`(DO[${JSON.stringify(d)}](${JSON.stringify(k)}),1)`);await p.vent(300);await se(p,`Next: ${d} ${k}`,d==='nxtaapne'?k.split('/')[0].replace(/^$/,'ai'):d==='slgaa'?'gacha':'spill')}
-  await p.evaluate(()=>location.hash='next');await p.vent();const N=await p.locator('[data-nxt] button').count();ok('Next har rader med disse dataene',N>=2,N);for(let i=0;i<N;i++){await hjem(p,'next');const t=await p.locator('[data-nxt]').nth(i).textContent().catch(()=>'');if(!t)break;await p.locator('[data-nxt] button').nth(i).click();await p.vent(300);if((await naa(p)).dlg)ok('Next: '+t,!p.feil.length,p.feil);else await se(p,'Next: '+t)}
+  await p.evaluate(()=>location.hash='next');await p.vent();const N=await p.locator('[data-nxt] button').count();const DL=await p.locator('.dlrad button').count();ok('Next har rader med disse dataene, og dailies står i sin egen rad',N>=1&&DL>=1,[N,DL]);for(let i=0;i<N;i++){await hjem(p,'next');const t=await p.locator('[data-nxt]').nth(i).textContent().catch(()=>'');if(!t)break;await p.locator('[data-nxt] button').nth(i).click();await p.vent(300);if((await naa(p)).dlg)ok('Next: '+t,!p.feil.length,p.feil);else await se(p,'Next: '+t)}
   await p.context().close()},
 /* ---------- Snarveier til sider, også til sider som er borte ---------- */
 async snarveiene(){
