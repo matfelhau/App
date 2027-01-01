@@ -17,10 +17,12 @@ function lvgVelg(li,omraade){
   if(!LVG.size)lvgAnker=null;lvgTegn();
 }
 // Plassene til de valgte i spillelisten du står på, øverst først.
-const lvgHer=()=>{const l=LVG.size&&lstHer();return l?l.s.flatMap((x,i)=>LVG.has(lstNk(x))?[i]:[]):[]};
+// En sang uten navn kan få det mens den er valgt. Da er den fortsatt den samme.
+const lvgNavn=()=>{for(const[k,x]of[...LVG])if(lstNk(x)!==k){LVG.delete(k);LVG.set(lstNk(x),x);if(lvgAnker?.k===k)lvgAnker.k=lstNk(x)}};
+const lvgHer=()=>{lvgNavn();const l=LVG.size&&lstHer();return l?l.s.flatMap((x,i)=>LVG.has(lstNk(x))?[i]:[]):[]};
 // Etter hver tegning: radene som er valgt, og linjen nederst.
 function lvgTegn(){
-  if(LVG.size&&page!=='musikk'){LVG.clear();lvgAnker=null}const n=LVG.size,m=$('main');let b=$('lvgb');m.classList.toggle('lvgaa',n>0);
+  lvgNavn();  if(LVG.size&&page!=='musikk'){LVG.clear();lvgAnker=null}const n=LVG.size,m=$('main');let b=$('lvgb');m.classList.toggle('lvgaa',n>0);
   for(const li of document.querySelectorAll('.mql>li')){const x=n&&lvgRad(li),v=!!x&&LVG.has(lstNk(x));if(!v&&!li.classList.contains('lvgv'))continue;li.classList.toggle('lvgv',v);const k=li.querySelector('.lspk');let h=li.querySelector('.lvgh');if(v&&!h)k.insertAdjacentHTML('beforebegin',`<i class="lvgh">${ic('check')}</i>`);else if(!v)h?.remove();if(v)k.setAttribute('aria-pressed','true');else k.removeAttribute('aria-pressed')}
   if(!n){b?.remove();return}
   if(!b){document.body.insertAdjacentHTML('beforeend',`<div id="lvgb" role="region" aria-label="Selected songs"><b aria-live="polite"></b><button class="bt bk" data-do="lvgtil" aria-haspopup="menu">${ic('plus')}Add to playlist</button><button class="bt" data-do="lvgbort" title="Delete">Remove</button><button class="bt" data-do="lvgtom" title="Esc">Clear</button></div>`);b=$('lvgb')}
@@ -39,5 +41,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Delete'&&!e.repeat&&!e.ctrlK
 // Undo setter de samme sangene tilbake der de sto, også når lista er endret imens.
 const LVGDO={lvgbort:()=>{
   const l=lstHer(),I=lvgHer();if(!I.length||venterPåFil())return;const V=new Set(I),ut=I.map(i=>[i,l.s[i]]),navn=lstNavn(...ut[0].toReversed());l.s=l.s.filter((_,i)=>!V.has(i));LVG.clear();lvgAnker=null;
-  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(!q)return;const S=[...q.s];for(const[i,x]of ut)if(!S.some(y=>lstNk(y)===lstNk(x)))S.splice(i,0,x);q.s=S};save();draw();say(I.length>1?`${fl(I.length,'song')} are removed from ${l.n}.`:`${navn} is removed from ${l.n}.`,true);
+  undone=()=>{const q=store.lister?.find(q=>q.id===l.id);if(!q)return;const S=[...q.s];for(const[i,x]of ut)if(!S.includes(x))S.splice(i,0,x);q.s=S};save();draw();say(I.length>1?`${fl(I.length,'song')} are removed from ${l.n}.`:`${navn} is removed from ${l.n}.`,true);
 },lvgtom:()=>lvgTom(),lvgtil:()=>{lvgPaaVei=[...LVG.values()];lstMeny(lvgPaaVei)}};
