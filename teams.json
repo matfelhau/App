@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T11:55:34Z",
+ "updated": "2027-01-01T11:57:39Z",
  "teams": [
   {
    "id": "development",
@@ -541,10 +541,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Claude in the cloud as boss is approved and comes in 0.213.0",
-   "updated": "2027-01-01T10:09:03Z",
+   "status": "working",
+   "doing": "Fixing a lost answer from Claude in the cloud",
+   "updated": "2027-01-01T11:57:38Z",
    "log": [
+    [
+     "waiting",
+     "Claude in the cloud as boss is approved and comes in 0.213.0",
+     "2027-01-01T10:09:03Z"
+    ],
     [
      "working",
      "Testing the last fix for the AI boss on Windows",
@@ -589,11 +594,6 @@
      "working",
      "Testing the AI boss and the Team tab on Windows",
      "2027-01-01T04:51:23Z"
-    ],
-    [
-     "working",
-     "Building the limits and the stop button for an AI boss",
-     "2027-01-01T03:42:15Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
