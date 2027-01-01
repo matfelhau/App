@@ -1,6 +1,7 @@
 // Hele MAYA med bare tastatur og med skjermleser (sak #309). Går gjennom alle sidene, fanene, boksene og menyene av seg selv, så en ny side eller en ny knapp er med uten at denne filen endres.
 // Finner: knapper uten navn, det som bare kan trykkes eller leses med musa, fokus som blir borte når siden tegnes på nytt eller noe lukkes, og fokus bak noe som ligger over.
 // Kjør etter build.py: node side/tastatur-test.js [bare sider som begynner med dette]
+require('./testhjelp.js').raskKlokke('tastatur-test.js');
 const kilde=require('fs').readFileSync(__dirname+'/veiene-test.js','utf8'),slutt=kilde.indexOf('\n',kilde.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=kilde.slice(0,slutt)+String.raw`
 const bare=process.argv[2]||'',FOK='a[href],button,input,select,textarea,summary,[tabindex],video[controls]',SKALL='dialog,#smeny,#vp,#aich,#npp,#nyo,#skp,.bpn,#mpop,#side,#top,#main,#bfil';

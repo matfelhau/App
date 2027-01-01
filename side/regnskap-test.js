@@ -1,5 +1,6 @@
 // Game Market: regnskapet. Tusenvis av tilfeldige handler, lån, fond, utbytte, Automatic og Company, og et eget regnskap ved siden av som skal gi det samme. Så hver feil som er funnet, for seg.
 // Kjør etter build.py: node side/regnskap-test.js [frø]. Med 0 som frø kjøres bare feilene for seg. Alt er oppdiktet, og alle filer er i minnet.
+require('./testhjelp.js').raskKlokke('regnskap-test.js');
 const felles=require('./testhjelp.js').les('utbytte-test.js'),kutt=felles.indexOf('await Promise.all([\n'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const kode=felles.slice(0,kutt).replace('(async()=>{const b','const b')+String.raw`
 const lukk=p=>p.context().close(),L0='2027-01-03',MY={mynt:{d:'2026-12-01',l:L0,u:{},ut:'2027-01-11',sett:{u:'2099-01-01',n:7}}},M=[[T('2027-01-02'),'Alfa',10,30],[T('2027-01-02','13:00'),'Beta',4,30]];
@@ -22,7 +23,8 @@ async function runde(frø,start,dager){let sist='';if(process.env.DAGER)dager=+p
   let s=frø*7919+13;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648,velg=L=>L[Math.floor(r()*L.length)];
   const d=data(pl(start,0),{spill:()=>.5+r(),mkvitt:9000*(1+frø%4),mynt:{d:pl(start,-20),l:pl(start,-19),ms:pl(start,-19),u:{},ut:'',sett:{u:'2099-01-01',n:9}}});for(const k in d.days)d.days[k].a.Delta=k<pl(start,-3)?20:5;d.apps.Delta={c:'Spill'};d.market=[[T(pl(start,-10)),'Alfa',8,20],[T(pl(start,-10),'13:00'),'YouTube',3,12]];d.firma={n:'X',b:[{id:'a',g:'Alfa',k:'kafe',n:'Alfa Café',f:0,p:0,l:[[T(pl(start,-9)),1000]],i:{}},{id:'b',g:'Beta',k:'arena',n:'Beta Arena',f:1,p:1,l:[[T(pl(start,-9),'13:00'),1000]],i:{}}],h:[],a:[]};d.fond=[{id:'f1',n:'Mix',t:T(pl(start,-8)),S:[{t:T(pl(start,-8)),u:{Beta:.4,Gamma:.6}}]}];
   // Settes inn én gang per side. Tegningen er slått av, for her er det bare tallene.
-  const KODE='('+(()=>{tegnAlt=tegnRolig=()=>{};globalThis.R0={dag:(k,g,m)=>{store.days[k]={a:{YouTube:20,Delta:5,Alfa:12,Beta:20,Gamma:15,[g]:m},h:Array(24).fill(0),ai:[]};kurser();R0.null()},null:()=>{utbSist=selgSist=knSist=krSist=bnkSist=0;utbSjekk();selgSjekk();krSjekk();bnkSjekk()},ta:()=>(kurser(),{s:store,u:ubrukt(),v:verdi(kurser()),e:[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)])}),H:{
+  const KODE='('+(()=>{tegnAlt=tegnRolig=()=>{};globalThis.R0={dag:(k,g,m)=>{store.days[k]={a:{YouTube:20,Delta:5,Alfa:12,Beta:20,Gamma:15,[g]:m},h:Array(24).fill(0),ai:[]};kurser();R0.null()},null:()=>{utbSist=selgSist=knSist=krSist=bnkSist=0;utbSjekk();selgSjekk();krSjekk();bnkSjekk()},// Send bare delene som regnskap(), dobbelt() og sammenligningene under leser.
+        ta:()=>(kurser(),{s:(({market,laan,firma,mkvitt,mynt})=>({market,laan,firma,mkvitt,mynt}))(store),u:ubrukt(),v:verdi(kurser()),e:[...new Set(handler().map(h=>h[1]))].map(g=>[g,eier(g)])}),H:{
         kjop:({K,G,g,e,U,b,c})=>{hnVis=b<.7?'c':'s';hnDelv=0;hnC=10+Math.floor(c*c*Math.max(20,U*1.2));antall=1+Math.floor(c*12);hnG=g;HNDO.mkjop();return'handel'},
         selg:({K,G,g,e,U,b,c})=>{if(!e)return'';hnVis=b<.7?'c':'s';hnDelv=[0,.25,.5][Math.floor(c*3)];hnC=10+Math.floor(c*200);antall=1+Math.floor(b*5);hnG=e;HNDO.mselg();return'handel'},
         maks:({K,G,g,e,U,b,c})=>{hnVis='c';hnDelv=b<.6?.25:b<.9?.5:1;hnG=g;HNDO.mkjop();return'handel'},salgalt:({K,G,g,e,U,b,c})=>{if(!e)return'';hnVis='c';hnDelv=1;hnG=e;HNDO.mselg();return'handel'},

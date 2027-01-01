@@ -1,6 +1,7 @@
 // Vakten for lagringen. En oppdiktet kveld med spill, tabbing, musikk, AI-økter, gacha, klipp og tall om PC-en, kjørt gjennom den ekte siden.
 // Hvert felt i FELT må bli skrevet, stå likt etter en omstart, og komme tilbake fra sikkerhetskopien på en ny PC. Et felt i store som ikke står i en av listene, feiler også: bestem da hvor det hører til.
 // Prøver også at en feil ett sted ikke stopper resten, og at måleskriptet startes igjen når det dør eller henger. Alt er oppdiktet. Kjør etter build.py: node side/kveldsvakt-test.js
+require('./testhjelp.js').raskKlokke('kveldsvakt-test.js');
 const fs=require('fs'),path=require('path'),os=require('os'),les=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 // Det som måles eller telles, og som ikke kan hentes igjen. Dagen er d, økta er o, og hele lageret er s.
 const FELT={

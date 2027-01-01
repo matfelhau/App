@@ -1,4 +1,5 @@
 // Menyen i din egen rekkefølge, Claude og ChatGPT fra søket, og spill i en gruppe i Shortcuts. Kjør etter build.py: node side/menysok-test.js
+require('./testhjelp.js').raskKlokke('menysok-test.js');
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],FIL='~/AppData/Local/AltMulig/data.json',NU=+new Date('2026-12-26T21:20:00+01:00'),dag=k=>new Date(NU-k*864e5+36e5).toISOString().slice(0,10);
 let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':(typeof x==='string'?x:JSON.stringify(x)||'').slice(0,500))},errs=[];
 const l=(id,n,g,u)=>({id,n,g,u}),D=(o={})=>({v:1,meny:'ikoner',imported:true,hide:[],off:false,sess:[],links:[l('1','Discord','Game night','app:discord'),l('2','Spotify','Game night','app:spotify'),l('3','Valheim','Game night','spill:Valheim'),l('4','YouTube','','https://www.youtube.com/')],apps:{Valheim:{c:'Spill'},Alfa:{c:'Spill'},Discord:{c:'Prat'}},days:{[dag(0)]:{a:{Valheim:75,Discord:20},h:Array(24).fill(0),ai:[]}},...o});
