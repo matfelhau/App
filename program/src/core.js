@@ -647,7 +647,7 @@ while($true){
       if(!g||a>b||a===b&&await mt(f)>await mt(g.f))N.set(m[1],{f,id:m[1],hale:m[2]})}return Object.assign([...N.values()],{ulest})};
   // Der mappen til en økt ligger nå, også når den er flyttet (mappeflytt.js). Lastes lenger ned.
   let flytt=null;const naaMappe=m=>flytt?.naa(m)??m;
-  const aiLogg=async(k,hale,L)=>{const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
+  const aiLogg=async(k,hale,L)=>{await flytt?.klar();const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
     const h=await fs.promises.open(x.f,'r');try{const b=Buffer.alloc(65536),{bytesRead:n}=await h.read(b,0,65536,0),m=/"cwd":"((?:[^"\\]|\\.)*)"/.exec(b.toString('utf8',0,n));try{x.raa=m?JSON.parse(`"${m[1]}"`):'';x.mappe=naaMappe(x.raa)}catch{x.raa=x.mappe=''}}finally{await h.close()}return x};
   // Loggene slettes etter omtrent en måned. Mappen til hver økt huskes derfor i en egen fil, så en ny økt fortsatt kan åpnes der. Siden sender bare id-ene, og får aldri se mappene. En tom liste sletter filen.
   const AIHUSK=path.join(DIR,'aimapper.json');
@@ -697,7 +697,19 @@ while($true){
   // En ny liste gir andre datoer, så det som er lest, glemmes. En logg som leses akkurat nå, får bli ferdig først. Navnene kontrolleres, så en ødelagt data.json ikke stopper tellingen.
   const aiSettSoner=async s=>{let L=[];try{const J=s?JSON.parse(s):[];if(Array.isArray(J))for(const x of J.slice(-50))if(Array.isArray(x)&&Number.isFinite(x[0])&&typeof x[1]==='string'){if(!aiSonF.has(x[1]))aiSonF.set(x[1],aiSonFmt(x[1]));L.push([x[0],x[1]])}}catch{L=[]}L.sort((a,b)=>a[0]-b[0]);if(L.length<2)L=[];if(JSON.stringify(L)===JSON.stringify(aiSoner))return;
     aiSoner=L;for(const[f,S]of[...AIS]){if(S.les)await S.les;if(AIS.get(f)===S)AIS.delete(f)}};
-  const aiDatoHer=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiDato=t=>aiSoner.length<2?aiDatoHer(new Date(t)):aiDogn(t)[0],aiMerkT=(S,t)=>{const n=S.P.length;if(n&&t<=S.P[n-1])return;if(n&&t-S.P[n-1]<3e5)S.P[n-1]=t;else S.P.push(t,t)};
+  const aiDatoHer=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`},aiDato=t=>aiSoner.length<2?aiDatoHer(new Date(t)):aiDogn(t)[0],aiMerkT=(S,t)=>{
+    const P=S.P,n=P.length;
+    if(!n||t>=P[n-1]){if(n&&t-P[n-1]<3e5)P[n-1]=t;else P.push(t,t);return}
+    // Etter at klokka er stilt tilbake, finn første tidsrom som slutter ved eller etter t.
+    // Bruk samme femminuttersgrense på begge sider og tell aldri overlapp to ganger.
+    let a=0,b=n/2;
+    while(a<b){const m=Math.floor((a+b)/2);if(P[2*m+1]<t)a=m+1;else b=m}
+    const i=2*a;if(P[i]<=t)return;
+    if(i&&t-P[i-1]<3e5){
+      if(P[i]-t<3e5)P.splice(i-1,2);else P[i-1]=t
+    }else if(P[i]-t<3e5)P[i]=t;
+    else P.splice(i,0,t,t)
+  };
   const aiHend=(S,t,k,f)=>{if(k==='vent')return;if(k==='endre'&&f&&t&&S.fd.size<3e3)S.fd.add(aiDato(t)+'\n'+f);S.hend.push([t,k,f]);if(S.hend.length>160)S.hend.shift();if(k==='endre'&&f&&t){S.fsist.delete(f);S.fsist.set(f,t);if(S.fsist.size>300)S.fsist.delete(S.fsist.keys().next().value)}if(k==='endre'&&f&&(S.filer.has(f)||S.filer.size<300))S.filer.set(f,(S.filer.get(f)||0)+1)};
   // Flere tall per dag til den store statistikksiden: [meldinger, linjer lagt til, linjer fjernet, nye filer, lengste tur i sekunder, avbrutt, feil, avslag], hvor ofte hver type verktøy ble brukt, og tokens per modell. Bare tall og navnet på modellen.
   // Spør det siste svaret om noe? Bare ja eller nei går til siden, aldri teksten. Er vi i tvil, er svaret ja, så økta blir stående som din tur.
@@ -1057,7 +1069,7 @@ while($true){
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
-  flytt=last('mappeflytt.js',{put,spiller:()=>spiller,kjente:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),dine:()=>dev?[path.join(HOME,'Documents')]:['documents','desktop','downloads'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),
+  flytt=last('mappeflytt.js',{ventPåValg:true,put,spiller:()=>spiller,kjente:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),dine:()=>dev?[path.join(HOME,'Documents')]:['documents','desktop','downloads'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),
     logger:async p=>{const L=[],H=Object.entries(aiHusket()).filter(([,x])=>Array.isArray(x)&&x[0]===p).sort((a,b)=>b[1][1]-a[1][1]).slice(0,40);for(const k of['c','x']){const N=H.filter(([i])=>i[0]===k);if(N.length)for(const o of await aiFiler(k))if(N.some(([i])=>i.slice(1)===o.hale))L.push([H.findIndex(([i])=>i===k+o.hale),o.f])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}});
   const aichat=last('aichat.js',{http:require('http'),sletter:last('sletter.js',{}),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   if(aichat?.fraLogg&&bundle.files['nylogg.js']){
@@ -1068,7 +1080,7 @@ while($true){
   const sjef=aichat?.SJEF?last('sjef.js',{sky:skysjef,A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
-  const ideMappe=async id=>{if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
+  const ideMappe=async id=>{await flytt?.klar();if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});
@@ -1079,7 +1091,7 @@ while($true){
   const endringer=last('endringer.js',{tekst,spiller:()=>spiller,mappeTil:ideMappe});
   // Det du sier i mikrofonen, blir tekst på PC-en. Siden får bare teksten.
   // En mappe er i bruk når Claude Code sier at en økt er åpen der, når Codex har låst en, eller når det er skrevet i en logg de siste ti minuttene.
-  const aiIBruk=async(p,under,samme)=>{const i=m=>typeof m==='string'&&!!m&&path.isAbsolute(m)&&(samme(m,p)||under(m,p)),stat=await aiStatus(true)||[];if(stat.some(x=>x.status&&(i(x.cwd)||i(aiHuskM('c'+String(x.sessionId||'').slice(-12))))))return true;
+  const aiIBruk=async(p,under,samme)=>{await flytt?.klar();const i=m=>typeof m==='string'&&!!m&&path.isAbsolute(m)&&(samme(m,p)||under(m,p)),stat=await aiStatus(true)||[];if(stat.some(x=>x.status&&(i(x.cwd)||i(aiHuskM('c'+String(x.sessionId||'').slice(-12))))))return true;
     const nå=Date.now();for(const k of['c','x'])for(const o of await aiFiler(k)){if(!i(aiHuskM(k+o.hale)))continue;try{if(nå-(await fs.promises.stat(o.f)).mtimeMs<6e5)return true}catch{}if(k==='x'&&await aiLaas(o.id)==='apen')return true}return false};
   const slettmappe=last('slettmappe.js',{finnProgram,mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id),mapper:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),iBruk:aiIBruk,egne:()=>[DATA,path.dirname(process.execPath)],dine:()=>dev?[]:['desktop','documents','downloads','pictures','videos','music'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),papirkurv:f=>dev&&global.__papirkurv?global.__papirkurv(f):shell.trashItem(f)});
   const tale=last('tale.js',{asynkronStatus:true,spiller:()=>spillApent,spillBak:()=>spillBak,foran:()=>spillForan(),fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
@@ -1105,7 +1117,7 @@ while($true){
   // Kopien utenfor MAYA, og å hente en inn igjen.
   const dialogen=async(k,o)=>{if(dev&&global[k]!==undefined)return global[k];const r=await dialog.showOpenDialog(win,o);return r.canceled?'':r.filePaths[0]||''};
   const reserve=last('kopi.js',{DATA,kontroll:bundle.files['index.html']?.match(/<script type="text\/plain" id="kopiarbeid">([\s\S]*?)<\/script>/)?.[1],dev,state,saveState,lest:()=>tallfra?.alt(),...(dev?global.__kopi||{}:{}),velgMappe:()=>dialogen('__kopimappe',{title:'Choose where MAYA keeps the daily copy',buttonLabel:'Use this folder',properties:['openDirectory','promptToCreate']}),velgFil:i=>dialogen('__kopifil',{title:'Choose a copy from MAYA',...(i?{defaultPath:i}:{}),filters:[{name:'MAYA copy',extensions:['json']}],properties:['openFile']})});
-  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,sjef,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,grokfunn,endringer,utkast,aisok,sky])if(m&&Object.hasOwn(m.LES,k))return()=>m.LES[k](p.slice(i))};
+  const lesAichat=p=>{const i=p.indexOf(':')+1,k=p.slice(0,i);for(const m of[aichat,sjef,prosjekt,jobber,tallfra,sangko,reserve,saker,tale,slettmappe,ideer,minide,grokfunn,endringer,utkast,aisok,sky])if(m&&Object.hasOwn(m.LES,k))return async()=>{if(m===ideer&&['idemapper:','aidoble:','aiflyttede:'].includes(k))await flytt?.klar();return m.LES[k](p.slice(i))}};
   // Twitch ligger også i sin egen fil. Innloggingen er kryptert utenfor datamappen, og siden får aldri se den.
   let twitch=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['twitch.js'])(m,require,process);
     twitch=m.exports({fs,path,DIR,spiller:()=>spiller,laas,hent:async(u,o)=>tak(await net.fetch(u,{...o,headers:{'user-agent':'MAYA/'+bundle.v,...o.headers},cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(15e3)})),
