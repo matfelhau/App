@@ -39,11 +39,13 @@ const mxTid=(k,g)=>{const r=mxRad(g)[0];return r&&k>=r&&(mxDag(store,k)?.T.get(g
 // Minuttene for spill, programmer og musikk på samme måte: mkMin er det prisen regner med, og mkTid det du ser.
 const mkTid=(k,g)=>mxEr(g)?mxTid(k,g):store.days[k]?.a?.[g]||0,mkMin=(k,g)=>mxEr(g)?mxTid(k,g)*MX.MIN[mxSlag(g)]:store.days[k]?.a?.[g]||0;
 // Er kravet nådd med dagene fra og med a til og med b?
-function mxNok(g,a,b){let n=0,d=0;for(let k=[a,MXFRA,pluss(b,1-MX.VINDU)].sort().at(-1);k<=b;k=pluss(k,1)){const t=mxDag(store,k)?.T.get(g);if(t?.[1]){n+=t[1];d++}}return n>=MX.ANT&&d>=MX.DAGER}
+let mxVindu={b:'',K:[]}; // dagene fram til og med b, for mange navn spør om de samme
+function mxNok(g,a,b){if(mxVindu.b!==b)mxVindu={b,K:Array.from({length:MX.VINDU},(_,i)=>pluss(b,i+1-MX.VINDU))};let n=0,d=0;for(const k of mxVindu.K){if(k<a||k<MXFRA)continue;const t=mxDag(store,k)?.T.get(g);if(t?.[1]){n+=t[1];d++}}return n>=MX.ANT&&d>=MX.DAGER}
 // Alt på børsen: {M: minuttene hver dag, i: plassen til den første dagen}, og avspillingene som økter. Regnes på nytt når det er hørt noe nytt.
 let mxHusk=null;
 function mxGrunnlag(n){
-  const N=mxAlle(),i0=key(Date.now());let sig=0,fra=i0;for(const g in N)if(N[g][0]<fra)fra=N[g][0];const D=[];for(let d=Math.min(n-1,Math.max(0,dgSiden(fra)));d>=0;d--){const k=key(dayAt(d)),x=mxDag(store,k);D.push([k,n-1-d,x]);if(x)sig=(sig*31+x.n*7+x.sum*(d+3))%1e12}
+  // Mens siden tegnes, er det sjekket én gang at ingenting er nytt, og da gjelder det like lenge som prisene (kurser).
+  const N=mxAlle(),i0=key(Date.now()),P=bibBuf?.P;if(P&&bibBuf.mxP===P&&mxHusk&&mxHusk.N===N&&mxHusk.n===n&&mxHusk.l===store.musbors.l&&mxHusk.i0===i0&&mxHusk.dager===store.days)return mxHusk;if(P)bibBuf.mxP=P;let sig=0,fra=i0;for(const g in N)if(N[g][0]<fra)fra=N[g][0];const D=[];for(let d=Math.min(n-1,Math.max(0,dgSiden(fra)));d>=0;d--){const k=dagNk(d),x=mxDag(store,k);D.push([k,n-1-d,x]);if(x)sig=(sig*31+x.n*7+x.sum*(d+3))%1e12}
   if(mxHusk&&mxHusk.N===N&&mxHusk.n===n&&mxHusk.l===store.musbors.l&&mxHusk.i0===i0&&mxHusk.sig===sig&&mxHusk.dager===store.days)return mxHusk;
   const R=new Map,O=new Map;for(const g in N)if(N[g][0]<=i0)R.set(g,{M:Array(n).fill(0),i:Math.max(0,n-1-dgSiden(N[g][0]))});
   for(const[k,i,x]of D){if(!x)continue;for(const[g,t]of x.T){const r=R.get(g);if(r&&i>=r.i)r.M[i]=t[0]/60*MX.MIN[mxSlag(g)]}}

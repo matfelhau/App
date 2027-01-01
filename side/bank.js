@@ -55,7 +55,7 @@ function bnkTom(K,l){
 let bnkSist=0;
 // Tatt opp mens klokka på PC-en sto fram i tid: da begynner det nå. Kjøpet følger med, så lånet finner det igjen.
 function bnkKlokke(l,B,nå){
-  const i=key(nå);if(l&&l.t>nå+36e5){const h=bnkKjop(l);let t=nå;while(handler().some(x=>x[0]===t))t++;if(h)h[0]=t;l.t=t;l.s=i;l.R=l.R.map(([a,...r])=>[Math.min(a,t+1),...r]);delete l.v;dirty=true}
+  const i=key(nå);if(l&&l.t>nå+36e5){const h=bnkKjop(l);let t=nå;while(handler().some(x=>x[0]===t))t++;if(h)h[0]=t;hrNy();l.t=t;l.s=i;l.R=l.R.map(([a,...r])=>[Math.min(a,t+1),...r]);delete l.v;dirty=true}
   if(B&&B.t>nå+36e5){B.t=nå;B.s=i;B.m=bnkGjort(i);B.R=B.R.map(([a,...r])=>[Math.min(a,nå+1),...r]);dirty=true}
 }
 function bnkSjekk(nå=Date.now()){
