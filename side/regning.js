@@ -22,7 +22,8 @@ const rank=m=>[...m].sort((a,b)=>b[1]-a[1]);
 const unitK=()=>age()<4?'t':age()<21?'d':'u';
 const GRAIN={t:['Per hour','hour'],d:['Per day','day'],u:['Per week','week'],m:['Per month','month']};
 const week=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3-(d.getDay()+6)%7),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+(j.getDay()+6)%7)/7)};
-function buckets(g,P=null){
+// Med alt er månedene alle fra den første som er målt, eller de siste 365 dagene, og ikke bare de tolv siste.
+function buckets(g,P=null,alt=false){
   if(P){ // bare dagene i perioden: hver dag, sju og sju dager talt bakfra, eller hver måned
     const e=pB(),n=len(),T=(a,b)=>a===b?fmt(dayAt(a),{weekday:'long',day:'numeric',month:'long'}):pspenn(key(dayAt(a)),key(dayAt(b)));
     if(g==='m'){const L=[];for(let m=P.fra.slice(0,7);m<=P.til.slice(0,7);m=mndFlytt(m,1)){const a=-until([m+'-01',P.fra].sort()[1]),b=-until([pluss(mndFlytt(m,1)+'-01',-1),P.til].sort()[0]);L.push({a,b,l:fmt(from(m+'-01'),{month:'short'}),full:fmt(from(m+'-01'),{month:'long',year:'numeric'})})}return L}
@@ -30,7 +31,7 @@ function buckets(g,P=null){
   const lim=(n,min,max)=>Math.max(min,Math.min(max,n)),now=dayAt(0),dow=(now.getDay()+6)%7;
   if(g==='d')return Array.from({length:lim(age()+1,7,14)},(_,i,n=lim(age()+1,7,14))=>{const k=n-1-i,d=dayAt(k);return{a:k,b:k,l:k?n>7?fmt(d,SH):WD[(d.getDay()+6)%7]:'today',full:k?fmt(d,{weekday:'long',day:'numeric',month:'long'}):'Today'}});
   if(g==='u'){const n=lim(Math.ceil((age()+1)/7),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,b=w?dow+1+(w-1)*7:0,a=dow+w*7,u=week(dayAt(b));return{a,b,l:'wk '+u,full:w?'Week '+u:'This week'}})}
-  const n=lim(Math.ceil((age()+1)/30),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,s=new Date(now.getFullYear(),now.getMonth()-w,1),e=w?new Date(now.getFullYear(),now.getMonth()-w+1,0):now,k=t=>Math.round((now-t)/864e5);return{a:k(s),b:k(e),l:fmt(s,{month:'short'}).replace('.',''),full:fmt(s,{month:'long',year:'numeric'})}});
+  const a0=Math.min(age(),per?per-1:1/0),s0=alt&&a0>83?dayAt(a0):null,n=s0?(now.getFullYear()-s0.getFullYear())*12+now.getMonth()-s0.getMonth()+1:lim(Math.ceil((age()+1)/30),5,12);return Array.from({length:n},(_,i)=>{const w=n-1-i,s=new Date(now.getFullYear(),now.getMonth()-w,1),e=w?new Date(now.getFullYear(),now.getMonth()-w+1,0):now,k=t=>Math.round((now-t)/864e5);return{a:s0?Math.min(a0,k(s)):k(s),b:k(e),l:fmt(s,{month:'short'}).replace('.','')+(n>12&&s.getFullYear()!==now.getFullYear()?` ’${String(s.getFullYear()).slice(2)}`:''),full:fmt(s,{month:'long',year:'numeric'})}});
 }
 
 // Dager som bare har gamle AI-økter, regnes ikke som målt.
