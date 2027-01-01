@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:06:48Z",
+ "updated": "2027-01-01T04:15:25Z",
  "teams": [
   {
    "id": "development",
@@ -187,9 +187,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "New motion for the AI team views is ready to look at",
-   "updated": "2027-01-01T03:55:03Z",
+   "doing": "Three new views of the AI team are ready to try",
+   "updated": "2027-01-01T04:15:24Z",
    "log": [
+    [
+     "waiting",
+     "New motion for the AI team views is ready to look at",
+     "2027-01-01T03:55:03Z"
+    ],
     [
      "working",
      "Making the views of the AI team move better",
@@ -234,11 +239,6 @@
      "idle",
      "Found where Codex keeps the task name of each helper",
      "2026-12-30T20:51:46Z"
-    ],
-    [
-     "idle",
-     "Checked four new pages in 0.179.0 against the sketches",
-     "2026-12-30T10:51:31Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
