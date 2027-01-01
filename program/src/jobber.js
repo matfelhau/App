@@ -38,8 +38,9 @@ module.exports=d=>{
   const iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks};
   const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå&&!nå.T.stille?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.filter(j=>!j.T.stille).length,feilet:venter.filter(j=>!j.T.stille&&D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
-  const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k!==0)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,''))),s=D.spill.find(s=>N.has(s)&&!KLIENT.test(s));if(s&&s!==holder)logg(`waiting, ${s} is open`);holder=s||'';r(!N.size||!!s)})});
-  const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
+  // Svarer ikke listen innen ti sekunder, er svaret null: ukjent.
+  const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(null));c.on('close',k=>{if(k!==0)return r(null);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,''))),s=D.spill.find(s=>N.has(s)&&!KLIENT.test(s));if(s&&s!==holder)logg(`waiting, ${s} is open`);holder=s||'';r(N.size?!!s:null)})});
+  const kan=async()=>{if(D.pause)return'pause';if(d.spiller())return'spill';if(d.opptatt())return'opptak';const a=await apent();return a===null?'ukjent':a?'spill':''};
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
   const finn=async()=>{const ut=[];for(const T of TYPER){
     const liste=await medVent(()=>T.finn(),avbrutt);if(!liste)return;
@@ -52,13 +53,15 @@ module.exports=d=>{
       if(!lest&&!avbrutt())await lesForKø();
       const neste=avbrutt()?null:await finn();
       if(!neste||avbrutt()){hvorfor='spill';break}
-      venter=neste;for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';
+      venter=neste;for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?(await kan()).replace('ukjent','spill'):D.pause?'pause':'';
       if(avbrutt()){hvorfor='spill';break}
       status();
       // Behold de vanlige forsøkene de første 35 minuttene. Ved langvarig brudd dobles pausen opp til 80 minutter.
       const venterNett=T=>{const x=utenNett.get(T);return x&&iVente(x.til,x.ms)};
       const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!venterNett(j.T));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
-      nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
+      nå={...j,pst:0,stopp:new AbortController};status();
+      // Windows kan være treg med listen når PC-en har mye å gjøre. Et spill som kommer foran, meldes for seg (spill), så lesingen stopper først når listen ikke har svart fire ganger på rad.
+      let tause=0;const vakt=setInterval(()=>kan().then(h=>{if(h!=='ukjent')tause=0;else if(++tause<4)return;if(h){hvorfor=h==='ukjent'?'spill':h;stopp(h==='ukjent'?'Windows does not say which programs are open':h)}}),d.vakt||15e3);
       try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});utenNett.delete(j.T);logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
       catch(e){if(nå.stopp.signal.aborted);else if(j.T.nett&&erNett(String(e.message))){const antall=(utenNett.get(j.T)?.antall||0)+1,ms=NETTVENT*2**Math.min(4,Math.max(0,antall-7));utenNett.set(j.T,{antall,ms,til:Date.now()+ms});logg(`no internet for ${j.id}, trying again later: ${e.message}`)}else{const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
       finally{clearInterval(vakt);nå=null}}}
