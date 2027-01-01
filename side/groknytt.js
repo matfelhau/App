@@ -10,12 +10,15 @@ function gnSett(i){if(!i||gnErSett(i))return false;const G=store.grok=loggObj(st
 const gnSak=x=>{if(!x||x.lukket||x.pr||!own||demo||gnErSett('issue-'+x.nr))return false;return!!x.gx&&Date.now()-x.laget<GNDAGER||gnFunn('issue').some(f=>f.nr===x.nr&&gnFersk(f))};
 const gnSaker=()=>own&&!demo&&aprMed()?(SKD.get(gnLager())?.L||[]).filter(gnSak).length:0,gnLager=()=>SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP,gnISak=x=>skVelg()?.r.toLowerCase()===ATREP&&gnSak(x);
 const gnPrikk=(n,t='')=>n?`<i class="gnp"${t?` role="img" aria-label="${t}"`:' aria-hidden="true"'}></i>`:'';
+// Det som ligger på PC-en fra sist, står klart så snart dataene er lest (regelen fra 31.12.2026).
+async function gnInn(){const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr)}
+setTimeout(function f(){if(!loaded)return void setTimeout(f,250);if(own&&!demo&&!playing())gnInn().then(()=>{if(GN.length)soft()},()=>{})});
 // Leser det som er hentet, og henter nytt i bakgrunnen én gang i timen. Aldri mens et spill er foran.
 async function gnLes(){
   if(gnHenter||!own||demo||!loaded||playing())return;gnHenter=true;const før=JSON.stringify([GN,gnSaker()]);
   try{
-    const les=async()=>{const o=JSON.parse(await desk.fs.readFile('grokfunn:'));GN=(Array.isArray(o?.F)?o.F:[]).filter(gnEr)};await les();
-    if(MI?.st==='ok'&&Date.now()-gnNettT>36e5){gnNettT=Date.now();if(Date.now()-miHentT>6e5)await miHent();await les()}
+    await gnInn();
+    if(MI?.st==='ok'&&Date.now()-gnNettT>36e5){gnNettT=Date.now();if(Date.now()-miHentT>6e5)await miHent();await gnInn()}
     if(aprMed()&&!playing()){const r=gnLager();if(!SKD.has(r))await skLes(r,'');
       // En sak Grok nettopp meldte, kan mangle i listen. Da hentes den på nytt, høyst én gang i timen.
       const L=SKD.get(r)?.L;if(gnFunn('issue').some(f=>gnNy(f)&&!L?.some(x=>x.nr===f.nr))&&Date.now()-gnSakT>36e5){gnSakT=Date.now();await skLes(r,'|ny')}}

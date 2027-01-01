@@ -1,0 +1,49 @@
+/* Det Grok har funnet om spillene dine, vist der det hører hjemme: bannere, versjoner og hendelser på Events, og priser på Wishlist. Nytt får blå kant og prikk til du har sett det (Mathias 1.1.2027, grok-nytt A). Settes inn foran start.js av build.py. */
+// groknytt.js henter funnene, renser dem og husker hva som er sett: gnFunn(slag), gnNy(funn), gnSett(id) og gnErSett(id). Navn og lenke er skrevet av andre, så de vises bare som tekst, og lenken åpnes først når du trykker.
+const gkfFunn=s=>own&&!demo&&loaded?gnFunn(s):[];
+// En dag uten klokkeslett er hele dagen hos deg.
+const gkfTid=(t,slutt)=>!t?null:slutt?+from(pluss(t,1))-6e4:+from(t);
+/* ---------- Events ---------- */
+const GKFVANLIG=new Set('the a an of and in to event events banner banners character characters limited time new version update phase rerun wish warp channel'.split(' ')),gkfOrd=n=>new Set((n.toLowerCase().match(/[\p{L}\p{N}]+(?:\.\d+)?/gu)||[]).filter(o=>!GKFVANLIG.has(o)));
+// Det samme som MAYA alt har: likt navn i samme periode, eller samme slag på samme dager. Dagen kan være én forskjøvet, for serveren er foran oss.
+function gkfLik(x,y){
+  const nær=(a,b)=>Math.abs(a-b)<=1.5*864e5,ut=q=>q.b||q.a+14*864e5;if(x.a>ut(y)+2*864e5||y.a>ut(x)+2*864e5)return false;
+  if(likt(x.n)===likt(y.n))return true;
+  if(x.y===y.y&&x.y!=='e'&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
+  const[p,q]=[gkfOrd(x.n),gkfOrd(y.n)].sort((a,b)=>a.size-b.size);return p.size>0&&[...p].join('').length>3&&[...p].every(o=>q.has(o));
+}
+const gkfSamme=(a,b)=>likt(a)===likt(b)||!!gachaInfo(a)&&gachaInfo(a)[0]===gachaInfo(b)?.[0];
+const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i:'g:'+f.i,y:f.y,n:f.n,a:f.at||gkfTid(f.a),b:f.bt||gkfTid(f.b,true),u:f.u,gf:f.i,dag:!(f.at&&f.bt),ny:gnNy(f)}));
+// har er det MAYA vet om spillet fra før, også det som er over.
+function gkfFor(n){
+  const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),V=[];
+  for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.a+14*864e5)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y)))V.push(x);return V;
+}
+const gkfHar=n=>{const k=evlKilde(n);return[...evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:evlMidt(Date.now()),b:+from(pluss(e[2],1))-6e4}))]};
+const gkfNye=()=>gkfFunn('event').some(gnNy)?gqSpill().flatMap(gkfFor).filter(x=>x.ny).length:0;
+const gkfSe=i=>{if(i.startsWith('g:')&&!gnErSett(i.slice(2)))gnSett(i.slice(2))};
+// Ba du om beskjed om noe Grok fant, og MAYA finner det selv etterpå, følger beskjeden med.
+function gkfFlytt(f){let endret=false;for(const i in f)if(i.startsWith('g:'))for(const n of gqSpill()){const x=gkfAlle(n).find(x=>x.i===i),y=x&&gkfHar(n).find(y=>y.y!=='o'&&gkfLik(x,y));if(y){f[y.i]??=f[i];delete f[i];endret=true;break}}return endret}
+/* ---------- Wishlist ---------- */
+const GKFBUTIKK={'gog.com':'GOG','epicgames.com':'Epic','humblebundle.com':'Humble','fanatical.com':'Fanatical','greenmangaming.com':'Green Man Gaming','xbox.com':'Xbox','microsoft.com':'Microsoft'},gkfVert=u=>{try{return new URL(u).hostname.replace(/^(www|store)\./,'')}catch{return''}},gkfButikk=u=>GKFBUTIKK[gkfVert(u)]||gkfVert(u);
+const gkfKr=p=>{const m=/^(\d[\d\s.]*)(?:,(\d\d))?\s*(?:kr|nok)\b/i.exec(p);return m?+(m[1].replace(/\D/g,'')+(m[2]||'00')):null};
+// Prisen på Steam leser MAYA selv, så den er aldri et funn. Et annet sted må være billigere enn den.
+function gkfPris(x){
+  const nå=Date.now(),P=olnPris(x);return gkfFunn('price').filter(f=>likt(f.spill)===likt(x.n)&&!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
+}
+const gkfPriser=()=>gkfFunn('price').some(gnNy)?olnVises().map(x=>[x,gkfPris(x)]).filter(([,f])=>f&&gnNy(f)):[];
+const gkfLenke=f=>f?`<button class="gkflk" data-do="gkfapne" data-id="${esc(f.i)}"${f.b?` data-tip="Until ${esc(evlD(f.bt||gkfTid(f.b,true)))}"`:''}>${gnNy(f)?gkfPrikk('New'):''}<span>${esc(f.p||f.n)} on ${esc(gkfButikk(f.u))}</span>${ic('arrow-up-right')}</button>`:'';
+// En pris du har hatt på skjermen, er sett når du går videre. Til da blir kanten stående, så den ikke forsvinner mens du leser.
+const gkfSyn=new Set;function gkfPaaSkjermen(){if(page!=='wishlist'||document.hidden||!document.hasFocus())return;for(const e of document.querySelectorAll('.gkflk:has(.gnp)')){const r=e.getBoundingClientRect();if(r.height&&r.top>=0&&r.bottom<=innerHeight)gkfSyn.add(e.dataset.id)}}
+document.addEventListener('scroll',gkfPaaSkjermen,{capture:true,passive:true});
+addEventListener('hashchange',()=>{if(location.hash!=='#wishlist'&&gkfSyn.size){for(const i of gkfSyn)if(!gnErSett(i))gnSett(i);gkfSyn.clear()}});
+/* ---------- Prikken og «2 new» ---------- */
+const gkfPrikk=t=>gnPrikk(1,t),gkfTall=p=>p==='events'?gkfNye():p==='wishlist'?gkfPriser().length:p==='ai'?gnSaker():0,gkfMerke=(...P)=>{const n=P.reduce((s,p)=>s+gkfTall(p),0);return n?gkfPrikk(`${nf(n)} new`):''};
+const gkfKnapp=(n,gjor)=>n?`<button class="gkfny" data-do="${gjor}">${nf(n)} new</button>`:'';
+// I et smalt vindu ligger menyen bak navnet på siden, så prikken står der når det nye er på en annen side.
+const gkfMob=()=>gkfMerke(...['events','wishlist','ai'].filter(p=>p!==page));
+const GKFDO={
+  gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny);if(i)evlFram(i)},
+  gkfpris:()=>{const V=new Set(gkfPriser().map(([,f])=>f.i));if(!V.size)return;const finn=()=>[...document.querySelectorAll('.gkflk')].find(e=>V.has(e.dataset.id));if(!finn()){olnAlle=true;draw()}const e=finn();if(!e)return;const i=e.dataset.id;gnSett(i);draw();const n=document.querySelector(`.gkflk[data-id="${CSS.escape(i)}"]`);n?.focus({preventScroll:true});n?.closest('.oln').scrollIntoView({block:'center',behavior:evlMyk()})},
+  gkfapne:i=>{const f=gkfFunn('price').find(f=>f.i===i);if(!f)return;if(!gnErSett(i)){gnSett(i);draw()}launch({n:gkfButikk(f.u),u:f.u})}
+};
