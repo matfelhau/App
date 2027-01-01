@@ -17,7 +17,7 @@ function lyrBredde(paa){
   for(const[r,m]of lyrRegler)r.media.mediaText=paa?m.replace(/([\d.]+)px/g,(_,n)=>+n+LYRB+'px'):m;document.body.classList.toggle('medlyr',paa);return true;
 }
 const lyrKnapper=()=>`<span class="lyh">${lyrPlass()?`<button class="bt ikon" data-do="lyrbytt" aria-label="${store.lyrside?'Show in a small box':'Keep on the right side'}" title="${store.lyrside?'Show in a small box':'Keep on the right side'}">${ic(store.lyrside?'picture-in-picture-2':'panel-right')}</button>`:''}<button class="bt ikon" data-do="lyrlukk" aria-label="Close" title="Close">${ic('x')}</button></span>`;
-const lyrTom=(i,h,t,k='')=>`<div class="lyt">${ic(i)}<b>${h}</b><span class="m">${t}</span>${k}</div>`,lyrKan=()=>!!MUS?.k[3]&&MUS.d>0;
+const lyrTom=(i,h,t,k='')=>`<div class="lyt">${ic(i)}<b>${h}</b>${t?`<span class="m">${t}</span>`:''}${k}</div>`,lyrKan=()=>!!MUS?.k[3]&&MUS.d>0;
 // Pauser i sangen er tre prikker, som fylles til det synges igjen.
 const LYRPAUSE='<span class="lyp" role="img" aria-label="Music"><i></i><i></i><i></i></span>';
 function lyrPause(e,fra,til,nå){const P=e?.querySelectorAll('.lyp i');if(P?.length)P.forEach((p,j)=>p.style.setProperty('--f',Math.max(0,Math.min(1,(nå-fra)/Math.max(.5,til-fra)*3-j)).toFixed(2)))}
