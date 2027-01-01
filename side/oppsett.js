@@ -21,8 +21,8 @@ function kortDel(){
   const{r,m,dato:d}=q,fra=[0,...RANG.map(r=>r[1])].filter(h=>h<r[1]).sort((a,b)=>b-a).find(h=>h*60<=m)||0;return hdr('Your next card',q.jakt?'The one you follow':q.ny?`From the ${q.ny} card, which starts on 1 January`:'The closest one','<a class="bt" href="#samlekort">Cards</a>')+`<div class="nkd">${ico(x.n)}<div><b class="el">${esc(vis(x.n))} in ${r[0].toLowerCase()}</b><span class="m">${dur(r[1]*60-Math.round(m))} left${d?`, around ${jDag(d)}`:''}</span></div></div>${bar((m-fra*60)/((r[1]-fra)*60)*100)}`;
 }
 // Det du når snart, med samme utregning som siden Coming up.
-function snartDel(){
-  const L=milepaeler(),D=(L||[]).filter(x=>x.dager!==null),V=D.slice(0,3),ute=D.find(x=>x.slipp&&x.dager<=60);if(ute&&!V.includes(ute))V[2]=ute;if(!V.length)return`<section>${hdr('Coming up','')}${empty(L?'Play a few games, and this shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`;
+function snartDel(L=milepaeler()){
+  const D=(L||[]).filter(x=>x.dager!==null),V=D.slice(0,3),ute=D.find(x=>x.slipp&&x.dager<=60);if(ute&&!V.includes(ute))V[2]=ute;if(!V.length)return`<section>${hdr('Coming up','')}${empty(L?'Play a few games, and this shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`;
   return`<section>${hdr('Coming up','','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
 }
 // Spill du har, men aldri har åpnet. De nyeste i biblioteket først.
