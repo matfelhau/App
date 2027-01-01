@@ -1,0 +1,4 @@
+.gnp{width:9px;height:9px;border-radius:50%;background:#2f6df0;flex:none;display:inline-block}
+#skinne .gnp{position:absolute;right:11px;top:8px;width:10px;height:10px;box-shadow:0 0 0 2px var(--card)}
+.aprr .gnp,.aprk .gnp{margin-left:auto}.aprr .tkp+.gnp{margin-left:0}.aprk small .gnp{box-shadow:0 0 0 2px #fff;margin-left:6px}
+.skl .gns{box-shadow:inset 3px 0 0 #2f6df0}

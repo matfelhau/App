@@ -41,7 +41,7 @@ function pjsTid(v){
 function aiProSide(v){
   const f=pjsF();if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&v.w!==APRMAYA&&!PJSE.has(v.w))setTimeout(pjsHent);
   const maya=aprErMaya(v.w),lager=pjsLager(),ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
-  return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}"${k==='ideer'?aiStiHint(v.w):''}>${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}</button>`).join('')}</nav></section>`+
+  return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}"${k==='ideer'?aiStiHint(v.w):''}>${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}${k==='saker'&&maya?gnPrikk(gnSaker(),'New'):''}</button>`).join('')}</nav></section>`+
    (f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):aprChats(v));
 }
 const pjsCtl=()=>({tid:pcPeriode,ideer:ideKnapp})[pjsF()]?.()||'';

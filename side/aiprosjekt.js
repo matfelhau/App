@@ -59,12 +59,12 @@ const aprPrikk=s=>!s?'':s.vent?'<i class="tkp tkpv"></i>':s.jobb?'<i class="tkp 
 const APRRAD=10,aprPaaW=()=>{const id=aiHer();return page!=='ai'?null:id?aiW2(id)||'':aiFane==='aipro'&&aiValgt?aiValgt==='?'?'':aiValgt:null},aprIMeny=w=>w!==null&&aprListe().slice(0,APRRAD).some(p=>p.w===w);
 function aprMeny(){
   const S=aprStatus(),L=aprListe(S).slice(0,APRRAD),paa=aprPaaW();if(!L.length)return'';
-  return`<h6 class="aprh">Your projects</h6>${L.map(p=>{const n=esc(aprNavn(p.w)),t=aprPrikkT(S.get(p.w));return`<button class="aprr" data-do="veiprosjekt" data-id="${esc(aiVId(p.w))}" data-nk="ai-${esc(p.w)}" ${p.w===paa?'aria-current="page"':''} ${t?`aria-label="${n}. ${t}"`:''}>${aprFlis(p.w)}<span class="el">${n}</span>${aprPrikk(S.get(p.w))}</button>`}).join('')}`;
+  return`<h6 class="aprh">Your projects</h6>${L.map(p=>{const n=esc(aprNavn(p.w)),g=aprErMaya(p.w)?gnSaker():0,t=[aprPrikkT(S.get(p.w)),g?fl(g,'new issue'):''].filter(Boolean).join('. ');return`<button class="aprr" data-do="veiprosjekt" data-id="${esc(aiVId(p.w))}" data-nk="ai-${esc(p.w)}" ${p.w===paa?'aria-current="page"':''} ${t?`aria-label="${n}. ${t}"`:''}>${aprFlis(p.w)}<span class="el">${n}</span>${aprPrikk(S.get(p.w))}${gnPrikk(g)}</button>`}).join('')}`;
 }
 /* ---------- Projects ---------- */
 const aprTimer=m=>m>=60?`${nf(Math.floor(m/60))} h`:m>=1?dur(m):'';
 const aprSier=(p,s)=>s?.vent?s.vent>1?`${s.vent} chats wait for you`:'Waiting for you':s?.jobb?s.jobb>1?`Working on ${s.jobb} things`:'Working now':p.w===APRMAYA?miVent()?`${fl(miVent(),'idea')} for you`:'Ideas and issues':`Last used ${lav(nearT(p.e))}`;
-const aprKort=(p,s)=>`<button class="aprk" data-do="aipros" data-id="${esc(aiVId(p.w))}" data-apr="${esc(aiVId(p.w))}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(aprIkon(p.w))}<em>${aprTimer(p.m||0)}</em><b class="el">${esc(aprNavn(p.w))}</b><small>${aprPrikk(s)}<span class="el">${aprSier(p,s)}</span></small></button>`;
+const aprKort=(p,s)=>`<button class="aprk" data-do="aipros" data-id="${esc(aiVId(p.w))}" data-apr="${esc(aiVId(p.w))}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(aprIkon(p.w))}<em>${aprTimer(p.m||0)}</em><b class="el">${esc(aprNavn(p.w))}</b><small>${aprPrikk(s)}<span class="el">${aprSier(p,s)}</span>${aprErMaya(p.w)?gnPrikk(gnSaker(),'New issues'):''}</small></button>`;
 // Alt som ikke er et prosjekt: mapper du bare har spurt om noe i, dem du har skjult, og lagre på GitHub uten mappe her. Lukket til du åpner det, og det huskes til MAYA lukkes.
 let aprUt=false;
 function aprAndre(S){
