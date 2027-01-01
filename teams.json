@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:28:44Z",
+ "updated": "2027-01-01T20:32:52Z",
  "teams": [
   {
    "id": "development",
@@ -246,9 +246,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Checking daily reset times for the smaller gacha games",
-   "updated": "2027-01-01T20:28:44Z",
+   "doing": "Counting clicks and checking error messages on every page",
+   "updated": "2027-01-01T20:32:51Z",
    "log": [
+    [
+     "working",
+     "Checking daily reset times for the smaller gacha games",
+     "2027-01-01T20:28:44Z"
+    ],
     [
      "working",
      "Checking sources for the new gacha games",
@@ -293,11 +298,6 @@
      "working",
      "Finding how codes are redeemed in four games",
      "2027-01-01T19:05:43Z"
-    ],
-    [
-     "waiting",
-     "Facts for three gacha games are with the teams, game codes next",
-     "2027-01-01T19:05:01Z"
     ]
    ]
   },
