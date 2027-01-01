@@ -110,7 +110,7 @@ button.blokk:hover{background:color-mix(in srgb,var(--ink) 14%,var(--card))!impo
 
 /* MENYER (.meny): et trykk gjør noe. Knappene ligger rett inni. valgt = aria-pressed, og får en hake (ikke når raden har sin egen avkryssing først). skille = <hr>. */
 .meny,#smeny{display:grid;gap:1px;min-width:190px;padding:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);box-shadow:var(--d-skygge)}
-#smeny{position:fixed;z-index:30}
+#smeny{position:fixed;z-index:30;max-height:calc(100vh - 16px);overflow-y:auto}
 .meny button,#smeny button,.pev button{display:flex;align-items:center;gap:11px;width:100%;min-height:var(--d-rad);padding:0 10px;border-radius:var(--d-hjorne);color:var(--mid);font-size:13.5px;text-align:left}
 :is(.meny,#smeny,.pev) button:is(:hover,:focus-visible){background:var(--d-peker);color:var(--ink)}:is(.meny,#smeny) button:focus{background:var(--d-peker);color:var(--ink);outline:0}
 .meny button.red{color:var(--d-fare)}

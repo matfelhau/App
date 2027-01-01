@@ -227,3 +227,18 @@
 #lagr .lt-gs::before,#lagr .lt-gs section::before,#lagr .lt-gs section::after,#lagr .lt-tk::before,#lagr .lt-st::before{display:none!important}#lagr .lt-grn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}#lagr .lt-grn path{fill:none;stroke:light-dark(color-mix(in srgb,#6a3ee0 24%,var(--card)),color-mix(in srgb,#a98cff 42%,var(--card)));stroke-width:1.5;stroke-linejoin:round}#lagr .lt-gc .lt-ar{column-gap:28px}#lagr.lt-sm .lt-gc .lt-ar{column-gap:0}
 #lagr.lt-r .lt-kC .lt-mrk{fill:#e0962e;stroke:var(--card);stroke-width:3}
 #lagr .lt-bo>small{text-wrap:balance}
+/* Det Mathias viste i et bilde 1.1.2027: knappene sto skjevt, og snurren til en hjelper var nesten usynlig */
+#lagr .lt-bnn{align-items:center}#lagr.lt-r .lt-bnn .lt-aap{margin-top:0}
+#lagr.lt-r .lt-hjn .lt-ti{--q:#2f6df0}#lagr.lt-r .lt-hjn.lt-ok .lt-ti{--q:#1c9a5b}#lagr .lt-kr .lt-hjn .aysp path{stroke:currentColor}
+.lt-nyi .kop-r>button{flex:none}.kop-l{margin:2px 0 0;padding:0;list-style:none;color:var(--mid);font-size:13.5px;line-height:20px;overflow-wrap:anywhere}.kop p:has(+.kop-l){margin:0}.apb .end{flex-wrap:wrap}
+#lagr .lt-inni .lt-mid>b{width:280px;left:-140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lagr .lt-liten.lt-inni .lt-mid>b{width:150px;left:-75px}
+/* Ingen jobber: de siste samtalene hviler, med litt større merker */
+#lagr .lt-kr .lt-rir{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-dasharray:2 7;stroke-linecap:round}
+#lagr .lt-stil .lt-hn svg{left:-14px;top:-14px;width:28px!important;height:28px!important}#lagr .lt-liten.lt-stil .lt-hn svg{scale:1}
+#lagr.lt-r .lt-kC.lt-stil .lt-sg>path:first-child{fill:color-mix(in srgb,var(--q) 15%,var(--card))}#lagr.lt-r .lt-kC.lt-stil .lt-sg:is(.lt-pek,:hover)>path:first-child{fill:color-mix(in srgb,var(--q) 34%,var(--card))}
+#lagr.lt-r .lt-hl button.lt-pek{background:var(--fill)}#lagr .lt-hl button>svg{color:var(--mid);flex:none}#lagr .lt-hl button>span:nth-child(2){flex:1;min-width:0}
+#lagr .lt-kA.lt-stil .lt-nd.lt-inne .lt-ti{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--q) 30%,var(--card))}
+#lagr .lt-kr.lt-liten{margin-top:0}#lagr .lt-kA.lt-stil:not(.lt-liten) .lt-nd .lt-tx{width:220px;left:-110px}
+#lagr .lt-kC.lt-stil:not(.lt-liten){background:radial-gradient(ellipse 40% 46% at 27% 50%,color-mix(in srgb,#6a3ee0 9%,var(--card)),var(--card))}
+/* Claude i skyen: en liten sky på merket, så den skilles fra Claude på PC-en der navnet ikke står. */
+.lt-kl:has(>.lt-skb){position:relative}.lt-kl>.lt-skb{position:absolute;right:-14%;bottom:-10%;width:52%;height:52%;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--d-valgt);box-shadow:0 0 0 1px var(--edge)}.lt-skb.lt-skb svg.i,#lagr#lagr#lagr .lt-skb svg{width:76%!important;height:76%!important;color:inherit!important}

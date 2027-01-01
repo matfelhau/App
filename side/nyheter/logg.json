@@ -1,7 +1,48 @@
 [
  {
+  "v": "0.213.0",
+  "d": "2027-01-01T10:52Z",
+  "n": [
+   "AI boss: choose how much it can use of Claude Code and Codex, with Save, Normal and Full speed, in Settings, AI",
+   "AI boss: it can go on by itself when the limit resets, and tell you when it stops",
+   "AI projects: Claude in the cloud can be the boss of the project that has your list for MAYA",
+   "World, War and Library work better with the keyboard"
+  ],
+  "r": [
+   "MAYA does less work while a game is in front",
+   "Gacha: the right time for a new day in Punishing: Gray Raven, RAID: Shadow Legends and Summoners War",
+   "Gacha: energy in Brown Dust 2, and Vigor in Stella Sora",
+   "Epic Seven, Arknights, Etheria: Restart, Chaos Zero Nightmare and The Seven Deadly Sins: Origin are seen as games again",
+   "League of Legends is recognised if its file gets a new name",
+   "Small mistakes in the numbers on Library, Cards, Compare, Spending, War and PC time",
+   "Online copies: MAYA waits longer between tries when the internet is down",
+   "Wishlist and Events no longer move in small windows when you have seen what’s new"
+  ]
+ },
+ {
+  "v": "0.212.0",
+  "d": "2027-01-01T08:55Z",
+  "n": [
+   "Game Market: artists and songs you listen to are on the market too",
+   "Clips: see the song that played under the video, and every song in a long session",
+   "AI projects: MAYA keeps a copy of the project before each task from the boss, and you can get files back",
+   "Team shows your latest chats when nobody is working"
+  ],
+  "r": [
+   "Update waits until your AI chats are done, so it no longer stops them. You can still pick Update now anyway",
+   "AI chats that MAYA stopped by restarting go on by themselves when it opens again",
+   "Quit asks first when an AI chat is still working",
+   "Empty pages look nicer, and the tabs in an AI project say what belongs there",
+   "Music: songs with ft. and feat. count as the same song",
+   "Online copies: large clips get through on a slow line",
+   "AI projects: Claude and Codex ask before a task from the boss deletes something",
+   "Recordings: character names in Silver Palace, Wuthering Waves and Brown Dust 2 are read better",
+   "Start a chat on Team works in a project without chats"
+  ]
+ },
+ {
   "v": "0.211.0",
-  "d": "2027-01-01T06:29Z",
+  "d": "2027-01-01T07:13Z",
   "n": [
    "AI: a new Progress tab on the MAYA project shows what is being made, what is up to you, what comes next and what is out now",
    "News that Grok finds shows up on Events, Wishlist and Issues, with a blue dot until you’ve seen it"
@@ -9,7 +50,8 @@
   "r": [
    "Drafts, moved folders and other saved choices stay when another program holds the file for a moment",
    "Clips: two equal clips show once",
-   "Delete everything: late answers no longer bring back pictures, Steam hours or artists"
+   "Delete everything: late answers no longer bring back pictures, Steam hours or artists",
+   "The message about dailies goes away as soon as you tick them off"
   ]
  },
  {

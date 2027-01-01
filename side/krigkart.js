@@ -104,6 +104,12 @@ function krigKart(c,r,d,F,lite=false){
     const ny=Math.max(1,Math.min(4,z.k*k));z.x=a+(z.x-a)*ny/z.k;z.y=b+(z.y-b)*ny/z.k;z.k=ny;tip.hidden=true;vis();
   }
   for(const el of rot.querySelectorAll('[data-zoom]'))el.onclick=()=>zoom(+el.dataset.zoom);
+  c.tabIndex=0;
+  c.onkeydown=e=>{
+    if(z.k<=1||e.altKey||e.ctrlKey||e.metaKey||!krigFri())return;
+    const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
+    if(!d)return;e.preventDefault();z.x+=d[0]*w/10;z.y+=d[1]*h/10;tip.hidden=true;vis();
+  };
   c.onwheel=e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY)}};
   let fra;
   c.onpointerdown=e=>{if(e.button===0){fra=[e.clientX-z.x,e.clientY-z.y];c.setPointerCapture(e.pointerId)}};

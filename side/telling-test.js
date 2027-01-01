@@ -8,6 +8,8 @@ let ok=0,feil=0;const prov=(n,c,x)=>{c?ok++:feil++;console.log((c?'ok   ':'FEIL 
 const S=n=>`C:\\S\\steamapps\\common\\${n}\\${n.toLowerCase()}.exe`;
 const P={Alfa:['alfa',S('Alfa')],Beta:['beta',S('Beta')],Start:['AlfaLauncher','C:\\S\\steamapps\\common\\Alfa\\AlfaLauncher.exe'],Nett:['chrome','C:\\c\\chrome.exe'],Laas:['LockApp','C:\\Windows\\LockApp.exe'],Ingen:['',''],
   Kappa:['kappa64','D:\\Spill\\Kappa\\bin\\kappa64.exe','Kappa Application'],Hovedstart:['launcher_main','C:\\S\\steamapps\\common\\Gamma\\launcher_main.exe'],Rho:['RhoLauncher','D:\\X\\RhoLauncher.exe','Rho'],Krasj:['UnityCrashHandler64','C:\\S\\steamapps\\common\\Alfa\\UnityCrashHandler64.exe']};
+// Oppdiktede filnavn, i Riot sin egen mappe og i en mappe du har valgt selv
+const RG='C:\\Riot Games\\League of Legends\\',RE='D:\\Spill\\League of Legends\\';Object.assign(P,{LolK:['LeagueClientUx',RG+'LeagueClientUx.exe'],LolS:['League of Legends',RG+'Game\\League of Legends.exe'],NyK:['Testnavn',RG+'Testnavn.exe'],NyS:['Annetnavn',RG+'Game\\Annetnavn.exe'],EgS:['League of Legends',RE+'Game\\League of Legends.exe'],EgN:['Annetnavn',RE+'Game\\Annetnavn.exe','Ukjent']});
 const BIBL={alfa:{b:'Steam',id:'77',n:'Alfa',d:'C:\\S\\steamapps\\common\\Alfa',gb:1,s:'ok'},kappa:{b:'Epic',id:'a:b:c',n:'Kappa',d:'D:\\Spill\\Kappa',gb:1,s:'ok'}};
 // Steg: {f: foran, w: åpne vinduer, s: sekunder}, {sov}, {klokke: sekunder klokka stilles}, {travel: sekunder uten måling, PC-en våken}, {bib: liste}, {kjent: sti}
 const KJOR=`(function(steg,t0,P){let ekte=t0,av=0,b=1000,nr=0;store.apps={};store.samme={};store.days={};store.sess=[];store.pc=[];BIB=[];EGNE=[];KJENT.clear();last=0;forrige=null;cur=null;loggSist=0;LOGGSETT.clear();
@@ -36,6 +38,8 @@ const FORLOP=[
  ['et spill fra Epic i en egen mappe',T,[{bib:[BIBL.kappa]},{f:'Kappa',s:1200}],r=>[['er et spill, med økt og navnet fra butikken',r.c.Kappa==='Spill'&&r.o.length===1&&nær(r.o[0][1],20)&&r.bib.length===1]]],
  ['spillet kommer på listen midt i økta',T,[{f:'Kappa',s:600},{bib:[BIBL.kappa]},{f:'Kappa',s:600}],r=>[['hele økta er med, på det samme navnet',r.o.length===1&&nær(r.o[0][1],20)&&r.bib.length===1&&nær(r.bib[0][2],20)]]],
  ['spillet kommer på listen etter at det er lukket',T,[{f:'Kappa',s:1200},{f:'Nett',s:60},{bib:[BIBL.kappa]}],r=>[['økta fra før er med',r.o.length===1&&nær(r.o[0][1],20)]]],
+ ['League får nye filnavn',T,[{f:'LolK',s:600},{f:'LolS',s:1200,w:['LolK','LolS']},{f:'NyK',s:600},{f:'NyS',s:1200,w:['NyK','NyS']}],r=>[['alt står på League, i én økt',nær(sum(r.a['League of Legends']),60)&&Object.keys(r.a).length===1&&r.o.length===1&&r.bib.length===1],['åpen tid går også videre',nær(r.aap['League of Legends'],60,.6)]]],
+ ['klienten til League forsvinner, og spillet ligger i en egen mappe',T,[{f:'EgS',s:1200},{f:'EgN',s:1200}],r=>[['alt står på League, i én økt',nær(sum(r.a['League of Legends']),40)&&Object.keys(r.a).length===1&&r.o.length===1],['åpen tid går også videre',nær(r.aap['League of Legends'],40,.6)]]]
 ];
 (async()=>{const b=await chromium.launch();try{const p=await(await b.newContext({timezoneId:'Europe/Oslo',locale:'en-GB'})).newPage();await p.clock.install({time:new Date(T)});
  await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify({v:1,own:1,imported:true,hide:[],off:false,links:[],apps:{},days:{},sess:[]})})})`);await p.goto(pathToFileURL(H).href);

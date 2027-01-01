@@ -15,9 +15,6 @@ function toVelg(i,N,v,mot,lag=false,U=[]){
   const spill=!!mot&&N.includes(mot)&&catOf(mot)==='Spill',ut=[...U,mot,v].filter(Boolean),u=n=>span(6,0,toFilter(n)),um=mot?u(mot):0,nær=N.map(n=>({n,m:u(n)})).filter(x=>x.m>=1&&x.n!==mot).map(x=>({...x,a:Math.abs(visMin(x.m)-visMin(um))})).sort((a,b)=>a.a-b.a),R=N.filter(n=>n!==mot&&!nær.some(x=>x.n===n)),o=(n,s='')=>`<option value="${esc(n)}" ${n===v?'selected':''}>${hvE(n)}${s?`<small>${s}</small>`:''}</option>`;
   return`<span class="bt sel medspill" ${lag&&v?`data-hvi="${i}"`:''}>${!v?ic('plus'):lag&&hvPluss(i,v)?`<span class="hvg" draggable="true">${hvIko(v)}</span>`:hvIko(v)}<select id="${v?'tos'+i:'tosny'}" aria-label="${v?['First','Second','Third','Fourth'][i]+' to compare':'Add one more'}"><button><selectedcontent></selectedcontent></button>${v?'':'<option value="" hidden selected>Add one more</option>'}${v&&hvLag(v)?`<option value="${esc(v)}" selected>${hvE(v)}</option>`:''}${!spill?hvSpillene(ut.filter(n=>n!==v),v):nær.length?`<optgroup label="${esc(`Closest to ${hvNavn(mot)}, last 7 days`)}">${nær.map(x=>o(x.n,x.a?dur(x.a)+' apart':'Even')).join('')}</optgroup>`:''}${spill&&R.length?`<optgroup label="Not played last 7 days">${R.map(n=>o(n)).join('')}</optgroup>`:''}${hvAndre(ut.filter(n=>n!==v),v)}${v&&mot?`<optgroup label="Swap">${o(mot)}</optgroup>`:''}</select>${ic('chevron-down')}${lag&&v?hvPluss(i,v):''}</span>`;
 }
-const toVelgere=(A,B)=>{const N=toNavn();return toVelg(0,N,A,B)+'<span class="m">vs</span>'+toVelg(1,N,B,A)};
-// Rader der den som har mest, får fargen sin.
-const toRader=(R,F)=>`<div class="tor">${R.map(([t,a,b,vis])=>`<div><span class="m">${t}</span><b class="${a>b?'mest':''}" style="--c:${F[0]}">${vis(a)}</b><b class="${b>a?'mest':''}" style="--c:${F[1]}">${vis(b)}</b></div>`).join('')}</div>`;
 const N14=14;
 // Linjen er hvor mye mer du spilte det første enn det andre, i snitt per dag.
 function forskjell(D,P,[A,B],F){

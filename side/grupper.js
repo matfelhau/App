@@ -1,8 +1,7 @@
 /* Shortcuts: ett rutenett med det du har festet, og settene øverst som åpner flere programmer sammen (Mathias valgte A 29.12.2026). Settes inn foran app.js av build.py. */
 // store.links med g:'' er festet, i din rekkefølge. De med g:'Gaming' er programmene i settet Gaming, og høyst ett spill, som står klart med Play. store.grp={sett: {ord: ordet i søket}}.
 const grp=g=>has(store.grp||{},g)&&store.grp[g]||{},grpNavn=()=>[...new Set(store.links.map(l=>l.g).filter(Boolean))],festede=()=>store.links.filter(l=>!l.g),
-  // Settet som alt heter det du skrev, også med andre store bokstaver. Et navn av bare tegn har ingen bokstaver å ligne på.
-  grpLik=g=>grpNavn().find(x=>navnEkte(x)===g)??(likt(g)?grpNavn().find(x=>likt(navnEkte(x))===likt(g)):undefined),erSide=l=>/^side:/.test(l.u),erSpill=l=>/^spill:/.test(l.u);
+  erSide=l=>/^side:/.test(l.u),erSpill=l=>/^spill:/.test(l.u);
 // To adresser er like når de åpner det samme. På nettet skiller stien og resten mellom store og små bokstaver, og det gjør også id-er i lenker som spotify:.
 function snLik(u){const m=/^(https?:\/\/[^/?#]*)(.*)$/is.exec(u);return m?m[1].toLowerCase()+m[2]:/^(app|side|spill):|^[a-z]:\\|^[^:]*$/i.test(u)?u.toLowerCase():u}
 // Før 0.160.0 lå snarveiene i grupper. Alt festes i den rekkefølgen menyen hadde, og en gruppe som åpnet flere programmer, blir et sett.
