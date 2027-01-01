@@ -118,7 +118,7 @@ module.exports=d=>{
     const M=funn(),L=opptak.liste();hentNokler();
     // Kan én av filene leses, men ikke slettes, røres ingen av dem. Ellers går noen av tallene, mens svaret er at det ikke gikk.
     for(const f of[...[...M].filter(([,o])=>med(o)).map(([id])=>id),...(N?[]:skadet)].flatMap(id=>[fil(id,1),fil(id)]))
-      try{iro(()=>fs.renameSync(f,f))}catch(e){if(e.code!=='ENOENT')throw e}
+      /* Å gi filen sitt eget navn går på Windows selv når en annen bare lar den leses, så den åpnes også for skriving. */try{iro(()=>{fs.closeSync(fs.openSync(f,'r+'));fs.renameSync(f,f)})}catch(e){if(e.code!=='ENOENT')throw e}
     if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
       fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
     }
