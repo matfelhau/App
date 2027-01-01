@@ -41,6 +41,10 @@ async()=>{ // Med ekte tall for Games
   await p.e("location.hash='stats';0");await p.vent(200);ok('heller ikke i oversikten',!/Valheim/.test(await p.locator('#main').innerHTML()));
   ok('beløp står ikke her',!(await p.e("JSON.stringify(alsHver('games').L.map(x=>alsRegn('games',x.id)))")).includes('Money'));ok('ingen feil',!p.feil.length,p.feil);
 },
+async()=>{ // En rad som åpnes, folder seg ut. Lukkes en over den, blir den du trykket på stående
+  const p=await apne(data(),{hash:'stats/games'});await p.vent(600);await p.evaluate(()=>{const s=document.createElement('style');s.textContent='.alsR{padding-bottom:1500px}';document.head.append(s)});const y=i=>p.evaluate(i=>Math.round(document.querySelectorAll('[data-do=alsrad]')[i].getBoundingClientRect().top),i),trykk=i=>p.evaluate(i=>document.querySelectorAll('[data-do=alsrad]')[i].click(),i);
+  await trykk(0);await p.vent(100);await p.evaluate(()=>{document.querySelector('#main').scrollTop=400});const a=await y(3);await trykk(3);await p.vent(100);ok('raden du trykker på, står stille når den over lukkes',Math.abs(await y(3)-a)<2&&await p.locator('.alsa').count()===1,[a,await y(3)]);
+  await p.emulateMedia({reducedMotion:'no-preference'});await p.evaluate(()=>{window.__gl=[];const f=Element.prototype.animate;Element.prototype.animate=function(...x){if(this.matches('.alsR *'))__gl.push([this.className,Object.keys(x[0][0]).join()]);return f.apply(this,x)}});await trykk(3);await p.vent(50);const l=await p.evaluate(()=>__gl.splice(0).length);await trykk(3);await p.vent(50);const g=await p.evaluate(()=>__gl);ok('månedene folder seg ut, og radene under glir',l>0&&g.some(x=>x[0]==='alsa'&&/clipPath/.test(x[1]))&&g.filter(x=>x[1]==='translate').length>0,[l,g]);ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
 async()=>{ // Hele boksen på oversikten er en knapp, det inni beholder sine egne trykk
   const p=await apne(data(),{hash:'stats'});await p.vent(1500);
   const b=await p.locator('[data-alsb]').evaluateAll(l=>l.map(x=>({o:x.dataset.alsb,c:getComputedStyle(x).cursor})));ok('boksene viser at de kan trykkes',b.some(x=>x.o==='games')&&b.every(x=>x.c==='pointer'),b);

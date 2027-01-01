@@ -87,9 +87,22 @@ function glSoyler(S){
 }
 // En kurve som et likt antall punkter fra venstre til høyre, så to perioder med ulikt antall dager kan gli over i hverandre.
 const GLN=96;
+// Regnes ut av tallene i kurven. Å spørre nettleseren om hvert punkt (getPointAtLength) tok over 300 ms for to år med uker.
+function glRegnPunkter(d){
+  if(/[^MCLZz\d.\-+e\s,]/.test(d))return null;const bunn=/[Zz]\s*$/.test(d),S=[...d.matchAll(/([MCLZz])([^MCLZz]*)/g)].map(m=>[m[1],(m[2].match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g)||[]).map(Number)]),P=[],n=Math.max(8,Math.ceil(GLN*3/S.length));
+  for(const[k,T]of S){
+    if(/z/i.test(k))break;const q=k==='C'?6:2;if(!T.length||T.length%q)return null;
+    for(let i=0;i<T.length;i+=q){if(!P.length){P.push([T[0],T[1]]);continue}const[x,y]=P.at(-1);
+      if(q===2){if(T[i]<x+(bunn&&P.length>1?.01:-.01))return P;P.push([T[i],T[i+1]]);continue}
+      const[a,b,c,e,f,g]=T.slice(i,i+6);for(let j=1;j<=n;j++){const t=j/n,u=1-t,A=u*u*u,B=3*u*u*t,C=3*u*t*t,E=t*t*t,X=A*x+B*a+C*c+E*f;if(X<P.at(-1)[0]-.01)return P;P.push([X,A*y+B*b+C*e+E*g])}}
+  }
+  return P;
+}
+function glMaalPunkter(d){
+  const e=document.createElementNS('http://www.w3.org/2000/svg','path'),P=[];e.setAttribute('d',d);const L=e.getTotalLength();if(L>0)for(let i=0;i<=GLN*3;i++){const q=e.getPointAtLength(L*i/(GLN*3));if(P.length&&q.x<P.at(-1)[0]-.01)break;P.push([q.x,q.y])}return P;
+}
 function glPunkter(d){
-  const D=d.split(/(?=M)/).filter(Boolean);if(D.length!==1)return null;const e=document.createElementNS('http://www.w3.org/2000/svg','path'),bunn=/[Zz]\s*$/.test(d);e.setAttribute('d',d);const L=e.getTotalLength();if(!(L>0))return null;
-  const P=[];for(let i=0;i<=GLN*3;i++){const q=e.getPointAtLength(L*i/(GLN*3));if(P.length&&q.x<P.at(-1)[0]-.01)break;P.push([q.x,q.y])}
+  const D=d.split(/(?=M)/).filter(Boolean);if(D.length!==1)return null;const bunn=/[Zz]\s*$/.test(d),P=glRegnPunkter(d)||glMaalPunkter(d);
   if(P.length<4)return null;const a=P[0][0],b=P.at(-1)[0];if(!(b>a))return null;const Y=[];let j=0;for(let i=0;i<=GLN;i++){const x=a+(b-a)*i/GLN;while(j<P.length-2&&P[j+1][0]<x)j++;const[p,q]=[P[j],P[j+1]],t=q[0]>p[0]?Math.max(0,Math.min(1,(x-p[0])/(q[0]-p[0]))):0;Y.push([x,p[1]+(q[1]-p[1])*t])}
   return{Y,bunn};
 }

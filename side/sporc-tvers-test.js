@@ -85,7 +85,7 @@ function sjekk(){
   }
   await gaa('pc-tid');await valg('pcfane','pckal','pcdogn','kapplop');
   await gaa('okter');await valg('oktvis2','vaner');await gaa('to');await valg('cmvis','mnd','dato');
-  for(const h of ['spending','gacha','samlekort','progkort','jakten','milepaeler','veien','albumet','snart','musikk'])await gaa(h);
+  for(const h of ['spending','gacha','koder','samlekort','progkort','jakten','milepaeler','veien','albumet','snart','musikk'])await gaa(h);
   await valg('msfane','muart','musang','musjang','muhist','mulister');
   for(const h of ['musikk//mix','musikk/Nord','musikk/Nord/album/Vest','musikk/Nord/song/Natt','challenges'])await gaa(h);
   await valg('fane','boss','norge','krig');await gaa('wishlist');

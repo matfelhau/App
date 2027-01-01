@@ -1,6 +1,6 @@
 /* Game Market: det siste minuttet og de siste fem, live. Linjen glir jevnt mot venstre, og enden er tallet i toppen. Settes inn etter bors.js av build.py. */
 const BLSEK={x:60,f:300},BLNAVN={x:['60 s','45 s','30 s','15 s','Now'],f:['5 min','4 min','3 min','2 min','1 min','Now']};
-let blG='',blP=new Map,blAkse=null,blKlar=0; // blP: sekund til pris, for spillet som vises
+let blG='',blP=new Map,blAkse=null,blKlar=0,blNaa={e:null,nk:''}; // blP: sekund til pris, for spillet som vises. blNaa: grafen som står på siden
 const blPaa=()=>!!BLSEK[bsV]&&!bsFri&&!bsMed;
 // Den ekte prisen endrer seg bare når du spiller. Det lille draget rundt den er for øyet, og er likt hver gang du ser på det samme sekundet.
 const blKast=(g,n)=>{let h=2166136261^n;for(let i=0;i<g.length;i++)h=Math.imul(h^g.charCodeAt(i),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^h>>>16)>>>0)/2147483648-1};
@@ -23,17 +23,22 @@ function blTegn(K,g,nå){
 }
 // Lysene trenger plass til det som ikke er ferdig ennå.
 const blBredde=o=>o.n+(o.lys?BLLYS[bsV]:0);
-const blFlate=o=>o.lys||`<path class="blf" d="${o.linje}V100H${nf2(-100/o.n)}Z"/><path class="c" d="${o.linje}"/>`;
+const blBunn=o=>`${o.linje}V100H${nf2(-100/o.n)}Z`,blFlate=o=>o.lys||`<path class="blf" d="${blBunn(o)}"/><path class="c" d="${o.linje}"/>`;
 const blTekst=o=>{const d=o.T.at(-1)-o.T[1],L=o.T.slice(1);return`<span class="${d>=0?'opp':'ned'}">${d>=0?'+':'−'}${tre(Math.abs(d))}</span><span>Low ${tre(Math.min(...L))}</span><span>High ${tre(Math.max(...L))}</span>`};
+// Siden tegnes på nytt hvert femte sekund, midt mens linjen glir. Da står den samme grafen videre (blStaa). En ny ville begynt der glidningen skulle ende, og hoppet fram et helt sekund.
 function blGraf(K,g){
+  const nk=[g,bsV,blForm,utbHandler().length].join('|');if(blNaa.nk===nk&&blNaa.e?.isConnected&&Math.abs(Date.now()/1e3-blKlar)<4)return'<div class="bsg bll" id="bll" data-staa></div>';blNaa={e:null,nk};
   const nå=Math.floor(Date.now()/1e3),o=blTegn(K,g,nå),N=BLNAVN[bsV],H=utbHandler().filter(h=>h[1]===g&&h[0]/1e3>nå-o.n);blKlar=nå;
   return`<div class="bsg bll ${o.lys?'blc':''} ${o.opp?'':'n'}" id="bll" data-akse="${o.id}" role="img" aria-label="Price the last ${bsV==='x'?'minute':'5 minutes'}, ${tre(o.slutt)} now"><div id="bla">${o.akse}</div><div class="blk"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" id="bls">${blFlate(o)}</svg></div><div class="bsl" id="ble" style="top:${nf2(o.y(o.slutt))}%"><i></i><b>${tre(o.slutt)}</b></div>${H.map(([t,,a,q])=>`<i class="hpk ${a<0?'s':'b'}" data-p="${q}" style="left:${nf2((o.n-(nå-t/1e3))/blBredde(o)*100)}%;top:${nf2(o.y(q))}%" title="${a<0?'You sold':'You bought'} at ${klok(t)}"></i>`).join('')}${N.map((t,i)=>`<s style="left:${nf2(i/(N.length-1)*100)}%">${t}</s>`).join('')}</div>`;
 }
+// Rett etter tegningen, før noe vises.
+function blStaa(){const E=$('bll');if(!E||E===blNaa.e)return;if(E.dataset.staa===undefined||!blNaa.e)blNaa.e=E;else E.replaceWith(blNaa.e)}
 // Hvert sekund, fra prisTikk. Ingenting tegnes når siden er skjult, eller mens et spill er foran.
 function blTikk(K,g,v0){
   const E=$('bll');if(!E||!blPaa())return;const nå=Math.floor(Date.now()/1e3);if(nå===blKlar)return;const gikk=nå-blKlar,ett1=gikk===1;blKlar=nå;blFyll(K,g,nå-1);blP.set(nå,v0);
-  const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;else for(const l of $('bla').children)l.classList.toggle('bak',!!bsBak(100-parseFloat(l.style.bottom),o.y(o.slutt)));s.innerHTML=blFlate(o);E.classList.toggle('n',!o.opp);
-  const e=$('ble');e.style.transition=lik&&ett1?'':'none';e.style.top=nf2(o.y(o.slutt))+'%';e.lastChild.textContent=tre(o.slutt);
+  const o=blTegn(K,g,nå),lik=E.dataset.akse===o.id,s=$('bls');E.dataset.akse=o.id;if(!lik)$('bla').innerHTML=o.akse;else for(const l of $('bla').children)l.classList.toggle('bak',!!bsBak(100-parseFloat(l.style.bottom),o.y(o.slutt)));if(o.lys)s.innerHTML=o.lys;else{const[f,c]=s.children;f.setAttribute('d',blBunn(o));c.setAttribute('d',o.linje)}E.classList.toggle('n',!o.opp);
+  // Enden glir med den samme slags bevegelse som linjen, så også den går videre når grafen flyttes inn i en ny tegning.
+  const e=$('ble'),fra=e.style.top,top=nf2(o.y(o.slutt))+'%';e.style.transition='none';e.style.top=top;e.lastChild.textContent=tre(o.slutt);if(lik&&ett1)e.animate([{top:fra},{top}],{duration:1000});
   if(lik&&ett1)s.animate([{transform:`translateX(${100/blBredde(o)}%)`},{transform:'none'}],{duration:1000});
   for(const h of E.querySelectorAll('.hpk')){const x=parseFloat(h.style.left)-gikk*100/blBredde(o);x<0?h.remove():h.style.left=x+'%'}
 }

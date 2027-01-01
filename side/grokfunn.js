@@ -30,8 +30,10 @@ function gkfFlytt(f){let endret=false;for(const i in f)if(i.startsWith('g:'))for
 const GKFBUTIKK={'gog.com':'GOG','epicgames.com':'Epic','humblebundle.com':'Humble','fanatical.com':'Fanatical','greenmangaming.com':'Green Man Gaming','xbox.com':'Xbox','microsoft.com':'Microsoft'},gkfVert=u=>{try{return new URL(u).hostname.replace(/^(www|store)\./,'')}catch{return''}},gkfButikk=u=>GKFBUTIKK[gkfVert(u)]||gkfVert(u);
 const gkfKr=p=>{const m=/^(\d[\d\s.]*)(?:,(\d\d))?\s*(?:kr|nok)\b/i.exec(p);return m?+(m[1].replace(/\D/g,'')+(m[2]||'00')):null};
 // Prisen på Steam leser MAYA selv, så den er aldri et funn. Et annet sted må være billigere enn den.
+// Funnene slås opp på navnet. Kartet lages på nytt når listen er ny.
+let gkfKart=null;const gkfTil=n=>{if(!own||demo||!loaded||!GN.length)return[];if(gkfKart?.GN!==GN){const M=new Map;for(const f of gkfFunn('price')){const k=likt(f.spill);M.has(k)?M.get(k).push(f):M.set(k,[f])}gkfKart={GN,M}}return gkfKart.M.size&&gkfKart.M.get(likt(n))||[]};
 function gkfPris(x){
-  const nå=Date.now(),P=olnPris(x);return gkfFunn('price').filter(f=>likt(f.spill)===likt(x.n)&&!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
+  const L=gkfTil(x.n);if(!L.length)return null;const nå=Date.now(),P=olnPris(x);return L.filter(f=>!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
 }
 const gkfPriser=()=>gkfFunn('price').some(gnNy)?olnVises().map(x=>[x,gkfPris(x)]).filter(([,f])=>f&&gnNy(f)):[];
 // Uten pris står bare prosenten, aldri navnet på tilbudet: spillet kan være skjult.
@@ -47,6 +49,6 @@ const gkfKnapp=(n,gjor)=>n?`<button class="gkfny" data-do="${gjor}">${nf(n)} new
 const gkfMob=()=>gkfMerke(...['events','wishlist','ai'].filter(p=>p!==page));
 const GKFDO={
   gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny);if(i)evlFram(i)},
-  gkfpris:()=>{const V=new Set(gkfPriser().map(([,f])=>f.i));if(!V.size)return;const finn=()=>[...document.querySelectorAll('.gkflk')].find(e=>V.has(e.dataset.id));if(!finn()){olnAlle=true;draw()}const e=finn();if(!e)return;const i=e.dataset.id;gnSett(i);draw();const n=document.querySelector(`.gkflk[data-id="${CSS.escape(i)}"]`);n?.focus({preventScroll:true});n?.closest('.oln').scrollIntoView({block:'center',behavior:evlMyk()})},
+  gkfpris:()=>{const V=new Map(gkfPriser().filter(([x])=>!olnHar(x)).map(([x,f])=>[x.s,f.i]));if(!V.size)return;const rad=s=>[...document.querySelectorAll('.oln')].find(e=>s?e.dataset.s===s:V.has(e.dataset.s));if(!rad()){olnAlle=true;draw()}const s=rad()?.dataset.s;if(!s)return;gnSett(V.get(s));draw();const r=rad(s);olnFyll(r);const n=r?.querySelector('.gkflk');n?.focus({preventScroll:true});n?.closest('.oln').scrollIntoView({block:'center',behavior:evlMyk()})},
   gkfapne:i=>{const f=gkfFunn('price').find(f=>f.i===i);if(!f)return;if(!gnErSett(i)){gnSett(i);draw()}launch({n:gkfButikk(f.u),u:f.u})}
 };

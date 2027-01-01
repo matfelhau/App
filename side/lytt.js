@@ -99,5 +99,5 @@ function lyBryter(paa){
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
   // Musikken kan spille videre etterpå. Undo legger det gamle tilbake og beholder sangene som er kommet siden, som når tiden til en musikkapp slettes.
-  const før=structuredClone(store);artGlem();lyTom(store);const mb=mxBorte(store);if(mb.length)slettMaalt(store,mb);moTom(store);lySist=null;const klipp=oqSangBort(),etter=structuredClone(store);
-  undone=()=>{store=medNytt(før,etter,store);cur=null;lySist=null;lyApp={};lyNr++;klipp()};save();draw();say('Your music history is deleted.',true)}};
+  const før=structuredClone(store),u=ubrukt();artGlem();mkSplitt(()=>{lyTom(store);const mb=mxBorte(store);if(mb.length)slettMaalt(store,mb)});moTom(store);lySist=null;const klipp=oqSangBort(),etter=structuredClone(store);
+  undone=()=>{store=medNytt(før,etter,store);cur=null;lySist=null;lyApp={};lyNr++;klipp()};undone.salg=ubrukt()>u+1e-6;save();draw();say('Your music history is deleted.',true)}};

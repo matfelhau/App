@@ -80,7 +80,12 @@ setInterval(()=>{if(page==='gacha'&&loaded&&!document.hidden&&!$('dlg').open)dra
 async function gqLes(){
   if(!own||!loaded)return;const st=store,runde=laRunde,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},L=await les('lestsiste:',{}),H=await les('lesthendelser:',[]);
   if(st!==store||runde!==laRunde)return;
-  const f=JSON.stringify([gqLest,gqHend]);gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x)||laVenter(n)||laVenter(gsNavn(n)))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass={...x.pass,max:x.pass.max||x.pass.tak};for(const k of['daglig','kort','passkjop','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)&&!laVenter(h.spill)&&!laVenter(gsNavn(h.spill||''))):[];laLest(gqHend);if(!demo){gqPassRett();pzForslag(gqLest)}if(['gacha','next','oversikt'].includes(page)&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
+  const f=JSON.stringify([gqLest,gqHend]);gqTaImot(L,H);sistGjem('gachalest',{L:gqLest,H:gqHend.filter(h=>Date.now()-h.kl<8*GQDAG)});laLest(gqHend);if(!demo){gqPassRett();pzForslag(gqLest)}if(['gacha','next','oversikt'].includes(page)&&f!==JSON.stringify([gqLest,gqHend])&&!$('dlg').open)draw();
+}
+// Det som ble lest sist, står der med en gang etter omstart (sistInn). Ellers er energien tom et øyeblikk, og kortene bytter plass når den kommer. Ingenting føres før det er lest på nytt.
+function gqLestInn(){gqRad=[];const v=sistTa('gachalest');if(v&&!Object.keys(gqLest).length&&!gqHend.length)try{gqTaImot(v.L,v.H)}catch{gqLest={};gqHend=[];sistGlem('gachalest')}if(['gacha','next','oversikt'].includes(page))gqLes()}
+function gqTaImot(L,H){
+  gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x)||laVenter(n)||laVenter(gsNavn(n)))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass={...x.pass,max:x.pass.max||x.pass.tak};for(const k of['daglig','kort','passkjop','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)&&!laVenter(h.spill)&&!laVenter(gsNavn(h.spill||''))):[];
 }
 /* ---------- Kortet ---------- */
 function gqRing(e,liten=''){const o=2*Math.PI*42,d=Math.min(1,e.naa/e.tak);return`<div class="gqr ${liten} ${d>=1?'full':e.full-Date.now()<144e5?'snart':''}" ${liten?`data-tip="${esc(`${e.navn}\t${nf(e.naa)} of ${nf(e.tak)}`)}"`:''}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="f" cx="50" cy="50" r="42" stroke-dasharray="${o*d} ${o}"/>`:''}</svg><b>${nf(e.naa)}</b>${liten?'':`<span>of ${nf(e.tak)}</span>`}</div>`}
@@ -199,7 +204,15 @@ function gqTider(n){
 function gqRader(row){
   return[row('Games on the page','Games MAYA knows show up when you play them','<button class="bt" data-do="gqvelg">Choose games</button>'),...gqSpill().sort((a,b)=>vis(a).localeCompare(vis(b))).map(n=>{const I=gqValg(n),s=GSFIRE.includes(gachaInfo(n)?.[0])&&GSERVER.find(s=>s[0]===I.nt)?.[1];return row(esc(vis(n)),[s,I.vet?`New day at ${gqLokal(I.nt)}`:'',I.e?`${esc(I.e.navn)} is full at ${nf(I.e.tak)}`:''].filter(Boolean).join('. '),`<button class="bt" data-do="gqtider" data-id="${esc(n)}" aria-label="Edit ${esc(vis(n))}">Edit</button>`)})];
 }
-const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>{gqLiten=!gqLiten;draw()},gqapne:n=>{gqApen=gqApen===n?'':n;draw()},
+// En rad som foldes ut eller inn: høyden glir fra det den var til det den er, så radene under følger med i stedet for å hoppe. Foldes den inn, blir det som forsvinner (rest), stående til raden er lukket.
+function gqFold(sel,nk,gjor,rest){
+  const F=glRolig()?null:new Map(glAlle(sel).map(e=>[nk(e),[e.offsetHeight,e]]));gjor();if(!F)return;
+  for(const[e,h]of glAlle(sel).map(e=>[e,e.offsetHeight])){
+    const[f,g]=F.get(nk(e))||[];if(!f||Math.abs(f-h)<1)continue;const B=f>h?rest(g):[],clipPath='inset(0 -12px)';for(const b of B){b.inert=true;b.setAttribute('aria-hidden','true');e.append(b)}
+    glSpill(e,[{height:f+'px',clipPath},{height:h+'px',clipPath}],{duration:280,easing:GLSTOR}).finished.finally(()=>B.forEach(b=>b.remove()));
+  }
+}
+const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
   gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLestI(n)?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqmeny:gqMeny,
   gqniva:id=>{const[i,v]=id.split('|'),p=passer().find(p=>p.id===i);if(!p||venterPåFil())return;passSettNiva(p,+v)}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */

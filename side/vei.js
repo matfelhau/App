@@ -23,8 +23,10 @@ function tvTegn(){
   h.insertAdjacentHTML('beforebegin',`<div class="tvei">${[v[3]&&[...v[3],'tvforst'],v].filter(Boolean).map(([n,g,id,c])=>g?`<button class="el ${c==='tvforst'?c:''}" data-do="${g}" data-id="${esc(id)}" title="${esc(n)}">${esc(n)}</button><i aria-hidden="true">/</i>`:`<span>${esc(n)}</span><i aria-hidden="true">/</i>`).join('')}</div>`);
   // Der valgene under navnet deler linjen sin (flex), får ordet og navnet en egen boks, så de fortsatt står som løpende tekst.
   let e=h.parentElement;if(e.querySelector(':scope>.sgpl')){e=document.createElement('div');e.className='tvnavn';h.before(e);e.append(e.previousElementSibling,h)}
-  e.classList.add('medvei');tvPlass();
+  e.classList.add('medvei');if(page==='spill'&&!sideNavn)tvSent=true;else tvPlass();
 }
+// I Library kan hundrevis av spill stå under. Der måles navnet til slutt i tegningen (tegning.js), så nettleseren regner ut siden én gang og ikke to.
+let tvSent=false;
 // Får ordet og navnet ikke plass på samme linje, går ordet på sin egen linje over, som i smale vinduer. Undersidene i menyen gjør det alltid under 1120 px, så tittelen står likt også når periodene ved siden av tar mer plass.
 function tvPlass(){
   const e=document.querySelector('#head .medvei');if(!e)return;e.classList.remove('over');const h=e.querySelector('h1'),c=$('head').querySelector('.ctl'),q=document.createRange();q.selectNodeContents(h);
