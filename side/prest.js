@@ -36,7 +36,8 @@ async function prLes(){
 }
 const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran. prVei er dem som er på vei.
-const prVei=new Set,prHent=id=>(prVei.add(id),prKo=prKo.then(async()=>{
+const prVei=new Set;
+const prHent=id=>(prVei.add(id),prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde;let navn=!g?.s?.length||alderNaa(g.st||0,nå)>30*864e5;PRTID.set(id,nå);
   try{const spør=async()=>JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));let r=await spør();if(runde!==prRunde)return 0;
     // Har spillet fått nye prestasjoner, og du har klart en av dem, mangler navnet. Da hentes navnene med en gang, høyst én gang i døgnet.
