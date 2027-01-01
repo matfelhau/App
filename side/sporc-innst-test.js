@@ -32,6 +32,11 @@ try{
   ok('bare programmet som ble valgt får ny grense',prog[navn]===60&&prog.constructor===30&&Object.keys(prog).length===2,prog);
   await p.tast('.idt');ok('tilbake på Tracking med fokus',await p.evaluate(()=>document.activeElement.dataset.id==='Tracking'));
   await p.context().close()}
+ {const p=await apne('Tracking',{apps:{'Notepad++':{c:'Lage'}},borte:{prog:{'Notepad++':20}}});
+  await p.tast('.idd [data-id="Own limit for each program"]');const felt=p.locator('[id="bp-Notepad++"]');
+  await felt.focus();await felt.selectOption('60');await p.clock.runFor(400);
+  ok('felt med spesialtegn i navnet beholder fokus og verdi',await felt.inputValue()==='60'&&await felt.evaluate(e=>e===document.activeElement));
+  await p.context().close()}
  for(const [sone,tid] of [['Europe/Oslo','0:30'],['America/New_York','1:15']]){
   const p=await apne('Look',{tidsform:'kl',apps:{Alfa:{c:'Spill'},Skjult:{c:'Ikke mål'}},days:{'2026-12-31':dag({Alfa:75,Skjult:15}),'2027-01-01':dag({Alfa:30,Skjult:15})}},sone,'2027-01-01T00:31Z');
   const tekst=()=>p.locator('.row',{has:p.locator('#tidsform')}).locator('p').textContent();

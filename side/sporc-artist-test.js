@@ -33,6 +33,8 @@ try{
   await p.keyboard.press('/');await p.fill('#q',a);await p.clock.runFor(300);
   for(let i=0;i<8&&!await p.locator('#sokt .sosa').count();i++){await p.press('#q','ArrowDown');await p.clock.runFor(100)}
   const treff=await p.textContent('#sokt');ok('søket viser samme tall',treff.includes('2plays2 minlistened'),treff);
+  await p.locator('#hits [data-hit]').last().focus();await p.keyboard.press('Tab');
+  ok('Tab når knappen til artisten',await p.evaluate(()=>document.activeElement.dataset.sokt)==='0');
   await p.keyboard.press('Escape');await p.clock.runFor(300);await p.gaa('musikk/'+a);
   const k=await p.textContent('.kp');ok('artistsiden teller to forskjellige sanger',k.includes('Listened2 min')&&k.includes('Songs played22 different songs'),k);
   const knapp='[data-do=arfane][data-id=a]';await p.locator(knapp).dblclick();await p.clock.runFor(500);

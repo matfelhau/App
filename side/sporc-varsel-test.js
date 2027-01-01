@@ -15,13 +15,15 @@ try{
  };
  const dag=a=>({a,h:Array(24).fill(0),ai:[]}),dato=i=>new Date(Date.UTC(2026,11,26-i,12)).toISOString().slice(0,10);
  const varsel=(id,i,n)=>({id,t:'kort',T:'Test '+i+' <& 🎲',s:'abc',n,at:Date.parse('2026-12-26T12:00Z')-60000*i,k:['Show','#spill']}),v='#vp [data-do=vgjor]';
- {const p=await apne('okter',{varsler:[varsel('constructor',0),varsel('to <& "🎲',1),varsel('tre',2,'Borte')],skjulte:['Borte']});
+ {const p=await apne('okter',{varsler:[varsel('constructor',0),varsel('to <& "🎲',1),varsel('tre',2,'Borte')],skjulte:['Borte'],meny:'fliser'});
   await p.tast('#bj');ok('bare synlige varsler telles',await p.getAttribute('#bj','aria-label')==='Notifications, 2 not read'&&await p.locator(v).count()===2);
   const id=await p.locator(v).nth(1).getAttribute('data-id');
   await p.locator(v).nth(1).focus();await p.evaluate(()=>document.querySelector('[data-do=vlest]').click());
   ok('samme varsel har fokus etter lesemerking',await p.evaluate(()=>document.activeElement.dataset.id)===id,await p.evaluate(()=>document.activeElement.dataset.id));
   const l=await p.evaluate(async()=>JSON.parse(await __lagret()).varsler.map(x=>x.l));
   ok('bare synlige varsler merkes lest',l.join()==='true,true,false',l);
+  await p.gaa('samlekort');const m=await p.locator('a[href="#samlekort"]').allTextContents();
+  ok('menyen teller ikke kortet til et skjult spill',m.length&&!m.some(t=>t.includes(' new')),m);
   await p.context().close()
  }
  for(const sone of ['Europe/Oslo','America/New_York']){

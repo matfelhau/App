@@ -8,7 +8,7 @@ const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml=
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:!KUNMAYA.has(t)&&(v?.w??!!d?.[6])}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
 // Det samme gjelder League og Game Market når de er skjult.
-const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),vNevnes=v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s),synVarsler=()=>(store.varsler||[]).filter(v=>vNevnes(v)&&!vSkjult(v.t,v.k?.[1])),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),vNevnes=v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s),vSynlig=v=>vNevnes(v)&&!vSkjult(v.t,v.k?.[1]),synVarsler=()=>(store.varsler||[]).filter(vSynlig),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
   if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
@@ -35,7 +35,7 @@ function varsle(t,{id,T,s='',n,k,stille,kort,lest}){
   if(v.w&&!stille&&!g&&!iOkt&&vNevnes({n,T,s})&&!(kort&&v.m&&(itSpilte||document.hasFocus()&&!document.hidden))){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k,n})}
   if(!v.m)return;
   if(g){if(!lest&&g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
-  else{const N=[{id,t,T,s,at:nå,l:!!lest,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l);N.splice(i<0?N.length-1:i,1)}store.varsler=N;if(!lest)itNy(id,!!kort)}
+  else{const N=[{id,t,T,s,at:nå,l:!!lest,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l||!vSynlig(x));N.splice(i<0?N.length-1:i,1)}store.varsler=N;if(!lest)itNy(id,!!kort)}
   dirty=true;tegnVarsler();
 }
 // Når tiden til et spill slettes, går også varslene som nevner det i teksten.

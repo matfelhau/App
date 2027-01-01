@@ -18,7 +18,7 @@ const sosBilde=(a,al)=>`<span class="sos">${omsl(a,al)}<i>${ic('play')}</i></spa
 function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosBilder,()=>{})}}}
 // Artistene i søket har bildet sitt, eller coveret til albumet du har hørt mest på. Også dette bare fra PC-en.
 const SOSART=new Set,sosArtRad=x=>{const side=gaaTil(artAdr(x.n).slice(1));return[`<span class="sos">${artBolge(x.k)}</span>`,x.n,msTid(x.m),side,{titt:()=>{
-  soktF=[['music','Open',side]];return`<div class="sosa">${artBolge(x.k).replace('data-art','data-topp data-art')}</div><div class="sktb"><b class="el">${esc(x.n)}</b><p class="m">Artist</p><div class="skti">${[[nf(x.c),x.c===1?'play':'plays'],[msTid(x.m),'listened']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div><div class="soktk"><button type="button" class="bt ba" data-sokt="0" tabindex="-1">${ic('music')}Open</button></div></div>`}}]};
+  soktF=[['music','Open',side]];return`<div class="sosa">${artBolge(x.k).replace('data-art','data-topp data-art')}</div><div class="sktb"><b class="el">${esc(x.n)}</b><p class="m">Artist</p><div class="skti">${[[nf(x.c),x.c===1?'play':'plays'],[msTid(x.m),'listened']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div><div class="soktk"><button type="button" class="bt ba" data-sokt="0">${ic('music')}Open</button></div></div>`}}]};
 const sosBilder=()=>{sosOmslag();sosArtister()};
 function sosArtister(){
   if(!own||demo)return;for(const e of document.querySelectorAll('#hits .sos>[data-art],#sokt .sosa>[data-art]')){
@@ -35,7 +35,7 @@ function sosRad(r){
 // Ved siden av treffene: omslaget, tallene og knappene.
 function sosTitt(r,spill,side){
   const T=r.c?[[nf(r.c),r.c===1?'play':'plays'],[msTid(r.m),'listened']]:[];soktF=[['play','Play',spill],['music','Open',side],['plus','Add to a playlist',sosListe(r),1]];
-  return`<div class="sost">${omsl(r.a,r.al||r.t)}</div><div class="sktb"><b class="el">${esc(r.t)}</b><p class="m el">${esc(r.a)}${r.al?`<br>${esc(r.al)}`:''}</p>${T.length?`<div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}" tabindex="-1">${ic(i)}${t}</button>`).join('')}</div></div>`;
+  return`<div class="sost">${omsl(r.a,r.al||r.t)}</div><div class="sktb"><b class="el">${esc(r.t)}</b><p class="m el">${esc(r.a)}${r.al?`<br>${esc(r.al)}`:''}</p>${T.length?`<div class="skti">${T.map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div>`:''}<div class="soktk">${soktF.map(([i,t],j)=>`<button type="button" class="bt ${j?'':'ba'}" data-sokt="${j}">${ic(i)}${t}</button>`).join('')}</div></div>`;
 }
 // feil: også nesten rett skrevet. Da ses det bare på de 1500 du har hørt mest.
 function sosTreff(q,feil){

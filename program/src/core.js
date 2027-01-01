@@ -647,7 +647,9 @@ while($true){
       if(!g||a>b||a===b&&await mt(f)>await mt(g.f))N.set(m[1],{f,id:m[1],hale:m[2]})}return Object.assign([...N.values()],{ulest})};
   // Der mappen til en økt ligger nå, også når den er flyttet (mappeflytt.js). Lastes lenger ned.
   let flytt=null;const naaMappe=m=>flytt?.naa(m)??m;
-  const aiLogg=async(k,hale,L)=>{await flytt?.klar();const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
+  // Er filen med flyttingene låst, gjelder mappen i loggen. Chatten, meldingene og det som huskes, skal virke likevel.
+  const flyttLest=async()=>{try{await flytt?.klar()}catch{}};
+  const aiLogg=async(k,hale,L)=>{await flyttLest();const F=[];for(const o of L||await aiFiler(k))if(o.hale===hale)try{F.push({f:o.f,id:o.id,t:(await fs.promises.stat(o.f)).mtimeMs})}catch{}const x=F.sort((a,b)=>b.t-a.t)[0];if(!x)return null;
     const h=await fs.promises.open(x.f,'r');try{const b=Buffer.alloc(65536),{bytesRead:n}=await h.read(b,0,65536,0),m=/"cwd":"((?:[^"\\]|\\.)*)"/.exec(b.toString('utf8',0,n));try{x.raa=m?JSON.parse(`"${m[1]}"`):'';x.mappe=naaMappe(x.raa)}catch{x.raa=x.mappe=''}}finally{await h.close()}return x};
   // Loggene slettes etter omtrent en måned. Mappen til hver økt huskes derfor i en egen fil, så en ny økt fortsatt kan åpnes der. Siden sender bare id-ene, og får aldri se mappene. En tom liste sletter filen.
   const AIHUSK=path.join(DIR,'aimapper.json');
@@ -669,7 +671,7 @@ while($true){
     if(!win32){global.__aiokt={K,mappe};return'ok'}
     return new Promise((ja,nei)=>{const cmd=path.join(process.env.SystemRoot||'C:\\Windows','System32','cmd.exe'),p=spawn(cmd,['/d','/c','start','""',`"${cmd}"`,'/k',...K],{cwd:mappe,env,windowsHide:true,windowsVerbatimArguments:true,stdio:'ignore'});p.on('error',nei);p.on('close',k=>k?nei(Error('EIO: terminal')):ja('ok'))})};
   const aiokt=async t=>{const m=/^([cx])([0-9a-f]{12})\|(fortsett|ny[cx]?|mappe|husk|glem|app)(\|velg)?$/.exec(t);if(!m)throw Error('EINVAL: session');const x=await aiLogg(m[1],m[2]),husk=x?'':aiHuskM(m[1]+m[2]);if(m[3]==='app'){if(m[1]!=='x'||!x||!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x.id))return'borte';if(!win32){global.__aiokt={app:x.id};return'ok'}try{await shell.openExternal('codex://threads/'+x.id);return'ok'}catch{return'uten'}}if(!x&&m[3]==='fortsett')return erMappe(husk)?'bortemappe':'borte';if(!x&&!husk&&!m[4])return'borte';let mappe=x?.mappe||husk;if(m[3]==='glem')return flytt?.bort(mappe)?'ok':'feil';if(m[3]==='husk'&&!m[4])return'feil';
-    if(m[4]){const f=dev&&global.__velg?{filePaths:[global.__velg]}:await dialog.showOpenDialog(win,{title:'Choose the folder',...(mappe&&flytt?.over(mappe)?{defaultPath:flytt.over(mappe)}:{}),properties:['openDirectory']});if(f.canceled||!f.filePaths[0])return'avbrutt';/* Der den lå i loggen, så et feil funn kan rettes. */const raa=x?.raa||aiHusket()[m[1]+m[2]]?.[0]||mappe,husket=flytt?.sett(raa,f.filePaths[0],true);if(m[3]==='husk')return husket?'ok':'feil';mappe=f.filePaths[0]}if(!erMappe(mappe))return'flyttet';
+    if(m[4]){const f=dev&&global.__velg?{filePaths:[global.__velg]}:await dialog.showOpenDialog(win,{title:'Choose the folder',...(mappe&&flytt?.over(mappe)?{defaultPath:flytt.over(mappe)}:{}),properties:['openDirectory']});if(f.canceled||!f.filePaths[0])return'avbrutt';await flyttLest();/* Der den lå i loggen, så et feil funn kan rettes. */const raa=x?.raa||aiHusket()[m[1]+m[2]]?.[0]||mappe,husket=flytt?.sett(raa,f.filePaths[0],true);if(m[3]==='husk')return husket?'ok':'feil';mappe=f.filePaths[0]}if(!erMappe(mappe))return'flyttet';
     if(m[3]==='mappe')return await shell.openPath(mappe)?'flyttet':'ok';if(m[3]==='fortsett'&&Date.now()-x.t<12e4)return'opptatt';
     const k=m[3][2]&&m[3].startsWith('ny')?m[3][2]:m[1],n=k==='c'?'claude':'codex';if(!finnProgram(n))return'uten';return aiVindu([n,...(k==='x'?['-c','check_for_update_on_startup=false']:[]),...(m[3].startsWith('ny')?[]:k==='c'?['--resume',x.id]:['resume',x.id])],mappe)};
   /* AI-siden: øktene i Claude Code og Codex, hva de gjør nå, og agentene under dem. Leses bare når siden spør, aldri mens et spill er foran.
@@ -1080,7 +1082,7 @@ while($true){
   const sjef=aichat?.SJEF?last('sjef.js',{sky:skysjef,A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
-  const ideMappe=async id=>{await flytt?.klar();if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
+  const ideMappe=async id=>{await flyttLest();if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
   const minide=last('minide.js',{spiller:()=>spiller});

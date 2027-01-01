@@ -116,6 +116,9 @@ module.exports=d=>{
     // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
     // en skadet fil bare knyttes til en bestemt sletting via videoen.
     const M=funn(),L=opptak.liste();hentNokler();
+    // Kan én av filene leses, men ikke slettes, røres ingen av dem. Ellers går noen av tallene, mens svaret er at det ikke gikk.
+    for(const f of[...[...M].filter(([,o])=>med(o)).map(([id])=>id),...(N?[]:skadet)].flatMap(id=>[fil(id,1),fil(id)]))
+      try{iro(()=>fs.renameSync(f,f))}catch(e){if(e.code!=='ENOENT')throw e}
     if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
       fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
     }
