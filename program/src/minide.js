@@ -5,6 +5,8 @@ module.exports=d=>{
   const{fs,path,spawn,DIR,win32}=d,P=fs.promises,ROT=path.join(DIR,'minliste'),M=path.join(ROT,'.maya'),NY=path.join(DIR,'minliste-ny'),FRA='0'.repeat(16),MINE=['answers','own'],MAKS=500,STEG=['new','question','sketch','planned','testing','later','done'];
   const LENKE=/^https:\/\/github\.com\/([a-z\d](?:[a-z\d-]{0,38}))\/([\w.-]{1,100}?)(?:\.git)?\/?$/i,ID=/^[a-z\d][a-z\d_-]{0,63}$/i;
   const ren=(x,n)=>typeof x==='string'?x.replace(/[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n).toWellFormed():'';
+  // Lenker i listen åpnes i nettleseren når du trykker. Bare https, uten navn og passord i adressen.
+  const nett=x=>{try{const u=new URL(typeof x==='string'?x.trim():'');return u.protocol==='https:'&&!u.username&&!u.password&&u.href.length<=500?u.href:''}catch{return''}};
   let feil='',sist=0,jobber=null,venter=false;
   // Innstillinger på PC-en og i lageret kan ikke starte noe herfra: ingen kroker, ingen underlager, ingen snarveier. Uten «spør» åpnes aldri et innloggingsvindu.
   const git=(cwd,a,{spor=false,uten=false,tid=6e4}={})=>new Promise(ja=>{const m=d.finnProgram('git');if(!m)return ja({k:-1,t:'',e:'GIT'});let t='',e='',q;
@@ -35,10 +37,17 @@ module.exports=d=>{
   const egne=async()=>{const u=path.join(M,'own');if(!await mappe(u))return[];const ut=[];for(const f of(await P.readdir(u)).filter(f=>/\.json$/.test(f)).slice(0,MAKS)){const id=f.slice(0,-5),o=ID.test(id)&&await les(path.join(u,f)),n=ren(o?.title,200);if(n)ut.push({id,n,t:Date.parse(o.at)||0})}return ut.sort((a,b)=>b.t-a.t)};
   // maya.json er frivillig: {project: lenken til prosjektet ditt på claude.ai}, så telefonen ved bjella finner den selv.
   const ring=async()=>{const u=(await les(path.join(M,'maya.json')))?.project;return typeof u==='string'&&/^https:\/\/claude\.ai\/(code\/)?project\/[\w-]{8,80}$/.test(u)?u:''};
-  const liste=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const o=await les(path.join(M,'todo.json')),sett=new Set,T=[];
-    for(const x of(Array.isArray(o?.items)?o.items:[]).slice(0,2000)){const id=String(x?.id||''),n=ren(x?.n,200);if(!ID.test(id)||!n||sett.has(id))continue;sett.add(id);T.push({id,n,a:ren(x.area,40),st:STEG.includes(x.st)?x.st:'planned',q:ren(x.q,300),fra:ID.test(x.from||'')?x.from:''})}
+  const liste=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const o=await les(path.join(M,'todo.json')),sett=new Set,T=[],nei=await neiene();
+    for(const x of(Array.isArray(o?.items)?o.items:[]).slice(0,2000)){const id=String(x?.id||''),n=ren(x?.n,200);if(!ID.test(id)||!n||sett.has(id))continue;sett.add(id);T.push({id,n,a:ren(x.area,40),st:STEG.includes(x.st)?x.st:'planned',q:ren(x.q,300),fra:ID.test(x.from||'')?x.from:'',b:ren(x.b,600),url:nett(x.url),steg:['building','testing'].includes(x.step)?x.step:x.step?'building':'',hva:ren(x.what,600),hvorfor:ren(x.why,600),gjor:ren(x.do,600),slag:['optional','pick'].includes(x.kind)?x.kind:'',nei:nei.has(id)})}
     return JSON.stringify({st:'ok',T,E:await egne(),usendt:await usendt(),ring:await ring(),sist,feil})};
+  // «No thanks» til noe i listen. Det ligger i answers/ som de andre svarene, merket todo. Er det samme id som en idé du har svart på, tas det gamle svaret vare på, så Undo setter det tilbake.
+  const svarFil=async id=>{const m=path.join(M,'answers');return await mappe(m)?path.join(m,id+'.json'):''};
+  const neiene=async()=>{const m=path.join(M,'answers'),S=new Set;if(await mappe(m))for(const f of(await P.readdir(m)).filter(f=>/\.json$/.test(f)).slice(0,2000)){const o=await les(path.join(m,f));if(o?.todo===true&&o.answer==='no')S.add(f.slice(0,-5))}return S};
+  let svarKo=Promise.resolve();const svar=t=>svarKo=svarKo.catch(()=>{}).then(async()=>{const o=JSON.parse(t);if(!ID.test(o.id||'')||!['','no'].includes(o.v))throw Error('EINVAL: answer');if(!await koblet())return'uten';await klargjor(M);const f=await svarFil(o.id);if(!f)return'feil';
+    try{const s=await P.lstat(f).catch(()=>null);if(s&&!s.isFile())return'feil';const g=s&&await les(f);if(s&&!g)return'feil';if(!o.v&&g?.todo!==true||o.v&&g?.todo===true)return'ok';
+      const ny=o.v?{id:o.id,answer:'no',comment:'',version:1,at:new Date().toISOString(),todo:true,...g?{before:g}:{}}:g.before;if(!ny){await P.rm(f,{force:true});return'ok'}
+      await P.rm(f+'.maya-ny',{force:true});await P.writeFile(f+'.maya-ny',JSON.stringify(ny,null,1),{flag:'wx'});await P.rename(f+'.maya-ny',f);return'ok'}catch{return'feil'}});
   // En idé du skriver selv. Tom tekst tar den bort igjen (Undo).
   const egen=async t=>{const o=JSON.parse(t);if(!ID.test(o.id||''))throw Error('EINVAL: idea');if(!await koblet())return'uten';const u=path.join(M,'own');await klargjor(M);if(!await mappe(u))return'feil';const f=path.join(u,o.id+'.json'),n=ren(o.n,200);try{if(!n){await P.rm(f,{force:true});return'ok'}const ny=f+'.maya-ny';await P.rm(ny,{force:true});await P.writeFile(ny,JSON.stringify({title:n,at:new Date().toISOString()},null,1),{flag:'wx'});await P.rename(ny,f);return'ok'}catch{return'feil'}};
-  return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen},FRA,mappe:async()=>await koblet()?ROT:''};
+  return{LES:{'minliste:':liste},SKRIV:{'minkoble:':koble,'minhent:':hent,'minegen:':egen,'minsvar:':svar},FRA,mappe:async()=>await koblet()?ROT:''};
 };
