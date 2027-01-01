@@ -17,6 +17,10 @@ module.exports=d=>{
       if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
     }
+    brukValg(t)
+  };
+  const brukValg=t=>{
+    if(lest)return;
     let x;try{x=JSON.parse(t)}catch{}
     if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
     else D={...D,...x,opp:x.opp||{},halv:x.halv||{}};
@@ -64,11 +68,17 @@ module.exports=d=>{
   /* ---------- Hva som skal opp ---------- */
   // Klipp med stjerne først, så resten av klippene, så øktene med stjerne. De nyeste først i hver gruppe.
   const rang=x=>x.type==='klipp'?x.hold?0:1:2,skal=x=>x.type==='klipp'||x.type==='okt'&&x.hold,filer=x=>[['f',x.f],...(D.kam&&x.k?[['k',x.k]]:[])];
-  async function finn(){lesValg();
+  async function finn(){
+    // Jobbkøen tar nye forsøk ved lås. Ikke erstatt et nyere valg fra siden.
+    if(!lest){
+      let t;try{t=await P.readFile(FIL,'utf8')}catch(e){if(e.code!=='ENOENT')throw e;lest=true}
+      if(d.spiller?.())return[];
+      brukValg(t)
+    }
     vent=[];full=0;if(!har()){return[]}
     if(['nokkel','laast'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
     const L=opptak.liste(),finnes=new Set(L.filter(skal).map(x=>x.id)),ut=[];let ledig=D.tak*GB*.99-brukt();
-    for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true;break}mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
+    for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true}if(d.spiller?.())return[];if(borte)break;mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
       if(borte||!mangler)continue;if(b>ledig){full++;continue}ledig-=b;ut.push({for:x.id,v:1,vis:{n:x.n,s:x.s},omigjen:.5})}
     // Noe som var halvveis, og som er slettet eller har mistet stjernen, skal ikke fortsette.
     const rydd=Object.keys(D.halv).filter(k=>!finnes.has(k.split('|')[0])||k.endsWith('|k')&&!D.kam);
