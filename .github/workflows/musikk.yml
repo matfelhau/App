@@ -1,7 +1,7 @@
 name: Musikklinjen mot et program som deler musikk, og når et spill dekker MAYA
 on:
   push:
-    branches: ['claude/project-thread-fva5jk', 'claude/project-thread-wuuan0']
+    branches: ['claude/project-thread-fva5jk']
     paths: ['program/musikk-test.js', 'program/ramme-test.js', '.github/workflows/musikk.yml']
 permissions:
   contents: read
