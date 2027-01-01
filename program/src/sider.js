@@ -55,8 +55,10 @@ module.exports=()=>{
     function artifakter(L,px){const h=L.map(x=>x.y<70&&x.x<400?ELEMENT.exec(x.t):null).filter(Boolean)[0],n=h&&navn(h[2]),H=L.filter(x=>x.x>1380);if(!n||!har(H,/^\W*artifact\s*details\W*$/i))return[];
       const d={element:stor(h[1])};for(const[k,re]of[['hp',/^\W*max\s*hp\W*$/i],['atk',/^\W*atk\W*$/i],['def',/^\W*def\W*$/i],['em',/^\W*elemental\s*mastery\W*$/i]]){const a=har(H,re),v=a?H.filter(x=>x!==a&&x.x>a.x+a.b&&Math.abs(midt(x)-midt(a))<14&&/^\W*\+\s*[\d,]+$/.test(x.t)).map(x=>helt(x.t.replace(/^\W*\+/,''))):[];if(v.length!==1||v[0]===null)return[];d[k]=v[0]}
       const B=har(H,/^\W*set\s*bonus\W*$/i),sett=[];
-      // Hvert sett har én linje for to deler og én for fire. Mangler en av dem, er det ikke sikkert hvilke sett det er, eller om det er to eller fire deler.
-      const D=H.map(x=>({y:x.y,m:/^\W*([24]).?piece\s*set/i.exec(x.t)})).filter(o=>o.m).sort((a,b)=>a.y-b.y);if(D.length&&!B||D.length%2||D.some((o,i)=>o.m[1]!==(i%2?'4':'2')))return[];let venstre=null;
+      // Under navnet på hvert sett står to deler, og fire deler bare når de er på, med virkningen over flere linjer. Står det tekst der uten linjen den hører til, mangler det noe, og da sies ingenting om settene.
+      const D=H.filter(x=>B&&x.y>B.y+20&&x.y<950).sort((a,b)=>a.y-b.y).map(x=>/^\W*([24]).?piece\s*set/i.exec(x.t)?.[1]||'');if(!B&&H.some(x=>/^\W*[24].?piece\s*set/i.test(x.t)))return[];
+      for(let i=0,fire=true;i<D.length;i++){if(D[i]==='2'){if(i===0||D[i-1])return[];fire=false}else if(D[i]==='4'){if(fire)return[];fire=true}else if(D[i+1]!=='2'&&(!fire||!D.slice(0,i).includes('4'))&&D.slice(i).find(Boolean)!=='4')return[]}
+      let venstre=null;
       if(B&&px?.gronn)for(const x of H.filter(x=>/^\W*2.?piece\s*set/i.test(x.t)).sort((a,b)=>a.y-b.y)){const o=H.filter(y=>y!==B&&y.y<x.y&&midt(x)-midt(y)<48&&!/piece/i.test(y.t)).sort((a,b)=>b.y-a.y)[0],s=o&&navn(o.t).replace(/[\s.]+$/,''),neste=H.filter(y=>y.y>x.y&&/^\W*[24].?piece\s*set/i.test(y.t)).sort((a,b)=>a.y-b.y)[0],paa=y=>px.gronn(y.x+30,y.y,y.b-40,y.h)>.08;if(!s||!paa(x)||venstre!==null&&Math.abs(o.x-venstre)>8)return[];venstre=o.x;sett.push([s,neste&&/^\W*4/.test(neste.t)&&paa(neste)?4:2])}
       return[{type:'artifakter',k:n,d:{...d,sett}}]},
     // Listen over alle karakterene: de du eier, har lyst felt bak navnet. lys er lysstyrken der.

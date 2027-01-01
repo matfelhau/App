@@ -81,10 +81,10 @@ async function kvFilm(){
 }
 document.addEventListener('input',e=>{if(e.target.id!=='klvvol')return;const v=oqV();if(!v)return;v.volume=+e.target.value;v.muted=false;kvLagreLyd()});
 const kvLagreLyd=()=>{const v=oqV();kvLyd={v:v.volume,m:v.muted};try{localStorage.setItem('altmulig-klipplyd',JSON.stringify(kvLyd))}catch{}};
-// Mellomrom, piltastene, M og F, så lenge du ikke skriver eller står på noe annet som bruker dem.
+// Mellomrom, piltastene, M og F, komma og punktum for ett bilde om gangen, og I og O for start og slutt når du klipper, så lenge du ikke skriver eller står på noe annet som bruker dem.
 document.addEventListener('keydown',e=>{
   if(page!=='klippvis'||!oqV()||$('dlg').open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea,#top'))return;const h=e.target.id,pil={ArrowLeft:-1,ArrowRight:1}[e.key];
-  if(pil){if(h==='klva'||h==='klvb')kvSett(h[3],(h==='klva'?kvKutt.a:kvKutt.b)+pil*(e.shiftKey?5:1));else kvHopp(oqV().currentTime+pil*5)}else if(e.key===' '&&!e.target.closest('button,a')||e.key===' '&&/^klv[abt]$/.test(h))OQDO.klvspill();else if(e.key==='m')OQDO.klvlyd();else if(e.key==='f')OQDO.oqfull();else if(e.key==='Escape'&&kvKutt&&!document.fullscreenElement)OQDO.klvavbryt();else return;e.preventDefault()});
+  if(pil){if(h==='klva'||h==='klvb')kvSett(h[3],(h==='klva'?kvKutt.a:kvKutt.b)+pil*(e.shiftKey?5:1));else kvHopp(oqV().currentTime+pil*5)}else if(e.key===' '&&!e.target.closest('button,a')||e.key===' '&&/^klv[abt]$/.test(h))OQDO.klvspill();else if((e.key===','||e.key==='.')&&!e.target.closest('button,a')){oqV().pause();kvHopp(oqV().currentTime+(e.key==='.'?1:-1)/30)}else if(kvKutt&&/^[io]$/.test(e.key))kvSett(e.key==='i'?'a':'b',oqV().currentTime);else if(e.key==='m')OQDO.klvlyd();else if(e.key==='f')OQDO.oqfull();else if(e.key==='Escape'&&kvKutt&&!document.fullscreenElement)OQDO.klvavbryt();else return;e.preventDefault()});
 // I fullskjerm forsvinner kontrollene når musa er i ro.
 document.addEventListener('pointermove',()=>{const m=$('klvm');if(!m)return;m.classList.remove('ro');clearTimeout(kvRo);if(document.fullscreenElement===m)kvRo=setTimeout(()=>{if(!oqV()?.paused&&!kvDrar)m.classList.add('ro')},2500)});
 document.addEventListener('fullscreenchange',()=>{const m=$('klvm'),b=m?.querySelector('[data-do=oqfull]');m?.classList.remove('ro');if(b){const i=document.fullscreenElement?'minimize':'maximize';b.innerHTML=ic(i);b.title=document.fullscreenElement?'Leave full screen':'Full screen';b.setAttribute('aria-label',b.title)}});

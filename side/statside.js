@@ -52,7 +52,7 @@ function sttTopp(n,G){
   }else{const plass=[...S].sort((a,b)=>b.m-a.m).findIndex(x=>x.n===n)+1,t=medNavn(n).sist;L.push([`No. ${plass}`,'Of all your games']);if(t)L.push([alsDato(key(t)),'Last played'])}
   return L;
 }
-// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn}]. Kortene har verdiene sine i f og tallene i s. En verdi kan være en liste, og et valg kan være [id, navn, ikon]. Ikonet er en nøkkel til typeikon.js.
+// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn, vis}]. Kortene har verdiene sine i f og tallene i s. Kortet viser tallet det sorteres på når vis gir en tekst, ellers linjen i under. En verdi kan være en liste, og et valg kan være [id, navn, ikon]. Ikonet er en nøkkel til typeikon.js.
 // Valgene huskes til MAYA lukkes, også når du har vært inne på et kort.
 const STTVIS=new Map,sttVis=(v,g)=>{const k=v+'/'+g;STTVIS.has(k)||STTVIS.set(k,{f:{},s:''});return STTVIS.get(k)},sttPar=x=>Array.isArray(x)?x:[x,String(x)];
 function sttKort(v,g,a,hode){
@@ -61,7 +61,7 @@ function sttKort(v,g,a,hode){
   if(s)L=L.map((k,i)=>[k,i]).sort(([a,i],[b,j])=>{const x=a.s?.[s.id],y=b.s?.[s.id],ux=x===undefined||x===null,uy=y===undefined||y===null;return ux||uy?ux-uy||i-j:(typeof x==='string'?x.localeCompare(y,'en'):y-x)||i-j}).map(x=>x[0]);
   // Rekkefølgen står ved overskriften når det er en, så den aldri blir alene på en rad.
   const sort=O.length>1?kn('',s.navn):'',oppe=!!(sort&&g.navn&&!g.kilde),valg=F.length||sort&&!oppe?`<div class="sttvg">${F.map(f=>{const x=på.includes(f)&&sttPar(f.verdier.find(x=>sttPar(x)[0]===V.f[f.id]));return kn(f.id,x?x[1]:f.navn,!!x,x?.[2])}).join('')}${på.length?`<button class="lnk" data-do="sttnull" data-id="${esc(g.id)}">Clear</button>`:''}${sort&&!oppe?`<span>${sort}</span>`:''}</div>`:'';
-  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length?`<div class="sttko">${L.map(k=>`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${k.under?`<span class="m">${esc(k.under)}</span>`:''}</a>`).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
+  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length?`<div class="sttko">${L.map(k=>{const u=s?.vis?.(k.s?.[s.id])||k.under;return`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${u?`<span class="m">${esc(u)}</span>`:''}</a>`}).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
 }
 function sttGruppe(v,g){
   const kilde=g.kilde?`<span class="m">${esc(g.kilde)}</span>`:'',hode=mer=>`<div class="alshd"><h2>${esc(g.navn)}</h2>${mer||kilde}</div>`,a=`data-alsg="${esc(g.id)}"`;
@@ -72,8 +72,8 @@ function sttGruppe(v,g){
   if(g.tabell)return`<section ${a}>${hode()}${sttTabell(g)}</section>`;
   return kilde&&!g.rader.length?alsGruppe('games',v,g).replace('</h2>','</h2>'+kilde):alsGruppe('games',v,g);
 }
-// En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
-const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
+// Et felt i hodet er tekst, eller {navn, naa, ned} når det kan sorteres på det. En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
+const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>typeof h==='object'?`<th scope="col" aria-sort="${h.naa?h.ned?'descending':'ascending':'none'}"><button data-do="svsorter" data-id="${esc(h.navn)}">${esc(h.navn)}${h.naa?ic(h.ned?'arrow-down':'arrow-up'):''}</button></th>`:`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
 // To og to lister ved siden av hverandre, resten i full bredde.
 function sttInnhold(v,G){
   let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&(g.soyler||g.side)&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
