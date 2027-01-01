@@ -32,7 +32,8 @@ function gkfPris(x){
   const nå=Date.now(),P=olnPris(x);return gkfFunn('price').filter(f=>likt(f.spill)===likt(x.n)&&!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
 }
 const gkfPriser=()=>gkfFunn('price').some(gnNy)?olnVises().map(x=>[x,gkfPris(x)]).filter(([,f])=>f&&gnNy(f)):[];
-const gkfLenke=f=>f?`<button class="gkflk" data-do="gkfapne" data-id="${esc(f.i)}"${f.b?` data-tip="Until ${esc(evlD(f.bt||gkfTid(f.b,true)))}"`:''}>${gnNy(f)?gkfPrikk('New'):''}<span>${esc(f.p||f.n)} on ${esc(gkfButikk(f.u))}</span>${ic('arrow-up-right')}</button>`:'';
+// Navnet på tilbudet vises aldri, for der kan navnet på et skjult spill stå.
+const gkfLenke=f=>f?`<button class="gkflk" data-do="gkfapne" data-id="${esc(f.i)}"${f.b?` data-tip="Until ${esc(evlD(f.bt||gkfTid(f.b,true)))}"`:''}>${gnNy(f)?gkfPrikk('New'):''}<span>${f.p?esc(f.p)+' on':'On sale on'} ${esc(gkfButikk(f.u))}</span>${ic('arrow-up-right')}</button>`:'';
 // En pris du har hatt på skjermen, er sett når du går videre. Til da blir kanten stående, så den ikke forsvinner mens du leser.
 const gkfSyn=new Set;function gkfPaaSkjermen(){if(page!=='wishlist'||document.hidden||!document.hasFocus())return;for(const e of document.querySelectorAll('.gkflk:has(.gnp)')){const r=e.getBoundingClientRect();if(r.height&&r.top>=0&&r.bottom<=innerHeight)gkfSyn.add(e.dataset.id)}}
 document.addEventListener('scroll',gkfPaaSkjermen,{capture:true,passive:true});
