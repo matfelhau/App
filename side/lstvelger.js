@@ -3,16 +3,17 @@
 // Sangen som spiller, står øverst i Recent med en gang, også før den teller i statistikken. Sanger du ikke har hørt, hentes bare når du velger «Find more songs» (sangsok i sangko.js).
 const LVVIS={mest:'Most played',sist:'Recent',alb:'Albums',art:'Artists'};
 function lstVelger(l){
-  if(venterPåFil())return;const I=new Map,V=new Set,iL=new Set(l.s.map(lstNk)),nk=s=>lstNk([s.t,s.a]),har=k=>iL.has(k),spilt=new Map,GR=new Map;let A=[],SIST=[],ALB=[],ART=[],naa='',vis='mest',n=80,T=[];
+  if(venterPåFil())return;const I=new Map,V=new Set,iL=new Set(l.s.map(lstNk)),nk=s=>s.t?sosNk(s.t,s.a):lstNk([s.t,s.a]),har=k=>iL.has(k),spilt=new Map,GR=new Map;let A=[],SIST=[],G={},naa='',vis='mest',n=80,T=[];
   // Hver sang står én gang, også når den er hørt fra to album.
   const les=()=>{
-    const P=msAlle(),S=msSum(P).S.filter(s=>s.a),M=new Map;for(const s of S){const k=nk(s),r=M.get(k);if(r){r.c+=s.c;r.al||=s.al}else M.set(k,{...s,k})}
+    const P=msAlle(),S=msSum(P).S.filter(s=>s.a),M=new Map,N=new Map;for(const s of S){const k=nk(s),r=M.get(k);if(r){r.c+=s.c;r.al||=s.al}else M.set(k,{...s,k});N.set(s.i,k)}
     naa='';if(MUS?.t&&MUS.a&&MUS.t!=='Advertisement'){const s=lstRad({t:lyRen(MUS.t),a:lyRen(MUS.a),al:lyRen(MUS.al),d:Math.round(MUS.d)||0});naa=lstNk(s);spilt.delete(naa);spilt.set(naa,{t:s[0],a:s[1],al:s[2],d:s[3],c:0,k:naa})}
     for(const[k,s]of spilt)if(!M.has(k))M.set(k,s);else if(!M.get(k).al)M.get(k).al=s.al;
-    for(const[k,s]of M)I.set(k,s);A=[...M.values()];SIST=[...new Set([...[...spilt.keys()].reverse(),...P.map(x=>x.ar+'\n'+likN(x.t)).reverse()])].map(k=>M.get(k)).filter(Boolean);
-    GR.clear();const grupper=(f,navn,L)=>{const G=new Map;for(const s of L){const k=f(s),r=G.get(k)||{k,c:0,L:[],...navn(s)};r.c+=s.c;r.L.push(s);G.set(k,r)}const R=[...G.values()].sort((a,b)=>b.c-a.c||(a.k<b.k?-1:1));for(const r of R)GR.set(r.k,r);return R.flatMap(r=>r.L)};
-    ART=grupper(s=>'r'+sjNokkel(s.a),s=>({n:s.a}),A);ALB=grupper(s=>'b'+albKey(s.a,s.al),s=>({n:s.al,a:s.a}),A.filter(s=>s.al));
+    for(const[k,s]of M)I.set(k,s);A=[...M.values()];const sist=new Set([...spilt.keys()].reverse()),sett=new Set;for(let i=P.length-1;i>=0;i--){const x=P[i];if(!sett.has(x.i)){sett.add(x.i);sist.add(N.get(x.i))}}SIST=[...sist].map(k=>M.get(k)).filter(Boolean);
+    GR.clear();for(const v in G)grupper(v);
   };
+  // Albumene og artistene samles først når du ser på dem.
+  const grupper=v=>{const H=new Map;for(const s of A){if(v==='alb'&&!s.al)continue;const k=v==='alb'?'b'+albKey(s.a,s.al):'r'+sjNokkel(s.a),r=H.get(k)||{k,c:0,L:[],n:v==='alb'?s.al:s.a,...(v==='alb'?{a:s.a}:{})};r.c+=s.c;r.L.push(s);H.set(k,r)}const R=[...H.values()].sort((a,b)=>b.c-a.c||(a.k<b.k?-1:1));for(const r of R)GR.set(r.k,r);return G[v]=R.flatMap(r=>r.L)};
   const gr=s=>vis==='art'?'r'+sjNokkel(s.a):vis==='alb'?'b'+albKey(s.a,s.al):'';
   const D=$('dlg'),navn=s=>`<span><b class="el">${esc(s.t)}</b><small class="el">${s.k===naa?'<strong>Playing now</strong> · ':''}${esc(s.a)}</small></span>`;
   D.innerHTML=`<form class="f ljb" method="dialog"><div class="ljv"><h2>Add to ${esc(l.n)}</h2><label class="sfl ljq">${ic('search')}<input class="in" id="lstq" type="search" placeholder="Search songs, artists and albums" aria-label="Search songs, artists and albums" autocomplete="off" maxlength="60"></label><div class="ss ljf" role="group" aria-label="Show">${Object.entries(LVVIS).map(([k,t])=>`<button type="button" data-lv="${k}">${t}</button>`).join('')}</div><div class="ljl" id="lstv"></div></div><aside class="ljh" id="lvh" aria-label="The playlist"></aside><div class="end"><button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk"></button></div></form>`;
@@ -35,13 +36,13 @@ function lstVelger(l){
   const hoyre=()=>{const N=[...V].map(k=>I.get(k)),ny={...l,s:[...l.s,...N.map(lstRad)]},x=(q,k='')=>`<div class="ljs">${omsl(q[1],q[2]||q[0])}<span><b class="el">${esc(q[0]||'Song from Spotify')}</b><small class="el">${esc(q[1])}</small></span>${k}</div>`;
     $('lvh').innerHTML=`<header>${lstBilde(ny)}<div><b class="el">${esc(l.n)}</b><span>${lstUnder(ny)}</span></div></header><div>${N.length?`<h3>Adding ${N.length}</h3>${N.map(s=>x([s.t,s.a,s.al],`<button type="button" class="kn" data-lvx="${esc(s.k)}" aria-label="Don’t add ${esc(s.t)}">${ic('x')}</button>`)).join('')}`:''}${l.s.length?`<h3>Already there</h3><div class="ljg">${l.s.slice(0,100).map(q=>x(q)).join('')}</div>`:''}</div>`;
     const k=F.querySelector('.end .bk');k.disabled=!V.size;k.textContent=V.size?`Add ${fl(V.size,'song')}`:'Add songs';settAlbum()};
-  const finnRad=k=>[...L.querySelectorAll('.ljr')].find(b=>b.dataset.i===k),velg=()=>{const t=q().toLowerCase(),m=sosOrd(t);T=({mest:A,sist:SIST,alb:ALB,art:ART})[vis].filter(s=>!t||m(s.w??=sosTekst([s.t,s.a,s.al].join(' ')))||[s.t,s.a,s.al].some(x=>String(x||'').toLowerCase().includes(t)))};
+  const finnRad=k=>[...L.querySelectorAll('.ljr')].find(b=>b.dataset.i===k),velg=()=>{const t=q().toLowerCase(),m=sosOrd(t);T=(vis==='mest'?A:vis==='sist'?SIST:G[vis]||grupper(vis)).filter(s=>!t||m(s.w??=sosTekst([s.t,s.a,s.al].join(' ')))||[s.t,s.a,s.al].some(x=>String(x||'').toLowerCase().includes(t)))};
   // behold: tegnet på nytt mens du ser på listen. Da står raden øverst i vinduet, markøren og det du har valgt, der de var.
   const tegn=behold=>{
-    const topp=L.scrollTop,anker=behold===true&&topp>0?[...L.querySelectorAll('.ljr')].find(b=>b.getBoundingClientRect().bottom>L.getBoundingClientRect().top):null,ak=anker&&[anker.dataset.i,anker.getBoundingClientRect().top],fok=behold===true&&L.contains(document.activeElement)?document.activeElement.dataset.i:'';
+    const topp=behold===true?L.scrollTop:0,anker=topp>0?[...L.querySelectorAll('.ljr')].find(b=>b.getBoundingClientRect().bottom>L.getBoundingClientRect().top):null,ak=anker&&[anker.dataset.i,anker.getBoundingClientRect().top],fok=behold===true&&L.contains(document.activeElement)?document.activeElement.dataset.i:'';
     velg();if(behold!==true)n=80;for(const b of F.querySelectorAll('[data-lv]'))b.setAttribute('aria-pressed',b.dataset.lv===vis);
     L.innerHTML=(T.length?T.slice(0,n).map(rad).join(''):empty(q()?'Not among the songs you’ve heard.':A.length?'Nothing here yet.':'You haven’t heard any songs yet.'))+(n>=T.length?merHtml():'');
-    L.scrollTop=behold===true?topp:0;const b=ak&&finnRad(ak[0]);if(b)L.scrollTop+=b.getBoundingClientRect().top-ak[1];if(fok)finnRad(fok)?.focus({preventScroll:true});settAlbum()};
+    if(D.open)L.scrollTop=topp;const b=ak&&finnRad(ak[0]);if(b)L.scrollTop+=b.getBoundingClientRect().top-ak[1];if(fok)finnRad(fok)?.focus({preventScroll:true});settAlbum()};
   // Når siste valgte spor fjernes, skal et nytt enkeltvalg ikke vekke det gamle albumvalget.
   const oppslag=new Map;let nesteNr=0;
   const merk=()=>{

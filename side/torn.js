@@ -19,10 +19,12 @@ function renskTorn(s){
 /* ---------- Regning ---------- */
 // Når en bar når x. Ingenting spørres for å vite det: Torn sier hvor mye som kommer, og hvor ofte.
 function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hver>0))return Infinity;return t+((tikk||hver)+(Math.ceil((x-c)/inn)-1)*hver)*1e3}
+// En forbrytelse med ledige plasser kan ikke startes, selv om tiden Torn oppgir, er ute. Flere som blir med, flytter også tiden.
+const TNOCF=['Successful','Failure','Expired'];
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:tnGrens(k,m),full:tnNaar(b,m,d.t)}}
   const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':String(r.til).replace(/[<>&"]/g,''),C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
-  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
+  const o=d.o||null,ledig=!o||TNOCF.includes(o.s)?0:(o.p||[]).filter(p=>!p.n).length||(o.s==='Recruiting'?1:0);return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ledig,ocKlar:!!o&&!ledig&&o.klar>0&&o.klar*1e3<=nå&&!TNOCF.includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
 // Er du borte, venter barene til du er hjemme, for der ute får du ikke brukt dem. Hvert varsel kommer én gang, og er klart igjen når tallet har vært under.
@@ -116,7 +118,7 @@ function tnTid(E,nå){
   if(E.flyr)inn('Flight','map-pin','bl',E.an,E.sted==='Torn'?'Home':`Lands in ${tnI(E.sted)}`);
   for(const[k,n,i,h]of TNBAR){const b=E.B[k];if(b&&b.c<b.m)inn(n,i,h,b.full,H&&b.full<H?`Full, ${dur(Math.max(1,(H-b.full)/6e4))} before you can be home`:'Full')}
   for(const[k,n]of[['d','Drug cooldown'],['b','Booster cooldown'],['m','Medical cooldown']])if(E.C[k]>0)inn(n,'timer','tu',nå+E.C[k]*1e3,'Over');
-  const o=E.o;if(o&&o.klar&&!E.ocKlar)inn('Organized crime','swords','li',o.klar*1e3,H&&o.klar*1e3<H?'Ready before you can be home':'Ready');
+  const o=E.o;if(o&&o.klar&&!E.ocKlar&&!E.ledig)inn('Organized crime','swords','li',o.klar*1e3,H&&o.klar*1e3<H?'Ready before you can be home':'Ready');
   const f=tnD.f,brukt=f?[f.e?'energy':'',f.n?'nerve':''].filter(Boolean):[],igjen=f?[f.e?'':'energy',f.n?'':'nerve'].filter(Boolean):[];if(brukt.length)inn('Refills','undo-2','ga',(Math.floor(nå/864e5)+1)*864e5,`New ${brukt.join(' and ')} refill`);
   R.sort((a,b)=>a[3]-b[3]);const x=t=>(t-nå)/(T*36e3),steg=T/6,A=[],d=new Date(nå);d.setMinutes(0,0,0);for(let t=+d+36e5;t<slutt;t+=36e5)if(new Date(t).getHours()%steg===0&&x(t)>5&&x(t)<98)A.push(t);
   const linjer=A.map(t=>`<i style="left:${x(t)}%"></i>`).join(''),under=[E.ocKlar?'Your organized crime is ready now':'',igjen.length?`You still have today’s ${igjen.join(' and ')} refill`:'',uten.length?`Later: ${uten.join(', ')}`:''].filter(Boolean);
@@ -137,8 +139,8 @@ function tnGrafPanel(tittel,S,naa,penger){
   const G=tnG[tnDager()],P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
   let g=`<p class="m tnn">${G?.feil?(TNFEIL[G.feil]||TNFEIL.svar)+(G.nr?` Error ${G.nr}.`:''):!G&&tnFeil?TNFEIL[tnFeil]||TNFEIL.svar:G?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
   if(!G&&!tnGP.has(tnDager())&&!playing())g='<div class="tng"></div><div class="tngx m"><span>&nbsp;</span></div>';
-  if(P.length>1){const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120;
-    g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to today">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>Today</span></div>`}
+  if(P.length>1){const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120,nå=Date.now()-P.at(-1)[0]<1296e5?'Today':fmt(P.at(-1)[0],SH);
+    g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to ${nå==='Today'?'today':nå}">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>${nå}</span></div>`}
   return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
 }
 const tnGrafer=()=>{const D=tnD,s=(L,V)=>L.map((x,i)=>[...x,V[i]]),ut=[];
@@ -149,7 +151,7 @@ let tnAlle=false;
 // Bare den du er med i nå. De andre som er med, ligger bak en knapp.
 function tnOC(E,nå){
   const o=E.o;if(!o)return`<div>${hdr('Organized crime','')}<p class="m tnn">You haven’t joined one.</p></div>`;const du=(o.p||[]).find(p=>p.du),R=[['Your role',du?esc(du.r):''],['Your chance',du?du.k+'%':''],['Item',o.mangler?'<span class="tno">You are missing it</span>':du?.ting?'You have it':'']].filter(r=>r[1]);
-  return`<div>${hdr('Organized crime','')}<div class="tngt"><strong>${esc(o.n)}</strong></div><p class="m">${E.ocKlar?'Ready now':o.klar?`Ready ${o.klar*1e3-nå<864e5?'at ':''}${tnOm(o.klar*1e3,nå)}`:esc(o.s)}</p><div class="tnoc">${R.map(([a,v])=>`<div><span class="m">${a}</span><b>${v}</b></div>`).join('')}${tnAlle?o.p.filter(p=>!p.du).map(p=>`<div><span class="m el">${esc(p.r)}</span><span class="el">${p.n?`${esc(p.n)}, ${p.k}%`:'Open'}</span></div>`).join(''):''}</div>${(o.p||[]).length>1?`<button class="bt" data-do="tnalle" aria-expanded="${tnAlle}">${tnAlle?'Hide the others':'Who else is in it'}</button>`:''}</div>`;
+  return`<div>${hdr('Organized crime','')}<div class="tngt"><strong>${esc(o.n)}</strong></div><p class="m">${E.ocKlar?'Ready now':E.ledig?`Waiting for ${E.ledig} more ${E.ledig>1?'people':'person'}`:o.klar*1e3>nå?`Ready ${o.klar*1e3-nå<864e5?'at ':''}${tnOm(o.klar*1e3,nå)}`:esc(o.s)}</p><div class="tnoc">${R.map(([a,v])=>`<div><span class="m">${a}</span><b>${v}</b></div>`).join('')}${tnAlle?o.p.filter(p=>!p.du).map(p=>`<div><span class="m el">${esc(p.r)}</span><span class="el">${p.n?`${esc(p.n)}, ${p.k}%`:'Open'}</span></div>`).join(''):''}</div>${(o.p||[]).length>1?`<button class="bt" data-do="tnalle" aria-expanded="${tnAlle}">${tnAlle?'Hide the others':'Who else is in it'}</button>`:''}</div>`;
 }
 /* ---------- Knappene og søket ---------- */
 // Adressene åpnes i nettleseren. MAYA henter ingenting fra noen av dem. Torn selv tillater bare lenker til forsiden.

@@ -226,7 +226,7 @@ function bossRegn(naa,sist=null,skjult=''){
     lagres=b={...b,hist,naa:r.igjen&&Math.ceil(r.igjen*100-1e-6)/100};
     if(k!==u){b={...b,igjen:r.igjen?Math.max(.01,Math.round(r.igjen*100)/100):0};continue}
     const lag=(b.bytter.at(-1)?.lag||b.lag).filter(synlig);
-    svar={...r,spilt:bossSpilt(D.L),id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Game',x.slag[1]]}:x)};
+    svar={...r,spilt:bossSpilt(D.L),id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Hidden game',x.slag[1]]}:x)};
   }
   if(lagres&&JSON.stringify(store.boss)!==JSON.stringify(lagres)){store.boss=lagres;dirty=true}
   return svar;

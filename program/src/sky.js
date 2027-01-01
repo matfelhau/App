@@ -96,7 +96,7 @@ module.exports=d=>{
       const x=opptak.liste().find(x=>x.id===j.for);if(x&&skal(x)){const F=filer(x).filter(([k])=>!D.opp[x.id+'|'+k]);for(const[i,[k,f]]of F.entries()){naa.k=x.id+'|'+k;await last(x,k,f,stopp,p=>pst((i+p)/F.length*100))}naa.k=''}
       if(D.feil||D.forsok){D.feil='';D.neste=D.forsok=0;lagre()}}
     catch(e){if(!ytre.aborted&&(c.signal.aborted||g!==gang))return; // Køen regner ut på nytt hva som skal opp.
-      if(ytre.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(RETTES.includes(D.feil)?36e5:216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${D.feil}`)}finally{naa=null;si()}};
+      if(ytre.aborted||e.message==='STOPPET')throw Error('STOPPET');if(!e.sky)throw e;D.feil=e.sky==='utlopt'?'nett':e.sky;D.forsok++;D.neste=Date.now()+(D.feil==='tak'?216e5:Math.min(RETTES.includes(D.feil)?36e5:216e5,3e5*2**Math.min(D.forsok-1,7)));lagre();logg(`waits, ${{tak:'the limit is reached',nett:'no connection',nokkel:'the key',bok:'the bucket',lov:'not allowed by the key',svar:'an unexpected answer',laast:'the key can’t be opened',aapen:'the bucket is public'}[D.feil]||D.feil}`)}finally{naa=null;si()}};
   /* ---------- Én fil ---------- */
   const navnFor=(x,f)=>`${x.n.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'').trim().slice(0,80)||'Game'}/${path.basename(f.replace(/\\/g,'/')).replace(/[\x00-\x1f\x7f]/g,'')}`,sha=b=>crypto.createHash('sha1').update(b).digest('hex');
   // Adressen for opplasting gjelder til den feiler. Da hentes en ny, slik Backblaze ber om, høyst fem ganger.

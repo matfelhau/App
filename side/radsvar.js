@@ -64,7 +64,7 @@ function rsNeste(id,m=RS){
 async function rsSend(id){
   const m=RS,t=(acUtk.get(id)||'').trim();if(!m||m.id!==id||!t||rsSender||acSend||m.sperr||!rsKan()||acKlikk>1||Date.now()-m.t<700||venterPåFil())return;if(playing())return void say(ACNEI.spill);rsSender=id;rsKnapp();let s='feil';
   // Har chatten svart eller spurt om noe annet siden du åpnet raden, sendes ingenting.
-  let d=null;try{d=await acLes('aichat',id)}catch{}if(RS!==m||!d||!Array.isArray(d.S)||d.spor?.length||rsSiste(d)!==rsSiste(m.d)){rsSender='';if(RS===m&&d&&Array.isArray(d.S)){rsNytt();setTimeout(acHent)}else if(RS===m)say(ACNEI.feil||'It didn’t get through. Try again in a moment.');if(page==='ai')draw();return}
+  let d=null;try{d=await acLes('aichat',id)}catch{}if(RS!==m||!d||!Array.isArray(d.S)||d.spor?.length||!m.d||rsSiste(d)!==rsSiste(m.d)){rsSender='';if(RS===m&&d&&Array.isArray(d.S)){rsNytt();setTimeout(acHent)}else if(RS===m)say(ACNEI.feil||'It didn’t get through. Try again in a moment.');if(page==='ai')draw();return}
   try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t}))}catch{}rsSender='';
   if(s==='sender'||s==='koe'){rsBesvart(id);acSporK=++acKall;acSvarK.set(id,acKall);acHenter=false;acG.add(id);if(s==='sender')acFor.set(id,t);acTom(id,t);if(s==='sender')rsFolg(id,t);say('Sent.');RS===m?rsNeste(id):draw();setTimeout(acHent,300);return}
   if(['vindu','annet','jobber'].includes(s)&&m.d)m.d.kan=s;say(ACNEI[{annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.');if(page==='ai')draw();
