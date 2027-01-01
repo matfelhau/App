@@ -4,7 +4,8 @@
 let osAnt=4,osRegel='week',osVegg='tid';try{const n=+localStorage.getItem('altmulig-bibbredde');if(n>=3&&n<=8)osAnt=Math.round(n);osRegel=localStorage.getItem('altmulig-bibtopp')||'week';if(localStorage.getItem('altmulig-bibvegg')==='gb')osVegg='gb'}catch{}
 const osHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Mens MAYA spør etter det stående bildet, vises det liggende som er lagret fra før. Det stående kan mangle helt på Steam, og mens du spiller hentes ingenting.
-const staaLagret=id=>!BILI.has('staa:'+id)&&bilFra('steam:'+id);
+// Ligger et av dem i lageret uten å være lest ennå (BILK), ventes det på det, så det liggende aldri blinker forbi.
+const staaLagret=id=>{const k='steam:'+id;if(BILI.has('staa:'+id)||BILK.has('staa:'+id))return null;bilForst(k);if(BILK.has(k)){BILN2.add(k);BVENT.add(k);return null}return bilFra(k)};
 // Det stående bildet: ditt eget, så tegningen til et spill i nettleseren, så Steam sitt omslag, så det liggende.
 function staaBilde(x){
   if(!own||skjultX(x))return null;const nb=!egetBilde(x)&&nettBilde(x,'','s');if(nb!==false&&nb!==undefined)return nb;const s=!x.sa&&!egetBilde(x)&&!valgtFor(store.bildetype,x)&&bildeSteam(x),k=s&&'staa:'+s.id;return s&&steamBildet(k,s.id,'/staa')||(!s||BTOM.has(k)?own&&!s&&!x.sa&&!egetBilde(x)&&(epicBilde(x,'/staa')||butikkBilde(x,true)||!hoyoBilde(x)&&!epicBilde(x)&&!bhSkjerm(x)&&appBilde(x,'|staa'))||spillBilde(x):staaLagret(s.id)||null);
