@@ -67,8 +67,8 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',dagNull);
 /* ---------- Plassen i måneden ---------- */
-// Dagene i måneden etter tid. En dag som pågår, teller med det den har til nå.
-function dagPlass(f,k=0){const L=mndDager(k).map(b=>[b,mins(b,f)]).filter(x=>x[1]>=1).sort((a,b)=>Math.round(b[1])-Math.round(a[1])||b[0]-a[0]),i=L.findIndex(x=>x[0]===k);return i<0||L.length<5?null:{i,L,p:1+L.filter(x=>Math.round(x[1])>Math.round(L[i][1])).length}}
+// Dagene i måneden etter tid, i de minuttene du ser: 59,7 vises som 59 min og er ikke like lang som 1 h. En dag som pågår, teller med det den har til nå.
+function dagPlass(f,k=0){const L=mndDager(k).map(b=>[b,mins(b,f)]).filter(x=>x[1]>=1).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0]-a[0]),i=L.findIndex(x=>x[0]===k);return i<0||L.length<5?null:{i,L,p:1+L.filter(x=>visMin(x[1])>visMin(L[i][1])).length}}
 const plassTekst=(p,hva='day')=>p===1?`Longest ${hva} this month`:`${plass(p)} longest ${hva} this month`;
 TITT.unshift(['.hnd',0,e=>{const H=dagHendelser(dagK())[+e.dataset.hnd];return H?H.L.map(([t,s,n])=>`<div class="ttr">${n?ico(n):`<i class="app dmk">${ic('map-pin')}</i>`}<span>${s}</span><b>${klok(t)}</b></div>`).join(''):''},e=>'hnd'+e.dataset.hnd]);
 document.addEventListener('change',e=>{if(e.target.id!=='dagform')return;dagForm=e.target.value;dagNull();try{localStorage.setItem('altmulig-dagform',dagForm)}catch{}draw();$('dagform')?.focus({preventScroll:true})});
