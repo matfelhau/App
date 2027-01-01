@@ -1,7 +1,7 @@
 /* Når det du sto på med tastaturet, blir tegnet på nytt eller forsvinner, går fokus tilbake til det samme eller til det nærmeste. Settes inn foran start.js av build.py.
    Uten dette havner fokus på hele siden, og en skjermleser begynner forfra. Gjelder bare når du bruker tastaturet, så musa aldri får en ring eller et hint den ikke ba om.
    Setter siden selv fokus etterpå, vinner den. */
-const FMLAG='dialog,#itk,#smeny,#mpop,#bfil,#vp,#aich,#npp,#nyo,#skp,.bpn,#side,#top',FMKAN='a[href],button,input,select,textarea,summary,[tabindex]';
+const FMLAG='dialog,#itk,#smeny,#mpop,#bfil,#vp,#aich,#npp,#nyo,#skp,#ltp,.bpn,#side,#top',FMKAN='a[href],button,input,select,textarea,summary,[tabindex]';
 let fmTast=false,fmHist=[],fmTrykk=0;
 addEventListener('keydown',()=>{fmTast=true;fmTrykk++},true);addEventListener('pointerdown',()=>{fmTast=false;fmTrykk++},true);
 const fmLagAv=e=>e.closest(FMLAG)?.matches('.bpn')?'.bpn':e.closest(FMLAG)?.id?'#'+e.closest(FMLAG).id:e.closest('#main')?'#main':'body';
