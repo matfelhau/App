@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:47:07Z",
+ "updated": "2027-01-01T21:50:40Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Five small improvements are ready for an answer",
-   "updated": "2027-01-01T21:47:06Z",
+   "status": "idle",
+   "doing": "Answers on all sketches are handed out",
+   "updated": "2027-01-01T21:50:39Z",
    "log": [
+    [
+     "waiting",
+     "Five small improvements are ready for an answer",
+     "2027-01-01T21:47:06Z"
+    ],
     [
      "waiting",
      "New Team sketch with helpers is ready for an answer",
@@ -234,11 +239,6 @@
      "idle",
      "The Codes page is being built",
      "2027-01-01T17:20:36Z"
-    ],
-    [
-     "waiting",
-     "Waits for pictures of the Codes page",
-     "2027-01-01T17:20:27Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
