@@ -3,7 +3,7 @@
 // Avspillingen ligger i sangko.js i hovedprogrammet. Den åpner sangene i Spotify og går videre i lista når en sang er ferdig, bare når ingen spill er foran.
 // Har MAYA tastaturet, er ikke spillet foran, også før målingen har rukket å se det.
 const lstForan=()=>!document.hasFocus()&&playing();
-const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstSpurt=false,lstT=0,lstSist='',lstDra=null;
+const LSTMAKS=1000,LSTVIS=60;let LSTS={s:''},lstNr0=0,lstSpurt=false,lstT=0,lstSist='',lstDra=null;
 const lstHer=()=>{const m=page==='musikk'&&/^#musikk\/\/([a-z0-9]{1,20})$/.exec(location.hash);return m&&(store.lister||[]).find(l=>l.id===m[1])||null},lstAdr=l=>'#musikk//'+l.id;
 const lstKan=()=>!!own&&!demo,lstNk=x=>x[0]?sjNokkel(x[1])+'\n'+likN(x[0]):'id\n'+x[4],lstNavn=(x,i)=>x[0]||`Song ${i+1}`,lstTid=S=>{const s=add(S.map(x=>x[3]||0));return s>=60&&S.filter(x=>x[3]).length>=S.length*.8?dur(Math.round(s/60)):''},lstMerke=S=>String(msTall(S.map(x=>x[0]+'\n'+x[1]).join('\n')));
 function renskLister(s){
@@ -23,7 +23,10 @@ function lstFyll(){
 // Sangen du trykket på, viser at den er på vei med en gang, helt til Windows sier at den spiller.
 const lstPaaVei=(s,i)=>['finner','aapnet'].includes(LSTS.s)&&LSTS.t===s.t&&LSTS.a===s.a&&(!!s.t||LSTS.i===i&&LSTS.id===lstHer()?.id),lstIk=(s,i)=>lstPaaVei(s,i)?aySpinn:ic('play');
 // Lenkene til sangene på siden finnes på forhånd, så et trykk slipper å vente på oppslaget.
-let lstFor='';function lstForhand(S){if(!lstKan()||lstForan())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>{})}
+let lstFor='';function lstForhand(S){if(!lstKan()||lstForan())return;const L=S.filter(s=>s.t&&s.a).slice(0,150).map(s=>[s.t,s.a,s.al||'']),k=JSON.stringify(L);if(!L.length||k===lstFor)return;lstFor=k;desk.fs.writeFile('sangforhand:',k,'utf8').catch(()=>false).then(r=>{if(r===false&&lstFor===k)lstFor=''})}
+// Under Artists står det ingen sanger. Peker du på en artist, slås den første sangen til den opp, og så til de andre på siden.
+let lstArtH=[];const lstArtForste=k=>{const P=msAlle();if(lstArtH[0]!==P){const M=new Map;for(const s of msSum(P).S){const a=s.t&&s.a&&sjNokkel(s.a);if(a&&!M.has(a))M.set(a,s)}lstArtH=[P,M]}return lstArtH[1].get(k)};
+document.addEventListener('pointerover',e=>{const k=e.target.closest?.('.abk,.abl>li'),b=k?.querySelector('[data-do=abspill]');if(!b||k.contains(e.relatedTarget)||!lstKan())return;lstForhand([b,...document.querySelectorAll('.abv [data-do=abspill]')].map(x=>lstArtForste(x.dataset.id)).filter((s,i,L)=>s&&L.indexOf(s)===i))},{passive:true});
 let lstRader=[],lstRT=0;const lstData=x=>esc(JSON.stringify([x.t,x.a,x.al||'']));
 const lstKn=x=>{if(!x.a||!x.t)return'';lstRader.push(x);clearTimeout(lstRT);lstRT=setTimeout(()=>{const L=lstRader;lstRader=[];if(page==='musikk')lstForhand(L)},800);return`<span class="lstk"><button data-do="lstpluss" data-id="${lstData(x)}" aria-label="Add ${esc(x.t)} to a playlist" title="Add to playlist" aria-haspopup="menu">${ic('plus')}</button></span>`};
 // Raden musa sist kom inn på. Siden tegnes på nytt hvert femte sekund, og da er raden under musa en ny, men musa kom ikke inn på nytt.
@@ -109,8 +112,9 @@ const lstBesk=(t,x,l)=>TLK?.venter?0:say(t,false,'Undo',{s:x.t||'the song',b:x.a
 const LSTORD={trykk:s=>`Spotify opened ${lstDen(s)}. Press Play there.`,ukjent:s=>s.n>1?'None of these songs were found on Spotify.':`${s.t||'The song'} wasn’t found on Spotify.`,nett:s=>`Couldn’t check ${lstDen(s)} right now. Try again in a moment.`,spill:()=>'Songs can’t be started while a game is in front.'};
 // Tar det tid før sangen er i gang, står det hva MAYA venter på til den spiller, så det aldri ser ut som om trykket ikke ble tatt imot.
 let lstVK='',lstVT=0;function lstVenter(s){const k=['finner','aapnet'].includes(s.s)?[s.id,s.i,s.t].join('\n'):'';if(k!==lstVK){lstVK=k;lstVT=Date.now()+4e3}if(!k||Date.now()<lstVT)return;lstVT=Date.now()+4500;say(s.s==='finner'?`Still looking for ${lstDen(s)} on Spotify…`:`Waiting for Spotify to start ${lstDen(s)}…`)}
+// Et svar som var på vei da du trykket på noe nytt, gjelder det forrige, og brukes ikke.
 async function lstSjekk(){
-  clearTimeout(lstT);let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
+  clearTimeout(lstT);const nr=lstNr0;let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}if(nr!==lstNr0)return;const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
   if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))lstBesk('Playing',{t:s.t||før.t,a:s.a||før.a,al:før.al},2);
   lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
@@ -119,7 +123,7 @@ const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&(LST
 // Mens MAYA spiller en liste, gjelder shuffle, repeat, neste og forrige i musikklinjen den. Ellers går de til Spotify.
 const lstKo=()=>LSTS.paa===true&&lstGaar(),lstLinje=()=>{if(MUS&&lstKo())Object.assign(MUS,lstOver(MUS));tegnStatus()},lstOver=m=>({sh:!!LSTS.sh,re:LSTS.re,k:[true,m.k[1],true,m.k[3],true,true]});
 async function lstStyr(c,o){
-  if(!lstKo())return false;Object.assign(LSTS,o);if(o)lstLinje();else musBytt();try{const r=await desk.fs.writeFile('sangkostyr:',c,'utf8');clearTimeout(lstT);lstT=setTimeout(lstSjekk,150);if(r===false&&c==='neste')musTrykk('next')}catch{}return true;
+  if(!lstKo())return false;lstNr0++;Object.assign(LSTS,o);if(o)lstLinje();else musBytt();try{const r=await desk.fs.writeFile('sangkostyr:',c,'utf8');clearTimeout(lstT);lstT=setTimeout(lstSjekk,150);if(r===false&&c==='neste')musTrykk('next')}catch{clearTimeout(lstT);lstT=setTimeout(lstSjekk,1500)}return true;
 }
 // Når lista er slutt og repeat er av, fortsetter det med sanger du liker: tilfeldig valgt, der de du hører mest på nå, kommer oftest. Ikke noe fra lista, og ikke det du nettopp hørte.
 function lstLiker(S,n=60){
@@ -127,9 +131,9 @@ function lstLiker(S,n=60){
   for(const x of P){if(x.m<MSFULL||!x.t||!x.a)continue;const k=x.ar+'\n'+likN(x.t);if(nei.has(k))continue;const v=V.get(k)||V.set(k,{x,v:0,c:0}).get(k);v.x=x;v.c++;v.v+=.15+Math.exp((new Date(x.k)-nå)/864e5/45)}
   let L=[...V.values()];if(L.filter(q=>q.c>1).length>=20)L=L.filter(q=>q.c>1);return L.map(q=>[q,Math.random()**(1/q.v)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([q])=>[q.x.t,q.x.a,q.x.al||'']);
 }
-// fritt: er shuffle på, kan den begynne hvor som helst i lista.
+// fritt: er shuffle på, kan den begynne hvor som helst i lista. Da vet ikke siden hvilken sang det blir før sangko.js svarer.
 async function lstSpill(S,i=0,id='',fritt=false){
-  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{LSTS={s:'finner',i,n:S.length,id,t:x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else lstT=setTimeout(lstSjekk,150)}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
+  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{lstNr0++;clearTimeout(lstT);const hvor=fritt&&sh&&S.length>1;LSTS={s:'finner',i:hvor?-1:i,n:S.length,id,t:hvor?'':x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
 }
 const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&(store.lister||[]).find(l=>l.id===b)||lstHer()};
 /* ---------- Sidene ---------- */
@@ -138,7 +142,7 @@ const lstUnder=l=>[fl(l.s.length,'song'),lstTid(l.s)].filter(Boolean).join(', ')
 // Play på coveret til en liste. Den snurrer mens første sang finnes, og blir pause mens listen spiller.
 const lstCov=l=>{if(!lstKan()||!l.s.length)return'';const g=LSTS.id===l.id&&lstGaar(),v=g&&['finner','aapnet'].includes(LSTS.s),p=g&&!v&&MUS?.s==='spiller',t=p?'Pause':'Play';return`<button class="lstp" data-do="${g&&!v&&LSTS.s==='spiller'?'lstpause':'lstspill'}" aria-label="${t} ${esc(l.n)}" title="${t}"${v?' aria-busy="true"':''}>${v?aySpinn:ic(p?'pause':'play')}</button>`};
 function lstFane(){
-  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0)),ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
+  const L=[...(store.lister||[])].sort((a,b)=>(b.at||0)-(a.at||0));lstForhand(L.filter(l=>l.s.length).map(l=>({t:l.s[0][0],a:l.s[0][1],al:l.s[0][2]})));const ny=`<span class="lstto">${lstKan()?`<button class="bt" data-do="lstvei">From Spotify</button>`:''}<button class="bt bk" data-do="lstny">${ic('plus')}New playlist</button></span>`;
   if(!L.length)return`<section>${tomSide('list','No playlists yet','',ny)}</section>`;
   return`<section>${hdr(fl(L.length,'playlist'),'',ny)}<div class="ara lstg">${L.map(l=>`<div data-l="${l.id}"><a href="${lstAdr(l)}">${lstBilde(l)}<b class="el">${esc(l.n)}</b><span class="m">${lstUnder(l)}</span></a>${lstCov(l)}</div>`).join('')}</div></section>`;
 }
