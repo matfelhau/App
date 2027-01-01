@@ -1,0 +1,13 @@
+name: Spør Backblaze med oppdiktede nøkler
+on:
+  push:
+    branches: [claude/project-thread-h4btm9]
+    paths: ['program/skyprobe/**']
+permissions: {contents: read}
+jobs:
+  spor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd /tmp && npm init -y >/dev/null && npm i electron@45 --no-audit --no-fund && xvfb-run -a npx electron --no-sandbox "$GITHUB_WORKSPACE/program/skyprobe/probe.js" 2>&1 | grep SVAR
