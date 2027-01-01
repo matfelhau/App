@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:27:41Z",
+ "updated": "2027-01-01T05:30:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Packing the next version, with the AI boss and five improvements",
-   "updated": "2027-01-01T05:19:28Z",
+   "status": "waiting",
+   "doing": "The next version is being tested on Windows",
+   "updated": "2027-01-01T05:30:33Z",
    "log": [
+    [
+     "working",
+     "Packing the next version, with the AI boss and five improvements",
+     "2027-01-01T05:19:28Z"
+    ],
     [
      "idle",
      "0.209.0 is out",
@@ -53,11 +58,6 @@
      "working",
      "Putting together 0.206.0 with Brown Dust 2 and faster Cards",
      "2027-01-01T02:26:13Z"
-    ],
-    [
-     "idle",
-     "0.205.0 is out",
-     "2027-01-01T02:26:09Z"
     ]
    ]
   },
