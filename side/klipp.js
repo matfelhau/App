@@ -126,7 +126,7 @@ function oqRader(row,sw,btn){
   return{topp,mer:R};
 }
 // Samme programfil som i opptak.js. Uten en måling kjenner vi bare spillets opprinnelige navn.
-const oqRiot=(n,s=store)=>{const a=s.apps?.[n]||{},f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends of runeterra|2xko)/i.test(n)};
+const oqRiot=(n,s=store)=>{const a=s.apps?.[n]||{},f=String(a.p||a.f||'').split(/[\\/]/).pop().replace(/\.exe$/i,'');return /^(valorant.*|league ?of ?legends.*|lor|legends ?of ?runeterra.*|2xko.*|tft.*|teamfight ?tactics.*)$/i.test(f)||/^(valorant|league ?of ?legends|lor$|legends ?of ?runeterra|2xko|tft|teamfight ?tactics)/i.test(n)};
 // Et navn du skrev før MAYA så spillet, blir valget på spillet når det dukker opp. Et spill fra Riot er av fra før.
 function oqKjent(){const U=oq().ute;if(!U?.length)return;const igjen=[],spill={...oq().spill};for(const u of U){const N=Object.keys(store.apps).filter(n=>catOf(n)==='Spill'&&[n,vis(n)].some(x=>oqNorm(x)===oqNorm(u)));if(N.length)for(const n of N)spill[n]='nei';else igjen.push(u)}
   if(igjen.length<U.length){store.opptak={...oq(),spill,ute:igjen.length?igjen:undefined};save();oqSend()}}
