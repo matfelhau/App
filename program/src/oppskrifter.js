@@ -47,9 +47,11 @@ module.exports=({battlepass})=>{
     // Alt i Endfield leses i sider.js. Taket på energien går opp med nivået på kontoen, og den fylles i andre steg enn ti, så her er det nok at tallet er lest to ganger (fri).
     {re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:[{felt:'energi',min:7.2,fri:true,ny:324e5,fra:'sider'},{felt:'pass',ny:324e5,fra:'sider'}]},
     {re:/silver\s*palace/i,navn:'Silver Palace',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'},{felt:'pass',fra:'sider'}]},
-    {re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:[{felt:'daglig',fullt:true,fra:'sider'}]}];
+    {re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:[{felt:'daglig',fullt:true,fra:'sider'}]},
+    // Dagen skifter ved midnatt UTC.
+    {re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:[{felt:'daglig',fullt:true,ny:0,fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
-  const nyDag=o=>o.ny||108e5;
+  const nyDag=o=>o.ny??108e5;
   // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.
   const innenDag=(o,kl0,kl)=>Math.min(kl,(Math.floor((kl0-nyDag(o))/864e5)+1)*864e5+nyDag(o)-1);
   const finnSpill=n=>SPILL.find(s=>s.re.test(n))||null;

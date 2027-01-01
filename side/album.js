@@ -44,9 +44,10 @@ async function omsLet(){
 setInterval(omsLet,1500);
 // Med en gang en ny sang er her, så raden i listen får coveret samtidig med linjen nederst, og ellers av og til, for det som blir kjent senere.
 const omsStraks=()=>{if(lstFyll()&&lstHer())soft();if(!document.hidden&&!playing())kopiTa()};setInterval(omsStraks,15e3);
+const albFra=(a,al,k)=>{ALBUM.set(k,null);return albLes(a,al,true).catch(()=>null).then(x=>{if(x)albNy();if(x&&!x.u)return;albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{})};
 function settAlbum(){
   for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.omsl}continue}if(!own||demo)continue;const b=KOPI.get(k);if(b){omsSett(e,b);continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
-    if(!ALBUM.has(k)){ALBUM.set(k,null);albLes(a,al,true).catch(()=>null).then(x=>{if(x)albNy();if(x&&!x.u)return;albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{});continue}
+    if(!ALBUM.has(k)){albFra(a,al,k);continue}
     const x=ALBUM.get(k);if(x?.i)omsSett(e,x.i)}
 }
 // Først det du ser på nå, så det du har hørt mest på. Ett om gangen.

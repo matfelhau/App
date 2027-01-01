@@ -15,10 +15,12 @@ const artBolge=(k,c='')=>msBolge(k,c).replace('<span ',`<span data-art="${esc(k)
 const artSett=(e,x)=>{const i=new Image;i.src=x.i.src;i.alt='';i.draggable=false;e.classList.add('mqf2');e.classList.remove('omsl');e.replaceChildren(i);delete e.dataset.art;delete e.dataset.omsl};
 // data-topp: et stort felt, der ditt eget banner går foran ditt eget bilde av artisten.
 const artEget=e=>{const k=e.dataset.art;return mbBilde((has(e.dataset,'topp')&&mbRad('t|'+k)?.f?'t|':'a|')+k)};
+// Bildet fra PC-en. Ligger det ikke der, settes artisten i køen.
+const artFra=id=>{ARTB.set(id,null);return artLes(id,true).catch(()=>null).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{})};
 function settArtister(){
   let nytt=false;
   for(const e of document.querySelectorAll('[data-art]')){const eg=artEget(e);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.art}continue}const id=artId(e.dataset.art);if(!own||demo)continue;if(!ARTB.get(id)?.i&&!has(e.dataset,'cov')){e.dataset.cov='';const t=artAlbum(e.dataset.art);if(t){e.dataset.omsl=t;nytt=true}}if(!id)continue;
-    if(!ARTB.has(id)){ARTB.set(id,null);artLes(id,true).catch(()=>null).then(x=>{if((!x||x.gml)&&!ARTKO.includes(id))ARTKO.push(id)}).catch(()=>{});continue}
+    if(!ARTB.has(id)){artFra(id);continue}
     const x=ARTB.get(id);if(!x?.i)continue;artSett(e,x);if(e.classList.contains('kjempe')&&(x.n||x.l))e.dataset.tip=['Photo: '+(x.n||'unknown'),x.l].filter(Boolean).join('\n')+'\nWikimedia Commons'}
   if(nytt)settAlbum();arbPass();
 }

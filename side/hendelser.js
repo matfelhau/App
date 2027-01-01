@@ -47,10 +47,13 @@ const tip=$('tip'),show=(t,x,y)=>{if(grafStor&&t.matches('#plot>.col')&&gpLupe(k
 document.fonts.load('600 20px Geist').then(()=>{skrift=true;if(page==='samlekort')soft()});
 let mx=0,my=0;const atMouse=()=>{const e=document.elementFromPoint(mx,my),t=e?.closest('[data-tip]')||pekSpill(e)||kuttNavn(e);if(pekHold(tip,e,t))return;t&&!TIPLAGT.test(t.dataset.tip)?show(t,mx,my):tip.hidden=true};
 document.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;atMouse();const b=page==='samlekort'&&document.querySelector('.big .kort')?.getBoundingClientRect(),i=b&&e.target.closest?.('.big'),S=$('view').style;if(i){S.setProperty('--gx',(mx-b.x)/b.width*100+'%');S.setProperty('--gy',(my-b.y)/b.height*100+'%')}S.setProperty('--ry',i?((mx-b.x)/b.width-.5)*26+'deg':'-13deg');S.setProperty('--rx',i?(.5-(my-b.y)/b.height)*20+'deg':'5deg')});document.documentElement.addEventListener('pointerleave',()=>tip.hidden=true);
-document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]')||kuttFokus(e.target);if(t&&!TIPLAGT.test(t.dataset.tip)){const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)}else tip.hidden=true});
+// Nettleseren ruller det du flytter deg til med tastaturet, inn i bildet rett etterpå. Da følger hintet med (tipRull). Ruller du selv, går det bort.
+let tipRull=null,tipVent=0;const tipVed=t=>{const r=t.getBoundingClientRect();show(t,r.x+r.width/2,r.y)},tipFolg=t=>{tipRull=t;cancelAnimationFrame(tipVent);if(t)tipVent=requestAnimationFrame(()=>tipVent=requestAnimationFrame(()=>tipRull=null))};
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]')||kuttFokus(e.target);if(t&&!TIPLAGT.test(t.dataset.tip)){tipVed(t);tipFolg(t)}else{tip.hidden=true;tipFolg(null)}});
+for(const h of['wheel','pointerdown','touchmove'])addEventListener(h,()=>tipFolg(null),{capture:true,passive:true});
 // Boksen ved musa følger ikke med til neste side. Den kommer igjen når musa flyttes.
 addEventListener('hashchange',()=>{tip.hidden=true;mx=my=-1});
-document.addEventListener('scroll',()=>tip.hidden=true,true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
+document.addEventListener('scroll',()=>{const t=tipRull;if(!t?.isConnected)return tip.hidden=true;tipVed(t);tipFolg(t)},true);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)save()}else soft()});
 let W=innerWidth;addEventListener('resize',()=>{if(W!==innerWidth){W=innerWidth;soft()}});
 // Flyttes MAYA til en skjerm med en annen skalering, er siden like bred, og nettleseren sier ikke fra. Kort, kart og grafer er da tegnet for den gamle skjermen, så de tegnes på nytt.
 let skala=devicePixelRatio;const skalaSjekk=()=>{if(skala===devicePixelRatio)return;skala=devicePixelRatio;skalaSe();dispatchEvent(new Event('resize'));if($('twside'))krigTegn();if($('dklf'))dklVis();soft()},skalaSe=()=>matchMedia(`(resolution:${skala}dppx)`).addEventListener('change',skalaSjekk,{once:true});
