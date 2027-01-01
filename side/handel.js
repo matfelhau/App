@@ -15,7 +15,7 @@ function hnDel(K,g){
     `${c?rad('You get',krAnt(hnAndeler(p,b))):rad('Total',ett(b)+' coins')}${rad('You own',har?`${krAnt(har)}, worth ${ettStor(har*p)}`:'None')}${rad('Left after',dyr?`<span class="ned">${!c&&maks?`You can afford ${nf(maks)}`:'Not enough coins'}</span>`:`${ettStor(U-b)} coins`)}`+
     `<div class="kjs"><button class="bt kjop" data-do="mkjop" ${dyr?sperret('Buy',!c&&maks?`You can afford ${nf(maks)}`:'You don’t have that many coins'):''}>Buy</button><button class="bt selg" data-do="mselg" ${sel?'':sperret('Sell',har?`You only have ${c?`${ettStor(har*p)} coins of it`:krAnt(har)}`:'You don’t own any shares in this one yet')}>${har&&sel===har?'Sell all':'Sell'}</button></div>${har?rad('Since you bought',`<span class="${tjent>=.05?'opp':tjent<=-.05?'ned':''}">${tjent>=.05?'+':tjent<=-.05?'−':''}${ettStor(Math.abs(tjent))} coins</span>`):''}`;
 }
-const ettStor=v=>Math.abs(v)<1e4?ett(v):mtal(v),hnPris=()=>nf(store.market.at(-1)[3],3);
+const ettStor=v=>Math.abs(v)<1e4?ett(v):mtal(v),hnPris=()=>nf(store.market.at(-1)[3],2);
 // Det andre trykket i et dobbelttrykk er ikke en handel til.
 const dobbelt=()=>globalThis.event?.detail>1;
 // Holdes Enter inne, trykkes knappen igjen og igjen. Bare det første trykket er en handel.
