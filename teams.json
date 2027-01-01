@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:53:29Z",
+ "updated": "2027-01-01T21:55:06Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Trial merging Torn, Clips and Music, and checking all the numbers",
-   "updated": "2027-01-01T21:51:27Z",
-   "next": "Packing the next version tomorrow",
-   "version": "0.215.0",
+   "doing": "Getting ready to send out 0.214.5, which stops repeated approval questions",
+   "updated": "2027-01-01T21:55:05Z",
    "log": [
+    [
+     "working",
+     "Trial merging Torn, Clips and Music, and checking all the numbers",
+     "2027-01-01T21:51:27Z"
+    ],
     [
      "working",
      "Merging finished parts into the next big release",
@@ -55,11 +58,6 @@
      "working",
      "Putting together the next version and making MAYA open faster",
      "2027-01-01T18:54:46Z"
-    ],
-    [
-     "waiting",
-     "Collecting the next release",
-     "2027-01-01T18:10:52Z"
     ]
    ]
   },
