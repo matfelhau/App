@@ -415,6 +415,7 @@ module.exports=()=>{
     if(spill==='Arknights: Endfield')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'&&e.k==='Sanity'?F('energi'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
     if(spill==='Silver Palace'||spill==='Wuthering Waves')return S.flatMap(e=>{const F=(felt,x)=>[{t:e.t,til:e.til,felt,v:e.d.v,tak:e.d.tak,n:e.n,sikker:true,...x}];return e.type==='dag'?F(e.k==='Vitality'?'energi':'daglig'):e.type==='pass'?F('pass',{poeng:e.d.poeng,avPoeng:e.d.avPoeng,igjenMin:e.d.igjenMin}):[]});
     if(spill==='Zenless Zone Zero')return S.filter(e=>e.type==='dag').map(e=>({t:e.t,til:e.til,felt:e.k==='Battery Charge'?'energi':'daglig',v:e.d.v,tak:e.d.tak,n:e.n,sikker:true}));
+    if(spill==='StarSavior')return S.filter(e=>e.type==='dag').map(e=>({t:e.t,til:e.til,felt:'energi',v:e.d.v,tak:e.d.tak,n:e.n,sikker:true}));
     if(spill==='NIKKE')return S.filter(e=>e.type==='dag').map(e=>({t:e.t,til:e.til,felt:'daglig',v:e.d.v,tak:e.d.tak,n:e.n,sikker:true}));
     if(spill==='Brown Dust 2')return S.filter(e=>e.type==='dag'&&e.k==='Daily Mission').map(e=>({t:e.t,til:e.til,felt:'daglig',v:e.d.v,tak:e.d.tak,n:e.n,sikker:true}));
     if(spill!=='Genshin Impact')return[];const fire=S.filter(e=>e.d.v===4&&e.d.tak===4&&(e.type==='dag'&&e.k==='Commissions'||e.type==='oppdrag'&&/^claim daily commission rewards/i.test(e.k))),h=S.filter(e=>e.type==='dagferdig');
