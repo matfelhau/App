@@ -43,15 +43,17 @@ function gmsListe(K,hva=mvis){
 const GMSPER={x:'Live',d:'Today',w:'Week',m:'Month',a:'All'};
 const gmsKnapper=(navn,gjor,L,paa)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,mer=''])=>`<button data-do="${gjor}" data-id="${k}" aria-pressed="${k===paa}" ${mer}>${t}</button>`).join('')}</div>`;
 function gmsTopp(K,G){
-  const ny=førsteDag(K,aksje),A=G.filter(n=>n!==aksje&&!førsteDag(K,n)),v=ny&&'wma'.includes(bsV)?'d':bsV;
+  const ny=førsteDag(K,aksje),A=G.filter(n=>n!==aksje&&!førsteDag(K,n)&&(gmsFire||n!==gmsMed(K))),v=ny&&'wma'.includes(bsV)?'d':bsV;
   return`<div class="gmst">${gmsKnapper('Period','prvis',Object.entries(GMSPER).map(([k,t])=>[k,t,ny&&!gmsFire&&'wma'.includes(k)?sperret(t,'Ready tomorrow'):'']),gmsFire?bsV:v)}${gmsFire?'':blFormValg()}<span class="gmsl"></span>
   ${A.length&&!ny?`<span class="kalw gmsw"><button class="bt" data-do="gmsmeny" data-id="med" aria-expanded="${gmsMeny==='med'}">${ic('versus')}Compare</button>${gmsMeny==='med'?`<span class="kal meny lgm" role="group" aria-label="Compare with">${A.map(n=>`<button data-do="gmsmed" data-id="${esc(n)}">${mkIko(n)}<span class="el">${esc(mkVis(n))}</span></button>`).join('')}</span>`:''}</span>`:''}
   <div class="ss ikk" role="group" aria-label="Graphs at once">${[['','square','One graph'],['1','grid-2x2','Four graphs']].map(([k,i,t])=>`<button data-do="gmsfire" data-id="${k}" aria-pressed="${gmsFire===!!k}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div></div>`;
 }
 const gmsMed=K=>bsMed&&bsMed!==aksje&&K.has(bsMed)&&!førsteDag(K,aksje)&&!knBorte(K,aksje)?bsMed:'';
+// To grafer på Live viser den siste timen, og da gjør prosenten over dem det også.
+const gmsToEndring=(K,g)=>{if(bsV!=='x')return gmsEndring(gmsRekke(K,g));const V=bsRegn(K,g,bsRom(K,g)).filter(Boolean);return V.length?V.at(-1).c/V[0].o-1:0};
 function gmsHode(K){
   const g=aksje,med=gmsMed(K),p=naa(K,g);
-  if(med){const F=ulikeFarger([g,med]);return`<div class="gmsh gmsvs">${[g,med].map((n,i)=>`<div><i class="gmsp" style="background:${F[i]}"></i>${mkIko(n)}<h2 class="el">${esc(mkVis(n))}</h2><span class="gmse">${gmsPst(gmsEndring(gmsRekke(K,n)))}</span>${i?`<button class="kpl" data-do="gmsmed" data-id="" aria-label="Stop comparing">${ic('x')}</button>`:''}</div>`).join('')}</div>`}
+  if(med){const F=ulikeFarger([g,med]);return`<div class="gmsh gmsvs">${[g,med].map((n,i)=>`<div><i class="gmsp" style="background:${F[i]}"></i>${mkIko(n)}<h2 class="el">${esc(mkVis(n))}</h2><span class="gmse">${gmsPst(gmsToEndring(K,n))}</span>${i?`<button class="kpl" data-do="gmsmed" data-id="" aria-label="Stop comparing">${ic('x')}</button>`:''}</div>`).join('')}</div>`}
   const e=gmsEndring(gmsRekke(K,g));return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}${mxHvem(g)?`<small class="el">${esc(mxHvem(g))}</small>`:''}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
 }
 /* ---------- Fire grafer ---------- */
@@ -130,7 +132,7 @@ addEventListener('hashchange',()=>{gmsMeny='';gmsDra=null});
 // Velges et spill mens fire grafer vises, tar det plassen til det som var valgt.
 function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(aksje);if(i>=0)gmsRute[i]=g}}
 const GMSDO={mxart:g=>mxArt(g),ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
-  gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsHusk('fire','0');MDO.maksje(g)},
+  gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsMed='';bsHusk('fire','0');MDO.maksje(g)},
   gmsny:()=>NTDO.ntapne(),
   gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
