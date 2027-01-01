@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T04:15:25Z",
+ "updated": "2027-01-01T04:20:50Z",
  "teams": [
   {
    "id": "development",
@@ -186,10 +186,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Three new views of the AI team are ready to try",
-   "updated": "2027-01-01T04:15:24Z",
+   "status": "idle",
+   "doing": "Circle, Wheel and Tree are chosen for the AI team",
+   "updated": "2027-01-01T04:20:49Z",
    "log": [
+    [
+     "waiting",
+     "Three new views of the AI team are ready to try",
+     "2027-01-01T04:15:24Z"
+    ],
     [
      "waiting",
      "New motion for the AI team views is ready to look at",
@@ -234,11 +239,6 @@
      "working",
      "Checking every idea against what is already out",
      "2027-01-01T01:52:37Z"
-    ],
-    [
-     "idle",
-     "Found where Codex keeps the task name of each helper",
-     "2026-12-30T20:51:46Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
