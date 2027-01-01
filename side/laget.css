@@ -239,3 +239,4 @@
 #lagr.lt-r .lt-hl button.lt-pek{background:var(--fill)}#lagr .lt-hl button>svg{color:var(--mid);flex:none}#lagr .lt-hl button>span:nth-child(2){flex:1;min-width:0}
 #lagr .lt-kA.lt-stil .lt-nd.lt-inne .lt-ti{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--q) 30%,var(--card))}
 #lagr .lt-kr.lt-liten{margin-top:0}#lagr .lt-kA.lt-stil:not(.lt-liten) .lt-nd .lt-tx{width:220px;left:-110px}
+#lagr .lt-kC.lt-stil:not(.lt-liten){background:radial-gradient(ellipse 40% 46% at 27% 50%,color-mix(in srgb,#6a3ee0 9%,var(--card)),var(--card))}
