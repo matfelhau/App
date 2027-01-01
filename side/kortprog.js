@@ -1,7 +1,7 @@
 /* Cards: programmene i sin egen fane, og uka time for time på baksiden av et kort. Settes inn foran start.js av build.py. */
 // Kortene til programmene regnes av days[dato].a, og teller aldri i spillserien, i Frames eller på Overview. Et skjult program er ikke med.
 function progSamling(y='',år){
-  const T={},SK=skjulteNavn();for(const k of maalteDager().slice().sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n],c=catOf(n);if(!(m>0)||c==='Spill'||c===HIDE||SK.has(likt(n)))continue;
+  const T=Object.create(null),SK=skjulteNavn();for(const k of maalteDager().slice().sort())if(k.startsWith(y))for(const n in store.days[k].a){const m=store.days[k].a[n],c=catOf(n);if(!(m>0)||c==='Spill'||c===HIDE||SK.has(likt(n)))continue;
     if(år){const Y=k.slice(0,4),A=år[Y]||=new Map;A.set(n,(A.get(n)||0)+m)}
     const x=T[n]||={n,prog:1,m:0,run:0,best:0,at:null,long:0},d=until(k);x.m+=m;if(m>=1){x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}
   return Object.values(T).filter(x=>rang(x.m)!==TOM).sort((a,b)=>b.m-a.m);

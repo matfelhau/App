@@ -66,7 +66,7 @@ function tegn(x,W,naa,e=document.createElement('canvas')){
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,fullt?'#fff':'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,fullt?'#ffffffbf':'#74747d',400);q+=w[i]+gap});c.restore();
   return kxFest(e,x,W,naa);
 }
-function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','img');e.setAttribute('aria-label',r==='In progress'?`${vis(x.n)}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${vis(x.n)}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours ${x.prog?'used':'played'}, ${fl(x.best,'day')} in a row${x.prog?'':`, longest session ${x.long?dur(x.long):'unknown'}`}${x.st?', mastered':''}`)}
+function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','img');e.setAttribute('aria-label',r==='In progress'?`${vis(x.n)}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${vis(x.n)}, ${r}, ${Math.round(x.m)<600?dur(x.m):nf(Math.floor(Math.round(x.m)/60))+' hours'} ${x.prog?'used':'played'}, ${fl(x.best,'day')} in a row${x.prog?'':`, longest session ${x.long?dur(x.long):'unknown'}`}${x.st?', mastered':''}`)}
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kortSpor=x=>{const[i]=motiv(x.n);return[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),skjultSpill(x.n),x.nr||'',x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join()};
