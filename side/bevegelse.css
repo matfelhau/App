@@ -9,6 +9,7 @@
 .glut,.glreise{pointer-events:none}
 .glreise{position:fixed;z-index:20;overflow:hidden;border-radius:var(--d-hjorne);contain:strict}.glreise img{display:block;width:100%;height:100%;object-fit:cover}
 #head>.glbak{pointer-events:none}
+#head:not(.hbi):has(>.glbak){position:relative;isolation:isolate;overflow:hidden}#head:not(.hbi)>.glbak{position:absolute;inset:0;z-index:-1}
 .mzb{position:relative}.mzb>.glcover{position:absolute;inset:0}
 .glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}
 /* Uten kerning er tallet like bredt mens det ruller og etterpå, så det ikke rykker til. */
