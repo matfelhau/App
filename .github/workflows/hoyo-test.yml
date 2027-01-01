@@ -1,0 +1,20 @@
+# HoYoPlay åpnes med riktig spill valgt, på ekte Windows. Bare på grenen til Animasjon.
+name: HoYoPlay med riktig spill
+on:
+  push:
+    branches: ['claude/project-thread-7v6krx']
+    paths: ['program/hoyo-app-test.js', '.github/workflows/hoyo-test.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with: { ref: 8a0985d7442aa5bf8512fca7ad0fb0e4dc63ba6b }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node hoyo-app-test.js
