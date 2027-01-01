@@ -53,8 +53,7 @@ module.exports=d=>{
     R.sort((a,b)=>b[0]-a[0]);return R.length&&(R.length===1||R[0][0]>R[1][0])?R[0][1]:''};
   // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen. En mappe som ikke finnes igjen, letes det etter sjeldnere og sjeldnere: etter ti minutter, tjue, førti, og så videre opp til seks timer.
   const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>{if(typeof p!=='string'||!path.isAbsolute(p)||rotenAv(p))return false;const x=T.get(lik(p));return!x||Math.abs(Date.now()-x[0])>=x[1]}).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
-    // Bare ventetiden har et tak på antall mapper. Selve flyttingene ligger i M.
-    return gaar=(async()=>{const V=N.filter(p=>{const k=lik(p),x=T.get(k);T.delete(k);T.set(k,[Date.now(),Math.min(x?x[1]*2:IGJEN,216e5)]);if(T.size>512)T.delete(T.keys().next().value);return!d.erMappe(naa(p))&&disk(p)});if(!V.length)return;const K=await kandidater(V);if(!K){for(const p of V)T.delete(lik(p));return}
+    return gaar=(async()=>{const V=N.filter(p=>{const x=T.get(lik(p));T.set(lik(p),[Date.now(),Math.min(x?x[1]*2:IGJEN,216e5)]);return!d.erMappe(naa(p))&&disk(p)});if(!V.length)return;const K=await kandidater(V);if(!K){for(const p of V)T.delete(lik(p));return}
       for(const p of V){if(d.spiller())break;if(d.erMappe(naa(p)))continue;try{const til=await finn(p,K.get(p));if(til){sett(p,til);T.delete(lik(p))}}catch{}}})().catch(()=>{}).finally(()=>{gaar=null})};
   return{naa,sett,bort,glem,over,let:let_};
 };

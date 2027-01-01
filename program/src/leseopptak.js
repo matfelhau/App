@@ -8,9 +8,7 @@ module.exports=d=>{
   const{fs,path,DIR,spawn,crypto,opptak}=d,P=fs.promises,O=d.oppskrifter,ROT=path.join(DIR,'opptak'),VERK=d.leseverk||path.join(ROT,'leser'),FUNN=path.join(ROT,'funn'),PROVE=path.join(ROT,'prove'),PROVFIL=path.join(PROVE,'prove.json'),logg=opptak.logg;
   let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
   // Et antivirus kan holde på filen et øyeblikk, så det prøves noen ganger. Skrives helt ut på disken før den gamle byttes, så strømbrudd ikke gir en tom fil.
-  // Ved jobbsøk håndterer køen låsen uten å stanse hovedtråden.
-  let leter=false;
-  const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(leter||i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
+  const LAAST=['EBUSY','EPERM','EACCES'],iro=gjor=>{for(let i=0;;i++)try{return gjor()}catch(e){if(i>4||!LAAST.includes(e.code))throw e;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)}};
   const les=f=>{
     let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}
     try{return JSON.parse(t)}catch{fs.copyFileSync(f,f+'.skadet');return null}
@@ -67,12 +65,7 @@ module.exports=d=>{
   const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
-  const provJobb={navn:'prove',finn:async()=>{
-      if(!paa)return[];
-      // Bare se etter arbeid. Køen venter på låser, og bilder() sikrer en skadet fil før endring.
-      let t;try{t=await P.readFile(PROVFIL,'utf8')}catch(e){if(e.code==='ENOENT')return[];throw e}
-      let B;try{B=JSON.parse(t)}catch{return[]}
-      return paa&&Array.isArray(B?.b)&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
+  const provJobb={navn:'prove',finn:()=>{const B=bilder();return paa&&B.b.length&&(B.v!==O.VERSJON||B.antall!==B.b.length)?[{for:'bilder',v:O.VERSJON+'.'+B.b.length,vis:{}}]:[]},
     async kjor(j,{stopp,pst}){await klar(stopp);await opptak.klar();const B=bilder();let riktig=0,sikkerFeil=0,i=0;for(const b of B.b){let s;await kjor({gjor:'prov',ff:opptak.exe,fil:path.join(PROVE,b.f),spill:b.n,felt:b.felt,h:b.h},stopp,m=>s=m.svar);if(s?.v===b.v)riktig++;else if(s?.ok)sikkerFeil++;pst(++i/B.b.length*100)}
       const N=bilder();skriv(PROVFIL,{...N,v:O.VERSJON,antall:B.b.length,riktig,sikkerFeil});logg(`test pictures: ${riktig} of ${B.b.length} right, ${sikkerFeil} certain but wrong`)}};
   const ut=(id,o)=>medSider(id,o.e).map(e=>({...e,id,kl:o.s+e.til*1e3}));
@@ -141,7 +134,7 @@ module.exports=d=>{
   const KO=d.kontroll?.({opptak,O,SD:d.sider,funn:id=>{const o=funn().get(id);return o&&!o.slettet?o.e:[]},sider:id=>KS?.ett(id)||[],kamper:id=>(KAMP||KJ?.kamper()||[]).filter(k=>k.id===id),feilet,ugjort:x=>ugjort().some(y=>y.id===x.id)||!!KJ?.ugjort(x.id)||!!KS?.ugjort(x.id),klar,kjor,ledig:d.ledig||(async()=>true),logg});
   // nr er det kontrollsiden viser til: f for tallene øverst på skjermen, s for sidene i spillet og k for kampene.
   const kontrollrett=async t=>{const{id,nr,v}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
-  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>({...T,nett:true,finn(){leter=true;try{return T.finn()}finally{leter=false}}})),// En økt som ikke er lest, slettes aldri for plassgrensen, heller ikke når oppskriftene er nye og den skal leses om igjen. Er lesingen slått av, eller ga MAYA opp opptaket, gjelder grensen. Er selve disken full, stopper opptaket.
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>Object.assign(T,{nett:true})),// En økt som ikke er lest, slettes aldri for plassgrensen, heller ikke når oppskriftene er nye og den skal leses om igjen. Er lesingen slått av, eller ga MAYA opp opptaket, gjelder grensen. Er selve disken full, stopper opptaket.
     // Kampene leses etter tallene, og sidene etter begge. Er det første som mangler gitt opp, kommer resten aldri i gang, og da holder de ikke på opptaket.
     venter:x=>{if(!paa)return false;for(const[n,u,v]of[['les',()=>ugjort().some(y=>y.id===x.id),()=>O.VERSJON],['kamp',()=>KJ?.ugjort(x.id),()=>KJ.VERSJON],['side',()=>KS?.ugjort(x.id),()=>KS.versjon(x.n)]])if(u())return!d.gittOpp?.(`${n}|${x.id}|${v()}`);return false},
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.

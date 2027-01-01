@@ -15,10 +15,9 @@ module.exports=d=>{
   // Leser videre der vi slapp. Svarer true når hele loggen er lest. Er loggen skrevet om, begynner vi på nytt.
   // Bare én leser om gangen, ellers kunne to søk ha lagt inn de samme meldingene hver sin gang.
   let ko=Promise.resolve();const les=(o,frist,av)=>{const p=ko.catch(()=>{}).then(()=>av()?false:lesFil(o,frist,av));ko=p.catch(()=>{});return p};
-  const lesFil=async(o,frist,av)=>{const h=await P.open(o.f,'r');try{const{size,dev,ino,birthtimeMs}=await h.stat();let m=C.get(o.f);
-      if(m&&(m.dev!==dev||m.ino!==ino||m.birthtimeMs!==birthtimeMs||size<m.o))m=null;
-      if(m?.hale.length){const q=Buffer.alloc(m.hale.length);await h.read(q,0,q.length,m.o-q.length);if(!q.equals(m.hale))m=null}
-      m||={dev,ino,birthtimeMs,o:0,S:[],n:0,rest:[],lang:0,hale:Buffer.alloc(0)};C.delete(o.f);C.set(o.f,m);
+  const lesFil=async(o,frist,av)=>{const h=await P.open(o.f,'r');try{const{size}=await h.stat();let m=C.get(o.f);
+      if(m?.hale.length){const q=Buffer.alloc(m.hale.length);await h.read(q,0,q.length,m.o-q.length);if(size<m.o||!q.equals(m.hale))m=null}
+      m||={o:0,S:[],n:0,rest:[],lang:0,hale:Buffer.alloc(0)};C.delete(o.f);C.set(o.f,m);
       while(m.o<size){if(av())return false;const b=Buffer.allocUnsafe(Math.min(BIT,size-m.o)),{bytesRead:n}=await h.read(b,0,b.length,m.o);if(!n)break;let a=0;
         for(let i;(i=b.indexOf(10,a))>=0&&i<n;a=i+1){const l=b.subarray(a,i);if(m.lang<=LANG)linje(m,m.rest.length?Buffer.concat([...m.rest,l]):l,o.k);m.rest=[];m.lang=0}
         if(a<n){m.lang+=n-a;if(m.lang<=LANG)m.rest.push(Buffer.from(b.subarray(a,n)));else m.rest=[]}
@@ -26,9 +25,8 @@ module.exports=d=>{
       return true}finally{await h.close()}};
   const finn=async()=>{const L=[];for(const k of['c','x'])for(const o of await d.filer(k))try{L.push({...o,k,t:(await P.stat(o.f)).mtimeMs})}catch{}return L.sort((a,b)=>b.t-a.t)};
   // Øktene til hjelperne i Codex er ikke dine samtaler. Bare en økt med treff blir sjekket.
-  // Listen over filer bygges på nytt ved hvert søk. Husk vellykkede oppslag sammen med meldingene.
-  const egen=async o=>{if(o.k==='c')return true;const m=C.get(o.f);if(m.egen===undefined)try{const h=await d.hode(o.f);if(h)m.egen=!h.source?.subagent}catch{}return m.egen!==false};
-  const navn=async o=>{const m=C.get(o.f);if(!m.w)try{const p=(await d.logg(o.k,o.hale,[o]))?.mappe;if(p)m.w=p.split(/[\\/]+/).filter(Boolean).pop()?.slice(0,200)}catch{}return m.w||''};
+  const egen=async o=>{if(o.k==='c')return true;if(o.egen===undefined)try{o.egen=!(await d.hode(o.f))?.source?.subagent}catch{return true}return o.egen};
+  const navn=async o=>{if(o.w===undefined)try{o.w=((await d.logg(o.k,o.hale,[o]))?.mappe||'').split(/[\\/]+/).filter(Boolean).pop()||''}catch{o.w=''}return o.w.slice(0,200)};
   const flat=s=>s.replace(/[*`#]+|^\s*[-|>]+/gm,'').replace(/\s+/g,' ');
   const utdrag=(t,x)=>{const a=x.index,b=a+x[0].length,fra=Math.max(0,a-60);let f=t.slice(fra,a),e=t.slice(b,b+160);if(fra)f='…'+f.replace(/^\S*\s/,'');if(b+160<t.length)e=e.replace(/\s\S*$/,'')+'…';return[flat(f).trimStart(),x[0].replace(/\s+/g,' '),flat(e).trimEnd()]};
   const treff=(S,re)=>{const T=[];for(let i=0;i<S.length;i++){re.lastIndex=0;if(re.test(S[i][1]))T.push(i)}return T};

@@ -92,7 +92,7 @@ const gratisRens=L=>(Array.isArray(L)?L:[]).filter(x=>x&&typeof x.n==='string'&&
 // Svarer ikke en butikk, blir det den hadde sist, stående, og MAYA prøver igjen etter ti minutter.
 async function hentGratis(){
   if(!own||playing()||iVente(gratisT,216e5))return;gratisT=Date.now()+6e5;const st=store,F=(GRATIS||[]).filter(gratisGjelder);let L,feil;try{const r=JSON.parse(await desk.fs.readFile('gratis:','utf8'));feil=Array.isArray(r.feil)?r.feil:[];L=gratisRens(r.l)}catch{if(GRATIS)GRATIS=F;return}
-  if(playing()||st!==store||!loaded){gratisT=0;return}L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;sistGjem('gratis',L.map(x=>({...x,d:x.t})));if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
+  if(st!==store||!loaded){gratisT=0;return}L.push(...F.filter(x=>feil.includes(x.b)));const ny=JSON.stringify(L)!==JSON.stringify(GRATIS);GRATIS=L;sistGjem('gratis',L.map(x=>({...x,d:x.t})));if(!feil.length)gratisT=Date.now()+216e5;gratisVarsel();if(ny)soft();
 }
 // De du verken har, har hentet eller har sagt nei til.
 const gratisLedige=L=>{const H=new Set(store.hentet||[]),E=new Set(bibliotek().flatMap(navnene));return L.filter(x=>!H.has(x.id)&&!gratisNei(x)&&!E.has(likt(x.n)))};
