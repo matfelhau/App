@@ -45,6 +45,13 @@ async()=>{const D=rekke('2026-11-01','2027-01-05',(k,n)=>dag(k>='2026-12-21'||n<
   const kr=y=>p.e(`const x=serieKort('${y}').find(x=>x.n==='Valheim');return kortRekka(x).match(/aria-label="([^"]*)/)[1]`);
   ok('rekka på kortet for 2027 begynner 1. januar',await kr('2027')==='5 days in a row now, your best is 5',await kr('2027'));ok('All time har hele rekka',/^16 days/.test(await kr('alle')),await kr('alle'));
 },
+// Cards, Programs i et nytt år
+async()=>{const prog=Object.fromEntries(Array.from({length:8},(_,i)=>['Program '+i,(8-i)*60])),p=await apne({days:{...rekke('2026-12-01','2026-12-31',()=>dag(prog)),'2027-01-02':dag({'Program 0':60})},apps:Object.fromEntries(Object.keys(prog).map(n=>[n,{c:'Annet'}]))},T('2027-01-02T12:00:00+01:00'),'progkort');await p.ro();
+  const les=()=>p.evaluate(()=>[document.querySelectorAll('.kfj .ks a').length,document.querySelector('.kfj h2')?.textContent||'',document.querySelector('.kfj .bt')?.textContent||''].join('|'));
+  ok('programkortene fra i fjor står under de tomme',await les()==='6|Your 2026 programs|Show all 8',await les());if(mappe)await p.screenshot({path:mappe+'/prog.png'});
+  await p.click('.kfj .bt');await p.ro();ok('Show all går til 2026',await p.evaluate(()=>document.querySelectorAll('.kpg .kg a').length)===8&&!(await les()).startsWith('6'));
+  await p.e("serie='';for(let i=3;i<10;i++)store.days['2027-01-0'+i]={a:{'Program 0':120},h:Array(24).fill(0),ai:[]};__NU=+new Date('2027-01-09T12:00:00+01:00');draw()");ok('borte når det nye året har kort, og uka er over',await les()==='0||',await les());
+},
 // Achievements: veggen og filen
 async()=>{const N=30,L=Array.from({length:N},(_,i)=>'Spill '+i),p=await apne({days:{'2026-12-20':dag(Object.fromEntries(L.map(n=>[n,60]))),'2027-01-05':dag({[L[0]]:60})},apps:Object.fromEntries(L.map(n=>[n,{c:'Spill'}]))},T('2027-01-05T20:00:00+01:00'),'oversikt');
   const s=await p.e("const skr=desk.fs.writeFile;let n=0;desk.fs.writeFile=(f,...a)=>{if(/prestasjoner/.test(f)){n++;return Promise.resolve()}return skr(f,...a)};const r=desk.fs.rename;desk.fs.rename=(f,...a)=>/prestasjoner/.test(f)?Promise.resolve():r(f,...a);PR={};prSpar=true;prSkrevet=0;for(let i=0;i<20;i++){prSkriv();__NU+=2e3}await prFilKo;const a=n;prSkrivRest();await prFilKo;const b=n;prSkrivRest();await prFilKo;prSkriv();await prFilKo;return[a,b,n]");
