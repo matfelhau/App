@@ -1,7 +1,7 @@
 // Hovedprogrammet: vindu, ikon ved klokka, lagring, måling og oppdatering.
 const{app,BrowserWindow,Tray,Menu,Notification,ipcMain,protocol,net,shell,nativeImage,nativeTheme,session,safeStorage,globalShortcut,screen,clipboard,ClipboardItem,dialog,powerMonitor}=require('electron'),fs=require('fs'),path=require('path'),{spawn}=require('child_process'),{createHash}=require('crypto');
-// Den offentlige delen av nøkkelen Claude i skyen signerer oppgaver med. Er den tom, spørres du om hver oppgave (skysjef.js).
-const SKYNOKKEL='';
+// Den offentlige delen av nøkkelen Claude i skyen signerer oppgaver med (ja fra Mathias 1.1.2027). Den kan bare kontrollere, ikke signere. Er den tom, spørres du om hver oppgave (skysjef.js).
+const SKYNOKKEL='-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA6wKDBBlpsXVhWiw+jFzcqpMMibpzD/ESfW+MmZXEelk=\n-----END PUBLIC KEY-----';
 const URL_NY='https://raw.githubusercontent.com/matfelhau/App/main/oppdatering.json',MIN=6e4;
 module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,confirm})=>{
   const DATA=path.join(DIR,'app'),win32=process.platform==='win32',dev=!app.isPackaged;fs.mkdirSync(DATA,{recursive:true});
