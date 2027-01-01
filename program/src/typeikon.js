@@ -1,7 +1,7 @@
 // Ikonene til elementer, veier og våpen i gacha-spill, som data-adresser, og karakterer i Honkai: Star Rail som er nyere enn listen i srnavn.js.
 // Ikonene er spillenes egne. De hentes når de trengs og ligger aldri i MAYA. Listen over elementer og Paths i Star Rail leses fra kilden, så en ny Path kommer med av seg selv.
 module.exports=({fs,DIR,path,nett,hentJs})=>{
-  const RAW='raw.githubusercontent.com',SR='/Mar-7th/StarRailRes/master/',GI='/frzyc/genshin-optimizer/master/libs/gi/',NTE='/Waifus-Grace/NTE_Assets/main/UI/',FIL=path.join(DIR,'srnye.json'),erO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const RAW='raw.githubusercontent.com',SR='/Mar-7th/StarRailRes/master/',GI='/frzyc/genshin-optimizer/master/libs/gi/',NTE='/Waifus-Grace/NTE_Assets/main/UI/',BD='/bruhnn/BD2ModManager/main/',FIL=path.join(DIR,'srnye.json'),erO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const bufr=async p=>Buffer.from(await(await nett(RAW,p)).arrayBuffer()),png=async p=>{const b=await bufr(p);return b.length<24||b.length>3e6||b.readUInt32BE(0)!==0x89504e47?'':`data:image/png;base64,${b.toString('base64')}`};
   const json=async f=>{const o=JSON.parse((await bufr(`${SR}index_new/en/${f}.json`)).toString('utf8'));if(!erO(o)||!Object.keys(o).length)throw Error('NETT: svar');return o};
   // Finnes ikke adressen, er svaret tomt. Alt annet er en feil, og da spør siden igjen senere.
@@ -21,6 +21,7 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     'sr|sett':n=>srIkon('relic_sets',n,i=>eller(()=>png(SR+i)),bokst),
     'nte|element':n=>eier(NTEL,n)&&png(`${NTE}yisefanying/YH_UI_yisefanying_icon_${NTEL[n]}.png`),
     'nte|arc':n=>eier(NTEA,n)&&png(`${NTE}Player/YH_UI_icon_${NTEA[n]}.png`),
+    'bd|element':n=>/^(Fire|Water|Wind|Light|Dark)$/.test(n)?png(`${BD}public/characters/elements/${n.toLowerCase()}-crystal.png`):'',
     'gi|vaapen':n=>/^(Bow|Catalyst|Claymore|Polearm|Sword)$/.test(n)?png(`${GI}assets/src/assets/icon_${n.toLowerCase()}.png`):'',
     // Våpenet selv og blomsten i settet finnes på navnet, slik som i Star Rail. Skill og Burst finnes på mappen til karakteren.
     'gi|vaapenet':async n=>giIkon('weapons',await giNavn('weapon',n),['awakenIcon','icon']),
@@ -49,5 +50,18 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
       for(const[id,c]of nye){const A={};for(const s of(Array.isArray(c.skills)?c.skills:[]).map(s=>S[s]))if(s&&(TREKK.has(s.type_text)||/^[A-Z][A-Za-z ]{2,28}$/.test(s.type_text)&&s.type_text!=='Technique')&&ord(s.name,90)){const L=A[s.type_text]??=[];if(!L.includes(s.name))L.push(s.name)}inn[id]=[c.name,E[c.element]?.name,P[c.path]?.text||P[c.path]?.name,c.rarity,A]}
       N=rens({...N,...inn})}
     const før=Object.keys(rens(g.N)).length;fs.writeFileSync(FIL+'.ny',JSON.stringify({t:Date.now(),N}));fs.renameSync(FIL+'.ny',FIL);return String(Object.keys(N).length-før)};
-  return{srnavn,LES:{'typeikon:':typeikon,'srnye:':srnye}};
+
+  // Karakterene og draktene i Brown Dust 2, slik spillet selv skriver dem: {navn: [[drakten, id, element, stjerner], …]}, den eldste drakten først. Lagres på PC-en, så nye kommer med uten en ny utgave av MAYA.
+  const BDFIL=path.join(DIR,'bdnavn.json'),bdRad=x=>Array.isArray(x)&&ord(x[0],80)&&/^\d{6}$/.test(x[1])&&/^(Fire|Water|Wind|Light|Dark|)$/.test(x[2])&&(x[3]===0||x[3]>=3&&x[3]<=5);
+  const bdRens=N=>Object.fromEntries(Object.entries(erO(N)?N:{}).filter(([n,L])=>ord(n,40)&&Array.isArray(L)).map(([n,L])=>[n,L.filter(bdRad)]).filter(x=>x[1].length));
+  const bdLest=()=>{try{const o=JSON.parse(fs.readFileSync(BDFIL,'utf8'));return erO(o)?o:{}}catch{return{}}};
+  const bdnye=async()=>{
+    const g=bdLest();if(Number.isFinite(g.t)&&Math.abs(Date.now()-g.t)<6048e5)return'0';
+    const o=JSON.parse((await bufr(BD+'src-tauri/data/characters.json')).toString('utf8')),M=new Map;if(!Array.isArray(o?.characters))throw Error('NETT: svar');
+    // Noen har to id-er. Bildene ligger på den første. Spesielle utgaver av en drakt har høye tall og kommer sist.
+    for(const c of o.characters)if(erO(c)&&ord(c.character,40)){const id=String([c.id].flat()[0]),e=String(c.element||''),x=[c.costume,id,e.slice(0,1).toUpperCase()+e.slice(1),[3,4,5].includes(c.grade)?c.grade:0];if(bdRad(x))(M.get(c.character)||M.set(c.character,[]).get(c.character)).push(x)}
+    const N=bdRens(Object.fromEntries([...M].sort((a,b)=>a[0]<b[0]?-1:1).map(([n,L])=>[n,L.sort((a,b)=>a[1]<b[1]?-1:1)])));if(!Object.keys(N).length)throw Error('NETT: svar');
+    const ny=JSON.stringify(N)!==JSON.stringify(bdRens(g.N));fs.writeFileSync(BDFIL+'.ny',JSON.stringify({t:Date.now(),N}));fs.renameSync(BDFIL+'.ny',BDFIL);return ny?'1':'0'};
+  const bdbilde=async id=>{if(!/^\d{6}$/.test(id))throw Error('EINVAL: costume');const b=await eller(()=>bufr(`${BD}public/characters/standing/${id}.webp`));return b.length<30||b.length>5e6||b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,12)!=='WEBP'?'':`data:image/webp;base64,${b.toString('base64')}`};
+  return{srnavn,LES:{'typeikon:':typeikon,'srnye:':srnye,'bdnavn:':()=>JSON.stringify(bdRens(bdLest().N)),'bdnye:':bdnye,'bdbilde:':bdbilde}};
 };
