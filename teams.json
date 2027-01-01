@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T15:05:25Z",
+ "updated": "2027-01-01T15:16:18Z",
  "teams": [
   {
    "id": "development",
@@ -663,10 +663,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "idle",
-   "doing": "Checked music in Game Market against the music numbers",
-   "updated": "2027-01-01T08:51:13Z",
+   "status": "waiting",
+   "doing": "Music pages reviewed against the design rules, waiting for testing",
+   "updated": "2027-01-01T15:16:17Z",
    "log": [
+    [
+     "idle",
+     "Checked music in Game Market against the music numbers",
+     "2027-01-01T08:51:13Z"
+    ],
     [
      "waiting",
      "Songs with featured artists count as one, now with the testers",
@@ -711,11 +716,6 @@
      "idle",
      "Eleven fixes for voice input and Performance are out in 0.188.0",
      "2026-12-30T16:51:32Z"
-    ],
-    [
-     "idle",
-     "Voice input review done, waiting for release",
-     "2026-12-30T16:05:19Z"
     ]
    ]
   },
