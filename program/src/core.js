@@ -102,7 +102,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     menu();if(win.isVisible())side('oppvent');else api.note('MAYA updates when your AI chats are done.')};
   // Windows som slås av, og installasjonsfilen, går ikke hit. De skal aldri stoppes av et spørsmål.
   async function avslutt(){
-    if(aichat?.opptatt()&&(await dialog.showMessageBox({type:'question',title:'MAYA',message:'An AI chat is still working. Quit anyway?',detail:'The chat stops when MAYA quits.',buttons:['Keep MAYA open','Quit anyway'],defaultId:0,cancelId:0,noLink:true})).response!==1)return;
+    if(aichat?.opptatt()&&(await dialog.showMessageBox({type:'question',title:'MAYA',message:'An AI chat is still working. Quit anyway?',detail:'It stops when MAYA quits, and goes on if you open MAYA again within half an hour.',buttons:['Keep MAYA open','Quit anyway'],defaultId:0,cancelId:0,noLink:true})).response!==1)return;
     app.quit()
   }
   let busy=false;const apply=async(vis,selv,trass)=>{
