@@ -65,7 +65,7 @@ function inBytt(s,g,n){for(const r of Array.isArray(s.indeks)?s.indeks:[]){if(r?
 // Slettes timene, går navnet ut. En egen indeks uten noe i er borte, med handlene.
 function inSlett(s,S){if(!Array.isArray(s.indeks))return;for(const r of s.indeks){r.M=r.M.filter(m=>!S.has(m[0]));if(r.eg)for(const g of S)delete r.eg[g]}const B=s.indeks.filter(r=>!r.M.length&&!has(INDF,r.id)).map(r=>'ind:'+r.id);s.indeks=s.indeks.filter(r=>!B.includes('ind:'+r.id));if(B.length&&Array.isArray(s.market))s.market=s.market.filter(h=>!B.includes(h[1]))}
 /* ---------- Siden ---------- */
-const INTID={u:['1 week',7],m:['1 month',30],a:['All',0]},inPerioder=()=>`<div class="ss" role="group" aria-label="Time">${Object.entries(INTID).map(([k,[t]])=>`<button data-do="intid" data-id="${k}" aria-pressed="${k===inTid}">${t}</button>`).join('')}</div>`;
+const INTID={u:['Week',7],m:['Month',30],a:['All',0]},inPerioder=()=>`<div class="ss" role="group" aria-label="Time">${Object.entries(INTID).map(([k,[t]])=>`<button data-do="intid" data-id="${k}" aria-pressed="${k===inTid}">${t}</button>`).join('')}</div>`;
 const inTall=v=>nf(v,v<10?2:1);
 const inVist=K=>inAlle().filter(r=>!r.b&&K.has('ind:'+r.id)&&inMed(r).filter(g=>K.has(g)).length>(inUkjent(r)?0:1)),inDager=K=>Math.max(2,Math.min([...K.values()][0]?.length||2,INTID[inTid][1]?INTID[inTid][1]+1:1e9));
 const inEndring=(K,g,d)=>{const P=K.get(g),i=Math.max(P.length-1-d,Math.min(K.fra?.get(g)??0,P.length-1));return P[i]?naa(K,g)/P[i]-1:0},inPst=v=>`<span class="${v>=5e-4?'opp':v<=-5e-4?'ned':'m'}">${v>=5e-4?'+':v<=-5e-4?'−':''}${Math.abs(v*100).toFixed(1)}%</span>`;
@@ -85,7 +85,7 @@ function inSkjema(K){
 }
 document.addEventListener('input',e=>{
   if(!inRed)return;if(e.target.id==='innavn'){inRed.n=e.target.value;return}if(e.target.id==='insok'){inRed.q=e.target.value;const K=kurser();$('ing1').innerHTML=inRader(K,'t');$('ing2').innerHTML=inRader(K,'p');if($('ing3')){$('ing3').innerHTML=inRader(K,'m');settArtister();settAlbum()}return}
-  const g=e.target.dataset?.inm;if(g===undefined)return;e.target.checked?inRed.V.add(g):inRed.V.delete(g);$('inant').textContent=`${inRed.V.size} chosen`;$('inok').disabled=inRed.V.size<2;$('inh').innerHTML=inHoyre(kurser());
+  const g=e.target.dataset?.inm;if(g===undefined)return;e.target.checked?inRed.V.add(g):inRed.V.delete(g);$('inant').textContent=`${inRed.V.size} chosen`;$('inok').disabled=inRed.V.size<2;const pr=document.querySelector('.fsvei [data-id=p]');if(pr)pr.hidden=fsBlandet();$('inh').innerHTML=inHoyre(kurser());
 });
 document.addEventListener('submit',e=>{
   if(e.target.id!=='inf')return;e.preventDefault();if(!inRed||inRed.V.size<2||venterPåFil())return;const nå=Date.now(),i=key(nå),r=inRed.id&&inAlle().find(x=>x.id===inRed.id),n=inRed.n.trim().slice(0,30);
