@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.205.0",
+  "d": "2027-01-01T01:20Z",
+  "n": [],
+  "r": [
+   "Music: songs no longer count while the sound is off, either for the music app or for the whole PC"
+  ]
+ },
+ {
   "v": "0.204.0",
   "d": "2026-12-31T19:51Z",
   "n": [],
