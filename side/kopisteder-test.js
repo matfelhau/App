@@ -45,6 +45,14 @@ async()=>{ // Det som var valgt før denne utgaven, følger med. Så legges ett 
 async()=>{ // Alle svikter lenge, og så bare ett.
   const p=await apne(lokal(G+'T08:00:00'));p.q.feil={0:'EBUSY',1:'EBUSY'};for(let i=0;i<5;i++){await p.hopp(61*MIN);await p.i('notepad')}const v=()=>p.e(`(store.varsler||[]).filter(v=>v.id==='kopi').map(v=>[v.T,v.s])`);const a=await v();ok('alle svikter: én beskjed som nevner begge',a.length===1&&/Today’s copy wasn’t saved/.test(a[0][0])&&/Backup/.test(a[0][1])&&/Kopi/.test(a[0][1]),a);
   p.q.feil={1:'EBUSY'};await p.hopp(61*MIN);await p.i('notepad');const e=await v();ok('ett svikter: beskjeden gjelder bare det',e.length===1&&/One of today’s copies/.test(e[0][0])&&!/Backup/.test(e[0][1]),e);p.q.feil={};await p.hopp(61*MIN);await p.i('notepad');ok('alt i orden: beskjeden er borte',!(await v()).length,await v());await p.context().close()},
+async()=>{ // Tallene selv kan ikke lagres på C:. Da er det ikke noe galt med stedene, og det sies bare én gang.
+  const p=await apne(lokal(G+'T08:00:00'));await p.e(`(()=>{window.__s=[];const o=say;say=(t,...a)=>{if(/^Couldn’t save/.test(t))__s.push(t);return o(t,...a)};const w=desk.fs.writeFile;desk.fs.writeFile=async(f,...a)=>{if(window.__full&&/data\\.json\\.tmp$/.test(f))throw Error('ENOSPC: no space left on device, write');return w(f,...a)};window.__full=true;return 1})()`);
+  for(let i=0;i<5;i++){await p.hopp(61*MIN);await p.i('notepad',1.2)}const v=()=>p.e(`(store.varsler||[]).filter(v=>['kopi','lagre'].includes(v.id)).map(v=>[v.id,v.T,v.s])`),L=await v();
+  ok('full C: bare varselet om tallene, ikke at kopistedene svikter',L.length===1&&L[0][0]==='lagre'&&!p.q.T.length,L);ok('full C: meldingen i hjørnet kommer én gang, ikke hvert minutt',(await p.e('__s')).length===1,await p.e('__s'));
+  await p.e('save(),1');await p.vent();ok('men et valg du gjør selv, får svar',(await p.e('__s')).length===2,await p.e('__s'));
+  await p.inn();ok('og stedet sier hvorfor',/Your numbers couldn’t be saved first/.test(await p.kort(0).textContent()),await p.kort(0).textContent());
+  await p.evaluate(()=>{window.__full=false});await p.hopp(61*MIN);await p.i('notepad',1.2);ok('plass igjen: begge får kopien av seg selv, og varselet er borte',p.filer(0)===G&&p.filer(1)===G&&!(await v()).length,[p.filer(0),p.filer(1),await v()]);
+  ok('en mappe MAYA ikke lenger har lov til å bruke, må velges på nytt',await p.e(`grunn(Error('EINVAL: disk'))`)==='choose this folder again.');await p.context().close()},
 async()=>{ // Aldri mens et spill er i gang, og begge rett etterpå.
   const p=await apne(lokal(G+'T20:00:00'));await p.i('valheim',3);ok('ingen kopier under et spill',!p.q.T.length,p.q.T);await p.i('notepad',1);ok('begge rett etterpå',p.filer(0)===G&&p.filer(1)===G);await p.context().close()},
 async()=>{ // Skadede valg i dataene.

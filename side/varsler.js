@@ -77,7 +77,7 @@ function varselSjekk(){
   if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));if(ny)varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=o.s}
   // Økten kan fortsette etter en liten pause. Da følger tiden med i raden.
   else if(o)varselTekst('rekord'+o.s,`${dur(o.m)} of ${vis(o.n)}`);
-  cup();const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won League`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
+  cup();const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the league`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}
   // Små disker, som minnepinner, er ikke med.
   for(const[n,fri,alt]of info?.disks||[]){const id='disk'+n;if(alt>=100&&fri<DISKGB){if(!(store.varsler||[]).some(v=>v.id===id)&&M[id]!==key(Date.now())){M[id]=key(Date.now());varsle('disk',{id,T:`Disk ${n} is almost full`,s:`${nf(fri)} GB left`,k:['See your games','spillene']})}else varselTekst(id,`${nf(fri)} GB left`)}else if(fri>=DISKGB+2){varselBorte(x=>x===id);delete M[id]}}
   // En disk som er tatt ut, er ikke lenger noe å gjøre noe med.

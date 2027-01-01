@@ -30,4 +30,8 @@ for(const w of[1400,1000,420]){
   if(w>600){await p.locator('.urn button').nth(2).hover();await p.waitForTimeout(200);ok('raden lyser også når musa er på navnet ved '+w,await p.evaluate(()=>{const e=document.querySelectorAll('.urw')[2],a=e.querySelector('.ur');return getComputedStyle(a).backgroundColor!=='rgba(0, 0, 0, 0)'}))}
   await p.context().close()}
 }
+{ // Your week: boksen med øktene kommer og går som de andre boksene ved en knapp
+ const p=await apne('uka',1400);await p.locator('[data-do=ukesteg][data-id="-1"]').click();await p.waitForTimeout(600);await p.evaluate(()=>{const A=Element.prototype.animate;window.__AL=[];Element.prototype.animate=function(k,o){window.__AL.push([typeof this.className==='string'?this.className:'',o&&o.duration,Object.keys(k[0]).join()]);return A.call(this,k,o)}});
+ const al=async f=>{await p.evaluate(()=>window.__AL.length=0);await f();await p.waitForTimeout(350);return(await p.evaluate(()=>window.__AL)).filter(x=>/ukp/.test(x[0])).map(x=>x[0].includes('glut')?'ut':'inn').sort().join()},d=p.locator('[data-do=ukdag]');
+ const a=await al(()=>d.nth(0).click()),c=await al(()=>d.nth(5).click()),e=await al(()=>p.keyboard.press('Escape'));ok('boksen glir inn, bytter og toner ut',a==='inn'&&c==='inn,ut'&&e==='ut'&&!await p.locator('.ukp').count(),[a,c,e]);await p.context().close()}
 ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0)})();

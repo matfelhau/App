@@ -216,7 +216,8 @@ function gqFold(sel,nk,gjor,rest){
   const F=glRolig()?null:new Map(glAlle(sel).map(e=>[nk(e),[e.offsetHeight,e]]));gjor();if(!F)return;
   for(const[e,h]of glAlle(sel).map(e=>[e,e.offsetHeight])){
     const[f,g]=F.get(nk(e))||[];if(!f||Math.abs(f-h)<1)continue;const B=f>h?rest(g):[],clipPath='inset(0 -12px)';for(const b of B){b.inert=true;b.setAttribute('aria-hidden','true');e.append(b)}
-    glSpill(e,[{height:f+'px',clipPath},{height:h+'px',clipPath}],{duration:280,easing:GLSTOR}).finished.finally(()=>B.forEach(b=>b.remove()));
+    // Høyden holdes til radene er borte. Ellers er raden høy igjen i ett bilde på slutten, og alt under rykker til.
+    const A=glSpill(e,[{height:f+'px',clipPath},{height:h+'px',clipPath}],{duration:280,easing:GLSTOR,fill:'forwards'});A.finished.catch(()=>{}).then(()=>{for(const b of B)b.remove();A.cancel()});
   }
 }
 const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
