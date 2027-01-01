@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T11:58:04Z",
+ "updated": "2027-01-01T12:03:54Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Cut-off text and moving buttons are fixed, and with the test team",
-   "updated": "2027-01-01T11:12:21Z",
+   "doing": "Three outdated checks are fixed, and with the test team",
+   "updated": "2027-01-01T12:03:54Z",
    "log": [
+    [
+     "waiting",
+     "Cut-off text and moving buttons are fixed, and with the test team",
+     "2027-01-01T11:12:21Z"
+    ],
     [
      "waiting",
      "Energy and new days in gacha games are approved for 0.213.0",
@@ -112,11 +117,6 @@
      "working",
      "Going through every page and fixing small things",
      "2027-01-01T03:51:15Z"
-    ],
-    [
-     "waiting",
-     "Keyboard hint fix is with testing",
-     "2027-01-01T02:09:31Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
