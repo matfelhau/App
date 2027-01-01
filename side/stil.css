@@ -1654,6 +1654,8 @@ button.mvr{width:100%;text-align:left}button.mvr[aria-pressed=true]{--radf:color
 @media(max-width:700px){.rgx{padding:20px 14px 0}.rgk{flex-wrap:wrap}.rgto{grid-template-columns:minmax(0,1fr);gap:10px}.rgn li>div:first-child{gap:12px;padding-left:12px}.rge{padding:0 14px 14px}.rgc{flex-wrap:wrap}}
 /* Fanene deler plassen likt i alle visningene på en side: knappene har den samme bredden (--shk) også når en visning har få eller ingen. */
 @media(min-width:601px){#head.medf.holdk>.ctl{min-width:var(--shk);justify-content:flex-end}#head.medf.holdk:not(.trang3)>.ctl:empty{display:flex}#head.medf.trang3:has(>.ctl:not(:empty)){flex-wrap:wrap!important;row-gap:0}#head.medf.trang3>.ctl{justify-content:flex-start}#head.medf.trang3>.ctl{order:3;flex:1 1 100%!important;margin:0;padding-bottom:12px}}
+/* Står knappene på linjen under fanene, følger streken teksten i fanen. Ellers ligger den helt nede på knappene. */
+#head.medf.trang3:has(>.ctl:not(:empty)) .fnr button{height:51px;margin-top:16px}@media(max-width:600px){#head.medf:has(>.ctl:not(:empty)) .fnr button{height:51px;margin-top:16px}}
 .skp>.uten{display:grid;place-items:center;background:color-mix(in srgb,var(--t) 34%,var(--card))}.skp .stor{width:46%;height:auto;aspect-ratio:1;max-width:64px;border-radius:var(--d-hjorne)}.skp:has(.uten){opacity:1}
 @media(max-width:800px){.skr>.sbk>.sbnr{gap:3px}.skr>.sbk>.sbnr:not(.kun):has(svg.i~svg.i) svg.i{display:block;width:10px;height:10px}}
 .arbn{position:relative;height:clamp(384px,33vw,560px);overflow:hidden;isolation:isolate;color-scheme:dark;color:#fff;background:var(--k,#15131c);--mid:#ffffffe0}#view .arbn{margin-top:0;padding:0;border-top:0}
