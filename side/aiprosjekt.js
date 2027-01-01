@@ -50,7 +50,7 @@ const aprEr=p=>!!p.w&&(aprS(p.w).p===1||p.O.length>=APRCHATS||(p.m||0)>=APRMIN||
 function aprStatus(){
   const S=new Map,pluss=(w,k)=>{const s=S.get(w)||{vent:0,jobb:0};s[k]++;S.set(w,s)};
   for(const r of AINAA?.L||[]){if(ayFast(r))continue;const k=aiVenter(r)?'vent':aiKol(r);if(k==='vent'||k==='jobb')pluss(aiW2(r.id)||'',k)}
-  if(page==='ai')setTimeout(atHent);if(atMed())for(const x of ATL||[]){const nå=Date.now();if(atFersk(nå,x[4]?.du,ATGML))pluss(aprMayaW(),'vent');else if(x[1]==='working'&&x[3]<=nå&&nå-x[3]<=ATGML)pluss(aprMayaW(),'jobb')}
+  if(page==='ai')setTimeout(atHent);if(atMed())for(const x of ATL||[]){const nå=Date.now();if(atVenter(x,nå))pluss(aprMayaW(),'vent');else if(x[1]==='working'&&x[3]<=nå&&nå-x[3]<=ATGML)pluss(aprMayaW(),'jobb')}
   return S;
 }
 const aprMaya=()=>({w:APRMAYA,O:[],e:0,m:null});
