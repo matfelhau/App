@@ -79,3 +79,4 @@ const add=L=>L.reduce((s,x)=>s+x,0),timer=(x=0)=>[x,...Array(23).fill(0)];
   a.equal(d.a.A,13);a.deepEqual(d.h.slice(0,2),[6,7]);a.deepEqual(d.t.A,{0:6,1:7});
   R.trekk('A',t,t+10*m,12,[]);a.equal(d.a.A,1)
 }
+console.log('1 ok 0 feil');

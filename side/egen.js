@@ -48,7 +48,7 @@ function egenSide(){
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
   `<section><div class="egc">${eBrikker(eg)}${eg.n.length<EMAKS?eLegg([...eg.n,...(eg.an||[])],folg):''}</div>
   <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}${valg('Lines','mk',[['','Games'],['1','Tags']])}${valg('Split by','de',[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']])}</div>
-  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s'})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
+  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s',naa:eg.p!=='d'&&eg.v!=='s'})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
 }
 const eLegg=(U,folg)=>`<span class="bt sel medspill">${ic('plus')}<select id="gadd" aria-label="Add game or program"><button><selectedcontent></selectedcontent></button><option value="" hidden selected>Add game or program</option>${folg.map(n=>`<option value="${esc(n)}">${esc(EFOLG[n])}</option>`).join('')}${hvSpillene(U)}${hvAndre(U)}</select>${ic('chevron-down')}</span>`;
 function lagreGraf(){

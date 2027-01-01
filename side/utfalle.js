@@ -50,13 +50,18 @@ function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];f
 // En endring på under en prosent fyller ikke hele høyden, så «Same as yesterday» ser ikke ut som et fall.
 const ufStreng=(P,kl)=>{const lo0=Math.min(...P),hi=Math.max(...P),d=Math.max(hi-lo0,Math.abs(hi)*.01)||1,lo=(lo0+hi-d)/2,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo0?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
 const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1e6,2e6,3e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9];
+// Fem steder på veien: de to siste, der du er, og de to neste. Streken går dit du er kommet, og like langt mellom hvert sted.
+function ufVeien(P,km,i){
+  const fra=Math.max(0,Math.min(i-2,P.length-5)),Q=P.slice(fra,fra+5),n=Math.max(1,Q.length-1),j=Math.max(0,Q.findLastIndex(q=>q[1]<=km+1e-9)),neste=Q[j+1],del=neste?Math.min(1,(km-Q[j][1])/Math.max(1,neste[1]-Q[j][1])):0;
+  return`<div class="ufve"><u style="width:${((j+del)/n*100).toFixed(1)}%"></u>${Q.map(([t,q],k)=>`<span class="${q<=km+1e-9?'vaert':''}" style="left:${k/n*100}%"><i></i><b>${esc(t)}</b></span>`).join('')}</div>`;
+}
 const UFRAD={
   boss:bossRad,
   krig:krigRad,
   norge(){
     const{V,m}=veVei();if(!V.length||m<=0)return{tt:'Not started yet',tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
     const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6);
-    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:'',...(n[1]-r.km<=1e-6?{neste:'Journey complete',pst:100}:{neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100})}},
+    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:ufVeien(r.P,r.km,i),...(n[1]-r.km<=1e-6?{neste:'Journey complete',pst:100}:{neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100})}},
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ktEgen(K,g));if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
     // De som stiger mest, står først. Stiger færre enn tre, kommer de dyreste etter.

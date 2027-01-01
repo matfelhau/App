@@ -27,8 +27,9 @@ function kabgArt(a){
   if(!a)return[];const S=Array.isArray(a.sett)?a.sett.filter(Array.isArray):[],T=[['hp','Max HP'],['atk','ATK'],['def','DEF'],['em','Elemental Mastery']].filter(([f])=>a[f]>0);
   return S.length||T.length?[{id:'relics',navn:'Artifacts',rader:[],eget:()=>`${kabgSett(S,'gi')}${T.length?`<dl class="kabgn">${T.map(([f,n])=>`<div><dt>${n}</dt><dd>+${nf(a[f])}</dd></div>`).join('')}</dl>`:''}`}]:[];
 }
+// Affinitive Eidolon står for seg, aldri som E7, og bare når den er lest som tatt i bruk.
 function kabgGrupper(x){
-  const b=x.bygg,G=[];if(!b)return G;const k=b.karakter,v=b.vaapen,t=b.talenter,c=b.constellation?.v,T=[...(Number.isFinite(k?.niva)?[['niva','Level',k.niva,'tall']]:[]),...(Number.isInteger(c)?[['stjerner','Eidolon',c,'tall']]:[]),...KABGTALL.filter(([f])=>Number.isFinite(k?.[f])).map(([f,n,s='tall'])=>[f,n,k[f],s])];
+  const b=x.bygg,G=[];if(!b)return G;const k=b.karakter,v=b.vaapen,t=b.talenter,c=b.constellation?.v,T=[...(Number.isFinite(k?.niva)?[['niva','Level',k.niva,'tall']]:[]),...(Number.isInteger(c)?[['stjerner','Eidolon',c,'tall']]:[]),...(b.affinitiv?.v===1?[['affinitiv','Affinitive Eidolon','Active','tall']]:[]),...KABGTALL.filter(([f])=>Number.isFinite(k?.[f])).map(([f,n,s='tall'])=>[f,n,k[f],s])];
   if(T.length)G.push({id:'naa',navn:'Stats',stor:true,kilde:'From your recordings',rader:T.map(([id,navn,v,f])=>({id,navn,v,f}))});
   if(v?.navn)G.push(kabgTing('Light cone',v.navn,[`Level ${v.niva}`,`Superimposition ${v.rang}`],'sr|lys|'+kabgBokst(v.navn)));
   if(Array.isArray(t?.nivaer))G.push(kabgTrekk('Traces',t.nivaer.slice(0,4).map((n,i)=>[KABGTREKK[i][0],n,`sr|trekk|${x.id} ${KABGTREKK[i][1]}`])));

@@ -1,5 +1,38 @@
 [
  {
+  "v": "0.210.0",
+  "d": "2027-01-01T05:41Z",
+  "n": [
+   "AI projects: pick Claude or Codex as the boss of a project. The boss reads the answer when a chat is done and sends the next task, and you’re only asked when you’re needed. It’s off until you choose a boss",
+   "AI projects: a new Team tab shows everyone at work in a wheel, a circle or a tree",
+   "Cards: see your six best cards from 2026 until 7 January",
+   "Next: tick off dailies right on the page",
+   "Arcade: a picture of the boss, and five places on the road in World"
+  ],
+  "r": [
+   "Graphs show a week or a month that isn’t over as a dotted line",
+   "Library: Finished and Not installed have a full row each",
+   "Next: Coming up is at the bottom",
+   "The top of the page for a game you follow no longer runs out of space"
+  ]
+ },
+ {
+  "v": "0.209.0",
+  "d": "2027-01-01T04:28Z",
+  "n": [
+   "New chat: pick Both to ask Claude and Codex at once. You see the two answers next to each other and go on with one",
+   "Answer a question from Claude or Codex right from the Windows notification",
+   "Honkai: Star Rail: MAYA reads the Affinitive Eidolon and shows it on the page for the character"
+  ],
+  "r": [
+   "An AI chat that has stopped no longer asks for your attention. Choose what you hear about in Settings, Notifications",
+   "A question you answer in the Claude Code window goes away in MAYA too",
+   "Compare: the tabs stay in place when you change month",
+   "Dates show the year only when they are far away",
+   "Cards, Frames: the pin no longer covers the name"
+  ]
+ },
+ {
   "v": "0.208.0",
   "d": "2027-01-01T03:47Z",
   "n": [
