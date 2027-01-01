@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T22:26:04Z",
+ "updated": "2027-01-01T22:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -244,10 +244,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting to measure the speed of the next version",
-   "updated": "2027-01-01T22:10:11Z",
+   "status": "working",
+   "doing": "Measuring the speed of every page in the next version",
+   "updated": "2027-01-01T22:51:20Z",
    "log": [
+    [
+     "waiting",
+     "Waiting to measure the speed of the next version",
+     "2027-01-01T22:10:11Z"
+    ],
     [
      "working",
      "Checking how approvals work in the coding assistants",
@@ -292,11 +297,6 @@
      "working",
      "Counting clicks and checking error messages on every page",
      "2027-01-01T20:32:51Z"
-    ],
-    [
-     "working",
-     "Checking daily reset times for the smaller gacha games",
-     "2027-01-01T20:28:44Z"
     ]
    ]
   },
