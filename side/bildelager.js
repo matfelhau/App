@@ -52,6 +52,7 @@ const bilFast=()=>new Set([...(store.slipp||[]),...Object.values(store.koi||{})]
 // Bildet fra sist, til det er lest på nytt. Hvert bilde merkes som brukt én gang i hver økt.
 function bilFra(k){const i=BILI.get(k),x=BILX.get(k);if(i&&!bilBrukt.has(k)){bilBrukt.add(k);if(x){x[1]=Date.now();bilEndret=true;bilSnart()}}return i||null}
 // Har bildet ligget her i mindre enn en uke, vises det uten å spørre på nytt. Spørres det en gang til i samme økt, er det fordi noen ba om et nytt.
-const bilFersk=k=>BILPAKK.test(k)&&!bilBrukt.has(k)&&!!BILX.get(k)?.[3]&&alderNaa(BILX.get(k)[2])<BILUKE;
+// Det gjelder også de store ikonene fra programfilene, ellers ble filen til hvert eneste spill åpnet på nytt ved hver start.
+const bilFersk=k=>/^(steam|staa|vare|epic|app|stor):/.test(k)&&!bilBrukt.has(k)&&!!BILX.get(k)?.[3]&&alderNaa(BILX.get(k)[2])<BILUKE;
 // Svaret er det samme bildet som ligger her fra før. Da byttes ingenting, og det går en uke til neste gang.
 function bilLikt(k,u){const x=BILX.get(k);if(!x)return false;const lik=x[3]?x[3]===bilMerke(u):BILI.get(k)?.src===u;if(lik&&!x[3]&&u.length>=6e4&&BILPAKK.test(k)){bilGjem(k,u);return true}if(lik){x[2]=Date.now();x[3]=bilMerke(u);bilEndret=true;bilSnart()}return lik}

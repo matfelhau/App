@@ -13,7 +13,7 @@ function tegnKolonner(){
   const app=$('app'),her=tkHer(),del=tkDel();if(del)tkSist=del;const k=tkSist,smal=innerWidth<TKMINST,S=tkSider(k),v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length;
   const spilt=page==='spill'&&sideNavn&&undSpill();
   app.toggleAttribute('data-smal',smal);
-  const foer=$('skinne').querySelector('[aria-current]'),fraId=foer?.dataset.id,fraY=foer?tkY(foer):0;
+  const foer=$('skinne').querySelector('[aria-current]'),fraId=foer?.dataset.id,fraY=foer&&fraId!==del?tkY(foer):0; // måles bare når delen byttes, for målingen får nettleseren til å regne ut hele siden
   menySett($('skinne'),TKDELER.map(([d,n,i])=>`<button data-do="tkdel" data-id="${d}" data-nk="d-${d}" ${d===del?'aria-current="true"':''}>${ic(i)}<span>${n}</span>${d==='ai'&&v?`<em data-tip="${v} ${v===1?'session waits':'sessions wait'} for you">${v}</em>`:d==='ai'?gnPrikk(gnSaker(),'New issues'):d==='spille'?gkfMerke('events','wishlist'):''}</button>${smal&&d===k&&S.length>1?`<div class="tkn">${S.map(([p,n])=>`<a href="#${p}" data-nk="${p}" ${her===p?'aria-current="page"':''}>${({Achievements:'Achieve&shy;ments',Performance:'Perfor&shy;mance'})[n]||n}${gkfMerke(p)}</a>`).join('')}</div>`:''}`).join(''));
   tkGli(fraId,fraY);
   menySett($('delnavn'),esc(TKDELER.find(d=>d[0]===k)[1]));
