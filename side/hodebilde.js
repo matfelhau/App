@@ -15,7 +15,7 @@ function hodeLinje({x,G,o}){
 // Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){
   const e=$('head'),H=page==='oversikt'?hodeSpill():null;const kort=!!H&&!H.G&&oktKortet(H.o);e.classList.toggle('hbi',!!H);e.classList.toggle('hbk',kort);e.classList.toggle('hbs',!!H?.G);
-  if(!H){e.style.removeProperty('--t');return}
+  if(!H){e.style.removeProperty('--t');return bliTilbake()}
   VIST.set(H.x.id,H.x);e.style.setProperty('--t',spillTone(H.x));
-  e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');if(!kort)e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);
+  e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');if(!kort)e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);bliTilbake();
 }
