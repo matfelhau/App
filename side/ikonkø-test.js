@@ -7,7 +7,7 @@ async function prøv(før,ny){
   const kø=[],sett=[],kall=[],N=Array.from({length:8},(_,i)=>String(i));
   const h={own:true,demo:false,loaded:true,playing:()=>spill,store:{days:{}},key:String,dayAt:i=>i,
     samling:()=>N.map(n=>({n})),ico:n=>sett.push(n),catOf:()=>'Annet',setTimeout:f=>kø.push(f),clearTimeout(){},soft(){},
-    localStorage:{getItem:()=>JSON.stringify({v:1,L:[['steamikon:1',før]]}),setItem(){}},ICO:new Map,
+    localStorage:{getItem:()=>JSON.stringify({v:1,L:[['steamikon:1',før]]}),setItem(){}},ICO:new Map,bilIkoner(){},kxlVarm(){},
     Image:class{async decode(){if(this.src!==ok)throw Error('uleselig')}},
     desk:{fs:{async readFile(k){kall.push(k);return k==='steamikon:1'?ny:ok}}},
     ikKilder:()=>['steamikon:1','startikon:Test']};

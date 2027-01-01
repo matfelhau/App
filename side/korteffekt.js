@@ -64,10 +64,10 @@ function kxVis(e){if(e.kxt){clearTimeout(e.kxt);e.kxt=0;e.style.filter=''}}
 function kxSkjul(e){if(e.kxt||kxStille()||kxGitt())return;e.style.filter=KXTOM;e.kxt=setTimeout(()=>kxVis(e),6e3)}
 // Om kortet får effekten når det er tegnet.
 const kxKan=x=>!x.ramme&&!skjultSpill(x.n)&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
-// Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang.
-function kxFest(e,x,W,naa){
-  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&(q?.[2]||kortVenter(x.n)))kxSkjul(e);return e}
-  e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:false};e.classList.add('kx');if(naa)kxTegn(e,{naa:true});else if(!(W>600&&!kxStille()&&kxP[r]?.ok&&kxTegn(e)))kxSkjul(e);kxSnart();return e;
+// Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang. lagret er satt når kortet fra sist vises (kortlager.js): true når det er likt det nye, false når det nye skal tegnes.
+function kxFest(e,x,W,naa,lagret){
+  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&lagret===undefined&&(q?.[2]||kortVenter(x.n)))kxSkjul(e);return e}
+  e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:lagret===true,fra:lagret!==undefined};e.classList.add('kx');if(lagret)return e;if(naa){if(kxTegn(e,{naa:true}))kxlGjem(e)}else if(lagret===undefined&&(!(W>600&&!kxStille()&&kxP[r]?.ok&&kxTegn(e))))kxSkjul(e);kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */
 // Mens siden rulles, tegnes ingenting, så rullingen ikke hakker.
@@ -75,7 +75,7 @@ const kxSnart=(ms=0)=>{if(kxSok)return;kxSok=setTimeout(()=>requestAnimationFram
 function kxSe(){
   if(kxStille())return;if(kxGitt()){for(const e of document.querySelectorAll('canvas.kx'))kxVis(e);if(kxFeil===3)kxSnart(6e4);return}if(performance.now()-kxRull<120)return kxSnart(60);const t0=performance.now();let mer=0;
   const L=[...document.querySelectorAll('canvas.kx')].filter(e=>e.kx&&!e.kx.ferdig).map(e=>[e,e.getBoundingClientRect()]).filter(([,r])=>r.width&&r.bottom>-1200&&r.top<innerHeight+1200).sort((a,b)=>Math.abs(a[1].top)-Math.abs(b[1].top));
-  for(const[e]of L){if(performance.now()-t0>4){mer=1;break}if(!kxTegn(e))mer=50}
+  for(const[e]of L){if(performance.now()-t0>4){mer=1;break}if(kxTegn(e))kxlGjem(e);else mer=50}
   if(L.length)kxHold();if(mer&&!kxGitt())kxSnart(mer);kxLever();
 }
 /* ---------- Det levende kortet ---------- */
