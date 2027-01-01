@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T07:42:25Z",
+ "updated": "2027-01-01T07:43:40Z",
  "teams": [
   {
    "id": "development",
@@ -184,10 +184,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing five new ideas",
-   "updated": "2027-01-01T07:36:16Z",
+   "status": "waiting",
+   "doing": "Six new ideas are ready for yes or no",
+   "updated": "2027-01-01T07:43:39Z",
    "log": [
+    [
+     "working",
+     "Drawing five new ideas",
+     "2027-01-01T07:36:16Z"
+    ],
     [
      "idle",
      "Boss limits and songs on clips go to building",
@@ -232,11 +237,6 @@
      "waiting",
      "A new sketch for news from Grok is ready",
      "2027-01-01T04:45:06Z"
-    ],
-    [
-     "idle",
-     "Circle, Wheel and Tree are chosen for the AI team",
-     "2027-01-01T04:20:49Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
