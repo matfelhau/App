@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T01:36:00Z",
+ "updated": "2027-01-01T01:44:04Z",
  "teams": [
   {
    "id": "development",
@@ -602,11 +602,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "idle",
-   "doing": "Read seven versions of MAYA together and sent the fixes",
-   "updated": "2026-12-31T09:12:41Z",
-   "next": "The next review when it is ready",
+   "status": "waiting",
+   "doing": "A new round of reviews and tests is ready for Codex",
+   "updated": "2027-01-01T01:44:03Z",
+   "next": "Checking what Codex finds",
    "log": [
+    [
+     "idle",
+     "Read seven versions of MAYA together and sent the fixes",
+     "2026-12-31T09:12:41Z"
+    ],
     [
      "working",
      "Reading today's seven versions of MAYA together",
@@ -651,11 +656,6 @@
      "working",
      "Reviewing what the MAYA page is allowed to do",
      "2026-12-30T12:51:29Z"
-    ],
-    [
-     "idle",
-     "The review of how MAYA updates itself is done",
-     "2026-12-30T12:23:41Z"
     ]
    ]
   },
