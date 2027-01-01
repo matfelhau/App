@@ -2,7 +2,7 @@
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
 // p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er endringene, [tid, tallene som endret seg, slik de var før]. Hentet etter hver økt gir det tallene før og etter.
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
-let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
+let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prLesefeil=false,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det. Er det avinstallert, huskes id-en sammen med tiden (bid). To spill med samme navn er ett spill i MAYA, med hver sin id.
 const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[];
@@ -27,14 +27,17 @@ async function prLes(){
   if(!gjelder())return;
   try{d=await lesEgenFil(PRFIL())}catch(e){
     if(!gjelder())return;
-    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);return
+    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);if(!prLesefeil){prLesefeil=true;if(page==='prest')soft()}return
   }
   if(!gjelder())return;
-  PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
+  prLesefeil=false;PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
-const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+// Svaret er feilen hvis filen ikke ble skrevet. Vanlig lagring prøver igjen neste gang, men sletting må vite det.
+// Mens mange spill hentes etter hverandre, skrives filen høyst hvert halve minutt (prSpar), og alltid til slutt.
+let prSpar=false,prSkrevet=0,prUskrevet=false;
+const prSkriv=()=>{if(prSpar&&Date.now()-prSkrevet<3e4&&Date.now()>=prSkrevet){prUskrevet=true;return prFilKo}prUskrevet=false;prSkrevet=Date.now();return prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).then(()=>null,e=>{console.warn(e);return e})},prSkrivRest=()=>{prSpar=false;if(prUskrevet)prSkriv()};
 // Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran. prVei er dem som er på vei.
 const prVei=new Set;
 const prHent=id=>(prVei.add(id),prKo=prKo.then(async()=>{
@@ -117,7 +120,7 @@ const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','Aft
 // Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
 async function prSlaaPaa(v=''){
   try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
-    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
+    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill().catch(()=>{});draw();say('Your achievements show up on the page for each Steam game.')}
   catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
 }
 document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;dekSteam(false);draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
@@ -140,5 +143,7 @@ function prIkonNeste(){
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.decoding='sync';i.src=PRI.get(e.dataset.pri).src;e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
-const prNullstill=()=>{prRunde++;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
+const prNullstill=()=>{prRunde++;prSpar=false;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return slettFerdig(prSkriv)};
+// Tømmer en egen fil. Er den låst, prøves det tre ganger til med en gang, og så hvert halve minutt så lenge MAYA er åpen. Kaster når den ikke er tømt ennå.
+const slettFerdig=async skriv=>{let e=await skriv();for(let i=0;e&&i<3;i++){await new Promise(r=>setTimeout(r,250));e=await skriv()}if(e){const igjen=()=>setTimeout(async()=>{if(await skriv())igjen()},3e4);igjen();throw e}};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};

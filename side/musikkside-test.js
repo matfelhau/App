@@ -3,7 +3,7 @@ const fs=require('fs'),les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),før=(t,s)
 // #57: Kjør de samme funksjonene som Music, artistsiden og AI på en liten, lokal tidslinje.
 {
   const assert=require('node:assert/strict'),del=(fil,a,b)=>{const t=les(fil),i=t.indexOf(a),j=t.indexOf(b,i);assert(i>=0&&j>i);return t.slice(i,j)};
-  const kode=del('logg.js','function loggSlaaI','// Øktene i Claude')+del('musai.js','const maKutt=','/* ---------- På fanen')+del('musikkside.js','/* ---------- Hva du gjorde imens','/* ---------- Byggeklosser');
+  const kode='const MSDEL=new WeakMap;'+del('logg.js','function loggSlaaI','// Øktene i Claude')+del('musai.js','const maKutt=','/* ---------- På fanen')+del('musikkside.js','/* ---------- Hva du gjorde imens','/* ---------- Byggeklosser');
   const lag=new Function('store','key','from','dayAt','lyDag','catOf','add','saving',kode+';return {msImens,maSpill,maRegn}');
   for(const dato of ['2026-03-29','2026-10-25','2026-12-31']){
     const datoFor=k=>{const d=new Date(dato+'T00:00:00');d.setDate(d.getDate()-k);return d},key=t=>new Date(t).toDateString(),fra=k=>new Date(k),dag=key(datoFor(0)),neste=key(datoFor(-1)),t=+new Date(dato+'T12:00:00')/1e3;
