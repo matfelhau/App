@@ -14,12 +14,13 @@ function renskPlan(s){
 const koBytt=()=>`<section class="okv2"><div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],...(stPaa()||koVis==='live'?[['live','Live']]:[])].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div></section>`;
 const kalVises=k=>!(store.kalskjul||[]).includes(k);
 // Det som skjer på hver dag. Bare det som er kjent: slipp med eksakt dag, siste dag for gratisspill og battle pass, og nye kort.
+const kalSlipp=()=>(store.slipp||[]).filter(x=>!skjultNavnX(x));
 function kalHendelser(fra,til){
   const H=new Map,inn=(d,x)=>{if(d>=fra&&d<=til)H.set(d,[...(H.get(d)||[]),x])};
-  if(kalVises('slipp'))for(const x of store.slipp||[])if(x.d.length===10)inn(x.d,{k:'s',t:x.n,u:erUte(x)?'Came out':'Comes out',l:`${x.n} ${erUte(x)?'came out':'comes out'}`,n:x.n,x});
-  if(kalVises('gratis'))for(const x of demo?GRATISPROVE():GRATIS||[])if(x.d&&!gratisNei(x))inn(x.d,{k:'g',t:`Last day: ${x.n}`,u:`Last day on ${x.b}`,l:`Last day to get ${x.n} for free on ${x.b}`,n:x.n});
+  if(kalVises('slipp'))for(const x of kalSlipp())if(x.d.length===10)inn(x.d,{k:'s',t:x.n,u:erUte(x)?'Came out':'Comes out',l:`${x.n} ${erUte(x)?'came out':'comes out'}`,n:x.n,x});
+  if(kalVises('gratis'))for(const x of demo?GRATISPROVE():GRATIS||[])if(x.d&&!gratisNei(x)&&!skjultNavnX(x))inn(x.d,{k:'g',t:`Last day: ${x.n}`,u:`Last day on ${x.b}`,l:`Last day to get ${x.n} for free on ${x.b}`,n:x.n});
   if(kalVises('kort')){
-    for(const p of passer())inn(p.slutt,{k:'k',t:`${vis(p.n)} pass ends`,l:`The battle pass in ${vis(p.n)}${p.s?`, ${p.s},`:''} ends`,n:p.n});
+    for(const p of passer())if(!skjultSpill(p.n))inn(p.slutt,{k:'k',t:`${vis(p.n)} pass ends`,l:`The battle pass in ${vis(p.n)}${p.s?`, ${p.s},`:''} ends`,n:p.n});
     for(let ym=fra.slice(0,7);ym<=til.slice(0,7);ym=mNeste(ym)){if(ym>=MND0)inn(ym+'-01',{k:'k',t:`${mNavn(ym)} card`,l:`A new month card: ${mRegel(ym)[0].toLowerCase()}`});if(ym.endsWith('-01')&&+ym.slice(0,4)>=2027)inn(ym+'-01',{k:'k',t:`${ym.slice(0,4)} cards`,l:`A new series of cards for ${ym.slice(0,4)}`})}
   }
   if(kalVises('plan')){const s=kalSkjult();for(const k in store.spilldag||{})for(const n of planSynlig(k,s))inn(k,{k:'p',t:vis(n),n})}
@@ -29,7 +30,7 @@ const kalMnd=()=>{const n=new Date;return new Date(n.getFullYear(),n.getMonth()+
 function kalSide(){
   const M=kalMnd(),ym=key(M).slice(0,7),før=(M.getDay()+6)%7,ant=new Date(M.getFullYear(),M.getMonth()+1,0).getDate(),uker=Math.ceil((før+ant)/7),D=Array.from({length:uker*7},(_,i)=>key(new Date(M.getFullYear(),M.getMonth(),1-før+i))),idag=key(Date.now()),H=kalHendelser(D[0],D.at(-1)),tid=kalVises('tid'),vanlig=store.kalvanlig&&kanVanlig(),sq=kalSokt(),ST=new Set(sq?kalTreff().map(t=>t.k):[]);
   if(!D.includes(kalDag))kalDag=D.includes(idag)?idag:ym+'-01';const sum=k=>k>idag?0:mins(-until(k),'c:Spill');
-  const ute=(store.slipp||[]).filter(x=>x.d.length!==10&&kalVises('slipp')).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1]));
+  const ute=kalSlipp().filter(x=>x.d.length!==10&&kalVises('slipp')).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1]));
   return`<section>${`<div class="t kato"><div class="kan"><h2 aria-live="polite">${fmt(M,{month:'long',year:'numeric'})}</h2><button class="bt ikon liten" data-do="kalsteg" data-id="-1" aria-label="Month before" title="Month before">${ic('chevron-left')}</button><button class="bt ikon liten" data-do="kalsteg" data-id="1" aria-label="Next month" title="Next month">${ic('chevron-right')}</button>${kalSteg?'<button class="bt liten" data-do="kalidag">Today</button>':''}</div><div class="ctl">${kalSokFelt()}<button class="bt" data-do="kalplan" aria-pressed="${kalPlan}">Plan</button></div></div>`}${kalMaaneder()}${planRad()}
 <div class="kru ${sq?'soker':''}" role="group" aria-label="Days">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="m" aria-hidden="true">${d}</span>`).join('')}${D.map(k=>{const E=(H.get(k)||[]).toSorted((a,b)=>(b.k==='s')-(a.k==='s')),m=tid?sum(k):0,vl=vanlig&&k>idag?kalVanlig(k):0;return`<button data-do="kaldag" data-id="${k}" class="${k.slice(0,7)===ym?'':'ute'} ${k===idag?'idag':''} ${sq&&ST.has(k)?'treff':''}" aria-pressed="${k===kalDag}" aria-label="${esc([fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),...E.map(e=>e.k==='p'?e.t+' planned':e.t),m>=1?dur(m)+' played':vl>=1?dur(vl)+' usual':''].filter(Boolean).join(', '))}"><span>${k===idag?'Today':+k.slice(8)}</span>${E.slice(0,2).map(e=>{if(e.k!=='p')return`<em class="kh-${e.k}">${esc(e.k==='g'?e.n:e.t)}${e.u?`<i>${e.u}</i>`:''}</em>`;const x=medNavn(e.n);return`<em class="kh-p ${k<idag&&planSpilt(k,x)<1?'ikke':''}" ${k>=idag?`draggable="true" data-kpl="${esc(x.m||x.n)}" data-fra="${k}"`:''}>${spillIko(x)}<b class="el">${esc(visX(x))}</b></em>`}).join('')}${E.length>2?`<small>+${E.length-2}</small>`:''}${m>=1?`<u>${dur(m)}</u>`:vl>=1?`<u class="m">${dur(vl)} usual</u>`:''}</button>`}).join('')}</div></section>
 <section class="kad">${kalRad(kalDag,H.get(kalDag)||[],sum(kalDag),idag)}</section>${planListe(kalDag,idag)?`<section class="kpr4">${planListe(kalDag,idag)}</section>`:''}${ute.length?`<section>${hdr('No day yet','Games you follow, without an exact date')}<div class="kliste">${ute.map(x=>`<button class="krad" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}"><span><b class="el">${esc(visX(x))}</b><span class="m el">${esc(slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div></section>`:''}`;
@@ -48,7 +49,7 @@ const slippMnd=(x,y)=>{if(x.d.length<7||x.d.slice(0,4)!==String(y))return 0;cons
 function planen(y){
   const nei=(store.plannei?.[y]||[]).map(likt),P=Array(13).fill(null),brukt=new Set,ta=(m,n,h,mer)=>{const x=medNavn(n);P[m]={n,x,h,...mer};navnene(x).forEach(k=>brukt.add(k))},fri=x=>!navnene(x).some(k=>brukt.has(k)||nei.includes(k)),nå=new Date,min=y===nå.getFullYear()?nå.getMonth()+1:1;
   for(const v of planValgte(y))ta(v.m,v.n,'valgt',{i:v.i,l:v.l,fra:v.fra});
-  for(const x of [...(store.slipp||[])].sort((a,b)=>rekke(a.d,b.d))){const m=slippMnd(x,y);if(m&&!P[m]&&fri(medNavn(x.n)))ta(m,x.n,'slipp')}
+  for(const x of kalSlipp().sort((a,b)=>rekke(a.d,b.d))){const m=slippMnd(x,y);if(m&&!P[m]&&fri(medNavn(x.n)))ta(m,x.n,'slipp')}
   // Forslagene er fra køen, høyst tre, og aldri et spill som er ferdig.
   const F=new Set((store.fullfort||[]).flatMap(f=>navnene(medNavn(f.n)))),S=skjulteNavn();let k=0;for(const n of store.ko||[]){if(k===3)break;const x=medNavn(n);if(!fri(x)||navnene(x).some(q=>F.has(q)||S.has(q)))continue;const m=P.findIndex((p,i)=>i>=min&&!p);if(m<0)break;ta(m,n,'forslag');k++}
   return P;

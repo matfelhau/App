@@ -26,7 +26,7 @@ module.exports=d=>{
   const lagre=()=>{try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
   // Et tomt svar fra før 0.142.0 teller ikke, for da ble det lett med feil navn. Trykker du på sangen, letes det på nytt etter noen minutter.
   // m:1 kunne gi treff på deler av et artistnavn. Sjekk disse lenkene igjen, men behold det du limte inn selv.
-  const GRUNDIG=2,kjent=(s,trykk=false)=>{if(s.id)return[s.id];const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length&&(x.eg||x.m!==1)||x.m===GRUNDIG&&Date.now()-x.d<(trykk?6e5:Math.min(MND,2**((x.n||1)-1)*864e5)))?x.i:null};
+  const GRUNDIG=2,kjent=(s,trykk=false)=>{if(s.id)return[s.id];const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length&&(x.eg||x.m!==1)||x.m===GRUNDIG&&x.d<=Date.now()&&Date.now()-x.d<(trykk?6e5:Math.min(MND,2**((x.n||1)-1)*864e5)))?x.i:null};
   // Windows gir ofte bare den første artisten, mens tjenesten vil ha alle. Derfor prøves gjestene fra navnet også, og så navnet uten det som er lagt til.
   function former(s){
     const G=gjestI(s.t),V=[[s.a,s.al,s.t]],k=kort(s.t),først=s.a.split(/\s*(?:,|;|\s&\s)\s*/)[0];if(k!==s.t)V.push([s.a,'',k]);if(G.length){const alle=[s.a,...G].join(', ');V.push([alle,'',s.t],[alle,'',ren(s.t)],[alle,'',k],[s.a,'',ren(s.t)])}
@@ -69,7 +69,7 @@ module.exports=d=>{
   /* ---------- Fra lenke til navn ---------- */
   // Limer du inn sanger fra Spotify, er alt vi får, én lenke per sang. MusicBrainz kjenner en del av dem. Resten finnes oftest blant de mest hørte sangene til de samme artistene og de som ligner, for ListenBrainz vet hvilke lenker de har.
   // Nettsidene og oEmbed til Spotify brukes ikke: vilkårene deres sier at navnene ikke kan samles. Det som ikke finnes, får navnet av Windows når sangen spilles. Navnene ligger i Husk som «id <lenken>»: {v: [sang, artist, album, sekunder] eller null, d: når, n: ganger uten treff}.
-  const SPID=/^[A-Za-z0-9]{22}$/,navnet=id=>husk()['id '+id]?.v||null,lett=id=>{const x=husk()['id '+id];return!!x&&(!!x.v||Date.now()-x.d<Math.min(MND,2**((x.n||1)-1)*864e5))};
+  const SPID=/^[A-Za-z0-9]{22}$/,navnet=id=>husk()['id '+id]?.v||null,lett=id=>{const x=husk()['id '+id];return!!x&&(!!x.v||x.d<=Date.now()&&Date.now()-x.d<Math.min(MND,2**((x.n||1)-1)*864e5))};
   const giNavn=(id,t,a,al='',s=0)=>{const v=[t,a,al].map(x=>tekst(vask(x),200));if(!v[0]||!v[1])return false;husk()['id '+id]={v:[...v,s>0?Math.round(s):0],d:Date.now()};const k=nokkel({t:v[0],a:v[1]});if(!Husk[k]?.i?.length)Husk[k]={i:[id],d:Date.now(),m:GRUNDIG};return true};
   // MusicBrainz er ofte for travel til å svare. Da letes det likevel, ut fra artistene du alt har: først de i spillelistene, så de du hører mest på.
   // navnH er hvorfor det står stille: 'spill' mens et spill er foran, 'nett' når tjenesten ikke svarte. Begge deler fortsetter av seg selv.

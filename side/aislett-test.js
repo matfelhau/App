@@ -1,5 +1,5 @@
 // Sletting av én assistent. Bruk oppdiktede målinger både før og etter slettingen.
-const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,p)=>les(n).split('\n').find(l=>l.startsWith(p)),del=(n,p)=>{const s=les(n),i=s.indexOf(p);return s.slice(i,s.indexOf('\n}',i)+2)};
+const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,p)=>require('./testhjelp.js').setning(les(n),p),del=(n,p)=>require('./testhjelp.js').setning(les(n),p);
 for(const [navn,t,u] of [['Claude','c','x'],['ChatGPT','x','c']]){
   const id=t+'123456abcdef',b=u+'123456abcdef',nå=+new Date(2026,11,26,12),x={a:t,id:id.slice(1),t:nå-6e4,s:nå-12e4,w:'Eksempel'};
   const d={ai:[id,b],ak:{[id]:[t,x.w,x.s,x.t],[b]:[u,'Annet',x.s,x.t]},akt:{[id]:[0,60]}},store={days:{dag:d},sess:[],aifor:{d:{før:structuredClone(d)}}};

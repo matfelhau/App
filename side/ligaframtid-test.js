@@ -1,8 +1,8 @@
 // #185. Bare ukas allerede målte dager og økter skal telle i League.
 const a=require('node:assert/strict'),fs=require('node:fs');
 const les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8').replaceAll('\r\n','\n');
-const rad=(n,start)=>les(n).split('\n').find(s=>s.startsWith(start));
-const del=(n,navn)=>{const s=les(n),i=s.indexOf('function '+navn+'(');return s.slice(i,s.indexOf('\n}',i)+2)};
+const rad=(n,start)=>require('./testhjelp.js').setning(les(n),start);
+const del=(n,navn)=>require('./testhjelp.js').setning(les(n),navn);
 let tid=+new Date('2026-12-31T13:00:00');
 const ons='2026-12-30',tor='2026-12-31',fre='2027-01-01',uke='2026-12-28';
 const from=k=>new Date(k+'T00:00:00'),key=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};

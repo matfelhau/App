@@ -1,5 +1,5 @@
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
-const linje=(n,start)=>les(n).split('\n').find(l=>l.startsWith(start));
+const linje=(n,start)=>require('./testhjelp.js').setning(les(n),start);
 const i='2026-12-31',f='2027-01-01',nå=Date.parse(i+'T12:00:00Z'),dag=864e5;
 const key=t=>new Date(t).toISOString().slice(0,10),until=k=>(Date.parse(k)-Date.parse(i))/dag;
 const store={days:{[i]:{a:{Alfa:10}},[f]:{a:{Alfa:150,Beta:50}}},sess:[{n:'Alfa',m:10,s:nå-600000,e:nå},{n:'Beta',m:50,s:nå+60000,e:nå+3060000}]};

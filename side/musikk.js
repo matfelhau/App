@@ -30,7 +30,7 @@ const musTrykk=k=>desk.fs.writeFile('musikk:',k,'utf8').then(()=>{if(musN==='')s
 const musApen=()=>VINDU.has('spotify')||!!perf?.top?.some(x=>/^spotify$/i.test(x[0])),musIdag=()=>{const a=store.days[key(Date.now())]?.a;return!!a&&has(a,'Spotify')};
 // Den siste sangen du hørte, det siste året. En annen app enn Spotify åpnes i stedet, for bare Spotify kan starte en bestemt sang.
 function musSiste(){
-  for(let b=0;b<400;b++){const k=key(dayAt(b)),L=store.days[k]?.ly?lyDag(k):[];for(let i=L.length-1;i>=0;i--){const x=L[i],s=store.lytt[x.i],ap=s?.[4]||'Spotify';if(!s?.[0]||x.m<5||catOf(ap)===HIDE)continue;return{t:s[0],a:s[1]||'',al:s[3]||'',ap,naar:x.e*1e3,b}}}return null;
+  for(let b=0;b<400;b++){const k=key(dayAt(b)),L=store.days[k]?.ly?lyDag(k):[];for(let i=L.length-1;i>=0;i--){const x=L[i],s=store.lytt[x.opprinnelig],ap=s?.[4]||'Spotify';if(!s?.[0]||x.m<5||catOf(ap)===HIDE)continue;return{t:s[0],a:s[1]||'',al:s[3]||'',ap,naar:x.e*1e3,b}}}return null;
 }
 const musNaar=x=>`Last played ${x.b?x.b===1?'yesterday':jDag(key(x.naar)):klok(x.naar)}`;
 function musStille(maalere,sier){

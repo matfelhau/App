@@ -1,6 +1,6 @@
 // Bruk save og minuttfilen fra siden. Hold igjen oppstartsjobben og filbyttet hver for seg.
 process.env.TZ='Europe/Oslo';
-const fs=require('node:fs'),a=require('node:assert/strict'),crypto=require('node:crypto'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>les(n).split('\n').find(x=>x.startsWith(t));
+const fs=require('node:fs'),a=require('node:assert/strict'),crypto=require('node:crypto'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),rad=(n,t)=>require('./testhjelp.js').setning(les(n),t);
 const s=les('lagring'),F='app/data.json',L='app/data-kopi-naa.json',stille=()=>new Promise(setImmediate);
 const lag=new Function('store','desk','scheduler',`
  const globalThis={scheduler,crypto:global.crypto},FILE='${F}',DIR='app',own={version:'test'},p2=n=>String(n).padStart(2,'0');
