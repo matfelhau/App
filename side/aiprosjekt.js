@@ -56,7 +56,7 @@ function aprListe(S=aprStatus()){
 const aprFinn=v=>v===APRMAYA?aprMed()?aprMaya():null:aprAlle().find(p=>aiVId(p.w)===v)||null;
 const aprPrikk=s=>!s?'':s.vent?'<i class="tkp tkpv"></i>':s.jobb?'<i class="tkp tkpj"></i>':'',aprPrikkT=s=>!s?'':s.vent?'Waiting for you':s.jobb?'Working now':'';
 /* ---------- Radene i menyen ---------- */
-const APRRAD=10,aprPaaW=()=>{const id=aiHer();return page!=='ai'?null:id?aiW2(id)||'':aiFane==='aipro'&&aiValgt?aiValgt==='?'?'':aiValgt:null},aprIMeny=w=>w!==null&&aprListe().slice(0,APRRAD).some(p=>p.w===w);
+const APRRAD=10,aprPaaW=()=>{const id=aiHer();return page!=='ai'||beT()?null:id?aiW2(id)||'':aiFane==='aipro'&&aiValgt?aiValgt==='?'?'':aiValgt:null},aprIMeny=w=>w!==null&&aprListe().slice(0,APRRAD).some(p=>p.w===w);
 function aprMeny(){
   const S=aprStatus(),L=aprListe(S).slice(0,APRRAD),paa=aprPaaW();if(!L.length)return'';
   return`<h6 class="aprh">Your projects</h6>${L.map(p=>{const n=esc(aprNavn(p.w)),g=aprErMaya(p.w)?gnSaker():0,t=[aprPrikkT(S.get(p.w)),g?fl(g,'new issue'):''].filter(Boolean).join('. ');return`<button class="aprr" data-do="veiprosjekt" data-id="${esc(aiVId(p.w))}" data-nk="ai-${esc(p.w)}" ${p.w===paa?'aria-current="page"':''} ${t?`aria-label="${n}. ${t}"`:''}>${aprFlis(p.w)}<span class="el">${n}</span>${aprPrikk(S.get(p.w))}${gnPrikk(g)}</button>`}).join('')}`;
@@ -94,6 +94,7 @@ function aprUke(){
 /* ---------- Radene med samtaler ---------- */
 // Hele raden åpner samtalen. En fast jobb som venter, svares i sitt eget vindu. o er økta i historikken, r er den levende fra loggen.
 function aprRad(o,r,pro){
+  if(o.be)return beRad(o.be,pro);
   // En ny Codex-chat som ikke ble åpnet, sier hvorfor her også. Gikk det bra, står den som sin egen samtale.
   const nc=r&&ncO.get(r.id)?.st!=='apnet'?ncKort(r):'';
   const k=r?aiKol(r):'',sier=r?aiStatT(r,k):aiNaa(o)?'Working now':`Last used ${lav0(aiNaarT(o.e))}`,vindu=k==='vent'&&r.fast;
@@ -103,8 +104,8 @@ const APRGR=[['vent','Needs you'],['jobb','Working'],['tur','Your turn']];
 const aprGruppe=(k,n,L,pro,maks,id)=>{const V=aiFlere.has(id)?L:L.slice(0,maks);return L.length?`<section class="aprgr apr-${k}"><h2>${n}<span>${L.length}</span></h2><ul>${V.map(([o,r])=>aprRad(o,r,pro)).join('')}</ul>${L.length>maks?`<button class="bt" data-do="aiflere" data-id="${id}">${aiFlere.has(id)?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`:''};
 /* ---------- Now ---------- */
 function aprNaa(K){
-  const gammel=r=>!ayNylig(r),T=[...K.tur,...K.stopp.filter(r=>!gammel(r))].sort((a,b)=>b.e-a.e),ro=[...K.lagt,...K.selv,...K.lest,...K.stopp.filter(gammel)].sort((a,b)=>b.e-a.e),par=L=>L.map(r=>[r,r]),G=[['vent','Needs you',K.vent],['jobb','Working',K.jobb],['tur','Your turn',T]].filter(g=>g[2].length),gml=ayVentT();
-  return`${gml?`<p class="m aygml">${gml}</p>`:''}${G.length?`<div class="apr3 n${G.length}">${G.map(([k,n,L])=>aprGruppe(k,n,par(L),true,8,'apr'+k)).join('')}</div>`:`<p class="ayin">${ic('check')}No chat needs you</p>`}${ro.length?`<div class="apro aprro"><button class="aproh" data-do="ayro" aria-expanded="${ayRoUt}">Nothing for you to do<span>${ro.length}</span>${ic('chevron-down')}</button>${ayRoUt?`<div class="aprgr"><ul>${(aiFlere.has('ro')?ro:ro.slice(0,9)).map(r=>aprRad(r,r,true)).join('')}</ul>${ro.length>9?`<button class="bt" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show all ${ro.length}`}</button>`:''}</div>`:''}</div>`:''}`;
+  const gammel=r=>!ayNylig(r),T=[...K.tur,...K.stopp.filter(r=>!gammel(r))].sort((a,b)=>b.e-a.e),ro=[...K.lagt,...K.selv,...K.lest,...K.stopp.filter(gammel)].sort((a,b)=>b.e-a.e),par=(L,k)=>bePar(L.map(r=>[r,r]),k),RO=par(ro,'ro'),G=[['vent','Needs you',par(K.vent,'vent')],['jobb','Working',par(K.jobb,'jobb')],['tur','Your turn',par(T,'tur')]].filter(g=>g[2].length),gml=ayVentT();
+  return`${gml?`<p class="m aygml">${gml}</p>`:''}${G.length?`<div class="apr3 n${G.length}">${G.map(([k,n,L])=>aprGruppe(k,n,L,true,8,'apr'+k)).join('')}</div>`:`<p class="ayin">${ic('check')}No chat needs you</p>`}${RO.length?`<div class="apro aprro"><button class="aproh" data-do="ayro" aria-expanded="${ayRoUt}">Nothing for you to do<span>${RO.length}</span>${ic('chevron-down')}</button>${ayRoUt?`<div class="aprgr"><ul>${(aiFlere.has('ro')?RO:RO.slice(0,9)).map(([o,r])=>aprRad(o,r,true)).join('')}</ul>${RO.length>9?`<button class="bt" data-do="aiflere" data-id="ro">${aiFlere.has('ro')?'Show fewer':`Show all ${RO.length}`}</button>`:''}</div>`:''}</div>`:''}`;
 }
 const aprMer=t=>`<button class="bt ikon" id="aprmer" data-do="aprmer" aria-haspopup="menu" aria-label="${t}" title="More">${ic('ellipsis')}</button>`;
 function aprNaaValg(){
@@ -114,13 +115,14 @@ function aprNaaValg(){
 /* ---------- Ett prosjekt ---------- */
 function aprChats(v){
   ayLes();const R=new Map((AINAA?.L||[]).map(r=>[r.id,r])),G={vent:[],jobb:[],tur:[],for:[]};
-  for(const o of[...v.O].sort((a,b)=>b.e-a.e)){const r=R.get(o.id),k=r?ayFast(r)?'':aiKol(r):aiNaa(o)?'jobb':'';G[k==='vent'||k==='jobb'?k:k==='tur'||k==='stopp'&&ayNylig(r)?'tur':'for'].push([o,r])}
-  const F=aiFlere.has('aprfor')?G.for:G.for.slice(0,5);setTimeout(auNavn,0,[...G.jobb,...F].filter(x=>!x[1]).map(x=>x[0].id));
+  for(const p of beP)if(beW(p)===v.w)G[{ro:'for'}[beKol(p)]||beKol(p)].push([{be:p}]);
+  for(const o of[...v.O].sort((a,b)=>b.e-a.e)){if(beI(o.id))continue;const r=R.get(o.id),k=r?ayFast(r)?'':aiKol(r):aiNaa(o)?'jobb':'';G[k==='vent'||k==='jobb'?k:k==='tur'||k==='stopp'&&ayNylig(r)?'tur':'for'].push([o,r])}
+  const F=aiFlere.has('aprfor')?G.for:G.for.slice(0,5);setTimeout(auNavn,0,[...G.jobb,...F].filter(x=>!x[1]&&!x[0].be).map(x=>x[0].id));
   const maya=aprErMaya(v.w),inn=APRGR.map(([k,n])=>aprGruppe(k,n,G[k],false,10,'aprp'+k)).join('')+aprGruppe('for','Earlier',G.for,false,5,'aprfor');
   const sky=maya?atDel():'';
   return`${inn||!sky?`<div class="aprch">${aiMangler(v.O)}${inn||empty('No chats here yet.')}</div>`:''}${sky}${v.w&&v.w!==APRMAYA&&own&&!demo?pjsEndringer(v):''}`;
 }
-const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
+const aprKnapper=()=>{const v=aprFinn(aiValgt);if(!v||!own||demo)return'';const h=v.O.length?aiProOkt(v):'';return(v.w?aprMer(`More for ${esc(aprNavn(v.w))}`):'')+LT.knapp(v)+(v.w===APRMAYA?'':!v.w?aiNyKnapp():ideUten(v.w)?`<button class="bt bk" data-do="aihusk" data-id="${h}">${ic('folder-open')}Choose the folder</button>`:`<button class="bt bk" data-do="ainy" data-id="${h}"${aiStiHint(v.w)}>${ic('plus')}New chat</button>`)};
 // Menyen til et prosjekt: fra de tre prikkene på siden, og med høyreklikk på et kort eller en rad.
 function aprValg(v){
   const p=aprFinn(v);if(!p||!own||demo)return null;const w=p.w,uten=ideUten(w),skjul=['eye-off',aprEr(p)||w===APRMAYA?'Hide project':'Hide',()=>aprSkjul(w)];if(w===APRMAYA||!w)return[...(w?[['pencil','Change name, icon and colour',()=>aprEndre(w)]]:[]),skjul];
