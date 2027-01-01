@@ -10,7 +10,7 @@ const kPeriode=y=>{const[Å,M]=y.split('-');return y?[+new Date(+Å,M?M-1:0,1),+
 const kOkter=(n,y='')=>{const[fra,til]=kPeriode(y);return gameSess().flatMap(s=>{if(s.n!==n||s.e<=fra||s.s>=til)return[];const m=kDel(s,fra,til);return m<1?[]:s.s>=fra&&s.e<=til?[s]:[{...s,s:Math.max(s.s,fra),e:Math.min(s.e,til),m}]})};
 function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   // Typen slås opp én gang per navn, og bare dagene i perioden leses.
-  const T={},C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
+  const T=Object.create(null),C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
   for(const k of datoRekke(y)){const a=store.days[k].a;let d;for(const n in a){const m=a[n];if(!(m>0)||!spill(n))continue;const x=T[n]||=nytt(n);x.m+=m;if(m>=1){d??=until(k);x.dg++;x.run=x.at===d-1?x.run+1:1;x.at=d;x.best=Math.max(x.best,x.run)}}}
   if(!y)for(const n in store.foer||{})if(spill(n))(T[n]||=nytt(n)).m+=store.foer[n] // timer fra før MAYA har ingen dato, og teller bare her
   const[fra,til]=kPeriode(y);
@@ -66,7 +66,7 @@ function tegn(x,W,naa,e=document.createElement('canvas')){
   const w=D.map(([a,b])=>{c.font=`600 ${17*k}px Geist,"Segoe UI",sans-serif`;const q=c.measureText(a).width;c.font=`400 ${11*k}px Geist,"Segoe UI",sans-serif`;return Math.max(q,c.measureText(b).width)}),gap=(R-l-add(w))/2;let q=l;D.forEach(([a,b],i)=>{txt(a,q,fy+fh/2-7*k,17,fullt?'#fff':'#1b1b1f');txt(b,q,fy+fh/2+11*k,11,fullt?'#ffffffbf':'#74747d',400);q+=w[i]+gap});c.restore();
   return kxFest(e,x,W,naa);
 }
-function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','img');e.setAttribute('aria-label',r==='In progress'?`${vis(x.n)}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${vis(x.n)}, ${r}, ${nf(Math.floor(Math.round(x.m)/60))} hours ${x.prog?'used':'played'}, ${fl(x.best,'day')} in a row${x.prog?'':`, longest session ${x.long?dur(x.long):'unknown'}`}${x.st?', mastered':''}`)}
+function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','img');e.setAttribute('aria-label',r==='In progress'?`${vis(x.n)}, on the way to bronze, ${dur(600-Math.round(x.m))} to go`:`${vis(x.n)}, ${r}, ${Math.round(x.m)<600?dur(x.m):nf(Math.floor(Math.round(x.m)/60))+' hours'} ${x.prog?'used':'played'}, ${fl(x.best,'day')} in a row${x.prog?'':`, longest session ${x.long?dur(x.long):'unknown'}`}${x.st?', mastered':''}`)}
 // Et kort tegnes bare på nytt når noe på det er endret. Kortene ligger ferdige i KORT og settes inn etter hver tegning av siden.
 const KORT=new Map;let skrift=false,valgt='';
 const kortSpor=x=>{const[i]=motiv(x.n);return[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),skjultSpill(x.n),x.nr||'',x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join()};

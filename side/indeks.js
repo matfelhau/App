@@ -16,7 +16,7 @@ const inSteam=n=>{const x=finnSpill(n);return x?.k?.find(e=>e.b==='Steam')?.id||
 // Hvilke ferdige indekser et navn hører til i. Steam teller når merket er minst en tredel av det sterkeste på spillet.
 function inTyper(n){
   if(mxEr(n))return new Set(mxSlag(n)==='art'?['musikk']:[]);const c=catOf(n),T=new Set,p=c!=='Spill'&&ktType(n);if(p==='Video')T.add('ent');if(p==='AI')T.add('ki');if(c==='Video')T.add('ent');if(c==='AI')T.add('ki');if(c!=='Spill')return T;T.add('alle');
-  const l=INLISTE[inKort(vis(n))]||INLISTE[inKort(n)];if(l){if(l.includes('g'))T.add('gacha');if(l.includes('a'))T.add('action');if(l.includes('s'))T.add('survival');return T}if(erGacha(n))T.add('gacha');
+  const slå=k=>has(INLISTE,k)?INLISTE[k]:'',l=slå(inKort(vis(n)))||slå(inKort(n));if(l){if(l.includes('g'))T.add('gacha');if(l.includes('a'))T.add('action');if(l.includes('s'))T.add('survival');return T}if(erGacha(n))T.add('gacha');
   const s=store.steamtype?.[inSteam(n)];if(s){if(s[0]>=33)T.add('action');if(s[1]>=33)T.add('survival')}else{const k=ktFond(n);if(k.includes('g'))T.add('gacha');if(k.includes('a'))T.add('action');if(k.includes('s'))T.add('survival')}return T;
 }
 const inMed=r=>r.M.filter(m=>!m[2]).map(m=>m[0]);

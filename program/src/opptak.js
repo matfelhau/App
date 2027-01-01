@@ -6,7 +6,9 @@ const BIT=5,GB=1e9,LUFT=5*GB;
 // Startprogrammene til Riot er ikke spill og tas aldri opp.
 // Spillene til Riot tas bare opp når Mathias selv har slått på akkurat det spillet, for Riot har ikke sagt noe om opptak sammen med Vanguard. De tas opp med samme skjermfangst i Windows som andre spill.
 // Går det galt der, eller blir bildet svart, stopper det stille, og det prøves ikke på noen annen måte.
-const NEI=/^(leagueclient.*|riot ?client.*)$/i,RIOT=/^(valorant.*|league ?of ?legends.*|lor|2xko.*)$/i;
+const NEI=/^(leagueclient.*|riot ?client.*)$/i,RIOT=/^(valorant.*|league ?of ?legends.*|lor|legends of runeterra.*|2xko.*)$/i,
+  // Et spill fra Riot kjennes også på navnet, så det er av fra før selv om programfilen får et nytt navn.
+  erRiot=x=>[x.exe,x.n,x.valg].some(n=>RIOT.test(n||''));
 const KVAL={liten:[1920,1080,5],vanlig:[1920,1080,8],stor:[2560,1440,14]},HJ=['ov','oh','nv','nh'],STR={liten:.16,vanlig:.22,stor:.3};
 const KLIPPTAST=['Control+Shift+S','Control+Shift+X','Alt+F9','Alt+F10'],OKTTAST=['Control+Shift+R','Alt+F7','Alt+F8'],BILDETAST=['Control+Shift+P','Alt+F6','Alt+F11'];
 // Kameraet der Mathias har lagt det selv: hvor langt inn i den ledige plassen fra venstre og ovenfra, fra 0 til 1, og hvor bredt av bildet.
@@ -80,9 +82,9 @@ module.exports=d=>{
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
     // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
     iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks},
-    hvil=s=>{sperr={exe:s.exe,m:s.m,til:RIOT.test(s.exe)?Infinity:Date.now()+6e5}},
+    hvil=s=>{sperr={exe:s.exe,m:s.m,til:erRiot(s)?Infinity:Date.now()+6e5}},
   // I spillene til Riot sies det ikke fra om feil mens du spiller. Det står i loggen.
-    spillfeil=(s,kode)=>RIOT.test(s.exe)?logg(`${kode} in a game from Riot, stopping without trying anything else`):brudd(kode,s.n);
+    spillfeil=(s,kode)=>erRiot(s)?logg(`${kode} in a game from Riot, stopping without trying anything else`):brudd(kode,s.n);
 
   /* Verktøyet hentes én gang, fra en fast adresse, og brukes bare når innholdet er akkurat det som er prøvd. */
   const sum=f=>new Promise((r,j)=>{const h=d.crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
@@ -136,7 +138,7 @@ module.exports=d=>{
   function startBilde(s,w){
     s.hwnd=w.hwnd;nyStorr(s,w.b,w.h);    const i=s.deler.filter(x=>x.p==='bilde').length;logg(`recording, window ${w.b}x${w.h}, part ${i}`);
     ffstart(s,'bilde',i,[...kilde(w,s),...kodevalg(koder,kvalFor(s)[2])],(k,D)=>{
-      if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);if(RIOT.test(s.exe)&&s.brudd.at(-1)<15e3){spillfeil(s,'OPPTAK');hvil(s);return stopp('the recording failed',s)}
+      if(s.stopper)return;s.brudd.push(Date.now()-D.start);skrivOkt(s);if(erRiot(s)&&s.brudd.at(-1)<15e3){spillfeil(s,'OPPTAK');hvil(s);return stopp('the recording failed',s)}
       // Vinduet kan være byttet ut, som når et spill går fra oppstart til meny. Da begynner en ny del når spillet er foran igjen.
       if(s.brudd.length>=5&&s.brudd.slice(-5).every(x=>x<15e3)){spillfeil(s,'OPPTAK');hvil(s);return stopp('too many errors',s)}
       setTimeout(()=>{if(!s.stopper)s.hj.si('vindu',s.exe)},2e3)});
@@ -151,7 +153,7 @@ module.exports=d=>{
   const norm=t=>String(t).toLowerCase().replace(/\.exe$/,'').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,''),utelatt=x=>!!V.ute?.length&&[x.n,x.valg,x.exe].some(n=>n&&V.ute.includes(norm(n)));
   // Egen lengde på klippene og kvalitet for et spill. Ellers gjelder valget for alle.
   const egen=(k,x)=>{const n=x?.valg??x?.n;return V[k]&&Object.hasOwn(V[k],n)?V[k][n]:null},sekFor=x=>egen('psek',x)||V.sek,kvalFor=x=>KVAL[egen('pkval',x)||V.kval]||KVAL.vanlig;
-  const modus=x=>V.spill&&Object.hasOwn(V.spill,x.valg??x.n)?V.spill[x.valg??x.n]:(RIOT.test(x.exe)||utelatt(x)?'nei':V.okt?'okt':'klipp');
+  const modus=x=>V.spill&&Object.hasOwn(V.spill,x.valg??x.n)?V.spill[x.valg??x.n]:(erRiot(x)||utelatt(x)?'nei':V.okt?'okt':'klipp');
   let rekke=Promise.resolve();const etter=f=>rekke=rekke.then(f,f).catch(e=>logg('queue: '+e.message));
   // Kalles hver gang siden ser et spill foran. x er {n, valg, exe}. Er det samme spill, skjer ingenting.
   /* Skjermbilder av spillet. Ett bilde av vinduet, i full størrelse, med samme fangst som opptaket. Virker også når opptak er av. */
@@ -183,7 +185,7 @@ module.exports=d=>{
     // Kommer det ikke noe bilde, er spillet lukket igjen, eller det lar seg ikke ta opp. Da skal ikke MAYA stå og vente. Står det foran neste gang, prøves det på nytt.
     if(!s.t0&&Date.now()-s.start>(d.ventVindu||12e4)){if(Date.now()-s.foran<15e3){spillfeil(s,'OPPTAK');hvil(s)}return stopp('no picture found',s)}for(const D of s.deler)if(D.c)lesBiter(s,D);
     // Er bildet svart tre ganger på rad det første minuttet, slipper ikke spillet til skjermfangsten. Da kastes det som er tatt opp.
-    if(RIOT.test(s.exe)&&s.t0&&s.svart<3&&Date.now()-s.t0>(d.svart||2e4)*(s.svart+1)){const q=await erSvart(s);if(s.stopper)return;if(q!==null)s.svart=q?s.svart+1:9;if(s.svart===3){spillfeil(s,'SVART');hvil(s);s.okt=0;s.vent=[];s.klipp=[];return stopp('the picture is black',s)}}
+    if(erRiot(s)&&s.t0&&s.svart<3&&Date.now()-s.t0>(d.svart||2e4)*(s.svart+1)){const q=await erSvart(s);if(s.stopper)return;if(q!==null)s.svart=q?s.svart+1:9;if(s.svart===3){spillfeil(s,'SVART');hvil(s);s.okt=0;s.vent=[];s.klipp=[];return stopp('the picture is black',s)}}
     // Når det snart er fullt, stoppes alt mens det fortsatt er plass til å lagre økten ved siden av bitene.
     const okt=s.okt||s.vent[0]?.[0],n=okt?lagres(s):0,rom=await ledigNaa(s.m)-LUFT/2-n;if(rom<0){brudd('FULL',s.n);hvil(s);return stopp('the disk is almost full',s)}
     // Hvor mange minutter det er igjen, i tiere, når det er en time eller mindre. En økt tar dobbel plass, for den lagres ved siden av bitene.

@@ -2,9 +2,9 @@
 // En beskjed fra sayFast blir stående til du har svart på den, og kommer tilbake etter andre beskjeder.
 let roDag='',timer,fast=null;const visFast=()=>{const F=fast;say(F.t,true,F.k,{slag:'vent'});clearTimeout(timer);undone=()=>{fast=null;F.f()};$('msgok').hidden=false},sayFast=(t,k,f)=>{fast={t,k,f};visFast()};
 function say(t,undo,knapp='Undo',o={}){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);if(t){beskInn(m,t,undo,o);msgPlass();$('undo').hidden=!undo;$('undo').textContent=knapp;timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},o.tid||(undo||t.length>60?12e3:5e3))}m.hidden=!t}
-let feilet=false;function status(){
+let feilet=false;function status(){if(roSpillForan()&&Date.now()-roT>1e3)return;
   const on=!!child,s=$('stat'),t=demo?'Sample data':own&&!loaded?'Waiting for the file':on?(pauset?'Paused':cur?vis(cur.n):'Tracking'):'Tracking off';if(s.textContent!==t)s.textContent=t;
-  const b=$('tb'),venter=own&&!loaded;b.hidden=!!venter;$('track').hidden=!!desk?.fs&&(on&&!pauset||starting&&!feilet)||location.protocol==='app:'&&!desk;
+  const b=$('tb'),venter=own&&!loaded;b.hidden=!!venter;const spor=$('track'),skjul=!!desk?.fs&&(on&&!pauset||starting&&!feilet)||location.protocol==='app:'&&!desk;if(spor.hidden!==skjul)spor.hidden=skjul;
   if(desk?.fs){$('th').textContent=demo?'Start using the app':venter?'Waiting for the file':on?pauset?'Tracking is paused':'Tracking is on':'Tracking is off';$('tp').textContent=demo?'Everything you see now is sample data.':venter?'Another program is using the file with your numbers. They come back when it’s free.':pauset&&on?'It starts again when you start a game.':'Your time isn’t being counted right now.';b.textContent=demo?'Get started':on?pauset?'Resume now':'Stop tracking':'Start tracking'}
   else{$('th').textContent=inst==='installed'?'The app is installed':'Sample';$('tp').textContent=inst==='installed'?'Open it to see your own numbers.':'Everything you see now is sample data.';b.textContent=inst==='installed'?'Open the app':'Install the app';b.hidden=!(inst==='available'||inst==='installed')}
 }

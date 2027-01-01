@@ -22,8 +22,9 @@ function ledelse(N,fra=''){
 // Linjen under tittelen: hvem som leder foran nummer to, i sekunder når et av de to er åpent.
 // Forskjellen mellom to tider, regnet av minuttene som står på siden. Fra 100 timer vises bare hele timer, og da regnes den fra tallene på siden, så 1 555 h mot 1 380 h er 175 h.
 const cmVist=m=>m>=6000&&!egenTid(visMin(m))?Math.floor(visMin(m)/60)*60:visMin(m),cmSkiller=(a,b)=>{const d=Math.abs(visDiff(a,b));return d>=6000?Math.max(6000,Math.abs(cmVist(a)-cmVist(b))):d};
-function cmForan(V){
-  const[a,b]=V.map(hvTall).sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(cmSkiller(a.m+(her===a.n?ekstra:0)/60,b.m+(her===b.n?ekstra:0)/60));
+const cmForsprang=(a,b)=>Math.sign(visDiff(a,b))*cmSkiller(a,b);
+function cmForan(X){
+  const[a,b]=[...X].sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(cmSkiller(a.m+(her===a.n?ekstra:0)/60,b.m+(her===b.n?ekstra:0)/60));
   if(!her)return`<span>${!visDiff(a.m,b.m)?`${hvE(a.n)} and ${hvE(b.n)} are level in total`:`<b>${hvE(a.n)}</b> ${n1(a.n)} ${t} ahead of ${hvE(b.n)} in total`}</span>`;
   const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90||s>=36e4?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
   return`<i class="cmp"></i><span>${her===ALLE?'A game':esc(hvType(her)?visT(her.slice(2)):vis(cur.n))} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${hvE(b.n)}`:`behind ${hvE(a.n)}`}</span>`;
@@ -53,7 +54,7 @@ function cmUkedager(V,F,alder){
 }
 // Forspranget gjennom hele tiden, med dagene de byttet plass. Samme regning som ledelse() gir for flere spill.
 function cmLedet(V,F){
-  const L=ledelse(V);if(!L||L.D[0].length<2)return'';const n=L.D[0].length,ut=Math.max(1,Math.ceil(n/140)),I=[];for(let i=n-1;i>=0;i-=ut)I.unshift(i);if(I[0])I.unshift(0);const d=L.D[0].map((x,i)=>x-L.D[1][i]),dato=(i,o={})=>fmt(dayAt(L.k0-i),{day:'numeric',month:'long',...(dayAt(L.k0-i).getFullYear()===dayAt(0).getFullYear()?{}:{year:'numeric'}),...o}),x=i=>i/(n-1)*100,smal=($('main').clientWidth||900)<620;
+  const L=ledelse(V);if(!L||L.D[0].length<2)return'';const n=L.D[0].length,ut=Math.max(1,Math.ceil(n/140)),I=[];for(let i=n-1;i>=0;i-=ut)I.unshift(i);if(I[0])I.unshift(0);const d=L.D[0].map((x,i)=>cmForsprang(x,L.D[1][i])),dato=(i,o={})=>fmt(dayAt(L.k0-i),{day:'numeric',month:'long',...(dayAt(L.k0-i).getFullYear()===dayAt(0).getFullYear()?{}:{year:'numeric'}),...o}),x=i=>i/(n-1)*100,smal=($('main').clientWidth||900)<620;
   const lead=cmLed==='l',Y=lead?d:L.D.flat(),mx=Math.max(0,...Y),mn=Math.min(0,...Y),[st]=linjeAkse(Math.max(20,mx,-mn),true),opp=Math.max(st,Math.ceil(mx/st)*st),ned=mn<0?Math.ceil(-mn/st)*st:0,y=v=>(opp-v)/(opp+ned)*100,bane=D=>'M'+I.map(i=>`${x(i).toFixed(2)} ${y(D[i]).toFixed(2)}`).join('L'),akse=v=>v?akseTid(Math.abs(v))||(st<60?Math.abs(v)+' min':nf(Math.abs(v)/60,1)+' h'):lead?'Even':'0 h';
   // Bare så mange lapper som får plass, de nyeste først. Strekene står på alle.
   const B=lead?L.bytter:[],vis=[];for(let i=B.length-1;i>=0&&vis.length<(smal?1:3);i--)if(vis.every(q=>x(B[q].i)-x(B[i].i)>=25))vis.push(i);
@@ -113,10 +114,10 @@ function toSide(){
   if(toG==='alt'&&alder>=84){P=[];const s=dayAt(alder),nå=new Date();for(let y=s.getFullYear(),m=s.getMonth();new Date(y,m,1)<=nå;m++){const f=new Date(y,m,1),e=new Date(y,m+1,0);P.push({a:Math.min(alder,-until(key(f))),b:Math.max(0,-until(key(e))),l:fmt(f,{month:'short'}),full:fmt(f,{month:'long',year:'numeric'})})}}
   const kurver=V.map((n,i)=>({n:hvNavn(n),ico:hvIko(n),pk:hvPrikk(n)||hvLag(n)&&'ekp5'||'',f:F[i],D:P.map(p=>span(p.a,p.b,toFilter(n)))}));
   const G=cmGraf(V,kurver,P,g,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG]),graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,G.tekst,`<div class="ctl cgk">${G.knapp}${cmSkalaKnapp(to)}<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div></div>`)+toNokkel(V,F)+G.html;
-  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1],true):`<span class="cmub">${toVelg(i,N,n,V[i?0:1],true,V.filter((_,q)=>q!==i))}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${hvE(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(mer?toVelg(-1,N.filter(n=>n===A||!V.includes(n)),'',A,false,V):''),hode=h=>['Compare','',cmFane(),`<section class="cmvl"><div class="ctl">${velgere}</div><span class="cmh m">${cmForan(V)}</span></section>`+h];
-  if(!to)return hode(cmNaa(V)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
+  const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1],true):`<span class="cmub">${toVelg(i,N,n,V[i?0:1],true,V.filter((_,q)=>q!==i))}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${hvE(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(mer?toVelg(-1,N.filter(n=>n===A||!V.includes(n)),'',A,false,V):''),hode=h=>['Compare','',cmFane(),`<section class="cmvl"><div class="ctl">${velgere}</div><span class="cmh m">${cmForan(X)}</span></section>`+h];
+  if(!to)return hode(cmNaa(V,X)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
   const d7=Math.min(7,alder+1);
-  return hode(cmNaa(V)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${okt?cmKort('Longest session',TA[0].l,TA[1].l,d,F)+cmKort('Average session',TA[0].s,TA[1].s,d,F):cmKort('Biggest day',TA[0].st,TA[1].st,d,F)+cmKort('Days it won',...cmDagSeire(V,alder),nf,F)}</div>`+
+  return hode(cmNaa(V,X)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${okt?cmKort('Longest session',TA[0].l,TA[1].l,d,F)+cmKort('Average session',TA[0].s,TA[1].s,d,F):cmKort('Biggest day',TA[0].st,TA[1].st,d,F)+cmKort('Days it won',...cmDagSeire(V,alder),nf,F)}</div>`+
   (alder<6?`<section>${hdr('Hours per week',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`,cmSkalaKnapp(to))}</section>`:`<section>${graf}</section>`)+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
@@ -126,7 +127,7 @@ function parKort(){
   return parSynlige().flatMap(p=>{const F=ulikeFarger(p.n),R=[];
     if(p.w){const M=U.map(b=>p.n.map(n=>visMin(span(b.a,b.b,toFilter(n)))));if(p.n.length===2){const v=[0,1].map(i=>M.filter(m=>m[i]>m[1-i]).length);R.push(K(p,`Weeks won, last ${U.length}`,`<span class="cms">${hvIko(p.n[0])}<b>${v[0]} – ${v[1]}</b>${hvIko(p.n[1])}</span><span class="cmy">${v[0]+v[1]?v.map((x,i)=>`<i style="flex:${x||.0001};background:${F[i]}"></i>`).join(''):''}</span>`))}
       else R.push(K(p,'Hours per week',U.length<2?'':strek(p.n.map((_,i)=>M.map(m=>m[i])),F,0,Math.max(1,...M.flat()))))}
-    if(p.l&&p.n.length===2){const L=ledelse(p.n);if(L&&L.D[0].length>1){const n=L.D[0].length,u=Math.max(1,Math.ceil(n/100)),d=L.D[0].map((x,i)=>x-L.D[1][i]).filter((_,i)=>(n-1-i)%u===0),mx=Math.max(1,...d),mn=Math.min(0,...d),nå=d.at(-1);R.push(K(p,Math.abs(nå)<1?'Who was ahead: level now':`Who was ahead: ${hvE(p.n[nå>0?0:1])} by ${dur(Math.abs(nå))}`,strek([d],[nå>=0?F[0]:F[1]],mn,mx,`<path class="cm0" d="M0 ${(38+mn/(mx-mn)*36).toFixed(2)}H100"/>`)))}}
+    if(p.l&&p.n.length===2){const L=ledelse(p.n);if(L&&L.D[0].length>1){const n=L.D[0].length,u=Math.max(1,Math.ceil(n/100)),d=L.D[0].map((x,i)=>cmForsprang(x,L.D[1][i])).filter((_,i)=>(n-1-i)%u===0),mx=Math.max(1,...d),mn=Math.min(0,...d),nå=d.at(-1);R.push(K(p,Math.abs(nå)<1?'Who was ahead: level now':`Who was ahead: ${hvE(p.n[nå>0?0:1])} by ${dur(Math.abs(nå))}`,strek([d],[nå>=0?F[0]:F[1]],mn,mx,`<path class="cm0" d="M0 ${(38+mn/(mx-mn)*36).toFixed(2)}H100"/>`)))}}
     return R}).join('');
 }
 const parEndre=(p,o,t)=>{const før=store.par;store.par=før.map(x=>x===p?{...p,...o}:x);undone=tilFør({par:før});save();draw();say(t,true)};

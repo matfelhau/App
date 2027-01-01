@@ -7,14 +7,8 @@ module.exports=d=>{
   const erNett=m=>/^(NETT\b(?! 4(?!07|08|29))|net::ERR_|fetch failed|terminated\b)/.test(m),utenNett=new Map;
   let D={pause:false,feil:{},spill:[]};
   let lest=false;
-  const lesValg=()=>{
-    if(lest)return;
-    let t;
-    for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
-      if(e.code==='ENOENT'){lest=true;return}
-      if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
-    }
+  const brukValg=t=>{
+    if(lest)return; // Et valg fra siden kan ha kommet først mens køen ventet.
     let x;try{x=JSON.parse(t)}catch{}
     if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
     else D={pause:x.pause===true,feil:x.feil&&typeof x.feil==='object'?x.feil:{},spill:Array.isArray(x.spill)?x.spill.filter(t=>typeof t==='string').slice(-200):[]};
@@ -22,35 +16,63 @@ module.exports=d=>{
     for(const k in D.feil)if(/^(les|kamp|side|prove)\|/.test(k)&&erNett(String(D.feil[k]?.m)))delete D.feil[k];
     lest=true
   };
-  const lagre=()=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){logg('jobber.json: '+e.message)}};
+  const lesValg=()=>{
+    if(!lest)try{brukValg(fs.readFileSync(FIL,'utf8'))}catch(e){if(e.code==='ENOENT')lest=true;else throw e}
+  };
+  const medVent=async(gjor,avbrutt)=>{
+    for(let i=0;!avbrutt();i++)try{return await gjor()}catch(e){
+      if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+      await new Promise(r=>setTimeout(r,40))
+    }
+  };
+  const avbrutt=()=>slutt||d.spiller();
+  const lesForKø=async()=>{
+    let t;try{t=await medVent(()=>fs.promises.readFile(FIL,'utf8'),avbrutt)}catch(e){if(e.code==='ENOENT'){lest=true;return}throw e}
+    if(!avbrutt())brukValg(t)
+  };
+  const lagre=(streng=false)=>{try{fs.mkdirSync(path.dirname(FIL),{recursive:true});fs.writeFileSync(FIL+'.tmp',JSON.stringify(D));fs.renameSync(FIL+'.tmp',FIL)}catch(e){if(streng)throw e;logg('jobber.json: '+e.message)}};
   let nå=null,venter=[],opptatt=false,tidligst=Date.now()+VENT.start,sagt='',slutt=false,hvorfor='',igjen=false;const holdt=new Set;
   // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
   const iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks};
   const status=()=>{const t=JSON.stringify({pause:D.pause,hvorfor,na:nå?{type:nå.type,...nå.vis,pst:nå.pst}:null,venter:venter.length,feilet:venter.filter(j=>D.feil[j.id]?.n>=3).length});if(t!==sagt){sagt=t;d.si?.(t)}return t};
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
-  const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(D.spill.some(s=>N.has(s)))})});
+  const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(true));c.on('close',k=>{if(k!==0)return r(true);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,'')));r(!N.size||D.spill.some(s=>N.has(s)))})});
   const kan=async()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':await apent()?'spill':'';
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
-  const finn=async()=>{const ut=[];for(const T of TYPER)for(const j of await T.finn())ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});/* Et opptak som aldri er lest, går foran dem som bare leses på nytt med en bedre oppskrift. */ut.sort((a,b)=>(a.omigjen||0)-(b.omigjen||0));return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
+  const finn=async()=>{const ut=[];for(const T of TYPER){
+    const liste=await medVent(()=>T.finn(),avbrutt);if(!liste)return;
+    for(const j of liste)ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T})
+  }/* Et opptak som aldri er lest, går foran dem som bare leses på nytt med en bedre oppskrift. */ut.sort((a,b)=>(a.omigjen||0)-(b.omigjen||0));return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
   const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
   async function runde(){
     if(opptatt||slutt)return void(igjen=true);opptatt=true;
-    try{lesValg();for(;;){igjen=false;venter=await finn();for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';status();
-      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!iVente(utenNett.get(j.T),NETTVENT));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
+    try{for(;;){igjen=false;
+      if(!lest&&!avbrutt())await lesForKø();
+      const neste=avbrutt()?null:await finn();
+      if(!neste||avbrutt()){hvorfor='spill';break}
+      venter=neste;for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?await kan():D.pause?'pause':'';
+      if(avbrutt()){hvorfor='spill';break}
+      status();
+      // Behold de vanlige forsøkene de første 35 minuttene. Ved langvarig brudd dobles pausen opp til 80 minutter.
+      const venterNett=T=>{const x=utenNett.get(T);return x&&iVente(x.til,x.ms)};
+      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!venterNett(j.T));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
       nå={...j,pst:0,stopp:new AbortController};status();const vakt=setInterval(()=>kan().then(h=>{if(h){hvorfor=h;stopp(h)}}),d.vakt||15e3);
-      try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
-      catch(e){if(nå.stopp.signal.aborted);else if(j.T.nett&&erNett(String(e.message))){utenNett.set(j.T,Date.now()+NETTVENT);logg(`no internet for ${j.id}, trying again later: ${e.message}`)}else{const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
+      try{logg('starting '+j.id);await j.T.kjor(j,{stopp:nå.stopp.signal,pst:p=>{if(!nå)return;const x=Math.max(0,Math.min(99,Math.floor(p)));if(x!==nå.pst){nå.pst=x;status()}}});utenNett.delete(j.T);logg('done '+j.id);if(D.feil[j.id]){delete D.feil[j.id];lagre()}}
+      catch(e){if(nå.stopp.signal.aborted);else if(j.T.nett&&erNett(String(e.message))){const antall=(utenNett.get(j.T)?.antall||0)+1,ms=NETTVENT*2**Math.min(4,Math.max(0,antall-7));utenNett.set(j.T,{antall,ms,til:Date.now()+ms});logg(`no internet for ${j.id}, trying again later: ${e.message}`)}else{const n=(D.feil[j.id]?.n||0)+1;D.feil[j.id]={n,neste:Date.now()+(VENT.feil[n-1]??VENT.feil.at(-1)),m:String(e.message).slice(0,200)};lagre();logg(`ERROR ${j.id}, attempt ${n}: ${e.message}`)}}
       finally{clearInterval(vakt);nå=null}}}
     catch(e){logg('queue: '+e.message)}finally{opptatt=false;status();if(igjen&&!slutt)setTimeout(runde,1e3)}
   }
   const klokke=setInterval(runde,VENT.tikk);klokke.unref?.();
   return{
     LES:{'jobber:':()=>{lesValg();return status()}},
-    SKRIV:{'jobberpause:':t=>{lesValg();D.pause=t==='1';lagre();if(D.pause){hvorfor='pause';stopp('pause')}else{tidligst=0;utenNett.clear()}status();runde();return true},'jobberigjen:':()=>{lesValg();D.feil={};utenNett.clear();lagre();runde();return true}},
+    SKRIV:{'jobberpause:':t=>{lesValg();const gammel=D.pause;D.pause=t==='1';try{lagre(true)}catch(e){D.pause=gammel;throw e}if(D.pause){hvorfor='pause';stopp('pause')}else{tidligst=0;utenNett.clear()}status();runde();return true},'jobberigjen:':()=>{lesValg();const gammel=D.feil;D.feil={};try{lagre(true)}catch(e){D.feil=gammel;throw e}utenNett.clear();runde();return true}},
     // type={navn, finn():[{for, v, vis}], kjor(jobb,{stopp, pst}), etter:['andre typer'], nett: en feil på nettet er ikke en feil i jobben}. Kjor skal kunne stoppes når som helst og begynne igjen der den slapp.
     type:T=>{TYPER.push(T)},runde,
     // Kalles når et spill kommer foran eller lukkes. exe huskes, så MAYA ser at spillet er åpent også når det ligger i bakgrunnen.
-    spill:exe=>{if(exe){try{lesValg()}catch(e){logg('jobber.json: '+e.code);stopp('game');return}const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3)},
+    spill:async exe=>{if(d.spiller()){hvorfor='spill';stopp('game');status()}else setTimeout(runde,1e3);
+      if(exe){try{if(!lest)await medVent(lesValg,()=>slutt)}catch(e){logg('jobber.json: '+e.code);stopp('game');return}
+        if(!lest)return;const x=exe.toLowerCase().replace(/\.exe$/,'');if(!D.spill.includes(x)){D.spill.push(x);lagre()}}
+    },
     // Et opptak skal slettes. Leses det nå, stoppes det først, for Windows sletter ikke en fil som er åpen. Svaret slipper det fri igjen, om slettingen ikke gikk.
     slipp:async I=>{for(const i of I)holdt.add(i);const mitt=()=>nå&&I.includes(nå.for);if(mitt())stopp('it is being deleted');for(let i=0;mitt()&&i<250;i++)await new Promise(r=>setTimeout(r,20));return()=>{for(const i of I)holdt.delete(i);setTimeout(runde,1e3)}},
     // Er jobben gitt opp etter tre forsøk?

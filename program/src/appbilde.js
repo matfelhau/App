@@ -16,7 +16,11 @@ module.exports=d=>{
     const w=i.getSize().width,m=staa?800:1600,j=(w>m?i.resize({width:m,quality:'best'}):i).toJPEG(86);await fs.promises.mkdir(VAREB,{recursive:true});await fs.promises.writeFile(f+'.tmp',j).then(()=>fs.promises.rename(f+'.tmp',f)).catch(()=>{});return ut(j)};
   const appbilde=async t=>{const m=/^epic:(offer\/[0-9a-f]{32}\/[\w-]{1,140})(?:\|staa(\d\d))?$/.exec(t);if(m)return butikk(m[1],+m[2]||0);const[,n0,slag='']=/^(.*?)(?:\|(ikon|staa))?$/s.exec(t),ikon=slag==='ikon',n=n0.trim().slice(0,100),k=likn(n);if(k.length<3)return'';
     const f=path.join(VAREB,`app-${sha(k)}${ikon?'-ikon.png':slag?'-staa.jpg':'.jpg'}`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':`data:image/${ikon?'png':'jpeg'};base64,`+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u)return u}catch{}
-    if(!M.has(k))M.set(k,finn(n).catch(e=>{M.delete(k);throw e}));const x=await M.get(k);if(!x)return'';let i=null;
+    // Flere former av samme bilde deler oppslaget. Behold bare de siste søkene, også når svaret var tomt.
+    let søk=M.get(k);
+    if(!søk)søk=finn(n).catch(e=>{if(M.get(k)===søk)M.delete(k);throw e});
+    M.delete(k);M.set(k,søk);if(M.size>256)M.delete(M.keys().next().value);
+    const x=await søk;if(!x)return'';let i=null;
     if(ikon){const a=vei(x.artworkUrl512||x.artworkUrl100,256,256,'png');i=a&&await hent(a)}
     else{const S=(x.screenshotUrls?.length?x.screenshotUrls:x.ipadScreenshotUrls||[]).filter(u=>typeof u==='string').map(u=>vei(u,1280,1280,'jpg')).filter(Boolean).slice(0,4);for(const a of S){const j=await hent(a);if(!j)continue;i||=j;const m=j.getSize();if(slag?m.height>m.width:m.width>m.height){i=j;break}}}
     if(!i)return'';const j=ikon?i.toPNG():i.toJPEG(86);await fs.promises.mkdir(VAREB,{recursive:true});await fs.promises.writeFile(f+'.tmp',j).then(()=>fs.promises.rename(f+'.tmp',f)).catch(()=>{});return ut(j)};

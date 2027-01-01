@@ -4,7 +4,7 @@
 let rgOpen='',rgVent=new Set,rgKlokke=0,rgSier=['',''],rgSkriver=null;
 const rgListe=()=>npAlle().filter(r=>!['start','team'].includes(r.id)),rgPaa=id=>npPaa('alle',id),rgValgte=()=>rgListe().filter(r=>rgPaa(r.id)&&r.t.trim());
 const rgTekst=()=>rgValgte().map(r=>(r.n.trim()?`## ${r.n.trim()}\n`:'')+r.t.trim()).join('\n\n');
-async function rgHent(naa){if(!own||demo||!naa&&Date.now()-npFilT<15e3)return;npFilT=Date.now();let f;try{f=JSON.parse(await desk.fs.readFile('regler:'))}catch{f={c:{st:'feil'},x:{st:'feil'}}}npFil=f;rgVis()}
+async function rgHent(naa){if(!own||demo||!naa&&(roSpillForan()||Date.now()-npFilT<15e3))return;npFilT=Date.now();let f;try{f=JSON.parse(await desk.fs.readFile('regler:'))}catch{f={c:{st:'feil'},x:{st:'feil'}}}if(!naa&&roSpillForan()){npFilT=0;return}npFil=f;rgVis()}
 // Hva som står på kortet: [tekst, om bryteren er på, om det finnes noe å se på]. Uten bryter når programmet ikke er på PC-en.
 function rgKort(k){
   const f=npFil?.[k];if(!f)return['Reading…',false,false,true];if(f.har===false&&f.st==='av')return['Not on this PC',null];
