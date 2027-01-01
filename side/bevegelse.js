@@ -133,6 +133,31 @@ function glReise(i,fra,til,o={}){
   const k=i.cloneNode();k.removeAttribute('id');const b=document.createElement('div');b.className='glreise';b.setAttribute('aria-hidden','true');b.append(k);document.body.append(b);const R=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
   const T=o.tid||360;glSpill(b,[R(fra),R(til)],{duration:T,easing:GLSTOR,fill:'forwards'});glSpill(b,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:T+80,easing:'linear',fill:'forwards'}).finished.finally(()=>b.remove());
 }
+// Et bilde som vokser fra ruta si til hele bildet, og krymper tilbake dit. Ruta viser et utsnitt, så hele bildet legges der det ville ligget bak ruta, og resten klippes bort. Da strekkes det aldri.
+// Kopien er så stor som det store bildet hele veien og flyttes bare med transform. Den er en popover, for ellers ville den ligget bak dialogen.
+let glVokser=null;const glVoksSlutt=()=>{const v=glVokser;glVokser=null;if(!v)return;v.b.remove();v.slutt?.()};
+// Hele bildet inni flaten S, og det ruta viser: u er det av den som synes på skjermen, når det som ruller bort er trukket fra.
+const glHele=(S,a)=>{const w=Math.min(S.width,S.height*a),h=w/a;return{x:S.left+(S.width-w)/2,y:S.top+(S.height-h)/2,w,h,k:[0,0,0,0],r:Math.max(0,(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--d-hjorne'))||0)-Math.max(S.width-w,S.height-h))}};
+function glUtsnitt(e){
+  const i=e.querySelector('img');if(!i?.naturalWidth)return null;const r=i.getBoundingClientRect(),a=i.naturalWidth/i.naturalHeight,u=[r.top,r.right,r.bottom,r.left],kutt=q=>{u[0]=Math.max(u[0],q.top);u[1]=Math.min(u[1],q.right);u[2]=Math.min(u[2],q.bottom);u[3]=Math.max(u[3],q.left)};
+  kutt({top:0,left:0,right:innerWidth,bottom:innerHeight});for(let p=i.parentElement;p&&p!==document.body;p=p.parentElement)if(getComputedStyle(p).overflow!=='visible')kutt(p.getBoundingClientRect());
+  const B=u[1]-u[3],H=u[2]-u[0];if(!r.width||B<=0||H<=0||B*H<r.width*r.height*.25)return null;
+  const w=Math.max(r.width,r.height*a),h=w/a,x=r.left+(r.width-w)/2,y=r.top+(r.height-h)/2;return{a,x,y,w,h,k:[u[0]-y,x+w-u[1],y+h-u[2],u[3]-x],r:parseFloat(getComputedStyle(e).borderRadius)||0};
+}
+function glVoks(i,S,rute,hjem,slutt){
+  let v=glVokser;const C=glHele(S,rute?.a||i.naturalWidth/i.naturalHeight);
+  // Midt i en bevegelse går den videre derfra den er.
+  const c=v&&getComputedStyle(v.b),naa=v&&{transform:c.transform,clipPath:c.clipPath==='none'?'inset(0px round 0px)':c.clipPath};
+  if(!v){const b=document.createElement('div');b.className='glreise glvoks';b.popover='manual';b.setAttribute('aria-hidden','true');b.style.cssText=`width:${C.w}px;height:${C.h}px;border-radius:${C.r}px`;b.append(i);document.body.append(b);b.showPopover();v={b,w:C.w}}
+  glVokser=v={...v,slutt};const b=v.b,ut=()=>{if(glVokser===v)glVoksSlutt()};
+  if(!rute)return void glSpill(b,[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).finished.then(ut,()=>{});
+  const K=q=>{const s=q.w/v.w;return{transform:`translate(${q.x}px,${q.y}px) scale(${s})`,clipPath:`inset(${q.k.map(n=>Math.max(0,n/s).toFixed(2)+'px').join(' ')} round ${(q.r/s).toFixed(2)}px)`}},F=[hjem?naa||K(C):K(rute),K(hjem?rute:C)];
+  // Er ikke noe av bildet skjult i ruta, trengs ikke klippet, og nettleseren flytter bildet uten å tegne det på nytt.
+  if(!naa&&rute.k.every(n=>n<.5))for(const f of F)delete f.clipPath;
+  const A=glSpill(b,F,{duration:320,easing:GLSTOR,fill:'forwards'});
+  // Hjemme toner kopien bort over ruta, så merkene på den ikke kommer brått. Åpnet blir den stående til det store bildet under er tegnet.
+  A.finished.then(()=>{if(glVokser!==v)return;if(hjem)return glSpill(b,[{opacity:1},{opacity:0}],{duration:90,easing:'linear',fill:'forwards'}).finished.then(ut,()=>{});v.slutt?.();v.slutt=null;setTimeout(ut,50)},()=>{});
+}
 // Et lag som blir igjen et øyeblikk og toner ut, der det gamle sto.
 function glUt(e,inni,o={}){
   if(!e)return;e=e.cloneNode(true);if(e.id)e.classList.add('gl-'+e.id);for(const x of[e,...e.querySelectorAll('[id],[data-do]')]){x.removeAttribute('id');x.removeAttribute('data-do')}e.inert=true;e.setAttribute('aria-hidden','true');e.classList.add('glut');inni.append(e);
