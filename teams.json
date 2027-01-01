@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T06:42:26Z",
+ "updated": "2027-01-01T06:43:02Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "idle",
-   "doing": "The five improvements are approved for 0.210.0",
-   "updated": "2027-01-01T05:51:13Z",
+   "status": "waiting",
+   "doing": "Dailies message updates at once, with testers",
+   "updated": "2027-01-01T06:43:01Z",
    "log": [
+    [
+     "idle",
+     "The five improvements are approved for 0.210.0",
+     "2027-01-01T05:51:13Z"
+    ],
     [
      "working",
      "Running all tests on the five improvements on Windows",
@@ -112,11 +117,6 @@
      "idle",
      "The character page fits narrow windows, out in 0.202.0",
      "2026-12-31T12:51:18Z"
-    ],
-    [
-     "idle",
-     "Fixed the width of the top fields on the character page",
-     "2026-12-31T09:51:25Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
