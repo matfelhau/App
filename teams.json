@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T19:41:29Z",
+ "updated": "2027-01-01T19:41:38Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Getting a small urgent release ready",
-   "updated": "2027-01-01T19:20:42Z",
+   "status": "idle",
+   "doing": "0.214.2 is out",
+   "updated": "2027-01-01T19:41:38Z",
    "log": [
+    [
+     "working",
+     "Getting a small urgent release ready",
+     "2027-01-01T19:20:42Z"
+    ],
     [
      "working",
      "Trying MAYA on the next engine version",
@@ -53,11 +58,6 @@
      "idle",
      "0.214.0 is out",
      "2027-01-01T15:34:03Z"
-    ],
-    [
-     "waiting",
-     "0.214.0 is almost tested and goes out tomorrow",
-     "2027-01-01T14:51:22Z"
     ]
    ]
   },
