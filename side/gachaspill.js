@@ -1,10 +1,10 @@
 /* Gacha-spillene MAYA kjenner, med energien og tidene deres. Regelen fra Mathias 29.12.2026: «Husk at alle gachaene skal stille seg selv». Et nytt spill får reset her, og MAYA spør aldri om den. Alt kan likevel rettes i Settings. Settes inn foran start.js av build.py. */
-// [navn, [energi, tak, minutter per poeng] eller null, når en ny dag begynner i minutter etter midnatt UTC (null = ukjent, [tidssone, minutter] = følger klokken der), ukedagen en ny uke begynner (0 = mandag, null = ukjent), andre navn].
+// [navn, [energi, tak, minutter per poeng] eller null, når en ny dag begynner i minutter etter midnatt UTC (null = ukjent, [tidssone, minutter] = følger klokken der), ukedagen en ny uke begynner (0 = mandag, null = ukjent), andre navn, energi som fylles helt opp når en ny dag begynner: [[navn, antall]]].
 // Europa-serveren begynner dagen 03.00 UTC hele året, for serverne følger ikke sommertid.
 // Neverness to Everness: 05 på serveren i Europa, som også står fast på UTC+1. Det er 04.00 UTC hele året, altså 05 norsk tid om vinteren og 06 om sommeren. Opptaket fra 29.12.2026 viste 04 UTC, og Dexerto skrev «5 AM BST and 6 AM CEST» i mai 2026.
 const GSPILL=[
   ['Genshin Impact',['Original Resin',200,8],180,0],['Honkai: Star Rail',['Trailblaze Power',300,6],180,0],['Zenless Zone Zero',['Battery Charge',240,6],180,0],['Wuthering Waves',['Waveplates',240,6],180,0],
-  ['Brown Dust 2',null,0,0],['AFK Journey',['AFK rewards',12,60],0,null],
+  ['Brown Dust 2',null,0,0,[],[['Cooked Rice',90],['Torch',60]]],['AFK Journey',['AFK rewards',12,60],0,null],
   ['Neverness to Everness',['Stamina',360,6],240,0,['Neverness','NTE','HTGame']],
   // Resten: to kilder eller flere er enige om tiden (tabellen til Game Time Master på GitHub og GachaList 29.12.2026, og guider for de fleste). Uken står bare der en kilde sier dagen.
   ['Honkai Impact 3rd',null,180,0],['Duet Night Abyss',null,240,0],['Epic Seven',null,180,null],['Infinity Nikki',['Vital Energy',350,5],120,null],['Path to Nowhere',null,180,null],['Silver Palace',['Vitality',240,6],180,0],
@@ -27,5 +27,7 @@ const gsSamme=(a,b)=>{if(likt(a)===likt(b))return true;const g=gachaInfo(a);retu
 // Navnet spillet har hos deg.
 const gsNavn=n=>has(store.apps,n)?n:Object.keys(store.apps).find(m=>store.apps[m]?.c==='Spill'&&gsSamme(m,n))||n;
 const erGacha=n=>{const l=likt(navnEkte(n));return!!l&&(!!gachaInfo(n)||GACHASPILL.some(g=>l.startsWith(g))||!!INLISTE[l]?.includes('g'))};
+// Dager der spillet selv fyller energien fortere enn vanlig, med ukjent fart. Da er tiden til fullt omtrentlig. Endfield: Weekly Travelogue i 2.0.
+const GSCA=[['Arknights: Endfield','2027-01-11','2027-02-22']],gsCa=n=>{const g=gachaInfo(n)?.[0],d=key(Date.now());return GSCA.some(([m,a,b])=>m===g&&d>=a&&d<=b)};
 // De fire første spillene har én server per del av verden.
 const GSERVER=[[180,'Europe'],[540,'America'],[1200,'Asia']],GSFIRE=GSPILL.slice(0,4).map(g=>g[0]);
