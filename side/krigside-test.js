@@ -89,7 +89,7 @@ function krigPrøve(K){
       await p.setViewportSize({width:1400,height:1590});
       await velg(1);await bilde('start');
       // Vinneren kåres når måneden er over, aldri mens den siste dagen teller
-      a.match(await p.locator('.twv').innerText(),/^Game \d+ won November\n+\d+ of 612 land$/);await p.setViewportSize({width:430,height:1760});await bilde('start430');await p.setViewportSize({width:1400,height:1590});await velg(14);await p.locator('#twoy').hover();await bilde('midt');
+      a.match(await p.locator('.twv').innerText(),/^Game \d+ won November\n+\d+ of 612 tiles$/);await p.setViewportSize({width:430,height:1760});await bilde('start430');await p.setViewportSize({width:1400,height:1590});await velg(14);await p.locator('#twoy').hover();await bilde('midt');
       a.ok(await p.locator('.twb').isVisible());
       await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.equal(await p.locator('.twv').count(),0);a.match(await p.locator('.twn').innerText(),/of 36 left, last day/);
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
