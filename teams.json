@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:00:05Z",
+ "updated": "2027-01-01T20:00:46Z",
  "teams": [
   {
    "id": "development",
@@ -245,10 +245,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Codes checked and every page measured, ready for the next task",
-   "updated": "2027-01-01T20:00:04Z",
+   "status": "working",
+   "doing": "Following three new gacha games through every page",
+   "updated": "2027-01-01T20:00:45Z",
    "log": [
+    [
+     "waiting",
+     "Codes checked and every page measured, ready for the next task",
+     "2027-01-01T20:00:04Z"
+    ],
     [
      "working",
      "Checking 28 new game codes against their sources",
@@ -293,11 +298,6 @@
      "waiting",
      "Findings are with the teams, game codes are checked next",
      "2027-01-01T18:02:28Z"
-    ],
-    [
-     "working",
-     "Finding how good apps solve the next pages",
-     "2027-01-01T17:52:53Z"
     ]
    ]
   },
