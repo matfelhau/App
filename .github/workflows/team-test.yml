@@ -78,6 +78,15 @@ jobs:
           }
           "@
           Add-Type -OutputAssembly "$env:RUNNER_TEMP\liksomspill.exe" -OutputType WindowsApplication -ReferencedAssemblies System.Windows.Forms,System.Drawing -TypeDefinition $k
+      # De ekte programmene, mot liksom-modeller på denne maskinen. Ingen konto.
+      - if: contains(github.event.head_commit.message, 'program/sjef-')
+        shell: pwsh
+        run: |
+          mkdir $env:RUNNER_TEMP\ekte; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null
+          npm i "@openai/codex@0.180.0" "@anthropic-ai/claude-code@2.1.358"
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].DirectoryName
+          $k=(Get-ChildItem -Recurse -Filter claude.exe | Sort-Object Length -Descending)[0].DirectoryName
+          "EKTEBIN=$k" >> $env:GITHUB_ENV; "CODEXBIN=$c" >> $env:GITHUB_ENV
       - env: { MELDING: "${{ github.event.head_commit.message }}", PYTHONUTF8: '1' }
         run: |
           set -e; L=$(printf '%s' "$MELDING" | head -1); S=$(sed -E 's/.*sha ([0-9a-f]+).*/\1/' <<<"$L"); F=$(sed -E 's/.* filer //' <<<"$L"); echo "$S: $F"
