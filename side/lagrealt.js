@@ -12,7 +12,7 @@ function laTungt(m,nå=Date.now()){
 }
 // q er spørsmålet slik programmet viste det. Prosjektet er navnet på mappen, som alt står på AI-siden.
 function laSvar(q,ja,nå=Date.now()){
-  if(!loaded||demo||pauset||!q||!/^[cx]/.test(q.id))return;const w=ais.find(x=>x.a+x.id===q.id)?.w||String(q.mappe||'').split(/[\\/]+/).filter(Boolean).pop()||'',L=(day(nå).sv||={})[q.id[0]+'|'+w]||=[0,0,0];
+  if(!loaded||demo||pauset||!q||!/^[cx]/.test(q.id))return;const w=ais.find(x=>x.a+x.id===q.id)?.w||q.b?.w||String(q.mappe||'').split(/[\\/]+/).filter(Boolean).pop()||'',L=(day(nå).sv||={})[q.id[0]+'|'+w]||=[0,0,0];
   L[ja?0:1]++;if(q.t>0&&q.t<=nå)L[2]+=Math.min(86400,Math.round((nå-q.t)/1e3));dirty=true;
 }
 // En sang er hoppet over når tittelen skifter før halvveis. p er hvor langt den var kommet da den nye begynte.
