@@ -13,7 +13,7 @@ function ukeTall(u,k0,k1,nå,S){
   if(!utfSkjult('fantasy')&&store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
     if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:K?`${esc(vis(K))} ${nå?'is':'was'} captain`:''])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
-  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
+  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`<span title="${esc(vis(L.n))}">${fmt(L.s,{weekday:'long'})}, ${esc(vis(L.n))}</span>`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){
@@ -42,7 +42,7 @@ function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
   if(l&&i>=0&&(!nå||l.lag.length>=3)){
     const T=nå?stilling(l,u).map(x=>x.n):l.hist[i].L,F=l.hist[i-1]?.L,flytt=(n,j)=>{if(!F)return'';const f=F.indexOf(n),d=f-j;return f<0?'New in the league':!d?j?'Same place':'Stays first':`${d>0?'Up':'Down'} ${Math.abs(d)===1?'one place':Math.abs(d)+' places'}`};
-    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+(tom=>T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=tom?'':flytt(n,j);return`<div class="hl">${tom?'':`<em>${j+1}</em>`}${ico(n)}<div><b class="el">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join(''))(nå&&!T.some(n=>minutter(n,u,7)>=1))}
+    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+(tom=>T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=tom?'':flytt(n,j);return`<div class="hl">${tom?'':`<em>${j+1}</em>`}${ico(n)}<div><b class="el" title="${esc(vis(n))}">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join(''))(nå&&!T.some(n=>minutter(n,u,7)>=1))}
   const L=rank(group(k0,k1,'c:Spill','a')).filter(x=>x[1]>=1),t=add(L.map(x=>x[1]));return hdr('Most played',L.length?fl(L.length,'game'):'')+(L.slice(0,5).map(([n,m])=>line(n,dur(m),m/t*100,null,ico(n),spillfarge(n))).join('')||empty('No games this week.'));
 }
 // Det som ble nådd i uka, viktigst først: ny ramme, ny rekord, dager på rad.
@@ -64,8 +64,8 @@ function ukeside(){
   const pil=(d,n,av)=>`<button class="bt" data-do="ukesteg" data-id="${d}" aria-label="${n}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
   // Uka som kommer, er bare planen.
   const topp=['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,
-  `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
-  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):'')];
+  `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke),undefined,topp[1]];
+  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):''),undefined,topp[1]];
 }
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=pluss(mandag(Date.now()),7)){uke=u;ukdag='';draw()}},
   uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>{ukdag=ukdag===k?'':k;draw()},
