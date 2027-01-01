@@ -16,7 +16,7 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 let tegnSist;
 function tegnEkstra(){
   const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o),oktKortet(b.o)].join()].join():null;
+  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
 }
 // Til dataene er lest første gang, står bare rammen og tittelen. Ellers viser hver start «First day of tracking» og null minutter i nesten ett sekund.
 const lesInn=()=>(own||location.protocol==='app:')&&!demo&&!loaded&&!feilet;
