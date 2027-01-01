@@ -24,8 +24,8 @@ const V=[[1440,900],[1155,860],[820,700],[420,760]].map(([w,h])=>async()=>{
  await p.evaluate(()=>location.hash='spill');await p.waitForTimeout(700);await rolig(p);
  {const a=await p.maal("document.querySelector('[data-do=bfapne]').click()"),s=await p.locator('#bfil').count(),c=await p.maal('bfLukk()');ok('filteret ved '+w,s&&!a.ut.length&&!c.ut.length,{s,a,c})}
  await p.context().close()});
-// Wishlist, Events, Shortcuts og et stort kort, med oppdiktet innhold.
-const DG=k=>new Date(Date.now()+k*864e5).toISOString().slice(0,10),NYTT={apps:{...JSON.parse(FILER[O]).apps,'Genshin Impact':{c:'Spill',p:'C:\\g\\g.exe'}},days:{...JSON.parse(FILER[O]).days,[DG(-1)]:{a:{'Genshin Impact':50,Valheim:30},h:Array(24).fill(0),ai:[]}},
+// Wishlist, Events, Shortcuts og et stort kort, med oppdiktet innhold. Det er spilt i dag også: 1. januar er kortene for året tomme til da.
+const DG=k=>new Date(Date.now()+k*864e5).toISOString().slice(0,10),NYTT={apps:{...JSON.parse(FILER[O]).apps,'Genshin Impact':{c:'Spill',p:'C:\\g\\g.exe'}},days:{...JSON.parse(FILER[O]).days,...Object.fromEntries([-1,0].map(k=>[DG(k),{a:{'Genshin Impact':50,Valheim:30},h:Array(24).fill(0),ai:[]}]))},
  onsker:{t:Date.now(),l:[['1','Harbour Lights',22900,59900],['2','Far Valley',9900,9900]].map(([s,n,p,f])=>({s,n,d:'2020-12-10',e:1,p,f,til:p<f?Date.now()+6e8:0,h:[[DG(-30),f]]}))},evdato:{t:{gi:Date.now()},l:[{i:'gi1',k:'gi',y:'b',n:'Alma and Dana',a:DG(-9)+'T06:008',b:DG(8)+'T06:008',u:'1'}],f:{}},snarny:true,links:['Discord','Spotify','Steam','Notion','Terminal'].map((n,i)=>({id:'f'+i,n,u:'app:'+n.toLowerCase(),g:''}))};
 // Beskjeden dekker aldri knapper som ikke kan rulles fram fra under den: nederst på Events, Add på Shortcuts og knappene under et stort kort.
 V.push(...[420,1000,1400].map(w=>async()=>{for(const[s,vis,K]of[['events',"document.querySelector('.evlb').click()",'.evlk button'],['snarveier','','#main [data-do=newlink]'],['samlekort',"document.querySelector('#main [data-do=kort]').click()",'.kv button']]){const p=await apne(s,w,vis?860:560,NYTT);if(vis){await p.evaluate(f=>__e(f),vis);await p.waitForTimeout(500)}
