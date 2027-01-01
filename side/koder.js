@@ -2,11 +2,11 @@
 // Kodene er funnet av Grok (groknytt.js) og skrevet av andre, så de vises som tekst. MAYA løser aldri inn en kode: Redeem kopierer den og åpner siden til utgiveren, og du krysser av selv.
 // store.koder={id på koden: [når du krysset den av, koden, gaven, spillet, når den ble funnet, siste dag]}. Resten ligger her så den står under «Used and expired» også når Grok har tatt den bort.
 // Sidene til utgiverne ligger fast her og kommer aldri fra Grok. u er siden, k betyr at koden kan stå i lenken. s er stedet i spillet når det ikke finnes en side. Kilder: samordning/koder-sjekk.md, 1.1.2027.
-const KDRSTED={'Genshin Impact':{u:'https://genshin.hoyoverse.com/en/gift',k:1},'Honkai: Star Rail':{u:'https://hsr.hoyoverse.com/gift',k:1},'Zenless Zone Zero':{u:'https://zenless.hoyoverse.com/redemption',k:1},'Brown Dust 2':{u:'https://redeem.bd2.pmang.cloud/bd2/index.html?lang=en-EN'},
-  'Neverness to Everness':{s:'Esc, ⋯, Redeem Code'},'Wuthering Waves':{s:'Settings, Other Settings, Redemption Code'},'Arknights: Endfield':{s:'Settings, Platform & Account, Exchange Code'}};
+const KDRSTED={'Genshin Impact':{u:'https://genshin.hoyoverse.com/en/gift',k:1},'Honkai: Star Rail':{u:'https://hsr.hoyoverse.com/gift',k:1},'Zenless Zone Zero':{u:'https://zenless.hoyoverse.com/redemption',k:1},'Brown Dust 2':{u:'https://redeem.bd2.pmang.cloud/bd2/index.html?lang=en-EN'},'NIKKE':{u:'https://www.blablalink.com/cdk'},
+  'Neverness to Everness':{s:'Esc, ⋯, Redeem Code'},'Wuthering Waves':{s:'Settings, Other Settings, Redemption Code'},'Arknights: Endfield':{s:'Settings, Platform & Account, Exchange Code'},'StarSavior':{s:'Settings, Account Management, Enter Coupon'}};
 const KDRVIS=4,KDRNY=7*864e5,KDRBORTE=30*864e5,KDRKODE=/^[A-Za-z\d]{4,30}$/;
 let kdrFilt='',kdrBunn=false;const kdrMer=new Set,kdrSyn=new Set;
-const kdrSted=n=>KDRSTED[gachaInfo(n)?.[0]]||{},kdrSlutt=x=>x.bt||(x.b?+from(pluss(x.b,1)):0),kdrOver=x=>!!x.b&&kdrSlutt(x)<=Date.now(),kdrDager=x=>x.b?until(x.b):99;
+const KDRHER=new Map(Object.entries(KDRSTED).map(([n,s])=>[likt(n),s])),kdrSted=n=>KDRHER.get(likt(gachaInfo(n)?.[0]||navnEkte(n)))||{},kdrSlutt=x=>x.bt||(x.b?+from(pluss(x.b,1)):0),kdrOver=x=>!!x.b&&kdrSlutt(x)<=Date.now(),kdrDager=x=>x.b?until(x.b):99;
 const KDRPROVE=()=>gqSpill().slice(0,2).flatMap((n,g)=>[['SAMPLECODE','60 Gems, 5,000 Gold',1,20],['ANOTHERONE','30 Gems',3,2],['THIRDSAMPLE','10,000 Gold, 3 Books',12,0]].map(([k,t,f,b])=>({i:`kode-prove${g}-${k}`,spill:n,k,n:t,t:Date.now()-f*864e5,b:b?key(dayAt(-b)):'',bt:0})));
 const kdrB=()=>loggObj(store.koder)?store.koder:{},kdrBrukt=i=>Number.isFinite(kdrB()[i]?.[0]);
 // [spillet hos deg, kodene]. Et spill du ikke har, har skjult eller har tatt bort fra Gacha, er ikke med.
