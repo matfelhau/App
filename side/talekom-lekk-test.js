@@ -23,6 +23,11 @@ async()=>{const p=await ny();
  await p.e("(()=>{const o=desk.fs.writeFile;desk.fs.writeFile=function(f,...a){if(f==='opptakhold:')return new Promise(r=>{window.__slipp=()=>r(true)});return o.call(this,f,...a)}})()");
  await p.e("tlkUtfor({no:'Ta vare på det siste klippet',en:''},'x')");await p.vent(300);await p.click('#tlkm');await p.til(/Listening/);ok('A lytter på nytt',await p.paa(),await p.pille());
  await p.evaluate(()=>window.__slipp());await p.vent(300);const t=await p.pille();await p.vent(15000);await ekte(500);ok('A mikrofonen er av når pillen sier noe annet',!await p.paa(),[t,await p.pille()]);await p.context().close()},
+async()=>{ // Et spill starter mens modellen skriver, og i øyeblikket der teksten vises
+ for(const naar of['tenk','hort']){const p=await ny();await p.evaluate(()=>{window.__hort={st:'ok',no:'Neste sang.',en:'Next song.'}});
+ await p.e("(()=>{const o=desk.fs.writeFile;desk.fs.writeFile=function(f,...a){const r=o.call(this,f,...a);return f==='komlyd:'?r.then(v=>new Promise(k=>{window.__svar=()=>k(v)})):r}})()");await p.click('#tlkm');for(let i=0;i<600&&!await p.evaluate(()=>!!window.__svar);i++){await p.vent(60);await ekte(20)}
+ const spill=()=>p.e("(()=>{store.apps.Valheim={...store.apps.Valheim,c:'Spill'};cur={n:'Valheim',s:Date.now()}})()");if(naar==='tenk')await spill();await p.evaluate(()=>window.__svar());for(let i=0;i<20;i++)await p.evaluate(()=>0);if(naar==='hort'){ok('G teksten vises først',/Neste sang/.test(await p.pille()),await p.pille());await spill()}await p.vent(500);
+ ok('G et spill starter ('+naar+'): ingenting gjøres',/^Maya listens when the game is closed$/.test(await p.pille())&&!(await p.kall('musikk:')).length&&!await p.paa(),[await p.pille(),await p.kall('musikk:'),await p.e('!!playing()')]);await p.context().close()}},
 async()=>{const p=await ny();
  await p.e("(()=>{window.OfflineAudioContext=class{constructor(){throw Error('x')}}})()");
  await p.click('#tlkm');await p.til(/didn.t work|hear/);ok('B lyden kan ikke leses: motoren stoppes',(await p.kall('komavbryt:')).length>0&&!await p.paa(),[await p.pille(),(await p.kall('komavbryt:')).length]);await p.context().close()},

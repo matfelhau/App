@@ -23,7 +23,7 @@ const ASKTID=[
   [`(?:on |the |den |på )*(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(${ASKMA})(?: (20\\d\\d))?`,m=>svTid(`${m[1]} ${askMnd(m[2])}${m[3]?' '+m[3]:''}`)],[`(?:on )?(${ASKMA}) (\\d{1,2})(?:st|nd|rd|th)?(?: (20\\d\\d))?`,m=>svTid(`${m[2]} ${askMnd(m[1])}${m[3]?' '+m[3]:''}`)],
   ['(?:so far )?today|(?:så langt |hittil )?i ?dag',()=>svTid('today')],['yesterday|i ?går',()=>svTid('yesterday')],
   ['(?:in |i )?(?:the |de )?(?:past|last|siste) (?:7|seven|sju|syv) (?:days|dagene|dager)|(?:in |over )?the past week',()=>svTid('last 7 days')],
-  ['(?:so far )?this week|(?:så langt |hittil )?(?:denne uk(?:a|en|e)|i uk(?:a|en)$)',()=>askUke(0)],['last week|(?:the )?previous week|(?:i )?(?:forrige|sist|siste) uk(?:a|en|e)',()=>askUke(-1)],
+  ['(?:so far )?this week|(?:så langt |hittil )?(?:denne (?:uk(?:a|en|e)|week|weeken)|i uk(?:a|en)$)',()=>askUke(0)],['last week|(?:the )?previous week|(?:i )?(?:forrige|sist|siste) uk(?:a|en|e)',()=>askUke(-1)],
   ['(?:so far )?this month|(?:så langt |hittil )?denne (?:måneden|måned|mnd)',()=>svTid('this month')],['last month|(?:the )?previous month|(?:i )?(?:forrige|sist) (?:måned|måneden|mnd)',()=>svTid('last month')],
   ['(?:in |i )?(?:the |de )?(?:past|last|siste) (?:30|thirty|tretti) (?:days|dagene|dager)|(?:in |over )?the past month',()=>({slag:'dager',a:key(dayAt(29)),b:key(Date.now())})],
   // «Siste måneden» kan være måneden før denne, eller de siste 30 dagene. Da viser MAYA begge.
@@ -115,8 +115,11 @@ function askReset(n,uke){
 /* ---------- Forstå spørsmålet ---------- */
 // Leser teksten: spillet, tiden og setningen, der § er spillet og ¤ er tiden.
 const askGacha=()=>gqSpill().filter(n=>!skjultSpill(n));
-function askLes(tekst){
-  let t=askRen(tekst);if(!t||t.length>160)return null;const N=askSpill(),h=askHelt(t,N);let n='',T=null;if(h){n=h.n;t=(' '+t+' ').replace(' '+h.r+' ',' § ').trim()}
+function askLes(tekst){const L=askLes1(askRen(tekst));if(!L||askSlag(L))return L;const t=askRen(tekst),u=askNol(t),M=u!==t&&askLes1(u);return M&&askSlag(M)?M:L}
+// Slik en setning blir når du nøler, eller talen hører det samme to ganger. Det prøves bare når setningen ikke er kjent som den står, og resten må fortsatt passe helt. «Play this this week» er et spill og en tid, så «this this» står.
+const askNol=t=>t.replace(/(?<= |^)(?:eh+m?|uh+m?|um+|øh+m?|hm+|egentlig|actually|liksom|altså)(?= |$)/gu,' ').replace(/ +/g,' ').trim().replace(/^(.+?)(?: \1)+$/u,'$1').replace(/(?<= |^)(?!(?:this|that|den|det|dette) (?:this|that|den|det|dette) )((?:\S+ ){0,3}\S+)(?: \1)+(?= |$)/gu,'$1').replace(/(?: da| then)+$/u,'');
+function askLes1(t){
+  if(!t||t.length>160)return null;const N=askSpill(),h=askHelt(t,N);let n='',T=null;if(h){n=h.n;t=(' '+t+' ').replace(' '+h.r+' ',' § ').trim()}
   for(const[re,f]of ASKTID){const m=re.exec(t);if(!m)continue;const v=f(m);if(!v)continue;T=v;t=(t.slice(0,m.index)+' ¤ '+t.slice(m.index+m[0].length)).replace(/ +/g,' ').trim();break}
   return{n,t:T,s:t,N};
 }
@@ -124,9 +127,10 @@ function askLes(tekst){
 // § er et spill MAYA kjenner, og tiden er tatt ut på forhånd. Navn er et spill, eller ord som kan være et stykke av et navn.
 const askMal=(k,R)=>R.trim().split('\n').map(r=>[k,new RegExp(`^${r.trim()}$`,'u')]);
 const ASKMAL=(()=>{
-  const N=`(?<navn>.+?)`,PC=`(?:the |my )?(?:pc|computer)`,PN=`(?:pc|pcen|pcn|datamaskin|datamaskinen|maskinen)(?: min)?`,
-    HM=`how (?:much|long|much time|many hours|many minutes)`,JEG=`(?:did i|have i|ive|i have|i)`,SP=`(?:been )?(?:play|played|playing|spend playing|spent playing|game|gamed|gaming)`,MP=`(?:most played|top|favou?rite)`,MH=`(?:most played|most listened to|top|favou?rite)`,WS=`(?:is|was|s)`,M=`(?:the )?most`,
-    HN=`hvor (?:mye|lenge|mye tid|lang tid|mange timer|mange minutter)`,SN=`(?:spilte jeg|gamet jeg|gama jeg|har jeg spilt|har jeg gamet|har jeg gama|jeg har spilt|jeg spilte)`,H1=`(?:hørte jeg|har jeg hørt|lyttet jeg|lytta jeg|har jeg lyttet)`,MN=`(?:mest spilte|mest hørte)`,SO=`(?:song|track)`,SA=`(?:sang|sangen|låt|låta|låten)`,AR=`(?:artist|band)`,ØK=`(?:økt|økta|økten|spilløkt|spilløkta|spilløkten)`,UR=`(?:the |my )?(?:next )?(?:daily |weekly |server )?(?:reset|dailies)`;
+  // Norsk og engelsk blandes i samme setning, som «hva er min most played song».
+  const N=`(?<navn>.+?)`,PC=`(?:the |my )?(?:pc|computer)`,PN=`(?:pc|pcen|pcn|datamaskin|datamaskinen|maskinen|computer|computeren)(?: min)?`,
+    HM=`(?:how|hvor) (?:much|long|much time|many hours|many minutes)`,JEG=`(?:did i|have i|ive|i have|i)`,SP=`(?:been )?(?:play|played|playing|spend playing|spent playing|game|gamed|gaming)`,MP=`(?:most played|top|favou?rite)`,MH=`(?:most played|most listened to|top|favou?rite)`,WS=`(?:is|was|s)`,M=`(?:the )?most`,
+    HN=`(?:hvor|how) (?:mye|lenge|mye tid|lang tid|mange timer|mange minutter)`,SN=`(?:spilte jeg|gamet jeg|gama jeg|har jeg spilt|har jeg gamet|har jeg gama|jeg har spilt|jeg spilte)`,H1=`(?:hørte jeg|har jeg hørt|lyttet jeg|lytta jeg|har jeg lyttet)`,MN=`(?:mest spilte|mest hørte)`,SO=`(?:song|track)`,SA=`(?:sang|sangen|låt|låta|låten)`,AR=`(?:artist|band)`,ØK=`(?:økt|økta|økten|spilløkt|spilløkta|spilløkten)`,UR=`(?:the |my )?(?:next )?(?:daily |weekly |server )?(?:reset|dailies)`;
   return[...askMal('sist',`
     when (?:did|have) i (?:last )?(?:play|played)(?: ${N})?(?: last)?
     (?:when ${WS} )?(?:the )?last time i played(?: ${N})?
@@ -148,14 +152,14 @@ const ASKMAL=(()=>{
     (?:what ${WS} )?(?:my )?longest (?:gaming |play )?session(?: (?:of|in|with|playing|for) ${N})?
     (?:(?:hva|hvor lang) (?:er|var) )?(?:den )?(?:min )?lengste ${ØK}(?: mi| min)?(?: (?:i|med|av|på) ${N})?`),
   ...askMal('sang',`
-    (?:what ${WS} )?(?:my )?${MH} ${SO}
+    (?:what ${WS} |hva er )?(?:my |min |den )?${MH} (?:song|track|sang|låt)
     (?:what|which) ${SO} (?:did|have) i (?:play|played|listen to|listened to|hear|heard) ${M}
     (?:what|which) ${SO} (?:did|have) i (?:listen|listened) ${M} to
     (?:hva er )?(?:den )?(?:min )?${MN} ${SA}(?: min| mi)?
     hva er (?:favorittsangen|favorittlåta|favorittlåten)(?: min| mi)?
     hvilken ${SA} (?:spilte jeg|har jeg spilt|hørte jeg|har jeg hørt) mest(?: på)?`),
   ...askMal('artist',`
-    (?:(?:who|what) ${WS} )?(?:my )?${MH} ${AR}
+    (?:(?:who|what) ${WS} |(?:hvem|hva) er )?(?:my |min |mitt |den )?${MH} ${AR}
     (?:who|(?:what|which) ${AR}) (?:did|have) i (?:listen|listened) (?:to ${M}|${M} to)
     (?:what|which) ${AR} (?:did|have) i (?:play|played) ${M}
     (?:(?:hvem|hva) er )?(?:den )?(?:min )?${MN} (?:artist|artisten|band|bandet)(?: min| mitt)?
@@ -163,7 +167,7 @@ const ASKMAL=(()=>{
     (?:hvem|hvilken artist|hvilket band) (?:hørte jeg|har jeg hørt) mest på
     (?:hvilken artist|hvilket band) (?:spilte jeg|har jeg spilt) mest`),
   ...askMal('mest',`
-    (?:(?:what|which) ${WS} )?(?:my )?${MP} game
+    (?:(?:what|which) ${WS} |(?:hva|hvilket) er )?(?:my |mitt |min |det )?${MP} (?:game|spill)
     (?:what|which)(?: game)? (?:did|have) i (?:play|played) ${M}
     (?:hva er )?(?:det )?(?:mitt )?mest spilte (?:spill|spillet)(?: mitt)?
     hva er favorittspillet(?: mitt)?
@@ -210,14 +214,14 @@ const ASKMAL=(()=>{
     ${HN} ${N} ${SN}
     hvor (?:mye tid|mange timer|mange minutter) (?:har jeg|hadde jeg|brukte jeg|har jeg brukt) (?:i|på|med) ${N}
     (?:hva er )?(?:min )?(?:spilletid|spilletiden)(?: min)?(?: (?:i|på|med) ${N})?
-    hvor mye spilletid (?:har|hadde) jeg(?: hatt)?(?: (?:i|på|med) ${N})?`),
+    hvor mye (?:spilletid|playtime) (?:har|hadde) jeg(?: hatt)?(?: (?:i|på|med) ${N})?`),
   // «Hva spilte jeg i dag?» trenger tiden, ellers er det et annet spørsmål.
   ...askMal('hva',`
     (?:what|which games) (?:did i play|have i played|was i playing|have i been playing|i played|ive played|i have played|i was playing|ive been playing)
     (?:hva|hvilke spill) (?:spilte jeg|har jeg spilt|jeg spilte|jeg har spilt)`)];
 })();
 // Høflige ord foran og bak sier ingenting om hva det spørres om.
-const ASKFORAN=/^(?:(?:um|uh|uhm|eh|øh|hm|hmm|so|well) )*(?:(?:hey|hi|hello|hei|hallo|ok|okay) )?(?:maya )?(?:please )?(?:(?:can|could) you |(?:kan|kunne) du |do you (?:know|remember) |(?:vet|husker) du )?(?:please )?(?:(?:tell|show) me |(?:si|vis|vise|fortell|fortelle) (?:til )?meg )?/u,ASKBAK=/ (?:please|maya|thanks|thank you|takk|er du snill)$/u;
+const ASKFORAN=/^(?:(?:um|uh|uhm|eh|øh|hm|hmm|so|well|så|ja|jo|yes|yeah|altså) )*(?:(?:hey|hi|hello|hei|hallo|ok|okay) )?(?:maya )?(?:please )?(?:(?:can|could) you |(?:kan|kunne) du |do you (?:know|remember) |(?:vet|husker) du )?(?:please )?(?:(?:tell|show) me |(?:si|vis|vise|fortell|fortelle) (?:til )?meg )?/u,ASKBAK=/ (?:please|maya|thanks|thank you|takk|er du snill)$/u;
 // Ord som aldri er et stykke av navnet på et spill. Står ett av dem der navnet skulle stått, spør du om noe annet.
 const ASKIKKENAVN=/(?:^| )(?:and|og|or|eller|except|uten|without|than|enn|with|med|from|fra|since|siden|until|til|before|før|after|etter|between|mellom|per|average|snitt|days?|dag|dager|weeks?|uke|uka|uken|uker|months?|måned|måneden|måneder|years?|år|weekends?|helg|helga|helgen|helgene|night|natt|natta|morning|evening|kveld|kvelden|midnight|midnatt|noon|today|yesterday|tomorrow|tonight|morgen|morges|ago|not|ikke|more|mer|less|mindre|least|minst|most|mest|first|første)(?= |$)/u;
 // Finner setningen. Gir slaget og ordene der navnet på et spill skulle stått, eller null.
