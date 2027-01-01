@@ -24,7 +24,7 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
 // Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
 const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
-  if(BIL.has(k))return BIL.get(k);const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
+  bilForst(k);if(BIL.has(k))return BIL.get(k);if(BILK.has(k)){BILN2.add(k);BVENT.add(k);return null}const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
   // Sletting tømmer kartet. En ny henting for samme bilde erstatter bare sin egen nøkkel.
   const svar={},gjelder=()=>bilSvar.get(k)===svar;bilSvar.set(k,svar);
   const borte=()=>{
