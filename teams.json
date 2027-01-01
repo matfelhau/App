@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:51:31Z",
+ "updated": "2027-01-01T21:53:29Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building the chosen changes to game pages, Library and League",
-   "updated": "2027-01-01T21:51:27Z",
+   "doing": "Building the four sketches chosen tonight",
+   "updated": "2027-01-01T21:53:28Z",
    "log": [
+    [
+     "working",
+     "Building the chosen changes to game pages, Library and League",
+     "2027-01-01T21:51:27Z"
+    ],
     [
      "waiting",
      "A full evening checked in the merged version. Fixes are with Test",
@@ -472,11 +477,6 @@
      "waiting",
      "Game and Library pages are tidied up, and with the testers",
      "2027-01-01T15:51:13Z"
-    ],
-    [
-     "idle",
-     "Five more gacha games are recognised, out in 0.213.0",
-     "2027-01-01T12:51:17Z"
     ]
    ]
   },
