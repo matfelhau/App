@@ -1,6 +1,8 @@
 ﻿const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
 if(process.env.GITHUB_ACTIONS!=='true')throw Error('Bare på GitHub');
 const faults={
+nychat:[["!await linje(),await linje()","!!await linje(),await linje()"],["await p.isChecked('#ncpaa')","!await p.isChecked('#ncpaa')"],["!!fil&&","!fil&&"],["!paa().length","paa().length"],["!/hemmelig|Playlists/","/hemmelig|Playlists/"]],
+'nychat-grense':[["v==='kvote'","v==='feil'"],["s1==='spill'","s1==='feil'"],["s3==='spill'","s3==='feil'"],["v==='brukt'","v==='feil'"],["S.L.length===1","S.L.length===2"]],
 flyttet:[[",ok1,await N()",",!ok1,await N()"],["F.length===1","F.length===2"],["!await p.evaluate(()=>document.getElementById('main')","await p.evaluate(()=>document.getElementById('main')"],["==='b.html,src'","==='a.html,src'"],["'Borte')).length===0","'Borte')).length===1"]],
 aisok:[["T.length===2","T.length===3"],["r[0]&&","!r[0]&&"],["/Line 899/","/Line 919/"],["!paa().length","paa().length"],["!/hemmeligord/i.test(ut)","/hemmeligord/i.test(ut)"]],
 utkast:[["!fs.existsSync(F)&&","fs.existsSync(F)&&"],["inputValue('#nyf')===T","inputValue('#nyf')==='feil'"],["join()==='utkast.json'","join()==='x.json'"],["inputValue('#npn')==='Kladdenavn'","inputValue('#npn')==='annet'"],["inputValue('#acf')==='Halv","inputValue('#acf')==='hel"]],
