@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T21:26:43Z",
+ "updated": "2027-01-01T21:27:00Z",
  "teams": [
   {
    "id": "development",
@@ -665,10 +665,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Testing Music, Arcade, Milestones and Achievements fixes together",
-   "updated": "2027-01-01T20:51:17Z",
-   "version": "0.215.0",
+   "doing": "Fixing small things in Achievements and artist pages",
+   "updated": "2027-01-01T21:26:59Z",
    "log": [
+    [
+     "working",
+     "Testing Music, Arcade, Milestones and Achievements fixes together",
+     "2027-01-01T20:51:17Z"
+    ],
     [
      "working",
      "Speeding up the music pages and polishing Arcade and Automatic",
@@ -713,11 +717,6 @@
      "idle",
      "Reviewed the muted-sound rule for music and sent one fix",
      "2027-01-01T01:35:59Z"
-    ],
-    [
-     "idle",
-     "Number fixes on Stats, Compare and All stats are tested",
-     "2026-12-30T19:51:29Z"
     ]
    ]
   },
