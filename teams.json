@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:10:52Z",
+ "updated": "2027-01-01T18:28:38Z",
  "teams": [
   {
    "id": "development",
@@ -127,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "idle",
-   "doing": "Approved 0.214.1",
-   "updated": "2027-01-01T17:56:27Z",
-   "version": "0.214.1",
+   "doing": "Checked the faster start",
+   "updated": "2027-01-01T18:28:37Z",
+   "next": "Codes page",
    "log": [
+    [
+     "idle",
+     "Approved 0.214.1",
+     "2027-01-01T17:56:27Z"
+    ],
     [
      "working",
      "Testing an urgent fix for the AI boss",
@@ -175,11 +180,6 @@
      "working",
      "Checking 0.213.0 before release",
      "2027-01-01T10:59:42Z"
-    ],
-    [
-     "waiting",
-     "All parts of the next version are checked, waiting for the finished build",
-     "2027-01-01T09:54:47Z"
     ]
    ]
   },
