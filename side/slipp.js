@@ -61,7 +61,7 @@ function slippFelt(){
 // Søket svarer mens du skriver. Et svar som kommer etter at du har skrevet mer, kastes.
 let slippTreff=[],slippTid=0,slippNr=0;
 function folgSkjema(){
-  slippTreff=[];$('dlg').innerHTML=`<form id="fo"><h2>Follow a game</h2><label>Game<input class="in" id="fos" maxlength="160" autocomplete="off" placeholder="Type the name of a game"></label><div id="fot" class="kliste slk" role="status"></div><div class="end"><button type="button" class="bt" id="foh" data-do="slipphand" hidden>Write the date yourself</button><button type="button" class="bt" data-do="close">Close</button></div></form>`;
+  slippTreff=[];$('dlg').innerHTML=`<form id="fo"><h2>Follow a game</h2><label>Game<input class="in" id="fos" maxlength="160" autocomplete="off" placeholder="Type the name of a game"></label><div id="fot" class="kliste slk" role="status"></div><button type="button" class="bt foh" id="foh" data-do="slipphand" hidden>Write the date yourself</button>${kryss}</form>`;
   $('fos').oninput=()=>{clearTimeout(slippTid);slippNr++;const t=$('fos').value.trim();if(t.length<3){$('fot').innerHTML='';$('foh').hidden=true;return}slippTid=setTimeout(()=>folgSok(t),300)};$('fo').onsubmit=e=>{e.preventDefault();clearTimeout(slippTid);const t=$('fos').value.trim();if(t)folgSok(t)};
   if(!$('dlg').open)$('dlg').showModal();$('fos').focus();
 }

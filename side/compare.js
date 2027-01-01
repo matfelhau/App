@@ -107,7 +107,7 @@ const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=(
 function toSide(){
   if(cmVis==='dato')return dpSide();
   toRydd();const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
-  if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
+  if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed',`Play ${toNavn().length?'one more game':'two games'}, and you can see them side by side.`,seSpill)}</section>`];
   const F=ulikeFarger(V),X=V.map(hvTall),okt=V.every(hvOkt),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),mer=V.length<4&&N.length+hvProg().length>V.length;
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
   // Alt som er målt, også det som er eldre enn tolv måneder.
