@@ -366,6 +366,12 @@ module.exports=d=>{
   let K=konf()||{port:0,kode:crypto.randomBytes(32).toString('base64url')};
   const lik=(a,b)=>{const h=x=>crypto.createHash('sha256').update(String(x)).digest();return crypto.timingSafeEqual(h(a),h(b))};
   const svarJson=(r,o)=>{r.setHeader('content-type','application/json');r.end(JSON.stringify(o))};
+  // Svarer du i vinduet til Claude Code, lukker den ikke forespørselen til oss (prøvd med 2.1.358). Da er det loggen som viser at spørsmålet er besvart: det samme kallet har fått et resultat etter at spørsmålet kom.
+  const ens=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  const erBesvart=async(x,v,o)=>{const l=await d.logg('c',o.session_id.slice(-12));if(!l)return false;const f=typeof o.agent_id==='string'&&/^[\w-]{1,80}$/.test(o.agent_id)?path.join(path.dirname(l.f),o.session_id,'subagents',`agent-${o.agent_id}.jsonl`):l.f,h=await P.open(f).catch(()=>null);if(!h)return false;
+    try{const s=await h.stat();if(x.sett===s.size)return false;x.sett=s.size;const n=Math.min(s.size,4e6),b=Buffer.alloc(n);await h.read(b,0,n,s.size-n);const inn=ens(o.tool_input),I=new Set;
+      for(const t of b.toString('utf8').split('\n')){if(!/"tool_(use|result)"/.test(t))continue;let e;try{e=JSON.parse(t)}catch{continue}for(const c of Array.isArray(e?.message?.content)?e.message.content:[])if(c?.type==='tool_use'&&c.name===v&&ens(c.input)===inn)I.add(c.id);else if(c?.type==='tool_result'&&I.has(c.tool_use_id)&&Date.parse(e.timestamp)>=x.t)return true}return false}finally{await h.close()}};
+  const seEtter=(x,v,o)=>{const se=async()=>{if(!Q.has(x.nr))return;let ja=false;if(!d.spiller?.())try{ja=await erBesvart(x,v,o)}catch{}if(ja&&Q.delete(x.nr))return x.gaa();setTimeout(se,2e3).unref?.()};setTimeout(se,2e3).unref?.()};
   const motta=(q,r)=>{
     if(q.method!=='POST'||q.url!=='/maya'||q.headers.origin||q.headers.host!==`127.0.0.1:${port}`||!lik(q.headers.authorization||'','Bearer '+K.kode)){r.statusCode=403;return r.end()}
     let n=0;const B=[];q.on('error',()=>{});q.on('data',b=>{n+=b.length;if(n>8e6){r.statusCode=413;r.end();q.destroy()}else B.push(b)});q.on('end',()=>{if(r.writableEnded)return;let o;try{o=JSON.parse(Buffer.concat(B).toString('utf8'))}catch{r.statusCode=400;return r.end()}
@@ -374,8 +380,8 @@ module.exports=d=>{
       const valg=v==='AskUserQuestion'?valgAv(o.tool_input):null;
       if(o?.hook_event_name!=='PermissionRequest'||!UUID.test(o.session_id)||!v||v==='AskUserQuestion'&&!valg||v==='ExitPlanMode'||Q.size>=50)return svarJson(r,{});
       const x=nyttSporsmal({id:'c'+o.session_id.slice(-12),v:synlig(v),gjor:NAVN[v]||'',...(valg?{V:visValg(valg)}:{}),L:valg?visValg(valg).flatMap(q=>[[q.h,q.q],...q.o.map(([a,b])=>['',b?`${a}: ${b}`:a])]):felter(v,o.tool_input),mappe:synlig(typeof o.cwd==='string'?o.cwd:''),agent:synlig(typeof o.agent_type==='string'?o.agent_type:'').slice(0,60),lang:false,lukket:()=>r.destroyed||r.writableEnded,
-        ta:valg&&(v=>({behavior:'allow',updatedInput:{...o.tool_input,answers:svarPaaValg(valg,v)}})),
-        svar:v=>svarJson(r,{hookSpecificOutput:{hookEventName:'PermissionRequest',decision:v&&typeof v==='object'?v:v?{behavior:'allow'}:{behavior:'deny',message:valg?'The user chose not to answer this in MAYA.':'The user said no in MAYA.'}}})});r.on('close',()=>Q.delete(x.nr))})};
+        gaa:()=>svarJson(r,{}),ta:valg&&(v=>({behavior:'allow',updatedInput:{...o.tool_input,answers:svarPaaValg(valg,v)}})),
+        svar:v=>svarJson(r,{hookSpecificOutput:{hookEventName:'PermissionRequest',decision:v&&typeof v==='object'?v:v?{behavior:'allow'}:{behavior:'deny',message:valg?'The user chose not to answer this in MAYA.':'The user said no in MAYA.'}}})});r.on('close',()=>Q.delete(x.nr));seEtter(x,v,o)})};
   const lytt=p=>new Promise((ja,nei)=>{const s=http.createServer(motta);s.requestTimeout=0;s.timeout=0;s.headersTimeout=1e4;s.once('error',nei);s.listen({port:p,host:'127.0.0.1',exclusive:true},()=>{s.on('error',()=>{});s.unref();tj=s;port=s.address().port;ja(port)})});
   // Porten huskes, for den står i innstillingene til Claude Code. Er den tatt av noe annet, får bare øktene MAYA selv starter, bruke en ny.
   const apne=()=>tj?Promise.resolve(port):apner||=lytt(K.port).catch(()=>lytt(0)).finally(()=>apner=null);
