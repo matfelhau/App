@@ -116,6 +116,9 @@ module.exports=d=>{
     // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
     // en skadet fil bare knyttes til en bestemt sletting via videoen.
     const M=funn(),L=opptak.liste();hentNokler();
+    // Kan én av filene leses, men ikke slettes, røres ingen av dem. Ellers går noen av tallene, mens svaret er at det ikke gikk.
+    for(const f of[...[...M].filter(([,o])=>med(o)).map(([id])=>id),...(N?[]:skadet)].flatMap(id=>[fil(id,1),fil(id)]))
+      try{iro(()=>fs.renameSync(f,f))}catch(e){if(e.code!=='ENOENT')throw e}
     if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
       fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
     }
@@ -141,11 +144,13 @@ module.exports=d=>{
   const KO=d.kontroll?.({opptak,O,SD:d.sider,funn:id=>{const o=funn().get(id);return o&&!o.slettet?o.e:[]},sider:id=>KS?.ett(id)||[],kamper:id=>(KAMP||KJ?.kamper()||[]).filter(k=>k.id===id),feilet,ugjort:x=>ugjort().some(y=>y.id===x.id)||!!KJ?.ugjort(x.id)||!!KS?.ugjort(x.id),klar,kjor,ledig:d.ledig||(async()=>true),logg});
   // nr er det kontrollsiden viser til: f for tallene øverst på skjermen, s for sidene i spillet og k for kampene.
   const kontrollrett=async t=>{const{id,nr,v}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
-  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>({...T,nett:true,finn(){leter=true;try{return T.finn()}finally{leter=false}}})),
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>({...T,nett:true,nyest:true,finn(){leter=true;try{return T.finn()}finally{leter=false}}})),
     // Skal økten holdes unna plassgrensen? Ja, til alt er lest. Er den gitt opp etter tre forsøk, kan den bare slettes når en eldre utgave har lest den. Ellers ble det som står i den, borte for godt. Er lesingen slått av, gjelder grensen som vanlig, og er selve disken full, stopper opptaket. Kampene og sidene leses ikke når den første lesingen er gitt opp.
     venter:x=>paa&&[[()=>ugjort().some(y=>y.id===x.id),()=>funn().get(x.id)?.v>0],[()=>KJ?.ugjort(x.id),()=>KJ.har(x.id)],[()=>KS?.ugjort(x.id),()=>KS.har(x.id)]].some(([u,har])=>u()&&!(har()&&feilet(x.id))),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
+    // Midt i hver kamp som er lest i opptaket, i sekunder, de lengste først.
+    kamptider:id=>[...(KJ?.kamper()||[]).filter(k=>k.id===id).map(k=>[k.t+(k.e-k.s)/2e3,k.e-k.s]),...(KS?.ett(id)||[]).filter(e=>e.type==='kamp').map(e=>[e.t-(e.d.sek||0)/2,(e.d.sek||0)*1e3])].filter(x=>x.every(tall)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);KS?.glem(id);KO?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
     alt,LES:{...(KO?{...KO.LES,'lestkontroll:':()=>{KAMP=KJ?.kamper()||[];try{return KO.LES['lestkontroll:']()}finally{KAMP=null}}}:{}),'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),...(KS?{'lestbilde:':t=>KS.bilde(t)}:{}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn()),'lestfolk:':()=>{const F={};for(const e of KS.funn())if(e.spill==='Genshin Impact'&&!F[e.k]&&d.ginavn&&Object.hasOwn(d.ginavn,e.k))F[e.k]=d.ginavn[e.k].slice(0,4);return JSON.stringify(F)}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},

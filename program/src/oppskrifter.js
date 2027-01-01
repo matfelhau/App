@@ -49,7 +49,12 @@ module.exports=({battlepass})=>{
     {re:/silver\s*palace/i,navn:'Silver Palace',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'},{felt:'pass',fra:'sider'}]},
     {re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:[{felt:'daglig',fullt:true,fra:'sider'}]},
     // Dagen skifter ved midnatt UTC.
-    {re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:[{felt:'daglig',fullt:true,ny:0,fra:'sider'}]}];
+    {re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:[{felt:'daglig',fullt:true,ny:0,fra:'sider'}]},
+    {re:/zenless/i,navn:'Zenless Zone Zero',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'}]},
+    // Nedtellingen i spillet 01.01.2027 gikk ut 20.00 UTC, og uken sluttet mandag 20.00 UTC.
+    {re:/(?:^|\W)nikke(?:\W|$)/i,navn:'NIKKE',les:[{felt:'daglig',fullt:true,ny:72e6,fra:'sider'}]},
+    // Seks minutter per poeng har to enige kilder (Research 01.01.2027), og 240 står i spillet.
+    {re:/star\s*savior/i,navn:'StarSavior',les:[{felt:'energi',min:6,fri:true,ny:684e5,fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
   const nyDag=o=>o.ny??108e5;
   // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.

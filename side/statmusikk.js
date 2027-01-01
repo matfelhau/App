@@ -84,7 +84,7 @@ function stmSjanger(P,U){
 }
 // Bare når mer enn én app er brukt, for ellers er tallet det samme som tiden øverst.
 function stmApper(){
-  const M=new Map,S=store.lytt||[];for(const k of datoRekke()){const L=store.days[k].ly;for(let i=0;L&&i+2<L.length;i+=3)if(S[L[i]]?.[0]){const n=lyAppen({ap:S[L[i]][4]});M.set(n,(M.get(n)||0)+L[i+2]/60)}}
+  const M=new Map,S=store.lytt||[];for(const x of msAlle()){const n=lyAppen({ap:S[x.opprinnelig][4]});M.set(n,(M.get(n)||0)+x.m/60)}
   return{id:'apper',navn:'Where you listen',rader:[],soyler:M.size>1?rank(M).map(([n,v])=>({navn:n,ikon:ico(n),v,f:'tid'})):[]};
 }
 /* ---------- Til rammen ---------- */

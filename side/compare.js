@@ -106,7 +106,7 @@ const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b
 const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=()=>sideFaner('Compare','cmvis',cmVis,CMSIDER);
 function toSide(){
   if(cmVis==='dato')return dpSide();
-  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
+  toRydd();const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
   if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
   const F=ulikeFarger(V),X=V.map(hvTall),okt=V.every(hvOkt),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),mer=V.length<4&&N.length+hvProg().length>V.length;
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
@@ -137,8 +137,8 @@ const parValg=id=>{const p=(store.par||[]).find(x=>x.id===id);if(!p)return null;
   return[['chart-line',p.n.length===2?'Weeks won in Your graphs':'Hours in Your graphs',()=>parEndre(p,{w:!p.w},p.w?`${n} is no longer under Your graphs.`:`${n} is under Your graphs.`),{paa:p.w}],...(p.n.length===2?[['flag','Who was ahead in Your graphs',()=>parEndre(p,{l:!p.l},p.l?'Who was ahead is no longer under Your graphs.':'Who was ahead is under Your graphs.'),{paa:p.l}]]:[]),null,['x','Remove from saved',()=>{const L=store.par;store.par=L.filter(x=>x!==p);undone=tilFør({par:L});save();draw();say(`${n} is no longer saved.`,true)}]]};
 const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.par):null};
 const CMPDO={
-  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
+  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);toHusk();draw()},
   parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
   parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=tilFør({par:før});save();draw();say(`${parNavn(V)} is saved in the menu, and under Your graphs.`,true)}
 };
-document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});
+document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];toHusk();draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});

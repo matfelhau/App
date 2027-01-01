@@ -20,7 +20,7 @@ const abNaa=k=>!!MUS?.k[1]&&sjNokkel(lyRen(MUS.a))===k,abSanger=k=>msSum(msAlle(
 const abPaaVei=k=>['finner','aapnet'].includes(LSTS.s)&&sjNokkel(LSTS.a||'')===k;
 const abSpill=(x,stor)=>{
   const naa=abNaa(x.k),gaar=naa&&MUS.s==='spiller',ik=abPaaVei(x.k)?aySpinn:ic(gaar?'pause':'play'),t=gaar?'Pause':'Play';if(!naa&&(!lstKan()||!x.c))return'';
-  const g=naa?'data-do="muspause"':`data-do="abspill" data-id="${esc(x.k)}"`;return stor?`<button class="bt spb" ${g}>${ik}${t}</button>`:`<button class="abp${gaar?' gaar':''}" ${g} aria-label="${t} ${esc(x.n)}" title="${t}">${ik}</button>`;
+  const g=naa?'data-do="muspause"':`data-do="abspill" data-id="${esc(x.k)}"`;return stor?`<button class="bt ${stor==='topp'?'bk mutpl':'spb'}" ${g} aria-label="${t} ${esc(x.n)}">${ik}${t}</button>`:`<button class="abp${gaar?' gaar':''}" ${g} aria-label="${t} ${esc(x.n)}" title="${t}">${ik}</button>`;
 };
 /* ---------- Kortene og listen ---------- */
 const abKort=x=>{const g=sjFor(x.k)[0];return`<div class="abk${abPan===x.k?' valgt':''}" data-sipd="${esc(x.k)}"><button class="abb" data-abap="${esc(x.k)}" aria-label="Show details for ${esc(x.n)}" aria-expanded="${abPan===x.k}">${artBolge(x.k,'abi')}</button><div class="abn"><div><a href="${artAdr(x.n)}">${esc(x.n)}</a><span class="m">${msTid(x.m)}${g?', '+esc(sjNavn(g)):''}</span></div>${abSpill(x)}</div></div>`};
@@ -52,9 +52,7 @@ const ABPAN=sipLag({valgt:()=>abPan,sett:id=>{abPan=id},rekke:()=>abRekke,aapen:
 /* ---------- Søk, sjanger og sortering ---------- */
 const abNytt=()=>{abVis=ABMER;bfHold()};
 // Et trykk på en sjanger, uansett hvor: biblioteket med den valgt, fra alt du har hørt. Tilbake går dit du var (huskFane i ramme.js).
-function abSjanger(g){muFane='muart';abPeriode();msPer='alt';msBak=0;abSj=g;abQ='';abPan='';abVis=ABMER;abRull=0;if(location.hash==='#musikk'){draw();faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='musikk'}
-// Kommer du tilbake fra en artist, står du der du var i biblioteket.
-let abRull=0;addEventListener('hashchange',e=>{const fra=new URL(e.oldURL||location.href).hash;if(fra==='#musikk'&&document.querySelector('.abv')){abRull=faRuller().scrollTop;return}const r=abRull;abRull=0;if(r&&location.hash==='#musikk'&&fra.startsWith('#musikk/'))setTimeout(()=>{if(abHer())faRuller().scrollTo({top:r,behavior:'instant'})});else if(fra.startsWith('#musikk/')&&location.hash.startsWith('#musikk/'))abRull=r});
+function abSjanger(g){muFane='muart';abPeriode();msPer='alt';msBak=0;abSj=g;abQ='';abPan='';abVis=ABMER;if(location.hash==='#musikk'){draw();faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='musikk'}
 const abFaneNk=()=>muFane==='muart'&&abSj?'muart~'+abSj:muFane;
 document.addEventListener('input',e=>{if(e.target.id!=='absok'||e.isComposing)return;abQ=e.target.value;abNytt()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='absok'&&abQ){e.preventDefault();abQ='';abNytt()}});

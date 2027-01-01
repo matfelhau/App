@@ -44,7 +44,7 @@ function kalVanlig(k){
 
 /* Raden med måneder. Antallet er spillene du følger som kommer den måneden, også når bare måneden er kjent. */
 function kalMaaneder(){
-  const S=store.slipp||[];if(!S.length||!kalVises('slipp'))return'';const n=new Date,fra=Math.floor(kalSteg/12)*12,A={};for(const x of S)if(/^\d{4}-\d\d/.test(x.d)){const m=x.d.slice(0,7);A[m]=(A[m]||0)+1}
+  const S=kalSlipp();if(!S.length||!kalVises('slipp'))return'';const n=new Date,fra=Math.floor(kalSteg/12)*12,A={};for(const x of S)if(/^\d{4}-\d\d/.test(x.d)){const m=x.d.slice(0,7);A[m]=(A[m]||0)+1}
   return`<div class="kmrd" role="group" aria-label="Months">${Array.from({length:12},(_,i)=>{const s=fra+i,M=new Date(n.getFullYear(),n.getMonth()+s,1),a=A[key(M).slice(0,7)]||0;return`<button data-do="kalmnd" data-id="${s}" aria-pressed="${s===kalSteg}" class="${a?'':'ingen'}"><b>${fmt(M,{month:'short'})}${i&&M.getMonth()?'':`<i> ${M.getFullYear()}</i>`}</b><span>${a?fl(a,'game'):'None'}</span></button>`}).join('')}</div>`;
 }
 
@@ -52,19 +52,24 @@ function kalMaaneder(){
 const kalSokt=()=>(kalSok||'').trim().toLowerCase();
 const kalPasser=(q,e)=>[e.t,e.l,e.n].some(t=>t&&t.toLowerCase().includes(q))||!!e.n&&nesten(q,e.n);
 function kalTreff(){
-  const q=kalSokt();if(!q)return[];const idag=key(Date.now()),D=(store.slipp||[]).map(x=>x.d).filter(d=>d.length===10).sort(),H=kalHendelser([key(dayAt(366)),D[0]||idag].sort()[0],[key(dayAt(-366)),D.at(-1)||idag].sort()[1]),T=[];
-  for(const[k,E]of H)for(const e of E)if(kalPasser(q,e))T.push({k,e});T.sort((a,b)=>(a.k<idag)-(b.k<idag)||(a.k<idag?rekke(b.k,a.k):rekke(a.k,b.k)));
-  if(kalVises('slipp'))for(const x of store.slipp||[])if(x.d.length!==10&&kalPasser(q,{n:x.n}))T.push({k:'',e:{k:'s',n:x.n,x}});return T;
+  const q=kalSokt();if(!q)return[];const idag=key(Date.now()),D=kalSlipp().map(x=>x.d).filter(d=>d.length===10).sort(),H=kalHendelser([key(dayAt(366)),D[0]||idag].sort()[0],[key(dayAt(-366)),D.at(-1)||idag].sort()[1]),T=[];
+  for(const[k,E]of H)for(const e of E)if(kalPasser(q,e))T.push({k,e});T.sort((a,b)=>(a.k<idag)-(b.k<idag)||(a.k<idag?rekke(b.k,a.k):rekke(a.k,b.k)));T.push(...kalSpilt(q).sort((a,b)=>rekke(b.k,a.k)));
+  if(kalVises('slipp'))for(const x of kalSlipp())if(x.d.length!==10&&kalPasser(q,{n:x.n}))T.push({k:'',e:{k:'s',n:x.n,x}});return T;
 }
-const kalHva={s:'Comes out',g:'Free until then',k:'',p:'Planned'};
+// Spillene du har spilt, ett treff for hvert, på den siste dagen. Skjulte spill er ikke med, og skrivefeil prøves bare når ingenting passer.
+function kalSpilt(q){
+  if(!kalVises('tid'))return[];const M=new Map,S=nSkjult(),idag=key(Date.now());for(const k in store.days)if(k<=idag)for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&!(M.get(n)>=k))M.set(n,k);
+  const L=[...M].filter(([n])=>catOf(n)==='Spill'&&!S(n)).map(([n,k])=>({k,e:{k:'t',t:vis(n),n}})),T=L.filter(x=>[x.e.t,x.e.n].some(t=>t.toLowerCase().includes(q))||q.length>1&&forbokst(x.e.t)===q.replace(/ /g,''));return T.length?T:L.filter(x=>nesten(q,x.e.t));
+}
+const kalHva={t:'Last played',s:'Comes out',g:'Free until then',k:'',p:'Planned'};
 function kalTreffListe(){
   const T=kalTreff();if(!kalSokt())return'';if(!T.length)return'<p class="m">Nothing in the calendar with that name.</p>';
-  return T.slice(0,8).map(({k,e})=>{const x=e.n&&medNavn(e.n);return`<button data-do="kaltreff" data-id="${esc(k||'side:'+e.x.id)}">${x?spillIko(x):`<i class="app">${ic('layers')}</i>`}<span><b class="el">${esc(e.n||e.t)}</b><span class="m el">${k?[e.k==='s'&&erUte(e.x)?'Came out':e.k==='k'&&e.n?'Battle pass ends':kalHva[e.k],fmt(from(k),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '):e.x.d?`No day yet, ${esc(slippTekst(e.x.d,true))}`:'No day yet'}</span></span></button>`}).join('')+(T.length>8?`<p class="m">And ${T.length-8} more. Write more of the name.</p>`:'');
+  return T.slice(0,8).map(({k,e})=>{const x=e.n&&medNavn(e.n);return`<button data-do="kaltreff" data-id="${esc(k||'side:'+e.x.id)}">${x?spillIko(x):`<i class="app">${ic('layers')}</i>`}<span><b class="el">${esc(e.k==='t'?e.t:e.n||e.t)}</b><span class="m el">${k?[e.k==='s'&&erUte(e.x)?'Came out':e.k==='k'&&e.n?'Battle pass ends':kalHva[e.k],fmt(from(k),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '):e.x.d?`No day yet, ${esc(slippTekst(e.x.d,true))}`:'No day yet'}</span></span></button>`}).join('')+(T.length>8?`<p class="m">And ${T.length-8} more. Write more of the name.</p>`:'');
 }
 const kalSokFelt=()=>kalSok===null?`<button class="bt ikon" data-do="kalsok" aria-label="Find a game in the calendar" title="Find a game">${ic('search')}</button>`:`<span class="kss"><label class="sfl sflb">${ic('search')}<input class="in" id="kalq" maxlength="60" autocomplete="off" placeholder="Find a game" aria-label="Find a game in the calendar" value="${esc(kalSok)}"></label><div class="kal ksl" id="kalt" ${kalSokt()?'':'hidden'}>${kalTreffListe()}</div></span>`;
-// Oppdaterer listen og de svake dagene mens du skriver, uten å tegne siden på nytt.
+// Oppdaterer listen og de svake dagene mens du skriver, uten å tegne siden på nytt. Listen var skjult da siden ble tegnet, så plassen regnes ut nå.
 function kalSokVis(){
-  const q=kalSokt(),l=$('kalt'),D=new Set(kalTreff().map(t=>t.k));if(!l)return;l.hidden=!q;l.innerHTML=kalTreffListe();document.querySelector('.kru')?.classList.toggle('soker',!!q);for(const b of document.querySelectorAll('.kru>button'))b.classList.toggle('treff',!!q&&D.has(b.dataset.id));
+  const q=kalSokt(),l=$('kalt'),D=new Set(kalTreff().map(t=>t.k));if(!l)return;l.hidden=!q;l.innerHTML=kalTreffListe();plasserKal();document.querySelector('.kru')?.classList.toggle('soker',!!q);for(const b of document.querySelectorAll('.kru>button'))b.classList.toggle('treff',!!q&&D.has(b.dataset.id));
 }
 document.addEventListener('input',e=>{if(e.target.id!=='kalq')return;kalSok=e.target.value;kalSokVis()});
 document.addEventListener('keydown',e=>{
@@ -79,8 +84,8 @@ const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id]');
 document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&b.dataset.id>=key(Date.now());for(const o of document.querySelectorAll('.kru .kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
 document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(b.dataset.id,n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
-const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag=''};
+const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
 const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';draw();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},
   planbort:t=>{const[k,...N]=t.split('|'),n=N.join('|');undone=planBort(k,n);save();draw();say(`${medNavn(n).n} is off ${dagNavn(k)}.`,true)},
   kalsok:()=>{kalSok='';draw();$('kalq')?.focus()},
-  kaltreff:k=>{if(k.startsWith('side:'))return DO.slippside(k.slice(5));const d=from(k),n=new Date;kalSok=null;kalDag=k;kalSteg=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${k}"]`)?.focus()}};
+  kaltreff:k=>{if(k.startsWith('side:'))return DO.slippside(k.slice(5));const d=from(k),n=new Date;kalSok=null;kalDag=k;kalSteg=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${k}"]`)?.focus();kalFram()}};

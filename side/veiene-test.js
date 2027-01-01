@@ -58,7 +58,7 @@ async next(){
   await p.context().close()},
 /* ---------- Snarveier til sider, også til sider som er borte ---------- */
 async snarveiene(){
-  const S=['oversikt','spill','pc-tid','ytelse','musikk','ai','torn','okter','gacha','samlekort','spending','wishlist','events','challenges','uka','snart','jakten','tidsbruk'],p=await apne(data({links:[...S.map((s,i)=>({id:'l'+i,n:s,u:'side:'+s,g:'Sider'})),{id:'sp',n:'Valheim',u:'spill:Valheim',g:'Sider'}]}));
+  const S=['oversikt','spill','pc-tid','ytelse','musikk','ai','torn','okter','gacha','koder','samlekort','spending','wishlist','events','challenges','uka','snart','jakten','tidsbruk'],p=await apne(data({links:[...S.map((s,i)=>({id:'l'+i,n:s,u:'side:'+s,g:'Sider'})),{id:'sp',n:'Valheim',u:'spill:Valheim',g:'Sider'}]}));
   for(const[i,s]of S.entries()){await hjem(p);await p.e(`(DO.open('l${i}'),1)`);await p.vent(300);await se(p,'snarvei: '+s,{tidsbruk:'pc-tid'}[s]||s)}await p.context().close()},
 /* ---------- Høyreklikk på et spill ---------- */
 async hoyreklikk(){

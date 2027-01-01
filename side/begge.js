@@ -3,7 +3,7 @@
 // beP=[{c, x, t}]: id-ene til de to og når du spurte. Mangler den ene, startet den aldri.
 let beP=[],beHenter=false,beFane='c',beGaar=false;const beD=new Map,beTekst=new Map;
 const beId=/^[cx][0-9a-f]{12}$/,beAdr=t=>'ai/b'+t,beT=()=>page==='ai'?+(/^#ai\/b(\d{10,16})$/.exec(location.hash)?.[1]||0):0,beHer=()=>{const t=beT();return t?beP.find(p=>p.t===t)||null:null},beI=id=>beP.find(p=>p.c===id||p.x===id);
-function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id)}
+function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id);for(const t of beTekst.keys())if(Date.now()-t>6e4&&!beP.some(p=>p.t===t))beTekst.delete(t)}
 /* ---------- Hvordan det går ---------- */
 const beSvar=d=>(d?.S||[]).filter(m=>m[0]==='c'),beOver=d=>['ferdig','feil','stoppet','angret'].includes(d?.send?.st),beTok=d=>{const a=d.S.find(m=>m[0]==='m')?.[2],b=beSvar(d).at(-1)?.[2],s=Math.round((b-a)/1e3);return!(a&&b&&s>0)?'Done':s<60?`Took ${s} s`:`Took ${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
 // les, skriv, spor, ferdig eller stopp. Det første som leses, kan mangle svaret på om den er i gang. Da venter vi.
@@ -15,7 +15,7 @@ const beStT=(p,k,st=beSt(p,k))=>st==='ferdig'?beTok(beD.get(p[k])):st==='stopp'?
 // Spørsmålet slik du skrev det. Det ligger i samtalene, og bare i minnet her.
 const beSpm=p=>beTekst.get(p.t)||[p.c,p.x].map(id=>beD.get(id)?.S.find(m=>m[0]==='m')).find(Boolean)?.[1]||'';
 /* ---------- Siden ---------- */
-const beInni=(p,k,st)=>{const id=p[k],d=beD.get(id),f=st==='stopp'?`<p class="befe">${!id?`${AGN[k]} didn’t start.`:d?.send?.st==='stoppet'?'You stopped it.':`${AGN[k]} stopped before it was done.`}${d?.send?.feil?` ${esc(d.send.feil)}`:''}</p>`:'';return beSvar(d).map(m=>`<div>${acTekst(skIChat(m[1],id))}</div>`).join('')+acSpor(id).map(q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`).join('')+f};
+const beInni=(p,k,st)=>{const id=p[k],d=beD.get(id),f=st==='stopp'?`<p class="befe">${!id?`${AGN[k]} didn’t start.`:d?.send?.st==='stoppet'?'You stopped it.':`${AGN[k]} stopped before it was done.`}${d?.send?.feil?` ${esc(d.send.feil)}`:''}</p>`:'';return beSvar(d).map(m=>`<div>${acTekst(skIChat(m[1],id))}</div>`).join('')+acSpor(id).map(acBoks).join('')+f};
 const beFot=(k,st)=>st==='stopp'?`<button class="bt" data-do="beigjen" data-id="${k}"${beGaar||ncSpill()?' disabled':''}>${ic('rotate-ccw')}Try again</button>`:`<button class="bt bk" data-do="bevelg" data-id="${k}"${st!=='ferdig'||beGaar?' disabled':''}>Go on with ${AGN[k]}</button>`;
 const beKort=(p,k)=>{const st=beSt(p,k);return`<article class="besv${beFane===k?' paa':''}" data-be="${k}" aria-label="${AGN[k]}"><header>${ayLogo(k)}<b>${AGN[k]}</b><small>${beStT(p,k,st)}</small></header><div class="betk acb">${beInni(p,k,st)}</div><footer>${beFot(k,st)}</footer></article>`};
 const beGjor=p=>['c','x'].some(k=>['les','skriv','spor'].includes(beSt(p,k)))?`<button class="bt" data-do="bestopp">Stop</button>`:`<button class="bt" data-do="beborte">Remove from the board</button>`;

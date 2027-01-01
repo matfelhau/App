@@ -3,7 +3,7 @@
 // Windows kutter lange tekster uten å si det. Derfor måles alt her, og får det ikke plass, kan det bare åpnes i MAYA.
 const SVKNAPP={2:22,3:13},SVOPEN='Open in MAYA',SVFOR='It is too long to show here.';
 let aspQ=[],aspGaar=false,aspPaa=null;const aspVist=new Set,aspSett=new Map,aspValg=new Map,aspRad=new Map; // aspPaa={q, t}: varselet som ligger i Windows nå. aspValg er det du har krysset av, så lenge spørsmålet står der.
-const aspKort=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+'…':t,aspHvem=id=>id[0]==='x'?'Codex':'Claude',aspTag=q=>'sv'+q.h.replace(/[^0-9a-f]/g,'').slice(0,10).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)));
+const aspKort=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+'…':t,aspHvem=id=>id[0]==='x'?'Codex':'Claude',aspFra=q=>q.b?.k==='s'?'Claude in the cloud':aspHvem(q.id),aspRaad=q=>`${q.b.k==='x'?'Codex':'Claude'} recommends: ${esc(q.V[0].o[q.b.raad][0])}`,aspTag=q=>'sv'+q.h.replace(/[^0-9a-f]/g,'').slice(0,10).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16)));
 const aspTittel=id=>{const r=AINAA?.L.find(r=>r.id===id),t=r?.tit||aprNavn(aiW2(id)||'')||'';return nevnerSkjult(t)?'':aspKort(String(t).replace(/\s+/g,' ').trim(),60)};
 // En linje som vises hel i varselet. Skrift fra høyre mot venstre kan bytte om på tegnene i en kommando, så den leses i MAYA.
 const aspHel=(t,n)=>t.length<=n&&!/[\n\t\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(t);
@@ -16,14 +16,16 @@ function aspHva(q){
 }
 // Det som sendes til Windows. svar er det hver knapp betyr: et nummer på et valg, true og false for ja og nei, 'send' for det som står i listen, og null for å åpne samtalen.
 function aspLag(q){
-  const hvem=aspHvem(q.id),u=aspTittel(q.id),o={id:aspTag(q),T:'',s:'',u,v:[],k:[SVOPEN],l:'Choose an answer'},bare={o:{...o,T:q.V?`${hvem} has a question`:`${hvem} ${q.gjor?`wants to ${q.gjor}`:aspHel(q.v,40)?`wants to use ${q.v}`:'wants your OK'}`,s:SVFOR},svar:[null]};
+  const hvem=aspFra(q),u=q.b?.k==='s'?aprNavn(q.b.w):aspTittel(q.id),raad=q.b?.raad!==undefined?aspKort(`${q.b.k==='x'?'Codex':'Claude'} recommends: ${q.V[0].o[q.b.raad][0]}`,80):'',o={id:aspTag(q),T:'',s:'',u,v:[],k:[SVOPEN],l:'Choose an answer'},bare={o:{...o,T:q.V?`${hvem} has a question`:`${hvem} ${q.gjor?`wants to ${q.gjor}`:aspHel(q.v,40)?`wants to use ${q.v}`:'wants your OK'}`,s:SVFOR},svar:[null]};
+  // Gjelder spørsmålet en hel oppgave, står den i MAYA. Da sier varselet hva den heter og hva sjefen anbefaler, og du svarer der.
+  if(q.b?.full){const T=q.V[0].q;if([q.b.T,T,raad].some(nevnerSkjult))return bare;return{o:{...o,T,s:[q.b.T&&aspKort(q.b.T,90).replace(/[.!]$/,''),raad].filter(Boolean).join('. ')||q.b.hv},svar:[null]}}
   if(!q.V){const s=aspHva(q);return s&&!nevnerSkjult(s)?{o:{...bare.o,s,k:['Yes','No',SVOPEN]},svar:[true,false,null]}:bare}
   const V=q.V;if(V.length>1)return{...bare,o:{...bare.o,T:`${hvem} has ${V.length} questions`,s:''}};const x=V[0],O=x.o.map(a=>a[0]),T=`${hvem} asks: ${x.q}`,kort=aspHel(T,85);if(!kort&&!aspHel(x.q,150)||nevnerSkjult(x.q)||O.some(nevnerSkjult))return bare;
-  const m={...o,T:kort?T:`${hvem} asks`,s:kort?'':x.q};if(x.fl||O.length>5||!O.every(t=>aspHel(t,40)))return{o:{...m},svar:[null]};
+  const m={...o,T:kort?T:`${hvem} asks`,s:kort?nevnerSkjult(raad)?'':raad:x.q};if(x.fl||O.length>5||!O.every(t=>aspHel(t,40)))return{o:{...m},svar:[null]};
   if(SVKNAPP[O.length]&&O.every(t=>aspHel(t,SVKNAPP[O.length])))return{o:{...m,k:O},svar:O.map((_,i)=>i)};
   return{o:{...m,v:O,k:['Send',SVOPEN]},svar:['send',null]};
 }
-function aspAapne(id){desk.window.show();if(!/^[cx][0-9a-f]{12}$/.test(id))return void(location.hash='ai');const p=beI(id);if(p)location.hash=beAdr(p.t);else acApne(id)}
+function aspAapne(id){desk.window.show();if([...aspQ,...acQ].some(q=>q.id===id&&q.b?.k==='s')){aiFane='ainaa';aiValgt='';if(page==='ai')draw();return void(location.hash='ai')}if(!/^[cx][0-9a-f]{12}$/.test(id))return void(location.hash='ai');const p=beI(id);if(p)location.hash=beAdr(p.t);else acApne(id)}
 // Svaret fra varselet. MAYA åpnes bare når du ber om det, eller når svaret ikke kom fram.
 async function aspTrykk(q,svar,a,v){
   let s=a<0?null:svar[a];if(s==='send')s=/^\d$/.test(v)&&q.V[0].o[+v]?+v:null;if(s===null||s===undefined)return void(venterPåFil()||aspAapne(q.id));
@@ -34,20 +36,20 @@ async function aspTrykk(q,svar,a,v){
 // Kalles av varselSvar. Er det et varsel vi ikke kjenner igjen, åpnes MAYA der.
 function aspSvar(o){if(aspPaa?.o.id!==o.id)return false;const{q,svar}=aspPaa;aspPaa=null;aspTrykk(q,svar,+o.a,typeof o.v==='string'?o.v:'');return true}
 // Alt som venter på deg. Spørsmål MAYA kan svare på, og økter som spør i sitt eget vindu. Prosjekter du har slått av, er ikke med.
-const aspVenter=()=>{const Q=aspQ.filter(q=>!(store.aistille||[]).includes(aiW2(q.id)||'')),med=new Set(aspQ.map(q=>q.id));return[...Q,...(AINAA?.L||[]).filter(r=>!med.has(r.id)&&!ayFast(r)&&aiVenter(r)&&!(store.aistille||[]).includes(aiW2(r.id)||'')).map(r=>({id:r.id,h:'',r}))]},aspNr=q=>q.nr?q.h:q.id+'|'+(q.r.hvorfor||'');
+const aspVenter=()=>{const Q=aspQ.filter(q=>!(store.aistille||[]).includes(q.b?.w||aiW2(q.id)||'')),med=new Set(aspQ.map(q=>q.id));return[...Q,...(AINAA?.L||[]).filter(r=>!med.has(r.id)&&!ayFast(r)&&aiKol(r)==='vent'&&!(store.aistille||[]).includes(aiW2(r.id)||'')).map(r=>({id:r.id,h:'',r}))]},aspNr=q=>q.nr?q.h:q.id+'|'+(q.r.hvorfor||'');
 function aspTa(nå=Date.now()){
   const L=aspVenter(),P=new Map;for(const q of L)if(!P.has(q.id))P.set(q.id,q);
   // Raden under bjella: én for hver samtale, så lenge den venter.
   varselBorte(id=>id.startsWith('aispor')&&!P.has(id.slice(6)));
   // Raden lagres, så teksten fra samtalen er aldri med der. Den står i varselet og i samtalen.
-  for(const[id,q]of P){const v=store.varsler?.find(v=>v.id==='aispor'+id),w=aiW2(id)||'',T=q.V?`${aspHvem(id)} has ${q.V.length>1?q.V.length+' questions':'a question'}`:q.nr?`${aspHvem(id)} ${q.gjor?`wants to ${q.gjor}`:'wants your OK'}`:`${aspHvem(id)} waits for you`,s=[q.nr?'':aiStatRen(q.r),w?aiW(w):''].filter(Boolean).join(', '),nr=aspNr(q);
+  for(const[id,q]of P){const v=store.varsler?.find(v=>v.id==='aispor'+id),w=q.b?.w||aiW2(id)||'',T=q.V?`${q.nr?aspFra(q):aspHvem(id)} has ${q.V.length>1?q.V.length+' questions':'a question'}`:q.nr?`${aspHvem(id)} ${q.gjor?`wants to ${q.gjor}`:'wants your OK'}`:`${aspHvem(id)} waits for you`,s=[q.nr?'':aiStatRen(q.r),w?aiW(w):''].filter(Boolean).join(', '),nr=aspNr(q);
     if(!v||v.T!==T||v.s!==s||aspRad.has(id)&&aspRad.get(id)!==nr){if(v)varselBorte(x=>x===v.id);varsle('aispor',{id:'aispor'+id,T,s,k:['Answer','aisporvis'],stille:true})}aspRad.set(id,nr)}
   for(const id of aspRad.keys())if(!P.has(id))aspRad.delete(id);
   const N=new Set(L.map(aspNr));for(const k of aspVist)if(!N.has(k))aspVist.delete(k);for(const k of aspSett.keys())if(!N.has(k))aspSett.delete(k);for(const nr of aspValg.keys())if(!aspQ.some(q=>q.nr===nr)&&!acQ.some(q=>q.nr===nr))aspValg.delete(nr);
   if(aspPaa&&!N.has(aspNr(aspPaa.q))){skall('varselbort',aspPaa.o.id);aspPaa=null}
   // Ser du på AI-siden, ser du spørsmålet der. Et som også står i et annet vindu, får noen sekunder, så du kan svare der uten et varsel i tillegg. To varsler ligger aldri oppå hverandre.
   for(const q of L)if(!aspSett.has(aspNr(q)))aspSett.set(aspNr(q),nå);
-  if(!vValg('aispor').w||document.hasFocus()&&!document.hidden&&page==='ai'||aspPaa&&nå-aspPaa.t<(aspPaa.q.nr?3e4:8e3))return;const q=L.find(q=>!aspVist.has(aspNr(q))&&nå-aspSett.get(aspNr(q))>=(q.nr&&acG.has(q.id)?0:8e3));if(!q)return;
+  if(!vValg('aispor').w||document.hasFocus()&&!document.hidden&&page==='ai'||aspPaa&&nå-aspPaa.t<(aspPaa.q.nr?3e4:8e3))return;const q=L.find(q=>!aspVist.has(aspNr(q))&&nå-aspSett.get(aspNr(q))>=(q.nr&&(q.b||acG.has(q.id))?0:8e3));if(!q)return;
   const{o,svar}=q.nr?aspLag(q):{o:{id:'sv'+q.id.replace(/[^0-9a-f]/g,'').slice(-10).replace(/./g,c=>String.fromCharCode(97+parseInt(c,16))),T:`${aspHvem(q.id)} waits for you`,s:aiStatRen(q.r),u:aspTittel(q.id),v:[],k:[SVOPEN]},svar:[null]};aspVist.add(aspNr(q));aspPaa={q,o,svar,t:nå};skall('varsel',JSON.stringify(o));
 }
 const aiStatRen=r=>({'permission prompt':r.naa?.[0]==='kjor'?'Wants to run a command':'Wants your OK','input needed':'Has a question','sandbox request':'Wants your OK','dialog open':'Needs a look'})[r.hvorfor]||'';

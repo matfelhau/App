@@ -34,7 +34,7 @@ function msForrige(p,per=msPer,bak=msBak){
 }
 function msSum(P){
   const A=new Map,S=new Map;let m=0,n=0;
-  for(const x of P){m+=x.m;const f=x.m>=MSFULL;if(f)n++;if(x.ar){const r=A.get(x.ar)||{k:x.ar,n:x.a,m:0,c:0,S:new Set};r.m+=x.m;if(f)r.c++;r.S.add(x.i);A.set(x.ar,r)}const s=S.get(x.i)||{i:x.i,t:x.t,a:x.a,al:x.al,m:0,c:0};s.m+=x.m;if(f)s.c++;S.set(x.i,s)}
+  for(const x of P){m+=x.m;const f=x.m>=MSFULL;if(f)n++;if(x.ar){const r=A.get(x.ar)||{k:x.ar,n:x.a,m:0,c:0,S:new Set};r.m+=x.m;if(f){r.c++;r.S.add(x.i)}A.set(x.ar,r)}const s=S.get(x.i)||{i:x.i,t:x.t,a:x.a,al:x.al,m:0,c:0};s.m+=x.m;if(f)s.c++;S.set(x.i,s)}
   return{m,n,A:[...A.values()].sort((a,b)=>b.m-a.m),S:[...S.values()].filter(s=>s.c).sort((a,b)=>b.c-a.c||b.m-a.m)};
 }
 /* ---------- Sjangrene ---------- */
@@ -82,7 +82,7 @@ function artFlytt(F){
 }
 const artRad=(x,i,til='',nr=true)=>`<li>${nr?`<em>${i+1}</em>`:''}${artBolge(x.k)}<div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}</div><span>${msTid(x.m)}</span>${til===null?'':`<span class="mqf">${til}</span>`}</li>`;
 const sangRad=(s,i,hoyre=fl(s.c,'time'),nr=true)=>`<li>${nr?lstNr(s,i+1)+omsl(s.a,s.al||s.t):lstBi(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="mqgn">${hoyre}</span></li>`;
-const msMer=(n,av)=>n<av?`<button class="bt mqm" data-do="msflere">Show ${Math.min(MSVIS,av-n)} more</button>`:'';
+const msMer=(n,av,steg=MSVIS)=>n<av?`<button class="bt mqm" data-do="msflere">Show ${Math.min(steg,av-n)} more</button>`:'';
 /* ---------- Grafen ---------- */
 // Punktene i en periode: timer per dag i uker og måneder, og per måned i år og alt.
 function msPunkter(p,per=msPer){

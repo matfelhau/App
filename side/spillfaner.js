@@ -1,6 +1,10 @@
 /* Siden for et spill: fanene, øktene og bildene på hver sin fane, uka time for time, og ukeduellen mot et annet spill. Settes inn foran start.js av build.py. */
 // store.sider[spill].duell er spillet det møter. Fanen huskes bare så lenge siden er åpen.
 let sgFane='',sgAlleOkter=0;
+// Går du til et annet spill i menyene ved navnet, står samme fane åpen der. Går du tilbake til spillet, fra en økt for eksempel, åpnes fanen du var på. Har spillet ikke fanen, er det Overview.
+let sgFaneTil=null;const sgByttTil=n=>{const h=sideAdr(n);if(!sgDato)sgFaneTil={h,k:sgFane};location.hash=h},sgFaneMerk=()=>{try{history.replaceState({...history.state,sgf:sgFane},'')}catch{}};
+const sgFaneInn=()=>{if(!sgFane&&sgFaneTil?.h===location.hash)sgFane=sgFaneTil.k;sgFaneTil=null;if(sideNavn&&sgFane)sgFaneMerk()};
+addEventListener('popstate',e=>{if(typeof e.state?.sgf==='string')sgFaneTil={h:location.hash,k:e.state.sgf}});
 const SGFANER={'':['Overview','layout-grid'],okter:['Sessions','history'],hist:['History','chart-gantt'],bilder:['Screenshots','image'],prest:['Achievements','trophy'],verden:['Your worlds','pickaxe'],om:['About','info']};
 // En fane uten innhold vises ikke. Er det bare Overview igjen, trengs ingen faner.
 const sgPrest=()=>prStand(medNavn(sideNavn)),sgFanene=S=>sgDatoInne?sgDatoK.F:['',...(S.length?['okter']:[]),...(sgHarHist(S)?['hist']:[]),...(sgAntBilder()?['bilder']:[]),...(sgPrest()?['prest']:[]),...(mcHer()?['verden']:[]),...(omHar(medNavn(sideNavn))?['om']:[])];
@@ -55,7 +59,9 @@ function sgDuellUker(n,d,v='uke'){
   const m0=key(Date.now()).slice(0,7),nå=mandag(Date.now()),F=age()<0?'9':key(dayAt(age())),U=[];
   for(let i=SGDV[v][1]-1;i>=0;i--){const u=v==='uke'?pluss(nå,-7*i):v==='dag'?key(dayAt(i)):mndFlytt(m0,-i)+'-01',L=v==='uke'?7:v==='dag'?1:-until(u)+until(mndFlytt(u.slice(0,7),1)+'-01');if(!i||u>=F){const a=minutter(n,u,L),b=minutter(d,u,L);U.push({u,L,a,b,v:Math.abs(a-b)<UAVGJORT?'':a>b?n:d,nå:!i})}}return U;
 }
-const sgMotKan=n=>{const u=mandag(Date.now()),l=store.league?.lag||[],kan=sgKanMot();return Object.keys(store.apps).filter(k=>k!==n&&kan(k)).map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1||l.includes(q[0]))};
+// De siste 90 dagene telles én gang for alle spillene, ikke én gang for hvert.
+const sgMotNavn=n=>{const l=store.league?.lag||[],kan=sgKanMot(),T=group(89,0,'c:Spill','a'),m=k=>T.get(k)||0;return Object.keys(store.apps).filter(k=>k!==n&&(m(k)>=1||l.includes(k))&&kan(k)).map(k=>[k,m(k)])};
+const sgMotKan=n=>{const u=mandag(Date.now());return sgMotNavn(n).map(([k,m])=>[k,minutter(k,u,7),m])};
 function sgDuell(n){
   const d=sgInfo(n).duell;if(!sgKanMot()(n))return'';
   if(!d||d===n||!has(store.apps,d)||!sgKanMot()(d)){const A=sgMotKan(n).filter(q=>q[2]>=1).sort((a,b)=>b[2]-a[2]);return A.length?`<section class="sgdt">${ic('versus')}<div><b>Week against week</b><span class="m">Choose a game to measure ${esc(vis(n))} against</span></div><span class="sgdf">${A.slice(0,2).map(([k])=>`<button class="bt" data-do="sgmot" data-id="${esc(k)}">${ico(k)}<span class="el">${esc(vis(k))}</span></button>`).join('')}${A.length>2?`<button class="bt ikon" data-do="sgduell" id="sgduell" aria-haspopup="menu" aria-label="More games" title="More games">${ic('ellipsis')}</button>`:''}</span></section>`:''}
@@ -69,5 +75,5 @@ function sgDuellMeny(fra){
   const n=sgHvem(),d=sgInfo(n).duell,A=sgMotKan(n).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
   sgMenySok(fra,A.map(([k,m])=>[ico(k),vis(k),()=>sgSett(n,{duell:k}),{h:m>=1?dur(m):'',valgt:k===d}]),d?[['x','Remove from the page',()=>sgSett(n,{duell:undefined})]]:[]);
 }
-const FANEDO={sgfane:k=>{sgFane=k;sgUtvalg='';sgAlleOkter=0;sgListe=sgTrykt=null;const m=$('main'),r=document.querySelector('.sgfa')?.getBoundingClientRect().top,sm=$('sgfl')?.classList.contains('paa');draw();if(sm&&r!==undefined){const e=document.querySelector('.sgfa');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-56}},
+const FANEDO={sgfane:k=>{sgFane=k;sgFaneMerk();sgUtvalg='';sgAlleOkter=0;sgListe=sgTrykt=null;const m=$('main'),r=document.querySelector('.sgfa')?.getBoundingClientRect().top,sm=$('sgfl')?.classList.contains('paa');draw();if(sm&&r!==undefined){const e=document.querySelector('.sgfa');if(e)m.scrollTop+=e.getBoundingClientRect().top-m.getBoundingClientRect().top-56}},
   sgflere:()=>{sgAlleOkter++;draw()},sgkart:k=>{sgKart=k;sgTrykt=null;draw()},sgmot:k=>sgSett(sgHvem(),{duell:k}),sgrute:id=>{const[r,h]=id.split('|');sgTrykt=sgTrykt?.r===+r&&sgTrykt.h===+h?null:{r:+r,h:+h};draw();[...document.querySelectorAll('.tkart button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},sgrutel:()=>{sgTrykt=null;draw()},sgrutes:()=>{const R=sgBak();if(R)svVis(R)},sgduell:()=>sgDuellMeny('sgduell')};

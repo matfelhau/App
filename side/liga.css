@@ -27,3 +27,5 @@
 .lgta.lgta .n{position:relative}.lgta .lgut{position:absolute;left:-8px;margin:0;width:24px;height:24px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 /* Vinduet til Best of seven: pilen ytterst til høyre, og feltet vokser når navnet går over to linjer. */
 .syvf select{height:auto;min-height:34px;padding-block:6px}.syvf select>button{text-align:left}.syvf selectedcontent{white-space:normal;overflow-wrap:anywhere;line-height:20px}
+/* Navnene på pallen går over to linjer før de kuttes. */
+.pll>div>:is(.lgn,b).el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;text-align:center}

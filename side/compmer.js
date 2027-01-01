@@ -1,9 +1,14 @@
 /* Compare: hvem som leder nå, hvor klare ukesseirene var, det som skiller dem mest, egen skala, og det som ligger under More about these. Settes inn foran start.js av build.py. */
 // Valgene huskes på denne PC-en. cmSkyv er hvor mange punkter den andre kurven er flyttet bakover, og huskes ikke.
-const CMV={peri:'uke',seier:'uker',skala:'t',enhet:'sum',mer:'lengst',hvem:'',lengst:'a',forst:'a',pause:'a',form:'a',time:17,mnd:'to'};let cmSkyv=0,cmSkyvPaa=false,cmDrar=null;
+const CMV={peri:'uke',seier:'uker',skala:'t',enhet:'sum',mer:'lengst',hvem:'',lengst:'a',forst:'a',pause:'a',form:'a',time:17,mnd:'to',spill:[]};let cmSkyv=0,cmSkyvPaa=false,cmDrar=null;
 try{const v=JSON.parse(localStorage.getItem('altmulig-compare')||'{}');for(const k in CMV)if(typeof v[k]===typeof CMV[k])CMV[k]=v[k]}catch{}
 if(!(CMV.time>=1&&CMV.time<=23))CMV.time=17;
-const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},cmSs=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,hv])=>`<button data-do="cmval" data-hva="${hva}" data-id="${k}" aria-pressed="${CMV[hva]===k}" ${hv?sperret(t,hv):''}>${t}</button>`).join('')}</div>`;
+// Det du valgte å sammenligne, er der etter en omstart. Har du ikke valgt noe, er listen tom, og de to mest spilte vises.
+CMV.spill=Array.isArray(CMV.spill)?CMV.spill.filter(n=>typeof n==='string'&&n).slice(0,4):[];let toLest=false;
+const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},toHusk=()=>{toLest=true;if(!demo)cmHusk('spill',toS.filter(Boolean))},
+  // Det som huskes, hentes først når dataene er lest, for før det finnes ingen av spillene. Spill som er skjult eller slettet, tas ut av det.
+  toRydd=()=>{if(demo||!loaded||!CMV.spill.length)return;if(!toLest)toS=[...CMV.spill];toLest=true;const fins=hvFinnes(),L=CMV.spill.filter(fins);if(L.length<CMV.spill.length)cmHusk('spill',L)},
+  cmSs=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,hv])=>`<button data-do="cmval" data-hva="${hva}" data-id="${k}" aria-pressed="${CMV[hva]===k}" ${hv?sperret(t,hv):''}>${t}</button>`).join('')}</div>`;
 const cmDato=(k,aar=false)=>fmt(dayAt(k),{day:'numeric',month:'short',...(aar&&dayAt(k).getFullYear()!==dayAt(0).getFullYear()?{year:'numeric'}:{})});
 /* ---------- Hvem leder i dag, denne uka, denne måneden og i alt ---------- */
 function cmNaa(V,X){
