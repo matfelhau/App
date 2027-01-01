@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T05:30:39Z",
+ "updated": "2027-01-01T05:41:06Z",
  "teams": [
   {
    "id": "development",
@@ -543,10 +543,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing the AI boss and the Team tab on Windows",
-   "updated": "2027-01-01T04:51:23Z",
-   "version": "0.210.0",
+   "doing": "Testing news from Grok and the AI boss on Windows",
+   "updated": "2027-01-01T05:41:05Z",
    "log": [
+    [
+     "working",
+     "Testing the AI boss and the Team tab on Windows",
+     "2027-01-01T04:51:23Z"
+    ],
     [
      "working",
      "Building the limits and the stop button for an AI boss",
@@ -591,11 +595,6 @@
      "working",
      "Reviewing Cards, Frames, Road and Achievements",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "working",
-     "Checking Cards, Frames and Achievements for mistakes",
-     "2026-12-30T17:51:22Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
