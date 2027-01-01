@@ -6,6 +6,8 @@ if(require.main===module){
   kalender:'sporc-plan sporc-kal sporc-onske onskeliste sporc-varsel',
   innst:'sporc-innst sporc-kopi sporc-hent dittutseende',
   tvers:'sporc-tvers',
+  pc:'sporc-pc pcframtid forgrunn',
+  sok:'sok sokbla soksang',
   gamle:'sporc-mile sporc-verden spilleliste artistbib'
  };
  for(const n of grupper[process.argv[2]].split(' ')){
