@@ -44,3 +44,24 @@ test('Tregt, frakoblet, manglende og feilformet svar i felles nettleser',async()
   svar=s=>new Promise((_,nei)=>s.addEventListener('abort',()=>nei(Error())));
   const v=setTimeout(()=>{},500);try{await a.rejects(hent,/NETT: nett/);a.equal(frist,15000)}finally{clearTimeout(v)}
 });
+test('Et skadet butikksvar erstatter ikke lagret beskrivelse eller typer',async t=>{
+  const mappe=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'butikk395-'));
+  t.after(()=>fs.rmSync(mappe,{recursive:true,force:true}));
+  const data=path.join(mappe,'1.json'),typer=path.join(mappe,'typer.json');
+  fs.writeFileSync(data,JSON.stringify({t:1,k:'lagret'}));
+  fs.writeFileSync(typer,JSON.stringify({1:['Studio',['Action'],1,['Action']]}));
+  const m=require('./src/omspill')({mappe,spiller:()=>false,tekst:String,nettJson:async()=>({1:{success:true,data:[]}}),steamvarer:async()=>[]});
+  const om=JSON.parse(await m.om('1')),lik=JSON.parse(await m.lik('1'));
+  a.deepEqual([om.k,lik[1][0]],['lagret','Studio']);
+  a.equal(JSON.parse(fs.readFileSync(data)).k,'lagret');a.equal(JSON.parse(fs.readFileSync(typer))[1][2],1)
+});
+test('Sene svar fra butikken lager ingen ny fil mens spillet er foran',async t=>{
+  const mappe=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sent395-'));
+  t.after(()=>fs.rmSync(mappe,{recursive:true,force:true}));
+  let spill=false;
+  const m=require('./src/omspill')({mappe,spiller:()=>spill,tekst:String,
+    nettJson:async()=>{spill=true;return{1:{success:true,data:{short_description:'Hei'}}}},
+    nett:async()=>({arrayBuffer:async()=>{spill=true;return Buffer.from([255,216,1])}})});
+  await m.om('1');spill=false;await m.bilde('steam/apps/1/'+'b'.repeat(40)+'/ss_'+'a'.repeat(40)+'.1920x1080.jpg');
+  a.deepEqual(fs.readdirSync(mappe),[])
+});
