@@ -1,15 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-01T11:54:58Z",
+ "updated": "2027-01-01T11:55:34Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.213.0 is packed and being tested on Windows",
-   "updated": "2027-01-01T11:51:06Z",
-   "version": "0.213.0",
+   "status": "idle",
+   "doing": "0.213.0 is out",
+   "updated": "2027-01-01T11:55:33Z",
    "log": [
+    [
+     "waiting",
+     "0.213.0 is packed and being tested on Windows",
+     "2027-01-01T11:51:06Z"
+    ],
     [
      "waiting",
      "Collecting the next version for this afternoon",
@@ -54,11 +58,6 @@
      "waiting",
      "The next version is being tested on Windows",
      "2027-01-01T06:43:53Z"
-    ],
-    [
-     "working",
-     "Packing the next version, with the Progress tab",
-     "2027-01-01T06:25:22Z"
     ]
    ]
   },
