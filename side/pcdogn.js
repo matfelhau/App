@@ -69,5 +69,5 @@ document.addEventListener('pointermove',e=>{if(!pdDra)return;const t=pdUnder(e);
 document.addEventListener('pointerup',()=>{const d=pdDra;pdDra=null;if(!d||d.til===null)return;pdSett(d.fra,d.til);const stopp=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stopp,true);setTimeout(()=>{removeEventListener('click',stopp,true);draw()})});
 const PDDO={pdstart:()=>box('Start and end',pdStart(1)),pdtime:i=>{i=+i;if(pdSkift&&pdR)pdSett(Math.min(pdR[0],i),Math.max(pdR[1],i));else if(pdR?.[0]===i&&pdR[1]===i)pdR=null;else pdSett(i,i);draw()},pdlukk:()=>{pdR=null;draw()},pduke:u=>{pdU=+u;pdR=null;pdAlleProg=false;draw()},pdalle:()=>{pdAlleSpill=!pdAlleSpill;draw()},pdprog:()=>{pdAlleProg=!pdAlleProg;draw()}};
 // Periode og ukedag er to måter å velge dager på, så en ny periode viser alle dagene i den.
-document.addEventListener('click',e=>{if(pdU>=0&&e.target.closest?.('.pcper [data-do=perfast]'))pdU=-1},true);
+document.addEventListener('click',e=>{if(pdU>=0&&e.target.closest?.('[data-do=perfast],[data-do=per],[data-do=pervis],[data-do=permnd]'))pdU=-1},true);
 addEventListener('hashchange',e=>{if(pcNy(e)){pdR=null;pdU=-1;pdAlleSpill=pdAlleProg=false}});

@@ -16,7 +16,7 @@ function aprSett(w,x){const S={...store.aipro},r={...aprS(w),...x};for(const k i
 let aprMappe='';try{aprMappe=localStorage.getItem('altmulig-mayamappe')||''}catch{}
 function aprMayaW(){
   const P=aprAlle(),er=w=>!!w&&P.some(p=>p.w===w);
-  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),heter=w=>w.toLowerCase()===ATREP.split('/')[1],navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>heter(p.w)&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.find(heter)||(L.includes(aprMappe)?aprMappe:L[0])||navn||'';
+  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),heter=w=>w.toLowerCase()===ATREP.split('/')[1],navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>heter(p.w)&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.find(heter)||navn||(L.includes(aprMappe)?aprMappe:L[0])||'';
     if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
   if(!er(aprMappe))return APRMAYA;
   // Sto du på MAYA før mappen var funnet, står du der fortsatt.
