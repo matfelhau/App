@@ -36,7 +36,7 @@ async function aspTrykk(q,svar,a,v){
 // Kalles av varselSvar. Er det et varsel vi ikke kjenner igjen, åpnes MAYA der.
 function aspSvar(o){if(aspPaa?.o.id!==o.id)return false;const{q,svar}=aspPaa;aspPaa=null;aspTrykk(q,svar,+o.a,typeof o.v==='string'?o.v:'');return true}
 // Alt som venter på deg. Spørsmål MAYA kan svare på, og økter som spør i sitt eget vindu. Prosjekter du har slått av, er ikke med.
-const aspVenter=()=>{const Q=aspQ.filter(q=>!(store.aistille||[]).includes(q.b?.w||aiW2(q.id)||'')),med=new Set(aspQ.map(q=>q.id));return[...Q,...(AINAA?.L||[]).filter(r=>!med.has(r.id)&&!ayFast(r)&&aiVenter(r)&&!(store.aistille||[]).includes(aiW2(r.id)||'')).map(r=>({id:r.id,h:'',r}))]},aspNr=q=>q.nr?q.h:q.id+'|'+(q.r.hvorfor||'');
+const aspVenter=()=>{const Q=aspQ.filter(q=>!(store.aistille||[]).includes(q.b?.w||aiW2(q.id)||'')),med=new Set(aspQ.map(q=>q.id));return[...Q,...(AINAA?.L||[]).filter(r=>!med.has(r.id)&&!ayFast(r)&&aiKol(r)==='vent'&&!(store.aistille||[]).includes(aiW2(r.id)||'')).map(r=>({id:r.id,h:'',r}))]},aspNr=q=>q.nr?q.h:q.id+'|'+(q.r.hvorfor||'');
 function aspTa(nå=Date.now()){
   const L=aspVenter(),P=new Map;for(const q of L)if(!P.has(q.id))P.set(q.id,q);
   // Raden under bjella: én for hver samtale, så lenge den venter.

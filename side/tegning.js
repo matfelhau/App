@@ -55,5 +55,6 @@ function tegnRolig(){/* Leses før noe endres, ellers må nettleseren regne ut h
 // Siden tegnes på nytt mens noe snurrer eller pulserer, og da begynner animasjonen forfra. Alle som går i ring, følger derfor den samme klokka, så en ny sirkel fortsetter der den gamle var.
 const evigTakt=()=>{for(const a of document.getAnimations())if(a.startTime!==0&&a.playState==='running'&&a.effect?.getTiming().iterations===Infinity)a.startTime=0};
 // Listen over bevegelser kan bare leses når stilen til hele siden er regnet ut. Derfor én gang per bilde på skjermen, ikke for hver ting som settes inn. Med 250 skjermbilder ble den regnet ut 17 ganger på rad.
-let evigVent=0;const evigSnart=()=>{evigVent||=requestAnimationFrame(()=>{evigVent=0;evigTakt()})};
-new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigTakt);
+// Den første i et bilde leses med en gang, ellers starter en sirkel som tegnes rett før bildet vises, forfra i ett bilde.
+let evigVent=0,evigMer=false;const evigSnart=()=>{if(evigVent){evigMer=true;return}evigTakt();evigVent=requestAnimationFrame(()=>{evigVent=0;if(evigMer){evigMer=false;evigTakt()}})};
+new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigSnart);

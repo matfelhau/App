@@ -8,7 +8,7 @@ const SLETTIKKE=[
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
   /^(links|snarny|hyller|egne|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|onsker|evdato|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
   // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
-  /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailogg6|ailogg7|ailoggT|hvile|nykurs|mynt|imported|oktfra)$/];
+  /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailogg6|ailogg7|ailogg8|ailoggT|hvile|nykurs|mynt|imported|oktfra)$/];
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.
 const SLETTVALG=new Set(['altmulig-sett','altmulig-okt','altmulig-runddag','altmulig-igar','altmulig-aiborte','altmulig-prosjektfarge','altmulig-mayamappe','altmulig-sist']);
 function tomVinduet(){

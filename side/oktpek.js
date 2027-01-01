@@ -73,6 +73,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oktDrar){oktDrar=nu
 addEventListener('hashchange',()=>{oktDrar=null;if(!/^#(okter$|okt\/|kveld\/)/.test(location.hash)){oktMrk='';ukeBare('')}});
 const OKPDO={
   // Trykk på en økt på streken: dagen åpnes med økta markert. Trykk igjen lukker.
-  oktmrk:id=>{const x=merkOkt(id);if(!x)return;const k=key(x.s);if(oktMrk===id&&apen===k){apen='';oktMrk=''}else{apen=k;oktMrk=id;ukeOp.has(mandag(x.s))||ukeErOp(mandag(x.s))||ukeOp.set(mandag(x.s),true);if(erKort(x))korteVis=k}rettV='';draw();document.querySelector('.ovm')?.scrollIntoView({block:'nearest'})},
+  oktmrk:id=>{const x=merkOkt(id);if(!x)return;const k=key(x.s);if(oktMrk===id&&apen===k){apen='';oktMrk=''}else{apen=k;oktMrk=id;ukeOp.has(mandag(x.s))||ukeErOp(mandag(x.s))||ukeOp.set(mandag(x.s),true);if(erKort(x))korteVis=k}rettV='';draw();oktSyn(document.querySelector('.ovm'))},
   oktut:id=>{if(window.event?.target?.closest?.('a,input,label,.rtf'))return;eoGaa(merkOkt(id))},
   ukeapen:u=>{const op=!ukeErOp(u);ukeOp.set(u,op);if(!op&&apen&&mandag(+from(apen))===u)apen='';draw();document.querySelector(`[data-do=ukeapen][data-id="${u}"]`)?.focus({preventScroll:true})}};

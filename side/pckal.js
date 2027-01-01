@@ -105,11 +105,11 @@ function pckalside(){
     <div class="pkr" style="height:${H}px"><div class="pkl">${N?`<button class="pknt" data-do="pknatt" aria-expanded="${pkNatt}" title="From 00 to 06">Night${ic('chevron-down')}</button>`:''}${L.map(([t,n],i)=>n&&!(N&&pkNatt&&!i)?`<span style="top:${t}px">${n}</span>`:'').join('')}</div>${L.map(([t])=>`<i class="pkgl" style="top:${t}px"></i>`).join('')}${grid}${boks}</div></div></section>`];
 }
 function pkMeny(){
-  const r=$('pkvelg').getBoundingClientRect(),V=[];for(let u=mandag(Date.now()),f=mandag(+from(pkForst()));u>=f&&V.length<60;u=pluss(u,-7)){const a=-until(u),m=span(a,Math.max(0,a-6),'');V.push(['',pkSpenn(u),()=>{pkU=u;pkV='';pkS=-1;draw()},{valgt:u===pkUke(),h:m>=1?dur(m):'–'}])}
+  const r=$('pkvelg').getBoundingClientRect(),V=[];for(let u=mandag(Date.now()),f=mandag(+from(pkForst()));u>=f;u=pluss(u,-7)){const a=-until(u),m=span(a,Math.max(0,a-6),'');V.push(['',pkSpenn(u),()=>{pkU=u;pkV='';pkS=-1;draw()},{valgt:u===pkUke(),h:m>=1?dur(m):'–'}])}
   meny(V,r.left,r.bottom+6);$('smeny').classList.add('pkmn');
 }
 const pkLukk=()=>{if(!pkV)return false;const id=pkV;pkV='';draw();[...document.querySelectorAll('.pkb')].find(b=>b.dataset.id===id)?.focus({preventScroll:true});return true};
 const PKDO={pkuke:d=>{const n=+d;pkU=n?pluss(pkUke(),n):'';if(pkU>=mandag(Date.now()))pkU='';pkV='';pkS=-1;draw()},pkvelg:pkMeny,pkdag:d=>{pkS+=+d;pkV='';draw()},pkblokk:id=>{const åpen=!!document.querySelector('.pkx');pkV=pkV===id?'':id;draw();if(pkV){document.querySelector('.pkx .pkk button')?.focus({preventScroll:true});const m=$('main'),r=document.querySelector('.pkx')?.getBoundingClientRect(),R=m.getBoundingClientRect();if(r&&r.bottom>Math.min(R.bottom,innerHeight-40)-12)m.scrollTop+=r.bottom-Math.min(R.bottom,innerHeight-40)+12;const x=document.querySelector('.pkx');if(x&&!åpen&&!glRolig())glInn(x,x.matches('.vn')?null:0)}},pklukk:pkLukk,pkbare:f=>{pkF=f;pkC.clear();pkV='';draw()},pktype:c=>{pkF='';if(!pkC.delete(c))pkC.add(c);pkV='';draw()},pknatt:()=>{pkNatt=!pkNatt;pkV='';draw()}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&pcFane==='pckal'&&page==='pc-tid'&&!$('dlg').open&&!$('smeny')&&pkLukk())e.preventDefault()});
 document.addEventListener('click',e=>{if(pkV&&e.target.isConnected&&!e.target.closest?.('.pkx,.pkb'))pkLukk()});
-addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pkU=pkF=pkV='';pkC.clear();pkNatt=false;pkS=-1}});
+addEventListener('hashchange',e=>{pkV='';if(pcNy(e)){pkU=pkF='';pkC.clear();pkNatt=false;pkS=-1}});
