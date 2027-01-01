@@ -121,7 +121,7 @@ module.exports=d=>{
     k.sendt=true;clearTimeout(k.vakt);const stopp=()=>{k.treg=true;for(const x of k.L)x.p.kill()};k.vakt=setTimeout(stopp,d.komtreg||KOMTREG);
     // Har det ene språket svart og det andre henger, holder det med det ene.
     for(const x of k.L){x.slutt.then(v=>{if(v)k.nest??=setTimeout(stopp,d.komnest||KOMNEST)});x.p.stdin.end(b)}
-    const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);clearTimeout(k.nest);if(K!==k)return'{"st":"avbrutt"}';K=null;
+    const[no,en]=await Promise.all(k.L.map(x=>x.slutt));clearTimeout(k.vakt);clearTimeout(k.nest);if(K!==k)return'{"st":"avbrutt"}';K=null;/* Det kan ha startet et spill mens modellen skrev. */if(apent())return'{"st":"spill"}';
     if(no===null&&en===null){
       // Krasjet begge, legges motoren ut på nytt, og den samme lyden prøves én gang til.
       const nr=komNr;if(!await hel('kommando'))return'{"st":"skadet"}';if(nr!==komNr)return'{"st":"avbrutt"}';if(k.treg||igjen===true)return'{"st":"feil"}';const s=await komStart(k.t);return s==='ok'?komSkriv(t,true):JSON.stringify({st:s==='mangler'?'skadet':s})}return JSON.stringify(no||en?{st:'ok',no:no||'',en:en||''}:{st:'tomt'});
