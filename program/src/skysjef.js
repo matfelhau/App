@@ -27,8 +27,9 @@ module.exports=d=>{
       for(const n of N.filter(n=>n.endsWith('.json')))try{const b=n.slice(0,-5);if(N.includes(b+'.patch')){await trygt(path.join(m,b+'.patch'),await P.readFile(path.join(UT,b+'.patch')));await P.rm(path.join(UT,b+'.patch'),{force:true})}await trygt(path.join(m,n),await P.readFile(path.join(UT,n)));await P.rm(path.join(UT,n),{force:true});send()}catch{igjen=true}}catch{igjen=true}
     if(igjen){clearTimeout(lur);lur=setTimeout(lever,d.leverVent??15e3);lur.unref?.()}};
   const lever=()=>etterTur(async()=>{if(!d.spiller())await leverNaa()}).catch(()=>{});
-  const svar=(id,st,mer={},patch='')=>etterTur(async()=>{const x=R[id];await P.mkdir(UT,{recursive:true,mode:0o700});if(patch)await trygt(path.join(UT,id+'.patch'),patch);
-    await trygt(path.join(UT,id+'.json'),JSON.stringify({v:1,id,st,why:'',answer:'',patch:patch?id+'.patch':'',base:x?.base||'',at:new Date().toISOString(),...mer},null,1));if(x){x.st=st;lagre()}await leverNaa()});
+  // Et endelig svar er på vei: oppgaven gis ikke, og du spørres ikke om den igjen, mens filen skrives.
+  const VEI=new Set,svar=(id,st,mer={},patch='')=>{const slutt=SLUTT.includes(st);if(slutt)VEI.add(id);return etterTur(async()=>{const x=R[id];await P.mkdir(UT,{recursive:true,mode:0o700});if(patch)await trygt(path.join(UT,id+'.patch'),patch);
+    await trygt(path.join(UT,id+'.json'),JSON.stringify({v:1,id,st,why:'',answer:'',patch:patch?id+'.patch':'',base:x?.base||'',at:new Date().toISOString(),...mer},null,1));if(x){x.st=st;lagre()}await leverNaa()}).finally(()=>{if(slutt)VEI.delete(id)})};
   // Ble MAYA lukket før tilstanden var lagret, sier svaret at oppgaven er ferdig. Da gis den aldri på nytt.
   const svart=async id=>{for(const m of[UT,await mappen('replies')])if(m)try{const o=JSON.parse(await fil(path.join(m,id+'.json'),1e5));if(SLUTT.includes(o.st))return o.st}catch{}return''};
   let sur=null;const send=()=>{clearTimeout(sur);sur=setTimeout(()=>d.minide.hent('').catch(()=>{}),d.sendVent??5e3);sur.unref?.()};
@@ -69,6 +70,6 @@ module.exports=d=>{
     for(const f of M?(await P.readdir(M)).filter(f=>/\.json$/.test(f)).slice(-500):[]){const id=f.slice(0,-5);if(!TID.test(id)||T.has(id)||R[id]&&!AAPEN.includes(R[id].st))continue;const o=lesOppgave(await fil(path.join(M,f),5e4),id);if(!o)continue;
       if(!R[id]){/* Er filen med de brukte id-ene borte, står de fortsatt i svarene. */const m=await mappen('replies');if(frist(o)||stopp.has(id)||m&&fs.existsSync(path.join(m,id+'.json')))continue;R[id]={st:'got',w:p.w,chat:'',k:o.k,t:Date.now(),base:'',mappe:''};T.set(id,o);await svar(id,'got')}else if(R[id].w===p.w)T.set(id,o)}
     for(const[id,x]of Object.entries(R)){if(x.w!==p.w)continue;if(['got','waiting'].includes(x.st)&&stopp.has(id))await svar(id,'stopped');/* MAYA ble lukket midt i, og chatten jobber ikke lenger. */else if(x.st==='working'&&!A.travel(x.chat)&&Date.now()-x.t>(d.etter??18e4))await ferdig(p,x.chat,'ferdig')}
-    const jobber=Object.values(R).filter(x=>x.st==='working').length;return Object.entries(R).filter(([id,x])=>x.w===p.w&&['got','waiting'].includes(x.st)&&T.has(id)).map(([id])=>T.get(id)).sort((a,b)=>a.at-b.at).slice(0,Math.max(0,3-jobber)).map(o=>({id:o.id,k:o.k,spor:o.spor}))};
-  return{klar,se,start,nei,sendtIkke,venter,ferdig,eier,sporsmal:id=>T.has(id)?sporsmal(T.get(id)):'',gyldig:id=>!!R[id]&&['got','waiting'].includes(R[id].st),_:{lesOppgave,R}};
+    const jobber=Object.values(R).filter(x=>x.st==='working').length;return Object.entries(R).filter(([id,x])=>x.w===p.w&&['got','waiting'].includes(x.st)&&!VEI.has(id)&&T.has(id)).map(([id])=>T.get(id)).sort((a,b)=>a.at-b.at).slice(0,Math.max(0,3-jobber)).map(o=>({id:o.id,k:o.k,spor:o.spor}))};
+  return{klar,se,start,nei,sendtIkke,venter,ferdig,eier,sporsmal:id=>T.has(id)?sporsmal(T.get(id)):'',gyldig:id=>!!R[id]&&!VEI.has(id)&&['got','waiting'].includes(R[id].st),_:{lesOppgave,R}};
 };
