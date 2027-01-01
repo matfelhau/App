@@ -3,7 +3,7 @@
 const PJSFANER={naa:['Chats','message-circle'],ideer:['Ideas','lightbulb'],saker:['Issues','git-branch'],tid:['Time','trending-up']};
 // PJSE={prosjekt: {st, L: [[nummer, når, teksten]]}} fra core.js. Teksten er skrevet av andre og vises som ren tekst.
 let pjsFane='naa',pjsW='',pjsMer=false;const PJSE=new Map,pjsHenter=new Set;
-const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=false;ideBilderBort()}return pjsFane};
+const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer()&&!beT(),pjsF=()=>{if(pjsW!==aiValgt){pjsW=aiValgt;pjsFane='naa';pjsMer=false;ideListe='vent';ideId=ideApen=ideFelt='';ideMangler=false;ideBilderBort()}return pjsFane};
 const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const p=aprAlle().find(p=>p.w===pjsNavn());return p?.O.length?aiProOkt(p):''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
 const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;if(aprErMaya(pjsNavn()))return{w:'MAYA',r:SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP};const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};

@@ -15,9 +15,9 @@ const acKort=q=>{const hel=!q.lang&&q.L.reduce((a,f)=>a+f[1].length+f[1].split('
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
-  try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);ncTa(o);
-    const vis=JSON.stringify([acQ,[...acG],...(ncO.size?[[...ncO]]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;soft()}
+  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall;
+  try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);ncTa(o);beTa(o);
+    const vis=JSON.stringify([acQ,[...acG],...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
     if(id&&!playing()){const d=await acLes('aichat',id+(acAlle===id?'|alle':''));if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();if(!acHook)acHook=(await acLes('aihook')).st;acEtterSvar();acTegn()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
