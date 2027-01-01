@@ -18,7 +18,7 @@ function utbSats(K,g,uke){
 }
 // Andelene i snitt fra mandag kl. 06:00 til mandagen etter. H er [tid, andeler inn eller ut]. Dagene før regelen kom, gir ingenting.
 function utbSnitt(H,uke){const a=utbKl(uke),b=utbKl(pluss(uke,7)),f=Math.max(a,+from(pluss(store.mynt.d,1)));let s=0;for(const[t,n]of H)if(t<b)s+=n*(b-Math.max(t,f));return Math.max(0,s/(b-a))}
-const utbMine=(K,g,uke)=>{const sats=utbSats(K,g,uke);return{sats,c:utbSnitt(handler().filter(h=>h[1]===g).map(h=>[h[0],h[2]]),uke)*naa(K,g)*sats}};
+const utbMine=(K,g,uke)=>{const sats=utbSats(K,g,uke);return{sats,c:utbSnitt(hrRad(g).map(h=>[h[0],h[2]]),uke)*naa(K,g)*sats}};
 // Uken det neste utbyttet er for, eller tomt når regelen ikke er i gang.
 function utbUke(nå=Date.now()){if(!store.mynt)return'';const m=mandag(nå);return nå<utbKl(m)&&myPaa(pluss(m,-1))?pluss(m,-7):m}
 /* ---------- Utbetalingen ---------- */
