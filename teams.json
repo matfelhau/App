@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:16:47Z",
+ "updated": "2027-01-01T03:38:31Z",
  "teams": [
   {
    "id": "development",
@@ -186,9 +186,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "waiting",
-   "doing": "Sketch of an AI boss for a project is ready",
-   "updated": "2027-01-01T03:16:46Z",
+   "doing": "Five views of the AI team are ready to choose from",
+   "updated": "2027-01-01T03:38:30Z",
    "log": [
+    [
+     "waiting",
+     "Sketch of an AI boss for a project is ready",
+     "2027-01-01T03:16:46Z"
+    ],
     [
      "waiting",
      "Two sketches are ready: the Grok bots, and asking both AIs at once",
@@ -233,11 +238,6 @@
      "idle",
      "Checked every page in 0.176.0 against the design rules",
      "2026-12-30T07:51:41Z"
-    ],
-    [
-     "idle",
-     "Looked over the new AI page, Events and Home",
-     "2026-12-30T06:51:37Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
