@@ -9,7 +9,8 @@ function toppMeny(i,c){const e=pB(),a=e+len()-1;return`<div class="meny tpm" rol
 // Står typen alt på et annet kort, bytter de to plass.
 function toppVelg(id){const i=+id[0]-1,c=id.slice(1),L=topptyper(),j=L.indexOf(c);if(j>=0)L[j]=L[i];L[i]=c;store.topp=L;toppApen=0;save();draw();$('tpk'+(i+1))?.focus({preventScroll:true})}
 /* ---------- Dag for dag ---------- */
-const progDager=n=>{const e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),P=punkter(a,e);return[P,P.map(p=>span(p.a,p.b,'a:'+n)/(p.a-p.b+1))]};
+// Ett program slås rett opp i dagene. Med mins ville hver rad i listen gått gjennom alle programmene hver dag i perioden.
+const progDager=n=>{const e=pB(),a=Math.min(e+len()-1,Math.max(e,age())),P=punkter(a,e);return[P,P.map(p=>{let s=0;for(let k=p.a;k>=p.b;k--){const A=store.days[dagNk(k)]?.a;if(A&&has(A,n))s+=A[n]}return s/(p.a-p.b+1)})]};
 const progStrek=n=>{const[,D]=progDager(n),M=Math.max(1,...D);return D.length<2?'<span class="m">–</span>':`<svg class="pgs" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${curve(D.map((m,i)=>[i/(D.length-1)*100,27-m/M*24]))}"/></svg>`};
 const PCDO={toppapne:i=>{toppApen=toppApen===+i?0:+i;draw()},toppvelg:toppVelg};
 document.addEventListener('click',e=>{
@@ -19,3 +20,12 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toppApen){const i=toppApen;toppApen=0;draw();$('tpk'+i)?.focus()}});
 addEventListener('hashchange',()=>{toppApen=0});
+/* ---------- Inn i et program og tilbake ---------- */
+// Dagen, uka, typene og sorteringen står der du forlot dem når du kommer tilbake fra et program, et spill eller en annen side. pcNy er sann når du åpner PC time på nytt, og da begynner de forfra. huskFane i ramme.js har merket stedene du har vært.
+const pcNy=e=>/^#pc-tid(\/|$)/.test(location.hash)&&!/#pc-tid(\/|$)/.test(e.oldURL)&&!history.state?.sf;
+// pcRull er fanen du var på, og hvor langt ned. Leses før siden byttes.
+let pcRull=['',0];
+addEventListener('hashchange',e=>{
+  if(/#pc-tid$/.test(e.oldURL)){pcRull=[pcFane,faRuller().scrollTop];return}if(pcNy(e))pcRull=['',0];
+  const[f,r]=pcRull;if(r&&location.hash==='#pc-tid')setTimeout(()=>{if(location.hash==='#pc-tid'&&pcFane===f)faRuller().scrollTo({top:r,behavior:'instant'})});
+},true);

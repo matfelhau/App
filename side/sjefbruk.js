@@ -9,7 +9,7 @@ const sjfbAI=()=>['c','x'].filter(k=>agSt[k]!=='uten');
 const sjfbVindu=k=>agSt[k]==='?'&&Date.now()-(store.aigrense?.[k]?.t||0)>18e5?[]:[agUke(k),agKort(k)].filter(Boolean),sjfbFri=(k,v)=>Math.max(0,agIgjen(v)-SJFB.W[k].h),sjfbNede=k=>sjfbVindu(k).filter(v=>agIgjen(v)<=SJFB.W[k].h),sjfbMill=n=>n>=1e6?`${(n/1e6).toFixed(1)}M`:n>=1e3?`${Math.round(n/1e3)}K`:nf(n);
 const sjfbTil=k=>{const L=sjfbNede(k);return L.length&&L.every(v=>v[2])?Math.max(...L.map(v=>v[2])):0};
 function sjfbStatus(k){
-  const V=sjfbVindu(k);if(!V.length)return`<span class="sjfbst sjfbav">${agSt[k]==='ingen'?'Paid for each use here, so the boss never uses it':agHvorfor(k)?`${esc(agHvorfor(k))}. The boss waits`:'Can’t see how much is left, so the boss waits'}</span>`;
+  const V=sjfbVindu(k);if(!V.length)return`<span class="sjfbst sjfbav">${agSt[k]==='ingen'?'Paid for each use here, so the boss never uses it':agSt[k]==='ut'?`Sign in to ${AGPR[k]}. The boss waits`:agHvorfor(k)?`${esc(agHvorfor(k))}. The boss waits`:'Can’t see how much is left, so the boss waits'}</span>`;
   if(sjfbNede(k).length){const t=sjfbTil(k);return`<span class="sjfbst sjfbav">${ic('pause')}${t?`Waits until ${agNaar(t)}`:'Waits, the rest is kept for you'}</span>`}
   if(SJFB.H[k])return`<span class="sjfbst sjfbav">${ic('pause')}Waits for you</span>`;
   return`<span class="sjfbst">${Math.min(...V.map(v=>sjfbFri(k,v)))}% left for the boss</span>`;
