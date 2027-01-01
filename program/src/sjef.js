@@ -45,16 +45,31 @@ module.exports=d=>{
     if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
       if(d.spiller())return igjen(p);if(!erMappe(p.mappe)){p.grunn='flyttet';return igjen(p,4*vent)}const e=p.V[0];
       if(e.s==='oppgave'){
-        const k=e.id[0];if(!await harKvote(p,k)||!ok()||p.V[0]!==e)return;if(d.spiller())return igjen(p);idag(p);let st,til=e.id;p.ute=e.ny?'':e.id;try{if(e.ny){const r=await A.ny(k,p.mappe,oppgaven(e.tekst,e.ja),false);st=r.st;til=r.id||''}else st=await A.send(e.id,oppgaven(e.tekst,e.ja))}finally{p.ute=''}
+        const k=e.id[0];if(!await harKvote(p,k)||!ok()||p.V[0]!==e)return;if(d.spiller())return igjen(p);
+        // Prosjektet kopieres i git før hver oppgave, så alt kan hentes tilbake. Går det ikke, sendes ikke oppgaven før du har sagt ja til det.
+        if(d.kopi!==undefined&&!e.utenKopi&&!(Date.now()-e.kopiT<6e4)){let f='';try{if(!d.kopi)throw Error('feil');const k=await d.kopi.kopier(p.mappe),M=k.U.filter(u=>!['lages','lenke'].includes(u[1])).map(u=>u[0]),s=JSON.stringify(M);e.kopiT=Date.now();
+            // Noe ble ikke med. Har du sagt ja til akkurat det før, spørres du ikke igjen.
+            if(M.length&&p.mangler!==s){f=`${M.slice(0,3).join(', ')}${M.length>3?` and ${M.length-3} more`:''} couldn’t be saved`;e.mangler=s}}catch(x){f=KOPIFEIL[x?.message]||'some of it couldn’t be read'}if(!ok()||p.V[0]!==e)return;
+          if(f){p.V.shift();return spor(p,e,`MAYA couldn’t save a full copy of this project first, because ${f}. What gets deleted or changed can’t be brought back. Send this anyway?\n\n${e.tekst}`,['Send it','Don’t send it'],a=>{if(a==='Send it'){if(e.mangler)p.mangler=e.mangler;p.V.unshift({...e,utenKopi:true})}else if(a!==null&&a!=='Don’t send it')p.V.unshift({s:'du',id:e.id,q:'MAYA couldn’t save a copy first. Send this anyway?\n'+e.tekst,svar:a})})}
+          if(d.spiller())return igjen(p)}
+        idag(p);let st,til=e.id;p.ute=e.ny?'':e.id;try{if(e.ny){const r=await A.ny(k,p.mappe,oppgaven(e.tekst,e.ja),false);st=r.st;til=r.id||''}else st=await A.send(e.id,oppgaven(e.tekst,e.ja))}finally{p.ute=''}
         // Trykket du Stop mens den var på vei, stoppes den, og den står ikke som gitt.
         if(!ok()){if(st==='sender'&&til)A.stopp(til);return}
-        if(st==='opptatt'||st==='spill')return igjen(p);p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til)}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
+        if(st==='opptatt'||st==='spill')return igjen(p);p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til);if(d.kopi)setTimeout(()=>d.kopi.pakk(p.mappe).catch(()=>{}),3e5).unref?.()}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
       if(p.id&&A.travel(p.id))return igjen(p);if(!await harKvote(p,p.k)||!ok()||p.V[0]!==e)return;const x=e.s==='svar'?await A.siste(e.id):null;if(!ok()||p.V[0]!==e)return;p.V.shift();if(e.s==='svar'&&!x?.svar)return igjen(p,50);if(d.spiller()){p.V.unshift(e);return igjen(p)}
       p.naa=e;const t=teksten(p,e,x);let st;if(p.id)st=await A.igjen(p.id,t);else{const r=await A.ny(p.k,p.mappe,t,true);st=r.st;if(r.id){if(p.gen!==g){A.stopp(r.id);return}p.id=r.id;p.G=[...p.G.slice(-19),r.id]}}if(p.gen!==g)return;
       if(st==='sender'){skjedd(p,'ser',e.id);if(TIDLIG.delete(p.id))svarte(p,'ferdig')}
       else{p.naa=null;p.V.unshift(e);if(st==='borte'||st==='flyttet'){p.id='';igjen(p)}else{p.grunn=st==='uten'?'uten':st==='opptatt'||st==='spill'||st==='jobber'?'':'feil';igjen(p,4*vent)}lagre()}
     }catch{if(ok()){if(p.naa){p.V.unshift(p.naa);p.naa=null}p.grunn='feil';igjen(p,4*vent)}}finally{p.driver=false}
   }
+  const KOPIFEIL={utengit:'Git isn’t installed on this PC',plass:'the disk is almost full',stor:'the project is too big'};
+  // Kopiene av prosjektet. Siden sender bare navnet på prosjektet og nummeret på kopien, aldri en mappe.
+  // Er selve mappen slettet, kan den hentes tilbake så lenge mappen den lå i, finnes.
+  const harMappe=m=>erMappe(m)||!fs.existsSync(m)&&erMappe(path.dirname(m));
+  const kopiP=w=>{const p=P.get(w);if(!p||!d.kopi||!harMappe(p.mappe))throw Error('ENOENT: project');return p};
+  const kopier=async w=>P.has(w)&&d.kopi&&harMappe(P.get(w).mappe)?JSON.stringify(await d.kopi.liste(P.get(w).mappe)):'[]';
+  const kopisjekk=async t=>{const i=t.lastIndexOf('|');return JSON.stringify(await d.kopi.sjekk(kopiP(t.slice(0,i)).mappe,t.slice(i+1)))};
+  const hentKopi=async t=>{const o=JSON.parse(t),p=kopiP(o.w);if(d.spiller())return'spill';if(p.driver||p.naa||A.opptatt?.())return'opptatt';return JSON.stringify(await d.kopi.tilbake(p.mappe,String(o.id),o.bare===true))};
   const TIDLIG=new Set;
   // Sjefen har svart. Kom det ikke et valg, spørres den én gang til, og så du.
   async function svarte(p,st){
@@ -81,5 +96,5 @@ module.exports=d=>{
     if(p&&p.paa&&p.k===o.k&&lik(p.mappe,m))return'ok';if(p)stans(p);const n=p||rens({w:o.w,k:o.k,mappe:m});if(n.k!==o.k||!lik(n.mappe,m))n.id='';n.k=o.k;n.mappe=m;n.T={};n.paa=true;P.set(o.w,n);skjedd(n,'start');return'ok'};
   const vis=()=>JSON.stringify([...P.values()].map(p=>({w:p.w,k:p.k,paa:p.paa,maks:p.maks,n:p.dag===dagen()?p.n:0,id:p.id,ser:p.naa?.id||'',vent:p.V.length,V:p.V.map(e=>e.id),G:p.G,spor:!!p.S,grunn:p.paa&&d.spiller()&&p.V.length?'spill':p.grunn,H:p.H})));
   const start=setTimeout(()=>{for(const p of P.values())driv(p)},d.start??2e4);start.unref?.();
-  return{LES:{'sjef:':vis},SKRIV:{'sjef:':sett},_:{lesValg,erDitt,P}};
+  return{LES:{'sjef:':vis,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'prosjektkopi:':hentKopi},_:{lesValg,erDitt,P}};
 };

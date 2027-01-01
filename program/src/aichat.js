@@ -224,7 +224,7 @@ module.exports=d=>{
   // Codex har en egen vei for programmer som vil vise øktene, «codex app-server», den samme som utvidelsen i VS Code bruker. Den går over inndata og utdata, og innloggingen er Codex sin egen.
   // Er økta åpen et annet sted, holder Codex selv låsen på den, og da får vi nei. Svarer 'sender', 'vindu', 'uten' eller 'feil'. Er id-en tom, lages en ny økt, og «ny» får den. Med «kopi» går samtalen videre i en ny økt, og den åpne røres ikke.
   const glem=id=>{if(!B.R?.[id])return;const{[id]:_,...R}=B.R;B.R=R;bLagre()};
-  const codex=(g,id,traad,mappe,tekst,slutt,ny,kopi)=>new Promise(ja=>{const p=start(['app-server'],mappe,['pipe','pipe','pipe'],'codex');if(!p)return ja('uten');g.p=p;g.ute=ute(p);let nr=0,rest='',feil='',inne=false,tur='',rett,linje,ferdigTur=false;const U=new Map;const V=new Map,I=new Map,SP=new Map;
+  const codex=(g,id,traad,mappe,tekst,slutt,ny,kopi)=>new Promise(ja=>{const p=start(['app-server'],mappe,['pipe','pipe','pipe'],'codex');if(!p)return ja('uten');g.p=p;g.ute=ute(p);naarUte(p,()=>FORST.delete(g.merke));let nr=0,rest='',feil='',inne=false,tur='',rett,linje,ferdigTur=false;const U=new Map;const V=new Map,I=new Map,SP=new Map;
     const skriv=o=>{if(!p.stdin.destroyed)p.stdin.write(JSON.stringify(o)+'\n')},be=(method,params)=>new Promise((r,n)=>{const i=++nr;V.set(i,[r,n]);skriv({id:i,method,params})});
     let slutta=false;const over=(st,f='')=>{if(slutta)return;if(hadde&&p.exitCode===null&&!p.stdin.destroyed)return void tilbake().then(()=>over(st,f));slutta=true;if(g.st==='sender'||g.st==='jobber'){g.st=g.stoppet?'stoppet':st;if(g.st==='feil')g.feil=synlig(f).slice(0,400);if(st==='ferdig')g.sendt||=Date.now()}for(const x of SP.values())Q.delete(x.nr);SP.clear();p.stdin.end();setTimeout(()=>{if(p.exitCode===null)drep(p)},4e3).unref?.();slutt();ferdig(g)};
     let avvist=false;
@@ -237,7 +237,9 @@ module.exports=d=>{
     const nei=k=>{if(avvist)return;avvist=true;ja(k);p.stdin.end();setTimeout(()=>{if(p.exitCode===null)drep(p)},2e3).unref?.()};
     g.avbryt=()=>{if(tur&&traad)be('turn/interrupt',{threadId:traad,turnId:tur}).catch(()=>{});setTimeout(()=>{if(g.p===p)drep(p)},3e3).unref?.()};
     const sporsmal=o=>{const a=o.params||{},m=o.method,svar=v=>{SP.delete(o.id);skriv({id:o.id,result:{decision:v?'accept':'decline'}})};let L,gjor,lang=false;
-      if(m==='item/commandExecution/requestApproval'){gjor='run a command';L=[['',synlig(a.command||'')]];if(a.networkApprovalContext)L.push(['Connects to',synlig(a.networkApprovalContext.host||JSON.stringify(a.networkApprovalContext))]);lang=!a.command&&!a.networkApprovalContext}
+      if(m==='item/commandExecution/requestApproval'){gjor='run a command';L=[['',synlig(a.command||'')]];if(a.networkApprovalContext)L.push(['Connects to',synlig(a.networkApprovalContext.host||JSON.stringify(a.networkApprovalContext))]);lang=!a.command&&!a.networkApprovalContext;
+        // Du har nettopp sagt ja til akkurat denne kommandoen. Vil den ut av prosjektet eller på nettet, spørres du likevel.
+        if(g.slettOk?.has(a.itemId)&&a.command&&!a.reason&&!a.approvalId&&!a.networkApprovalContext&&!a.additionalPermissions)return svar(true)}
       else if(m==='item/fileChange/requestApproval'){gjor='change files';const C=I.get(a.itemId)||[];L=C.flatMap(c=>[[c.kind?.type==='delete'?'Deletes':c.kind?.type==='add'?'New file':c.kind?.move_path?`Changes, and moves to ${synlig(c.kind.move_path)}`:'Changes',synlig(c.path||'')],...(c.diff?[['',synlig(c.diff)]]:[])]);if(a.grantRoot)L.push(['Also lets it write in',synlig(a.grantRoot)]);lang=!C.length}
       else return skriv({id:o.id,error:{code:-32601,message:'Not supported in MAYA'}});
       if(a.reason)L.push(['It says',synlig(a.reason)]);if(Q.size>=50||g.les)return svar(false);SP.set(o.id,nyttSporsmal({id,v:'Codex',gjor,L,mappe:synlig(a.cwd||mappe),agent:a.threadId&&a.threadId!==traad?'one Codex started':'',lang,svar}))};
@@ -268,6 +270,9 @@ module.exports=d=>{
     const bareLes=async()=>{const M=(await be('config/read',{cwd:mappe,includeLayers:false}))?.config?.mcp_servers;return{cwd:mappe,sandbox:'read-only',approvalPolicy:'never',config:{features:{apps:false},...(win32?{windows:{sandbox:'unelevated'}}:{}),mcp_servers:Object.fromEntries(Object.keys(M&&typeof M==='object'?M:{}).map(n=>[n,{enabled:false}]))}}};
     // Tilgangen en ny økt ville fått, lest fra en tom økt som aldri lagres.
     const vanlig=async()=>{const t=await be('thread/start',{cwd:mappe,ephemeral:true}),s={readOnly:'read-only',workspaceWrite:'workspace-write',dangerFullAccess:'danger-full-access'}[t?.sandbox?.type];return{approvalPolicy:t.approvalPolicy,...(s?{sandbox:s}:{})}};
+    // Codex kjører bare en spørring den har fått godkjent med et merke av innholdet. Merket regner Codex selv ut, så vi leser det først. Er ikke spørringen på etterpå, sendes ikke oppgaven.
+    const vaktene=async t=>((await be('hooks/list',{threadId:t}))?.data||[]).flatMap(x=>x.hooks||[]).filter(h=>h.source==='sessionFlags'&&h.eventName==='preToolUse'&&String(h.command).includes(g.merke));
+    const vakten=async()=>{const hooks=await sjefHook(g,mappe),t=await be('thread/start',{cwd:mappe,ephemeral:true,sandbox:'read-only',approvalPolicy:'on-request',config:{hooks}}),h=(await vaktene(t.thread.id))[0];if(!h)throw Error('access');return{...hooks,state:{[h.key]:{trusted_hash:h.currentHash}}}},harVakt=async t=>(await vaktene(t)).some(h=>h.enabled&&h.trustStatus==='trusted');
     (async()=>{await be('initialize',{clientInfo:{name:'maya',title:'MAYA',version:d.versjon||'0'},capabilities:g.fraSjef||B.R?.[id]?{experimentalApi:true}:null});skriv({method:'initialized'});
       if(g.barn){
         g.avslag='kvote_ukjent';
@@ -275,11 +280,12 @@ module.exports=d=>{
         g.avslag=nyGrense(g.kvote);if(g.lite&&g.avslag==='kvote')g.avslag='';if(g.avslag)throw Error('quota');
         if(avvist||!g.gyldig())throw Error('stop')
       }
-      const fraLes=traad&&!g.les&&B.L.includes(id)?id:'',igjen=traad&&!g.les?B.R?.[id]:null,sandkasse=g.fraSjef&&win32&&!(await be('config/read',{cwd:mappe,includeLayers:false}))?.config?.windows?.sandbox?{config:{windows:{sandbox:'unelevated'}}}:{},r=traad?await be(kopi?'thread/fork':'thread/resume',{threadId:traad,cwd:mappe,excludeTurns:true,...(g.les?await bareLes():fraLes?await vanlig():{}),...sandkasse}):await be('thread/start',g.les?await bareLes():g.barn?{cwd:mappe,approvalPolicy:g.rett.approvalPolicy,sandbox:g.rett.sandbox.type==='readOnly'?'read-only':'workspace-write'}:{cwd:mappe,...sandkasse});
+      const fraLes=traad&&!g.les&&B.L.includes(id)?id:'',igjen=traad&&!g.les?B.R?.[id]:null,vindu=g.fraSjef&&win32&&!(await be('config/read',{cwd:mappe,includeLayers:false}))?.config?.windows?.sandbox?{windows:{sandbox:'unelevated'}}:{},vakt=g.fraSjef?await vakten():null,sandkasse=g.fraSjef?{config:{...vindu,hooks:vakt}}:{},r=traad?await be(kopi?'thread/fork':'thread/resume',{threadId:traad,cwd:mappe,excludeTurns:true,...(g.les?await bareLes():fraLes?await vanlig():{}),...sandkasse}):await be('thread/start',g.les?await bareLes():g.barn?{cwd:mappe,approvalPolicy:g.rett.approvalPolicy,sandbox:g.rett.sandbox.type==='readOnly'?'read-only':'workspace-write'}:{cwd:mappe,...sandkasse});
       rett={approvalPolicy:r.approvalPolicy,sandbox:r.sandbox};
       if(g.les&&(r.approvalPolicy!=='never'||r.sandbox?.type!=='readOnly'))throw Error('read only');
       if(avvist||g.p!==p)throw Error('closed');
       if(g.barn&&(!require('util').isDeepStrictEqual(rett,g.rett)||r.cwd&&r.cwd!==mappe||r.thread?.cwd&&r.thread.cwd!==mappe)){g.avslag='tilgang';throw Error('access')}
+      if(g.fraSjef&&!await harVakt(r.thread.id))throw Error('access');
       if(!traad||kopi){traad=r.thread.id;if(!UUID.test(traad))throw Error('id');id='x'+traad.slice(-12);ny(id)}
       if(g.fraSjef){hadde=igjen||{approvalPolicy:r.approvalPolicy,approvalsReviewer:r.approvalsReviewer,sandbox:r.sandbox,...(r.activePermissionProfile?.id?{profil:r.activePermissionProfile.id}:{})};await stram();if(avvist||g.p!==p||g.stoppet)throw Error('closed')}
       else if(igjen)await(['on-request','untrusted'].includes(r.approvalPolicy)?settInn(igjen):Promise.resolve()).then(()=>{if(!kopi)glem(id)}).catch(()=>{})
@@ -383,10 +389,19 @@ module.exports=d=>{
     try{const s=await h.stat();if(x.sett===s.size)return false;x.sett=s.size;const n=Math.min(s.size,4e6),b=Buffer.alloc(n);await h.read(b,0,n,s.size-n);const inn=ens(o.tool_input),I=new Set;
       for(const t of b.toString('utf8').split('\n')){if(!/"tool_(use|result)"/.test(t))continue;let e;try{e=JSON.parse(t)}catch{continue}for(const c of Array.isArray(e?.message?.content)?e.message.content:[])if(c?.type==='tool_use'&&c.name===v&&ens(c.input)===inn)I.add(c.id);else if(c?.type==='tool_result'&&I.has(c.tool_use_id)&&Date.parse(e.timestamp)>=x.t)return true}return false}finally{await h.close()}};
   const seEtter=(x,v,o)=>{const se=async()=>{if(!Q.has(x.nr))return;let ja=false;if(!d.spiller?.())try{ja=await erBesvart(x,v,o)}catch{}if(ja&&Q.delete(x.nr))return x.gaa();setTimeout(se,2e3).unref?.()};setTimeout(se,2e3).unref?.()};
+  // Før hver kommando og endring i en oppgave fra sjefen. Kan den slette noe, blir du spurt. Claude Code har sin egen spørring og får bare «spør». Codex venter her til du har svart, og stopper det hvis den ikke får noe svar.
+  const FORST=new Map,forst=async(q,r,v,o)=>{
+    const merke=q.headers['x-maya'],g=FORST.get(merke);if(merke&&!g){r.statusCode=403;return r.end()}
+    const si=(valg,hvorfor)=>svarJson(r,valg?{hookSpecificOutput:{hookEventName:'PreToolUse',permissionDecision:valg,permissionDecisionReason:hvorfor}}:{}),L=await d.sletter(v,o.tool_input,o.cwd,g?.vaktM);
+    if(!merke)return si(L?'ask':'','This can delete something. The person chooses.');
+    if(!L||g.slettOk.has(o.parent_tool_use_id))return si('');if(g.stoppet||Q.size>=50)return si('deny','Deleting needs a yes from the person in MAYA.');
+    const x=nyttSporsmal({id:g.id,v:'Codex',gjor:'delete something',L:L.map(([a,b])=>[a,synlig(b)]),mappe:synlig(typeof o.cwd==='string'?o.cwd:g.vaktM),agent:o.agent_id?'one Codex started':'',lang:false,lukket:()=>r.destroyed||r.writableEnded,
+      svar:ja=>{if(ja&&typeof o.tool_use_id==='string')g.slettOk.add(o.tool_use_id);si(ja?'':'deny','The user said no in MAYA.')}});r.on('close',()=>Q.delete(x.nr))};
   const motta=(q,r)=>{
     if(q.method!=='POST'||q.url!=='/maya'||q.headers.origin||q.headers.host!==`127.0.0.1:${port}`||!lik(q.headers.authorization||'','Bearer '+K.kode)){r.statusCode=403;return r.end()}
     let n=0;const B=[];q.on('error',()=>{});q.on('data',b=>{n+=b.length;if(n>8e6){r.statusCode=413;r.end();q.destroy()}else B.push(b)});q.on('end',()=>{if(r.writableEnded)return;let o;try{o=JSON.parse(Buffer.concat(B).toString('utf8'))}catch{r.statusCode=400;return r.end()}
       const v=typeof o?.tool_name==='string'?o.tool_name.slice(0,120):'';
+      if(o?.hook_event_name==='PreToolUse')return void forst(q,r,v,o).catch(()=>{if(!r.writableEnded){r.statusCode=500;r.end()}});
       // Planer må besvares i økta. Uten en avgjørelse fra oss går den vanlige spørringen videre.
       const valg=v==='AskUserQuestion'?valgAv(o.tool_input):null;
       if(o?.hook_event_name!=='PermissionRequest'||!UUID.test(o.session_id)||!v||v==='AskUserQuestion'&&!valg||v==='ExitPlanMode'||Q.size>=50)return svarJson(r,{});
@@ -402,7 +417,11 @@ module.exports=d=>{
   const egneValg=async()=>{try{await apne();if((await lesValg()).st==='paa')return'';await skrivTrygt(EGEN,JSON.stringify({hooks:{PermissionRequest:[blokk()]}}));return EGEN}catch{return''}};
   // En oppgave fra sjefen: Claude Code spør deg før kommandoer som sletter, sender noe ut eller henter og sender over nettet, også når du ellers har gitt lov til alt. Det gjelder bare den ene oppgaven. Går det ikke å skrive, sendes ikke oppgaven.
   const SPORB=['rm','rmdir','unlink','shred','find * -delete','git push','git clean','git reset --hard','git checkout --','git restore','git stash drop','gh','npm publish','yarn publish','pnpm publish','cargo publish','twine','docker push','vercel','netlify','firebase','wrangler','butler','curl','wget','scp','sftp','ftp','rsync','ssh'],SPORP=['Remove-Item','ri','rm','del','erase','rd','rmdir','Clear-Content','Clear-RecycleBin','git push','git clean','git reset --hard','gh','npm publish','butler','curl','Invoke-WebRequest','iwr','Invoke-RestMethod','irm','Send-MailMessage','scp','ssh'];
-  const sjefValg=async()=>{await apne();const f=path.join(DIR,'aihook-sjef.json');await skrivTrygt(f,JSON.stringify({...((await lesValg()).st==='paa'?{}:{hooks:{PermissionRequest:[blokk()]}}),permissions:{ask:[...SPORB.map(x=>`Bash(${x}${x.includes('*')?'':':*'})`),...SPORP.map(x=>`PowerShell(${x}:*)`)]}}));return f};
+  const sjefValg=async()=>{if(!d.sletter)throw Error('access');await apne();const f=path.join(DIR,'aihook-sjef.json');await skrivTrygt(f,JSON.stringify({hooks:{PreToolUse:[blokk()],...((await lesValg()).st==='paa'?{}:{PermissionRequest:[blokk()]})},permissions:{ask:[...SPORB.map(x=>`Bash(${x}${x.includes('*')?'':':*'})`),...SPORP.map(x=>`PowerShell(${x}:*)`)]}}));return f};
+  // Det samme i Codex. Spørringen gjelder bare oppgaven, ligger bare i minnet til den, og Codex stopper verktøyet hvis den ikke virker (onFailure). Koden til MAYA står i en fil bare du kan lese, ikke i kommandoen.
+  const sjefHook=async(g,mappe)=>{if(!d.sletter)throw Error('access');await apne();g.vaktM=mappe;const f=path.join(DIR,'aihook-codex.txt');await skrivTrygt(f,`url = "http://127.0.0.1:${port}/maya"\nheader = "Authorization: Bearer ${K.kode}"\nheader = "Content-Type: application/json"\nnoproxy = "127.0.0.1"\n`);
+    g.slettOk=new Set;g.merke=crypto.randomBytes(12).toString('hex');FORST.set(g.merke,g);const curl=win32?path.join(process.env.SystemRoot||'C:\\Windows','System32','curl.exe'):'curl';
+    return{PreToolUse:[{matcher:'.*',hooks:[{type:'command',command:`${curl} -q -sS -f --max-time 3500 -H "X-Maya: ${g.merke}" --data-binary "@-" -K "${f}"`,timeout:3600,onFailure:'block'}]}]}};
   const lesValg=async()=>{let t='',b;try{b=await P.readFile(CLA());t=b.toString('utf8')}catch(e){if(e.code!=='ENOENT')return{st:'feil'};return{st:'av',o:{},ny:true}}if(!Buffer.from(t).equals(b))return{st:'feil'};
     if(t.charCodeAt(0)===0xfeff)t=t.slice(1);let o;try{o=t.trim()?JSON.parse(t):{}}catch{return{st:'feil'}}if(!o||typeof o!=='object'||Array.isArray(o)||o.hooks!==undefined&&(!o.hooks||typeof o.hooks!=='object'||Array.isArray(o.hooks))||o.hooks?.PermissionRequest!==undefined&&!Array.isArray(o.hooks.PermissionRequest))return{st:'feil'};
     return{st:(o.hooks?.PermissionRequest||[]).some(g=>Array.isArray(g?.hooks)&&g.hooks.some(riktig))?'paa':'av',o,b,bom:b[0]===0xef,inn:/^\{\r?\n([ \t]+)"/.exec(t)?.[1]||2}};
@@ -417,7 +436,7 @@ module.exports=d=>{
   const KROK={},sjefIgjen=async(id,tekst)=>{if(travel(id))return'opptatt';const g=lagG(tekst),før=G.get(id);g.id=id;g.les=true;G.set(id,g);holder++;const slutt=slutter(g),nei=k=>{slutt();if(før)G.set(id,før);else G.delete(id);return k};
     try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet)return nei('stoppet');if(!UUID.test(x?.id||'')||k!=='skriv')return nei(k);g.mappe=x.mappe;
       const s=id[0]==='x'?await codex(g,id,x.id,x.mappe,tekst,slutt):await claude(g,[...LESC,'--resume',x.id],x.mappe,tekst,slutt)?'sender':'uten';return s==='sender'?s:nei(s)}catch{return nei('feil')}};
-  const SJEF={krok:KROK,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
+  const SJEF={krok:KROK,opptatt:()=>holder>0,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
     send:(id,tekst)=>travel(id)||koe(id).some(koeIgjen)?'opptatt':sendNaa(id,tekst,true),
     // Det siste du (eller sjefen) ba om, og svaret på det.
     siste:async id=>{const x=await d.logg(id[0],id.slice(1));if(!x)return null;const S=(await samtale(x.f,id[0],60)).S,i=S.findLastIndex(m=>m[0]==='m');return{mappe:x.mappe,sporsmal:i<0?'':S[i][1],svar:S.slice(i+1).filter(m=>m[0]==='c').map(m=>m[1]).join('\n\n')}},

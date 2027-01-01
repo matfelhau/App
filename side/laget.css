@@ -227,3 +227,8 @@
 #lagr .lt-gs::before,#lagr .lt-gs section::before,#lagr .lt-gs section::after,#lagr .lt-tk::before,#lagr .lt-st::before{display:none!important}#lagr .lt-grn{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}#lagr .lt-grn path{fill:none;stroke:light-dark(color-mix(in srgb,#6a3ee0 24%,var(--card)),color-mix(in srgb,#a98cff 42%,var(--card)));stroke-width:1.5;stroke-linejoin:round}#lagr .lt-gc .lt-ar{column-gap:28px}#lagr.lt-sm .lt-gc .lt-ar{column-gap:0}
 #lagr.lt-r .lt-kC .lt-mrk{fill:#e0962e;stroke:var(--card);stroke-width:3}
 #lagr .lt-bo>small{text-wrap:balance}
+/* Det Mathias viste i et bilde 1.1.2027: knappene sto skjevt, og snurren til en hjelper var nesten usynlig */
+#lagr .lt-bnn{align-items:center}#lagr.lt-r .lt-bnn .lt-aap{margin-top:0}
+#lagr.lt-r .lt-hjn .lt-ti{--q:#2f6df0}#lagr.lt-r .lt-hjn.lt-ok .lt-ti{--q:#1c9a5b}#lagr .lt-kr .lt-hjn .aysp path{stroke:currentColor}
+.lt-nyi .kop-r>button{flex:none}.kop-l{margin:2px 0 0;padding:0;list-style:none;color:var(--mid);font-size:13.5px;line-height:20px;overflow-wrap:anywhere}.kop p:has(+.kop-l){margin:0}.apb .end{flex-wrap:wrap}
+#lagr .lt-inni .lt-mid>b{width:280px;left:-140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lagr .lt-liten.lt-inni .lt-mid>b{width:150px;left:-75px}
