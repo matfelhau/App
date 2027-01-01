@@ -36,7 +36,7 @@ const stGamle=()=>{const G=(store.varsler||[]).filter(v=>v.id.startsWith('live-'
 // Har PC-en sovet, er det som når MAYA starter: en sending som begynte for lenge siden, er ikke nytt. Etter et spill sies det fra.
 let stSpilt=false;
 // Hvert andre minutt når listen er åpen, ellers hvert femte. Aldri mens et spill er foran.
-const stAapen=()=>page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
+const stAapen=()=>!roBorte()&&page==='spill'&&!sideNavn&&spillFane()==='ko'&&koVis==='live';
 async function stHent(){
   if(stHenter||!stInfo?.paa||!stL().length)return;stHenter=true;const g=stRunde,L=stL().map(x=>x[0]);
   try{const x=JSON.parse(await stLes('twitchnaa:'+L.join()));if(g!==stRunde)return;const først=!stLive||!stSpilt&&Math.abs(Date.now()-stSist)>12e5;stSpilt=false;stLive=x;stSist=Date.now();stFeil='';stTry=0;stNeste=0;stSjekk(x,først);for(const s of stSender())if(!stBilde.has('rute:'+s.l))stBildet('rute',s.l)}
@@ -56,7 +56,7 @@ function stTikk(){
   if(demo||!own||!loaded)return;stGamle();if(!stInfo){stInfo={paa:false};stLes('twitchinfo:').then(t=>{stInfo=t?{id:true,...JSON.parse(t)}:{paa:false};if(stInfo.paa){stHent();stHentSist().then(stHentFolk)}soft()}).catch(()=>{});return}
   if(!stInfo.paa||!stL().length)return varselBorte(i=>i.startsWith('live-'));if(playing()){stSpilt=true;return}const nå=Date.now(),alder=Math.abs(nå-stSist);if((nå>=stNeste||stNeste-nå>19e5)&&(!stLive||alder>=(stAapen()?12e4:3e5)))stHent();if(Math.abs(nå-stFolkT)>=3*36e5)stHentFolk();
 }
-setInterval(stTikk,1e4);
+setInterval(stTikk,1e4);roNaar(stTikk);
 // Første gang så snart dataene er lest, ikke ti sekunder etter.
 const stFørst=setInterval(()=>{if(!own||demo||!loaded)return;clearInterval(stFørst);if(!stInfo)stTikk()},300);
 // Nytt utvalg: det som er på vei, gjelder ikke lenger.
