@@ -33,3 +33,15 @@ test('Låst mappe med funn lar tidsuret gå før neste forsøk',async t=>{
   K.type(R.jobber.find(j=>j.navn==='les'));R.SKRIV['lestvalg:']('1');
   await K.runde();a.deepEqual(logg,['funn','tikk','funn'])
 });
+test('Sky venter på låst oversikt uten å stanse og avbryter før neste klipp',async t=>{
+  const spor=[];let spill=false;
+  const les=f=>{
+    if(path.basename(f)!=='sky.json')return '{}';
+    spor.push('sky');if(spor.length===1){setTimeout(()=>spor.push('tikk'),0);throw Object.assign(Error(),{code:'EBUSY'})}
+    return '{}'
+  };
+  const fs={existsSync:()=>true,readFileSync:les,promises:{readFile:les,stat:async()=>{spor.push('klipp');spill=true;return{size:1}}}};
+  const spiller=()=>spill,K=lag(t,{fs,spiller});
+  const S=require('./src/sky')({fs,path,DIR:'.',spiller,opptak:{logg(){},liste:()=>[1,2].map(id=>({id:String(id),type:'klipp',f:'klipp'+id}))}});
+  K.type(S.jobb);await K.runde();a.deepEqual(spor,['sky','tikk','sky','klipp'])
+});
