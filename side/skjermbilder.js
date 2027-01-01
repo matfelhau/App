@@ -106,7 +106,7 @@ function sbTilSted(){const S=sbSted;sbSted=null;if(!S)return;const N=new Map;for
 // sek er avsnittene, rad det i dem som flytter seg, og panel det som folder seg ut. hold gir det du trykket på, som blir stående under musa. Brukes også i Stats og PC time.
 const sbSkyv=e=>parseFloat((e?getComputedStyle(e).translate:'').split(' ')[1])||0;
 function glFold(tegn,{sek,rad,panel,hold}){
-  const y0=hold?.()?.getBoundingClientRect().top,rolig=glRolig(),les=()=>new Map(glAlle(sek).map((s,i)=>[s.id||s.dataset.alsg||s.className+i,{s,y:s.getBoundingClientRect().top,R:glAlle(rad,s).map(e=>[e,e.getBoundingClientRect()]),p:s.querySelector(panel),pn:s.querySelector('[aria-expanded=true],[aria-pressed=true]')?.dataset.id}])),F=rolig?null:les();tegn();
+  const y0=hold?.()?.getBoundingClientRect().top,rolig=glRolig(),les=(i=0)=>new Map(glAlle(sek).map(s=>[s.id||s.dataset.alsg||s.className+i++,{s,y:s.getBoundingClientRect().top,R:(rad?glAlle(rad,s):[]).map(e=>[e,e.getBoundingClientRect()]),p:panel?s.querySelector(panel):null,pn:s.querySelector('[aria-expanded=true],[aria-pressed=true]')?.dataset.id}])),F=rolig?null:les();tegn();
   const e0=y0!==undefined&&hold(),d0=e0?e0.getBoundingClientRect().top-y0:0;if(Math.abs(d0)>=1)faRuller().scrollBy({top:d0,behavior:'instant'});if(rolig)return;
   const P=[],px=d=>`0 ${Math.max(-innerHeight,Math.min(innerHeight,d||0))}px`,D=new Map,gli=(e,d)=>{if(Math.abs(d)>=1){D.set(e,d);P.push([e,[{translate:px(d)},{translate:'0 0'}]])}},ut=(e,d)=>P.push([e,[{clipPath:'inset(0 0 100% 0)',translate:px(d)},{clipPath:'inset(0)',translate:'0 0'}]]);
   for(const[k,n]of les()){const f=F.get(k);if(!f){ut(n.s);continue}gli(n.s,f.y-n.y);n.R.forEach(([e,r],i)=>{const g=f.R[i]?.[1];if(g&&(glSynlig(r)||glSynlig(g)))gli(e,g.top-f.y-r.top+n.y)});
