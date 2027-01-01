@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T03:47:19Z",
+ "updated": "2027-01-01T03:51:23Z",
  "teams": [
   {
    "id": "development",
@@ -64,10 +64,16 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Keyboard hint fix is with testing",
-   "updated": "2027-01-01T02:09:31Z",
+   "status": "working",
+   "doing": "Going through every page and fixing small things",
+   "updated": "2027-01-01T03:51:15Z",
+   "next": "A few suggestions with before and after pictures",
    "log": [
+    [
+     "waiting",
+     "Keyboard hint fix is with testing",
+     "2027-01-01T02:09:31Z"
+    ],
     [
      "working",
      "Checking a hint on Habits that can go missing with the arrow keys",
@@ -112,11 +118,6 @@
      "waiting",
      "Siden for en karakter med stats og relics er bygget, hos Test",
      "2026-12-31T06:02:02Z"
-    ],
-    [
-     "working",
-     "Drawing the character page with stats, relics and Eidolons",
-     "2026-12-31T05:52:31Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -124,12 +125,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "Approved 0.207.0",
-   "updated": "2027-01-01T03:46:32Z",
-   "next": "Asking both AIs at once",
-   "version": "0.207.0",
+   "status": "working",
+   "doing": "Testing 0.208.0 with played and open time in Stats",
+   "updated": "2027-01-01T03:51:15Z",
+   "next": "Asking Claude and Codex at the same time",
+   "version": "0.208.0",
    "log": [
+    [
+     "idle",
+     "Approved 0.207.0",
+     "2027-01-01T03:46:32Z"
+    ],
     [
      "idle",
      "Approved 0.206.0",
@@ -174,21 +180,21 @@
      "working",
      "Testing 0.204.0 on Windows",
      "2026-12-31T19:55:04Z"
-    ],
-    [
-     "waiting",
-     "The Library picture fix is approved. Checking the New Year badge on January 1",
-     "2026-12-31T19:51:11Z"
     ]
    ]
   },
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "Three new views of the AI team are ready to choose from",
-   "updated": "2027-01-01T03:44:29Z",
+   "status": "working",
+   "doing": "Making the views of the AI team move better",
+   "updated": "2027-01-01T03:51:15Z",
    "log": [
+    [
+     "waiting",
+     "Three new views of the AI team are ready to choose from",
+     "2027-01-01T03:44:29Z"
+    ],
     [
      "waiting",
      "Five views of the AI team are ready to choose from",
@@ -233,11 +239,6 @@
      "waiting",
      "Checked four new pages in 0.179.0, waiting for new wishes",
      "2026-12-30T09:56:50Z"
-    ],
-    [
-     "working",
-     "Comparing the new pages with the sketches",
-     "2026-12-30T09:51:58Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -363,11 +364,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "waiting",
-   "doing": "A backup fix is with testing",
-   "updated": "2027-01-01T02:51:21Z",
-   "version": "0.207.0",
+   "status": "idle",
+   "doing": "The backup fix is out in 0.207.0",
+   "updated": "2027-01-01T03:51:15Z",
    "log": [
+    [
+     "waiting",
+     "A backup fix is with testing",
+     "2027-01-01T02:51:21Z"
+    ],
     [
      "idle",
      "Torn on Game Market and faster streamer pages are out in 0.198.0",
@@ -412,11 +417,6 @@
      "working",
      "Checking that Undo brings back exactly what was removed",
      "2026-12-30T12:52:36Z"
-    ],
-    [
-     "working",
-     "Running the last tests of how time is counted",
-     "2026-12-30T11:52:05Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,11 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Road icons and the Daily run choice are with testing",
-   "updated": "2027-01-01T02:51:21Z",
-   "version": "0.207.0",
+   "status": "idle",
+   "doing": "Road icons and the Daily run choice are out in 0.207.0",
+   "updated": "2027-01-01T03:51:15Z",
    "log": [
+    [
+     "waiting",
+     "Road icons and the Daily run choice are with testing",
+     "2027-01-01T02:51:21Z"
+    ],
     [
      "working",
      "Checking that icons and cards on Road and other pages show right away",
@@ -473,22 +477,21 @@
      "waiting",
      "Official icons for NTE and Genshin are in testing",
      "2026-12-31T07:51:16Z"
-    ],
-    [
-     "waiting",
-     "Official icons for NTE and Genshin are with Test",
-     "2026-12-31T06:48:38Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "The Brown Dust 2 page and the Backblaze fix are with testing",
-   "updated": "2027-01-01T02:51:21Z",
-   "next": "Checking a game as soon as it closes",
+   "status": "idle",
+   "doing": "Reading Brown Dust 2 from recordings is out in 0.207.0",
+   "updated": "2027-01-01T03:51:15Z",
    "log": [
+    [
+     "waiting",
+     "The Brown Dust 2 page and the Backblaze fix are with testing",
+     "2027-01-01T02:51:21Z"
+    ],
     [
      "working",
      "Checking on Windows that recordings wait when the internet is down",
@@ -533,11 +536,6 @@
      "idle",
      "Six fixes for recordings and Clips are out in 0.189.0",
      "2026-12-30T17:51:30Z"
-    ],
-    [
-     "waiting",
-     "Six fixes for recordings and Clips are with the test team",
-     "2026-12-30T16:51:32Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -724,11 +722,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Opening HoYoPlay on the right game is with testing",
-   "updated": "2027-01-01T02:51:21Z",
-   "version": "0.207.0",
+   "status": "idle",
+   "doing": "Opening HoYoPlay on the right game is out in 0.207.0",
+   "updated": "2027-01-01T03:51:15Z",
    "log": [
+    [
+     "waiting",
+     "Opening HoYoPlay on the right game is with testing",
+     "2027-01-01T02:51:21Z"
+    ],
     [
      "working",
      "Checking whether small windows stay empty during a slow start",
@@ -773,11 +775,6 @@
      "idle",
      "Measured what the latest fixes cost: nothing got slower",
      "2026-12-30T19:43:16Z"
-    ],
-    [
-     "working",
-     "Measuring what MAYA uses in the background on Windows",
-     "2026-12-30T18:52:37Z"
     ]
    ]
   }
