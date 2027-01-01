@@ -13,8 +13,19 @@ module.exports=({bundle:first,HOME,DIR,PROG,SHELL,state,saveState,put,lib,base,c
   app.commandLine.appendSwitch('lang','en-GB');
   // Kopi av dataene før en ny utgave tar dem i bruk. De fem siste beholdes.
   // Kopien får navnet sitt først når den er hel. Går det ikke, for eksempel når disken er full, prøves det igjen neste gang MAYA starter.
-  const backup=()=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
-    try{fs.readdirSync(DATA).filter(n=>/^data-for-/.test(n)).map(n=>[fs.statSync(path.join(DATA,n)).mtimeMs,n]).sort((a,b)=>b[0]-a[0]).slice(5).forEach(x=>fs.rmSync(path.join(DATA,x[1])))}catch(e){console.error(e)}state.data=bundle.v;saveState()};backup();
+  let ryddVedStart=false;
+  const ryddKopier=async()=>{
+    try{
+      const L=[];
+      for(const n of await fs.promises.readdir(DATA))if(/^data-for-.*\.json$/.test(n)){
+        const f=path.join(DATA,n);
+        L.push([(await fs.promises.stat(f)).mtimeMs,f])
+      }
+      for(const [,f] of L.sort((a,b)=>b[0]-a[0]).slice(5))await fs.promises.rm(f)
+    }catch(e){console.error(e)}
+  };
+  const backup=(start=false)=>{if(state.data===bundle.v)return;const til=path.join(DATA,`data-for-${bundle.v}.json`),tmp=til+'.tmp';try{const f=path.join(DATA,'data.json');if(fs.existsSync(f)){fs.copyFileSync(f,tmp);fs.renameSync(tmp,til)}}catch(e){console.error(e);try{fs.rmSync(tmp,{force:true})}catch{}return}
+    if(start)ryddVedStart=true;else ryddKopier();state.data=bundle.v;saveState()};backup(true);
   let win,tray,plassen=null,quitting=false,ready=null,next=null,asked=0,watch;const kids=new Map;
   // Kommer siden aldri i gang, gjøres noe annet. Sekundene telles ett og ett, så tiden PC-en har vært i dvale ikke er med.
   const vakt=(sek,f)=>{clearInterval(watch);let n=0;watch=setInterval(()=>{if(++n<sek)return;clearInterval(watch);f()},1e3)},VAKT=dev&&+process.env.ALTMULIG_VAKT;
@@ -1160,6 +1171,7 @@ while($true){
     win.on('close',e=>{if(quitting)return;e.preventDefault();plassen?.lagre();win.hide();if(tale?.opptatt?.())side('tale','lukket');if(!state.told){state.told=true;saveState();api.note('Tracking continues. You’ll find MAYA next to the clock in the bottom right.')}quiet()});win.on('blur',quiet);win.on('query-session-end',()=>flush()); // Windows slås av: siden lagrer, og ingenting stoppes hvis du ombestemmer deg
     win.on('focus',sjekk);
     if(!process.argv.includes('--skjult')&&!vent)win.once('ready-to-show',show);
+    if(ryddVedStart)win.once('ready-to-show',ryddKopier);
     win.webContents.on('did-finish-load',storrelse);win.loadURL('app://alt/index.html');tray=new Tray(trayIkon());tray.setToolTip('MAYA');tray.on('click',liteBytt);tray.on('double-click',()=>{liteLukk();liteBes=false;show()});menu();setTimeout(nyttIkon,9e3);setTimeout(nyttNavn,5e3);setTimeout(nyttNavn,35e3);
     // Første gang ventes det til MAYA vet om et spill er åpent, men høyst tre minutter.
     const første=()=>spillMålt||process.uptime()>180?sjekk():setTimeout(første,2e3);setTimeout(første,dev?1500:2e4);
