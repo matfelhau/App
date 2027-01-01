@@ -56,7 +56,10 @@ module.exports=d=>{
   // Gjør mappen klar og starter chatten. Svarer som A.ny.
   const start=async(p,id,ja)=>{const o=T.get(id),x=R[id];if(!o||!x||!AAPEN.includes(x.st))return{st:'borte'};if(frist(o)){await svar(id,'failed',{why:'late'});return{st:'borte'}}
     try{if(o.chat==='new'){Object.assign(x,await lagMappe(p,o));lagre();if(d.spiller()||!p.paa)return{st:'opptatt'};const r=await A.ny(o.k,x.mappe,innpakket(p,o,ja),false);if(r.st==='sender'&&r.id){x.chat=r.id;x.t=Date.now();x.st='working';lagre();await svar(id,'working').catch(()=>{})}return r}
-      const f=R[o.chat];if(!f?.chat||!f.mappe||f.w!==p.w||f.chat[0]!==o.k||!d.erMappe(f.mappe)){await svar(id,'failed',{why:'chat'});return{st:'borte'}}const st=await A.send(f.chat,innpakket(p,o,ja));if(st==='sender'){Object.assign(x,{chat:f.chat,mappe:f.mappe,base:f.base,t:Date.now(),st:'working'});lagre();await svar(id,'working').catch(()=>{})}return{st,id:f.chat}}
+      const f=R[o.chat];if(!f?.chat||!f.mappe||f.w!==p.w||f.chat[0]!==o.k||!d.erMappe(f.mappe)){await svar(id,'failed',{why:'chat'});return{st:'borte'}}
+      // Det som alt er gjort i mappen, sikres før den neste oppgaven. Går det ikke, sendes den ikke.
+      if(f.mappe.startsWith(ROT+path.sep))try{await samle(p,o.chat)}catch{await svar(id,'failed',{why:'copy'});return{st:'borte'}}if(d.spiller()||!p.paa)return{st:'opptatt'};
+      const st=await A.send(f.chat,innpakket(p,o,ja));if(st==='sender'){Object.assign(x,{chat:f.chat,mappe:f.mappe,base:f.base,t:Date.now(),st:'working'});lagre();await svar(id,'working').catch(()=>{})}return{st,id:f.chat}}
     catch(e){const why=['base','github','folder','git'].includes(e.message)?e.message:'setup';await svar(id,'failed',{why});return{st:'borte'}}};
   const nei=(id,t)=>svar(id,'no',{answer:String(t||'').slice(0,2000)}),sendtIkke=id=>svar(id,'failed',{why:'chat'});
   const HVORFOR={kvote:'quota',trykk:'quota',kvoteukjent:'quota',perbruk:'quota',spill:'game',person:'person',grense:'limit',av:'off'},SAGT=new Map;
