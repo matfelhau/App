@@ -266,7 +266,7 @@ module.exports=d=>{
         g.avslag=nyGrense(g.kvote);if(g.lite&&g.avslag==='kvote')g.avslag='';if(g.avslag)throw Error('quota');
         if(avvist||!g.gyldig())throw Error('stop')
       }
-      const fraLes=traad&&B.L.includes(id)?id:'',r=traad?await be(kopi?'thread/fork':'thread/resume',{threadId:traad,cwd:mappe,excludeTurns:true,...(fraLes?await vanlig():{})}):await be('thread/start',g.les?await bareLes():g.barn?{cwd:mappe,approvalPolicy:g.rett.approvalPolicy,sandbox:g.rett.sandbox.type==='readOnly'?'read-only':'workspace-write'}:{cwd:mappe});
+      const fraLes=traad&&!g.les&&B.L.includes(id)?id:'',r=traad?await be(kopi?'thread/fork':'thread/resume',{threadId:traad,cwd:mappe,excludeTurns:true,...(g.les?await bareLes():fraLes?await vanlig():{})}):await be('thread/start',g.les?await bareLes():g.barn?{cwd:mappe,approvalPolicy:g.rett.approvalPolicy,sandbox:g.rett.sandbox.type==='readOnly'?'read-only':'workspace-write'}:{cwd:mappe});
       rett={approvalPolicy:r.approvalPolicy,sandbox:r.sandbox};
       if(g.les&&(r.approvalPolicy!=='never'||r.sandbox?.type!=='readOnly'))throw Error('read only');
       if(avvist||g.p!==p)throw Error('closed');
@@ -337,8 +337,8 @@ module.exports=d=>{
   // Svaret er ferdig. En melding som ble tatt imot, men aldri lest, sendes på vanlig måte.
   const koeSlutt=(id,g)=>{if(g.st==='ferdig'||g.st==='angret'){for(const x of koe(id))if(x.st==='styres')x.st='venter';koeNeste(id)}else koeTilbake(id,g.st==='stoppet'?'stoppet':'feil',x=>x.st==='venter'||x.st==='styres'||x.st==='prover')};
   const send=async t=>{const o=JSON.parse(t),id=String(o.id),tekst=rensk(o.tekst);if(!ID.test(id))throw Error('EINVAL: session');gyldig(tekst);if(d.spiller())return'spill';if(o.kopi===true)return travel(id)?'opptatt':kopier(id,tekst,o.trass);
-    if(travel(id)||koe(id).some(koeIgjen)){const s=koeLegg(id,tekst);koeNeste(id);return s}return sendNaa(id,tekst)};
-  const sendNaa=async(id,tekst)=>{if(travel(id))return'opptatt';{const P=B.P.filter(p=>p.c!==id&&p.x!==id);if(P.length!==B.P.length){B.P=P;bLagre()}}
+    KROK.sendt?.(id);if(travel(id)||koe(id).some(koeIgjen)){const s=koeLegg(id,tekst);koeNeste(id);return s}return sendNaa(id,tekst)};
+  const sendNaa=async(id,tekst)=>{if(travel(id))return'opptatt';if(KROK.erSjef?.(id))return sjefIgjen(id,tekst);{const P=B.P.filter(p=>p.c!==id&&p.x!==id);if(P.length!==B.P.length){B.P=P;bLagre()}}
     const g=lagG(tekst),før=G.get(id);g.sist=før?.sist;g.id=id;G.set(id,g);holder++;const slutt=slutter(g);const nei=k=>{if(g.stoppet)k='stoppet';slutt();if(før)G.set(id,før);else G.delete(id);return k};
     try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet||!['skriv','bak','felles'].includes(k)||!UUID.test(x.id))return nei(k);
       if(id[0]==='x'){let s=k==='felles'?'vindu':await codex(g,id,x.id,x.mappe,tekst,slutt);if(s==='vindu'&&k!=='felles')APEN.set(x.id,Date.now());if(s==='vindu'&&!koNei&&!uko.has(id)){g.avbryt=null;s=await ko(g,id,x,tekst,slutt)}return s==='sender'?s:nei(s)}
@@ -346,7 +346,7 @@ module.exports=d=>{
       return await claude(g,['--resume',x.id],x.mappe,tekst,slutt)?'sender':nei('uten');
     }catch(e){nei('feil');throw e}};
   // Teksten holdes bare så lenge den trengs: til svaret har kommet, eller til du har fått den tilbake i feltet.
-  const ferdig=g=>{g.sist=true;g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
+  const ferdig=g=>{g.sist=true;g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&!g.slutta){g.slutta=true;setTimeout(()=>{try{KROK.ferdig?.(g.id,g.st,g.les===true)}catch{}})}if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
   const drep=p=>{if(win32)spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','taskkill.exe'),['/pid',String(p.pid),'/t','/f'],{windowsHide:true,stdio:'ignore'}).on('error',()=>p.kill());else p.kill()};
   // Før programmet er startet, holder det å huske det: da sendes ingenting.
   const stopp=id=>{const g=G.get(id);if(!ID.test(id)||!g?.p&&!g?.venter)return'borte';g.stoppet=true;if(g.p)g.avbryt?g.avbryt():drep(g.p);return'ok'};
@@ -398,6 +398,17 @@ module.exports=d=>{
     if(paa==='1')L.push(blokk());o.hooks={...o.hooks,PermissionRequest:L};if(!L.length)delete o.hooks.PermissionRequest;if(!Object.keys(o.hooks).length)delete o.hooks;
     let f=CLA();await P.mkdir(path.dirname(f),{recursive:true});try{f=await P.realpath(f)}catch{}if(!x.ny){await P.writeFile(f+'.before-maya',x.b,{mode:0o600,flag:'wx'}).catch(e=>{if(e.code!=='EEXIST')throw e});await P.writeFile(f+'.before-maya-last',x.b,{mode:0o600});if(!(await P.readFile(f)).equals(x.b))return'feil'}
     if(paa==='1'){K={port,kode:K.kode};await skrivTrygt(KONF,JSON.stringify(K))}await skrivTrygt(f,(x.bom?'\ufeff':'')+JSON.stringify(o,null,x.inn||2)+'\n');return'ok'};
+  /* ---------- AI-sjefen (sjef.js) ---------- */
+  // KROK sier fra når en økt MAYA sendte til, er ferdig, og når du selv skriver. Sjefen får bare lese: samme lesemodus som når du spør begge, også når samtalen fortsetter.
+  const KROK={},sjefIgjen=async(id,tekst)=>{if(travel(id))return'opptatt';const g=lagG(tekst),før=G.get(id);g.id=id;g.les=true;G.set(id,g);holder++;const slutt=slutter(g),nei=k=>{slutt();if(før)G.set(id,før);else G.delete(id);return k};
+    try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet)return nei('stoppet');if(!UUID.test(x?.id||'')||k!=='skriv')return nei(k);g.mappe=x.mappe;
+      const s=id[0]==='x'?await codex(g,id,x.id,x.mappe,tekst,slutt):await claude(g,[...LESC,'--resume',x.id],x.mappe,tekst,slutt)?'sender':'uten';return s==='sender'?s:nei(s)}catch{return nei('feil')}};
+  const SJEF={krok:KROK,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
+    send:(id,tekst)=>travel(id)||koe(id).some(koeIgjen)?'opptatt':sendNaa(id,tekst),
+    // Det siste du (eller sjefen) ba om, og svaret på det.
+    siste:async id=>{const x=await d.logg(id[0],id.slice(1));if(!x)return null;const S=(await samtale(x.f,id[0],60)).S,i=S.findLastIndex(m=>m[0]==='m');return{mappe:x.mappe,sporsmal:i<0?'':S[i][1],svar:S.slice(i+1).filter(m=>m[0]==='c').map(m=>m[1]).join('\n\n')}},
+    // Et spørsmål til deg, med de samme knappene som når Claude spør selv. fikk får svaret som tekst, eller null når du lar være.
+    spor:(id,q,valg,fikk)=>{const L=[{question:q,header:'',multiSelect:false,options:valg.map(label=>({label,description:''}))}];if(!valgAv({questions:L}))throw Error('EINVAL: question');const x=nyttSporsmal({id,v:'',gjor:'',V:visValg(L),L:[['',synlig(q)]],mappe:'',agent:'',lang:false,ta:v=>svarPaaValg(L,v)[q],svar:v=>fikk(v===false?null:v)});return()=>Q.delete(x.nr)}};
   // Et svar gjelder bare spørsmålet som sto på skjermen. Er det byttet ut eller besvart et annet sted, skjer ingenting.
   const svar=t=>{const o=JSON.parse(t),x=Q.get(o.nr);if(!x||x.lukket?.())return'borte';if(o.h!==x.h||typeof o.ja!=='boolean'||o.ja&&x.lang)throw Error('EINVAL: answer');const ut=o.ja&&x.ta?x.ta(o.v):o.ja;Q.delete(x.nr);x.svar(ut);return'ok'};
   const vis=x=>({nr:x.nr,h:x.h,id:x.id,v:x.v,gjor:x.gjor,L:x.L,V:x.V,mappe:x.mappe,agent:x.agent,t:x.t,lang:x.lang}),sendt=g=>g&&{st:g.st,t:g.t,feil:g.feil,tekst:g.tekst,...(g.sendt?{fram:true}:{})},koeVis=id=>{const g=G.get(id),kan=!!g?.styr&&!!g.p&&!g.stoppet;return koe(id).map(x=>({nr:x.nr,tekst:x.tekst,st:x.st,...(x.feil?{feil:x.feil}:{}),...(kan&&x.st==='venter'?{styr:true}:{})}))};
@@ -408,5 +419,5 @@ module.exports=d=>{
   const spor=()=>JSON.stringify({nyPaa,P:B.P,nyOkt:Object.fromEntries(nyVis),Q:[...Q.values()].map(vis),G:[...new Set([...[...G].filter(([,g])=>g.p).map(([id])=>id),...[...KOE].filter(([,L])=>L.some(koeIgjen)).map(([id])=>id)])]});
   // Er det slått på i Claude Code, må vi lytte fra MAYA starter.
   if(K.port)apne().catch(()=>{});
-  return{fraLogg,slutt,LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'ainyvalg:':nyValg,'ainyapne:':nyApne,'aisend:':send,'ainy:':ny,'aibegge:':begge,'aibeggevalg:':beggeValg,'aisvar:':svar,'aistoppsend:':stopp,'aikoe:':koeGjor,'aihook:':settValg},opptatt:()=>nyVenter>0||holder>0||[...KOE.values()].some(L=>L.some(x=>koeIgjen(x)||Date.now()-x.tid<72e5)),uferdig:()=>[...KOE].flatMap(([id,L])=>L.map(x=>[id,x.tekst])),_:{linje:samLinje,lesbar,utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
+  return{fraLogg,slutt,SJEF,LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'ainyvalg:':nyValg,'ainyapne:':nyApne,'aisend:':send,'ainy:':ny,'aibegge:':begge,'aibeggevalg:':beggeValg,'aisvar:':svar,'aistoppsend:':stopp,'aikoe:':koeGjor,'aihook:':settValg},opptatt:()=>nyVenter>0||holder>0||[...KOE.values()].some(L=>L.some(x=>koeIgjen(x)||Date.now()-x.tid<72e5)),uferdig:()=>[...KOE].flatMap(([id,L])=>L.map(x=>[id,x.tekst])),_:{linje:samLinje,lesbar,utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
 };
