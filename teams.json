@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:32:52Z",
+ "updated": "2027-01-01T20:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the new Overview and making Back return to the same place",
-   "updated": "2027-01-01T19:51:24Z",
+   "doing": "Fixing the last test failures in the second round of page improvements",
+   "updated": "2027-01-01T20:51:16Z",
+   "next": "Gacha order, dates on Events and zoom in War",
    "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Building the new Overview and making Back return to the same place",
+     "2027-01-01T19:51:24Z"
+    ],
     [
      "working",
      "Testing the improved Overview, Gacha, Sessions, Stats, Spending and Settings together",
@@ -113,11 +119,6 @@
      "waiting",
      "Gacha energy is with the test team",
      "2027-01-01T09:00:39Z"
-    ],
-    [
-     "waiting",
-     "The nicer empty pages are approved for 0.212.0",
-     "2027-01-01T08:51:12Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -126,10 +127,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing deliveries for the next big version",
-   "updated": "2027-01-01T19:51:25Z",
+   "doing": "Testing Codes, faster pages, Game Market and answers on the AI page",
+   "updated": "2027-01-01T20:51:17Z",
    "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Testing deliveries for the next big version",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "working",
      "Testing the music changes for the next version",
@@ -174,11 +180,6 @@
      "working",
      "Checking 0.214.0 before release",
      "2027-01-01T13:45:58Z"
-    ],
-    [
-     "waiting",
-     "Checked the first parts of 0.214.0",
-     "2027-01-01T12:09:30Z"
     ]
    ]
   },
@@ -305,9 +306,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Lining up tonight's small update and tomorrow's big version",
-   "updated": "2027-01-01T19:51:25Z",
+   "doing": "Keeping every team's list full before tomorrow's big version",
+   "updated": "2027-01-01T20:51:17Z",
    "log": [
+    [
+     "working",
+     "Lining up tonight's small update and tomorrow's big version",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "working",
      "Waiting for the first answer from the cloud boss, and keeping every team busy",
@@ -352,22 +358,21 @@
      "working",
      "Handing out small fixes and following the next release",
      "2027-01-01T01:46:20Z"
-    ],
-    [
-     "waiting",
-     "0.204.0 is out",
-     "2027-01-01T00:51:07Z"
     ]
    ]
   },
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "idle",
-   "doing": "Went through Game Market, Funds, Company and Streamers, now with the testers",
-   "updated": "2027-01-01T19:51:25Z",
-   "version": "0.215.0",
+   "status": "working",
+   "doing": "Finding why PC stats got slower, and checking Game Market with five years of data",
+   "updated": "2027-01-01T20:51:17Z",
    "log": [
+    [
+     "idle",
+     "Went through Game Market, Funds, Company and Streamers, now with the testers",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "working",
      "Improving Game Market, and adding what each game has earned",
@@ -412,11 +417,6 @@
      "working",
      "Running all tests on artists and songs in Game Market",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "working",
-     "Building artists and songs in Game Market",
-     "2027-01-01T06:51:14Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z"
@@ -424,11 +424,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Codes, faster Screenshots and months that fit are waiting for testing",
-   "updated": "2027-01-01T20:26:39Z",
-   "version": "0.215.0",
+   "status": "working",
+   "doing": "Going through Performance, the search at the top, and starting programs",
+   "updated": "2027-01-01T20:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Codes, faster Screenshots and months that fit are waiting for testing",
+     "2027-01-01T20:26:39Z"
+    ],
     [
      "working",
      "Making the months on a game page fit without scrolling sideways",
@@ -473,11 +477,6 @@
      "idle",
      "Read the checked League facts for the new season",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "idle",
-     "Tried the first real list from Grok and sent one fix",
-     "2027-01-01T06:51:14Z"
     ]
    ]
   },
@@ -485,9 +484,16 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Making recording survive full disks, sleep and crashes, and stopping impossible numbers",
-   "updated": "2027-01-01T19:51:25Z",
+   "doing": "Testing the new Clips page and safer recording",
+   "updated": "2027-01-01T20:51:17Z",
+   "next": "Ready for the next big game versions",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Making recording survive full disks, sleep and crashes, and stopping impossible numbers",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "working",
      "Teaching MAYA to read three more games",
@@ -532,11 +538,6 @@
      "idle",
      "Reading Affinitive Eidolons in Star Rail is out in 0.209.0",
      "2027-01-01T06:51:19Z"
-    ],
-    [
-     "waiting",
-     "Reading Affinitive Eidolons in Star Rail is ready for a release",
-     "2027-01-01T04:51:23Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -544,10 +545,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "AI, Torn and PC time changes are with testing",
-   "updated": "2027-01-01T20:05:59Z",
+   "status": "working",
+   "doing": "Looking for wrong numbers and extra clicks on the Torn page",
+   "updated": "2027-01-01T20:51:17Z",
    "log": [
+    [
+     "waiting",
+     "AI, Torn and PC time changes are with testing",
+     "2027-01-01T20:05:59Z"
+    ],
     [
      "working",
      "Removing a repeated question before Codex tasks from the cloud",
@@ -592,11 +598,6 @@
      "waiting",
      "The fix for answers from the cloud is ready for the next version",
      "2027-01-01T12:28:41Z"
-    ],
-    [
-     "working",
-     "Fixing a lost answer from Claude in the cloud",
-     "2027-01-01T11:57:38Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -605,9 +606,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Codex's review of MAYA is checked and the fixes are sent on. Six new tasks are ready for tomorrow",
-   "updated": "2027-01-01T20:28:35Z",
+   "doing": "Codex has three tasks from the cloud. Its review is checked and the fixes are sent on",
+   "updated": "2027-01-01T20:51:17Z",
    "log": [
+    [
+     "waiting",
+     "Codex's review of MAYA is checked and the fixes are sent on. Six new tasks are ready for tomorrow",
+     "2027-01-01T20:28:35Z"
+    ],
     [
      "waiting",
      "The next tasks for Codex wait for a small update tonight",
@@ -652,11 +658,6 @@
      "working",
      "Checking the fixes from Codex in 0.211.0",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "waiting",
-     "Three extra tracks for Codex are ready",
-     "2027-01-01T07:27:19Z"
     ]
    ]
   },
@@ -664,9 +665,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Speeding up the music pages and polishing Arcade and Automatic",
-   "updated": "2027-01-01T19:08:17Z",
+   "doing": "Testing Music, Arcade, Milestones and Achievements fixes together",
+   "updated": "2027-01-01T20:51:17Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Speeding up the music pages and polishing Arcade and Automatic",
+     "2027-01-01T19:08:17Z"
+    ],
     [
      "working",
      "Adding Play at the top of artist and song pages",
@@ -711,11 +718,6 @@
      "idle",
      "Number fixes on Stats, Compare and All stats are tested",
      "2026-12-30T19:51:29Z"
-    ],
-    [
-     "waiting",
-     "Number fixes on Stats are with the test team",
-     "2026-12-30T19:20:48Z"
     ]
    ]
   },
@@ -723,10 +725,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Removing jumps and blinks on AI and Music",
-   "updated": "2027-01-01T19:51:25Z",
-   "next": "Overview and Sessions",
+   "doing": "Fixing the last test failures in smoother AI, Music and Overview pages",
+   "updated": "2027-01-01T20:51:17Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Removing jumps and blinks on AI and Music",
+     "2027-01-01T19:51:25Z"
+    ],
     [
      "working",
      "Testing smoother Library, Stats, Game Market and Gacha pages together",
@@ -771,11 +778,6 @@
      "idle",
      "Looked over the motion in the AI team views",
      "2027-01-01T04:51:23Z"
-    ],
-    [
-     "idle",
-     "Opening HoYoPlay on the right game is out in 0.207.0",
-     "2027-01-01T03:51:15Z"
     ]
    ]
   }
