@@ -4,7 +4,7 @@
 // MAYA er alltid et prosjekt. Finnes mappen til MAYA på PC-en, er det den. Ellers er det APRMAYA, som bare har idéene, sakene og teamene i skyen. En mappe i Windows kan ikke ha stjerne i navnet.
 const APRMAYA='*maya',APRPAL=['#6d3fd6','#1f66d6','#c0356f','#137a6d','#b4540a','#55657e','#8a6200','#2a7a2c'],APRFARGE=['Purple','Blue','Pink','Teal','Orange','Grey','Gold','Green'],
   APRIKON={folder:'Folder',sparkles:'Sparkles',globe:'Globe',bot:'Robot',image:'Picture','gamepad-2':'Game controller',music:'Music',video:'Video','book-open':'Book',terminal:'Terminal','chart-column':'Chart','message-circle':'Chat',map:'Map',rocket:'Rocket',hammer:'Hammer',star:'Star'};
-const aprS=w=>loggObj(store.aipro)&&has(store.aipro,w)?store.aipro[w]:{};
+const aprS=w=>{const S=loggObj(store.aipro)?store.aipro:{};return has(S,w)?S[w]:w&&w===aprMappe&&has(S,APRMAYA)?S[APRMAYA]:{}}; // det du valgte på MAYA før mappen var funnet, gjelder også etterpå
 function renskAipro(s){
   if(s.aipro===undefined)return;if(!loggObj(s.aipro)){delete s.aipro;return}
   for(const w in s.aipro){const x=s.aipro[w],r={};if(loggObj(x)){if(typeof x.n==='string'&&x.n.trim())r.n=x.n.trim().slice(0,60);if(has(APRIKON,x.i))r.i=x.i;if(Number.isInteger(x.f)&&x.f>=0&&x.f<8)r.f=x.f;if(x.p===1)r.p=1}if(w&&Object.keys(r).length)s.aipro[w]=r;else delete s.aipro[w]}
@@ -12,10 +12,15 @@ function renskAipro(s){
 }
 function aprSett(w,x){const S={...store.aipro},r={...aprS(w),...x};for(const k in r)if(r[k]===undefined)delete r[k];if(Object.keys(r).length)S[w]=r;else delete S[w];if(Object.keys(S).length)store.aipro=S;else delete store.aipro;save()}
 // Mappen til MAYA kjennes på lageret på GitHub. Den huskes på denne PC-en, så navnet ikke skifter mens lagrene leses ved start.
+// Flere mapper kan ha det samme lageret, og noen av dem er ikke prosjekter her. Da gjelder den som heter det samme som lageret, så den som var det sist, og så den du brukte sist. Har ingen lageret, men du har skrevet det inn under Issues, er det mappen med samme navn som lageret.
 let aprMappe='';try{aprMappe=localStorage.getItem('altmulig-mayamappe')||''}catch{}
 function aprMayaW(){
-  if(SKR){const w=aiS(SKR.find(x=>x[1].toLowerCase()===ATREP)?.[0]||'');if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
-  return aprMappe&&aprAlle().some(p=>p.w===aprMappe)?aprMappe:APRMAYA;
+  const P=aprAlle(),er=w=>!!w&&P.some(p=>p.w===w);
+  if(SKR){const L=[...new Set(SKR.filter(x=>x[1].toLowerCase()===ATREP).map(x=>aiS(x[0])))].filter(er),heter=w=>w.toLowerCase()===ATREP.split('/')[1],navn=(skS().egne||[]).some(r=>r.toLowerCase()===ATREP)?P.find(p=>heter(p.w)&&!SKR.some(x=>aiS(x[0])===p.w&&x[1].toLowerCase()!==ATREP))?.w:'',w=L.find(heter)||(L.includes(aprMappe)?aprMappe:L[0])||navn||'';
+    if(w!==aprMappe){aprMappe=w;try{w?localStorage.setItem('altmulig-mayamappe',w):localStorage.removeItem('altmulig-mayamappe')}catch{}}}
+  if(!er(aprMappe))return APRMAYA;
+  // Sto du på MAYA før mappen var funnet, står du der fortsatt.
+  if(aiValgt===APRMAYA){if(pjsW===APRMAYA)pjsW=aiVId(aprMappe);aiValgt=aiVId(aprMappe)}return aprMappe;
 }
 const aprErMaya=w=>!!w&&(w===APRMAYA||w===aprMayaW()),aprMed=()=>own&&!demo&&(aprMayaW()!==APRMAYA||MI?.st==='ok'||miVis===true||atPaa());
 const aprNavn=w=>aprS(w).n||(w===APRMAYA||w&&w===aprMappe?'MAYA':w||'No folder'),aprIkon=w=>aprS(w).i||(w===APRMAYA||w&&w===aprMappe?'sparkles':w?'folder':'terminal');
@@ -35,7 +40,7 @@ const aprFlis=w=>`<i class="aim" style="--f:${APRPAL[aprNr(w)]}">${ic(aprIkon(w)
 // Alle mappene med økter. Hele historikken er tung å lese for hver tegning av menyen, så svaret gjelder til noe er endret, og høyst et halvt minutt.
 let aprM=null,aprMN=[],aprMT=0;
 function aprAlle(){
-  const N=[store.days,store.aifor,store.aiforav,ais,store.aisam,Object.keys(store.days).length,key(Date.now())],nå=Date.now();if(aprM&&nå-aprMT>=0&&nå-aprMT<3e4&&N.every((x,i)=>x===aprMN[i]))return aprM;
+  const N=[store.days,store.aifor,store.aiforav,ais,store.aisam,store.aiunder,Object.keys(store.days).length,key(Date.now())],nå=Date.now();if(aprM&&nå-aprMT>=0&&nå-aprMT<3e4&&N.every((x,i)=>x===aprMN[i]))return aprM;
   aprMN=N;aprMT=nå;return aprM=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).sort((a,b)=>b.e-a.e);
 }
 // Et prosjekt er laget med New project, eller har minst så mange samtaler eller minutter. Det du velger selv, går alltid foran.
@@ -49,9 +54,10 @@ function aprStatus(){
   return S;
 }
 const aprMaya=()=>({w:APRMAYA,O:[],e:0,m:null});
+// MAYA står der til du skjuler MAYA selv, også når mappen er skjult eller borte, for teamene, ideene og sakene ligger der.
 // Prosjektene dine, det du brukte sist først. Et skjult prosjekt vises likevel så lenge noe i det venter på deg eller jobber.
 function aprListe(S=aprStatus()){
-  const L=aprAlle().filter(p=>aprEr(p)&&(!aiBorte(p.w)||S.has(p.w))&&(!ideUten(p.w)||S.has(p.w)));return aprMed()&&aprMayaW()===APRMAYA&&!aiBorte(APRMAYA)?[aprMaya(),...L]:L;
+  const maya=p=>aprErMaya(p.w)&&!aiBorte(APRMAYA),L=aprAlle().filter(p=>aprEr(p)&&(maya(p)||(!aiBorte(p.w)||S.has(p.w))&&(!ideUten(p.w)||S.has(p.w))));return aprMed()&&aprMayaW()===APRMAYA&&!aiBorte(APRMAYA)?[aprMaya(),...L]:L;
 }
 const aprFinn=v=>v===APRMAYA?aprMed()?aprMaya():null:aprAlle().find(p=>aiVId(p.w)===v)||null;
 const aprPrikk=s=>!s?'':s.vent?'<i class="tkp tkpv"></i>':s.jobb?'<i class="tkp tkpj"></i>':'',aprPrikkT=s=>!s?'':s.vent?'Waiting for you':s.jobb?'Working now':'';
@@ -71,7 +77,7 @@ function aprAndre(S){
   const vist=new Set(aprListe(S).map(p=>p.w)),B=store.aibort||{},rad=(ikon,n,s,kn,v='')=>`<li ${v?`data-apr="${esc(v)}"`:''}>${ic(ikon)}<div>${v?`<button class="el" data-do="aipros" data-id="${esc(v)}">${esc(n)}</button>`:`<b class="el">${esc(n)}</b>`}<small class="el">${s}</small></div>${kn}</li>`,kn=(g,id,t)=>`<button class="bt liten" data-do="${g}" data-id="${esc(id)}">${t}</button>`,tid=p=>[fl(p.O.length,'chat'),aprTimer(p.m||0),lav(nearT(p.e))].filter(Boolean).join(', ');
   const A=aprAlle().filter(p=>!vist.has(p.w)&&!has(B,p.w)&&!ideUten(p.w)),L=[
     ...A.map(p=>{const v=aiVId(p.w);return rad(p.w?'folder':'terminal',aprNavn(p.w),tid(p),kn('aprskjul',v,'Hide')+(p.w?kn('aprlag',v,'Make it a project'):''),v)}),
-    ...Object.entries(B).filter(([w])=>!vist.has(w)).sort((a,b)=>b[1]-a[1]).map(([w])=>rad('eye-off',aprNavn(w),'Hidden',kn('apbtilbake',aiVId(w),'Bring back'))),
+    ...Object.entries(B).filter(([w])=>!vist.has(w)&&!(w===APRMAYA&&aprMayaW()!==APRMAYA)).sort((a,b)=>b[1]-a[1]).map(([w])=>rad('eye-off',aprNavn(w),'Hidden',kn('apbtilbake',aiVId(w),'Bring back'))),
     ...aprLagre().map(x=>`<li>${ic('git-branch')}<div><button class="el" data-do="aiprosak" data-id="${esc(x.r)}">${esc(x.w)}</button><small class="el">${esc(x.r)}, only on GitHub</small></div></li>`)];
   return L.length?`<section class="apro"><button class="aproh" data-do="aprut" aria-expanded="${aprUt}">Other folders<span>${L.length}</span>${ic('chevron-down')}</button><div class="aprf${aprUt?' ut':''}"><ul>${L.join('')}</ul></div></section>`:'';
 }

@@ -1,9 +1,18 @@
 [
  {
+  "v": "0.214.1",
+  "d": "2027-01-01T17:33Z",
+  "n": [],
+  "r": [
+   "AI: MAYA and its folder on this PC are one project now, and you can choose Claude in the cloud as the boss"
+  ]
+ },
+ {
   "v": "0.214.0",
-  "d": "2027-01-01T13:38Z",
+  "d": "2027-01-01T14:56Z",
   "n": [
-   "Game Market is ready sooner after midnight, and when you open MAYA"
+   "Game Market is ready sooner after midnight, and when you open MAYA",
+   "Claude in the cloud can give tasks to Codex without asking you about each one, when you pick it as the boss"
   ],
   "r": [
    "Recordings MAYA hasn’t read yet are never deleted to save space. If some can’t be read, they can use more space than the limit you picked",
