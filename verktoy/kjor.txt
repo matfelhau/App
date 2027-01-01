@@ -1,1 +1,5 @@
-beveg395-app-test
+flyttet-app-test
+ideer-test
+raretfiler-test
+slettmappe-test
+minne395-test
