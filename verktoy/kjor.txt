@@ -1,4 +1,23 @@
 # Prøver som skal kjøres på Windows hos GitHub, én per linje: filen i program/ og eventuelt delen, eller side/navn-test for en prøve av siden.
+laas-app-test
+borte-app-test
+sangomslag-app-test
+idemapper-app-test
+flyttet-app-test
+nychat-app-test
+funnfil-test
+flytt402-test
+mappeflytt-test
+lesefeil-test
+samme-navn-test
+klokkedag395-test
+klokkevalg395-test
+kall395-test
+sjefspill-test
+skysjef-test
+side/sporc-varsel-test
+side/sporc-innst-test
+side/sporc-artist-test
+side/tastatur-test
 side/rotegn-test
 side/onskeliste-test
-sjefspill-test
