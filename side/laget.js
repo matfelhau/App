@@ -5,7 +5,7 @@
 const LTVIS={B:['Wheel','gauge'],A:['Circle','locate-fixed'],C:['Tree','network']};
 const LT=(()=>{
   const X=h=>h.replace(/class="([^"]*)"/g,(m,c)=>`class="${c.split(/\s+/).filter(Boolean).map(x=>x[0]==='~'?x.slice(1):x==='i'||x==='aysp'||x==='el'||/^lt-[a-z]/.test(x)&&x!=='lt-r'?x:'lt-'+x).join(' ')}"`),R=()=>$('lagr'),q=(s,r=R())=>r?.querySelector(s),Q=(s,r=R())=>[...r?.querySelectorAll(s)||[]];
-  const NV={c:'Claude',x:'Codex',d:'You'},FARGER=['#2f6df0','#7347d9','#0f8a9d','#c77700','#1c8a55','#d1356f','#d8601b','#148272','#c2409c','#5a6b85','#4457c9'],SVART='light-dark(#1b1b1f,#55565f)';
+  const NV={c:'Claude',x:'Codex',d:'You',s:'Claude in the cloud'},FARGER=['#2f6df0','#7347d9','#0f8a9d','#c77700','#1c8a55','#d1356f','#d8601b','#148272','#c2409c','#5a6b85','#4457c9'],SVART='light-dark(#1b1b1f,#55565f)';
   // Teamene til MAYA i skyen har faste tegn. Et nytt team får et felles tegn.
   const TEAM={development:['hammer',0],'ai page':['sparkles',1],planning:['map',2],ideas:['lightbulb',3],codex:['logo-codex',-1],testing:['circle-check',4],improvement:['gauge',5],clips:['video',6],'game pages':['gamepad-2',1],animation:['zap',8],sessions:['history',7],voice:['mic',5],'music and voice':['music',5],music:['music',5],research:['search',9],'torn and pc time':['clock',10],'pc time':['clock',10]};
   /* ---------- Sjefen ---------- */
@@ -13,7 +13,7 @@ const LT=(()=>{
   const sjef=w=>S.find(p=>p.w===w)||null,erSjef=id=>S.find(p=>p.id===id||p.G.includes(id))||null;
   async function hent(){
     if(!own||demo||henter||document.hidden)return;henter=true;let L=null;
-    try{const o=JSON.parse(await desk.fs.readFile('sjef:')),før=JSON.stringify(S),gml=S;S=(Array.isArray(o)?o:[]).filter(p=>p&&typeof p.w==='string'&&['c','x'].includes(p.k)).map(p=>({...p,G:(Array.isArray(p.G)?p.G:[]).filter(i=>ID.test(i)),V:(Array.isArray(p.V)?p.V:[]).filter(i=>ID.test(i)),H:(Array.isArray(p.H)?p.H:[]).filter(h=>h&&h.t>0&&typeof h.s==='string')}));
+    try{const o=JSON.parse(await desk.fs.readFile('sjef:')),før=JSON.stringify(S),gml=S;S=(Array.isArray(o)?o:[]).filter(p=>p&&typeof p.w==='string'&&['c','x','s'].includes(p.k)).map(p=>({...p,G:(Array.isArray(p.G)?p.G:[]).filter(i=>ID.test(i)),V:(Array.isArray(p.V)?p.V:[]).filter(i=>ID.test(i)),H:(Array.isArray(p.H)?p.H:[]).filter(h=>h&&h.t>0&&typeof h.s==='string')}));
       if(lest)for(const p of S){const g=gml.find(x=>x.w===p.w)?.H.at(-1)?.t||0;for(const h of p.H)if(h.t>g){hendt(p,h);if(p.w===D?.w&&(h.s==='oppgave'||h.s==='ser'))L=h}}lest=true;if(L)await lys(L.id,L.s==='ser');
       if(JSON.stringify(S)!==før){tegn();if(page==='ai')soft()}panelTegn()}catch{}finally{henter=false}
   }
@@ -21,17 +21,16 @@ const LT=(()=>{
   const har=p=>!!p&&(p.paa||p.H.at(-1)?.s==='stopp');
   const navn=id=>{const r=AINAA?.L.find(r=>r.id===id);return r?aiTitR(r):AUN.get(id)||'a chat'};
   // Bare når du selv har slått det på i panelet til sjefen eller i Settings.
-  const hendt=(p,h)=>{if(h.s==='ferdig')varsle('aisjef',{id:'sjef'+h.t,T:`${NV[p.k]} checked a chat in ${aprNavn(p.w)}`,s:'The work is done.',k:['Show','sjefvis']});};
+  const hendt=(p,h)=>{if(h.s==='ferdig')varsle('aisjef',{id:'sjef'+h.t,T:p.k==='s'?`A task is done in ${aprNavn(p.w)}`:`${NV[p.k]} checked a chat in ${aprNavn(p.w)}`,s:p.k==='s'?'Claude in the cloud has the answer.':'The work is done.',k:['Show','sjefvis']});};
   // Chatten til sjefen selv, og svar sjefen tar seg av, er ikke din tur.
   const ro=r=>{if(erSjef(r.id))return true;const p=S.find(p=>p.paa&&(p.V.includes(r.id)||p.ser===r.id||p.H.some(h=>h.id===r.id&&h.t>=(r.skrev||0)&&['ser','oppgave','ferdig'].includes(h.s))));return!!p&&aiW2(r.id)===p.w};
   const tittel=id=>{const p=erSjef(id);return p?`The boss of ${aprNavn(p.w)}`:''};
   async function skriv(o){try{return await desk.fs.writeFile('sjef:',JSON.stringify(o))}catch{return''}}
   async function velg(k){
     const v=pro(),p=sjef(v?.w||'');if(!v||venterPåFil()||(p?.paa?p.k:'')===k)return;const s=await skriv({w:v.w,gjor:'velg',k,fra:k?aiProOkt(v):''});
-    if(s!=='ok')say({uten:`${k==='c'?'Claude Code':'Codex'} wasn’t found on this PC.`,flyttet:'MAYA can’t find the folder any more.'}[s]||'That didn’t work. Try again in a moment.');else if(k&&!p?.paa)say(`${NV[k]} is the boss of ${aprNavn(v.w)} now. It looks at the next answer you get from a chat you wrote to in MAYA.`);await hent();panelTegn();
+    if(s!=='ok')say({uten:`${k==='c'?'Claude Code':'Codex'} wasn’t found on this PC.`,utengit:'Git isn’t installed on this PC.',ikkekoblet:'Connect your private list on Ideas first.',utengithub:'This project isn’t on GitHub.',flyttet:'MAYA can’t find the folder any more.'}[s]||'That didn’t work. Try again in a moment.');else if(k&&!p?.paa)say(`${NV[k]} is the boss of ${aprNavn(v.w)} now. ${k==='s'?'MAYA looks for new tasks every five minutes.':'It looks at the next answer you get from a chat you wrote to in MAYA.'}`);await hent();panelTegn();
   }
   async function stans(){const v=pro(),p=sjef(v?.w||'');if(!p)return;const s=p.paa?await skriv({w:v.w,gjor:'stopp'}):await skriv({w:v.w,gjor:'velg',k:p.k,fra:aiProOkt(v)});if(s!=='ok')return say('That didn’t work. Try again in a moment.');say(p.paa?'The boss is stopped. Chats that are working finish on their own.':`${NV[p.k]} is the boss again.`);await hent()}
-  async function tak(d){const v=pro(),p=sjef(v?.w||'');if(!p)return;const n=Math.max(1,Math.min(50,p.maks+d<1?1:p.maks===1&&d>0?d:p.maks+d));if(n!==p.maks&&await skriv({w:v.w,gjor:'maks',maks:n})==='ok'){await hent();panelTegn()}}
   /* ---------- Hvem som er med ---------- */
   const pro=()=>pjsI()?aprFinn(aiValgt):null,kan=v=>!!v?.w&&v.w!==APRMAYA&&own&&!demo&&!ideUten(v.w);
   const bit=s=>String(s).replace(/\s+(is|are) (out|with the test team|with testing)\b.*$/i,'').slice(0,60);
@@ -67,11 +66,11 @@ const LT=(()=>{
   function dagen(p,N){
     const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,SIER[h.s](`<b>${esc(navn(h.id))}</b>`)])})}return L.sort((a,b)=>b[0]-a[0]).slice(0,smal()?4:6);
   }
-  const GRUNN={kvote:k=>`Waits, less than 20% left of ${NV[k]}`,kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`};
+  const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`};
   /* ---------- Tegningen ---------- */
   let D=null,VK='',PO={},C0=[0,0],fo='',vH='',SLT={},br=0;
   const smal=()=>br<800,vis=()=>has(LTVIS,store.lagvis)?store.lagvis:'B',T=k=>D.N.find(x=>x.k===k),W=()=>D.N.filter(nær),O=()=>D.N.filter(x=>!nær(x)),lek=()=>!!playing();
-  const lg=k=>k==='d'?`<span class="lt-kl lt-o">${ic('user')}</span>`:`<span class="lt-kl ${k}">${ic(k==='c'?'logo-claude':'logo-codex')}</span>`;
+  const lg=k=>k==='d'?`<span class="lt-kl lt-o">${ic('user')}</span>`:`<span class="lt-kl ${k==='s'?'c':k}">${ic(k==='x'?'logo-codex':'logo-claude')}${k==='s'?`<em class="skb">${ic('cloud')}</em>`:''}</span>`;
   const ti=(x,c='')=>`<span class="lt-ti ${c} ${nær(x)?'work':''}${x.st==='deg'?' deg':''}" style="--q:${x.q}">${ic(x.i)}</span>`,jo=`<span class="lt-jo">${aySpinn}</span>`,nid=x=>`data-do="lagta" data-id="${esc(x.k)}" data-n="${esc(x.k)}"`;
   const lab=x=>esc(`${x.n}. `)+String(x.s).replace(/<[^>]*>/g,'').replace(/"/g,'&#34;');
   const apne=x=>x.id?`<button class="~bt aap" data-do="acapne" data-id="${x.id}">${ic('message-circle')}Open the chat</button>`:`<button class="~bt aap" data-do="lagteam" data-id="${esc(x.n)}">${ic('arrow-right')}Show what it has done</button>`;
@@ -115,8 +114,8 @@ const LT=(()=>{
   const pos=(e,r)=>{let x=0,y=0;for(let a=e;a&&a!==r;a=a.offsetParent){x+=a.offsetLeft;y+=a.offsetTop}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
   const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
   function les(v){
-    const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=NV[D.b];
-    D.sier=!har(p)?talt(N)||'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](p.k):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:talt(N)||'Waits for an answer';D.L=dagen(D.b==='d'?null:p,N0);
+    const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=D.b==='s'?'In the cloud':NV[D.b];
+    D.sier=!har(p)?talt(N)||'Nobody is working':!paa?'Stopped':deg?'Needs you':p.grunn&&has(GRUNN,p.grunn)?GRUNN[p.grunn](['kvote','trykk'].includes(p.grunn)&&p.hvem||(p.k==='s'?'x':p.k)):p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:talt(N)||(p.k==='s'?'Waits for a task':'Waits for an answer');D.L=dagen(D.b==='d'?null:p,N0);
   }
   const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
   function inn(){return D.N.length?TEGN[vis()]()+dagHtml():empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
@@ -141,8 +140,8 @@ const LT=(()=>{
   let PN='',PW='';const LAAS=[['coins','Spending money'],['trash-2','Deleting something'],['rocket','Sending something out'],['git-branch','Changing the plan']];
   function panelInn(){
     const v=pro();if(!v)return'';if(!D||D.w!==v.w||!R()){br=br||1000;les(v)}if(PN!=='*'){const x=T(PN);if(!x)return'';return[`${ti(x,'xs')}<h2 class="el">${esc(x.n)}</h2>`,`<p class="lt-nu">${x.st==='work'?jo:''}<span>${x.s}</span></p>${x.H.length?`<h3>Helpers</h3>${x.H.map(hr).join('')}`:''}${x.L.length?`<h3 class="lt-ov">Today</h3>${[...x.L].sort((a,b)=>b[0]-a[0]).slice(0,10).map(l=>`<div class="lt-rd"><time>${klok(l[0])}</time><span>${l[1]}</span></div>`).join('')}`:''}${apne(x)}`]}
-    const p=D.p,b=har(p)?p.k:'d',sp=p?.spor&&acSpor(p.id)[0];
-    return[`<h2 class="el">Who is the boss of ${esc(aprNavn(v.w))}?</h2>`,`${p?.spor?`<div class="spk"><p>${sp?esc(sp.V?.[0]?.q||sp.L?.[0]?.[1]||'').replace(/\n+/g,'<br>'):'The boss has a question for you.'}</p><button class="~bt ~bk" data-do="acapne" data-id="${p.id}">Answer</button></div>`:''}<div class="sjv" role="group" aria-label="Boss">${['d','c','x'].map(k=>`<button data-do="lagvelg" data-id="${k}" aria-pressed="${b===k}">${lg(k)}${NV[k]}${b===k?ic('check'):''}</button>`).join('')}</div>${b==='d'?'':`<h3>Always asks you</h3>${LAAS.map(([i,t])=>`<div class="lt-rd">${ic(i)}<span>${t}</span>${ic('lock')}</div>`).join('')}<h3>Notifies you</h3><div class="lt-rd"><span>When it needs an answer</span><em>Always</em></div><div class="lt-rd"><label for="ltvars">When a task is done</label><input type="checkbox" class="~sw" role="switch" id="ltvars" ${vValg('aisjef').w?'checked':''}></div><h3>Limits</h3><div class="lt-rd"><span>New tasks a day</span><span class="tlr"><button data-do="lagtak" data-id="-5" aria-label="Fewer tasks">${ic('minus')}</button><b>${p.maks}</b><button data-do="lagtak" data-id="5" aria-label="More tasks">${ic('plus')}</button></span></div><div class="lt-rd"><span>Given today</span><em>${p.n}</em></div><div class="lt-rd"><span>Rounds on one task before it asks you</span><em>3</em></div><div class="lt-rd"><span>Stops when a limit has less than</span><em>20% left</em></div>`}${p?.id?`<button class="~bt aap" data-do="acapne" data-id="${p.id}">${ic('message-circle')}Open its chat</button>`:''}${p?X(kopRader(v.w)):''}`];
+    const p=D.p,b=har(p)?p.k:'d',sp=p?.spor&&acSpor(p.sp||p.id)[0];
+    return[`<h2 class="el">Who is the boss of ${esc(aprNavn(v.w))}?</h2>`,`${p?.spor?`<div class="spk"><p>${sp?esc(sp.V?.[0]?.q||sp.L?.[0]?.[1]||'').replace(/\n+/g,'<br>'):'The boss has a question for you.'}</p><button class="~bt ~bk" data-do="acapne" data-id="${p.sp||p.id}">Answer</button></div>`:''}<div class="sjv" role="group" aria-label="Boss">${['d','c','x',...(b==='s'||aprErMaya(v.w)&&MI?.st==='ok'?['s']:[])].map(k=>`<button data-do="lagvelg" data-id="${k}" aria-pressed="${b===k}">${lg(k)}${NV[k]}${b===k?ic('check'):''}</button>`).join('')}</div>${b==='d'?'':`<h3>Always asks you</h3>${LAAS.map(([i,t])=>`<div class="lt-rd">${ic(i)}<span>${t}</span>${ic('lock')}</div>`).join('')}<h3>Notifies you</h3><div class="lt-rd"><span>When it needs an answer</span><em>Always</em></div><div class="lt-rd"><label for="ltvars">When a task is done</label><input type="checkbox" class="~sw" role="switch" id="ltvars" ${vValg('aisjef').w?'checked':''}></div>${sjfbLite()}${b==='s'?'':'<div class="lt-rd"><span>Rounds on one task before it asks you</span><em>3</em></div>'}`}${p?.id?`<button class="~bt aap" data-do="acapne" data-id="${p.id}">${ic('message-circle')}Open its chat</button>`:''}${p?X(kopRader(v.w)):''}`];
   }
   function panelTegn(){
     let e=$('ltp');const I=PN&&panelInn();if(!I){PN='';e?.remove();return}
@@ -229,7 +228,7 @@ const LT=(()=>{
   const side=()=>{GR=R()||GR;if(GR?.contains(document.activeElement))GF=nkl(document.activeElement);queueMicrotask(inn2);if(!lest)setTimeout(hent);return'<section class="lagsek"><div id="lagr" class="lt-r"></div></section>'};
   const knapp=v=>{if(!kan(v)||!v.O.length)return'';const p=sjef(v.w),b=har(p)?p.k:'d';return X(`${b==='d'?'':`<button class="~bt ~ikon" data-do="lagstans" aria-label="${p.paa?'Stop the boss':'Start the boss again'}" title="${p.paa?'Stop the boss':'Start the boss again'}">${ic(p.paa?'pause':'play')}</button>`}<button class="~bt sjk" data-do="lagsjef">${lg(b)}<span>${b==='d'?'You are the boss':`${NV[b]} is the boss`}</span>${ic('chevron-down')}</button>`)};
   setInterval(()=>{if(!own||demo||document.hidden||roBorte()||playing()&&!document.hasFocus())return;if(R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);setInterval(()=>{if(own&&!demo&&!roSpillForan())hent()},2e4);
-  const LAGDO={lagvis:k=>{if(!has(LTVIS,k))return;if(k==='B')delete store.lagvis;else store.lagvis=k;fo=vH='';VK='';ferskVK=true;save();tegn()},lagsjef:()=>{if(kan(pro())&&pro().O.length)panel('*')},lagvelg:k=>velg(k==='d'?'':k),lagstans:stans,lagtak:d=>tak(+d),laglukk:lukk,lagut:ut,
+  const LAGDO={lagvis:k=>{if(!has(LTVIS,k))return;if(k==='B')delete store.lagvis;else store.lagvis=k;fo=vH='';VK='';ferskVK=true;save();tegn()},lagsjef:()=>{if(kan(pro())&&pro().O.length)panel('*')},lagvelg:k=>velg(k==='d'?'':k),lagstans:stans,laglukk:lukk,lagut:ut,
     lagta:k=>{const x=D&&T(k);if(!x)return;if(x.start){const v=pro();nyApne(v?.O.length?aiProOkt(v):'');if(NY){NY.k=x.start;nyTegn()}return}if(D.ro)return DO.acapne(x.id);const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'&&!smal()){const g=vH;vH=vH===k?'':k;tegn();vH?q('.lt-htb')?.focus({preventScroll:true}):fokus(g)}else panel(k)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
   return{panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};

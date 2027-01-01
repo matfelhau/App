@@ -49,7 +49,7 @@ const typer={
   rader:'gpue installert koaar lytt pauser pc sanger soner',
   kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
-  marked:'autologg autosist borstopp firma fond formue hvile indeks laan kjopregel kjopved ldr mandag market maya mayahist mynt notert nykurs pris selgved utlogg vekst',
+  marked:'autologg autosist borstopp firma fond formue hvile indeks laan kjopregel kjopved ldr mandag market maya mayahist musbors mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
 };
 const K={};

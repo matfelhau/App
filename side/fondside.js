@@ -5,7 +5,7 @@ const fsAlle=K=>[...inVist(K).filter(r=>!inUkjent(r)).map(r=>'ind:'+r.id),...fsE
 const fsFarge=g=>inEr(g)?inFarge(inFinn(g)):INFARGE[(inAlle().filter(inUkjent).length+Math.max(0,fnAlle().indexOf(fnFinn(g))))%INFARGE.length];
 const fsMed=(K,g)=>fnEr(g)?Object.keys(fnFinn(g).S.at(-1).u).filter(x=>K.has(x)):inMed(inFinn(g)).filter(x=>K.has(x)),fsId=g=>fnEr(g)?g:g.slice(4);
 // Første dag i prislisten som er på ekte. Et fond i prosent begynner den dagen du laget det.
-const fsFra=(K,g)=>Math.min(K.get(g).length-1,fnEr(g)?Math.max(0,K.get(g).length-1-dgSiden(key(fnFinn(g).t))):K.fra.get(g)??0),fsHva=N=>{const s=N.filter(g=>catOf(g)==='Spill').length;return s===N.length?fl(s,'game'):!s?fl(N.length,'program'):`${fl(s,'game')} and ${fl(N.length-s,'program')}`};
+const fsFra=(K,g)=>Math.min(K.get(g).length-1,fnEr(g)?Math.max(0,K.get(g).length-1-dgSiden(key(fnFinn(g).t))):K.fra.get(g)??0),fsHva=N=>{const s=N.filter(g=>catOf(g)==='Spill').length;return s===N.length?fl(s,'game'):cnHva(N)};
 const fsEndring=(K,g,d)=>{const P=K.get(g),i=Math.max(P.length-1-d,Math.min(fnEr(g)?fsFra(K,g):K.fra?.get(g)??0,P.length-1));return P[i]&&i<P.length-1?naa(K,g)/P[i]-1:0};
 const fsNyttNavn=()=>{const B=new Set([...inAlle().map(inNavn),...fnAlle().map(f=>f.n)]);let i=1;while(B.has('Fund '+i))i++;return'Fund '+i};
 // Alle fondene i samme graf, som endring siden den første dagen.
@@ -21,14 +21,14 @@ function fsKort(K,g){
 const fsKnapp=()=>`<button class="bt" data-do="inny">${ic('plus')}New fund</button>`;
 function fsSide(K){
   if(fnRed)return fnSkjema(K);if(inRed)return inSkjema(K);const L=fsAlle(K),g=L.find(g=>fsId(g)===inValgt);if(g)return fsEn(K,g);
-  if(!L.length)return`<section>${hdr('Funds','')}${tomSide('layers','No funds yet','A fund needs two games or programs.',new Set([...ntAlle().map(e=>e.g),...inValg(K,false)]).size<2?'':'<button class="bt bk" data-do="inny">New fund</button>')}</section>`;
+  if(!L.length)return`<section>${hdr('Funds','')}${tomSide('layers','No funds yet','A fund needs two games or programs.',new Set([...ntAlle().map(e=>e.g),...inValg(K,'p'),...inValg(K,'m')]).size<2?'':'<button class="bt bk" data-do="inny">New fund</button>')}</section>`;
   const E=fsEgne(K),F=L.filter(g=>!E.includes(g)),kort=L=>L.length?`<section class="inkk">${L.map(g=>fsKort(K,g)).join('')}</section>`:'';
   return`<section>${hdr('How the funds are doing',`Change over the last ${fl(inDager(K)-1,'day')}`,inPerioder())}${fsGraf(K,L)}</section>${kort(F)}<section class="inm">${hdr('Your own funds','',fsKnapp())}</section>${kort(E)}`;
 }
 // Ett fond.
 function fsEn(K,g){
   const f=fnEr(g)?fnFinn(g):null,r=f?null:inFinn(g),eget=f||inUkjent(r),p=naa(K,g),n=Math.max(1,Math.min(inDager(K),K.get(g).length-fsFra(K,g))),P=K.get(g).slice(-n),D=f?new Map(fnBland(f,K)):null,uke=-until(mandag(Date.now()))+1,d=fsEndring(K,g,1);P[P.length-1]=p;
-  const L=fsMed(K,g).map(x=>({x,p:naa(K,x),d:inEndring(K,x,1),m:inEndring(K,x,30),t:add(Array.from({length:uke},(_,i)=>store.days[key(dayAt(i))]?.a?.[x]||0)),e:eier(x),v:D?.get(x)||0})).sort((a,b)=>D?b.v-a.v:b.p-a.p),best=[...L].sort((a,b)=>b.m-a.m)[0];
+  const L=fsMed(K,g).map(x=>({x,p:naa(K,x),d:inEndring(K,x,1),m:inEndring(K,x,30),t:add(Array.from({length:uke},(_,i)=>mkTid(key(dayAt(i)),x))),e:eier(x),v:D?.get(x)||0})).sort((a,b)=>D?b.v-a.v:b.p-a.p),best=[...L].sort((a,b)=>b.m-a.m)[0];
   return`<div class="r cnr2 fsen"><section><div class="t inet"><div class="bsh"><span class="ini">${L.slice(0,3).map(o=>mkIko(o.x)).join('')}</span><div><h2 class="fsv"><button data-do="mvis" data-id="x">Funds</button><i aria-hidden="true">/</i><span class="el">${esc(cnNavn(g))}</span></h2><p class="m">${fsHva(L.map(o=>o.x))}${r?.hv?', by hours':''}</p></div><b class="pris">${ettStor(p)}</b><span class="bsdd ${d<0?'ned':'opp'}">${inPst(d)}</span></div><div class="ctl">${inPerioder()}</div></div>${cnLinjer([[esc(cnNavn(g)),fsFarge(g),P]],1)}</section>
   <section>${hnDel(K,g)}${utbDel(K,g)}${best&&L.length>1&&best.m>5e-4?`<div class="now">${ic('trending-up')}<div><b>${esc(mkVis(best.x))} does best</b><span class="m">+${(best.m*100).toFixed(1)}% in 30 days</span></div></div>`:''}</section></div>
   <section class="tb">${hdr('What is in it','',`<div class="ctl">${eget?`<button class="bt" data-do="${f?'fnslett':'inslett'}">Close fund</button>`:''}<button class="bt" data-do="${f?'fnendre':'inendre'}">${ic('sliders')}Edit fund</button></div>`)}<div class="scroll"><table class="bsta"><thead><tr><th>Name</th>${f?'<th>Part</th>':''}<th>Price</th><th>Today</th><th>30 days</th><th>This week</th><th>You own</th></tr></thead><tbody>${L.map(o=>`<tr><td><button class="vg1" data-do="maksje" data-id="${esc(o.x)}">${mkName(o.x)}</button></td>${f?`<td>${Math.round(o.v)}%</td>`:''}<td>${ettStor(o.p)}</td><td>${inPst(o.d)}</td><td>${inPst(o.m)}</td><td>${o.t>=1?dur(o.t):'<span class="m">–</span>'}</td><td>${o.e?o.e%1?inTall(o.e):nf(o.e):'<span class="m">None</span>'}</td></tr>`).join('')}</tbody></table></div></section>`;

@@ -70,3 +70,6 @@
 .kvoa{display:inline-flex;align-items:center;gap:4px;color:inherit;text-decoration:none}.kvoa:hover b{text-decoration:underline;text-underline-offset:3px}.kvoa svg.i{width:14px;height:14px}
 /* Menyen bak All games: tiden på døgnet øverst, så spillene. */
 .gvl h6{margin:0;padding:8px 8px 6px;font-size:12.5px;font-weight:400;color:var(--mut)}.gvd{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 6px 4px}.gvd button{grid-column:span 2;padding:0 4px;justify-content:center}.gvd button:is(:nth-child(4),:nth-child(5)){grid-column:span 3}.gvd button:nth-child(6){grid-column:1/-1}.gvl.gvl :is(.gvd,.ss) button{display:grid;place-items:center;min-height:0;text-align:center}.gvl.gvl .gvd [aria-pressed=true]{color:var(--d-paa)}.gvl.gvl :is(.gvd,.ss) button::after{content:none}.gvl .ss{width:auto;margin:0 6px 4px}.gvl .ss button{flex:1;justify-content:center;width:auto}.gvt{color:var(--mid)}.gvt::before{content:"";display:inline-block;height:14px;margin-right:8px;border-left:1px solid var(--edge);vertical-align:-2px}
+/* Kalenderen forsvinner i This week. Den står foran valgene også i smale vinduer, så de ikke flytter seg. */
+#head .ctl>.ss.ss:has([data-do=utper]){order:0}
+@media(min-width:601px) and (max-width:1120px){#head .ctl:has(>.sel>#cmm0){gap:5px}#head .ctl:has(>.sel>#cmm0)>.sel select{padding-right:26px}}
