@@ -508,6 +508,28 @@ static void Ferdig(bool ned){ if(!aktiv) return; try{ Folg(); }catch{} aktiv=fal
 public static bool Minimer(){ lock(laas){ bool a=aktiv; Ferdig(true); return a&&tilb==maya&&Har(); } }
 public static void Vis(){ lock(laas) Ferdig(false); } } }
 `;
+  // Er lyden til musikken av? Leses av måleskriptet hvert 15. sekund, bare fra Windows sin egen lydmikser, og bare om lyden er av eller på null. Går i miljøet, for kommandolinjen har ikke plass.
+  // 1 bare når appen spiller her på PC-en og alt av den er stille: dempet eller på null i mikseren, eller på utgangen den bruker. Er noe uklart, som når Spotify spiller på en annen enhet, er svaret 0, og det teller som før.
+  const stilleKode=String.raw`using System;using System.Diagnostics;using System.Runtime.InteropServices;using System.Text.RegularExpressions;
+namespace MayaStille{
+[ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enu{}
+[ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnu{[PreserveSig]int EnumAudioEndpoints(int flow,int mask,out ISamling c);}
+[ComImport,Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISamling{[PreserveSig]int GetCount(out uint n);[PreserveSig]int Item(uint i,out IEnhet d);}
+[ComImport,Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnhet{[PreserveSig]int Activate(ref Guid id,int ctx,IntPtr p,[MarshalAs(UnmanagedType.IUnknown)] out object o);}
+[ComImport,Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IStyrer{[PreserveSig]int a();[PreserveSig]int b();[PreserveSig]int GetSessionEnumerator(out IOkter e);}
+[ComImport,Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IOkter{[PreserveSig]int GetCount(out int n);[PreserveSig]int GetSession(int i,[MarshalAs(UnmanagedType.IUnknown)] out object s);}
+[ComImport,Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IOkt{[PreserveSig]int GetState(out int s);[PreserveSig]int a();[PreserveSig]int b();[PreserveSig]int c();[PreserveSig]int d();[PreserveSig]int e();[PreserveSig]int f();[PreserveSig]int g();[PreserveSig]int h();[PreserveSig]int i();[PreserveSig]int j();[PreserveSig]int GetProcessId(out uint p);}
+[ComImport,Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IVolum{[PreserveSig]int a();[PreserveSig]int GetMasterVolume(out float v);[PreserveSig]int b();[PreserveSig]int GetMute(out int m);}
+[ComImport,Guid("5CDF2C82-841E-4546-9722-0CF74078229A"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IUtgang{[PreserveSig]int a();[PreserveSig]int b();[PreserveSig]int c();[PreserveSig]int d();[PreserveSig]int e();[PreserveSig]int f();[PreserveSig]int GetMasterVolumeLevelScalar(out float v);[PreserveSig]int g();[PreserveSig]int h();[PreserveSig]int i();[PreserveSig]int j();[PreserveSig]int k();[PreserveSig]int GetMute(out int m);}
+public static class Lyd{
+static void Bort(object o){ if(o!=null) try{ Marshal.ReleaseComObject(o); }catch{} }
+static bool Av(float v,int m){ return m!=0||v<0.004f; }
+static bool Utgang(IEnhet d){ object o=null; try{ Guid id=typeof(IUtgang).GUID; if(d.Activate(ref id,23,IntPtr.Zero,out o)!=0) return false; float v; int m; IUtgang u=(IUtgang)o; return u.GetMasterVolumeLevelScalar(out v)==0&&u.GetMute(out m)==0&&Av(v,m); }finally{ Bort(o); } }
+public static int Les(string app){ string M=app=="Apple Music"?"^(applemusic|amplibraryagent)":app=="TIDAL"?"^tidal":app=="YouTube Music"?"^chrome$":"^spotify";
+ int funnet=0; object e=null; ISamling c=null; try{ e=new Enu(); if(((IEnu)e).EnumAudioEndpoints(0,1,out c)!=0) return 0; uint n; if(c.GetCount(out n)!=0) return 0;
+ for(uint i=0;i<n;i++){ IEnhet d=null; object o=null; IOkter k=null; try{ if(c.Item(i,out d)!=0) return 0; Guid id=typeof(IStyrer).GUID; if(d.Activate(ref id,23,IntPtr.Zero,out o)!=0||((IStyrer)o).GetSessionEnumerator(out k)!=0) return 0; int m,ut=-1; if(k.GetCount(out m)!=0) return 0;
+  for(int j=0;j<m;j++){ object x=null; try{ if(k.GetSession(j,out x)!=0) return 0; int st; uint p; IOkt q=(IOkt)x; if(q.GetState(out st)!=0||st!=1||q.GetProcessId(out p)<0||p==0) continue; string navn; try{ using(Process y=Process.GetProcessById((int)p)) navn=y.ProcessName; }catch{ continue; } if(!Regex.IsMatch(navn,M,RegexOptions.IgnoreCase)) continue;
+   float v; int dm; IVolum w=(IVolum)x; if(w.GetMasterVolume(out v)!=0||w.GetMute(out dm)!=0) return 0; if(!Av(v,dm)){ if(ut<0) ut=Utgang(d)?1:0; if(ut==0) return 0; } funnet++; }finally{ Bort(x); } } }finally{ Bort(k); Bort(o); Bort(d); } } }catch{ return 0; }finally{ Bort(c); Bort(e); } return funnet>0?1:0; } } }`;
   const musikkKode=`$ErrorActionPreference="SilentlyContinue"; Add-Type -AssemblyName System.Runtime.WindowsRuntime; $ut=New-Object IO.StreamWriter([Console]::OpenStandardOutput(),(New-Object Text.UTF8Encoding $false)); $ut.AutoFlush=$true; $inn=New-Object IO.StreamReader([Console]::OpenStandardInput())
 $as=@([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq "AsTask" -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like "IAsyncOperation*1" })[0]
 function Vent($op,$t){ $k=$as.MakeGenericMethod($t).Invoke($null,@($op)); if($k.Wait(3000)){ $k.Result } }
@@ -1080,7 +1102,7 @@ while($true){
     read:p=>p==='nyheter:'?JSON.stringify(next?.news||[]):lesNy(String(p))?lesNy(String(p))():lesOpptak(String(p))?lesOpptak(String(p))():lesAichat(String(p))?lesAichat(String(p))():lesTwitch(String(p))?lesTwitch(String(p))():String(p).startsWith('ikon:')?ikon(p.slice(5)):String(p).startsWith('storikon:')?storikon(p.slice(9)):String(p).startsWith('steambilde:')?steambilde(p.slice(11)):p==='steamnokkel:'?(harNokkel()?'1':''):String(p).startsWith('steamtimer:')?steamtimer(p.slice(11).trim()):fs.promises.readFile(safe(p),'utf8'),write:(p,d)=>special(p,d)??skriv(safe(p,1),String(d)),copy:(a,b)=>b==='nedlastinger:'?eksport(a):fs.promises.copyFile(safe(a),safe(b,1)),rename:(a,b)=>fs.promises.rename(safe(a,1),safe(b,1)),
     spawn(id,c,a){
       if(c==='powershell.exe'){ // bare appens eget måleskript, aldri tekst fra siden
-        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',MAALSTART],{windowsHide:true});kids.set(id,p);p.stdin.on('error',()=>{});p.stdin.end(bundle.files['maling.txt']);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
+        const p=spawn(win32?'powershell.exe':process.env.ALTMULIG_PS||'pwsh',['-NoProfile','-NonInteractive','-InputFormat','None','-Command',MAALSTART],{windowsHide:true,env:{...process.env,MAYA_STILLE:stilleKode}});kids.set(id,p);p.stdin.on('error',()=>{});p.stdin.end(bundle.files['maling.txt']);p.stdout.setEncoding('utf8');p.stderr.setEncoding('utf8');
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
