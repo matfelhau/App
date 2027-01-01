@@ -3,6 +3,7 @@
 // store.dagrunde={n: runden som går, h: de siste rundene [[start, slutt, [[spill, minutter eller -1 for hoppet over]]]]}.
 // u er spillene du har tatt ut av runden (Mathias 1.1.2027). Bare runden er annerledes: tallene, dailies og historikken er som før.
 // n={t: start, o: hvilken åpning av MAYA, i: hvilket spill, st: tilstand, s: når den begynte, h: hvorfor den spør, L: [[spill, minutter, -1 hoppet over, -2 dailies var gjort, eller null]]}.
+// n.b er {spill: minuttene spilt de dagene runden går over, da det ble åpnet}, så runden viser spilt tid, målt som på kortet under. n.m og n.p er tiden det har vært åpent, og brukes bare til å se om det ble lukket for tidlig.
 // Tilstandene: open (åpnes), launch (launcheren er åpen, du trykker Start der), play (spillet går), ask (venter på deg), next (teller ned; s er 0 mens et annet spill er åpent), done.
 const DRNMAKS=400,DRNTELL=1e4,DRNKORT=3,DRNGAMMEL=12*36e5,DRNO=Date.now().toString(36)+Math.random().toString(36).slice(2,6),DRNST=['open','launch','play','ask','next','done'];
 let drnSist=0;
@@ -23,14 +24,19 @@ function renskDagrunde(s){
   if(ut.n||ut.h||ut.u)s.dagrunde=ut;else delete s.dagrunde;
 }
 const drnListe=s=>erObj(s.dagrunde)?[s.dagrunde.n?.L,...(Array.isArray(s.dagrunde.h)?s.dagrunde.h.map(r=>r?.[2]):[])].filter(Array.isArray):[];
-function drnNavn(s,g,n){for(const L of drnListe(s))for(const r of L)if(r?.[0]===g)r[0]=n;const d=s.dagrunde;if(erObj(d)&&Array.isArray(d.u))d.u=[...new Set(d.u.map(u=>u===g?n:u))]}
+function drnNavn(s,g,n){for(const L of drnListe(s))for(const r of L)if(r?.[0]===g)r[0]=n;const d=s.dagrunde,b=d?.n?.b;if(erObj(b)&&has(b,g)){b[n]=b[g];delete b[g]}if(erObj(d)&&Array.isArray(d.u))d.u=[...new Set(d.u.map(u=>u===g?n:u))]}
 // Er spillet med i runden som går, avbrytes den.
 function drnSlett(s,S){
   const d=s.dagrunde;if(!erObj(d))return;if(Array.isArray(d.n?.L)&&d.n.L.some(r=>S.has(r?.[0])))delete d.n;
   if(Array.isArray(d.h))d.h=d.h.map(r=>[r[0],r[1],(r[2]||[]).filter(x=>!S.has(x?.[0]))]).filter(r=>r[2].length);if(Array.isArray(d.u)){d.u=d.u.filter(u=>!S.has(u));if(!d.u.length)delete d.u}if(!d.n&&!d.h?.length&&!d.u)delete s.dagrunde;
 }
 /* ---------- Runden ---------- */
-function drnSett(st,o={}){const n=drnNaa();if(!n)return;Object.assign(n,{st,s:Date.now(),h:''},st==='play'?{m:0}:{},o);save();soft();drnSi()}
+// Minuttene spilt siden dagen runden begynte, og de som er spilt i runden.
+const drnTell=(n,g)=>{let m=0;for(let k=0;k<3;k++){const d=key(dayAt(k));if(d<key(n.t))break;m+=store.days[d]?.a?.[g]||0}return m};
+const drnTid=(n,g)=>Math.max(1,Math.round(100*(drnTell(n,g)-(n.b?.[g]??0)))/100);
+// Spillene MAYA leser dailies i. Opptakene leses når alle spill er lukket, så haken kommer etter runden.
+const DRNLES=/genshin|star ?rail|^hsr$|neverness|^nte$|silver ?palace|wuthering|brown ?dust/i,drnLeses=g=>!!store.opptak?.paa&&store.opptak.les!==false&&DRNLES.test(g);
+function drnSett(st,o={}){const n=drnNaa();if(!n)return;if(['open','launch','play'].includes(st)){const g=n.L[n.i][0];n.b=erObj(n.b)?n.b:{};if(!has(n.b,g))n.b[g]=drnTell(n,g)}Object.assign(n,{st,s:Date.now(),h:''},st==='play'?{m:0}:{},o);save();soft();drnSi()}
 // Er et annet spill åpent, venter runden til det er lukket.
 const drnOpptatt=x=>{const p=playing();if(p&&p.n!==x.m)return p.n;return synlige().find(y=>y.id!==x.id&&spillApent(y))?.n||''};
 function drnStart(){
@@ -55,7 +61,7 @@ function drnBort(){drnArkiv();delete store.dagrunde.n;if(!store.dagrunde.h&&!sto
 // Minuttene spillet har gått, talt mens MAYA ser det. Tiden PC-en sover, er ikke med.
 const drnSpilt=n=>n.m||0;
 function drnHopp(){
-  const n=drnNaa();if(!n||n.st==='done')return;const m=(n.p||0)+(n.st==='play'?drnSpilt(n):0);n.L[n.i][1]=n.st==='ask'&&m>=1?Math.round(m):-1;delete n.p;delete n.f;drnNeste();
+  const n=drnNaa();if(!n||n.st==='done')return;const m=(n.p||0)+(n.st==='play'?drnSpilt(n):0);n.L[n.i][1]=n.st==='ask'&&m>=1?drnTid(n,n.L[n.i][0]):-1;delete n.p;delete n.f;drnNeste();
 }
 // En målelinje fra PC-en, eller ett sekund. Kjører bare mens en runde går, og ser bare på det som alt er målt.
 const DRNKRASJ=/^werfault$|crash/i;
@@ -68,7 +74,7 @@ function drnTikk(vinduer=false){
   if(n.o!==DRNO||gap&&n.st!=='play'){n.o=DRNO;if(n.st==='play')n.p=(n.p||0)+drnSpilt(n);return drnSett('ask',{h:'pause',m:0})}
   const x=medNavn(n.L[n.i][0]);if(gap)n.z=1;if(!child||store.off)return;const åpent=spillApent(x);
   // z: PC-en har sovet siden spillet sist ble sett. Er det borte når den våkner, åpnes ikke det neste av seg selv.
-  if(n.st==='play'){if(!vinduer)return;const sov=n.z;if(åpent){delete n.z;return}delete n.z;const krasj=[...VINDU].some(v=>DRNKRASJ.test(v)),m=drnSpilt(n);n.p=(n.p||0)+m;if(krasj||m<DRNKORT)return drnSett('ask',{h:krasj?'krasj':'kort'});n.L[n.i][1]=Math.max(1,Math.round(n.p));n.f=n.i;const p=n.p;if(nå-n.t>DRNGAMMEL)return drnBort();drnNeste(sov);const q=drnNaa();if(q&&q.st==='next')q.p=0,q.fp=p;else if(q){delete q.p;delete q.f}return}
+  if(n.st==='play'){if(!vinduer)return;const sov=n.z;if(åpent){delete n.z;return}delete n.z;const krasj=[...VINDU].some(v=>DRNKRASJ.test(v)),m=drnSpilt(n);n.p=(n.p||0)+m;if(krasj||m<DRNKORT)return drnSett('ask',{h:krasj?'krasj':'kort'});n.L[n.i][1]=drnTid(n,n.L[n.i][0]);n.f=n.i;const p=n.p;if(nå-n.t>DRNGAMMEL)return drnBort();drnNeste(sov);const q=drnNaa();if(q&&q.st==='next')q.p=0,q.fp=p;else if(q){delete q.p;delete q.f}return}
   // Kom spillet du nettopp lukket tilbake, går runden videre der.
   if(n.st==='next'&&Number.isInteger(n.f)&&n.s&&spillApent(medNavn(n.L[n.f][0]))){n.i=n.f;n.L[n.i][1]=null;n.p=n.fp||0;delete n.f;delete n.fp;return drnSett('play')}
   if(åpent)return drnSett('play');if(n.st!=='next')return;
@@ -93,7 +99,7 @@ function drnDel(){
   const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?drnTekst(n):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):L.length?'Dailies are done in all of them':'No games in the run'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
   const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':['oppdatering','feil'].includes(n.h)?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?k('drnstopp','Close'):n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(['open','launch'].includes(n.st)&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
   const ut=g=>{const t=`Take ${vis(g)} out of Daily run`,i=`Put ${vis(g)} back in Daily run`,u=drnErUt(g);return`<button class="drnx" data-do="drn${u?'inn':'ut'}" data-id="${esc(g)}" aria-label="${esc(u?i:t)}" data-tip="${u?'Put back':'Take out'}">${ic(u?'plus':'x')}</button>`};
-  const rad=([g,m],i)=>{if(!n&&drnErUt(g))return`<li class="drnute">${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">Not in the run</span></div>${ut(g)}</li>`;const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':''}`:launcherFor(x)?`Opens ${launcherFor(x)}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
+  const rad=([g,m],i)=>{if(!n&&drnErUt(g))return`<li class="drnute">${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">Not in the run</span></div>${ut(g)}</li>`;const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':n&&n.st!=='done'&&drnLeses(g)?'. Dailies are checked when the run is done':''}`:launcherFor(x)?`Opens ${launcherFor(x)}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
     return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}${n?'':ut(g)}</li>`};
   return`<section class="drnrad" aria-label="Daily run"><header><div role="status"><h2>${esc(a)}</h2><p class="m">${esc(b)}</p></div><div class="drnkn">${kn}</div></header><ul>${(n?L:A.map(g=>L.find(r=>r[0]===g)||[g,null])).map(rad).join('')}</ul></section>`;
 }
