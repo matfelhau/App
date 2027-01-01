@@ -368,7 +368,7 @@ module.exports=d=>{
       return await claude(g,['--resume',x.id],x.mappe,tekst,slutt)?'sender':nei('uten');
     }catch(e){nei('feil');throw e}};
   // Teksten holdes bare så lenge den trengs: til svaret har kommet, eller til du har fått den tilbake i feltet.
-  const ferdig=g=>{g.sist=true;setTimeout(gaarSkriv);g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&!g.slutta){g.slutta=true;setTimeout(()=>{try{KROK.ferdig?.(g.id,g.st,g.les===true)}catch{}})}if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
+  const ferdig=g=>{g.sist=true;setTimeout(gaarSkriv);g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&!g.slutta){g.slutta=true;setTimeout(()=>{/* Lukkes MAYA, er den avbrutt, ikke ferdig. Den tas opp igjen etterpå. */if(lukker&&g.st!=='ferdig')return;try{KROK.ferdig?.(g.id,g.st,g.les===true)}catch{}})}if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
   const drep=p=>{if(win32)spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','taskkill.exe'),['/pid',String(p.pid),'/t','/f'],{windowsHide:true,stdio:'ignore'}).on('error',()=>p.kill());else p.kill()};
   // Før programmet er startet, holder det å huske det: da sendes ingenting.
   const stopp=id=>{const g=G.get(id);if(!ID.test(id)||!g?.p&&!g?.venter)return'borte';g.stoppet=true;gaarSkriv();if(g.p)g.avbryt?g.avbryt():drep(g.p);return'ok'};
@@ -466,8 +466,8 @@ module.exports=d=>{
     try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet)return nei('stoppet');if(!UUID.test(x?.id||'')||k!=='skriv')return nei(k);g.mappe=x.mappe;
       const s=id[0]==='x'?await codex(g,id,x.id,x.mappe,tekst,slutt):await claude(g,[...LESC,'--resume',x.id],x.mappe,tekst,slutt)?'sender':'uten';return s==='sender'?s:nei(s)}catch{return nei('feil')}};
   const SJEF={krok:KROK,opptatt:()=>holder>0,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
-    // Var den i gang da MAYA lukket seg: 'vent' til den er tatt opp igjen, og 'brutt' når den ikke blir det.
-    avbrutt:id=>BRUTT.has(id)?BRUTT.get(id).b?'brutt':'vent':'',
+    // Var den i gang da MAYA lukket seg: 'vent' til den er tatt opp igjen, og 'brutt' når den ikke blir det. spurt: den venter på et svar fra deg.
+    avbrutt:id=>BRUTT.has(id)?BRUTT.get(id).b?'brutt':'vent':'',spurt:id=>[...Q.values()].some(q=>q.id===id&&!q.lukket?.()),
     send:(id,tekst)=>travel(id)||koe(id).some(koeIgjen)?'opptatt':sendNaa(id,tekst,true),
     // Det siste du (eller sjefen) ba om, og svaret på det. Programmet kan si at det er ferdig litt før loggen er skrevet, og da ville sjefen sett på det forrige svaret. Derfor venter vi til den siste meldingen og hele svaret står der.
     siste:async id=>{let x,S,i,ny;for(let n=0;;n++){x=await d.logg(id[0],id.slice(1));if(!x)return null;const m=await samtale(x.f,id[0],60),g=G.get(id);S=m.S;i=S.findLastIndex(m=>m[0]==='m');ny=!g||i>=0&&!(S[i][2]<g.t-100);if(ny&&m.hel||n>=24)break;await new Promise(r=>setTimeout(r,250))}
