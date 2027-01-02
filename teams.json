@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:37:43Z",
+ "updated": "2027-01-02T00:39:40Z",
  "teams": [
   {
    "id": "development",
@@ -664,9 +664,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Writing suggestions for Music and voice",
-   "updated": "2027-01-02T00:25:42Z",
+   "doing": "Testing Music by adding faults on purpose",
+   "updated": "2027-01-02T00:39:39Z",
    "log": [
+    [
+     "working",
+     "Writing suggestions for Music and voice",
+     "2027-01-02T00:25:42Z"
+    ],
     [
      "working",
      "Running every check three times on Windows",
@@ -711,11 +716,6 @@
      "working",
      "Making the way to a song shorter, and checking playback and voice",
      "2027-01-01T17:51:22Z"
-    ],
-    [
-     "waiting",
-     "Music page fixes are approved and wait for the next version",
-     "2027-01-01T16:51:19Z"
     ]
    ]
   },
