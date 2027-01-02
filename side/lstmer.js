@@ -44,7 +44,7 @@ const lbPunkter=l=>own&&!demo?[['image','Choose a screenshot',()=>lbSkjerm(l)],[
 // Høyreklikk på en av dine egne lister.
 function lbMeny(e){
   const b=e.closest('.lstg [data-l],.mql [data-l]'),l=b&&(store.lister||[]).find(l=>l.id===b.dataset.l);if(!l)return null;
-  return[...lbPunkter(l),null,['pencil','Rename',()=>lstNy([],l)]].filter((v,i)=>v||i);
+  const r=b.getBoundingClientRect();return[...lbPunkter(l),...mpPunkter(l,r.left+12,r.top+40),null,['pencil','Rename',()=>lstNy([],l)]].filter((v,i)=>v||i);
 }
 // Bildet til en liste som er slettet, tas bort når Undo ikke lenger finnes: neste gang MAYA starter.
 setTimeout(()=>{if(!own||demo||!loaded)return;const I=new Set((store.lister||[]).map(lbNk)),B=Object.keys(store.musbild||{}).filter(k=>k[0]==='l'&&!I.has(k));if(!B.length||undone)return;B.forEach(mbFjern);save()},45e3);

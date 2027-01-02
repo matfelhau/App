@@ -1,0 +1,8 @@
+/* Screenshots: feltet ved siden av bildet der du spør Claude (sporbilde.js). */
+.sbask[hidden],#sbaik[hidden]{display:none}.sbask{display:flex;flex-direction:column;position:relative;min-height:0;border:1px solid var(--line);border-radius:var(--d-hjorne);font-size:14px;line-height:21px}.sbaib{flex:1;min-height:0;overflow-y:auto;padding:52px 18px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;overflow-wrap:anywhere}.sbaib>*{margin:0;max-width:100%}#sbaix{position:absolute;top:8px;right:8px;z-index:1}.sbmed>.lx{display:none}
+.sbaim{align-self:flex-end;max-width:90%!important;background:var(--fill);border-radius:var(--d-hjorne);padding:9px 13px;white-space:pre-wrap}.sbaic{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:6px!important}.sbaic svg.i{width:16px;height:16px;color:var(--d-valgt)}.sbait>*{margin:0 0 10px}.sbait>:last-child{margin:0}.sbait pre{white-space:pre-wrap}.sbaiv{display:flex;align-items:center;gap:8px}
+.sbaif{display:flex;gap:8px;padding:0 18px 18px}.sbaif .in{flex:1;min-width:0}#sbaik[aria-expanded=true]{border-color:var(--d-valgt);color:var(--d-valgt)}
+/* Feltet står over høyre side av rammen til bildet, og bildet blir smalere. */
+@media(min-width:801px){.sbmed{position:relative;--sbaw:clamp(260px,34%,380px)}.sbmed>.sbs{width:calc(100% - var(--sbaw) - 10px);anchor-name:--sbsa}.sbmed>.sbask{position:absolute;position-anchor:--sbsa;top:anchor(top);bottom:anchor(bottom);right:0;width:var(--sbaw)}}
+@media(max-width:800px){.sbv.sbmed{height:auto}.sbmed>.sbs{flex:none!important;aspect-ratio:16/9!important;max-height:34vh!important}.sbmed>.sbask{height:min(300px,40vh)}}
+@media(max-width:1000px){.sbf{flex-wrap:wrap}.sbf>div{flex-basis:100%}}

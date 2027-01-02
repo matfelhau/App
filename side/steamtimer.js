@@ -36,7 +36,7 @@ function steamVis(spill){
       }
       S.add(r.n);F[r.n]=r.pluss+haand(r.n);store.apps[r.n]||={c:'Spill'}
     }
-    store.foer=F;store.steam=[...S];store.steamda={d,m:Object.fromEntries(store.steam.map(n=>[n,maaltTil(n,d)]))};undone=tilFør({foer:f,steam:s,steamda:da,haand:h},()=>{for(const r of R)if(!has(a,r.n)&&!Object.values(store.days).some(d=>has(d.a,r.n)))delete store.apps[r.n]});save();$('dlg').close();draw();say('Your Steam hours are in.',true)};
+    store.foer=F;store.steam=[...S];store.steamda={d,m:Object.fromEntries(store.steam.map(n=>[n,maaltTil(n,d)]))};undone=tilFør({foer:f,steam:s,steamda:da,haand:h},()=>{for(const r of R)if(!has(a,r.n)&&!Object.values(store.days).some(d=>has(d.a,r.n)))delete store.apps[r.n]});save();$('dlg').close();draw();endrFlyttet();say('Your Steam hours are in.',true)};
 }
 // Konto og skjema deler dialog. Bare siste spørsmål på samme skjema får vise svar.
 let steamTur=0;
