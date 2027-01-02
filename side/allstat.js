@@ -13,7 +13,7 @@ function alsMinne(){
 // Feiler ett område, skal de andre fortsatt vises.
 const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{return f()}catch(e){console.error(e);return null}}));return M.get(k)};
 const alsVises=r=>r&&r.v!==null&&r.v!==undefined&&!(typeof r.v==='number'&&!Number.isFinite(r.v))&&!skjultSpill(r.naar?.n);
-const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length||g.punkter?.length||g.kort?.length||g.tabell?.rader.length);
+const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length||g.punkter?.length||g.kort?.length||g.tabell?.rader.length||g.eget||g.filtre?.length);
 function alsRegn(o,v=''){
   return has(STATOMR,o)&&alsHusk('r'+o+'/'+v,()=>(STATOMR[o].regn(v)||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),...Object.fromEntries(['soyler','bilder','liste'].filter(f=>g[f]).map(f=>[f,g[f].filter(x=>!skjultSpill(x.n))]))})).filter(g=>!alsTom(g)))||[];
 }
@@ -73,7 +73,7 @@ function alsLister(g){
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
-  const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a; // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
+  const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a+(g.knapp||''); // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
   return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'In all':''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Ett område ---------- */
@@ -222,7 +222,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alst]');
 addEventListener('resize',()=>{if($('alssk'))alsTegnSok()});
 const ALSDO={
   alsfane:k=>{alsApen='';location.hash=alsAdr(k)},
-  svflere:()=>svFlere(),svsorter:k=>svSorter(k),kabgdel:()=>kabgDel(),
+  svflere:()=>svFlere(),svhver:()=>{svHver=!svHver;alsM.t=0;draw();document.querySelector('[data-do=svhver]')?.focus({preventScroll:true})},svlag:id=>{svLagApen=svLagApen===id?'':id;draw();document.querySelector(`[data-do=svlag][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})},svsorter:k=>svSorter(k),kabgdel:()=>kabgDel(),
   // Var en rad over den du trykket på åpen, lukkes den. Raden under musa blir likevel stående.
   alsrad:id=>{alsApen=alsApen===id?'':id;alsBak=0;glFold(draw,{sek:'.alsR>*',rad:':scope>:not(.alsa)',panel:'.alsa',hold:()=>document.querySelector(`[data-do=alsrad][data-id="${CSS.escape(id)}"]`)})},alsbla:d=>{alsBak+=+d;draw()},alsalle:x=>{const i=x.indexOf(' '),k=x.slice(i+1),n=+x.slice(0,i);n?alsVist.set(k,n):(alsVist.delete(k),alsLQ.delete(k));draw();if(!n)document.querySelector(`[data-alsg="${CSS.escape(k.split('/').pop())}"]`)?.scrollIntoView({block:'nearest'})},
   alsgr:g=>{const{o,v}=alsHer();if(v){location.hash=alsAdr(o);addEventListener('hashchange',()=>setTimeout(()=>ALSDO.alsgr(g)),{once:true});return}const s=document.querySelector(`[data-alsg="${CSS.escape(g)}"]`);if(!s)return;alsMerkGr(g);alsFast=true;s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}

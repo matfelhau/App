@@ -54,9 +54,15 @@ async function hentSlipp(){
 // Et spill som er ute, eller som du har hentet gratis, kan rett i køen.
 const koKnapp=(x,g)=>{const y=medNavn(x.n);return iKo(y)>=0?`<b class="m">${iLater(y)?'In Later':'In your queue'}</b>`:iAlltid(y)>=0?'':`<button class="bt" data-do="${g}" data-id="${esc(x.id)}" aria-label="Add ${esc(x.n)} to Later">Add to Later</button>`};
 // Bildet er det Steam har av spillet. Uten Steam står navnet på en rolig flate.
-const slippSpill=x=>({id:'k:'+x.n,n:x.n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,sa:x.s}),slippBilde=x=>{const y=slippSpill(x);VIST.set(y.id,y);return spillPynt(y)},SLVIS=8;let slippAlle=false;
+const slippSpill=x=>({id:'k:'+x.n,n:x.n,m:'',k:[],v:null,s:'ikke',gb:0,min:0,sist:0,sa:x.s}),slippBilde=x=>{const y=slippSpill(x);VIST.set(y.id,y);return spillPynt(y)},SLVIS=5;let slippAlle=false;
+// Ett kort per spill, som i køen: bildet med dagene igjen, navnet og datoen. Det siste kortet følger et nytt spill. Er det bare ett mer enn det er plass til, vises det også.
+const slippDag=d=>d.length===10?fmt(from(d),{weekday:'long',day:'numeric',month:'long',...(d.slice(0,4)===iAar()?{}:{year:'numeric'})}).replace(',',''):d?slippTekst(d,true):'No date yet';
+function slippKort(x){
+  const ute=erUte(x),k=x.d.length===10?until(x.d):0,u=slippUnder(x),mer=komSier(x)||(ute||/^(In |Tomorrow|Only )/.test(u)?x.e&&!ute?'Your date':'':u);
+  return`<article class="spk"><button class="slka" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}">${slippBilde(x)}${ute?'<em>Out now</em>':k>0?`<em>${k===1?'Tomorrow':`${nf(k)} days`}</em>`:''}<b>${esc(x.n)}</b><span class="m">${esc(ute?u:slippDag(x.d))}</span>${mer?`<span class="m">${esc(mer)}</span>`:''}</button>${ute?koKnapp(x,'slippko'):''}</article>`;
+}
 function slippFelt(){
-  const L=slippVises(),V=slippAlle?L:L.slice(0,SLVIS);return`<section>${hdr('Coming soon','','<div class="ctl"><button class="bt" data-do="folg">Follow a game</button></div>')}${L.length?`<div class="kliste slk">${V.map(x=>erUte(x)?`<div class="krad">${slippBilde(x)}<button class="kns" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}"><b class="el">${esc(x.n)}</b><span class="m el">${esc(slippUnder(x))}</span></button>${koKnapp(x,'slippko')}</div>`:`<button class="krad" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}">${slippBilde(x)}<span><b class="el">${esc(x.n)}</b><span class="m el">${esc(komSier(x)||slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div>${L.length>SLVIS?`<button class="bt flere" data-do="slippalle">${slippAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}`:empty('Follow a game that is not out yet.')}</section>`;
+  const L=slippVises(),V=slippAlle||L.length<=SLVIS+1?L:L.slice(0,SLVIS);return`<section class="slkg">${hdr('Coming soon','')}<div class="lg3">${V.map(slippKort).join('')}<article class="spk"><button class="ktom" data-do="folg">${ic('plus')}<b>Follow a game</b></button></article></div>${L.length>SLVIS+1?`<button class="bt flere" data-do="slippalle">${slippAlle?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`;
 }
 // Søket svarer mens du skriver. Et svar som kommer etter at du har skrevet mer, kastes.
 let slippTreff=[],slippTid=0,slippNr=0;

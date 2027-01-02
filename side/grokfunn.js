@@ -22,7 +22,7 @@ function gkfFor(n){
   const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),V=[];
   for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.a+14*864e5)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y,false)))V.push(x);return V;
 }
-const gkfHar=n=>{const k=evlKilde(n);return[...evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:evlMidt(Date.now()),b:+from(pluss(e[2],1))-6e4}))]};
+const gkfHar=n=>{const k=evlKilde(n);return[...evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),...gqEvs(gqX(n),true).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:evlMidt(Date.now()),b:+from(pluss(e[2],1))-6e4}))]};
 const gkfNye=()=>gkfFunn('event').some(gnNy)?gqSpill().flatMap(gkfFor).filter(x=>x.ny).length:0;
 const gkfSe=i=>{if(i.startsWith('g:')&&!gnErSett(i.slice(2)))gnSett(i.slice(2))};
 // Ba du om beskjed om noe Grok fant, og MAYA finner det selv etterpå, følger beskjeden med.

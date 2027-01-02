@@ -9,10 +9,10 @@ const DELER=[['','All day'],['0','Night'],['6','Morning'],['12','Afternoon'],['1
 const delTid=()=>!delV?null:delV.includes('-')?delV.split('-').map(Number):[+delV*60,+delV*60+360];
 const tidTekst=m=>m>=1440?'24:00':p2(Math.floor(m/60))+':'+p2(m%60),delNavn=()=>{const[a,b]=delTid();return a%60||b%60?`${tidTekst(a)} to ${tidTekst(b)}`:`${p2(a/60)} to ${p2(b/60)}`};
 const delOrd=()=>!delV?'in total':delV.includes('-')?`between ${tidTekst(delTid()[0])} and ${tidTekst(delTid()[1])}`:{0:'at night',6:'in the morning',12:'in the afternoon',18:'in the evening'}[delV];
-// Minuttene av økta i den valgte delen av døgnet. De fire delene blir til sammen hele økta.
+// Minuttene av økta i den valgte delen av døgnet. De fire delene blir til sammen hele økta. Pausene teller ikke.
 function delMin(x,til=Infinity){
-  if(!delV&&x.e<=til)return x.m;let s=0;const L=Math.max(1,x.e-x.s),[F,T]=delTid()||[0,1440];
-  for(let d=from(key(x.s));+d<Math.min(x.e,til);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const t=m=>+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);s+=Math.max(0,Math.min(x.e,til,t(T))-Math.max(x.s,t(F)))}
+  if(!delV&&x.e<=til)return x.m;let s=0;const L=Math.max(1,aktiv(x,x.s,x.e)),[F,T]=delTid()||[0,1440];
+  for(let d=from(key(x.s));+d<Math.min(x.e,til);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const t=m=>+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);s+=aktiv(x,Math.max(x.s,t(F)),Math.min(x.e,til,t(T)))}
   return s/L*x.m;
 }
 const delSum=L=>add(L.map(x=>delMin(x)));
@@ -58,7 +58,7 @@ const maaltDag=k=>!!store.days[k]&&add(Object.values(store.days[k].a))>=1,harMaa
 function ukeRad(k,S,L,D,na,rek,pg,ramR){
   const a=+from(k),b=+from(pluss(k,1)),P=t=>dagTime(from(k),Math.max(a,Math.min(b,t)))/24*100,q=dagerSiden(k),op=k===apen,I=L.filter(x=>x.e>a&&x.s<b).sort((x,y)=>(y.e-y.s)-(x.e-x.s)),sum=delSum(S),SP=perSpill(S).map(x=>x[0]),v=delTid();
   const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)>P(s)?P(e)-P(s):(Math.min(b,e)-Math.max(a,s))/864e3}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
-  const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
+  const linje=`<div class="dgn">${oktPc(k,a,b)}${avBak(k,a,b,P,I)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
   // Knappen for én ukedag ligger ved siden av raden, rett oppå navnet. En knapp inni en annen leses som én.
   urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${dagn}, ${ukedagV===null?`only ${fmt(a,{weekday:'long'})}s`:'every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...medAar(a)})}</small></b>`;
   if(!S.length&&slettet?.k!==k)return`<div class="urw" data-k="${k}"><div class="ur tomd" data-k="${k}">${navn}${linje}<span class="sg"></span><b>${I.length?`Until ${klok(Math.max(...I.map(x=>x.e)))}`:'No games'}</b></div>${urn}</div>`;

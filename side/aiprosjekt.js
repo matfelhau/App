@@ -46,11 +46,11 @@ function aprAlle(){
 // Et prosjekt er laget med New project, eller har minst så mange samtaler eller minutter. Det du velger selv, går alltid foran.
 const APRCHATS=3,APRMIN=30;
 const aprEr=p=>!!p.w&&(aprS(p.w).p===1||p.O.length>=APRCHATS||(p.m||0)>=APRMIN||aprErMaya(p.w));
-// Det som venter på deg eller jobber, for hvert prosjekt: {vent, jobb}. Til prikkene.
+// Det som venter på deg eller jobber, for hvert prosjekt: {vent, jobb}, og den siste av hver: ventS og jobbS, en samtale eller {e, t: teksten} fra et team i skyen. Til prikkene og kortene.
 function aprStatus(){
-  const S=new Map,pluss=(w,k)=>{const s=S.get(w)||{vent:0,jobb:0};s[k]++;S.set(w,s)};
-  for(const r of AINAA?.L||[]){if(ayFast(r))continue;const k=aiVenter(r)?'vent':aiKol(r);if(k==='vent'||k==='jobb')pluss(aiW2(r.id)||'',k)}
-  if(page==='ai')setTimeout(atHent);if(atMed())for(const x of ATL||[]){const nå=Date.now();if(atVenter(x,nå))pluss(aprMayaW(),'vent');else if(x[1]==='working'&&x[3]<=nå&&nå-x[3]<=ATGML)pluss(aprMayaW(),'jobb')}
+  const S=new Map,pluss=(w,k,x)=>{const s=S.get(w)||{vent:0,jobb:0};s[k]++;if(!(s[k+'S']?.e>x.e))s[k+'S']=x;S.set(w,s)};
+  for(const r of AINAA?.L||[]){if(ayFast(r))continue;const k=aiVenter(r)?'vent':aiKol(r);if(k==='vent'||k==='jobb')pluss(aiW2(r.id)||'',k,r)}
+  if(page==='ai')setTimeout(atHent);if(atMed())for(const x of ATL||[]){const nå=Date.now(),v=atVenter(x,nå);if(v)pluss(aprMayaW(),'vent',{e:v.naar,t:v.t});else if(x[1]==='working'&&x[3]<=nå&&nå-x[3]<=ATGML)pluss(aprMayaW(),'jobb',{e:x[3],t:x[2]})}
   return S;
 }
 const aprMaya=()=>({w:APRMAYA,O:[],e:0,m:null});
@@ -69,8 +69,17 @@ function aprMeny(){
 }
 /* ---------- Projects ---------- */
 const aprTimer=m=>m>=60?`${nf(Math.floor(m/60))} h`:m>=1?dur(m):'';
-const aprSier=(p,s)=>s?.vent?s.vent>1?`${s.vent} chats wait for you`:'Waiting for you':s?.jobb?s.jobb>1?`Working on ${s.jobb} things`:'Working now':p.w===APRMAYA?miVent()?`${fl(miVent(),'idea')} for you`:'Ideas and issues':`Last used ${lav(nearT(p.e))}`;
-const aprKort=(p,s)=>`<button class="aprk" data-do="aipros" data-id="${esc(aiVId(p.w))}" data-apr="${esc(aiVId(p.w))}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(aprIkon(p.w))}<em>${aprTimer(p.m||0)}</em><b class="el">${esc(aprNavn(p.w))}</b><small>${aprPrikk(s)}<span class="el">${aprSier(p,s)}</span>${aprErMaya(p.w)?gnPrikk(gnSaker(),'New issues'):''}</small></button>`;
+// Kortet sier hva som skjer (valgt av Mathias 2.1.2027, skisser/natt-100, ai-kort): det siste spørsmålet til deg, navnet på chatten som jobber, eller den siste endringen i Git. Er mappen ikke i Git, når du brukte den sist.
+// Spørsmål, navn og endringer er skrevet av andre, og vises som ren tekst.
+const aprKortVises=()=>page==='ai'&&aiFane==='aipro'&&!aiValgt&&!aiHer()&&!beT()&&!playing();
+const aprTilT=s=>s.vent?s.vent>1?`${s.vent} chats wait for you`:'Waiting for you':s.jobb>1?`Working on ${s.jobb} things`:'Working now',aprSpm=r=>{const k=rsKort(r);return k.html?k.q:esc(rsRen(k.q))};
+function aprSier(p,s){
+  const x=s&&(s.vent?s.ventS:s.jobbS),g=x?null:PJSE.get(p.w)?.L[0],t=g?`${esc(g[2]||'No message')}, ${lav(nearT(g[1]))}`:x?(x.id?s.vent?aprSpm(x):aiTit(x):esc(x.t||''))||aprTilT(s):p.w===APRMAYA?miVent()?`${fl(miVent(),'idea')} for you`:'Ideas and issues':`Last used ${lav(nearT(p.e))}`;
+  return`<span class="el"${t.length>24?` title="${t}"`:''}>${t}</span>`;
+}
+// Answer går rett til chatten, som på raden i Chats. Resten av kortet åpner prosjektet. Et team i skyen svares der, så der er Answer bare en del av kortet.
+const aprSvar=x=>{const be=x.id&&beI(x.id);return`<span class="aprsv"${x.id?` data-do="${be?'beapne':rsVent(x)&&x.fast?'aivindu':'acapne'}" data-id="${be?be.t:x.id}"`:''}>Answer</span>`};
+const aprKort=(p,s)=>`<button class="aprk" data-do="aipros" data-id="${esc(aiVId(p.w))}" data-apr="${esc(aiVId(p.w))}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(aprIkon(p.w))}${s?.vent?aprSvar(s.ventS):`<em>${aprTimer(p.m||0)}</em>`}<b class="el">${esc(aprNavn(p.w))}</b><small>${aprPrikk(s).replace('></i>',()=>` role="img" aria-label="${aprTilT(s)}"></i>`)}${aprSier(p,s)}${aprErMaya(p.w)?gnPrikk(gnSaker(),'New issues'):''}</small></button>`;
 // Alt som ikke er et prosjekt: mapper du bare har spurt om noe i, dem du har skjult, og lagre på GitHub uten mappe her. Lukket til du åpner det, og det huskes til MAYA lukkes.
 let aprUt=false;
 function aprAndre(S){
@@ -89,7 +98,7 @@ const aprBorte=()=>aprAlle().filter(p=>ideUten(p.w)&&!aiBorte(p.w)&&!aprStatus()
 const aprProAv=r=>{const q=(r||'').toLowerCase();if(q===ATREP&&aprMed())return aprMayaW();const w=(SKR||[]).find(x=>x[1].toLowerCase()===q)?.[0];return w&&aprAlle().some(p=>p.w===aiS(w))?aiS(w):null},aprLagre=()=>skAlle().filter(x=>(skS().egne||[]).includes(x.r)&&aprProAv(x.r)===null);
 function aprSide(){
   const v=aiValgt&&aprFinn(aiValgt);if(v)return aiProSide(v);
-  const S=aprStatus(),L=aprListe(S),q=aiSok.trim().toLowerCase(),V=q?L.filter(p=>aprNavn(p.w).toLowerCase().includes(q)||p.w.toLowerCase().includes(q)):L,sok=L.length>9||q;
+  pjsSist();setTimeout(pjsGitAlle);const S=aprStatus(),L=aprListe(S),q=aiSok.trim().toLowerCase(),V=q?L.filter(p=>aprNavn(p.w).toLowerCase().includes(q)||p.w.toLowerCase().includes(q)):L,sok=L.length>9||q;
   return`<section class="aprp">${sok?`<label class="sfl aprs">${ic('search')}<input class="in" id="aisok" value="${esc(aiSok)}" placeholder="Find a project" aria-label="Find a project" autocomplete="off"></label>`:''}${V.length?`<div class="aprg">${V.map(p=>aprKort(p,S.get(p.w))).join('')}</div>`:q?empty('No project has that name.'):tomSide('folder','No projects yet','A folder shows up here after three chats or half an hour with AI, or when you make a new project.')}</section>${q?'':aprAndre(S)}`;
 }
 // Mest tid denne uken. Står på Time.
@@ -103,8 +112,8 @@ function aprRad(o,r,pro){
   if(o.be)return beRad(o.be,pro);
   // En ny Codex-chat som ikke ble åpnet, sier hvorfor her også. Gikk det bra, står den som sin egen samtale.
   const nc=r&&ncO.get(r.id)?.st!=='apnet'?ncKort(r):'';
-  if(pro&&r&&(rsVent(r)||!r.fast&&rsAlle(r)))return rsRad(r);const k=r?aiKol(r):'',sier=r?aiStatT(r,k):aiNaa(o)?'Working now':`Last used ${lav0(aiNaarT(o.e))}`,vindu=k==='vent'&&r.fast;
-  return`<li class="aprc${k==='vent'?' vent':''}" data-ay="${o.id}"><button data-do="${vindu?'aivindu':k==='lagt'?'aividere':'acapne'}" data-id="${o.id}">${ayLogo(o.id)}<span><b${r?aiTitHel(r,60):''}>${pjsTit(o,r)}</b><small>${k==='jobb'?aySpinn:''}<span>${pro?`${aiNavn(aiW2(o.id))}, ${lav0(sier)}`:sier}</span></small></span>${k==='vent'?'<em>Answer</em>':k==='lagt'?'<em class="ro">Continue</em>':''}</button>${aiKnapp({id:o.id})}${nc}</li>`;
+  if(pro&&r&&(rsVent(r)||!r.fast&&rsAlle(r)))return rsRad(r);const k=r?aiKol(r):'',staar=rsStaar(r),sv=k==='tur'&&typeof r.sv==='string'&&r.sv&&!nevnerSkjult(r.sv)&&!r.tom?r.sv:'',sier=staar?rsStaarT(r):r?aiStatT(r,k):aiNaa(o)?'Working now':`Last used ${lav0(aiNaarT(o.e))}`,vindu=k==='vent'&&r.fast;
+  return`<li class="aprc${k==='vent'?' vent':''}" data-ay="${o.id}"><button data-do="${vindu?'aivindu':k==='lagt'?'aividere':'acapne'}" data-id="${o.id}">${ayLogo(o.id)}<span><b${r?aiTitHel(r,60):''}>${pjsTit(o,r)}</b>${sv?`<span class="rssv">${esc(sv)}</span>`:''}<small>${staar?'<i class="rspr"></i>':k==='jobb'?aySpinn:''}<span>${staar?sier:sv?(pro?`${aiNavn(aiW2(o.id))}, `:'')+(t=>pro?lav0(t):t)(aiNaarT(r.svart||r.e)):pro?`${aiNavn(aiW2(o.id))}, ${lav0(sier)}`:sier}</span></small></span>${k==='vent'?'<em>Answer</em>':k==='lagt'?'<em class="ro">Continue</em>':''}</button>${staar?rsStaarK(r):''}${aiKnapp({id:o.id})}${nc}</li>`;
 }
 const APRGR=[['vent','Needs you'],['jobb','Working'],['tur','Your turn']];
 const aprGruppe=(k,n,L,pro,maks,id)=>{const V=aiFlere.has(id)?L:L.slice(0,maks);return L.length?`<section class="aprgr apr-${k}"><h2>${n}<span>${L.length}</span></h2><ul>${V.map(([o,r])=>aprRad(o,r,pro)).join('')}</ul>${L.length>maks?`<button class="bt" data-do="aiflere" data-id="${id}">${aiFlere.has(id)?'Show fewer':`Show all ${L.length}`}</button>`:''}</section>`:''};

@@ -80,6 +80,13 @@ jobs:
         run: |
           node prosjekt-test.js
           node slettmappe-test.js
+      - name: Oppdateringen, jobbkøen, klokka og bildekøen
+        shell: bash
+        run: |
+          node oppdatervakt-test.js
+          node svikt395-test.js
+          node klokkevalg395-test.js
+          node vareko-test.js
       - name: Kommer varselet med knapper
         shell: powershell
         run: ./varsel-test.ps1

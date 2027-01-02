@@ -128,7 +128,7 @@ async function lstSjekk(){
   clearTimeout(lstT);const nr=lstNr0;let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}if(nr!==lstNr0)return;const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
   if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))lstBesk('Playing',{t:s.t||før.t,a:s.a||før.a,al:før.al},2);
   lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
-  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id||lstNx(før)!==lstNx(s)))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();lstEndret();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
+  if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id||lstNx(før)!==lstNx(s)))soft();if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();kviTegn();lstEndret();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);
 }
 const lstGaar=()=>['finner','aapnet'].includes(LSTS.s)||LSTS.s==='spiller'&&(LSTS.paa??LSTS.n>1);
 // Mens MAYA spiller en liste, gjelder shuffle, repeat, neste og forrige i musikklinjen den. Ellers går de til Spotify.
@@ -137,9 +137,9 @@ async function lstStyr(c,o){
   if(!lstKo())return false;lstNr0++;Object.assign(LSTS,o);if(o)lstLinje();else musBytt();try{const r=await desk.fs.writeFile('sangkostyr:',c,'utf8');clearTimeout(lstT);lstT=setTimeout(lstSjekk,150);if(r===false&&c==='neste')musTrykk('next')}catch{clearTimeout(lstT);lstT=setTimeout(lstSjekk,1500)}return true;
 }
 /* ---------- Køen ---------- */
-// «Play next» legger sangen fremst og «Add to queue» bakerst, bare når MAYA har lista. Køen ligger i sangko.js og varer så lenge lista spiller. LSTS.ko er [id, sang, artist, album], og LSTS.nx er det som kommer fra lista etterpå.
+// «Play next» legger sangen fremst og «Add to queue» bakerst, bare når MAYA har lista. Køen ligger i sangko.js og varer så lenge lista spiller. LSTS.ko er [id, sang, artist, album], og LSTS.nx er det som kommer fra lista etterpå. Er den femte verdien 1, er sangen flyttet opp fra lista, og går tilbake dit når den tas ut.
 const lstNx=s=>JSON.stringify([s.ko||[],s.nx||[]]);let lstQNr=0;
-async function lstKoEndre(o,ko){lstNr0++;LSTS={...LSTS,ko};if(page==='musikk')draw();try{await desk.fs.writeFile('sangkostyr:','ko '+JSON.stringify(o),'utf8')}catch{}clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}
+async function lstKoEndre(o,ko,nx=LSTS.nx){lstNr0++;LSTS={...LSTS,ko,nx};kviTegn();if(page==='musikk')draw();try{await desk.fs.writeFile('sangkostyr:','ko '+JSON.stringify(o),'utf8')}catch{}clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}
 const lstKoInn=(N,i)=>{const ko=[...(LSTS.ko||[])];ko.splice(i??ko.length,0,...N.map(x=>[x.q,...x.s.slice(0,3)]));return lstKoEndre({inn:N,...(i===undefined?{}:{i})},ko)},lstKoUt=Q=>lstKoEndre({ut:Q},(LSTS.ko||[]).filter(x=>!Q.includes(x[0])));
 function lstIKo(S,r,i){
   if(!lstKo())return say('Nothing is playing from MAYA any more.');if(lstForan())return say('The queue can’t be changed while a game is in front.');
@@ -148,8 +148,9 @@ function lstIKo(S,r,i){
   const til=document.querySelector(`.spnx [data-kq="${N[0].q}"] .omsl`)?.getBoundingClientRect();if(b&&til?.width&&!glRolig())glReise(b,fra,til,{tid:420});
 }
 // Det som kommer, i panelet til sangen som spiller.
+const lstKoRad=([t,a,al],k,q,bak='')=>`<li data-kq="${esc(k)}">${omsl(a,al||t)}<div>${t?sangL({t,a,al},true):'<b class="el">Song from Spotify</b>'}<small class="el">${artLenke(a)}</small></div>${q?`<button class="bt ikon" data-do="lstkobort" data-id="${q}" aria-label="Remove ${esc(t||'the song')} from the queue" title="Remove">${ic('x')}</button>`:''}${bak}</li>`;
 function lstNeste(){
-  if(!lstKo())return'';const ko=LSTS.ko||[],nx=(LSTS.nx||[]).slice(0,Math.max(1,4-ko.length)),l=store.lister?.find(l=>l.id===LSTS.liste),rad=([t,a,al],k,q)=>`<li data-kq="${esc(k)}">${omsl(a,al||t)}<div>${t?sangL({t,a,al},true):'<b class="el">Song from Spotify</b>'}<small class="el">${artLenke(a)}</small></div>${q?`<button class="bt ikon" data-do="lstkobort" data-id="${q}" aria-label="Remove ${esc(t||'the song')} from the queue" title="Remove">${ic('x')}</button>`:''}</li>`;
+  if(!lstKo())return'';const ko=LSTS.ko||[],nx=(LSTS.nx||[]).slice(0,Math.max(1,4-ko.length)),l=store.lister?.find(l=>l.id===LSTS.liste),rad=lstKoRad;
   if(!ko.length&&!nx.length)return'';
   return`<div class="spnx"><h3>Next</h3>${ko.length?`<ul>${ko.map(([q,...x])=>rad(x,q,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map(x=>rad(x,'n'+lstNk(x))).join('')}</ul>`:''}</div>`;
 }
@@ -232,7 +233,7 @@ function lstRundt(x){
   const b=trykket?.closest?.('.mql>li')?.querySelector('[data-do=lstsang]')||trykket?.closest?.('[data-do=lstsang]'),B=[...(b?.closest('.mql')?.querySelectorAll('[data-do=lstsang]')||[])],i=B.indexOf(b);if(i<0)return[[x]];
   const sett=new Set,ta=L=>L.map(e=>lstLes(e.dataset.id)).filter(s=>s&&!sett.has(lstNk(s))&&sett.add(lstNk(s))),ned=ta(B.slice(i)),opp=ta(B.slice(0,i));return ned.length?[[...opp,...ned],opp.length]:[[x]];
 }
-const LSTDO={lstkobort:q=>{const i=(LSTS.ko||[]).findIndex(x=>x[0]===q);if(i<0)return;const[,...s]=LSTS.ko[i];lstKoUt([q]);undone=()=>{if(lstKo())lstKoInn([{q,s}],Math.min(i,(LSTS.ko||[]).length))};say(`${s[0]||'The song'} is out of the queue.`,true)},lstny:()=>lstNy(),lstvei:()=>lstVei(null),lstsang:t=>{const x=lstLes(t);if(trykket?.closest?.('.lsgaa')&&x&&lstGaaNaa({t:x[0],a:x[1]}))return MUSDO.muspause();if(x)lstSpill(...lstRundt(x))},lstpluss:t=>{const x=lstLes(t);if(x)lstMeny([x])},lstnaa:()=>{if(MUS?.t&&MUS.a)lstMeny([lstRad({t:lyRen(MUS.t),a:lyRen(MUS.a),al:lyRen(MUS.al),d:Math.round(MUS.d)||0})])},lstalle:id=>{const L=LSTMANGE.get(id);if(L)lstMeny(L().filter(x=>x.t&&x.a).map(lstRad))},
+const LSTDO={lstkobort:q=>{const i=(LSTS.ko||[]).findIndex(x=>x[0]===q);if(i<0)return;const[,...s]=LSTS.ko[i],fra=s.splice(3).length>0;fra?lstKoEndre({ut:[q]},LSTS.ko.filter(x=>x[0]!==q),[s,...(LSTS.nx||[])]):lstKoUt([q]);undone=()=>{if(!lstKo())return;const K=LSTS.ko||[],n=Math.min(i,K.length);if(!fra)return lstKoInn([{q,s}],n);const N=LSTS.nx||[],j=N.findIndex(x=>lstNk(x)===lstNk(s));if(j>=0)lstKoEndre({flytt:j,til:n,ko:1,q,n:N[j][0]+'\n'+N[j][1]},[...K.slice(0,n),[q,...s,1],...K.slice(n)],N.filter((_,k)=>k!==j))};say(`${s[0]||'The song'} is out of the queue.`,true)},lstny:()=>lstNy(),lstvei:()=>lstVei(null),lstsang:t=>{const x=lstLes(t);if(trykket?.closest?.('.lsgaa')&&x&&lstGaaNaa({t:x[0],a:x[1]}))return MUSDO.muspause();if(x)lstSpill(...lstRundt(x))},lstpluss:t=>{const x=lstLes(t);if(x)lstMeny([x])},lstnaa:()=>{if(MUS?.t&&MUS.a)lstMeny([lstRad({t:lyRen(MUS.t),a:lyRen(MUS.a),al:lyRen(MUS.al),d:Math.round(MUS.d)||0})])},lstalle:id=>{const L=LSTMANGE.get(id);if(L)lstMeny(L().filter(x=>x.t&&x.a).map(lstRad))},
   lstspill:async()=>{const l=lstId();if(!l?.s.length)return;if(lstForan())return say(LSTORD.spill());return lstSpill(l.s,0,l.id,true)},
   lstfra:i=>{const l=lstHer();if(l?.s[+i])lstSpill(l.s,+i,l.id)},lstlenke:i=>{const l=lstHer();if(l)lstLimInn(l,+i)},lstpause:()=>{if(LSTS.s==='spiller'){MUSDO.muspause();return soft()}return desk.fs.writeFile('sangko:','','utf8').then(lstSjekk).catch(()=>{})},lstkopi:()=>{const l=lstHer();if(l)lstKoble(l)},lstflere:()=>{const l=lstHer();if(l)lstVelger(l)},
   lstmer:()=>{const l=lstHer(),r=trykket.getBoundingClientRect();if(l)meny([['copy','Paste from Spotify',()=>lstVei(l)],['pencil','Rename',()=>lstNy([],l)],['trash','Delete playlist',()=>{const i=store.lister.indexOf(l);if(i<0||venterPåFil())return;store.lister.splice(i,1);undone=()=>store.lister.splice(i,0,l);save();muFane='mulister';location.hash='musikk';draw();say(`${l.n} is deleted.`,true)}]],r.left,r.bottom+6)},

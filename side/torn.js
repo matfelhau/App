@@ -145,9 +145,19 @@ function tnGrafPanel(tittel,S,naa,penger){
     g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to ${nå==='Today'?'today':nå}">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>${nå}</span></div>`}
   return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?venter?'&nbsp;':'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
 }
+// Battle stats som søyler: hvor mye hver stat har økt fra et punkt til det neste. Torn gir elleve punkter i perioden og ett for i dag. Mangler Torn et punkt, er søylene på begge sider av det tomme.
+function tnStatPanel(tittel,S){
+  const k=tnDager(),vis=tnG[k]?k:tnGV,G=tnG[vis],P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))).map(([t,v])=>[t,S.map(s=>v[s[0]])]);const rad=(s,i,B,f)=>`<div class="${s[2]}"><span>${s[1]}<small>${tnK(s[3])}</small></span>${B}${f}</div>`,topp=f=>`${hdr(tittel,'')}<div class="tngt"><strong>${tnK(add(S.map(s=>s[3])))}</strong>${f}</div>`;
+  // Mens den første hentes, står radene der med tomme søyler, så ingenting flytter seg når tallene kommer.
+  if(P.length<2)return!G&&!tnFeil&&!playing()?`<div>${topp(tnGP.has(k)?'<span class="m">Getting the graph from Torn…</span>':'')}<div class="tnsl">${S.map((s,i)=>rad(s,i,`<div class="tnsb">${'<i class="tom"></i>'.repeat(11)}</div>`,'<b></b>')).join('')}</div></div>`:tnGrafPanel(tittel,S,add(S.map(s=>s[3])));
+  if(tnG[k])tnGV=k;const idag=Date.now()-P.at(-1)[0]<864e5;if(idag)P[P.length-1]=[P.at(-1)[0],S.map(s=>s[3])];const steg=Math.floor(vis/10)*864e5,B=[];
+  P.slice(1).forEach(([t,v],i)=>{const n=Math.max(1,Math.round((t-P[i][0])/steg));for(let j=0;j<n;j++)B.push(n>1?null:[P[i][0],t,v.map((x,a)=>x-P[i][1][a])])});
+  const opp=S.map((s,i)=>P.at(-1)[1][i]-P[0][1][i]),f=add(opp),maks=Math.max(1,...B.flatMap(b=>b?b[2]:[0])),T=v=>`${v>=0?'+':'−'}${tnK(Math.abs(v))}`,naar=t=>Date.now()-t<864e5?'today':fmt(t,SH);
+  return`<div>${topp(`<span class="${f>=0?'opp':'ned'}">${T(f)}</span>`)}<div class="tnsl">${S.map((s,i)=>rad(s,i,`<div class="tnsb" role="img" aria-label="${s[1]}: ${T(opp[i])} since ${fmt(P[0][0],SH)}">${B.map(b=>b&&b[2][i]>0?`<i style="height:${Math.max(8,b[2][i]/maks*100).toFixed(1)}%" title="${fmt(b[0],SH)} to ${naar(b[1])}: ${T(b[2][i])}"></i>`:'<i class="tom"></i>').join('')}</div>`,`<b class="${opp[i]>0?'opp':opp[i]<0?'ned':'m'}">${T(opp[i])}</b>`)).join('')}</div></div>`;
+}
 const tnGrafer=()=>{const D=tnD,s=(L,V)=>L.map((x,i)=>[...x,V[i]]),ut=[];
   if(tnPan('nw'))ut.push(tnGrafPanel('Networth',[['networth','Networth','bl']],null,true));
-  if(tnPan('bs'))ut.push(tnGrafPanel('Battle stats',s([['strength','Strength','or'],['defense','Defense','bl'],['speed','Speed','gr'],['dexterity','Dexterity','li']],D.bs),add(D.bs)));
+  if(tnPan('bs'))ut.push(tnStatPanel('Battle stats',s([['strength','Strength','or'],['defense','Defense','bl'],['speed','Speed','gr'],['dexterity','Dexterity','li']],D.bs)));
   if(tnPan('ws'))ut.push(tnGrafPanel('Work stats',s([['manuallabor','Manual labor','or'],['intelligence','Intelligence','bl'],['endurance','Endurance','gr']],D.ws),add(D.ws)));return ut};
 let tnAlle=false;
 // Bare den du er med i nå. De andre som er med, ligger bak en knapp.

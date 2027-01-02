@@ -76,7 +76,7 @@ function mxRensk(s){
 /* ---------- Det du ser ---------- */
 // Artister har rundt bilde, og sanger coveret. De hentes som på Music.
 const mxBilde=(g,c='')=>mxSlag(g)==='art'?artBolge(g.slice(4),c):omsl(mxRad(g)[2],mxRad(g)[3],c),mxIko=g=>`<span class="app mxi${mxSlag(g)==='art'?' rund':''}">${mxBilde(g)}</span>`;
-const mxApen=new Set,mxSanger=(K,a,G)=>G.filter(g=>mxSlag(g)==='sang'&&mxArtNk(g)===a);
+const mxApen=new Set;
 let mxFoer='';
 // Artistene med sangene under. Med Biggest rise, Biggest fall og Your shares er listen én, så den øverste er størst av alle.
 function mxListe(K,G,sort){
