@@ -35,11 +35,9 @@ function pcDagBort(){const k=pcDag;pcDag='';draw();document.querySelector(`#plot
 const PCDAGDO={pcdag:pcVelgDag,pcdagbort:pcDagBort};
 // Enter på en dag virker som et trykk, se forsiden.js.
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!e.defaultPrevented&&pcDagK()>=0&&!merke&&!perApen&&!grafStor&&!toppApen&&!zoom&&!$('dlg').open&&!$('smeny')&&!$('sf').contains(e.target)&&!e.target.closest?.('input,select'))pcDagBort();
+  if(e.key==='Escape'&&!e.defaultPrevented&&pcDagK()>=0&&!merke&&!perApen&&!grafStor&&!zoom&&!$('dlg').open&&!$('smeny')&&!$('sf').contains(e.target)&&!e.target.closest?.('input,select'))pcDagBort();
 });
 addEventListener('hashchange',e=>{if(pcNy(e))pcDag=''});
-// Uker og måneder har ingen dag å merke i grafen, så da viser ringen hele perioden.
-document.addEventListener('click',e=>{if(/^[um]$/.test(e.target.closest?.('[data-do=grain]')?.dataset.id||''))pcDag=''},true);
 /* ---------- Er det vanlig? ---------- */
 // De samme ukedagene i de åtte ukene før. I dag er ikke ferdig, så den er ikke med. null før det er åtte uker å måle mot.
 function pcVanlig(f){

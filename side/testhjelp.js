@@ -114,3 +114,7 @@ const paaVent=p=>p.evaluate(()=>{
   window.__slutt=async()=>{for(const a of __G())fin.call(a);await new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=r;c.port2.postMessage(0)})};
 });
 Object.assign(module.exports,{paaVent});
+// Menyene på PC time, Overview. pcGraf(p,'u') velger s, t, d, u eller m over grafen, og pcListe(p,'k') velger l, k eller g over listen. pcListe(p,'grp') slår Group by type av og på.
+const pcValg=async(p,knapp,t)=>{if(!await p.evaluate(([knapp,t])=>{document.querySelector('[data-do='+knapp+']')?.click();const e=[...document.querySelectorAll('#smeny button')].find(b=>b.textContent.trim().startsWith(t));e?.click();return!!e},[knapp,t]))throw Error('finner ikke '+t+' i menyen '+knapp)};
+const pcGraf=(p,k)=>pcValg(p,'pcgvelg',{s:'Period',t:'Hour',d:'Day',u:'Week',m:'Month'}[k]),pcListe=(p,k)=>pcValg(p,'pclvelg',{l:'List',k:'Map',g:'At a time',grp:'Group by type'}[k]);
+Object.assign(module.exports,{pcGraf,pcListe});

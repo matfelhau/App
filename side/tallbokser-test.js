@@ -9,8 +9,8 @@ const ruter=p=>p.evaluate(()=>[...document.querySelectorAll('.kp>div')].map(d=>{
 await Promise.all([
 ...[1200,1240,1300,1366,1440].map(w=>async()=>{const p=await apne(data(D,{apps,sess}),'spill',w);await tid(p);await p.evaluate(()=>{const d=document.querySelectorAll('.kp>div')[2].querySelector('.d');d.textContent='+24%'});const r=await p.evaluate(()=>[...document.querySelectorAll('.kp>div')].slice(2,4).map(e=>[Math.round(e.querySelector('.v b').getBoundingClientRect().top),e.querySelector('h3').scrollWidth<=e.querySelector('h3').clientWidth]));ok('Longest session: på én linje, så tallet står på linje med det ved siden av, ved '+w,r[0][0]===r[1][0]&&r.every(x=>x[1]),r);await p.context().close()}),
 ...[1440,1300,1200,1000,420].map(w=>async()=>{
-  const p=await apne(data(D,{apps,sess}),'pc-tid',w);
-  for(const[s,n]of[['pc-tid',3],['spill',1],['uka',0]]){
+  const p=await apne(data(D,{apps,sess}),'spill',w);
+  for(const[s,n]of[['spill',1],['uka',0]]){
     await p.gå(s);if(s==='spill')await tid(p);await p.clock.runFor(200);const R=await ruter(p),v=s+' '+w+': ';
     ok(v+'fire bokser',R.length===(v.startsWith('uka')?3:4)&&R.filter(r=>r.pros).length>=n,R);ok(v+'prosenten står i overskriften, ikke ved tallet',R.every(r=>!r.ved&&r.inni),R);
     ok(v+'strekene er på linje',R.every(r=>R.every(q=>q.topp!==r.topp||Math.abs(q.strek-r.strek)<=2)),R);ok(v+'ingen linje kuttes',!R.some(r=>r.kutt),R);
