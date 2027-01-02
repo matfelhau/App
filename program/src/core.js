@@ -1145,7 +1145,9 @@ while($true){
   const ideMappe=async id=>{await flyttLest();if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
-  const minide=last('minide.js',{spiller:()=>spiller});
+  const minide=last('minide.js',{spiller:()=>spiller,
+    // Bildet til en feil du melder: bare det MAYA selv tegner i sitt eget vindu, aldri skjermen, og bare når vinduet er foran. Siden har dekket det private først.
+    bilde:async()=>{if(!win||win.isDestroyed()||!win.isVisible()||win.isMinimized()||!win.isFocused())return'';const b=await win.webContents.capturePage();return b.isEmpty()?'':b.toDataURL()}});
   const grokfunn=last('grokfunn.js',{spiller:()=>spiller,mappe:()=>minide?minide.mappe():''});
   const ideLogg=async I=>{const M={};for(const k of['c','x']){const N=I.filter(i=>i[0]===k),L=N.length?await aiFiler(k,true):[];for(const i of N)M[i]=(await aiLogg(k,i.slice(1),L))?.mappe||''}return M};
   const ideer=last('ideer.js',{spiller:()=>spiller,husket:()=>{const M={};for(const[i,x]of Object.entries(aiHusket()))if(Array.isArray(x)&&typeof x[0]==='string')M[i]=naaMappe(x[0]);return M},flyttet:L=>{const H=aiHusket();return L.filter(id=>{const x=H[id];return Array.isArray(x)&&typeof x[0]==='string'&&naaMappe(x[0])!==x[0]})},borte:L=>flytt?.let(L),fraLogg:ideLogg,mappeTil:id=>minide&&id===minide.FRA?minide.mappe():ideMappe(id)});

@@ -9,7 +9,7 @@ const U={apps:{...sp('Alfa','Beta'),Koder:{c:'Lage'},Claude:{c:'AI'},Chrome:{c:'
 await Promise.all([
 async()=>{ // Settings i et vanlig, lite vindu
   const p=await apne(data({[dag(1)]:{Alfa:60}},U)),bilde=n=>process.env.BILDER?p.screenshot({path:process.env.BILDER+'/'+n+'.png'}):0,topp=()=>p.evaluate(()=>['.idh','#idq','.idl button'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))+''),del=async n=>{await p.click(`.idl [data-id="${n}"]`);await p.clock.runFor(100)};
-  await p.evaluate(()=>sessionStorage.removeItem('altmulig-idel'));await p.setViewportSize({width:965,height:640});await p.gå('oversikt');await p.gå('innstillinger');await del('Notifications');
+  await p.evaluate(()=>sessionStorage.removeItem('altmulig-idel'));await p.setViewportSize({width:965,height:640});await p.gå('oversikt');await p.gå('innstillinger');await del('Notifications');await p.click('[data-do=vnvalle]');
   const t0=await topp(),rom=()=>p.evaluate(()=>{const m=document.querySelector('#main'),d=document.querySelector('.idd');return[m.scrollHeight-m.clientHeight,d.scrollHeight-d.clientHeight,d.scrollTop]});let r=await rom();ok('siden selv rulles ikke, bare delen',r[0]===0&&r[1]>40,r);
   await p.hover('.idd');await p.mouse.wheel(0,2000);await new Promise(r=>setTimeout(r,300));r=await rom();ok('toppen og listen står stille når du ruller',r[2]>40&&await topp()===t0,[r,await topp(),t0]);await bilde('rullet');
   await p.evaluate(()=>{const i=[...document.querySelectorAll('.idd .sw')].at(-1);i.click()});await p.clock.runFor(100);ok('et trykk nede på siden flytter den ikke',(await rom())[2]>=r[1]-90&&(await rom())[2]>0,await rom());
