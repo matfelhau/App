@@ -68,7 +68,8 @@ const veFold=async()=>{
       await p.setViewportSize({width:1000,height:700});await vis('Luxor');
       const fold=await p.evaluate(()=>window.veFold());
       a.ok(fold[0]<3&&fold[2]<3&&fold[4]<3,String(fold));a.deepEqual([fold[1],fold[3],fold[5],fold[6]],[true,true,true,true]);
-      await p.click('[data-do=vezoom]');const Z=new Set;for(let i=0;i<8;i++){await p.clock.runFor(20);Z.add(await p.evaluate(()=>document.getElementById('vekart').toDataURL()))}a.ok(Z.size>4,'zoom '+Z.size);await p.clock.runFor(1500);
+      // Siden teller bildene selv, for på en treg maskin kan glidningen være ferdig før prøven rekker å se.
+      await p.evaluate(()=>{const Z=window.veZ=new Set;let n=0;const g=()=>{Z.add(document.getElementById('vekart').toDataURL());if(++n<12)requestAnimationFrame(g)};document.querySelector('[data-do=vezoom]').click();g()});await p.clock.runFor(1500);const Z=await p.evaluate(()=>window.veZ.size);a.ok(Z>4,'zoom '+Z);
       await p.setViewportSize({width:1400,height:1450});
       await vis('Luxor');await p.click('[data-do=vezoom]');await bilde('zoom');
       await vis('start');await bilde('start');
