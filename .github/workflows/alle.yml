@@ -29,4 +29,4 @@ jobs:
       - if: matrix.del == 1
         shell: bash
         run: |
-          for t in saker sakerrunde twitch twitchsist sider; do node program/$t-test.js || echo "RØD $t"; done
+          for t in saker sakerrunde prsjekk nysak twitch twitchsist sider; do node program/$t-test.js || echo "RØD $t"; done
