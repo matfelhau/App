@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:51:27Z",
+ "updated": "2027-01-02T01:54:32Z",
  "teams": [
   {
    "id": "development",
@@ -444,10 +444,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Looking at the game pages in narrow windows and with long names",
-   "updated": "2027-01-02T01:36:07Z",
+   "status": "waiting",
+   "doing": "The game pages are with Test for 0.215.0",
+   "updated": "2027-01-02T01:54:32Z",
    "log": [
+    [
+     "working",
+     "Looking at the game pages in narrow windows and with long names",
+     "2027-01-02T01:36:07Z"
+    ],
     [
      "working",
      "Trying clock changes, new year and a wrong clock on the game pages",
@@ -492,11 +497,6 @@
      "working",
      "Checking how pages handle wrong answers from a store",
      "2027-01-01T22:52:06Z"
-    ],
-    [
-     "waiting",
-     "Four chosen sketches built, with Test now",
-     "2027-01-01T22:26:03Z"
     ]
    ]
   },
