@@ -15,7 +15,7 @@ function linje(){
 }
 // Et trykk i den listen kommer hit, også når MAYA ble startet av trykket. Bare spill som står i Library, kan startes.
 // Går det ikke, må vinduet fram, ellers står beskjeden der ingen ser den. Går spillet alt, blir MAYA der den er.
-const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':'Turn on tracking first, so MAYA can find your games.')}};
+const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':spillVenter())}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
 globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='sky')skyStatus(v);else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='oppvent')sayFast('MAYA updates when your AI chats are done.','Update now anyway',()=>desk.fs.writeFile('oppdater:','trass').catch(()=>say('Couldn’t update. Try again.')));else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
@@ -47,7 +47,7 @@ function spillVakt(bak=false,første=false){
 const MED=new Map,medFor=g=>Array.isArray(store.medspill?.[g])?store.medspill[g]:[];
 function medStart(n){
   const x=medNavn(n),N=navnene(x);if(demo||Date.now()-(MED.get(x.id)||0)<9e5)return;MED.set(x.id,Date.now());
-  const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l));
+  const A=store.links.filter(l=>!/^spill:/.test(l.u)&&medFor(l.g).some(m=>N.includes(m)));const ut=A.filter(l=>!erApen(l));if(ut.length)kveldStart(ut);ut.forEach((l,i)=>setTimeout(launch,i*500,l,true));
 }
 /* Kopi hver dag på ett eller flere andre steder. store.diskkopi='D:' er det første stedet, og store.diskkopiT er tiden den sist gikk bra der.
    store.diskmer=[{d:sted, T:tid}] er de andre. Slik finner en eldre utgave av MAYA fortsatt det første stedet. */
@@ -59,9 +59,10 @@ const stedRen=d=>typeof d==='string'?d.replace(/^([a-z]:)\\(?:MAYA backup\\*)?$/
 const DK=new Map,dkS=d=>{if(!DK.has(d))DK.set(d,{feil:'',n:0,provd:0,gaar:false,nr:0});return DK.get(d)},dkFeil=()=>kopiSted().filter(d=>dkS(d).feil);
 const renskDiskmer=s=>{if(s.diskmer===undefined)return;const sett=new Set([String(s.diskkopi).toLowerCase()]),L=(s.diskkopi&&Array.isArray(s.diskmer)?s.diskmer:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(x.d)&&!sett.has(x.d.toLowerCase())&&sett.add(x.d.toLowerCase())).map(x=>({d:x.d,T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskmer=L;else delete s.diskmer};
 let galtNaa=null; // null: merket kan stå igjen fra før siden ble lastet på nytt, så det tas bort første gang
+// Kan ikke tallene selv lagres, sier varselet om dem fra. Da er det ikke noe galt med stedet.
 // Går kopien galt fire ganger på rad, altså i over førti minutter, får ikonet ved klokka et merke, og bjella én rad. Windows viser ikke noe varsel.
 function diskGalt(){
-  const alle=kopiSted(),L=alle.filter(d=>dkS(d).feil&&dkS(d).n>3),på=L.length>0,hva=L.map(d=>{const S=stedNavn(d).replace(/^./,c=>c.toUpperCase());return erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(dkS(d).feil)?`${S} is full`:`${S} can’t be written to right now`}).join('. ');
+  const alle=kopiSted(),L=alle.filter(d=>dkS(d).feil&&dkS(d).n>3&&!/saved first/.test(dkS(d).feil)),på=L.length>0,hva=L.map(d=>{const S=stedNavn(d).replace(/^./,c=>c.toUpperCase());return erDisk(d)&&info?.disks?.length&&!info.disks.some(x=>x[0]===d)?`${S} isn’t connected`:/full/.test(dkS(d).feil)?`${S} is full`:`${S} can’t be written to right now`}).join('. ');
   const T=L.length===alle.length?'Today’s copy wasn’t saved':L.length===1?'One of today’s copies wasn’t saved':`${L.length} of today’s copies weren’t saved`,t=på?`${T}\n${hva}`:'';
   if(t===galtNaa)return;galtNaa=t;if(!på){varselBorte(id=>id==='kopi');return skall('galt','')}varsle('feil',{id:'kopi',T,s:hva+'. MAYA tries again every hour',k:['Settings','kopi'],stille:true});
   const i=new Image;i.onload=()=>{if(galtNaa!==t)return;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(i,0,0,32,32);x.fillStyle='#d92d20';x.beginPath();x.arc(22,10,10,0,7);x.fill();x.fillStyle='#fff';x.fillRect(20.5,4,3,8);x.fillRect(20.5,13.5,3,3);skall('galt',t+'|'+c.toDataURL('image/png'))};i.src=icon();
@@ -97,7 +98,7 @@ async function diskKopi(nå,kan=()=>true,bare){
   // Loggen fra AI-ene leses med noen minutters mellomrom. Like etter midnatt mangler derfor det siste fra i går, så den faste kopien venter til 00:10.
   if(!own||!loaded||!nå&&(playing()||Date.now()-from(key(Date.now()))<6e5))return;const t0=Date.now(),st=store;
   const R=(bare||kopiSted()).filter(d=>{const S=dkS(d);return nå||key(stedTid(d))!==key(t0)&&Math.abs(t0-S.provd)>=(S.gaar?36e5:diskVent(S))}).map(d=>{const S=dkS(d);S.provd=t0;S.gaar=true;return{d,S,nr:++S.nr}});if(!R.length)return;
-  let galt=null;try{if(!await save())throw Error('EIO');const nye=R.map(r=>r.d).filter(d=>kopiSted().includes(d)&&!store.kopidisk?.includes(d));if(nye.length){store.kopidisk=[...(store.kopidisk||[]),...nye];if(!await save())throw Error('EIO')}}catch(e){galt=e}
+  let galt=null;const slag=nå?undefined:'kopi';try{if(!await save(slag))throw Error('EIO: save');const nye=R.map(r=>r.d).filter(d=>kopiSted().includes(d)&&!store.kopidisk?.includes(d));if(nye.length){store.kopidisk=[...(store.kopidisk||[]),...nye];if(!await save(slag))throw Error('EIO: save')}}catch(e){galt=e}
   await Promise.all(R.map(async({d,S,nr})=>{const min=()=>DK.get(d)===S&&S.nr===nr,gjelder=()=>min()&&store===st&&kopiSted().includes(d);
     try{if(galt)throw galt;if(!kan()||!gjelder())return;const glemt=diskGlemt(d);if(glemt)await desk.fs.writeFile('diskkopi:',d+'\n'+glemt).catch(()=>{});if(!kan()||!gjelder())return;
       // Rett før midnatt sies dagen, så filen ikke får navnet til neste dag.
@@ -167,7 +168,7 @@ async function hentFiler(F,d){
   if(erObj(P))try{await prFilKo;const a=await les('prestasjoner.json'),S={...O(P.spill)};for(const[id,x]of Object.entries(O(a.spill))){const y=S[id];if(!erObj(x))continue;if(!erObj(y)){S[id]=x;continue}const H=new Map([...A(y.h),...A(x.h)].filter(q=>Array.isArray(q)&&Number.isFinite(q[0])).map(q=>[q[0],q]));S[id]={...((+y.t||0)>(+x.t||0)?y:x),h:[...H.values()].sort((p,q)=>p[0]-q[0])}}
     await skriv('prestasjoner.json',{...P,...a,spill:S,sum:{...O(P.sum),...O(a.sum)}});PR=null;prLeser=false}catch(e){feil++;console.warn(e)}
   if(erObj(M))try{await mcFilKo;const a=await les('verdener.json'),V={...O(M.v)};for(const[id,x]of Object.entries(O(a.v)))if(!erObj(V[id])||(+x?.l||0)>=(+V[id].l||0))V[id]=x;await skriv('verdener.json',{...M,...a,t:Math.max(+a.t||0,+M.t||0),t0:Math.min(+a.t0||Infinity,+M.t0||Infinity)===Infinity?0:Math.min(+a.t0||Infinity,+M.t0||Infinity),mapper:{...O(M.mapper),...O(a.mapper)},borte:[...new Set([...A(M.borte),...A(a.borte)])],les:[...new Set([...A(M.les),...A(a.les)])].sort((p,q)=>p-q),v:V});MC=null;mcLaster=false}catch(e){feil++;console.warn(e)}
-  for(const n of new Set([...Object.values(O(d.bilder)),...Object.values(O(d.musbild)).map(x=>x?.f)])){const t=F[n];if(!/^spillbilde-\w+\.txt$/.test(n)||typeof t!=='string'||!/^data:image\/jpeg;base64,[\w+/]+=*$/.test(t))continue;try{let nå='';try{nå=await desk.fs.readFile(DIR+'/'+n,'utf8')}catch(e){if(!gone(e))throw e}if(!nå)await desk.fs.writeFile(DIR+'/'+n,t,'utf8')}catch(e){feil++;console.warn(e)}}
+  for(const n of new Set([...Object.values(O(d.bilder)),...Object.values(O(d.musbild)).map(x=>x?.f)])){const t=F[n];if(!/^spillbilde-\w+\.txt$/.test(n)||typeof t!=='string'||!/^data:image\/jpeg;base64,[\w+/]+=*$/.test(t))continue;try{let nå='';try{nå=await desk.fs.readFile(DIR+'/'+n,'utf8')}catch(e){if(!gone(e))throw e}if(!nå)await litenBytt(DIR+'/'+n,t)}catch(e){feil++;console.warn(e)}}
   if(Array.isArray(K)&&K.length)try{await desk.fs.writeFile('opptakhent:',JSON.stringify(K),'utf8')}catch(e){feil++;console.warn(e)}
   // Tallene fra opptakene, og hvor prosjektene ligger.
   if(own)for(const[n,k]of[['lest.json','lesthent:'],['aimapper.json','aimapperhent:']])if(erObj(F[n]))try{await desk.fs.writeFile(k,JSON.stringify(F[n]),'utf8')}catch(e){feil++;console.warn(e)}

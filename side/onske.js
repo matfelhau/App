@@ -41,7 +41,7 @@ async function slBytt(k,paa){
 }
 async function slHent(k,f){
   try{if(!await hentSteamliste(true))return;const n=slAntall(k);say(n?`${fl(n,'game')} from Steam in Coming soon.`:'Nothing there that isn’t out yet.')}
-  catch(e){store.steamliste=f;say(/STEAM: privat/.test(e.message)?'Nothing found, or your Steam profile is private.':/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}save();draw();
+  catch(e){store.steamliste=f;/* Nøkkelen er borte siden sist, og her finnes ikke noe felt å lime den inn i. */if(/STEAM: mangler/.test(e.message)&&page!=='innstillinger'){harNokkel=false;save();velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}say(/STEAM: privat/.test(e.message)?'Nothing found, or your Steam profile is private.':/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}save();draw();
 }
 const slValg=(row,sw)=>{const u=(k,av)=>slPaa(k)?`${fl(slAntall(k),'game')} not out yet${store.steamliste.t?'. Checked once a day':''}`:av;
   return[row('Your Steam wishlist',u('o','Games on it that aren’t out yet show up in Coming soon. MAYA never changes your wishlist'),sw('slo',slPaa('o')),'slo'),row('Games you follow on Steam',u('f','The ones that aren’t out yet show up in Coming soon'),sw('slf',slPaa('f')),'slf')]};

@@ -42,6 +42,7 @@ function gfNesteTall(S){
   return{ant,topp:rank(par)[0],K:[{x:0,N:venstre},{x:100,N:til}],B:venstre.flatMap(a=>til.map(c=>({fra:0,a:a.id,b:c.id,v:fra(a.id,c.id.slice(1)),f:a.f,av:gfValgt&&gfValgt!==a.id,paa:gfValgt===a.id})))};
 }
 /* ---------- Hver time som en rute ---------- */
+// Rutene er <data> og ikke <i>: regler som «:has(…) i» gir ellers stilen på alle rutene på nytt hver gang noe annet på siden endres, og det doblet tegnetiden.
 // En rute kommer hver gang et spill har fått en hel time til. Er det svært mange, står hver rute for flere timer.
 function gfTimer(S){
   const tot=add(S.map(x=>x.m))/60,st=[1,2,5,10,20,50].find(k=>tot/k<=3000)||100,C=new Map,R=[];for(const x of S){let c=C.get(x.n)||0;const nå=c+x.m;for(let g=(Math.floor(c/60/st)+1)*60*st;g<=nå;g+=60*st)R.push({n:x.n,t:x.s+(x.e-x.s)*(g-c)/x.m});C.set(x.n,nå)}
@@ -49,7 +50,7 @@ function gfTimer(S){
 }
 function gfTimerInn(S){
   const{R,st}=gfTimer(S),G=gfSpill(S),F=Object.fromEntries(G.L.map(g=>[g.id,g.f]));gfRuter=R;if(!R.length)return tomSide('clock','No whole hours yet','The first one shows up when you have played a game for an hour.');
-  const rute=r=>`<i data-gft="${r.nr/st-1}" style="--f:${F[G.for(r.n)]}"></i>`,felt=(t,L,iko='')=>`<div class="gzgtf"><h3>${iko}${esc(t)}<span class="m">${L.length*st} h</span></h3><div class="gzgtr">${L.map(rute).join('')}</div></div>`,del=(f,navn,sort)=>{const M=new Map;for(const r of R){const k=f(r);M.has(k)||M.set(k,[]);M.get(k).push(r)}return(sort?[...M].sort((a,b)=>a[0]-b[0]):[...M]).map(([k,L])=>felt(navn(k),L)).join('')};
+  const rute=r=>`<data data-gft="${r.nr/st-1}" style="--f:${F[G.for(r.n)]}"></data>`,felt=(t,L,iko='')=>`<div class="gzgtf"><h3>${iko}${esc(t)}<span class="m">${L.length*st} h</span></h3><div class="gzgtr">${L.map(rute).join('')}</div></div>`,del=(f,navn,sort)=>{const M=new Map;for(const r of R){const k=f(r);M.has(k)||M.set(k,[]);M.get(k).push(r)}return(sort?[...M].sort((a,b)=>a[0]-b[0]):[...M]).map(([k,L])=>felt(navn(k),L)).join('')};
   const inn=gfT==='g'?G.L.map(g=>{const L=R.filter(r=>G.for(r.n)===g.id);return L.length?felt(g.navn,L,g.ico):''}).join(''):gfT==='u'?del(r=>(new Date(r.t).getDay()+6)%7,k=>EDAG[k],1):gfT==='m'?del(r=>key(r.t).slice(0,7),k=>mNavn(k,true)):`<div class="gzgtr">${R.map(rute).join('')}</div>`;
   return`<div class="gzgtl">${G.L.map(g=>`<span><i style="background:${g.f}"></i>${esc(g.navn)}</span>`).join('')}${st>1?`<span class="m">One square is ${st} hours</span>`:''}</div><div class="gzgta" tabindex="0" role="group" aria-label="${fl(R.length*st,'hour')}. Use the arrow keys">${inn}</div>`;
 }

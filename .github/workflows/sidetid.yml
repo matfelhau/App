@@ -1,0 +1,35 @@
+name: Start og sider på Windows
+# Hvor lenge du venter på starten og på hver side, i denne utgaven og en eldre, om hverandre på samme maskin. Kjøres bare fra grenen til Spillbilder.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-9cgcj6']
+    paths: ['.github/workflows/sidetid.yml', 'program/sidetid-app-test.js']
+permissions:
+  contents: read
+concurrency: { group: "sidetid-${{ github.ref }}", cancel-in-progress: true }
+# 0.214.4
+env: { FOER: 35ae0e7ef }
+jobs:
+  maal:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { maskin: [1, 2, 3] } }
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - name: Mål
+        run: |
+          git worktree add -q --detach ../../foer "$FOER"
+          cp sidetid-app-test.js winhjelp.js ytelse-data.js ../../foer/program/; cp -r node_modules ../../foer/program/
+          F="$(cygpath -m "$RUNNER_TEMP")/maal.txt"
+          for r in 1 2; do
+            (cd ../../foer/program && SIDETID=0.214.4 node sidetid-app-test.js maal "$F")
+            SIDETID=nå node sidetid-app-test.js maal "$F"
+          done
+          node sidetid-app-test.js vis "$F"; echo '---'; cat "$F"

@@ -71,9 +71,10 @@ function spillKnapp(x,stor=false){
 }
 // Knappen på kortene: ett rundt tegn, alltid like stort og på samme plass, så ingenting flytter seg når du peker bortover en rad.
 const kortStand=x=>{const h=spillKnapp(x);return h.startsWith('<button')?'':h.replace(/<[^>]+>/g,'')};
+// data-eget: navnet for skjermlesere sier hvilket spill det er, og byttes ikke ut med tipset (tegning.js).
 function kortKnapp(x){
   const h=spillKnapp(x);if(!h.startsWith('<button'))return'';const t=h.replace(/<[^>]+>/g,''),k=/data-do="(\w+)"/.exec(h)[1],av=/^<button[^>]* disabled/.test(h),hva=k==='butikk'?t:av?`${t} ${visX(x)}`:/aria-label="([^"]*)"/.exec(h)?.[1]||esc(t);
-  return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
+  return`<button class="bt spb rund" data-eget data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
@@ -87,9 +88,9 @@ const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')
 function startSpill(x,e=x.v,nei){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`),true;
   if(!e.u&&kjorer(x))return say(`${visX(x)} is already running.`),false;if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return true;
-  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},false,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
+  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},true,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(lnFeil(visX(x),f,c[1].at(-1)));nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
@@ -138,10 +139,10 @@ function meny(V,X,Y){
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.querySelector('button')?.focus();
 }
 // En meny med spill å velge mellom. De ti første vises, og resten finnes med søk. Menyen har samme høyde mens du skriver.
-function menySok(V,hale,X,Y,hva='games'){
-  const slutt=hale.length?[null,...hale]:[];meny([...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
+function menySok(V,hale,X,Y,hva='games',foran=[]){
+  const slutt=hale.length?[null,...hale]:[];meny([...foran,...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
   m.style.width=m.offsetWidth+'px';m.style.minHeight=m.offsetHeight+'px';m.style.alignContent='start';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';const inn=l.querySelector('input');inn.focus({preventScroll:true});
-  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
+  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...(k?[]:foran),...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
   inn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();m.treff?.click()}};
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.

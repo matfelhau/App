@@ -69,6 +69,22 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),os=require(
  W(fremtid(1),før);
  const borte=require('./src/kopi.js')({path,crypto,DIR,DATA,HOME,state,fs:{promises:{...fs.promises,async rm(...a){await fs.promises.rm(...a);await fs.promises.rm(fil,{force:true})}}}});
  ok('melder ikke suksess når den nye filen forsvinner',await feil(()=>borte.SKRIV['diskkopi:'](mappe))!=='gikk bra'&&!fs.existsSync(fil));
+ // Disken svikter midt i. Feilene kastes fra fs, og en full disk legger igjen en halv fil, som i Windows.
+ {
+  const M=path.join(HOME,'Desktop','Svikt');fs.mkdirSync(M);valgt=M;await LES['kopimappe:']();
+  const E=k=>Object.assign(Error(k+': x'),{code:k}),idag=path.basename(fil),F=()=>fs.readdirSync(M).sort(),egen=i=>`MAYA 2026-01-0${i} ${state.inst}.json`;let P={};
+  const K=require('./src/kopi.js')({path,crypto,DIR,DATA,HOME,state,saveState(){},fs:{promises:new Proxy(fs.promises,{get:(o,k)=>P[k]||o[k]})}}),lag=()=>feil(()=>K.SKRIV['diskkopi:'](M));
+  for(let i=1;i<=6;i++)W(path.join(M,egen(i)),før);W(path.join(M,idag),før);const alle=F().join(),hele=()=>F().join()===alle&&F().every(n=>fs.readFileSync(path.join(M,n),'utf8')===før);
+  const skriver=(k,borte)=>({open:async(f,a)=>{const h=await fs.promises.open(f,a);return{writeFile:async t=>{await h.writeFile(t.slice(0,t.length/2));if(borte)fs.renameSync(M,M+'-ute');throw E(k)},sync:()=>h.sync(),close:()=>h.close()}}});
+  P=skriver('ENOSPC');ok('full disk midt i skrivingen: feilen sies, alle sju står som før, og ingen halv fil ligger igjen',/ENOSPC/.test(await lag())&&hele(),F());
+  P=skriver('EIO',true);const ut=await lag();P={};fs.renameSync(M+'-ute',M);ok('disken koblet fra midt i: feilen sies, og alle sju står',/EIO/.test(ut)&&F().filter(n=>!n.endsWith('.tmp')).every(n=>fs.readFileSync(path.join(M,n),'utf8')===før)&&F().filter(n=>!n.endsWith('.tmp')).join()===alle,[ut,F()]);
+  ok('koblet til igjen: ny kopi, og den halve er ryddet',await lag()==='gikk bra'&&F().join()===alle&&JSON.parse(fs.readFileSync(path.join(M,idag),'utf8'))._med.sum,F());
+  // Google Disk eller et annet program holder den eldste. Dagens kopi er likevel hel og på plass.
+  W(path.join(M,egen(7)),før);P={rm:async(f,o)=>{if(path.basename(f)===egen(1))throw E('EBUSY');return fs.promises.rm(f,o)}};const l=await lag();ok('den eldste er låst: dagens kopi er tatt, og det sier MAYA',l==='gikk bra'&&F().includes(egen(1)),l);P={};await lag();ok('og den ryddes neste gang',F().length===7&&!F().includes(egen(1)),F());
+  // Hele disken er borte, eller bare mappen
+  const w=path.win32,K2=r=>require('./src/kopi.js')({path:w,crypto,DIR:'C:\\M',DATA:'C:\\M\\app',HOME:'C:\\U',win32:true,env:{},disker:()=>[],state:{inst:'123456',kopimapper:['G:\\My Drive\\MAYA backup']},saveState(){},fs:{promises:{access:async p=>{if(!r.includes(p))throw E('ENOENT')}}}}),S2=r=>feil(()=>K2(r).SKRIV['diskkopi:']('G:\\My Drive\\MAYA backup'));
+  ok('disken mappen ligger på, er borte: ikke at mappen er borte',await S2([])==='ENOENT: disk'&&await S2(['G:\\'])==='ENOENT: folder',[await S2([]),await S2(['G:\\'])]);
+ }
  // Listen over klipp
  const klipp=DIR+'2',vid=R+'/Videos';fs.mkdirSync(vid+'/MAYA Clips/Valheim',{recursive:true});fs.writeFileSync(vid+'/MAYA Clips/Valheim/a.mp4','x');fs.writeFileSync(R+'/privat.mp4','x');const O=require('./src/opptak.js')({fs,path,crypto,DIR:klipp,HOME,win32:false,spawn(){},fetch(){},videoer:()=>vid,si(){},taster(){},ffmpeg:'/bin/false'}),x=(id,f,q={})=>({id,type:'klipp',n:'Valheim',s:1,l:5,b:9,spor:[],m:[],f,...q});
  const n=await O.SKRIV['opptakhent:'](JSON.stringify([x('aaaaaa',vid+'/MAYA Clips/Valheim/a.mp4',{navn:'Bossen',hold:1}),x('bbbbbb',R+'/privat.mp4'),x('cccccc',vid+'/MAYA Clips/../../privat.mp4'),x('dddddd',vid+'/MAYA Clips/Valheim/borte.mp4')])),L=J(klipp+'/opptak/liste.json');ok('klipp: bare det som finnes i MAYA sine mapper',n===1&&L.length===1&&L[0].navn==='Bossen'&&L[0].hold===1,L);ok('klipp: det som er der fra før, røres ikke',await O.SKRIV['opptakhent:'](JSON.stringify([x('aaaaaa',vid+'/MAYA Clips/Valheim/a.mp4',{navn:'Annet'})]))===0&&J(klipp+'/opptak/liste.json')[0].navn==='Bossen');

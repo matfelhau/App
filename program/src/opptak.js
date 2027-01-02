@@ -78,7 +78,7 @@ module.exports=d=>{
     husk=X=>{if(X.length)try{const I=new Set(X.flatMap(x=>[x.id,filnavn(x.f)]));skrivVekk([...lesVekk().filter(x=>!I.has(x.id)&&!I.has(filnavn(x.f))),...X.map(x=>({...x,vekk:Date.now()}))])}catch(e){logg('deleted list: '+e.message)}};
   const ledig=async m=>{while(!await finnes(m)){const o=path.dirname(m);if(o===m)break;m=o}const s=await P.statfs(m);return s.bavail*s.bsize},ledigNaa=d.ledig||ledig;
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam&&!S.kamAv,sek:sekFor(S),...(S.igjen?{igjen:S.igjen}:{})}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
-  const brudd=(kode,t)=>{bruddet=kode;logg(`ERROR ${kode} ${t||''}`);status()},
+  const brudd=(kode,t)=>{bruddet=kode;logg(`ERROR ${{BORTE:'DISK GONE',MAPPE:'FOLDER',LAGRE:'SAVE'}[kode]||kode} ${t||''}`);status()},
   // Etter en feil prøves ikke det samme spillet igjen med en gang.
     // Ble klokka på PC-en stilt tilbake, ligger tidspunktet lenger fram enn det noen gang settes. Da ventes det ikke.
     iVente=(t,maks)=>{const igjen=t-Date.now();return igjen>0&&igjen<=maks},
@@ -173,7 +173,7 @@ module.exports=d=>{
     if(!vil(x)||S?.exe===x.exe)return;if(S)await stopp('another game',S);if(verktoy==='feil'&&!klarer&&iVente(ventTil,18e5))return;try{await klar()}catch{return}hentIgjen()?.catch(e=>logg('restore: '+e.message));if(!vil(x))return;
     let l=await ledigNaa(utmappe()).catch(()=>-1);
     // Økter som ventet på å bli lest, kan være klare til å slettes nå. Ellers kunne en full disk stoppe opptakene for godt.
-    if(l>=0&&l<LUFT){await rydd().catch(e=>logg('cleanup: '+e.message));l=await ledigNaa(utmappe()).catch(()=>-1);if(S||!vil(x))return}if(l<0){const k=savnet.size?'BORTE':'MAPPE';return bruddet===k?undefined:brudd(k,'')}if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB ledig')};
+    if(l>=0&&l<LUFT){await rydd().catch(e=>logg('cleanup: '+e.message));l=await ledigNaa(utmappe()).catch(()=>-1);if(S||!vil(x))return}if(l<0){const k=savnet.size?'BORTE':'MAPPE';return bruddet===k?undefined:brudd(k,'')}if(l<LUFT){hvil(x);return brudd('DISK',Math.round(l/GB)+' GB free')};
     const m=path.join(arbeid(),Date.now().toString(36));iBruk.add(m);try{huskMappe(arbeid());await P.mkdir(m,{recursive:true})}catch(e){iBruk.delete(m);return brudd('MAPPE',e.message)}
     // Ble opptak slått av, eller et annet spill kom foran, mens dette ble gjort klart, begynner det ikke.
     if(!vil(x)){await borte(m);iBruk.delete(m);return}bruddet='';ryddet=0;const s=S={n:x.n,valg:x.valg,exe:x.exe,m,koder,deler:[],lyd:{},topp:{},vent:[],klipp:[],puls:Date.now(),merker:[],brudd:[],svart:0,okt:0,t0:0,laas:0,ferdig:[],hort:[],sang:x.sang,start:Date.now(),foran:Date.now(),klar(){if(modus(s)==='okt'&&!s.okt)s.okt=s.t0;d.taster()}};skrivOkt(s);s.hj=hjelper(s);s.hj.si('vindu',s.exe);/* Én om gangen. Er den forrige ikke ferdig, ses det bare etter om PC-en har sovet. */s.klokke=setInterval(()=>{if(s.pulser){if(!s.stopper)sov(s);return}s.pulser=true;puls(s).catch(e=>logg('heartbeat: '+e.message)).finally(()=>s.pulser=false)},5e3);status();

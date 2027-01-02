@@ -19,7 +19,7 @@ const bruBanner=b=>b.d.slag==='gear'?null:bruDrakt(bruNavnet(b.d.hvem)+' | '+b.k
 const bruSlutt=b=>Date.parse(b.d.slutt+'T08:59:00+09:00');
 function bruData(n){
   const L=gkL.filter(e=>e.spill===BRUSPILL);if(!L.length)return null;setTimeout(bruHent);const siste=type=>{const M=new Map;for(const e of L)if(e.type===type&&!(M.get(e.k)?.kl>e.kl))M.set(e.k,e);return M},M=new Map,en=t=>{const navn=bruNavnet(t);return M.get(navn)||M.set(navn,{navn,sist:0,drakter:[]}).get(navn)};
-  for(const e of L)if(['eier','karakter','stats'].includes(e.type)){const x=en(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl};x.sist=Math.max(x.sist,e.kl)}
+  for(const e of L)if(['eier','karakter','stats'].includes(e.type)){const x=en(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl,fra:kabgFra(e)};x.sist=Math.max(x.sist,e.kl)}
   const av=new Map;for(const e of L)if(e.type==='draktav'&&typeof e.d.hvem==='string'){const l=gkLik(e.k);(av.get(l)||av.set(l,new Set).get(l)).add(bruNavnet(e.d.hvem))}
   // Finnes knappen for å heve drakten, eller står det Owned på banneret, har du den. Det første sier også hvor langt den er hevet.
   const D=new Map;for(const e of[...siste('drakteier').values(),...siste('drakt').values()].filter(e=>e.type==='drakt'||e.d.har===1).sort((a,b)=>a.kl-b.kl)){const d=bruDrakt(e.k,av),k=d.hvem+'|'+gkLik(d.navn),f=D.get(k);D.set(k,{...f,...d,...(Number.isInteger(e.d.pluss)?{pluss:e.d.pluss}:{}),...(e.d.sp>0?{sp:e.d.sp}:{}),kl:e.kl})}
@@ -31,7 +31,7 @@ function bruData(n){
 const bruPluss=d=>Number.isInteger(d.pluss)?'+'+d.pluss:'',bruIkon=(d,n)=>gkBilde({id:d.id,navn:d.navn,element:d.element},n);
 const BRUSTATS=[['hp','HP'],['atk','ATK'],['matk','Magic ATK'],['krit','CRIT Rate',1],['kritskade','CRIT DMG',1],['def','DEF',1],['mres','Magic Resist',1],['eres','Property Resist',1]];
 function bruKarakter(x,n){
-  const G=[],s=x.stats,kamp=[x.karakter,x.stats].filter(y=>y?.kamp>0).sort((a,b)=>b.kl-a.kl)[0]?.kamp,R=[...(x.niva?[{id:'niva',navn:'Level',v:x.niva,f:'tall'}]:[]),...(kamp?[{id:'kamp',navn:'Combat Power',v:kamp,f:'tall'}]:[]),...(s?BRUSTATS.filter(([f])=>Number.isFinite(s[f])).map(([f,navn,pst])=>({id:f,navn,v:s[f],f:pst?'pst2':'tall',...(s.utstyr?.[f]>0?{naar:{tekst:`+${nf(s.utstyr[f],pst?1:0)}${pst?'%':''} from gear`}}:{})})):[])];
+  const G=[],s=x.stats,kamp=[x.karakter,x.stats].filter(y=>y?.kamp>0).sort((a,b)=>b.kl-a.kl)[0]?.kamp,R=[...(x.niva?[{id:'niva',navn:'Level',v:x.niva,f:'tall',rett:x.karakter?.niva===x.niva?kabgRett(x.karakter,'niva',x.niva):null}]:[]),...(kamp?[{id:'kamp',navn:'Combat Power',v:kamp,f:'tall'}]:[]),...(s?BRUSTATS.filter(([f])=>Number.isFinite(s[f])).map(([f,navn,pst])=>({id:f,navn,v:s[f],f:pst?'pst2':'tall',rett:kabgRett(s,f,s[f]),...(s.utstyr?.[f]>0?{naar:{tekst:`+${nf(s.utstyr[f],pst?1:0)}${pst?'%':''} from gear`}}:{})})):[])];
   if(R.length)G.push({id:'naa',navn:'Stats',stor:true,kilde:svFra(x.karakter,x.stats),rader:R});
   if(x.drakter.length)G.push({id:'drakter',navn:'Costumes',rader:[],bilder:x.drakter.map(d=>({navn:d.navn,bilde:bruIkon(d),v:d.pluss??null,f:v=>'+'+v,under:d.sp?`${d.sp} SP`:''}))});
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Rarity',x.stj?x.stj+' stars':''],['Exclusive gear',x.utstyr],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi])=>({navn,verdi})),grupper:G};

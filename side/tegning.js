@@ -18,7 +18,7 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 let tegnSist;
 function tegnEkstra(){
   const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o),oktKortet(b.o)].join()].join():null;
+  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
 }
 // Til dataene er lest første gang, står bare rammen og tittelen. Ellers viser hver start «First day of tracking» og null minutter i nesten ett sekund.
 const lesInn=()=>(own||location.protocol==='app:')&&!demo&&!loaded&&!feilet;
@@ -46,7 +46,7 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
     settArtister();settAlbum();omEtter();
   }
   gmsLinjer();lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
-  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(tvSent){tvSent=false;tvPlass()}hpEtter();if(f){const L=[...document.querySelectorAll('#main '+f)];(L[fNr]&&!L[fNr].closest('[inert]')?L[fNr]:L.find(e=>!e.closest('[inert]')))?.focus({preventScroll:true})}if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
+  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;if(e.dataset.eget===undefined)e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(tvSent){tvSent=false;tvPlass()}hpEtter();if(f){const L=[...document.querySelectorAll('#main '+f)];(L[fNr]&&!L[fNr].closest('[inert]')?L[fNr]:L.find(e=>!e.closest('[inert]')))?.focus({preventScroll:true})}if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
 // Det som går også når siden ikke tegnes: varslene, kursene og reglene i Game Market, og det som logges.
@@ -55,5 +55,6 @@ function tegnRolig(){/* Leses før noe endres, ellers må nettleseren regne ut h
 // Siden tegnes på nytt mens noe snurrer eller pulserer, og da begynner animasjonen forfra. Alle som går i ring, følger derfor den samme klokka, så en ny sirkel fortsetter der den gamle var.
 const evigTakt=()=>{for(const a of document.getAnimations())if(a.startTime!==0&&a.playState==='running'&&a.effect?.getTiming().iterations===Infinity)a.startTime=0};
 // Listen over bevegelser kan bare leses når stilen til hele siden er regnet ut. Derfor én gang per bilde på skjermen, ikke for hver ting som settes inn. Med 250 skjermbilder ble den regnet ut 17 ganger på rad.
-let evigVent=0;const evigSnart=()=>{evigVent||=requestAnimationFrame(()=>{evigVent=0;evigTakt()})};
-new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigTakt);
+// Den første i et bilde leses med en gang, ellers starter en sirkel som tegnes rett før bildet vises, forfra i ett bilde.
+let evigVent=0,evigMer=false;const evigSnart=()=>{if(evigVent){evigMer=true;return}evigTakt();evigVent=requestAnimationFrame(()=>{evigVent=0;if(evigMer){evigMer=false;evigTakt()}})};
+new MutationObserver(M=>{if(M.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))evigSnart()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('animationstart',evigSnart);
