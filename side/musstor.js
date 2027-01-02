@@ -80,7 +80,7 @@ function psRegn(l){
   for(const c of C.values()){
     if(c.c<2)continue;const M=E.get(c.k),etter=M&&[...M].filter(q=>q[0]!=='før').sort((a,b)=>b[1]-a[1])[0],naer=M?add([...M.values()]):0,g=sjFor(c.x.ar)[0],ar=AR.get(c.x.ar)||0,sj=g&&SJ.get(g)||0;
     const poeng=3*naer/Math.sqrt(c.c*3+9)+2.2*ar/n+1.4*sj/n+Math.log(c.c)/6;if(!naer&&!ar&&!sj)continue;
-    ut.push({...c,p:poeng,r:etter&&etter[1]>1?0:ar?1:sj?2:3,hv:etter&&etter[1]>1?['Often after ',navn.get(etter[0])]:ar?['Same artist','']:sj?[sjNavn(g),'']:['Heard together with these','']});
+    ut.push({...c,n:naer,p:poeng,r:etter&&etter[1]>1?0:ar?1:sj?2:3,hv:etter&&etter[1]>1?['Often after ',navn.get(etter[0])]:ar?['Same artist','']:sj?[sjNavn(g),'']:['Heard together with these','']});
   }
   ut.sort((a,b)=>a.r-b.r||b.p-a.p||b.c-a.c);psH=[P,id,ut.slice(0,60)];return psH[2];
 }

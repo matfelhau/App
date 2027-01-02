@@ -23,7 +23,7 @@ async()=>{const p=await apne({lytt:LYTT,days:rekke('2026-11-01','2026-12-31',k=>
   await p.click('[data-do=abalt]');ok('Show all time beholder søket',await p.e("return[msPer,abQ,document.querySelectorAll('.abn a').length].join()")==='alt,lav sol,1');
   await p.e("msPer='mnd';msBak=0");ok('ingen treff noe sted er som før',await ab('zzz')==='|No artists fit',await ab('zzz'));
   // Grafen for året
-  const graf=()=>p.e("msPer='aar';msBak=0;muFane='muover';abQ='';draw();return[...document.querySelectorAll('.mqg h2')].map(e=>e.textContent)[0]||''");
+  const graf=()=>p.e("msPer='aar';msBak=0;muFane='muover';abQ='';draw();return document.querySelector('.mqg svg')?msPunkter(msPeriode())[0].k.length===7?'Hours a month':'Hours a day':''");
   await p.e("muFane='muover';draw()");const g1=await graf();ok('én dag inn i året er det ingen graf',g1==='',g1);
   await p.e("for(let i=2;i<21;i++)store.days['2027-01-'+p2(i)]={a:{},h:Array(24).fill(0),ai:[],ly:[i%2,3600,190]};__NU=+new Date('2027-01-20T12:00:00+01:00');lyNr++");
   ok('20. januar: dag for dag',await graf()==='Hours a day',await graf());if(mappe)await p.screenshot({path:mappe+'/aar.png'});

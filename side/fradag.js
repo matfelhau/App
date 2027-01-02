@@ -10,6 +10,7 @@ const fdgTittel=k=>!k?'From today':k===1?'From yesterday':k<7?`From ${ukedag(k)}
 function fradagDel(){
   if(!own)return'';oqLes();const nr=sbNr;hentSkjerm().then(()=>{if(sbNr!==nr&&SB?.length&&page==='oversikt')soft()});
   const k=dagK(),L=fdgListe(k).slice(0,4);if(!L.length)return'';
-  return`<section class="fdgd">${hdr(fdgTittel(k),'','<a class="bt" href="#clips">Open Clips</a>')}<div class="fdgr">${L.map(x=>{const b=x.type==='bilde',T=x.navn||(b?'Screenshot':'Clip'),u=`${x.n==='Other'?'':dlrNavn(x.n)+', '}${klok(x.s)}`;
-    return`<div><button class="oqb" ${b?`data-do="sbapne" data-sb="${esc(x.id)}"`:`data-do="oqvis" data-oq="${esc(x.id)}"`} data-id="${esc(x.id)}" aria-label="${b?'Open':'Watch'} ${esc(T)}, ${esc(u)}"><i>${ic(b?x.q.sky?'globe':'image':'video')}</i>${b?'':`<em class="fdgp">${ic('play')}</em><span>${oqLen(x.l)}</span>`}</button><b class="el" title="${esc(T)}">${esc(T)}</b><span class="m el" title="${esc(u)}">${esc(u)}</span></div>`}).join('')}</div></section>`;
+  // Uten eget navn er det spillet som står, ikke «Screenshot» på hvert bilde.
+  return`<section class="fdgd">${hdr(fdgTittel(k),'','<a class="bt" href="#clips">Open Clips</a>')}<div class="fdgr">${L.map(x=>{const b=x.type==='bilde',sp=x.n==='Other'?'':dlrNavn(x.n),slag=b?'Screenshot':'Clip',T=x.navn||sp||slag,u=`${x.navn&&sp?sp+', ':''}${klok(x.s)}`;
+    return`<div><button class="oqb" ${b?`data-do="sbapne" data-sb="${esc(x.id)}"`:`data-do="oqvis" data-oq="${esc(x.id)}"`} data-id="${esc(x.id)}" aria-label="${b?'Open':'Watch'} ${T===slag?'':slag.toLowerCase()+', '}${esc(T)}, ${esc(u)}"><i>${ic(b?x.q.sky?'globe':'image':'video')}</i>${b?'':`<em class="fdgp">${ic('play')}</em><span>${oqLen(x.l)}</span>`}</button><b class="el" title="${esc(T)}">${esc(T)}</b><span class="m el" title="${esc(u)}">${esc(u)}</span></div>`}).join('')}</div></section>`;
 }

@@ -19,10 +19,10 @@ function utflogg(nå=Date.now()){
   // Ukene i Fantasy gjøres opp her, for ingen side gjør det mens den er lagt bort. Litt etter midnatt, så minuttene fra søndag er kommet.
   if(fDag(store.fantasy?.uke)&&store.fantasy.uke<mandag(nå-GAP))fantasy();
   if(l&&!has(store.ligpar||{},i)){(store.ligpar||={})[i]=ulPar(l.lag.filter(n=>catOf(n)!==HIDE),i);dirty=true}
-  const v=playing()?.n||'',R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+x.s)),pris:null}:ulMin;
+  const v=playing()?.n||'',R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+osmSiste(x))),pris:null}:ulMin;
   if(!ny){
     if(l&&m.uke===l.uke)R.forEach((n,p)=>{const f=m.R.indexOf(n);if(f>p||f<0&&R.length>1&&p<R.length-1)ulLegg(nå,'l',n,p+1,f+1)});
-    for(const x of F){const id=x.n+'|'+x.s;if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,visMin(x.m),visMin(N.best));
+    for(const x of F){const id=x.n+'|'+osmSiste(x);if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,visMin(x.m),visMin(N.best));
       if(m.pris?.n===x.n){const p=m.pris.etter,f=m.pris.p;if(p!==undefined&&Math.abs(p-f)>2)ulLegg(x.e,'p',x.n,p,f)}}
   }
   // Prisen regnes bare ut når du begynner og når du slutter, aldri mens du spiller. En ny økt i samme spill innen ti minutter er den samme økta.

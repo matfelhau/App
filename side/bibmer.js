@@ -1,6 +1,6 @@
 /* Fire valg fra Mathias 2.1.2027 (natt-300): Finished på Up next (bi-ferdig), opptak og ledig plass på veggen (bi-disk), filteret på øktene (bi-oktfilter) og versjon for versjon på History (bi-versjon). Settes inn foran start.js av build.py. */
 /* ---------- Finished nederst på Up next ---------- */
-const BMRKORT=8;let bmrAlle=false;
+const BMRKORT=4;let bmrAlle=false;
 function bmrFerdig(){
   const A=synligFerdig().sort((a,b)=>b.d.localeCompare(a.d));if(!A.length)return'';const B=bibliotek(),X=(bmrAlle?A:A.slice(0,BMRKORT)).map(f=>({...medNavn(f.n,B),f}));for(const x of X)VIST.set(x.id,x);
   return`<section id="bmrferdig">${hdr('Finished','',`<div class="ctl">${A.length>BMRKORT?`<button class="bt" data-do="bmralle">${bmrAlle?'Show fewer':`Show all ${nf(A.length)}`}</button>`:''}<button class="bt" data-do="ferdig" data-id="">${ic('check')}Mark a game</button></div>`)}<div class="bmrfk">${X.map(x=>`<button data-do="ferdigside" data-id="${esc(x.f.id)}">${fsBilde(x.f,x)}<span><span><b>${esc(x.f.n)}</b><span class="m">${fsNaar(x.f.d)}${x.f.m>=1?`, ${fsT(x.f.m)}`:''}</span></span>${x.f.k?`<span class="bmrk"><b>${x.f.k}</b> of 10</span>`:''}</span></button>`).join('')}</div></section>`;

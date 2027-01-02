@@ -144,7 +144,7 @@ const ALSBILDE={
 };
 // Games er to ruter bred, de andre én. Den siste i hver rad fyller det som er igjen, så det aldri blir et hull når et område mangler.
 function alsAlt1(){
-  const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return tomSide('chart-column','No numbers yet','They show up here as you use your PC.');
+  const O=Object.keys(ALSNAVN).filter(o=>alsForside(o)),B=O.filter(o=>o!=='maya');if(!O.length)return`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC.')}</section>`;
   const R=[];let r=[],n=0;for(const o of B){const b=o==='games'?2:1;if(n+b>3){R.push(r);r=[];n=0}r.push([o,b]);n+=b}if(r.length)R.push(r);
   for(const x of R)x.at(-1)[1]+=3-add(x.map(y=>y[1]));
   return`<div class="alsA"><div>${R.map(x=>x.map(([o,b],i)=>`<section data-alsb="${o}" class="als-${o}${i===x.length-1?' ytterst':''}" style="--b:${b}">${ALSBILDE[o](alsForside(o))}${alsSe(o)}</section>`).join('')).join('')}${O.includes('maya')?`<section data-alsb="maya" class="als-maya">${ALSBILDE.maya(alsForside('maya'))}${alsSe('maya')}</section>`:''}</div></div>`;
@@ -157,7 +157,8 @@ const alsSpillet=()=>{const{o,v}=alsHer();if(o!=='games'||!v)return'';const x=al
 function alsSide(){
   const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
   const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
-  return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1(),alsSpillet()||'Stats'];
+  const inn=her?alsOmrade(her,v,u):alsAlt1(),tom=!her&&inn.startsWith('<section>');
+  return['Stats','',(O.length&&!tom?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),inn,alsSpillet()||'Stats'];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
 // Listen til venstre står der du rullet den når siden tegnes på nytt, også når du går til en annen underside eller et annet spill i den. Kommer du utenfra, er det valgte midt i listen.
@@ -173,6 +174,8 @@ function alsSynlig(n,a,b=a){
 function alsStaa(){
   const t=alsTrykk;alsTrykk=null;const n=t&&t.h===location.hash&&page==='stats'&&document.querySelector('.alsv');if(!n)return;const a=[...n.querySelectorAll('a')].filter(e=>e.hash===t.h),e=(t.spill?a[0]:a.at(-1));if(!e)return;const M=$('main'),bred=getComputedStyle(n).position==='sticky';
   if(bred&&t.m)M.scrollTop=Math.min(t.m,n.parentElement.getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop);
+  // Er siden så kort at toppen står fast, ville starten av den ligget skjult under den.
+  toppFast();if(M.classList.contains('stt'))M.scrollTop=0;
   const r=e.getBoundingClientRect();n.scrollTop+=r.top-t.y;if(!bred)n.scrollLeft+=r.left-t.x;alsSynlig(n,e,t.spill?e.nextElementSibling?.matches('.sttun')?e.nextElementSibling:e:e);alsRulle=[location.hash,n.scrollLeft,n.scrollTop];
 }
 let alsLyser=null;

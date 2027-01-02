@@ -11,7 +11,7 @@ const bilde=(p,n)=>process.env.BILDER?p.screenshot({path:process.env.BILDER+'/'+
 const farge=(p,h)=>p.$$eval(`.col[data-t="${h}"] p i`,E=>E.map(e=>[e.style.background,Math.round(e.offsetHeight/e.closest('.col').offsetHeight*60)])),leg=p=>p.locator('.dsyl span').allTextContents().then(a=>a.map(x=>x.replace(/[\u00a0\u202f]/g,' ')));
 const A={Alfa:{c:'Spill'},Beta:{c:'Spill'},Koder:{c:'Lage'},Nett:{c:'Nett'},Video:{c:'Video'},Prat:{c:'Prat'},Musikken:{c:'Musikk'},Claude:{c:'AI'}};
 // I dag: 18 til 21.20. Seks typer, så de to minste skal bli Other. To økter i Alfa tett på hverandre, og en på to minutter.
-const D0=()=>{const d=data({[dag(0)]:{Alfa:52,Koder:40,Nett:30,Video:20,Prat:9,Claude:49},[dag(3)]:{Nett:150}},{apps:A,sess:[S('Alfa',dag(0),'20:00',40),S('Alfa',dag(0),'20:46',2),S('Alfa',dag(0),'21:00',10)]});
+const D0=()=>{const d=data({[dag(0)]:{Alfa:52,Koder:40,Nett:30,Video:20,Prat:9,Claude:49},[dag(3)]:{Nett:150}},{samle:0,apps:A,sess:[S('Alfa',dag(0),'20:00',40),S('Alfa',dag(0),'20:46',2),S('Alfa',dag(0),'21:00',10)]});
  const x=d.days[dag(0)];x.h=T({18:60,19:60,20:60,21:20});x.t={Koder:T({18:40}),Nett:T({18:20,19:10}),Video:T({19:20}),Prat:T({19:9}),Claude:T({19:21,20:18,21:10}),Alfa:T({20:42,21:10})};x.f={Koder:[64800,67200],Nett:[67200,69000],Video:[69000,70200],Prat:[70200,70740],Claude:[70740,72000],Alfa:[72000,74400,74760,74880,75600,76200]};x.s=64800;d.days[dag(3)].h=T({10:60,11:60,12:30});return d};
 await Promise.all([
 async()=>{ // Søylene

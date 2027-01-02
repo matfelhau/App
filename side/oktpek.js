@@ -27,7 +27,7 @@ function kveldBoks(k){
 // Det samme på streken, i den åpne dagen og på siden for økta.
 function oktValg(x){
   const na=pagar(x),n=vis(x.n),her=page==='okt',G=valgteS.length===1&&valgteS[0]===x.n,vis1=v=>()=>{velgSpill(v);if(page==='okter')draw();else{UDO.ukokt(key(x.s));velgSpill(v);ukeBare(key(x.s))}};
-  return[...(her?[]:[['arrow-right','Open session',()=>eoGaa(x)]]),...startValg(medNavn(x.n)).filter(v=>v[0]==='play'),null,['tag',x.k?'Change tag':'Add tag',()=>MERKDO.merkvelg(oktId(x))],...(na?[]:[['clock','Change when it ended',()=>oktRett(x)],['scissors','Split session',()=>eoDelVindu(x)]]),...(!na&&eoNabo(x)?[['link','Join again',()=>eoSlaaSammen(x)]]:[]),['sliders',G?'Show all games':'Show only '+n,vis1(G?'':x.n)],['gamepad-2','Open game page',()=>{location.hash=sideAdr(x.n)}],null,['trash-2','Delete session',()=>oktSlett(x)]];
+  return[...(her?[]:[['arrow-right','Open session',()=>eoGaa(x)]]),...startValg(medNavn(x.n)).filter(v=>v[0]==='play'),null,['tag',x.k?'Change tag':'Add tag',()=>MERKDO.merkvelg(oktId(x))],...(na?[]:[['clock','Change when it ended',()=>oktRett(x)],['scissors','Split session',()=>eoDelVindu(x)]]),...(x.j?[['scissors',`Split into ${x.j.length} parts`,()=>osmSplitt(x)]]:[]),...(!na&&eoNabo(x)?[['link','Join again',()=>eoSlaaSammen(x)]]:[]),['sliders',G?'Show all games':'Show only '+n,vis1(G?'':x.n)],['gamepad-2','Open game page',()=>{location.hash=sideAdr(x.n)}],null,['trash-2','Delete session',()=>oktSlett(x)]];
 }
 // Fra siden for økta går du til dagen, der Undo står.
 function oktTilDagen(x,f){if(page==='okter'){f();return}UDO.ukokt(key(x.s));addEventListener('hashchange',f,{once:true})}

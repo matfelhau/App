@@ -48,13 +48,13 @@ async function svBNte(k,id,s,navn){
   try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}return false;
 }
 // Bildene gjøres klare når MAYA starter og når et opptak er lest, så de står der når du åpner siden.
-function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent();svIkoner()}
+function svForut(){if(!own||demo||!loaded)return;setTimeout(smkSe);for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent();svIkoner()}
 // Ikonene til filtrene, våpen, talenter og relics også: delene regnes ut én gang, og da melder hvert ikon seg selv. De hentes bare én gang, og aldri mens et spill er foran.
 function svIkoner(){
   for(const[n,D]of gkM)if(D)for(const x of D.P){for(const[f,v]of[['element',x.element],['vaapen',x.vtype],['arc',x.art]])if(v)tkVerdier(n,f,[v]);for(const g of[x.vaapen,x.talenter,x.artifakter].some(Boolean)?gkKarakter(x,n).grupper:[])if(g.eget)g.eget()}
   if(svM)for(const x of svM.P){const F=svF[x.id];if(F){tkVerdier(svM.n,'element',[F[1]].filter(Boolean));tkVerdier(svM.n,'path',[F[2]].filter(Boolean))}for(const g of kabgGrupper(x))if(g.eget)g.eget();kabgUtSr(x.bygg)?.lys()}
 }
-const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(['stats','spill','events','gacha','utenom','uka','kveld'].includes(page))soft()};
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(['stats','spill','events','gacha','utenom','uka','kveld','okter'].includes(page))soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.
@@ -245,7 +245,7 @@ const svTegnVelg=s=>{if(typeof alsM==='object')alsM.t=0;draw();document.querySel
 const svForrige=(D,k)=>{const b=svBoss(k);return b&&D.K.find(x=>x.s<k.s&&svBoss(x)?.id===b.id)};
 const svVelgKn=()=>svVelg?`<button class="bt" data-do="svvelg" data-id="av">Cancel</button><button class="bt bk" data-do="svvelg" data-id="ja"${svVelg.A.length<2?' disabled':''}>Compare</button>`:'<button class="bt" data-do="svvelg" data-id="paa">Compare</button>';
 const SVKDO={svvelg:v=>{if(v==='ja'){if(svVelg?.A.length===2)location.hash=sttAdr(alsHer().v,'fights','compare',svVelg.A.join('~')).slice(1);return}svVelg=v==='paa'?{A:[],f:false}:null;svTegnVelg(`[data-do=svvelg][data-id="${v==='paa'?'av':'paa'}"]`)},
-  svplukk:id=>{const D=svM,V=svVelg;if(!D||!V)return;if(V.A.includes(id)){V.A=V.A.filter(x=>x!==id);V.f=false}else if(!V.A.length){const k=D.K.find(k=>svKampId(k)===id),f=k&&svForrige(D,k);V.A=f?[id,svKampId(f)]:[id];V.f=!!f}else{V.A=[V.A[0],id];V.f=false}svTegnVelg(`button[data-do=svplukk][data-id="${CSS.escape(id)}"]`)},
+  svplukk:id=>{const D=svM,V=svVelg;if(!D||!V)return;if(V.f&&id===V.A[1])V.f=false;/* Det første trykket på forslaget godtar det. */else if(V.A.includes(id)){V.A=V.A.filter(x=>x!==id);V.f=false}else if(!V.A.length){const k=D.K.find(k=>svKampId(k)===id),f=k&&svForrige(D,k);V.A=f?[id,svKampId(f)]:[id];V.f=!!f}else{V.A=[V.A[0],id];V.f=false}svTegnVelg(`button[data-do=svplukk][data-id="${CSS.escape(id)}"]`)},
   // Et slag uten navn: svaret lagres som de andre rettelsene, og den samme teksten kjennes igjen neste gang.
   svslag:async x=>{const[id,t,hvem,...r]=x.split('|'),navn=r.join('|'),nr=`k|slag|${t}`;try{await desk.fs.writeFile('lestkontrollrett:',JSON.stringify({id,nr,v:hvem+'|'+navn}));const foer=svUten();await svLes();const n=foer-svUten();undone=async()=>{try{await desk.fs.writeFile('lestkontrollangre:',JSON.stringify({id,nr}));await svLes()}catch(e){say('Couldn’t undo it: '+grunn(e))}};say(n>1?`${navn}. MAYA knew ${n-1} more.`:navn,true)}catch(e){say('Couldn’t save it: '+grunn(e))}},
   svslagmer:x=>{const a=svUkjent(x),r=trykket.getBoundingClientRect();if(!a)return;meny(svSlagFolk(a).flatMap(id=>[svFolk(id),...(svNavnS[id]||[]).map(([n,t])=>[`<span class="tkik sttan1">${svBilde(id,20)}</span>`,n,()=>SVKDO.svslag(`${x}|${id}|${n}`)])]),r.left,r.bottom+6)}};

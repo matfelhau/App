@@ -3,7 +3,7 @@
 // evgN er spillet som er valgt. evgSkj er spillet du skjulte nettopp: det står igjen, uten navn, til du velger et annet, så bryteren kan slås av igjen der du slo den på.
 let evgN='',evgSkj='',evgQ='';
 const EVGSOK=12,evgLik=(L,n)=>(L||[]).some(x=>likt(x)===likt(n));
-const evgSpill=()=>{const S=skjulteNavn(),T=new Map;return Object.keys(store.apps).filter(n=>catOf(n)==='Spill'&&(n===evgSkj||!S.has(likt(n))&&!S.has(likt(navnEkte(n))))).sort((a,b)=>{for(const n of[a,b])if(!T.has(n))T.set(n,maaltPaa(n));return T.get(b)-T.get(a)||vis(a).localeCompare(vis(b))})};
+const evgSpill=()=>{const S=skjulteNavn(),T=maaltAlle(),m=n=>(T.get(n)||0)+foer(n);return Object.keys(store.apps).filter(n=>catOf(n)==='Spill'&&(n===evgSkj||!S.has(likt(n))&&!S.has(likt(navnEkte(n))))).sort((a,b)=>m(b)-m(a)||vis(a).localeCompare(vis(b)))};
 const evgHvem=(L=evgSpill())=>L.includes(evgN)?evgN:L[0]||'';
 const evgLesPaa=n=>!evgLik(oq().ikkeles,n);
 // Spillene tallene leses i, er de samme som Daily run regner med.

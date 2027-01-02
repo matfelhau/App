@@ -93,6 +93,9 @@ const ID=c=>c.repeat(22);
   {const T1=TID,S1=S;await vent(450);TID={...TID,vent:60,kald:60,igjen:20};S=lag();M={s:'ingen'};V.length=0;gaa([['En','A']]);await vent(400);t('kom den ikke i gang, vises Spotify',st().s==='trykk'&&V.join()==='husk,vis',[st().s,V]);
    V.length=0;gaa([['En','A']]);await vent(20);S.SKRIV['sangko:']('');t('stopper du, legges det ned',V.join()==='husk,minimer',V);V.length=0;gaa([['En','A']]);await vent(20);gaa([['Finnes ikke','A']]);await vent(60);t('et nytt trykk som ikke fører fram, slipper det også',V[0]==='husk'&&V.at(-1)==='minimer',V);
    TID=T1;S=S1}
+  // Midt i en liste får en treg Spotify lengre tid, så musikken ikke stopper. Kommer sangen aldri, sier MAYA fra.
+  {const T1=TID,S1=S;await vent(450);TID={...TID,vent:60,igjen:20,sen:400};S=lag();M={s:'ingen'};gaa([['En','A'],['To','A'],['Tre','A']]);await vent(20);spill('En','A',0,5);await vent(20);spill('En','A',4.9,5);await vent(300);const s=st();spill('To','A',0,5);await vent(20);t('neste sang kommer sent, og lista går videre',s.s==='aapnet'&&s.i===1&&st().s==='spiller'&&st().i===1&&S.paa(),[s,st()]);
+   spill('To','A',4.9,5);await vent(700);t('kommer den aldri, sier MAYA fra',st().s==='trykk'&&!S.paa(),st());TID=T1;S=S1}
   // Et nytt startforsøk tar over også når det går tilbake til samme sang.
   {let avvis,m=null;const åpnet=[],trykk=[],q=sangko({fs,path,ARTDIR:path.join(DIR,'bytte'),tekst:x=>x,spiller:()=>false,mus:()=>m,apne:async u=>{åpnet.push(u)},trykk:k=>{if(['play','pause'].includes(k))trykk.push(k)},nettJson:()=>new Promise((_,nei)=>avvis=nei),tid:{...TID,igjen:300}});
    const styr=q.SKRIV['sangkostyr:'],start=q.SKRIV['sangko:'],status=()=>JSON.parse(q.LES['sangko:']()),a=['A','Artist'],b=['B','Artist','',0,ID('b')];
@@ -285,6 +288,12 @@ const ID=c=>c.repeat(22);
     await paa({i:0});opp(1,0);q.styr('sh 1');q.styr('sh 0');t('shuffle av og på: ikke to ganger',kø()==='2'&&nx()==='1,3',q.st());
     await paa({i:2,re:'List'});t('repeat: neste runde vises',nx()==='3,0,1',nx());ned(2,0);r=await rest(5);t('og kan flyttes',r==='1,3,0,2,1',r);
     await paa({i:2,etter:[['Spor6','K',''],['Spor7','K','']]});ned(2,0);t('sangene etter lista også',nx()==='7,3,6',nx());r=await rest();t('og de spilles slik',r==='7,3,6,slutt',r);
+    {const e=()=>q.st().nx.map(x=>x[3]?1:0).join('');await paa({i:0,etter:[['Spor6','K',''],['Spor7','K','']]});t('de som kommer etter lista, er merket',nx()==='1,2,3,6,7'&&e()==='00011',q.st());
+     ned(3,0);t('dratt opp blant dem fra lista, hører den til der',nx()==='6,1,2,3,7'&&e()==='00001',[nx(),e()]);ned(1,4);t('og en fra lista kan dras ned',nx()==='6,2,3,7,1'&&e()==='00011',[nx(),e()]);
+     t('av: bare lista igjen',q.styr('etter []')&&nx()==='6,2,3',nx());t('på igjen med nye',q.styr('etter '+JSON.stringify([['Spor5','K',''],['Spor7','K','']]))&&nx()==='6,2,3,5,7',nx());r=await rest();t('og de spilles',r==='6,2,3,5,7,slutt',r);
+     await paa({i:2,etter:[['Spor6','K',''],['Spor7','K','']]});ned(2,1);q.styr('re List');t('aldri når gjenta er på',nx()==='3,0,1,2'||nx()==='3,0,1',nx());q.styr('re None');t('tilbake når gjenta er av',nx()==='3,7,6'||nx()==='3,6,7',nx());
+     await paa({i:0,etter:[['Spor6','K',''],['Spor7','K','']]});for(const c of['nei','etter','etter 5'])t('tull i kommandoen: '+c,(()=>{try{return q.styr(c)!==true}catch{return true}})()&&nx()==='1,2,3,6,7',nx());
+     await paa({i:0,etter:[['Spor6','K','']]},[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3].map(x=>x));const s1=q.st();t('lang liste: de tolv første, og så dem etter',s1.nx.length===13&&s1.gjemt===3&&s1.nx[12][3]===1&&s1.nx[12][0]==='Spor6',s1);}
     await paa({i:0});t('har lista gått videre, eller er plassen borte, skjer ingenting',!opp(0,0,'Spor3\nK')&&!fl({flytt:9,til:0,n:'Spor3\nK'})&&!fl({flytt:'nei',til:0})&&!fl({flytt:0,til:-1,n:'Spor1\nK'})&&!fl({flytt:0,til:0,ko:1,n:'Spor1\nK'})&&nx()==='1,2,3'&&kø()===''&&q.Å.length>f);
     // Tilfeldige flyttinger mot den enkle utregningen: to lister med navn
     let galt='';for(let g=0;g<60&&!galt;g++){await paa({i:g%4,re:g%3?'None':'List',sh:g%5===0&&g%3!==0,...(g%2?{etter:[['Spor6','K','']]}:{})});inn(4,5);let K=kø().split(',').filter(Boolean),N=nx().split(',').filter(Boolean);

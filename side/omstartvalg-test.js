@@ -64,10 +64,11 @@ const enkle={
 for(const [k,L] of Object.entries(enkle))valg(k,L);
 for(const [k,t] of m.feltSlag){
   if(t==='ja')valg(k,['kalvanlig','lyttav','moslutt','sbuten','snarny'].includes(k)?[true]:[true,false]);
-  if(t==='tall'&&!enkle[k])valg(k,[1]);
+  if(t==='tall'&&!enkle[k])valg(k,k==='samle'?[0,15,30,60]:[1]);
 }
 for(const k of 'alltid egne festet fold gratisnei gratissett hentet hide ikkespor ko korden kskjul mesterSett menyrekke naaNei skjulte spurt steam topp varselav aistille butikkerAv'.split(' '))prøv({[k]:[navn]});
 prøv({slippnei:['123']});
+prøv({fastuke:{'3|alfa':{n:navn,d:3,s:dag,m:90,kl:1200,f:{[dag]:''}}}});prøv({rpreise:{'2027-01-01|2027-01-03':[dag]}});prøv({rpreise:{'2027-01-01|2027-01-03':[]}});prøv({aisakc:{'eier/lager#12':['c0123456789ab']}});prøv({sptype:{'892970':'Adventure'}});
 for(const k of ['slettdisk','kopidisk'])prøv({[k]:['D:']});
 for(const k of ['pausedag','rekkepause'])prøv({[k]:[dag]});
 for(const k of ['fra','til'])for(const t of m.TIMER24)for(const paa of [true,false])

@@ -4,12 +4,17 @@ const GHRADER=3,GHKORT={v:'New version',e:'Event'},ghMaal=new Map;
 const ghPaa=()=>page==='spill'&&grafLest().hend;
 // Hvor bred en tekst er med skriften i boksen. Skriften kan komme etter første tegning, så den er med i nøkkelen.
 function ghBredde(t){const k=t+document.fonts.check('500 13px Geist');if(!ghMaal.has(k)){const c=document.createElement('canvas').getContext('2d');c.font='500 13px Geist,sans-serif';ghMaal.set(k,Math.ceil(c.measureText(t).width)+1)}return ghMaal.get(k)}
+// Versjonene MAYA ikke har datoen på selv. Har den hentet en med samme nummer, eller en som kom i de samme dagene, gjelder den.
+function ghFaste(n,V){
+  const s=!demo&&gachaInfo(n)?.[0];if(!s||!has(GHVERS,s))return[];
+  return GHVERS[s].map(([d,v,navn])=>({i:'',y:'v',n:/^\d/.test(v)?'Version '+v:v,navn,a:+from(d)+36e6,b:null,fast:true})).filter(x=>!V.some(y=>y.n===x.n||Math.abs(y.a-x.a)<5*864e5));
+}
 // Alt som var i gang mens du spilte spillet i denne perioden, det viktigste først: versjoner før event, og det som er nytt i perioden før det som begynte før den.
 function ghFinn(B,f){
   const[a,b]=gtSpenn(B),fra=+dayAt(a),til=+dayAt(b-1),nå=Date.now(),kjent=new Set(gqOrden()),sett=new Set,L=[];
   rank(group(a,b,f,'a')).forEach(([n,m],j)=>{
-    const k=evlKilde(n);if(m<1||!k||sett.has(k)||skjultSpill(n)||catOf(n)===HIDE||!kjent.has(n))return;sett.add(k);
-    const R=demo?EVLPROVE(n):evlL().filter(x=>x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),V=R.filter(x=>x.y==='v').sort((p,q)=>p.a-q.a);
+    const k=evlKilde(n)||has(GHVERS,gachaInfo(n)?.[0]||'')&&gachaInfo(n)[0];if(m<1||!k||sett.has(k)||skjultSpill(n)||catOf(n)===HIDE||!kjent.has(n))return;sett.add(k);
+    const R=demo?EVLPROVE(n):evlL().filter(x=>x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),H=R.filter(x=>x.y==='v'),V=[...H,...ghFaste(n,H)].sort((p,q)=>p.a-q.a);
     // En versjon varer til den neste begynner, også når nyheten om den ikke sa når den var over.
     V.forEach((v,i)=>{const e=V[i+1]?.a;if(e&&!(v.b<e&&v.b))v.b=e});
     for(const x of[...V,...R.filter(x=>x.y==='e')])if(x.a<til&&x.a<=nå&&(!x.b||x.b>fra))L.push({...x,g:n,j,før:x.a<fra});
@@ -33,6 +38,7 @@ function ghNavn(x){
 }
 function ghStripe(B,D,f){
   if(!ghPaa()||!B.length||B.at(-1).no||gtFire(B,D))return'';const R=ghLinjer(B,D,f);if(!R.length)return'';
-  return`<div class="ghl" role="group" aria-label="New versions and events">${R.map(r=>`<div>${r.sort((p,q)=>p.v-q.v).map(({x,v,h})=>`<button class="ghb" data-do="ghapne" data-id="${esc(x.i)}" style="left:${v.toFixed(2)}%;width:calc(${(h-v).toFixed(2)}% - ${h<99.99?2:0}px);--q:${spillfarge(x.g)}" aria-label="${esc(`${vis(x.g)}, ${x.n}, ${ghNaar(x)}`)}" data-tip="${esc(`${x.n}\n\u0001${x.g}\t${ghNaar(x)}`)}"><span>${ico(x.g)}${ghNavn(x)}</span></button>`).join('')}</div>`).join('')}</div>`;
+  // De faste versjonene finnes ikke på Events, så de kan pekes på, men ikke åpnes.
+  return`<div class="ghl" role="group" aria-label="New versions and events">${R.map(r=>`<div>${r.sort((p,q)=>p.v-q.v).map(({x,v,h})=>{const t=x.navn?`${x.n}, ${x.navn}`:x.n,e=x.fast?'div':'button';return`<${e} class="ghb" ${x.fast?'role="img" tabindex="0"':`data-do="ghapne" data-id="${esc(x.i)}"`} style="left:${v.toFixed(2)}%;width:calc(${(h-v).toFixed(2)}% - ${h<99.99?2:0}px);--q:${spillfarge(x.g)}" aria-label="${esc(`${vis(x.g)}, ${t}, ${ghNaar(x)}`)}" data-tip="${esc(`${t}\n\u0001${x.g}\t${ghNaar(x)}`)}"><span>${ico(x.g)}${ghNavn(x)}</span></${e}>`}).join('')}</div>`).join('')}</div>`;
 }
 const GHDO={ghend:()=>{grafLagre({hend:!grafLest().hend});draw()},ghapne:i=>{tip.hidden=true;evlVist=i;evlVis('event'+i)}};

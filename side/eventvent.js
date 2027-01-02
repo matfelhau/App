@@ -11,11 +11,13 @@ function evvListe(){
 const evvPaa=(x,navn)=>{const l=gkLik(navn);return gkLik(x.n)===l||x.n.split(/, | and /).some(t=>gkLik(t)===l)};
 // Stjernen foran navnet i tidslinjen.
 const evvStjerne=x=>{if(x.y!=='b'||x.b&&x.b<=Date.now())return'';const s=evvSpill(x.g);return Object.values(evvHar()).some(v=>v[0]===s&&evvPaa(x,v[1]))?`<i class="evvst" role="img" aria-label="Waiting for">${ic('star')}</i>`:''};
+// Venter du ikke på noen, har siden ingen egen linje for det. Da ligger det i Add øverst.
+const evvKan=()=>own&&!demo,evvLegg=id=>{const k=document.querySelector('[data-do=evvlegg]').getBoundingClientRect();meny([['calendar-days','Event',()=>gqEvent(id)],['star','Character to wait for',evvNy]],k.right-190,k.bottom+6);$('smeny').style.left=Math.max(8,k.right-$('smeny').offsetWidth)+'px'};
 function evvDel(){
-  if(!own||demo)return'';const L=evvListe(),til=L.length?`<button class="evvny" data-do="evvny">${ic('plus')}Add</button>`:`<button class="bt liten" data-do="evvny">${ic('plus')}Add</button>`;
+  const L=evvKan()?evvListe():[],til=`<button class="evvny" data-do="evvny">${ic('plus')}Add</button>`;if(!L.length)return'';
   // De med en dato først, så den som kommer snarest, er lengst til venstre.
   L.sort((p,q)=>(p.x?p.x.a:9e15)-(q.x?q.x.a:9e15));
-  return`<section class="evv${L.length?'':' evvtom'}"><h2>Waiting for</h2>${L.length?`<div class="evvl">${L.map(({i,n,navn,x})=>{const id=evlKar(n,navn),inn=`${evlFj({navn,id:id&&svB[id]?id:''},SVLAG)}<span><b>${esc(navn)}</b><small>${x?x.a>Date.now()?'From '+evlD(x.a):x.b?'Until '+evlSlutt(x):'Out now':'No date yet'}</small></span>`;return`<div class="evvk${x?' evvd':''}">${x?`<button class="evvkn" data-do="evvgaa" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" aria-label="${esc(navn)}, ${esc(vis(n))}" data-tip="${esc(vis(n))}">${inn}</button>`:`<div class="evvkn" tabindex="0" data-tip="${esc(vis(n))}">${inn}</div>`}<button class="evvx" data-do="evvbort" data-id="${esc(i)}" aria-label="Stop waiting for ${esc(navn)}">${ic('x')}</button></div>`}).join('')}${til}</div>`:til}</section>`;
+  return`<section class="evv"><h2>Waiting for</h2><div class="evvl">${L.map(({i,n,navn,x})=>{const id=evlKar(n,navn),inn=`${evlFj({navn,id:id&&svB[id]?id:''},SVLAG)}<span><b>${esc(navn)}</b><small>${x?x.a>Date.now()?'From '+evlD(x.a):x.b?'Until '+evlSlutt(x):'Out now':'No date yet'}</small></span>`;return`<div class="evvk${x?' evvd':''}">${x?`<button class="evvkn" data-do="evvgaa" data-id="${esc(x.i)}" aria-pressed="${evlValgt===x.i}" aria-label="${esc(navn)}, ${esc(vis(n))}" data-tip="${esc(vis(n))}">${inn}</button>`:`<div class="evvkn" tabindex="0" data-tip="${esc(vis(n))}">${inn}</div>`}<button class="evvx" data-do="evvbort" data-id="${esc(i)}" aria-label="Stop waiting for ${esc(navn)}">${ic('x')}</button></div>`}).join('')}${til}</div></section>`;
 }
 const evvSett=(i,v)=>{const o=store.evdato||={t:{},l:[],f:{}},V={...o.v};if(v)V[i]=v;else delete V[i];if(Object.keys(V).length)o.v=V;else delete o.v};
 // Navnene MAYA alt kjenner i spillet: fra opptakene dine og fra bannerne i nyhetene.
@@ -48,4 +50,4 @@ function evvVarsle(){
 setInterval(evvVarsle,6e4);
 // Ligger banneret bak «3 more», folder spillet seg ut.
 const evvGaa=i=>{const x=evlFinn(i);if(!x)return;if(evlValgt===i)return EVPAN.veksle(i);evlFram(i);if(!$('evlt')?.querySelector(EVPAN.o.rad(i))&&!evlAlt.has(x.g)){evlAlt.add(x.g);evlSett='';draw()}};
-Object.assign(EVLDO,{evvny:evvNy,evvbort:evvBort,evvgaa:evvGaa});
+Object.assign(EVLDO,{evvlegg:evvLegg,evvny:evvNy,evvbort:evvBort,evvgaa:evvGaa});
