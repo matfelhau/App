@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:50:46Z",
+ "updated": "2027-01-02T07:51:36Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "Gathering the next update this afternoon",
-   "updated": "2027-01-02T07:29:46Z",
+   "doing": "A small fix so clips reach the cloud is being checked on Windows",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "Packing 0.216.0",
+   "version": "0.215.1",
    "log": [
+    [
+     "waiting",
+     "Gathering the next update this afternoon",
+     "2027-01-02T07:29:46Z"
+    ],
     [
      "idle",
      "0.215.0 is out",
@@ -53,11 +60,6 @@
      "working",
      "Testing 0.214.6 on Windows, and merging the last fixes into 0.215.0",
      "2027-01-02T03:08:24Z"
-    ],
-    [
-     "working",
-     "All approved parts are merged, now checking every number in MAYA",
-     "2027-01-02T02:43:29Z"
     ]
    ]
   },
@@ -65,9 +67,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "24 small ideas are with Test. Building the next 24 now.",
-   "updated": "2027-01-02T07:12:37Z",
+   "doing": "Building the next ideas from round two, and fixing what the code review found",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "Sessions that join by themselves",
    "log": [
+    [
+     "working",
+     "24 small ideas are with Test. Building the next 24 now.",
+     "2027-01-02T07:12:37Z"
+    ],
     [
      "working",
      "23 suggestions are being tested. Building the next 24 you said yes to",
@@ -112,11 +120,6 @@
      "waiting",
      "Round three is with Test: Events dates, Gacha, dialogs and speed",
      "2027-01-01T23:29:46Z"
-    ],
-    [
-     "working",
-     "Merging updates to Events, Gacha and messages",
-     "2027-01-01T22:52:28Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -213,9 +216,15 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "working",
-   "doing": "Reading the answers to round 4",
-   "updated": "2027-01-02T07:44:02Z",
+   "doing": "Drawing four cleaner designs for good substats",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "The page for round five",
    "log": [
+    [
+     "working",
+     "Reading the answers to round 4",
+     "2027-01-02T07:44:02Z"
+    ],
     [
      "waiting",
      "29 new suggestions are ready for answers",
@@ -260,11 +269,6 @@
      "working",
      "Reading the answers and drawing new suggestions",
      "2027-01-02T02:29:21Z"
-    ],
-    [
-     "waiting",
-     "135 suggestions are ready to answer",
-     "2027-01-02T01:57:56Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -391,11 +395,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Running every Windows test for 0.216.0, and fixing five tests for 0.217.0",
-   "updated": "2027-01-02T06:51:40Z",
-   "next": "The rest of round two",
-   "version": "0.216.0",
+   "doing": "Finishing round two for Cards, Achievements and Arcade",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "The new World that travels into space",
    "log": [
+    [
+     "working",
+     "Running every Windows test for 0.216.0, and fixing five tests for 0.217.0",
+     "2027-01-02T06:51:40Z"
+    ],
     [
      "working",
      "Testing 0.216.0 together, and sorting the Progress board by page",
@@ -440,11 +448,6 @@
      "working",
      "Improving Game Market, and adding what each game has earned",
      "2027-01-01T18:51:10Z"
-    ],
-    [
-     "working",
-     "Making Game Market quicker to use and checking that the coins add up",
-     "2027-01-01T17:51:22Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -454,9 +457,15 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Starting the third round for games, Gacha and search",
-   "updated": "2027-01-02T06:34:21Z",
+   "doing": "Testing all 23 choices from round three together",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "Handing them over for testing",
    "log": [
+    [
+     "working",
+     "Starting the third round for games, Gacha and search",
+     "2027-01-02T06:34:21Z"
+    ],
     [
      "working",
      "Testing a mature mark and filter for Library",
@@ -501,11 +510,6 @@
      "waiting",
      "The game pages are with Test for 0.215.0",
      "2027-01-02T02:32:02Z"
-    ],
-    [
-     "working",
-     "Looking at the game pages in narrow windows and with long names",
-     "2027-01-02T01:36:07Z"
     ]
    ]
   },
@@ -513,10 +517,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing round two on Windows, building pauses in recordings",
-   "updated": "2027-01-02T07:23:14Z",
-   "next": "Sessions that belong together as one",
+   "doing": "Fixing what the code review found, and reading several recordings at once",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "The big ones from round three",
    "log": [
+    [
+     "working",
+     "Testing round two on Windows, building pauses in recordings",
+     "2027-01-02T07:23:14Z"
+    ],
     [
      "working",
      "Going through the tests for round two, and building round three",
@@ -561,11 +570,6 @@
      "idle",
      "The first nine chosen ideas are ready for testing",
      "2027-01-02T02:50:16Z"
-    ],
-    [
-     "working",
-     "Building the first nine chosen ideas for Clips, Stats and the check page",
-     "2027-01-02T02:34:07Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -573,10 +577,16 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "AI page and Torn additions are built and waiting for the final check",
-   "updated": "2027-01-02T07:44:54Z",
+   "status": "working",
+   "doing": "Building three ideas from round three, starting with a jump to the next chat waiting for you",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "The rest of rounds three and four",
    "log": [
+    [
+     "waiting",
+     "AI page and Torn additions are built and waiting for the final check",
+     "2027-01-02T07:44:54Z"
+    ],
     [
      "working",
      "Testing the AI chat beside the page, and building voice messages to an AI",
@@ -621,11 +631,6 @@
      "working",
      "Running all page tests after a small fix",
      "2027-01-02T02:27:41Z"
-    ],
-    [
-     "working",
-     "Checking that AI data survives a power cut",
-     "2027-01-02T02:03:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -694,9 +699,15 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Checking the new music features on Windows",
-   "updated": "2027-01-02T07:18:22Z",
+   "doing": "Building five ideas for the small window",
+   "updated": "2027-01-02T07:51:33Z",
+   "next": "Gacha events without scrolling",
    "log": [
+    [
+     "working",
+     "Checking the new music features on Windows",
+     "2027-01-02T07:18:22Z"
+    ],
     [
      "working",
      "Building search by a line you remember",
@@ -741,11 +752,6 @@
      "working",
      "Building six chosen improvements for Music and the world passport",
      "2027-01-02T02:40:02Z"
-    ],
-    [
-     "working",
-     "Testing Music, dictation and Cards on Windows, and fixing small faults",
-     "2027-01-02T02:17:26Z"
     ]
    ]
   },
