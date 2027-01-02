@@ -45,7 +45,7 @@ function sokFlytt(d){askNaa();if(!hits.length)return;sokI=(sokI+d+hits.length+(s
 function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sokI};$('q').value='';sokGml='\0';$('q').focus();sokStort(true)}
 function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;sokHusket='';find();$('q').focus()}
 // Det som bare regnes én gang, gjøres klart rett etter at søket er åpnet, litt om gangen, så den første bokstaven ikke må vente på det.
-let sokVarmT=0;const SOKVARM=[()=>sosAlle(),()=>artTreff(()=>false),()=>SOKSIDER(),()=>sokInnst()],sokVarm=(i=0)=>{clearTimeout(sokVarmT);if(i<SOKVARM.length&&!playing())sokVarmT=setTimeout(()=>{if(!$('sf').classList.contains('stor'))return;medBuf(SOKVARM[i]);sokVarm(i+1)},i?15:60)};
+let sokVarmT=0;const SOKVARM=[()=>sosAlle(),()=>artTreff(()=>false),()=>SOKSIDER(),()=>sokInnst(),...salVarm],sokVarm=(i=0)=>{clearTimeout(sokVarmT);if(i<SOKVARM.length&&!playing())sokVarmT=setTimeout(()=>{if(!$('sf').classList.contains('stor'))return;medBuf(SOKVARM[i]);sokVarm(i+1)},i?15:60)};
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
 // Teksten i feltet er kort når feltet er smalt, så den aldri klippes.
 const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;smkType='';sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);

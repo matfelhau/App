@@ -57,7 +57,7 @@ function sknTreff(m,q){
 }
 /* ---------- Rekkefølgen ---------- */
 // Karakterer og klipp står etter spill og programmer, og foran sangene. Heter en sang akkurat det du skrev, går den foran klippene.
-const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...(sang?[]:['Clips'])]};
+const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...SALFORAN,...(sang?[]:['Clips'])]};
 // Er det du skrev hele navnet på en artist, og ingen sang heter det, står artisten øverst.
 const sosArtHel=(n,M)=>{if(!n||M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n)))return null;artTreff(()=>false);return artSum[1].find(x=>sosNorm(x.n)===n)||null};
 const sosArtSpill=x=>()=>{const n=sosNorm(x.k||x.n),S=sosAlle().S.filter(r=>sosNorm(r.a)===n||sosNorm(r.a)===sosNorm(x.n)).slice(0,50);if(!lstKan()||!S.length)return say('Songs start from the app on your PC.');lstSpill(S.map(r=>[r.t,r.a,r.al,0]))};

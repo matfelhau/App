@@ -30,14 +30,15 @@ function smkDag(n,uke){
 }
 /* ---------- Hele dagen: klippene, sangene, AI og tiden på PC-en under spillene ---------- */
 // k er dagen, m minuttene med spill, S øktene og G spillene med minutter. Det som er tomt den dagen, er ikke med.
+const smkMus=k=>{muFane='muhist';hiQ='';hiKal='';hiDag=k===hiSiste()?'':k;gaaTil('musikk')()},smkAi=k=>{aiFane='aitid';aiValgt='';zoom=null;peri={fra:k,til:k};gaaTil('ai')()},smkPc=k=>{DO.pcdagen(k);if(page==='pc-tid')dispatchEvent(new Event('hashchange'));else location.hash='pc-tid'};
 function smkDagen(k,m,S,G,okter){
   const H=[],d=dagerSiden(k);if(own&&!OQL&&!demo)oqLes().then(()=>{if(OQL&&q0())smkNytt()},()=>{});const syn=oqSkjult(),V=(OQL||[]).filter(x=>syn(x)&&key(x.s)===k).sort((a,b)=>a.s-b.s),K=V.filter(x=>x.type==='klipp'),vist=(K.length?K:V).slice(0,3),tid=S.length?`${klok(S.reduce((a,s)=>Math.min(a,s.s),Infinity))} to ${klokE(S.reduce((a,s)=>s.e>a.e?s:a))}`:'',klipp=K.length?fl(K.length,'clip'):V.length?fl(V.length,'recording'):'',tilKlipp=()=>smkTilKlipp(k);
   if(S.length)H.push(svRad('history','Sessions',okter,tid));const g=G[0]&&medNavn(G[0][0]);
   if(H.length&&g)H[0][4]={knapp:'Open the day',titt:()=>{VIST.set(g.id,g);soktF=[['history','Open the day',okter],...(K.length?[['play',K.length===1?'Play the clip':'Play the first clip',()=>oqVis(K[0].id)]]:[])];return`${spillPynt(g)}<div class="sktb"><b class="el">${esc(vis(G[0][0]))}</b><p class="m">${tid}</p>${sktTall([[dur(m),'played'],...(K.length?[[nf(K.length),K.length===1?'clip':'clips']]:[])])}${sktKnapper()}</div>`}};
   if(V.length)H.push(svRad('video','Clips',tilKlipp,klipp));
-  const P=msInni({a:k,b:k}),T=msSum(P),n=T.S.length,A=T.A[0];if(n)H.push(svRad('music','Music',()=>{muFane='muhist';hiQ='';hiKal='';hiDag=k===hiSiste()?'':k;gaaTil('musikk')()},`${fl(n,'song')}${T.A.length>1?`, most ${A.n}`:''}`));
-  const O=aiOkter(d,d),ai=iDagAi(k);if(O.length)H.push(svRad('sparkles','AI',()=>{aiFane='aitid';aiValgt='';zoom=null;peri={fra:k,til:k};gaaTil('ai')()},`${fl(O.length,'chat')}${ai>=1?`, ${dur(ai)}`:''}`));
-  const pc=mins(d);if(pc>=1)H.push(svRad('monitor','On the PC',()=>{DO.pcdagen(k);if(page==='pc-tid')dispatchEvent(new Event('hashchange'));else location.hash='pc-tid'},dur(pc)));
+  const P=msInni({a:k,b:k}),T=msSum(P),n=T.S.length,A=T.A[0];if(n)H.push(svRad('music','Music',()=>smkMus(k),`${fl(n,'song')}${T.A.length>1?`, most ${A.n}`:''}`));
+  const O=aiOkter(d,d),ai=iDagAi(k);if(O.length)H.push(svRad('sparkles','AI',()=>smkAi(k),`${fl(O.length,'chat')}${ai>=1?`, ${dur(ai)}`:''}`));
+  const pc=mins(d);if(pc>=1)H.push(svRad('monitor','On the PC',()=>smkPc(k),dur(pc)));
   return{H,fig:vist.length?`<div class="smkk">${vist.map(x=>`<button type="button" data-oq="${esc(x.id)}" data-smkk="${esc(x.id)}" aria-label="Play ${esc(x.navn||clNavn(x.n))}, ${klok(x.s)}"><i>${ic('video')}</i><em>${sklLen(x)}</em></button>`).join('')}</div>`:''};
 }
 // Clips på den dagen: så mange rader som trengs, hentes fram, og siden ruller dit.
