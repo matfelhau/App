@@ -105,16 +105,18 @@ module.exports=d=>{
     try{for(let q;!(q=await innen(Promise.resolve(les.next()))).done;){av();const b=q.value;await w.write(b);har+=b.length;const p=Math.floor(har/n*100);if(!stopp&&p!==pst){pst=Math.min(99,p);status()}}}catch(e){Promise.resolve(les.return?.()).catch(()=>{});await w.close();if(stopp)await borte(z);throw e}await w.close();
     if(await sum(z)!==u.zip){await borte(z);throw Error('SUM')}await P.mkdir(mappe,{recursive:true});await(d.pakkUt||((z,m)=>kjor(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-xf',z,'-C',m,'--strip-components','2','*/bin/ffmpeg.exe'],6e4)))(z,mappe);await borte(z);if(await sum(ut)!==u.exe){await borte(ut);throw Error('SUM')}av()};
   const kanKode=(x,k,o)=>kjor(x,['-hide_banner','-v','error','-f','lavfi','-i','testsrc2=s=1280x720:r=30','-frames:v','20','-vf','format=nv12','-c:v',k,'-b:v','4M','-f','null',NULLUT],2e4,o);
+  // Virusvernet holder ofte på en exe rett etter at den er kjørt. Da ventes det til den er fri.
+  const flyttExe=async(fra,til,ms=d.laasVent??3e4)=>{const frist=performance.now()+ms;for(;;)try{return await P.rename(fra,til)}catch(e){if(!['EBUSY','EPERM','EACCES'].includes(e.code)||performance.now()>frist)throw e;await new Promise(r=>setTimeout(r,250))}};
   // Byttet til en ny utgave. Den gamle blir liggende til den nye har tatt opp et spill i over ett minutt.
   const nyttVerktoy={navn:'ffmpeg',stille:true,nett:true,finn:()=>!d.ffmpeg&&V.paa&&verktoy==='klar'&&utg==='gml'&&!S&&neiFF()!==ny.v?[{for:ny.v,v:1,vis:{n:'FFmpeg',s:0}}]:[],
-    async kjor(j,{stopp}){const m=path.join(VERK,'neste'),x=path.join(m,'ffmpeg.exe'),nei=t=>{logg(`FFmpeg ${ny.v} is not used on this PC: ${t}`);return P.writeFile(NEIFF,ny.v)};
+    async kjor(j,{stopp}){const m=path.join(VERK,'neste'),x=path.join(m,'ffmpeg.exe'),klarX=path.join(VERK,'ffmpeg-neste.exe'),nei=t=>{logg(`FFmpeg ${ny.v} is not used on this PC: ${t}`);return P.writeFile(NEIFF,ny.v)};
       try{if(await ledigNaa(VERK)<GB)throw Error('DISK');logg(`getting FFmpeg ${ny.v}`);await hentFF(ny,m,stopp);
         try{await kanKode(x,koder,{stopp});if(win32)await kjor(x,['-hide_banner','-v','error','-f','lavfi','-i','testsrc2=d=1','-filter_complex','gfxcapture=window_exe=MAYA-no-such-window','-f','null',NULLUT],2e4,{stopp}).catch(e=>{if(/No such filter|Option not found/i.test(e.message))throw Error('no window capture')})}catch(e){if(stopp.aborted)throw e;return await nei(`${koder}: ${e.message}`)}
-        if(stopp.aborted||S)throw Error('AVBRUTT');await borte(GMLEXE);await P.rename(exe,GMLEXE);try{await P.rename(x,exe)}catch(e){await P.rename(GMLEXE,exe);throw e}utg='ny';logg(`FFmpeg ${ny.v} is in use`)}
-      finally{await P.rm(m,{recursive:true,force:true}).catch(()=>{})}}};
+        /* Den nye må være fri før den gamle flyttes, så MAYA aldri står uten. */await flyttExe(x,klarX);await borte(GMLEXE);if(stopp.aborted||S)throw Error('AVBRUTT');await flyttExe(exe,GMLEXE,5e3);try{await flyttExe(klarX,exe,5e3)}catch(e){await flyttExe(GMLEXE,exe);throw e}utg='ny';logg(`FFmpeg ${ny.v} is in use`)}
+      finally{await borte(klarX).catch(()=>{});await P.rm(m,{recursive:true,force:true}).catch(()=>{})}}};
   // Klarer ikke den nye å ta opp et spill, tas den gamle i bruk igjen med en gang, og den nye prøves ikke mer.
   let darlig=0;const provd=async(k,D)=>{if(utg!=='ny'||!await finnes(GMLEXE))return;if(D.t0&&performance.now()-D.start>6e4){darlig=0;return borte(GMLEXE)}if(D.t0||!k||++darlig<2)return;
-    darlig=0;try{await P.rename(exe,path.join(VERK,'ffmpeg-bad.exe'));await P.rename(GMLEXE,exe);utg='gml';await P.writeFile(NEIFF,ny.v);logg(`FFmpeg ${ny.v} could not record, using the old one again`)}catch(e){logg('FFmpeg: '+e.message)}};
+    darlig=0;try{await flyttExe(exe,path.join(VERK,'ffmpeg-bad.exe'));await flyttExe(GMLEXE,exe);utg='gml';await P.writeFile(NEIFF,ny.v);logg(`FFmpeg ${ny.v} could not record, using the old one again`)}catch(e){logg('FFmpeg: '+e.message)}};
   nyttVerktoy.provd=provd;
   let sjekket=false;const godkjent=async()=>!!d.ffmpeg||verktoy==='klar'||sjekket||(sjekket=await kjent());
   let klarer=null,uheldig=0,ventTil=0;const klar=()=>klarer||=(async()=>{
