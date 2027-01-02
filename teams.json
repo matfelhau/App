@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:39:31Z",
+ "updated": "2027-01-02T12:40:31Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying Claude in the cloud and the new music pages",
-   "updated": "2027-01-02T12:23:07Z",
-   "next": "The whole round on 0.218.0",
+   "doing": "Looking through every page of 0.218.0 in four widths",
+   "updated": "2027-01-02T12:40:30Z",
+   "next": "0.218.0 on Windows when it is packed",
    "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Trying Claude in the cloud and the new music pages",
+     "2027-01-02T12:23:07Z"
+    ],
     [
      "idle",
      "0.217.0 passed every test",
@@ -177,11 +182,6 @@
      "working",
      "Testing new things in Clips, Stats and Overview",
      "2027-01-02T08:52:28Z"
-    ],
-    [
-     "working",
-     "Testing new things in Arcade, Cards and Achievements",
-     "2027-01-02T08:05:06Z"
     ]
    ]
   },
