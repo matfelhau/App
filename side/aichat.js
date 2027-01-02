@@ -1,7 +1,7 @@
 /* Skrive til en økt fra AI-siden, og svare ja eller nei når den spør. Tegnet av Team Idé (skisser/ai-siden-2, bilde 5). Settes inn foran start.js av build.py.
    Selve sendingen ligger i program/src/aichat.js. MAYA sender bare det du skriver eller trykker på. Teksten ligger bare i minnet, for de siste 20 øktene du har åpnet, og lagres aldri. */
 // aiOmstart: chatter som var i gang da MAYA lukket seg, {id: når}.
-let aiOmstart={},acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acTid=0,acHook='',acVist='[[],[]]',acSist=0,acAlle='',acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
+let aiOmstart={},acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acHook='',acVist='[[],[]]',acSist=0,acAlle='',acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
 const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gang
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
