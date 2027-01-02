@@ -12,14 +12,14 @@ function skHusk(r){const D=SKD.get(r),v=D.L.length<150?D:{...D,L:[...D.L.filter(
 function skSist(r){if(SKD.has(r)||skSett.has(r)||!own||demo)return;skSett.set(r,'');const v=sistTa('saker:'+r);if(Array.isArray(v?.L)){SKD.set(r,skRen(v));skGml.add(r)}}
 // Hvert lager har sin egen henting og sin egen feil, så ett som er tregt eller borte, ikke stopper et annet.
 async function skHent(){
-  if(!own||demo||page!=='ai'||!skVises()||aiHer()||beT()||document.hidden||playing())return;const vis=()=>{if(page==='ai'&&skVises())soft()};
+  if(!own||demo||page!=='ai'||!skVises()||aiHer()||beT()||roBorte()||playing())return;const vis=()=>{if(page==='ai'&&skVises())soft()};
   if(!SKR){if(skHenter.has('*'))return;skHenter.add('*');try{await skRep()}catch{SKR||=[]}finally{skHenter.delete('*')}vis()}
   const v=skVelg();if(!v||skHenter.has(v.r))return;const r=v.r;skHenter.add(r);
   // Det forrige svaret først, så noe står der med en gang.
   try{if(!SKD.has(r)||skGml.delete(r)){await skLes(r,'');if(SKD.has(r))vis()}await skLes(r,'|ny');skFeil.delete(r);skOppdater()}catch(e){skFeil.set(r,/404/.test(e?.message)?'borte':'nett')}
   finally{skHenter.delete(r);vis();if(page==='ai'&&skVises()&&skVelg()&&skVelg().r!==r&&!SKD.has(skVelg().r)&&!skFeil.has(skVelg().r))setTimeout(skHent)}
 }
-setInterval(skHent,6e4);
+setInterval(skHent,6e4);roNaar(skHent);
 // Sakene i de fire prosjektene du brukte sist, hentes også mens du er et annet sted i MAYA, så de er klare når du kommer. Sier GitHub nei, venter vi en time, og et lager vi ikke får lese, står over et døgn.
 const SKBAK=new Map;let skBakT=0,skBaker=false;
 async function skBak(){

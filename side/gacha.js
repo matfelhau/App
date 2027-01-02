@@ -75,7 +75,7 @@ function gqOrden(){
 }
 addEventListener('hashchange',()=>{gqRad=[];gqApen='';if(['#gacha','#next','#oversikt'].includes(location.hash))gqLes()});
 // Tallene teller videre mens siden står åpen.
-setInterval(()=>{if(page==='gacha'&&loaded&&!document.hidden&&!$('dlg').open)draw()},6e4);
+setInterval(()=>{if(page==='gacha'&&loaded&&!roBorte()&&!$('dlg').open)draw()},6e4);
 // Tallene fra opptakene ligger på PC-en. Eldre utgaver av programmet kjenner ikke lesingen, og da er det bare tomt.
 async function gqLes(){
   if(!own||!loaded)return;const st=store,runde=laRunde,les=async(k,tom)=>{try{return JSON.parse(await desk.fs.readFile(k))||tom}catch{return tom}},L=await les('lestsiste:',{}),H=await les('lesthendelser:',[]);
