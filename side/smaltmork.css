@@ -22,3 +22,5 @@
 /* To knapper i en rad i Settings står under hverandre til høyre, der de andre knappene står. */
 .ids .row>.ctl:has(>.bt:nth-last-child(2):first-child){justify-content:flex-end}}
 @media(max-width:480px){#head .ctl:has(>.sel>#cmm0){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}#head .ctl:has(>.sel>#cmm0)>.sel:first-child{grid-column:1/-1;justify-self:start}#head .ctl:has(>.sel>#cmm0){gap:6px 4px}#head .ctl:has(>.sel>#cmm0)>.sel select:is(#cmm0,#cmm1){padding-right:22px;padding-left:10px}.oat thead tr,.oat tr[data-okt]{grid-template-columns:82px minmax(0,1fr) 42px 50px 72px}.oat :is(thead th:nth-child(6),tr[data-okt]>td:nth-child(7)){display:none}.oat :is(th,td):first-child{padding-left:4px}}
+/* Det du velger med Shift+Tab, skal ikke havne bak toppen eller søkefeltet. */
+#main{scroll-padding-top:72px}.alsv{scroll-padding-top:64px}.alsv>[aria-current] .m{color:var(--mid)}
