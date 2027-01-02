@@ -99,7 +99,7 @@ const DELER={
  },
  async vakt(M){
   // Siden i den nye utgaven kommer aldri i gang, og state.json er låst akkurat når vakten går ut.
-  M.env.ALTMULIG_VAKT='5';const{a,p}=await M.start(['--skjult']);await til(()=>M.ver(p));await til(()=>M.state().ok===V0);await M.fri(p);M.svar=sign(opp(1),F=>{F['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'});const h=M.hoved()[0];M.sjekk(p);await til(()=>M.state().data===opp(1));await a.evaluate(()=>{global.__f.state=1});
+  M.env.ALTMULIG_VAKT='5';const{a,p}=await M.start(['--skjult']);await til(()=>M.ver(p));await M.fri(p);M.svar=sign(opp(1),F=>{F['index.html']='<!DOCTYPE html><h1>x</h1><script>throw Error("ødelagt")</script>'});const h=M.hoved()[0];M.sjekk(p);await til(()=>M.state().data===opp(1));await a.evaluate(()=>{global.__f.state=1});
   ok('låst state.json når vakten går ut: MAYA kommer seg videre',await til(()=>M.hoved().length===1&&M.hoved()[0]!==h,2e4),[M.state(),M.hoved(),h]);ok('og ender på den som virker',await til(()=>M.state().bad.includes(opp(1))&&M.state().data===V0,4e4),M.state());
  },
  async treg(M){

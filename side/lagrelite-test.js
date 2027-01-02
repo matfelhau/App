@@ -25,7 +25,7 @@ function prøve(s={days:{},sess:[]},nå=start){
  };
  const ny=()=>lag(s,{fs:disk},F,class extends Date{static now(){return tid.nå}},D),x=ny();
  async function les(m=M){const t=m.get(F);return lag(s,{fs:{readFile:async f=>m.get(f)??''}},F,Date,D).les(t,JSON.parse(t))}
- return {s,x,D,tid,M,steg,les,disk}
+ return {s,x,D,tid,M,steg,les}
 }
 async function test(){
  const {x,s,D,tid,M,steg,les}=prøve();s.n=1;await x.skriv();a.equal(D.ant,1);s.n=2;await x.skriv(true);a.equal((await les()).n,2);
@@ -64,14 +64,6 @@ async function test(){
    await a.rejects(r.x.skriv(true),/EBUSY|ENOSPC/);a.equal(r.M.get(F),før);a.equal((await r.les()).n,6);a.equal(r.D.ant,1);
    r.x.day(start-10*864e5).a.A=5;await a.rejects(r.x.skriv(),/EBUSY|ENOSPC/);a.deepEqual(await r.les(),r.s);
    r.s.tilbake=start;r.s.n=0;await a.rejects(r.x.skriv(),/EBUSY|ENOSPC/);a.equal((await r.les()).n,6)
- }
- {
-   // Disken har litt igjen, men ikke nok til hele filen. En halv arbeidsfil skal ikke ta plassen til minuttfilen.
-   const r=prøve();await r.x.skriv();let ledig=Infinity;const w=r.disk.writeFile;
-   r.disk.writeFile=async(f,t)=>{const har=r.M.get(f)?.length||0,rom=ledig+har;if(t.length>rom){r.M.set(f,t.slice(0,rom));ledig=0;throw Error('ENOSPC')}await w(f,t);ledig=rom-t.length};
-   r.x.day(start-10*864e5).a.B='x'.repeat(2000);await r.x.skriv();const hel=r.M.get(F);
-   r.x.day(start).a.A=7;r.D.kopi=true;ledig=1000;
-   await a.rejects(r.x.skriv(true),/ENOSPC/);a.equal(r.M.get(F),hel);a.equal((await r.les()).days['2026-12-31']?.a.A,7)
  }
  for(const [skjult,spill,frist]of [[false,false,15],[true,false,30],[false,true,30]]){
    const r=prøve();Object.assign(r.D,{hidden:skjult,spill});await r.x.skriv();

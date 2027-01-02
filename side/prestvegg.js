@@ -1,6 +1,6 @@
 /* Achievements på Time and stats, de tre andre fanene: alle på én vegg, den beste dagen i hvert spill, og to spill mot hverandre. Settes inn foran start.js av build.py. */
 // pqVis er fanen, pqSort rekkefølgen på veggen, og pqMotV om de to spillene måles etter timer eller måneder. pqFylt er spillene på veggen som alt er tegnet.
-let pqVis='siste',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set,pqSer=null,pqKol=0;
+let pqVis='siste',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set,pqSer=null;
 // Best days (dag) og Two games (to) er skjult etter ønske fra Mathias 28.12.2026. Koden er der.
 const PQV=[['siste','Newest'],['mnd','By month'],['vegg','Wall']],PQSORT=[['ny','Newest first'],['naer','Closest to all'],['flest','Most unlocked'],['navn','A to Z']],PQTAK=300;
 const pqFaner=()=>sideFaner('Achievements','pqfane',pqVis,PQV);
@@ -25,15 +25,12 @@ function pqVegg({G,L}){
   if(!G.length)return pqTom('No achievements yet',pqVenter());
   const siste=new Map;for(const q of L)if(!siste.has(q.x))siste.set(q.x,q.k);const s=q=>siste.get(q.x)||'',ord={ny:(a,b)=>s(a)<s(b)?1:s(a)>s(b)?-1:0,naer:(a,b)=>b.n/b.av-a.n/a.av||b.n-a.n,flest:(a,b)=>b.n-a.n,navn:(a,b)=>a.x.n.localeCompare(b.x.n)}[pqSort],R=[...G].sort(ord),eldst=L.at(-1)?.k.slice(0,4);
   // De første spillene er på skjermen med en gang. Resten fylles når du ruller til dem.
-  // Ved en ny tegning er det radene ved skjermen som fylles. De andre holder av plassen til du kommer dit igjen.
-  const E=[...document.querySelectorAll('.pqfelt')],H=innerHeight,inne=E.flatMap((e,i)=>{const r=e.getBoundingClientRect();return r.bottom>-400&&r.top<H+400?[i]:[]});
-  pqFylt=new Set((inne.length?inne.map(i=>R[i]).filter(Boolean):R.slice(0,4)).map(q=>q.id));
-  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${Math.min(PQTAK+1,q.av)}${pqKol?`;min-height:${pqHoy(Math.min(PQTAK+1,q.av))}px`:''}"`}>${pqFylt.has(id)?pqRuter(q):''}</div></div>`}).join('')}</div></section>`;
+  for(const q of R.slice(0,4))pqFylt.add(q.id);
+  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${Math.min(PQTAK+1,q.av)}"`}>${pqFylt.has(id)?pqRuter(q):''}</div></div>`}).join('')}</div></section>`;
 }
 // Rader som ikke er tegnet, holder av plassen sin, så siden ikke hopper.
-const pqHoy=n=>Math.ceil(n/pqKol)*34-4;
 function pqSynlig(){
-  pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=pqKol=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=pqHoy(+e.style.getPropertyValue('--n'))+'px';
+  pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=Math.ceil(+e.style.getPropertyValue('--n')/k)*34-4+'px';
   pqSer=new IntersectionObserver(L=>{
     const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;const B=prSpill(bibliotek());
     for(const e of V){const id=e.dataset.pqid,x=B.get(id);pqSer?.unobserve(e);if(!x||!PR?.[id])continue;pqFylt.add(id);e.innerHTML=pqRuter({x,g:PR[id],id});e.dataset.full='';e.style.minHeight=''}prIkoner();
@@ -46,7 +43,7 @@ function pqBoks(id){
     const x=prSpill(bibliotek()).get(gid),g=x&&PR?.[gid];if(!g)return;const F=prFaatt(g).reverse(),i=F.findIndex(o=>o.id===aid),o=F[i];if(!o)return;VIST.set(x.id,x);
     const T=o.t?pqTimer(x):null,m=T?.da(o.t)??null,O=o.t?gameSess().find(s=>s.n===x.m&&o.t>=s.s-12e4&&o.t<=s.e+12e4):null,p=O?Math.max(0,Math.min(100,(o.t-O.s)/Math.max(1,O.e-O.s)*100)):0;
     const nabo=(q,t,senere)=>{if(!q)return'<span></span>';const a=T&&q.t?T.da(q.t):null,d=a!==null&&m!==null?Math.abs(a-m):0;return`<button data-do="pqboks" data-id="${esc(gid+'|'+q.id)}" data-pqn="${senere?1:-1}">${prIkon(q)}<span><span class="m">${t}</span><b class="el">${esc(q.n)}</b><span class="m el">${d>=1?`${dur(d)} ${senere?'later':'earlier'}`:prNaar(q.t)}</span></span></button>`};
-    $('dlg').innerHTML=`<div class="f pqbo">${spillPynt(x)}<div class="pqbh">${prIkon(o)}<div><h2>${esc(o.n)}</h2><p class="m">${o.t?fmt(o.t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date unknown'}, ${m>=1?`${m>=60?nf(Math.floor(m/60))+' h':dur(m)} into `:''}<button class="til" data-do="pqvis" data-id="${esc(id)}">${esc(x.n)}</button></p></div></div>${o.d?`<p>${esc(o.d)}</p>`:''}${O?`<div class="pqlin"><em style="left:clamp(18px,${p}%,calc(100% - 18px))">${klok(o.t)}</em><u style="--q:${spillfarge(x.m)}"><i style="left:${p}%">${prIkon(o)}</i></u><span class="m"><span>${klok(O.s)}</span><span>${klok(O.e)}</span></span></div>`:''}${F.length>1?`<div class="pqna">${nabo(F[i-1],'Before',false)}${nabo(F[i+1],'After',true)}</div>`:''}${kryss}<div class="end">${pviKnapp(x,o)}${O?`<button class="bt" data-do="pqokt" data-id="${esc(eoAdr(O))}">${ic('history')}Open the session</button>`:''}</div></div>`;
+    $('dlg').innerHTML=`<div class="f pqbo">${spillPynt(x)}<div class="pqbh">${prIkon(o)}<div><h2>${esc(o.n)}</h2><p class="m">${o.t?fmt(o.t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date unknown'}, ${m>=1?`${m>=60?nf(Math.floor(m/60))+' h':dur(m)} into `:''}${esc(x.n)}</p></div></div>${o.d?`<p>${esc(o.d)}</p>`:''}${O?`<div class="pqlin"><em style="left:clamp(18px,${p}%,calc(100% - 18px))">${klok(o.t)}</em><u style="--q:${spillfarge(x.m)}"><i style="left:${p}%">${prIkon(o)}</i></u><span class="m"><span>${klok(O.s)}</span><span>${klok(O.e)}</span></span></div>`:''}${F.length>1?`<div class="pqna">${nabo(F[i-1],'Before',false)}${nabo(F[i+1],'After',true)}</div>`:''}${kryss}<div class="end">${pviKnapp(x,o)}${O?`<button class="bt" data-do="pqokt" data-id="${esc(eoAdr(O))}">${ic('history')}Open the session</button>`:''}</div></div>`;
   });
   const D=$('dlg');if(!D.querySelector('.pqbo'))return;if(!D.open)D.showModal();settBilder();prIkoner();
 }

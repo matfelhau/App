@@ -3,7 +3,6 @@
 // aisaker.json: {lager: listen siden viser}. aisaktekst.json: {lager: {full, siden, ks, vent, hull, T: {nr: [hvem, teksten]}, K: {nr: {id: [hvem, når, teksten]}}}}.
 module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date.now()})=>{
   const REP=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i,LISTE=path.join(DIR,'aisaker.json'),TEKST=path.join(DIR,'aisaktekst.json'),VERT='api.github.com',DOGN=864e5;
-  const fersk=(t,grense)=>{const alder=nå()-t;return alder>=0&&alder<grense};
   const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),liste=x=>Array.isArray(x)?x:[],tid=x=>Date.parse(x)||0,gaar=new Map;let H=null,B=null;
   const les=f=>{try{const o=JSON.parse(fs.readFileSync(f,'utf8'));return obj(o)?o:{}}catch{return{}}},hode=()=>H||=les(LISTE),lager=()=>B||=les(TEKST);
   const skriv=(f,o)=>{const t=f+'.ny';fs.writeFileSync(t,JSON.stringify(o));fs.renameSync(t,f)};
@@ -15,7 +14,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const rad=x=>({nr:+x.number,cx:/^\[codex\]/i.test(x.title)?1:0,...(/^\[grok\]/i.test(x.title)?{gx:1}:{}),t:tekst(String(x.title).replace(/^\[(?:codex|grok)\]\s*/i,''),200),lukket:x.state==='closed',ikke:x.state_reason==='not_planned'?1:0,merk:liste(x.labels).map(l=>tekst(l?.name,40)).filter(Boolean).slice(0,8),n:+x.comments||0,laget:tid(x.created_at),endret:tid(x.updated_at),slutt:tid(x.closed_at),...pull(x)});
   const sak=x=>x&&x.number>0,svar=c=>[tekst(c?.user?.login,60),tid(c?.created_at),kort(c?.body)];
   async function hent(r,k){
-    const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&g?.pr&&Array.isArray(g.hull)&&obj(g?.T)&&obj(g.K)&&g.siden&&fersk(g.full,DOGN);let L,b,ny=[];
+    const V=`/repos/${r}/issues`,h=hode()[k],g=lager()[k],delvis=h&&g?.pr&&Array.isArray(g.hull)&&obj(g?.T)&&obj(g.K)&&g.siden&&nå()-g.full<DOGN;let L,b,ny=[];
     if(delvis){const x=liste(await nettJson(VERT,`${V}?state=all&sort=updated&direction=desc&since=${new Date(g.siden).toISOString()}&per_page=100`));if(x.length<100){ny=x.filter(sak);b=structuredClone(g);const M=new Map(h.L.map(q=>[q.nr,q]));ny=ny.filter(q=>{const f=M.get(+q.number),n=rad(q);M.set(n.nr,n);return!f||f.endret!==n.endret||!b.T[n.nr]});L=[...M.values()];b.siden=Math.max(b.siden,...x.map(q=>tid(q?.updated_at)))}}
     if(!L){const o=liste(await nettJson(VERT,V+'?state=open&per_page=100')),l=liste(await nettJson(VERT,V+'?state=closed&sort=updated&per_page=100'));ny=[...o,...l].filter(sak);L=ny.map(rad);b={full:nå(),siden:Math.max(1,...[...o,...l].map(q=>tid(q?.updated_at))),ks:0,T:{},K:obj(g?.K)?structuredClone(g.K):{},mer:l.length===100?1:0,pr:1,sist:h?.sist||0,hull:liste(g?.hull),grunn:Array.isArray(g?.hull)?g.ks||g.grunn||0:0}}
     for(const x of ny)b.T[+x.number]=[tekst(x.user?.login,60),kort(x.body)];
@@ -37,7 +36,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     for(const F of[b.T,b.K])for(const n in F)if(!med.has(n))delete F[n];
     const y={t:nå(),r:tekst(r,140),L,mer:b.mer||0,sist:b.sist||0};b.t=nå();hode()[k]=y;lager()[k]=b;H=siste(H,20);B=siste(B,8);skriv(LISTE,H);skriv(TEKST,B);return JSON.stringify(y);
   }
-  const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&fersk(x.t,3e5))return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
+  const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&nå()-x.t<3e5)return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
   // Med «|lager» svares det bare med det som er hentet fra før. hel sier om alle svarene er med.
   const aisak=async t=>{const m=/^(.+)#(\d{1,7})(\|lager)?$/.exec(t);if(!m||!REP.test(m[1]))throw Error('EINVAL: issue');const k=m[1].toLowerCase(),n=String(+m[2]),b=lager()[k],x=hode()[k]?.L.find(x=>x.nr===+n),T=b?.T?.[n];
     if(x&&T){const K=Object.values(b.K?.[n]||{}).sort((p,q)=>p[1]-q[1]),hel=![...liste(b.vent),...liste(b.hull)].includes(x.nr)&&K.length>=Math.min(100,x.n);if(hel||m[3])return JSON.stringify({nr:x.nr,t:x.t,lukket:x.lukket,pr:x.pr,ut:x.ut,av:T[0],laget:x.laget,b:T[1],K:K.slice(-100),n:x.n,hel})}
@@ -51,7 +50,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
   const STAND=['working','waiting','idle'],mer=x=>({neste:tekst(x.next,120),v:/^\d{1,3}(\.\d{1,4}){1,3}$/.test(x.version)?x.version:'',du:tid(x.you),L:liste(x.log).filter(r=>Array.isArray(r)&&STAND.includes(r[0])&&typeof r[1]==='string'&&r[1].trim()&&tid(r[2])).slice(0,10).map(r=>[r[0],tekst(r[1],160),tid(r[2])]),
     // Det teamet spør deg om, høyst tre. Bare to slag, og bare navnet på en side i MAYA. Aldri en adresse.
     sp:liste(x.asks).filter(s=>obj(s)&&['answer','try'].includes(s.k)&&typeof s.t==='string'&&s.t.trim()&&tid(s.at)).slice(0,3).map(s=>[s.k,tekst(s.t,120),tekst(s.s,120),tid(s.at),s.k==='try'&&/^[a-z-]{2,20}$/.test(s.p)?s.p:''])});
-  let TM=null;const aiteam=async()=>{if(TM&&fersk(TM.lest,3e5)||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
+  let TM=null;const aiteam=async()=>{if(TM&&nå()-TM.lest<3e5||spiller()&&!foran())return JSON.stringify(TM);const o=await nettJson('raw.githubusercontent.com','/matfelhau/App/claude/project-thread-p6xjgy/teams.json');if(o?.v!==1)throw Error('NETT: svar');
     TM={lest:nå(),L:liste(o.teams).slice(0,30).filter(x=>obj(x)&&STAND.includes(x.status)&&tid(x.updated)).map(x=>[tekst(x.name,40),x.status,tekst(x.doing,160),tid(x.updated),mer(x)]),opp:tid(o.updated),
       // Oppgavene i skyen som går av seg selv: navn, minutter mellom hver gang, sist, neste, og om den er på. Aldri mer enn det.
       J:liste(o.jobs).slice(0,20).filter(x=>obj(x)&&typeof x.name==='string'&&x.name.trim()).map(x=>[tekst(x.name,60),x.every>=5&&x.every<=5e4?Math.round(x.every):0,tid(x.last),tid(x.next),x.off!==true]),jopp:tid(o.jobsAt)};return JSON.stringify(TM)};

@@ -9,7 +9,7 @@ const rpGrense=()=>Math.max(RPMAKS,rpGml.length);
 let rpA='',rpB='',rpGml=[],rpDrar=false,rpM=0;
 function rpMaaned(o){
   const s=new Date(new Date().getFullYear(),new Date().getMonth()+o,1),n=new Date(s.getFullYear(),s.getMonth()+1,0).getDate(),nå=key(Date.now()),V=rpA?new Set(rpDager(rpA,rpB)):null;
-  return`<div><b>${fmt(s,{month:'long',...(s.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})}</b><div class="rpg">${WD.map(d=>`<span>${d.slice(0,2)}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=key(new Date(s.getFullYear(),s.getMonth(),i+1,12)),b=-until(k),spilt=b>=0&&mins(b,'c:Spill')>=1,p=rpPaa(k);
+  return`<div><b>${fmt(s,{month:'long',...(s.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})}</b><div class="rpg">${WD.map(d=>`<span>${d[0]}</span>`).join('')}${'<i></i>'.repeat((s.getDay()+6)%7)}${Array.from({length:n},(_,i)=>{const k=key(new Date(s.getFullYear(),s.getMonth(),i+1,12)),b=-until(k),spilt=b>=0&&mins(b,'c:Spill')>=1,p=rpPaa(k);
     return`<button type="button" data-rp="${k}" ${b>0?'disabled':''} class="${spilt?'rpj':''} ${p?'rpp':''} ${k===nå?'rpn':''} ${V?.has(k)?'rpv':''}" aria-pressed="${!!V?.has(k)}" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}${spilt?', played':p?', on pause':''}">${i+1}</button>`}).join('')}</div></div>`;
 }
 function rpTegn(){

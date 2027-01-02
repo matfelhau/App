@@ -4,7 +4,7 @@
 let sgListe=null,sgVindu=null,sgHist=false,sgRekke=false,sgTid='',sgMnd='';
 // ikkeover:true tar spillet ut av Playing now, Most used og Your games på Overview. Tiden telles som før.
 const sgInfo=n=>has(store.sider||{},n)?store.sider[n]:{},sgSett=(n,o)=>{store.sider={...store.sider,[n]:{...sgInfo(n),...o}};save();draw()};
-const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';omBilde=0;sgDato='';sgDatoK=null;sgAlleOkter=0;sgMerNull();prNull();sgFaneInn()};
+const sgNull=()=>{sgListe=sgVindu=null;sgHist=sgRekke=false;sgTid=sgMnd='';sgFane='';omBilde=0;sgDato='';sgDatoK=null;sgAlleOkter=0;sgMerNull();prNull()};
 function renskSider(s){
   if(s.sider===undefined)return;const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(!obj(s.sider)){delete s.sider;return}
   s.sider=Object.fromEntries(Object.entries(s.sider).filter(([,o])=>obj(o)).map(([n,o])=>[n,{...o,lenker:(Array.isArray(o.lenker)?o.lenker:[]).filter(l=>obj(l)&&typeof l.id==='string'&&typeof l.n==='string'&&typeof l.u==='string'&&okUrl(l.u))}]));
@@ -91,10 +91,8 @@ const sgErSpill=x=>{const n=sideFor(x);return!has(store.apps,n)||catOf(n)==='Spi
 function sgHode(){
   if(page!=='spill'||!sideNavn||komHer())return;const x=medNavn(sideNavn),n=sideFor(x),h=document.querySelector('#head h1'),p=document.querySelector('#head p');if(!h||!p)return;
   h.insertAdjacentHTML('beforeend',`<button class="sgj" data-do="sgbytt" id="sgbytt" aria-haspopup="menu" aria-label="Go to another game" title="Go to another game">${ic('chevron-down')}</button>`);
-  const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}
+  h.insertAdjacentHTML('afterend',sgPlass(n));const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}const P=sgPerioder(n);if(P.length>1&&sgErSpill(x))p.insertAdjacentHTML('beforeend',`<button class="sgj sgtid" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for">${P.find(q=>q[0]===sgTid)?.[1]||'All time'}${ic('chevron-down')}</button>`);
 }
-// Perioden de fire tallene gjelder. Den står i raden med fanene, til venstre for Against.
-const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Choose which months the numbers are for">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
 const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)meny(V,r.left,r.bottom+6)},sgMenySok=(id,V,hale=[])=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)menySok(V,hale,r.left,r.bottom+6)};
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];
@@ -117,12 +115,6 @@ function sgKoInn(x,i){
   const u=koHusk(),a=iAlltid(x),q=koer()[0].id,n=navnEkte(x.m||x.n);if(iKo(x)>=0)return;const foran=koForan(q)[i];koInn(n,q);koSett(n,{q,foer:foran});if(a>=0)store.alltid=store.alltid.filter((_,j)=>j!==a);const F=new Set(store.ko.filter(m=>!koErL(m)));undone=u;koLagre();
   const ut=store.ko.find(m=>m!==n&&F.has(m)&&koErL(m));say(koErL(n)?`Your queue is full, so ${visX(x)} is in Later.`:`${visX(x)} is ${i?'in your queue':'first in your queue'}.${ut?` ${medNavn(ut).n} moved to Later.`:''}`,true);
 }
-// Et spill som alt er i køen eller i Later, flyttes uten å tas ut, så datoen, målet og lengden står. Plassen det har nå, er merket.
-// Er køen sortert etter timer, finnes det ingen plass å velge.
-function sgKoPlasser(x){
-  const n=store.ko[iKo(x)],l=koErL(n),q=koQ(n),F=koForan(q),Q=F.filter(m=>m!==n),her=l?-1:F.indexOf(n),timer=store.kosort==='timer',navn=visX(x),sett=(i,t)=>()=>{if(i!==her)koGjor(()=>{koSett(n,{q,foer:Q[i]});return n},`${navn} is ${t}.`)};
-  return[...(timer?l?[['list','Add to queue',()=>koOpp(n)]]:[]:[['plus','First',sett(0,'first in your queue'),{valgt:her===0}],...Q.slice(0,KOPLASS-1).map((m,i)=>[spillIko(medNavn(m)),`After ${medNavn(m).n}`,sett(i+1,`after ${medNavn(m).n} now`),{valgt:her===i+1}])]),['history','Later',()=>{if(!l)koNed(n)},{valgt:l}]];
-}
 // Året i stien: ukene i det året, eller de siste tolv når alt får plass der.
 function sgAaret(n){const å=sgMnd.slice(0,4),a=Math.min(Math.max(0,age()),-until(å+'-01-01')),b=Math.max(0,-until(å+'-12-31'));sgMnd='';sgListe=null;sgVindu=null;if(!sgKanBla(n))return;const N=sgLengde(n),til=Math.floor(b/7),l=Math.min(SGMAKS,N-til,Math.max(SGMIN,Math.ceil((a+1)/7)-til));if(l>=SGMIN&&(l>12||til))sgVindu={a:(til+l)*7-1,b:til*7}}
 const SGDO={
@@ -132,12 +124,12 @@ const SGDO={
   sghist:()=>{sgHist=!sgHist;if(!sgHist){sgVindu=null;if(sgListe?.a!==undefined)sgListe=null}draw()},sgsnitt:()=>{const n=sgHvem();sgSett(n,{snitt:!sgInfo(n).snitt})},
   // Ligger rekken utenfor grafen, flytter grafen seg til den.
   sgrekke:()=>{medDato(()=>{sgRekke=!sgRekke;if(sgMnd){sgMnd='';sgListe=null}if(sgRekke){const n=sgHvem(),r=besteRekke(n,sgTid),s=-until(r.slutt),f=s+r.b-1,{a,b}=sgSpenn(),N=sgLengde(n);if((f>a||s<b)&&sgEnhet()===7){const l=Math.max(12,Math.min(SGMAKS,Math.ceil(r.b/7)+4)),til=Math.max(0,Math.min(Math.max(0,N-l),Math.floor(s/7)-Math.floor((l-r.b/7)/2)));sgVindu={a:(til+l)*7-1,b:til*7};sgListe=null}}});draw()},
-  sgbytt:()=>{const n=sgHvem(),A=synlige().filter(x=>x.min>=1).sort((a,b)=>b.min-a.min).slice(0,8);sgMeny('sgbytt',[...A.map(x=>[spillIko(x),x.n,()=>sgByttTil(sideFor(x)),{h:spillTid(x),valgt:sideFor(x)===n}]),null,['gamepad-2','All games',()=>{location.hash='spill'}]])},
+  sgbytt:()=>{const n=sgHvem(),A=synlige().filter(x=>x.min>=1).sort((a,b)=>b.min-a.min).slice(0,8);sgMeny('sgbytt',[...A.map(x=>[spillIko(x),x.n,()=>{location.hash=sideAdr(sideFor(x))},{h:spillTid(x),valgt:sideFor(x)===n}]),null,['gamepad-2','All games',()=>{location.hash='spill'}]])},
   sgtid:()=>sgMeny('sgtid',medDato(()=>sgPerioder(sgHvem())).map(([k,t])=>['calendar',t,()=>{sgTid=k;sgRekke=false;draw()},{valgt:k===sgTid}])),
   sgvalg:()=>{const x=medNavn(sideNavn),n=sideFor(x),I=sgInfo(n),teller=catOf(n)!==HIDE;sgMeny('sgvalg',[
     ...(has(store.apps,n)?[['timer','Count the time',()=>{const a=store.apps[n];store.apps[n]=teller?{...a,c:HIDE,u:1}:{...a,c:'Spill',u:1};angreType(n,()=>store.apps[n]=a);save();draw();say(teller?`${vis(n)} is no longer counted.`:`${vis(n)} is counted again.`,true)},{paa:teller}]]:[]),
     ...(own&&kjorer(x)&&spillSti(x)?[['x','Close the game',()=>spillukk(x)]]:[]),...(teller?[['versus','Weekly duel against',()=>setTimeout(()=>sgDuellMeny('sgvalg'))],['layout-grid','Show on Overview',()=>sgSett(n,{ikkeover:!I.ikkeover}),{paa:!I.ikkeover}],['layers','Show the card',()=>sgSett(n,{ikkekort:!I.ikkekort}),{paa:!I.ikkekort}]]:[]),...(SBV.length>=SKMIN?[['image','Change the picture by itself',()=>{sk.t=Date.now();sgSett(n,{skift:!sgSkifter(x)})},{paa:sgSkifter(x)}]]:[]),null,...(I.lenker||[]).map(l=>['link',`Change ${l.n}`,()=>sgLenke(l)]),['plus','Add link',()=>sgLenke()]])},
-  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgmer',[...sgKoPlasser(x),null,['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
+  sgko:()=>{const x=medNavn(sideNavn);if(iKo(x)>=0)return sgMeny('sgmer',[['x',iLater(x)?'Take out of Later':'Take out of the queue',()=>utAvKo(x)],['list','Open Up next',()=>{sfane='ko';location.hash='spill'}]]);const q=koer()[0].id,Q=koForan(q);if(!Q.length)return sgKoInn(x,0);
     sgMeny('sgmer',[['plus','First',()=>sgKoInn(x,0)],...Q.slice(0,KOPLASS-1).map((n,i)=>[spillIko(medNavn(n)),`After ${medNavn(n).n}`,()=>sgKoInn(x,i+1)]),['history','Later',()=>leggIKo(x.n,{l:true})]])},
 };
 document.addEventListener('keydown',e=>{

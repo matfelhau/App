@@ -4,9 +4,8 @@ const svRad=(i,t,f,h='')=>[`<span class="sy">${ic(i)}</span>`,t,h,f],svLang=k=>{
 const svSpill=n=>catOf(n)==='Spill'&&!nSkjult()(n);
 const SVM=['january','february','march','april','may','june','july','august','september','october','november','december'],SVU=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 // Tida som er spurt om: {a, b} er første og siste dag, slag er dag, uke, mnd eller aar. Det som ikke er kommet ennå, er sist gang det var.
-const SVNO={'i dag':'today','i går':'yesterday','i år':'this year','i fjor':'last year','denne uka':'this week','denne uken':'this week','forrige uke':'last week','forrige uka':'last week','denne måneden':'this month','forrige måned':'last month'};
 function svTid(t){
-  t=t.trim();t=SVNO[t]||t;const nå=new Date(),idag=key(nå),å=nå.getFullYear(),mnd=(y,m)=>({slag:'mnd',a:key(new Date(y,m,1)),b:key(new Date(y,m+1,0)),m:key(new Date(y,m,1)).slice(0,7)});
+  t=t.trim();const nå=new Date(),idag=key(nå),å=nå.getFullYear(),mnd=(y,m)=>({slag:'mnd',a:key(new Date(y,m,1)),b:key(new Date(y,m+1,0)),m:key(new Date(y,m,1)).slice(0,7)});
   if(/^(this week|past week|last 7 days|week)$/.test(t))return{slag:'uke',a:key(dayAt(6)),b:idag,na:true};if(t==='last week'){const m=pluss(mandag(+nå),-7);return{slag:'uke',a:m,b:pluss(m,6)}}
   if(/^(this month|month)$/.test(t))return mnd(å,nå.getMonth());if(t==='last month')return mnd(å,nå.getMonth()-1);
   if(/^(this year|year)$/.test(t))return{slag:'aar',a:å+'-01-01',b:å+'-12-31'};if(t==='last year')return{slag:'aar',a:å-1+'-01-01',b:å-1+'-12-31'};
@@ -59,12 +58,7 @@ function svOver(min){
 }
 // De installerte spillene, sist spilt først. Her starter Enter spillet.
 function svPlay(q){
-  const S=nSkjult(),A=synlige().filter(x=>x.s==='ok'&&x.v&&!S(x.m||x.n)&&(!q||x.n.toLowerCase().includes(q)||forbokst(x.n).startsWith(q.replace(/\s+/g,'')))).sort(BIBSORT.sist).slice(0,8);
-  // Et spill som bare har teksten midt i et ord, tar ikke plassen til en sang: «play low» er ikke Hollow Knight.
-  const ekte=A.some(x=>sosOrd(q)(sosTekst(x.n))||forbokst(x.n).startsWith(q.replace(/\s+/g,'')));
-  const sang=f=>sosTreff(q,f).find(g=>g[0]==='Songs')?.[1];
-  if(q&&!ekte){const H=sang()||!A.length&&!synlige().some(x=>x.s==='ok'&&nesten(q,x.n))&&sang(true);if(H)return{h:'',under:'Play a song',enter:'Play',H:[...H,...sosFlere(q)]};if(!A.length)return null}
-  if(!A.length)return{h:'',under:'Play a game',tom:'No installed games found',H:[]};
+  const S=nSkjult(),A=synlige().filter(x=>x.s==='ok'&&x.v&&!S(x.m||x.n)&&(!q||x.n.toLowerCase().includes(q)||forbokst(x.n).startsWith(q.replace(/\s+/g,'')))).sort(BIBSORT.sist).slice(0,8);if(!A.length&&q){const M=sosTreff(q).filter(g=>g[0]==='Songs');return M.length?{h:'',under:'Play a song',enter:'Play',H:[...M[0][1],...sosFlere(q)]}:null}if(!A.length)return{h:'',under:'Play a game',tom:'No installed games found',H:[]};
   return{h:'',under:'Play a game',enter:'Play',H:A.map(x=>[spillIko(x),x.n,x.v.b==='HoYoPlay'?'Opens HoYoPlay':x.sist?`Played ${near(dagerSiden(key(x.sist))).replace(/^[TY]/,c=>c.toLowerCase())}`:'Not played yet',()=>startSpill(x),{valg:()=>sokValg(x)}])};
 }
 function sokSvar(q){

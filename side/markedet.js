@@ -130,7 +130,7 @@ function* lmGang(K,GG,ny,n,varm){
 // Prisene gjøres klare like etter start, noen millisekunder om gangen, så Game Market står der når siden åpnes. Aldri mens et spill er foran. Åpnes siden før det er ferdig, regnes bare resten.
 let lmVarmT=0,lmVarmFra=0;
 // Mens de gjøres klare, venter det som sjekkes i bakgrunnen (roKlar i rotegn.js), ellers ville det regnet ut alt på én gang. Aldri mer enn et halvt minutt.
-const lmVarmer=()=>!!lmVarmFra&&performance.now()-lmVarmFra<3e4,lmVarmet=()=>{const f=lmVarmFra;lmVarmFra=0;if(f){medBuf(roligSjekk);if(page==='spill'&&sideNavn&&!sgFane)soft()}};
+const lmVarmer=()=>!!lmVarmFra&&performance.now()-lmVarmFra<3e4,lmVarmet=()=>{const f=lmVarmFra;lmVarmFra=0;if(f)medBuf(roligSjekk)};
 function lmVarm(vent=300){
   clearTimeout(lmVarmT);if(!own||demo)return;if(vent<1e3&&!playing())lmVarmFra=performance.now();
   lmVarmT=setTimeout(()=>{

@@ -1,5 +1,5 @@
 /* Menyen på typene i ringen på PC time: vis bare én, hold en utenfor, slå to sammen, sammenlign to, og velg farge. Settes inn foran start.js av build.py. */
-// pcUt og pcSam huskes til MAYA lukkes, pcBare og pcMot til du åpner PC time på nytt. Ingenting av det lagres, og typene selv endres ikke.
+// pcUt og pcSam huskes til MAYA lukkes, pcBare og pcMot til du går til en annen side. Ingenting av det lagres, og typene selv endres ikke.
 let pcUt=new Set,pcBare='',pcSam=null,pcMot=null,pcPaa=false;
 const pcMedl=c=>pcSam?.includes(c)?pcSam:[c],pcTypeN=c=>pcMedl(c).map(visT).join(' and '),pcTypeF=c=>{const M=pcMedl(c);return M.length>1?'s:'+M.join('|'):'c:'+c};
 // Teller typen med når siden ikke spør etter en bestemt? Gjelder bare mens PC time tegnes, så menyen og andre sider er som før.
@@ -8,7 +8,7 @@ function pcUtvalg(f){const før=pcPaa;pcPaa=true;try{return f()}finally{pcPaa=f�
 const pcEndret=()=>!!pcBare||pcUt.size>0;
 // To typer vist som én, med navnet til den største først.
 function pcSlaa(C){if(!pcSam)return C;const A=C.filter(x=>pcSam.includes(x[0]));if(!A.length)return C;return rank([...C.filter(x=>!pcSam.includes(x[0])),[A[0][0],add(A.map(x=>x[1]))]])}
-addEventListener('hashchange',e=>{if(pcNy(e)){pcBare='';pcMot=null}});
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='pc-tid'){pcBare='';pcMot=null}});
 const pcAlt=()=>{const e=pB();return span(e+len()-1,e,'')};
 function pcUteLinje(){
   if(!pcEndret())return'';const del=pcUtvalg(pcAlt),alt=pcPaa?(()=>{pcPaa=false;try{return pcAlt()}finally{pcPaa=true}})():pcAlt(),n=pcBare?`Only ${pcTypeN(pcBare)}`:`Without ${ramse([...pcUt].map(visT))}`;

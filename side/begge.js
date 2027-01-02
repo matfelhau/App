@@ -3,7 +3,7 @@
 // beP=[{c, x, t}]: id-ene til de to og når du spurte. Mangler den ene, startet den aldri.
 let beP=[],beHenter=false,beFane='c',beGaar=false;const beD=new Map,beTekst=new Map;
 const beId=/^[cx][0-9a-f]{12}$/,beAdr=t=>'ai/b'+t,beT=()=>page==='ai'?+(/^#ai\/b(\d{10,16})$/.exec(location.hash)?.[1]||0):0,beHer=()=>{const t=beT();return t?beP.find(p=>p.t===t)||null:null},beI=id=>beP.find(p=>p.c===id||p.x===id);
-function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id);for(const t of beTekst.keys())if(Date.now()-t>6e4&&!beP.some(p=>p.t===t))beTekst.delete(t)}
+function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id)}
 /* ---------- Hvordan det går ---------- */
 const beSvar=d=>(d?.S||[]).filter(m=>m[0]==='c'),beOver=d=>['ferdig','feil','stoppet','angret'].includes(d?.send?.st),beTok=d=>{const a=d.S.find(m=>m[0]==='m')?.[2],b=beSvar(d).at(-1)?.[2],s=Math.round((b-a)/1e3);return!(a&&b&&s>0)?'Done':s<60?`Took ${s} s`:`Took ${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
 // les, skriv, spor, ferdig eller stopp. Det første som leses, kan mangle svaret på om den er i gang. Da venter vi.
@@ -34,10 +34,10 @@ function beTegn(){
 }
 // De to leses så lenge siden vises. Er en av dem ferdig, leses den ikke igjen.
 async function beHent(){
-  const p=beHer();if(!p||beHenter||!own||demo||roBorte()||playing())return;beHenter=true;
+  const p=beHer();if(!p||beHenter||!own||demo||document.hidden||playing())return;beHenter=true;
   try{await 0;for(const k of['c','x']){const id=p[k],d=beD.get(id);if(!id||d&&d.kan!=='ser'&&['ferdig','stopp'].includes(beSt(p,k)))continue;const n=await acLes('aichat',id);if(beI(id)&&Array.isArray(n.S)){if(n.kan==='ser'&&d)n.kan=d.kan;beD.set(id,n)}}}catch{}finally{beHenter=false}beTegn();
 }
-setInterval(()=>{if(beT())beHent()},1200);roNaar(beHent);
+setInterval(()=>{if(beT())beHent()},1200);
 /* ---------- Å spørre, velge og prøve igjen ---------- */
 const beSkriv=async(f,o)=>{let s='';try{s=await desk.fs.writeFile(f,JSON.stringify(o))}catch{}return s},beJson=s=>{try{return JSON.parse(s)||{st:'feil'}}catch{return{st:'feil'}}};
 // Et oppslag startet før trykket, skal ikke legge seg over det som er nytt.
@@ -72,4 +72,4 @@ function beRad(p,pro){
 // På tavlen, treet og de andre visningene står radene øverst.
 const beListe=()=>beP.length?`<ul class="beul">${[...beP].sort((a,b)=>b.t-a.t).map(p=>beRad(p,true)).join('')}</ul>`:'';
 const BEDO={beapne:t=>{acLukk();location.hash=beAdr(t)},befane:k=>{beFane=k;for(const e of document.querySelectorAll('.besv'))e.classList.toggle('paa',e.dataset.be===k);for(const e of document.querySelectorAll('.befn button'))e.setAttribute('aria-pressed',e.dataset.id===k)},bevelg:beVelg,beigjen:beIgjen,beborte:beBorte,
-  bestopp:async()=>{const p=beHer();for(const k of['c','x'])if(p?.[k]&&!['ferdig','stopp'].includes(beSt(p,k))){let s='';try{s=await desk.fs.writeFile('aistoppsend:',p[k])}catch{}if(s!=='ok'&&s!=='borte')say('Couldn’t stop it. Try again.')}beHent()}};
+  bestopp:async()=>{const p=beHer();for(const k of['c','x'])if(p?.[k]&&!['ferdig','stopp'].includes(beSt(p,k)))try{await desk.fs.writeFile('aistoppsend:',p[k])}catch{}beHent()}};

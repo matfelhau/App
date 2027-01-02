@@ -41,9 +41,8 @@ function dagplott(f,k){
   if(spill)for(const x of S)for(let t=Math.max(a,x.s),e=Math.min(x.e,+dayAt(k-1));t<e;){const d=new Date(t),n=Math.min(e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[d.getHours()]+=aktiv(x,t,n)/Math.max(1,aktiv(x,x.s,x.e))*x.m;t=n}
   if(add(T)<1)return empty(spill?'No games that day.':'The PC wasn’t used that day.');
   // I dag slutter kurven nå. Timene som ikke har vært, er tomme, og timen som går, vises i samme takt som de andre (dagNaa).
-  // Er klokken stilt tilbake, kan noe være målt senere i dag enn klokken er nå. Det er målt, så kurven går til dit.
-  const kl=new Date().getHours(),nå=k?24:Math.max(kl,T.findLastIndex(x=>x>0)),f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,Math.min(nå,T.findLastIndex(x=>x>0)+1))),B=Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i]),no:f0+i>nå,nt:'Not yet'}));
-  if(!k&&til>=nå&&nå===kl)dagNaa(B,f0,nå);return plot(B,'');
+  const nå=k?24:new Date().getHours(),f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,Math.min(nå,T.findLastIndex(x=>x>0)+1))),B=Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i]),no:f0+i>nå,nt:'Not yet'}));
+  if(!k&&til>=nå)dagNaa(B,f0,nå);return plot(B,'');
 }
 /* ---------- Hvor måneden ender ---------- */
 // Det som er spilt, pluss snittet av de hele dagene i måneden ganger dagene som er igjen. Den siste dagen er det det samme som er målt.
@@ -60,8 +59,8 @@ function tegnMerke(){
   e.className='mkf '+(mid<.2?'vkant':mid>.8?'h':'');const K=kolonner(),lft=k=>parseFloat(K[k].style.left),søl=grafValg().v==='s',hb=søl?parseFloat(K[0].style.width)/2:0;e.style.left=lft(i)-hb+'%';e.style.width=lft(j)-lft(i)+2*hb+'%';e.innerHTML=`<div><span role="status"><b>${dur(add(GRAF.slice(i,j+1).map(x=>x.m)))}</b> ${navn(A.a)} to ${navn(B.b)}</span>${i===j?'':`<button class="bt bk liten" data-do="zoominn">${ic('zoom-in')}Zoom in</button>`}</div>`;p.append(e);
 }
 document.addEventListener('pointerdown',e=>{const c=e.button===0&&e.target.closest?.('#plot>.col');merkeFra=null;if(!c||!GRAF){return}merkeFra={i:kolonner().indexOf(c),x:e.clientX,dro:false}});
-document.addEventListener('pointermove',e=>{if(!merkeFra||!GRAF||!(e.buttons&1))return;const r=$('plot')?.getBoundingClientRect();if(!r||Math.abs(e.clientX-merkeFra.x)<6&&!merkeFra.dro)return;const n=GRAF.length-1,q=(e.clientX-r.left)/r.width,j=Math.max(0,Math.min(n,grafValg().v==='s'?Math.floor(q*(n+1)):Math.round(q*n)));merkeFra.dro=true;$('plot').classList.add('drag');document.body.classList.add('plotdra');if(j===merkeFra.i){merke=null}else merke={i:merkeFra.i,j,id:grafId()};tegnMerke()});
-document.addEventListener('pointerup',()=>{tsDro=!!merkeFra&&(merkeFra.dro||!!merke);$('plot')?.classList.remove('drag');document.body.classList.remove('plotdra');if(merkeFra&&!merkeFra.dro&&merke){merke=null;tegnMerke()}merkeFra=null});
+document.addEventListener('pointermove',e=>{if(!merkeFra||!GRAF||!(e.buttons&1))return;const r=$('plot')?.getBoundingClientRect();if(!r||Math.abs(e.clientX-merkeFra.x)<6&&!merkeFra.dro)return;const n=GRAF.length-1,q=(e.clientX-r.left)/r.width,j=Math.max(0,Math.min(n,grafValg().v==='s'?Math.floor(q*(n+1)):Math.round(q*n)));merkeFra.dro=true;$('plot').classList.add('drag');if(j===merkeFra.i){merke=null}else merke={i:merkeFra.i,j,id:grafId()};tegnMerke()});
+document.addEventListener('pointerup',()=>{tsDro=!!merkeFra&&(merkeFra.dro||!!merke);$('plot')?.classList.remove('drag');if(merkeFra&&!merkeFra.dro&&merke){merke=null;tegnMerke()}merkeFra=null});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&merke){merke=null;tegnMerke();return}const c=document.activeElement;if(!GRAF||!e.shiftKey||!/^Arrow(Left|Right)$/.test(e.key)||!c?.matches?.('#plot>.col'))return;e.preventDefault();
   const i=kolonner().indexOf(c),j=Math.max(0,Math.min(GRAF.length-1,(merke&&merke.i===i&&merke.id===grafId()?merke.j:i)+(e.key==='ArrowLeft'?-1:1)));merke=i===j?null:{i,j,id:grafId()};tegnMerke()});

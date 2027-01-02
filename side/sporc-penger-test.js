@@ -27,9 +27,9 @@ try{
   await p.tast('[data-do=pzny]');ok('skjult spill mangler blant forslagene',!(await p.t('#dlg')).includes('Beta'));
   await p.keyboard.press('Escape');await p.clock.runFor(200);
   await p.locator('[data-do=pzslett]').first().dblclick();await p.clock.runFor(200);
-  ok('dobbelttrykk sletter kun ett kjøp',await p.locator('[data-do=pzendre]').count()===1);
+  ok('dobbelttrykk sletter kun ett kjøp',await p.locator('[data-do=pzendre]').count()===2);
   await p.tast('[data-do=pzaar][data-id="2025"]');await p.tast('#undo');
-  ok('Angre etter årsbytte gjenoppretter kjøpet uten å flytte året',await p.locator('[data-do=pzendre]').count()===1&&(await p.kpi(1)).includes('202540 kr'),await p.kpi(1));await p.tast('[data-do=pzaar][data-id="2026"]');ok('kjøpet er tilbake i sitt eget år',await p.locator('[data-do=pzendre]').count()===2);await p.tast('[data-do=pzaar][data-id="2025"]');
+  ok('Angre etter årsbytte gjenoppretter kjøpet uten å flytte året',await p.locator('[data-do=pzendre]').count()===3&&(await p.kpi(1)).includes('202540 kr'),await p.kpi(1));
   await p.fill('#q','Pack a');await p.clock.runFor(150);ok('ikke beløp i søk',!(await p.t('#hits')).includes('125.25 kr'));await p.close()}
  for(const [sone,navn,beløp] of [['Europe/Oslo','January','71 kr'],['America/New_York','December','30 kr']]){
   const p=await side([rad('a','Alpha',11,'2027-01-01')],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-01',30],['2027-01-01',60]]}],{},sone,'2026-12-31T23:30Z');
@@ -43,6 +43,6 @@ try{
   const v=await p.kpi(2),t=await p.t('.pzh small');ok('samme pris per time i pågående økt',v.includes(t.replace(' per hour','')),[v,t]);await p.close()}
  {const kj=Array.from({length:1000},(_,i)=>rad('a'+i,'Game '+i%10,10,new Date(Date.UTC(2022+i%5,Math.floor(i/5)%12,1)).toISOString().slice(0,10)));
   const p=await side(kj);const ms=await p.evaluate(()=>{const t=__ekteTid();document.querySelector('[data-do=pzalle]').click();document.querySelector('#view').getBoundingClientRect();return __ekteTid()-t});
-  console.log('Spending, fem år og tusen kjøp',Math.round(ms),'ms');ok('alle kjøp i året, riktig årssum',await p.locator('[data-do=pzendre]').count()===200&&(await p.kpi(1)).includes('2,000 kr'),await p.kpi(1));await p.close()}
+  console.log('Spending, fem år og tusen kjøp',Math.round(ms),'ms');ok('alle kjøp, riktig årssum',await p.locator('[data-do=pzendre]').count()===1000&&(await p.kpi(1)).includes('2,000 kr'),await p.kpi(1));await p.close()}
  ok('ingen sidefeil',!errs.length,errs);console.log(pass,'ok',fail,'feil');process.exitCode=fail?1:0
 }finally{await b.close()}`)(require,__dirname).catch(e=>{console.error(e);process.exit(1)});

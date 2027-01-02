@@ -21,11 +21,11 @@ function hoppet(B,f){
   const b=B.at(-1).b,a=Math.min(B[0].a,Math.max(0,age()));let d=0,k=-1,før=mins(a,f);for(let q=a-1;q>=b;q--){const m=mins(q,f);if(m-før>d&&m-før>=15&&has(store.days,key(dayAt(q+1)))){d=m-før;k=q}før=m}if(k<0)return null;
   const A=group(k,k,f,'a'),F=group(k+1,k+1,f,'a');let n='',m=0;for(const[x,v]of A){const u=v-(F.get(x)||0);if(u>m){m=u;n=x}}return{k,d,n};
 }
-// En dag i grafen åpner dagen i Sessions, og et punkt med flere dager åpner de dagene i grafen. Et drag over grafen er ikke et trykk.
-const tsTrykk=(b,i)=>page!=='spill'||!(b.m>=1)?'':b.a===b.b?`data-do="ukokt" data-id="${key(dayAt(b.a))}"`:`data-do="tspunkt" data-id="${i}"`;
+// En dag i grafen åpner dagen i Sessions. Et drag over grafen er ikke et trykk.
+const tsTrykk=b=>page==='spill'&&b.a===b.b&&b.m>=1?`data-do="ukokt" data-id="${key(dayAt(b.a))}"`:'';
 document.addEventListener('click',e=>{if(tsDro&&e.target.closest?.('#plot')){e.preventDefault();e.stopImmediatePropagation()}tsDro=false},true);
 function hoppPaa(B,D,P,f){
-  if(!D.G.hopp||D.s&&B.length<2)return['',''];const h=hoppet(B,f);if(!h)return['',''];const i=B.findIndex(b=>h.k<=b.a&&h.k>=b.b),ett=D.dg===1&&!D.s&&i>0&&P.length===B.length,p=P[i-B.filter(b=>b.no).length];if(!p)return['',''];
+  if(!D.G.hopp||D.s&&B.length<2)return['',''];const h=hoppet(B,f);if(!h)return['',''];const i=B.findIndex(b=>h.k<=b.a&&h.k>=b.b),ett=D.dg===1&&!D.s&&i>0&&P.length===B.length,p=P[i-(B.length-P.length)];if(!p)return['',''];
   const tekst=`+${dur(h.d)}${ett?'':` ${h.k?'on '+fmt(dayAt(h.k),SH):'today'}`}<span class="hpm">, mostly ${ico(h.n)}</span>`,l=(x,y,k)=>`<span class="hpl ${k}" style="left:${x}%;top:${y}%">${tekst}</span>`;
   if(!ett)return['',`<i class="pk hpp" style="left:${p[0]}%;top:${p[1]}%"></i>${l(p[0],p[1],'hpo '+(p[0]>66?'h':p[0]<34?'v':''))}`];
   const q=P[i-1],m=(p[0]-q[0])*.42,mx=(p[0]+q[0])/2;return[`<path class="c hpk" d="M${q[0]} ${q[1]}C${q[0]+m} ${q[1]} ${p[0]-m} ${p[1]} ${p[0]} ${p[1]}"/>`,l(mx+(mx<42?2:-2),q[1]*.55+p[1]*.45,mx<42?'v':'h')];
@@ -43,14 +43,14 @@ function igInn(n){if(!iGraf.includes(n))iGraf=[...iGraf,n].slice(-IMAKS);tallV='
 /* ---------- Perioden før, valgt i forklaringen ---------- */
 const mandagU=k=>{const d=new Date(+dayAt(k));d.setDate(d.getDate()+3-(d.getDay()+6)%7);const f=new Date(d.getFullYear(),0,4);return[1+Math.round(((d-f)/864e5-3+(f.getDay()+6)%7)/7),d.getFullYear()]};
 function førNavn(){
-  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':`Same ${n===1?'day':'days'} last week`:n===1?'Day before':`${n} days before`;
+  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':'Same days the week before':n===1?'Day before':`${n} days before`;
   const a=e+n-1+sk;if(n===7&&dayAt(a).getDay()===1){const[u,å]=mandagU(a);return`Week ${u} in ${å}`}return pspenn(key(dayAt(a)),key(dayAt(e+sk)));
 }
 function førValg(){
   const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{valgt:motV!=='a'}]);
   if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{valgt:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{valgt:false}]);return V;
 }
-const førKnapp=()=>{const t=`<i></i>${førNavn()}`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
+const førKnapp=sum=>{const t=`<i></i>${førNavn()} <b>${dur(sum)}</b>`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
 /* ---------- Streken for en vanlig dag ---------- */
 let gvDrar=null;
 const gvSett=m=>{m=Math.max(15,Math.min(1440,Math.round(m/15)*15));if(m!==grafValg().lin){grafLagre({lin:m},true);draw()}};
@@ -112,7 +112,7 @@ function mestSort(L,I){
 // Tiden spillet bare var åpent, står lysere bakerst.
 const strekUker=()=>len()>=30||!!peri?.m||/^(mnd|aar)$/.test(peri?.v||''),mestBare=x=>x>=AAPENTMIN?x:0;
 function mestStrek(n,m,mest,I,bare=0){
-  const e=pB(),N=len();if(strekUker()){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0),d0=dayAt(0).getDay()+6;for(let k=a;k>=e;k--){const d=((d0-k)%7+7)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
+  const e=pB(),N=len();if(strekUker()){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0);for(let k=a;k>=e;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
     return`<u class="tsu" role="img" aria-label="Most on ${fmt(new Date(2024,0,1+M.indexOf(Math.max(...M))),{weekday:'long'})}s">${M.map((v,i)=>`<i style="--u:${Math.round(12+v/T*88)}%"${v/T>.8?' class="m"':''} data-tip="${fmt(new Date(2024,0,1+i),{weekday:'long'})}s\n${v>=1?dur(v):'Nothing'}\ton average"><s aria-hidden="true">${WD[i][0]}</s></i>`).join('')}</u>`}
   const S=I.filter(x=>x.n===n).sort((a,b)=>a.s-b.s),R=[];let rest=m;for(const x of S){const v=Math.min(rest,x.m);if(v<=0)break;rest-=v;const s=R.at(-1);if(s&&(s.v/mest<.017||v/mest<.017)){s.v+=v;s.L.push(x)}else R.push({v,L:[x]})}
   return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klokE(r.L[0])}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}${bare?`<i class="tsbg" style="width:${(bare/mest*100).toFixed(2)}%" data-tip="Open in the background\t${dur(bare)}"></i>`:''}</u>`;
@@ -143,7 +143,7 @@ function stripeTil(a,b){
   merke=null;tallV='';perApen='';if(fast){peri=null;per=l}else peri={fra:key(dayAt(a)),til:key(dayAt(b))};zoom=z;draw();
 }
 document.addEventListener('pointerdown',e=>{
-  const s=e.button===0&&e.target.closest?.('.zsl[data-zoom]');if(!s)return;e.preventDefault();const r=s.getBoundingClientRect(),n=+s.dataset.zoom;let b=pB(),a=Math.min(n-1,b+len()-1);
+  const s=e.button===0&&e.target.closest?.('[data-zoom]');if(!s)return;e.preventDefault();const r=s.getBoundingClientRect(),n=+s.dataset.zoom;let b=pB(),a=Math.min(n-1,b+len()-1);
   if(!e.target.closest('.zsw')){const l=a-b,m=Math.round((1-(e.clientX-r.left)/r.width)*n-l/2);b=Math.max(0,Math.min(n-1-l,m));a=b+l;stripeTil(a,b)}tsStripe={r,n,a,b,x:e.clientX,kant:e.target.dataset?.kant||''};$('zsw')?.focus({preventScroll:true});
 });
 document.addEventListener('pointermove',e=>{
@@ -161,33 +161,3 @@ const TGDO={
   tallv:k=>{tallV=tallV===k?'':k;alleSpill=false;draw()},talll:()=>{const[x,y]=vedKnapp();meny(Object.entries(TLEN).map(([k,v])=>['',v[0],()=>{tallL=k;tallV='lengst';draw()},{valgt:tallL===k}]),x,y)},
   tssort:()=>{const[x,y]=vedKnapp(),s=grafValg().sort;meny(TSORT.filter(([k])=>k!=='e'||skift()).filter(([k])=>k!=='n'||age()>=56).map(([k,t])=>['',t,()=>{grafLagre({sort:k});draw()},{valgt:s===k}]),x,y)}};
 addEventListener('hashchange',()=>{sistKortM=['',''];iGraf=[];tallV='';tsStripe=gvDrar=null});
-/* ---------- Hele tiden i grafen ---------- */
-// «Since you started» begynner med måneder når det er mer enn tolv uker, for ukene i grafen stopper på tolv, og da mangler det meste av tallet øverst.
-const tsStart=()=>page==='spill'&&!peri&&(!per||per===365)&&age()>83?'m':unitK();
-// Uken eller måneden som går, tegnes i samme takt som de andre, og er den nettopp begynt, slutter kurven ved den forrige. Søylene og listen viser det som er spilt.
-const tsHoyde=b=>b.py??b.m;
-function tsTakt(B,g){
-  const z=B.at(-1),G=grafValg();if(page!=='spill'||!/^[um]$/.test(g)||z.b||z.no||G.v!=='k'||iGraf.length||G.til.includes('e')||B.filter(b=>!b.no).length<3)return;
-  const v=naaVist(z.m,periodeGaatt(g));if(v===null)z.kort=1;else{z.py=v;z.stip=1}
-}
-/* ---------- Piltastene blar i periodene ---------- */
-// Er det ikke igjen nok dager til en hel periode, er den siste kortere. tsPil husker hvor lang den egentlig er: {id, n}.
-let tsPil=null;
-const tsPilId=()=>{const p=valgtPeri();return p?p.fra+p.til:'n'+per};
-function tsBla(d){
-  const p=valgtPeri();if(!p&&!per||haAar)return false;const nå=key(Date.now()),sist=Math.max(0,age()),først=key(dayAt(sist)),N=tsPil?.id===tsPilId()?tsPil.n:len(),e=pB(),z=zoom;
-  const sett=(q,n=0,uke=N===7)=>{const fast=q&&uke&&['uke','forrige'].map(fastPeri).find(x=>x&&x.fra===q.fra&&x.til===q.til);peri=fast?{v:fast.v,fra:fast.fra,til:fast.til}:q;per=q?per:n;zoom=z;merke=null;perApen='';tsPil=null;draw();return true},kutt=(a,b)=>a>nå||b<først||b<a?false:sett({fra:a<først?først:a,til:b>nå?nå:b});
-  // En hel måned og et helt år går til den forrige eller neste, også når de er kuttet av i dag eller av den første dagen.
-  const m=p&&p.fra.slice(0,7),mSlutt=m&&pluss(mndFlytt(m,1)+'-01',-1),hel=(a,b)=>p.fra===a&&(p.til===b||p.til===nå&&len()>7)||p.fra===først&&p.til===b;
-  if(p&&(p.m||p.v==='mnd'||!p.v&&hel(m+'-01',mSlutt))){const ny=mndFlytt(m,d),a=ny+'-01',b=pluss(mndFlytt(ny,1)+'-01',-1);return a>nå||b<først?false:sett({fra:a<først?først:a,til:b,m:ny})}
-  const y=p&&+p.fra.slice(0,4);if(p&&(p.v==='aar'||!p.v&&hel(y+'-01-01',y+'-12-31')))return y+d===+nå.slice(0,4)?sett(fastPeri('aar')):kutt(`${y+d}-01-01`,`${y+d}-12-31`);
-  if(p?.v==='uke'||p?.v==='forrige'){const man=mandag(from(p.fra)),a=pluss(man,7*d);return a>nå||pluss(a,6)<først?false:a===mandag(Date.now())?sett(fastPeri('uke')):sett({fra:a<først?først:a,til:pluss(a,6)},0,true)}
-  if(d>0&&!e||d<0&&e+N>sist)return false;const b=d<0?e+N:Math.max(0,e-N),a=b+N-1;
-  if(!b&&PER.some(q=>q[0]===N&&N<365))return sett(null,N);sett({fra:key(dayAt(Math.min(sist,a))),til:key(dayAt(b))});if(a>sist)tsPil={id:tsPilId(),n:N};return true;
-}
-// Lytter på vinduet, så alle som har egne piltaster, får svare først. Har noe som bruker pilene selv, et felt, en fane eller et punkt i grafen fokus, skjer ingenting.
-addEventListener('keydown',e=>{
-  if(!/^Arrow(Left|Right)$/.test(e.key)||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||page!=='spill'||sideNavn||spillFane()!=='tid')return;
-  const t=e.target,M=$('main');if(!t||t!==document.body&&t!==document.documentElement&&!M.contains(t)||t.closest?.('input,textarea,select,[contenteditable],[role=slider],[role=dialog],[role=menu],[role=tab],.fnr,.col,.kal,[data-hp],[data-ekt],.scroll'))return;
-  if(perApen||grApent||$('dlg').open||$('smeny')||vApen||document.querySelector('dialog[open],select:open'))return;if(tsBla(e.key==='ArrowLeft'?-1:1))e.preventDefault();
-});

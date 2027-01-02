@@ -5,15 +5,12 @@ let arbF=null;// Så mye kan et lite bilde forstørres (arbSkarp gjør det skarp
 const ARBSTREKK=3.4,arbU=(ar,m)=>arbF?.ar===ar?arbF.U:(mbRad('t|'+ar)?.u||[50,30,1]).join()==='50,30,1'?[50,m.y,1]:mbU('t|'+ar);
 // {b: bildet, id, m: [bredde, høyde]}, eller null når artisten ikke har noe bilde.
 function arbFoto(ar){
-  // Leses ditt eget bilde ennå, ventes det på det, så det fra Wikimedia ikke vises et øyeblikk først.
-  const t=mbRad('t|'+ar)?.f&&mbBilde('t|'+ar);if(t===null)return null;if(t)return{b:t.src,id:'topp',m:[t.naturalWidth,t.naturalHeight]};
+  const t=mbRad('t|'+ar)?.f&&mbBilde('t|'+ar);if(t)return{b:t.src,id:'topp',m:[t.naturalWidth,t.naturalHeight]};
   const f=artFoto(ar);return f&&{b:f.b,id:f.id,m:f.m};
 }
-// Mens bildet leses fra PC-en, er toppen like høy som den blir med bildet, så resten av siden står stille når det kommer.
-const arbLes=ar=>{const id=artId(ar);return own&&!demo&&(!!id&&!artUten(id)&&(!ARTB.has(id)||artLeser.has(id))||['t|','a|'].some(k=>mbRad(k+ar)?.f&&mbBilde(k+ar)===null))};
-function arbTopp(f,foto,ar,navn,under,plass,knapp=''){
+function arbTopp(f,foto,ar,navn,under,plass){
   const F=arbF?.ar===ar,n=arbN(ar,foto),bilde=c=>`<img class="${c}" src="${ARBS.get(n)?.b||foto.b}" data-foto="${foto.id}" alt="" aria-hidden="true" draggable="false">`;
-  return`<section class="arbn ${F?'flytt':''}" data-m="${foto.m.join()}" data-n="${esc(n)}" data-ar="${esc(ar)}" style="--f:${f}"><div class="arbh">${bilde('arbi')}</div><div class="arbs"></div>${F?'<div class="arbd" tabindex="0" role="img" aria-label="Drag the picture, or use the arrow keys"></div>':''}<div class="arbr">${bilde('arbl')}<div class="snhn"><span>Artist</span><h1${navn.length>26?' class="lang"':''}>${esc(navn)}</h1>${plass}<p>${under}</p>${knapp}</div></div>${F?`<div class="arbk"><label class="arbz">Zoom<input type="range" id="arbz" class="skyv" min="100" step="1" aria-label="Zoom"></label><button class="bt" data-do="arbut">Cancel</button><button class="bt arbo" data-do="arblagre">Save</button></div>`:own&&!demo?`<div class="arbk"><button class="bt mbk" data-do="arbmeny" data-id="${esc(ar)}" aria-haspopup="menu">${ic('image')}Change picture</button></div>`:''}</section>`;
+  return`<section class="arbn ${F?'flytt':''}" data-m="${foto.m.join()}" data-n="${esc(n)}" data-ar="${esc(ar)}" style="--f:${f}"><div class="arbh">${bilde('arbi')}</div><div class="arbs"></div>${F?'<div class="arbd" tabindex="0" role="img" aria-label="Drag the picture, or use the arrow keys"></div>':''}<div class="arbr">${bilde('arbl')}<div class="snhn"><span>Artist</span><h1${navn.length>26?' class="lang"':''}>${esc(navn)}</h1>${plass}<p>${under}</p></div></div>${F?`<div class="arbk"><label class="arbz">Zoom<input type="range" id="arbz" class="skyv" min="100" step="1" aria-label="Zoom"></label><button class="bt" data-do="arbut">Cancel</button><button class="bt arbo" data-do="arblagre">Save</button></div>`:own&&!demo?`<div class="arbk"><button class="bt mbk" data-do="arbmeny" data-id="${esc(ar)}" aria-haspopup="menu">${ic('image')}Change picture</button></div>`:''}</section>`;
 }
 // Regnes i ekte skjermpunkter, rett etter tegningen og når vinduet endres. full: bildet fyller hele bredden. side: det er for lite, eller så høyt at hele bredden bare ville vist en stripe av ansiktet (hoy). Da vises halve høyden, til høyre. liten: vises i sin egen størrelse.
 function arbMaal(e){

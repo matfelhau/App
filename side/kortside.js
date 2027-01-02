@@ -23,7 +23,7 @@ const tallMeny=x=>ktApen<0?'':`<div class="kal meny ktm" role="group" aria-label
 function kortPlay(n){const x=medNavn(n);if(x.v?.s!=='ok'||kjorer(x))return'';const t=x.v.b==='HoYoPlay'?'Open HoYoPlay':`Play ${visX(x)}`;return`<button class="kpb" data-do="kortspill" data-id="${esc(n)}" aria-label="${esc(t)}" title="${esc(t)}">${ic('play')}<span class="el">${t==='Open HoYoPlay'?t:'Play'}</span></button>`}
 // Rekka du er på nå, som ruter fram til rekorden. Er rekorden lang, vises den med ord.
 function kortRekka(x){
-  let n=0,k=x.serie&&x.serie<iAar()?1e6:has(store.days[key(dayAt(0))]?.a||{},x.n)&&store.days[key(dayAt(0))].a[x.n]>=1?0:1;while((!x.serie||key(dayAt(k)).startsWith(x.serie))&&(store.days[key(dayAt(k))]?.a?.[x.n]||0)>=1){n++;k++}const b=Math.max(n,x.best);if(!b)return'';
+  let n=0,k=x.serie&&x.serie<iAar()?1e6:has(store.days[key(dayAt(0))]?.a||{},x.n)&&store.days[key(dayAt(0))].a[x.n]>=1?0:1;while((store.days[key(dayAt(k))]?.a?.[x.n]||0)>=1){n++;k++}const b=Math.max(n,x.best);if(!b)return'';
   const t=n>1?`${n} days in a row now`:n?'1 day in a row now':'Not on a streak now';return`<div class="krk" role="img" aria-label="${t}, your best is ${b}">${b>1&&b<=21?Array.from({length:b},(_,i)=>`<i class="${i<n?'ja':''}"></i>`).join(''):''}<span class="m">${t}${n<b||b>21?`, your best is ${b}`:''}</span></div>`;
 }
 // Det du har spilt siden mandag, i boksen på kortet. Ingen linje når det er null.

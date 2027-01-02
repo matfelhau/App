@@ -2,7 +2,7 @@
 // Alt ligger i prestasjoner.json, utenfor data.json, for det kan hentes igjen: {spill: {appid: {t: hentet, st: når navnene ble hentet, p, s, n, tall, h}}}.
 // p er [id, sekunder] for det som er klart, s er [id, navn, forklaring, skjult, ikon], n er navnene på tallene, tall er tallene nå, og h er endringene, [tid, tallene som endret seg, slik de var før]. Hentet etter hver økt gir det tallene før og etter.
 // prPaa er bryteren. Den bor hos hovedprogrammet, sammen med konto-id-en, som siden aldri får se.
-let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prLesefeil=false,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
+let PR=null,prPaa=false,prFeil={},prVis='klart',prSok='',prAlle=false,prLeser=false,prGaa=null,prKo=Promise.resolve(),prFilKo=Promise.resolve(),prRunde=0;
 const PRFIL=()=>DIR+'/prestasjoner.json',PRI=new Map,PRTID=new Map,prObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 // Id-en i Steam, enten spillet ligger på PC-en eller har gjort det. Er det avinstallert, huskes id-en sammen med tiden (bid). To spill med samme navn er ett spill i MAYA, med hver sin id.
 const prBid=x=>x.m&&!(store.butikkerAv||[]).includes('Steam')?bidAv(x.m).filter(i=>i.startsWith('Steam:')).map(i=>i.slice(6)):[];
@@ -27,22 +27,16 @@ async function prLes(){
   if(!gjelder())return;
   try{d=await lesEgenFil(PRFIL())}catch(e){
     if(!gjelder())return;
-    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);if(!prLesefeil){prLesefeil=true;if(page==='prest')soft()}return
+    console.warn(e);setTimeout(()=>{if(gjelder()){prLeser=false;prLes()}},6e4);return
   }
   if(!gjelder())return;
-  prLesefeil=false;PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
+  PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
-  // Veggen er siden etter omstart: ikonene øverst er lest før den tegnes.
-  if(own&&!demo){const v=prLager(prKlarte(),PRTAK);if(page==='prest'){await Promise.race([v,new Promise(r=>setTimeout(r,250))]);if(runde!==prRunde)return}}
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
-// Svaret er feilen hvis filen ikke ble skrevet. Vanlig lagring prøver igjen neste gang, men sletting må vite det.
-// Mens mange spill hentes etter hverandre, skrives filen høyst hvert halve minutt (prSpar), og alltid til slutt.
-let prSpar=false,prSkrevet=0,prUskrevet=false;
-const prSkriv=()=>{if(prSpar&&Date.now()-prSkrevet<3e4&&Date.now()>=prSkrevet){prUskrevet=true;return prFilKo}prUskrevet=false;prSkrevet=Date.now();return prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).then(()=>null,e=>{console.warn(e);return e})},prSkrivRest=()=>{prSpar=false;if(prUskrevet)prSkriv()};
-// Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran. prVei er dem som er på vei.
-const prVei=new Set;
-const prHent=id=>(prVei.add(id),prKo=prKo.then(async()=>{
+const prSkriv=()=>prFilKo=prFilKo.then(()=>desk.fs.writeFile(PRFIL()+'.tmp',JSON.stringify({spill:PR||{},sum:prSumt,sumt:prSumT}),'utf8')).then(()=>desk.fs.rename(PRFIL()+'.tmp',PRFIL())).catch(e=>console.warn(e));
+// Henter ett spill, og gir hvor mange nye som er klart. Ett om gangen, og aldri mens et spill er foran.
+const prHent=id=>prKo=prKo.then(async()=>{
   if(!PR||!prPaa||playing()||!/^\d{1,10}$/.test(id))return 0;const g=PR[id],nå=Date.now(),runde=prRunde;let navn=!g?.s?.length||alderNaa(g.st||0,nå)>30*864e5;PRTID.set(id,nå);
   try{const spør=async()=>JSON.parse(await desk.fs.readFile(`steampr:${id}${navn?'|s':''}`,'utf8'));let r=await spør();if(runde!==prRunde)return 0;
     // Har spillet fått nye prestasjoner, og du har klart en av dem, mangler navnet. Da hentes navnene med en gang, høyst én gang i døgnet.
@@ -52,7 +46,7 @@ const prHent=id=>(prVei.add(id),prKo=prKo.then(async()=>{
     const med=(ny,gml=[])=>{const K=new Set(ny.map(q=>q[0]));return[...ny,...gml.filter(q=>!K.has(q[0]))]},p=med(prListe(r.p,2),g?.p),tall=med(prListe(r.t,2),g?.tall),før=new Set((g?.p||[]).map(q=>q[0])),gml=Object.fromEntries(g?.tall||[]),endret=g?.tall?.length&&tall.some(([k,v])=>gml[k]!==v);
     PR[id]={t:nå,st:navn?nå:g.st,p,s:navn?med(prListe(r.s,5),g?.s?.filter(q=>p.some(k=>k[0]===q[0]))):g.s,n:navn?med(prListe(r.n,2),g?.n):g.n,tall,h:endret?[...g.h,[nå,Object.fromEntries(tall.filter(([k,v])=>gml[k]!==v&&k in gml).map(([k])=>[k,gml[k]]))]].slice(-2000):g?.h||[]};prSkriv();return g?p.filter(q=>!før.has(q[0])).length:0}
   catch(e){if(/BUSY/.test(e.message))return 0;if(runde===prRunde)prFeil={id,hva:/STEAM: (\w+)/.exec(e.message)?.[1]||'svar'};return 0}
-}).then(n=>{prVei.delete(id);if(page==='spill'&&sideNavn||page==='okt')soft();return n}));
+}).then(n=>{if(page==='spill'&&sideNavn||page==='okt')soft();return n});
 // Til stripene i Library: {appid: [klart, i alt]} for alle Steam-spillene i ett kall, høyst én gang om dagen.
 let prSumt={},prSumT=0,prSumSist=0;const prPar=v=>Array.isArray(v)&&v.every(Number.isSafeInteger)&&v[0]>=0&&v[1]>0&&v[0]<=v[1];
 function prSum(A){
@@ -66,11 +60,9 @@ function prSe(x){
   if(!own||demo)return null;if(!PR){prLes();return null}const id=prId(x),g=id&&PR[id];if(!id)return null;const gammel=alderNaa(g?.t||0)>(g?.ingen?30:g?.nekt?7:1)*864e5;
   if(prPaa&&gammel&&!playing()&&alderNaa(PRTID.get(id)||0)>6e5){PRTID.set(id,Date.now());prHent(id)}return g||null;
 }
-// Noen sekunder etter at spillet er lukket, så siden for det stemmer når du åpner den. Så en gang til etter trekvart minutt, for det siste du klarte kan komme litt sent fram til Steam, og etter fem minutter hvis ingenting var nytt.
-const PRETTER=[4e3,45e3,3e5];
+// Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis ingenting var nytt.
 function prEtter(e,nå){
-  if(!prPaa||!PR)return;const i=e.pr||0,id=prId(medNavn(e.n));if(!id||i>2||nå-e.lukket<PRETTER[i])return;
-  e.pr=i+1;if(i===2&&e.prNy)return;prHent(id).then(k=>{if(k)e.prNy=true});
+  if(!prPaa||!PR)return;const n=nå-e.lukket,id=prId(medNavn(e.n));if(!id)return;if(!e.pr&&n>=3e4){e.pr=1;prHent(id).then(k=>{if(k)e.pr=2})}else if(e.pr===1&&n>=3e5){e.pr=2;prHent(id)}
 }
 const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).length},prKlar=g=>new Map(g.p);
 // Klart, det nyeste først. Uten dato sist.
@@ -104,11 +96,10 @@ function prMerker(B,y,x){
   return B.map((o,i)=>{const f=+dayAt(o.a),t=+dayAt(o.b-1),L=F.filter(q=>q.t>=f&&q.t<t);return L.length&&o.m>=1?`<button class="prm" data-do="sguke" data-id="${o.a}" style="left:${x(i)}%;top:${y(o.m)}%" aria-label="${fl(L.length,'achievement')}" data-tip="${esc(L.slice(0,6).map(q=>q.n).join('\n')+(L.length>6?`\nand ${L.length-6} more`:''))}">${L.length>1?L.length:''}</button>`:''}).join('');
 }
 // Hva fanen viser. Ingen fane når spillet ikke er fra Steam eller ikke har noe, og ingen beskjed om at noe mangler.
-// Første gang et spill hentes, holdes plassen til fanen av mens svaret er på vei, så About ikke flytter seg. Tallet er som regel kjent fra Library (prSum), og er spillet ikke med der, har det ingen prestasjoner.
 function prStand(x){
   const g=prSe(x),id=prId(x);if(!own||demo||!PR||!id)return null;const hva=prPaa&&prFeil.id===id&&prFeil.hva,nekt=prPaa&&g?.nekt;
   if(prHar(g))return{m:'har',g,why:hva||(nekt?'nekt':'')};if(g&&prTallene(g).length)return{m:'tall',g,why:hva};if(!prPaa)return harNokkel&&!store.prnei?{m:'av'}:null;if(nekt)return{m:Object.values(PR).some(o=>!o.nekt&&!o.ingen)?'uten':'nekt'};if(hva)return{m:'stopp',why:hva};
-  return!g&&(sgFane==='prest'||prVei.has(id)&&(!prSumT||has(prSumt,id)))?{m:'henter',n:prSumt[id]}:null;
+  return!g&&sgFane==='prest'?{m:'henter'}:null;
 }
 const prBoks=(i,t,u,k)=>`<section class="prb"><i class="pri gra">${ic(i)}</i><div><h2>${t}</h2><p class="m">${u}</p></div><div class="ctl">${k}</div></section>`,PRIGJEN='<button class="bt" data-do="prigjen">Try again</button>',PRSETT='<a class="bt" href="#innstillinger" data-del="Games">Open Settings</a>',prNokkel=f=>['nokkel','mangler'].includes(f);
 function prInnhold(x,o){
@@ -124,7 +115,7 @@ const prValg=(row,sw)=>{if(!PR)prLes();return row('Achievements from Steam','Aft
 // Kontoen kan være en annen enn sist, så det som lå der, tømmes og hentes på nytt.
 async function prSlaaPaa(v=''){
   try{const r=JSON.parse(await desk.fs.readFile('steamkonto:'+v,'utf8'));if(r.velg){box('Which account is yours?',`<p class="m">Found on this PC.</p>${r.velg.map((n,i)=>`<button class="bt" data-do="prkonto" data-id="${i}">${esc(n)}</button>`).join('')}`);return draw()}
-    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill().catch(()=>{});draw();say('Your achievements show up on the page for each Steam game.')}
+    $('dlg').open&&$('dlg').close();prPaa=true;dekSteam(true);await prNullstill();draw();say('Your achievements show up on the page for each Steam game.')}
   catch(e){prPaa=false;draw();say(/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}
 }
 document.addEventListener('change',e=>{if(e.target.id!=='prpaa')return;if(e.target.checked)return prSlaaPaa();desk.fs.writeFile('steamauto:','','utf8').then(()=>{prPaa=false;dekSteam(false);draw();say('MAYA no longer asks Steam for achievements. The ones you have stay here.')},x=>{draw();say('Couldn’t turn it off: '+grunn(x))})});
@@ -137,20 +128,8 @@ function prTreff(m){
 // Ikonene hentes når de trengs, seks om gangen, og huskes av hovedprogrammet. PRI={adressen: ferdig Image}, og null når det er på vei eller ikke finnes.
 let prJobb=0,PRKO=[];const PRIKSAMT=6;
 function prIkoner(){
-  const E=[...document.querySelectorAll('.pri[data-pri]')];for(const e of E)if(PRI.get(e.dataset.pri))prFyll(e);const U=E.map(e=>e.dataset.pri);if(U.some(prUlest))prLager(U).then(()=>prVarm(U,true));else prVarm(U,true);
+  const E=[...document.querySelectorAll('.pri[data-pri]')];for(const e of E)if(PRI.get(e.dataset.pri))prFyll(e);prVarm(E.map(e=>e.dataset.pri),true);
 }
-// Alt som ligger på PC-en, leses i samme slengen, også mens et spill er foran. PRLEST er det som er spurt om, og prMinne hvor mye som holdes klart i minnet.
-const PRLEST=new Set,PRTAK=25e6,prHash=u=>/\/([0-9a-f]{40})\.jpg$/.exec(u||'')?.[1],prUlest=u=>!PRI.get(u)&&!PRLEST.has(u)&&!!prHash(u);let prMinne=0;
-async function prLager(U,tak=Infinity){
-  U=[...new Set(U)].filter(prUlest);
-  for(let i=0;i<U.length&&prMinne<tak;i+=250){
-    const D=U.slice(i,i+250).filter(prUlest);if(!D.length)continue;for(const u of D)PRLEST.add(u);let r;try{r=JSON.parse(await desk.fs.readFile('prlager:'+D.map(prHash).join(),'utf8'))}catch{return}
-    if(!prObj(r))return;for(const u of D){const src=r[prHash(u)];if(typeof src==='string'&&!PRI.get(u)){PRI.set(u,{src});prMinne+=src.length}}
-    for(const e of document.querySelectorAll('.pri[data-pri]'))if(PRI.get(e.dataset.pri))prFyll(e);
-  }
-}
-// Ikonene til det du har klart, spillet med den nyeste først.
-const prNyest=o=>o.p.reduce((a,q)=>Math.max(a,+q[1]||0),0),prKlarte=(P=Object.values(PR||{}))=>P.filter(o=>o.s?.length).sort((a,b)=>prNyest(b)-prNyest(a)).flatMap(o=>{const K=new Set(o.p.map(q=>q[0]));return o.s.filter(q=>K.has(q[0])).map(q=>q[4]).filter(Boolean)});
 // Det som er på skjermen, går foran det som bare gjøres klart.
 function prVarm(U,foran=false){U=[...new Set(U)].filter(u=>u&&!PRI.has(u));if(!U.length&&!PRKO.length)return;PRKO=foran?[...U,...PRKO.filter(u=>!U.includes(u))]:[...PRKO,...U.filter(u=>!PRKO.includes(u))];prIkonNeste()}
 function prIkonNeste(){
@@ -159,7 +138,5 @@ function prIkonNeste(){
 }
 const prFyll=e=>{const i=new Image;i.alt='';i.decoding='sync';i.src=PRI.get(e.dataset.pri).src;e.replaceChildren(i);delete e.dataset.pri};
 // Er et svar på vei når alt tømmes, kastes det.
-const prNullstill=()=>{prRunde++;prSpar=false;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return slettFerdig(prSkriv)};
-// Tømmer en egen fil. Er den låst, prøves det tre ganger til med en gang, og så hvert halve minutt så lenge MAYA er åpen. Kaster når den ikke er tømt ennå.
-const slettFerdig=async skriv=>{let e=await skriv();for(let i=0;e&&i<3;i++){await new Promise(r=>setTimeout(r,250));e=await skriv()}if(e){const igjen=()=>setTimeout(async()=>{if(await skriv())igjen()},3e4);igjen();throw e}};
+const prNullstill=()=>{prRunde++;prLeser=false;PR={};prFeil={};prSumt={};prSumT=0;prSumSist=0;PRTID.clear();return prSkriv()};
 const PRDO={prigjen:()=>{if(playing())return say('MAYA asks Steam again when you have closed the game.');const x=medNavn(sideNavn),id=x&&prId(x);if(!id)return;prFeil={};if(PR[id]?.nekt){PR[id].t0||delete PR[id]}prHent(id).then(()=>prFeil.id===id||PR[id]?.nekt?say('Still no luck. Steam gave the same answer.'):0);draw()},prsynlig:()=>launch({n:'Steam',u:'https://steamcommunity.com/my/edit/settings'}),prdel:k=>{prVis=k;prAlle=false;draw()},pralle:()=>{prAlle=true;draw()},prpaa:()=>prSlaaPaa(),prkonto:i=>prSlaaPaa(i),prnei:()=>{store.prnei=true;sgFane='';undone=()=>delete store.prnei;save();draw();say('You can still turn it on in Settings.',true)}};

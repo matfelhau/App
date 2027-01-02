@@ -1,7 +1,7 @@
 /* Sjangrene til artistene du hører på, fra MusicBrainz. Settes inn foran start.js av build.py. */
 // store.sjanger={nøkkelen til artisten: [når det ble spurt, [sjangrene, flest stemmer først], land, id-en hos MusicBrainz]}. Fant de ingen artist med det navnet, er listen tom.
 // Bare navnet på artisten sendes. Hver artist slås opp én gang, én om gangen, og aldri mens du spiller.
-const SJIGJEN=90*864e5,SJMAKS=6e3,SJNK=new Map,sjNokkel=a=>{const h=SJNK.get(a);if(h!==undefined)return h;if(SJNK.size>4e4)SJNK.clear();const v=String(a||'').normalize('NFC').trim().toLowerCase();SJNK.set(a,v);return v};let sjGang=false,sjVent=0,sjPause=0,sjLedig=-1;
+const SJIGJEN=90*864e5,SJMAKS=6e3,sjNokkel=a=>String(a||'').normalize('NFC').trim().toLowerCase();let sjGang=false,sjVent=0,sjPause=0,sjLedig=-1;
 // Artister der oppslaget feilet: {nøkkel: [prøves igjen, antall feil]}. De venter for seg, så de ikke stopper alle bak seg i køen. Etter åtte forsøk prøves de bare fire ganger i døgnet.
 const SJFEIL=new Map,koFeil=(M,k)=>{const n=M.get(k)?.[1]||0;M.set(k,[Date.now()+(n<8?nettPause(n+1):216e5),n+1])},koVenter=(M,k,nå=Date.now())=>iVente(M.get(k)?.[0]||0,216e5,nå);
 // Tjenestene er ofte travle en kort stund. Første gang venter vi ett minutt, så lenger og lenger, høyst en halv time.

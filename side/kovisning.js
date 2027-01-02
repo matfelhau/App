@@ -16,7 +16,7 @@ function uvBilder(K,Q,L){
   return Q.map(k=>{const E=K.filter(x=>x.q===k.id),R=koVisning(E);return`${uvKoNavn(k)}<div class="uvr">${R.map((x,i)=>kort(x,i,R)).join('')}${R.length<KOPLASS?`<div class="uvb tom" data-kotom="${esc(k.id)}">${uvNy(k,L)}</div>`:''}</div>`}).join('');
 }
 const uvKoNavn=k=>k.n?`<h3 class="kov"><button data-do="konavn" data-id="${esc(k.id)}" title="Rename or remove this queue">${esc(k.n)}</button></h3>`:'';
-const uvNy=(k,L)=>`<button class="ktom" data-do="nyko" data-id="${esc(k.id)}" aria-label="Add a game${k.n?' to '+esc(k.n):''}">${ic('plus')}<b>Add a game</b></button>`;
+const uvNy=(k,L)=>`<button class="ktom" data-do="nyko" data-id="${esc(k.id)}" aria-label="Add a game${k.n?' to '+esc(k.n):''}">${ic('plus')}<b>Add a game</b><span class="m">${L.length?'By name or from Later':'By name or from your games'}</span></button>`;
 
 /* Board. Et spill står i Playing når du har spilt det de siste to ukene, og etter at det kom i køen. Ingenting havner i Finished av seg selv. */
 const uvKi=x=>x.m?span(13,0,'a:'+x.m):0,uvSist=x=>{const i=iKo(x);return i<0?0:store.koi?.[likt(store.ko[i])]?.t||0};

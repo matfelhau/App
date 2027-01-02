@@ -7,7 +7,7 @@ module.exports=d=>{
   const rot=n=>{let s=String(n).replace(/[™®©]|\((?:tm|r|c)\)/gi,'').normalize('NFKC').trim(),f;do{f=s;s=s.replace(HALE,'').trim()||s}while(s!==f);return s.replace(FORAN,'').trim()||s};
   const lik=(a,b)=>likn(a)===likn(b),nesten=(a,b)=>lik(rot(a),rot(b));
   const vare=x=>x?.type==='app'&&Number.isSafeInteger(x.id)&&x.id>0&&typeof x.name==='string';
-  const butikk=async q=>{const I=(await nettJson('store.steampowered.com','/api/storesearch/?'+new URLSearchParams({cc:'no',l:'english',term:q}))).items;if(!Array.isArray(I))throw Error('NETT: svar');return I.filter(vare).map(x=>[String(x.id),x.name])};
+  const butikk=async q=>((await nettJson('store.steampowered.com','/api/storesearch/?'+new URLSearchParams({cc:'no',l:'english',term:q}))).items||[]).filter(vare).map(x=>[String(x.id),x.name]);
   // Et søk kan gi tillegg, lydspor og demoer med nesten samme navn. Bare selve spill og modder er med, med hvor mange som har anmeldt dem.
   const spill=async L=>{if(!L.length)return[];const S=(await nettJson('api.steampowered.com','/IStoreBrowseService/GetItems/v1/?input_json='+encodeURIComponent(JSON.stringify({ids:L.slice(0,10).map(x=>({appid:+x[0]})),context:{language:'english',country_code:'NO'},data_request:{include_reviews:true}})))).response?.store_items||[],M=new Map(S.map(x=>[String(x?.appid),x]));
     return L.slice(0,10).map(([id,n])=>[id,n,M.get(id)]).filter(([,,x])=>x&&(!x.type||x.type===2)).map(([id,n,x])=>[id,n,Number(x.reviews?.summary_filtered?.review_count)||0])};

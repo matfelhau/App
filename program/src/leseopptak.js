@@ -51,7 +51,7 @@ module.exports=d=>{
   const kjor=(o,stopp,ved)=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
     try{require('os').setPriority(c.pid,19)}catch{}const av=()=>c.kill();stopp.addEventListener('abort',av);c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stderr.on('data',b=>feil=(feil+b).slice(-600));
     c.stdout.on('data',t=>{if(stopp.aborted)return;buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L){let m;try{m=JSON.parse(l)}catch{continue}if(m.feil)feil=m.feil;else{try{ved(m)}catch(e){feil=e.message;c.kill();return}if(m.ferdig||'svar'in m){ferdig=true;c.stdin.end()}}}});
-    c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'the reader stopped'))});
+    c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'leseren stoppet'))});
     c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK})+'\n'+JSON.stringify(o)+'\n')});
 
   const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
@@ -64,7 +64,7 @@ module.exports=d=>{
       const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
       skrivFunn(x.id,o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
-  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn,NN:d.ntenavn,kjede:O.kjede}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
+  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:async()=>{
@@ -116,16 +116,13 @@ module.exports=d=>{
     // Les også nøklene og opptakslisten før første endring. Uten spillnavn kan
     // en skadet fil bare knyttes til en bestemt sletting via videoen.
     const M=funn(),L=opptak.liste();hentNokler();
-    // Kan én av filene leses, men ikke slettes, røres ingen av dem. Ellers går noen av tallene, mens svaret er at det ikke gikk.
-    for(const f of[...[...M].filter(([,o])=>med(o)).map(([id])=>id),...(N?[]:skadet)].flatMap(id=>[fil(id,1),fil(id)]))
-      try{iro(()=>fs.renameSync(f,f))}catch(e){if(e.code!=='ENOENT')throw e}
     if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
       fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
     }
     for(const x of L)if(O.finnSpill(x.n)&&med(x)&&!funn().has(x.id))funn().set(x.id,{v:0,n:x.n,type:x.type,s:x.s,l:x.l,e:[]});
     for(const[id,o]of[...funn()])if(med(o)){fs.rmSync(fil(id,1),{force:true});for(const n of G(o))borte.add(n);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}
       if(L.some(x=>x.id===id)){const T={v:o.v,n:o.n,type:o.type,s:o.s,l:o.l,e:[],slettet:1};skriv(fil(id),T);funn().set(id,T)}else{fs.rmSync(fil(id),{force:true});funn().delete(id)}}
-    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();KJ?.slett(med,!N);KS?.slett(med,!N);for(const x of L)if(!N||med(x))KO?.glem(x.id);d.endret?.();return true};
+    nokler=hentNokler().filter(x=>N&&!N.includes(x.k.split('|')[0].toLowerCase())&&!borte.has(x.k.split('|')[0].toLowerCase()));skrivNokler();KJ?.slett(med,!N);KS?.slett(med,!N);d.endret?.();return true};
   // Henter inn tall fra en kopi. Det som er her fra før, står.
   const hent=t=>{const o=JSON.parse(t),erO=x=>x&&typeof x==='object'&&!Array.isArray(x),tall=Number.isFinite;if(!erO(o))throw Error('EINVAL: numbers');
     for(const[id,x]of Object.entries(erO(o.funn)?o.funn:{})){const her=funn().get(id);if(!erId(id)||her&&!her.slettet||!erO(x)||typeof x.n!=='string'||!tall(x.v)||!tall(x.s)||!tall(x.l)||!Array.isArray(x.e))continue;
@@ -141,16 +138,14 @@ module.exports=d=>{
   // Kontrollsiden i Settings: alt som er lest, per opptak, og hva som står fast.
   const sv=id=>KS.versjon(opptak.liste().find(x=>x.id===id)?.n||'');
   const typer=[['les',O.VERSJON],...(KJ?[['kamp',KJ.VERSJON]]:[]),...(KS?[['side',KS.VERSJON]]:[])],feilet=id=>typer.some(([n,v])=>d.gittOpp?.(`${n}|${id}|${n==='side'?sv(id):v}`));let KAMP=null;
-  const KO=d.kontroll?.({opptak,O,SD:d.sider,funn:id=>{const o=funn().get(id);return o&&!o.slettet?o.e:[]},sider:id=>KS?.ett(id)||[],kamper:id=>(KAMP||KJ?.kamper()||[]).filter(k=>k.id===id),feilet,ugjort:x=>ugjort().some(y=>y.id===x.id)||!!KJ?.ugjort(x.id)||!!KS?.ugjort(x.id),klar,kjor,ledig:d.ledig||(async()=>true),logg,fs,path,ROT,paa:()=>paa,vis:d.vis,laan:(id,k,t)=>KS?.laan(id,k,t),...(d.utsnittak?{TAK:d.utsnittak}:{})});
+  const KO=d.kontroll?.({opptak,O,SD:d.sider,funn:id=>{const o=funn().get(id);return o&&!o.slettet?o.e:[]},sider:id=>KS?.ett(id)||[],kamper:id=>(KAMP||KJ?.kamper()||[]).filter(k=>k.id===id),feilet,ugjort:x=>ugjort().some(y=>y.id===x.id)||!!KJ?.ugjort(x.id)||!!KS?.ugjort(x.id),klar,kjor,ledig:d.ledig||(async()=>true),logg});
   // nr er det kontrollsiden viser til: f for tallene øverst på skjermen, s for sidene i spillet og k for kampene.
-  const kontrollrett=async t=>{const{id,nr,v,felt}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v,typeof felt==='string'?felt:undefined);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
-  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[]),...(KO?[KO.jobb]:[])].map(T=>({...T,nett:true,nyest:true,finn(){leter=true;try{return T.finn()}finally{leter=false}}})),
+  const kontrollrett=async t=>{const{id,nr,v}=JSON.parse(t),D=String(nr).split('|'),sek=Number(D.at(-1));if(!erId(id))throw Error('ENOENT: no such recording');if(D[0]==='f')return rett(JSON.stringify({id,felt:D[1],t:sek,v}));if(D[0]==='s'&&KS)KS.rett(id,D[1],D.slice(2,-1).join('|'),sek,v);else if(D[0]==='k'&&KJ){KJ.rett(id,D[1],sek,v);d.si?.()}else throw Error('ENOENT: no such reading');return true};
+  return{jobber:[jobb,provJobb,...(KJ?[KJ.jobb]:[]),...(KS?[KS.jobb]:[])].map(T=>({...T,nett:true,finn(){leter=true;try{return T.finn()}finally{leter=false}}})),
     // Skal økten holdes unna plassgrensen? Ja, til alt er lest. Er den gitt opp etter tre forsøk, kan den bare slettes når en eldre utgave har lest den. Ellers ble det som står i den, borte for godt. Er lesingen slått av, gjelder grensen som vanlig, og er selve disken full, stopper opptaket. Kampene og sidene leses ikke når den første lesingen er gitt opp.
     venter:x=>paa&&[[()=>ugjort().some(y=>y.id===x.id),()=>funn().get(x.id)?.v>0],[()=>KJ?.ugjort(x.id),()=>KJ.har(x.id)],[()=>KS?.ugjort(x.id),()=>KS.har(x.id)]].some(([u,har])=>u()&&!(har()&&feilet(x.id))),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
-    // Midt i hver kamp som er lest i opptaket, i sekunder, de lengste først.
-    kamptider:id=>[...(KJ?.kamper()||[]).filter(k=>k.id===id).map(k=>[k.t+(k.e-k.s)/2e3,k.e-k.s]),...(KS?.ett(id)||[]).filter(e=>e.type==='kamp').map(e=>[e.t-(e.d.sek||0)/2,(e.d.sek||0)*1e3])].filter(x=>x.every(Number.isFinite)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);KS?.glem(id);KO?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
     alt,LES:{...(KO?{...KO.LES,'lestkontroll:':()=>{KAMP=KJ?.kamper()||[];try{return KO.LES['lestkontroll:']()}finally{KAMP=null}}}:{}),'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),...(KS?{'lestbilde:':t=>KS.bilde(t)}:{}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn()),'lestfolk:':()=>{const F={};for(const e of KS.funn())if(e.spill==='Genshin Impact'&&!F[e.k]&&d.ginavn&&Object.hasOwn(d.ginavn,e.k))F[e.k]=d.ginavn[e.k].slice(0,4);return JSON.stringify(F)}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},

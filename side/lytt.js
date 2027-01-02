@@ -39,8 +39,6 @@ function lySett(m,nå=Date.now()){
   if(f&&f.l>0&&l>0){if(i!==f.i&&l===f.l&&Math.abs(raa-f.r-gått)<=3){raa=l=0;bra=false}else if(i===f.i&&Math.abs(l-f.l)>1&&raa<=gått+3){if(!lyGml){lyGml=true;return}annen=true}}lyGml=false;
   if(i<0){if(S.length>=LYMAKS)return;i=S.push([t,a,bra?l:0,al,...(ap==='Spotify'?[]:[ap])])-1;dirty=true}
   const s=S[i];if(bra&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(bra?l:0),s[3]||al,...s.slice(4)];dirty=true}
-  // En sang du først hørte som singel, flyttes til albumet når du hører den derfra. Det må ha minst to andre sanger du har hørt, ellers kunne en samleplate ta den.
-  if(al&&S[i][3]&&S[i][3]!==al&&likN(S[i][3])===likN(t)&&likN(al)!==likN(t)&&S.filter((x,j)=>j!==i&&x?.[1]===a&&x[3]===al).length>1){S[i]=[...S[i]];S[i][3]=al;dirty=true}
   // En gal lengde fra før rettes når Windows sier det samme to ganger.
   if(bra&&f?.i===i&&f.l===l&&Math.abs(S[i][2]-l)>1){S[i]=[...S[i]];S[i][2]=l;dirty=true}
   const len=S[i][2]||1/0,q=lySist,gikk=q?Math.max(0,(nå-q.t)/1e3):1/0,k=key(nå),finnes=x=>x?.i===i&&store.days[x.k]?.ly?.[x.n]===i,r=finnes(q)?q:finnes(lyApp[ap])?lyApp[ap]:null;let p=raa;
@@ -99,5 +97,5 @@ function lyBryter(paa){
 }
 const LYDO={lypaa:()=>lyBryter(true),lyslett:()=>{
   // Musikken kan spille videre etterpå. Undo legger det gamle tilbake og beholder sangene som er kommet siden, som når tiden til en musikkapp slettes.
-  const før=structuredClone(store),u=ubrukt();artGlem();mkSplitt(()=>{lyTom(store);const mb=mxBorte(store);if(mb.length)slettMaalt(store,mb)});moTom(store);lySist=null;const klipp=oqSangBort(),etter=structuredClone(store);
-  undone=()=>{store=medNytt(før,etter,store);cur=null;lySist=null;lyApp={};lyNr++;klipp()};undone.salg=ubrukt()>u+1e-6;save();draw();say('Your music history is deleted.',true)}};
+  const før=structuredClone(store);artGlem();lyTom(store);const mb=mxBorte(store);if(mb.length)slettMaalt(store,mb);moTom(store);lySist=null;const klipp=oqSangBort(),etter=structuredClone(store);
+  undone=()=>{store=medNytt(før,etter,store);cur=null;lySist=null;lyApp={};lyNr++;klipp()};save();draw();say('Your music history is deleted.',true)}};

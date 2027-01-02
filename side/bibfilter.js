@@ -32,8 +32,6 @@ function bfSok(A){
 document.addEventListener('keydown',e=>{if(e.target.id!=='bsok'||e.isComposing)return;
   if(bfListe.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();bfNr=(bfNr+(e.key==='ArrowDown'?1:bfListe.length-1))%bfListe.length;draw()}
   else if(e.key==='Enter'&&bfListe.length){e.preventDefault();bfTa(bfNr)}
-  // Uten forslag åpner Enter det første treffet, som et trykk på det.
-  else if(e.key==='Enter'&&likt(bsok)&&!e.repeat&&BPAN.o.aapen()){const x=document.querySelector('.bib .bpi [data-spill],.bib [data-fest][data-spill]');if(x){e.preventDefault();if(bpan!==x.dataset.spill)bpApne(x.dataset.spill)}}
   else if(e.key==='Backspace'&&!e.target.value&&bfAntall()){e.preventDefault();bfV={...bfV,[bfMerker().at(-1)[0]]:BFTOM()[bfMerker().at(-1)[0]]};draw();bfTegn()}});
 // Når ingenting passer, sier siden hva som er nærmest.
 function bfTomt(A){
@@ -44,15 +42,12 @@ function bfTomt(A){
 const bfLinje=()=>bfV.type||bfV.utv?`<div class="bfvei">${bfFra?`<button class="bt" data-do="omtilbake">${ic('arrow-left')}<span class="el">${esc(vis(bfFra))}</span></button>`:''}${bfMerker().filter(([k])=>['type','utv'].includes(k)).map(bfMerke).join('')}</div>`:'',bfMerke=([k,t])=>`<span class="bfk">${esc(t)}<button data-do="bfbort" data-id="${k}" aria-label="Remove ${esc(t)}">${ic('x')}</button></span>`;
 /* Vinduet ligger utenfor siden, så skyveren ikke tegnes på nytt mens du drar i den. */
 const bfAapen=()=>!!$('bfil');
-function bfLukk(tilbake=false){const b=$('bfil');if(!b)return;b.remove();bfMerk();if(tilbake)document.querySelector('[data-do=bfapne]')?.focus({preventScroll:true})}
-// Vinduet ligger utenfor siden, så bare knappen må vite om det. Spillene tegnes ikke på nytt.
-const bfMerk=()=>document.querySelector('[data-do=bfapne]')?.setAttribute('aria-expanded',bfAapen());
+function bfLukk(tilbake=false){const b=$('bfil');if(!b)return;b.remove();if(page==='spill'&&!sideNavn)draw();if(tilbake)document.querySelector('[data-do=bfapne]')?.focus({preventScroll:true})}
 // Er det ikke plass under knappen, står vinduet over den, så det aldri ligger oppå knappen som lukker det.
 function bfPlass(){const b=$('bfil'),k=document.querySelector('[data-do=bfapne]')?.getBoundingClientRect();if(!b||!k)return;b.style.left=Math.max(8,Math.min(k.left,innerWidth-b.offsetWidth-8))+'px';const h=b.offsetHeight,u=k.bottom+6,o=k.top-6-h;b.style.top=(u+h>innerHeight-8&&o>=8?o:Math.max(8,Math.min(u,innerHeight-h-8)))+'px'}
 const bfOver=()=>bfV.under?`Under ${nf(bfV.under)}`:bfV.over?`Over ${nf(bfV.over)}`:'Any';
-const bfTegn=(skyver=true)=>{if(bfAapen())medBuf(()=>bfInnhold(skyver))};
-function bfInnhold(skyver){
-  const b=$('bfil'),A=synlige(),n=A.filter(x=>bfTreff(x)).length,SK=skjulteSpill().length,R=RANG.map(r=>r[0]).reverse().filter(r=>[...bfRamme.values()].some(x=>x[0]===r)),gb=bfV.gbo?`Over ${nf(bfV.gbo)} GB`:bfV.gbu?`Under ${nf(bfV.gbu)} GB`:'',
+function bfTegn(skyver=true){
+  const b=$('bfil');if(!b)return;const A=synlige(),n=A.filter(x=>bfTreff(x)).length,SK=skjulteSpill().length,R=RANG.map(r=>r[0]).reverse().filter(r=>[...bfRamme.values()].some(x=>x[0]===r)),gb=bfV.gbo?`Over ${nf(bfV.gbo)} GB`:bfV.gbu?`Under ${nf(bfV.gbu)} GB`:'',
     rad=(t,k,L,v)=>`<div><h3>${t}</h3><div class="ss" role="group" aria-label="${t}">${L.map(([i,n])=>`<button data-do="${k}" data-id="${i}" aria-pressed="${v===i}">${n}</button>`).join('')}</div></div>`;
   const G=[['','Any'],['u20','Under 20 GB'],['o50','Over 50 GB']],g=bfV.gbo?'o'+bfV.gbo:bfV.gbu?'u'+bfV.gbu:'';if(gb&&!G.some(x=>x[0]===g))G.push([g,gb]);const fok=document.activeElement?.closest?.('#bfil')&&[document.activeElement.dataset.do,document.activeElement.dataset.id];
   // Med panelet åpent er det ikke plass til knappen for perioden, så da velges den her.
@@ -61,7 +56,7 @@ function bfInnhold(skyver){
   $('bft').textContent=bfOver();const r=$('bfr');if(skyver)r.value=BFTRINN.reduce((a,t,i)=>Math.abs(t-bfV.over)<Math.abs(BFTRINN[a]-bfV.over)?i:a,0);r.setAttribute('aria-valuetext',bfOver());r.style.setProperty('--p',r.value/(BFTRINN.length-1)*100+'%');$('bfu').innerHTML=under;if(fok?.[0])$('bfu').querySelector(`[data-do="${fok[0]}"][data-id="${fok[1]||''}"]`)?.focus({preventScroll:true});
 }
 function bfApne(){
-  if(bfAapen())return bfLukk(true);const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);omAlle();bfMerk();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
+  if(bfAapen())return bfLukk(true);const b=document.createElement('div');b.id='bfil';b.setAttribute('role','dialog');b.setAttribute('aria-label','Filter');document.body.append(b);omAlle();draw();bfTegn();bfPlass();$('bfr').focus({preventScroll:true});
 }
 document.addEventListener('input',e=>{if(e.target.id!=='bfr')return;bfV=bfSett({over:BFTRINN[+e.target.value],under:0});bfHold();bfTegn(false)});
 document.addEventListener('pointerdown',e=>{if(bfAapen()&&!e.target.closest?.('#bfil,.bib,#msg,#tip'))bfLukk()});
@@ -101,5 +96,5 @@ function hySkjema(id='',med=null){
 }
 const hyRad=(h,L,rute)=>{const t=add(L.map(x=>x.min));return`<section class="bhy${L.length<3&&bform!=='liste'?' smal':''}" data-hylle="${h.id}" aria-label="${esc(h.n)}"${L.length<3&&bform!=='liste'?` style="--k:${Math.max(1,L.length)}"`:''}><h3 class="bgr"><button class="bdf" data-do="bdfold" data-id="hylle:${h.id}" aria-expanded="${!bdLukket('hylle:'+h.id)}" aria-label="${esc(h.n)}">${ic('chevron-right')}</button><a class="til el" href="${hsAdr(h)}">${esc(h.n)}</a><span class="m">${fl(L.length,'game')}${t>=60?`, ${heleTimer(t)}`:''}</span><button class="bt ikon" data-do="hyendre" data-id="${h.id}" aria-label="Edit ${esc(h.n)}" title="Edit shelf">${ic('pencil')}</button></h3>${bdLukket('hylle:'+h.id)?'':L.length?rute(L):`<p class="m hyt">Drag a game here</p>`}</section>`};
 const BFDO={bfapne:bfApne,bfnull:bfNull,bfta:i=>bfTa(+i),bftype:t=>{bfV=bfSett({type:bfV.type===t?'':t});bfHold();bfTegn()},bfbort:k=>{bfV={...bfV,[k]:BFTOM()[k]};if(!bfV.type&&!bfV.utv)bfFra='';bfHold();$('bsok')?.focus({preventScroll:true});bfTegn()},bframme:k=>{bfV=bfSett({ram:k});bfHold();bfTegn()},bfikke:k=>{if(k&&btid){btid='';osHusk('bibtid','')}bfV=bfSett({ikke:k});bfHold();bfTegn()},
-  bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});bfHold();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk();draw()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
+  bfgb:k=>{bfV=bfSett({gbo:k[0]==='o'?+k.slice(1):0,gbu:k[0]==='u'?+k.slice(1):0});bfHold();bfTegn()},bfskjulte:()=>{bfV=BFTOM();bsok='';bibHusk('bvalg','skjult');bfLukk()},bgmeny:bgMeny,hyny:()=>hySkjema(),hyendre:id=>hySkjema(id),
   hyslett:id=>{const h=hyller().find(h=>h.id===id);$('dlg').close();if(h&&!venterPåFil())hyLagre(hyller().filter(g=>g!==h),`${h.n} is gone. The games are still here.`)}};

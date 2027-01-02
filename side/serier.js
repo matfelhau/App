@@ -1,6 +1,6 @@
 /* Kortserier: hvert år har sine egne kort, regnet av timene per dag. Settes inn foran start.js av build.py. */
 // store.serier={år: [[spill, minutter, dager på rad, lengste økt]]} for årene som er over. Alt annet regnes ut.
-let serie='',laast='',serieFra=null;
+let serie='',laast='';
 const iAar=()=>String(new Date().getFullYear()),serieAar=()=>[...new Set(maalteDager().filter(k=>{for(const n in store.days[k].a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1)return true}).map(k=>k.slice(0,4)).concat(Object.keys(store.serier||{})))].filter(y=>y<=iAar()).sort().reverse();
 // Første gang appen går i et nytt år, låses de forrige. Sto klokka feil, fjernes en serie som ikke er over likevel.
 function laasSerier(){
@@ -28,12 +28,11 @@ const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return før&&
 // De seks beste kortene fra året før, like lenge som beskjeden over. Et trykk åpner kortet i serien sin.
 function kortFjor(y){
   const f=serieNytt(y)&&serieAar().find(a=>a<y);if(!f)return'';const K=krKort(f).filter(x=>rang(x.m)!==TOM);
-  return K.length?`<section class="kfj">${hdr(`Your ${f} cards`,'',`<button class="bt" data-do="serie" data-id="${f}">Show all ${nf(K.length)}</button>`)}<div class="kg ks">${[...K].sort((a,b)=>b.m-a.m).slice(0,6).map(x=>`<button data-do="albumfjor" data-id="${f}|${esc(x.n)}" aria-label="${esc(visX(x))}, ${rang(x.m)[0]}">${kort(x,false,kv0(f))}</button>`).join('')}</div></section>`:'';
+  return K.length?`<section class="kfj">${hdr(`Your ${f} cards`,'',`<button class="bt" data-do="serie" data-id="${f}">Show all ${nf(K.length)}</button>`)}<div class="kg ks">${[...K].sort((a,b)=>b.m-a.m).slice(0,6).map(x=>`<button data-do="album" data-id="${f}|${esc(x.n)}" aria-label="${esc(visX(x))}, ${rang(x.m)[0]}">${kort(x,false,kv0(f))}</button>`).join('')}</div></section>`:'';
 }
 // Samme dato i begge årene, så januar ikke måles mot et helt år.
 function sammenlign(a){
   const b=iAar(),til=key(Date.now()).slice(5),sum=y=>{const T=new Map;for(const k in store.days)if(k.startsWith(y+'-')&&k.slice(5)<=til)for(const n in store.days[k].a)if(catOf(n)==='Spill')T.set(n,(T.get(n)||0)+store.days[k].a[n]);return T},A=sum(a),C=sum(b),N=[...new Set([...A.keys(),...C.keys()])].filter(n=>(A.get(n)||0)>=1||(C.get(n)||0)>=1).sort((x,y)=>(C.get(y)||0)-(C.get(x)||0)||(A.get(y)||0)-(A.get(x)||0)),d=m=>m>=1?dur(m):'–';
   box(`${a} and ${b}`,`<p class="m" style="margin:2px 0 14px">Both years, from 1 January to ${fmt(Date.now(),{day:'numeric',month:'long'})}</p>`+(N.length?`<div class="sml">${table(['Game',a,b],N.map(n=>[name(n),d(A.get(n)||0),`<b>${d(C.get(n)||0)}</b>`]),'')}</div>`:empty(`No games in this part of ${a} or ${b} yet.`)));
 }
-// Et kort fra i fjor som ble åpnet nederst på siden for i år, gir deg i år igjen når det lukkes.
-const SDO={albumfjor:id=>{const s=serie;SDO.album(id);serieFra=s},serie:k=>{serieFra=null;serie=k;valgt='';motN='';vmApen='';draw();vmKnapp('serie')?.focus()},album:id=>{serieFra=null;const i=id.indexOf('|');serie=id.slice(0,i);valgt=id.slice(i+1);draw();$('main').scrollTo(0,0)},sammenlign};
+const SDO={serie:k=>{serie=k;valgt='';motN='';vmApen='';draw();vmKnapp('serie')?.focus()},album:id=>{const i=id.indexOf('|');serie=id.slice(0,i);valgt=id.slice(i+1);draw();$('main').scrollTo(0,0)},sammenlign};

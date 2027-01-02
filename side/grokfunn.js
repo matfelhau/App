@@ -6,13 +6,12 @@ const gkfTid=(t,slutt)=>!t?null:slutt?+from(pluss(t,1))-6e4:+from(t);
 /* ---------- Events ---------- */
 const GKFVANLIG=new Set('the a an of and in to event events banner banners character characters limited time new version update phase rerun wish warp channel'.split(' ')),gkfOrd=n=>new Set((n.toLowerCase().match(/[\p{L}\p{N}]+(?:\.\d+)?/gu)||[]).filter(o=>!GKFVANLIG.has(o)));
 // Det samme som MAYA alt har: likt navn i samme periode, eller samme slag på samme dager. Dagen kan være én forskjøvet, for serveren er foran oss.
-function gkfLik(x,y,egne=true){
+function gkfLik(x,y){
   const nær=(a,b)=>Math.abs(a-b)<=1.5*864e5,ut=q=>q.b||q.a+14*864e5;if(x.a>ut(y)+2*864e5||y.a>ut(x)+2*864e5)return false;
   if(likt(x.n)===likt(y.n))return true;
-  if(x.y===y.y&&x.y!=='e'&&(egne||x.y!=='b')&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
+  if(x.y===y.y&&x.y!=='e'&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
   const[p,q]=[gkfOrd(x.n),gkfOrd(y.n)].sort((a,b)=>a.size-b.size);return p.size>0&&[...p].join('').length>3&&[...p].every(o=>q.has(o));
 }
-// To bannere går ofte på de samme dagene. To funn om bannere er derfor bare ett når navnet er det samme (egne=false).
 // «Version 4.9 Phase II: Nova and Vale» heter «Nova and Vale» her, som bannerne MAYA leser selv.
 const gkfNavn=n=>n.replace(/^version \d+(?:\.\d+)*(?:,? phase (?:\d+|[ivx]+))?\s*[:–-]\s*(?=\S)/i,'');
 const gkfSamme=(a,b)=>likt(a)===likt(b)||!!gachaInfo(a)&&gachaInfo(a)[0]===gachaInfo(b)?.[0];
@@ -20,7 +19,7 @@ const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i
 // har er det MAYA vet om spillet fra før, også det som er over.
 function gkfFor(n){
   const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),V=[];
-  for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.a+14*864e5)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y,false)))V.push(x);return V;
+  for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.a+14*864e5)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y)))V.push(x);return V;
 }
 const gkfHar=n=>{const k=evlKilde(n);return[...evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),...gqEvs(gqX(n)).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:evlMidt(Date.now()),b:+from(pluss(e[2],1))-6e4}))]};
 const gkfNye=()=>gkfFunn('event').some(gnNy)?gqSpill().flatMap(gkfFor).filter(x=>x.ny).length:0;
@@ -31,10 +30,8 @@ function gkfFlytt(f){let endret=false;for(const i in f)if(i.startsWith('g:'))for
 const GKFBUTIKK={'gog.com':'GOG','epicgames.com':'Epic','humblebundle.com':'Humble','fanatical.com':'Fanatical','greenmangaming.com':'Green Man Gaming','xbox.com':'Xbox','microsoft.com':'Microsoft'},gkfVert=u=>{try{return new URL(u).hostname.replace(/^(www|store)\./,'')}catch{return''}},gkfButikk=u=>GKFBUTIKK[gkfVert(u)]||gkfVert(u);
 const gkfKr=p=>{const m=/^(\d[\d\s.]*)(?:,(\d\d))?\s*(?:kr|nok)\b/i.exec(p);return m?+(m[1].replace(/\D/g,'')+(m[2]||'00')):null};
 // Prisen på Steam leser MAYA selv, så den er aldri et funn. Et annet sted må være billigere enn den.
-// Funnene slås opp på navnet. Kartet lages på nytt når listen er ny.
-let gkfKart=null;const gkfTil=n=>{if(!own||demo||!loaded||!GN.length)return[];if(gkfKart?.GN!==GN){const M=new Map;for(const f of gkfFunn('price')){const k=likt(f.spill);M.has(k)?M.get(k).push(f):M.set(k,[f])}gkfKart={GN,M}}return gkfKart.M.size&&gkfKart.M.get(likt(n))||[]};
 function gkfPris(x){
-  const L=gkfTil(x.n);if(!L.length)return null;const nå=Date.now(),P=olnPris(x);return L.filter(f=>!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
+  const nå=Date.now(),P=olnPris(x);return gkfFunn('price').filter(f=>likt(f.spill)===likt(x.n)&&!/(^|\.)steam(powered|community)\.com$/.test(gkfVert(f.u))&&!(f.b&&(f.bt||gkfTid(f.b,true))<=nå)&&!(f.a&&(f.at||gkfTid(f.a))>nå)).map(f=>({...f,kr:gkfKr(f.p)})).filter(f=>P===null||f.kr===null||f.kr<P).sort((a,b)=>(a.kr??1e9)-(b.kr??1e9))[0]||null;
 }
 const gkfPriser=()=>gkfFunn('price').some(gnNy)?olnVises().map(x=>[x,gkfPris(x)]).filter(([,f])=>f&&gnNy(f)):[];
 // Uten pris står bare prosenten, aldri navnet på tilbudet: spillet kan være skjult.
@@ -50,6 +47,6 @@ const gkfKnapp=(n,gjor)=>n?`<button class="gkfny" data-do="${gjor}">${nf(n)} new
 const gkfMob=()=>gkfMerke(...['events','wishlist','ai'].filter(p=>p!==page));
 const GKFDO={
   gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny);if(i)evlFram(i)},
-  gkfpris:()=>{const V=new Map(gkfPriser().filter(([x])=>!olnHar(x)).map(([x,f])=>[x.s,f.i]));if(!V.size)return;const rad=s=>[...document.querySelectorAll('.oln')].find(e=>s?e.dataset.s===s:V.has(e.dataset.s));if(!rad()){olnAlle=true;draw()}const s=rad()?.dataset.s;if(!s)return;gnSett(V.get(s));draw();const r=rad(s);olnFyll(r);const n=r?.querySelector('.gkflk');n?.focus({preventScroll:true});/* Langt unna hopper siden rett dit, ellers ruller du forbi hundrevis av rader. */const b=n?.closest('.oln'),y=b?.getBoundingClientRect().top;b?.scrollIntoView({block:'center',behavior:Math.abs(y)>innerHeight*2?'auto':evlMyk()})},
+  gkfpris:()=>{const V=new Set(gkfPriser().map(([,f])=>f.i));if(!V.size)return;const finn=()=>[...document.querySelectorAll('.gkflk')].find(e=>V.has(e.dataset.id));if(!finn()){olnAlle=true;draw()}const e=finn();if(!e)return;const i=e.dataset.id;gnSett(i);draw();const n=document.querySelector(`.gkflk[data-id="${CSS.escape(i)}"]`);n?.focus({preventScroll:true});n?.closest('.oln').scrollIntoView({block:'center',behavior:evlMyk()})},
   gkfapne:i=>{const f=gkfFunn('price').find(f=>f.i===i);if(!f)return;if(!gnErSett(i)){gnSett(i);draw()}launch({n:gkfButikk(f.u),u:f.u})}
 };

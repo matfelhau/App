@@ -20,13 +20,9 @@ module.exports=d=>{
       s:L(x.screenshots).map(b=>/\/store_item_assets\/([^?]+)/.exec(b?.path_full||'')?.[1]||'').filter(v=>BILDE.exec(v)?.[1]===id).slice(0,3)};
     // HoYoverse gir ikke lov til å vise bildene deres.
     if(/hoyoverse|mihoyo|cognosphere/i.test([...ut.u||[],...ut.p||[]].join()))ut.s=[];
-    await lagre(f,JSON.stringify(ut));
-    // Har spillet fått nye bilder i butikken, tas de gamle bort herfra. Ellers blir de liggende for alltid.
-    if(!spiller()&&L(sist?.s).some(v=>!ut.s.includes(v)))for(const v of sist.s){const m=BILDE.exec(v);if(m&&!ut.s.includes(v))await fs.promises.rm(path.join(mappe,`${m[1]}-${m[2]}.jpg`),{force:true}).catch(()=>{})}
-    return JSON.stringify(ut)};
+    await lagre(f,JSON.stringify(ut));return JSON.stringify(ut)};
   const bilde=async v=>{
-    const m=BILDE.exec(v);if(!m)throw Error('EINVAL: bilde');const f=`${m[1]}-${m[2]}.jpg`,svar=b=>'data:image/jpeg;base64,'+b.toString('base64');// Går strømmen mens bildet lagres, kan filen bli tom eller ende med nuller. Da hentes det på nytt.
-    try{const b=await fs.promises.readFile(path.join(mappe,f));if(b[0]===255&&b[1]===216&&b.readUInt16BE(b.length-2))return svar(b)}catch{}
+    const m=BILDE.exec(v);if(!m)throw Error('EINVAL: bilde');const f=`${m[1]}-${m[2]}.jpg`,svar=b=>'data:image/jpeg;base64,'+b.toString('base64');try{return svar(await fs.promises.readFile(path.join(mappe,f)))}catch{}
     if(spiller())throw Error(SPERRE);const b=Buffer.from(await(await nett('shared.fastly.steamstatic.com','/store_item_assets/'+v)).arrayBuffer());if(b.length>6e6||b[0]!==255||b[1]!==216)return'';await lagre(f,b);return svar(b)};
   // Hvem som laget spillene dine, og hvilken type de er: {id: [utvikleren, [typene], [kategoriene]]}. Typene er merkene flest har satt, og bare de som også er sjangre i butikken.
   // Kategoriene er sjangrene slik de står på About når den er åpnet før, ellers alle merkene som svarer til en sjanger.

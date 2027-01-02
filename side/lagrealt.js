@@ -105,7 +105,7 @@ async function laLestSlett(N,igjen=false){
       laAvslutt(s,N);laRunde++;
       return await save();
     }catch(e){console.warn(e);return false}
-    finally{if(s===store){gqLest={};gqHend=[];sistGlem('gachalest');gqLes()}}
+    finally{if(s===store){gqLest={};gqHend=[];gqLes()}}
   });
   return {ok,angre:()=>laNeste(async()=>{
     // Et automatisk forsøk kan ha lykkes etter det første.

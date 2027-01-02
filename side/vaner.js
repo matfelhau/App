@@ -6,7 +6,7 @@ const VAUKER=8,vaNavn=i=>fmt(new Date(2024,0,1+i),{weekday:'long'}),vaU=k=>(from
 const vaForst=()=>maalteDager().filter(maaltDag).sort()[0]||'';
 const vaSoyler=(V,på,navn,tekst,q='')=>{const top=Math.max(1,...V);return`<div class="vas" ${q?`style="--q:${q}"`:''}>${V.map((v,i)=>`<span class="${på(i)?'ja':''}"><em>${v>=.5?tekst(v,i):''}</em><i style="height:${Math.max(3,v/top*52).toFixed(0)}px"></i>${navn(i)||'&nbsp;'}</span>`).join('')}</div>`},vaKort=m=>dur(m).replace(/ min$/,m>=60?'':' min');
 function vaner(L,første=vaForst()){
-  const nå=key(Date.now()),a=pluss(nå,-7*VAUKER),A=L.filter(x=>tidDato(x.s)>=a&&tidDato(x.s)<nå),D=perDag(A),M=[];for(let k=a;k<nå;k=pluss(k,1))if(store.days[k]&&k>=første)M.push(k);const ut=[];if(!D.size)return ut;
+  const nå=key(Date.now()),a=pluss(nå,-7*VAUKER),A=L.filter(x=>key(x.s)>=a&&key(x.s)<nå),D=perDag(A),M=[];for(let k=a;k<nå;k=pluss(k,1))if(store.days[k]&&k>=første)M.push(k);const ut=[];if(!D.size)return ut;
   const uD=[0,1,2,3,4,5,6].map(i=>M.filter(k=>vaU(k)===i)),nok=uD.every(K=>K.length>=4),sn=uD.map(K=>K.length?add(K.map(k=>delSum(D.get(k)||[])))/K.length:0);
   if(nok){const b=sn.indexOf(Math.max(...sn)),andre=add(sn.filter((_,i)=>i!==b))/6;if(sn[b]>=30&&sn[b]>=andre*1.25)ut.push({id:'dag',t:`${vaNavn(b)} is your biggest day`,u:`${dur(sn[b])} on average, the last ${uD[b].length}. Other days ${dur(andre)}`,fig:vaSoyler(sn,i=>i===b,i=>WD[i],vaKort),K:uD[b]})}
   // Å spille hver lørdag sier bare noe når du ikke spiller hver dag.
@@ -22,7 +22,7 @@ function vaner(L,første=vaForst()){
 }
 // Lengden på øktene de siste fire ukene mot de fire før.
 function vaEndring(L,første=vaForst()){
-  const nå=key(Date.now()),a=pluss(nå,-28),b=pluss(nå,-56),ut=[];if(første>b)return ut;const A=L.filter(x=>tidDato(x.s)>=b&&!pagar(x)&&delMin(x)>=5);
+  const nå=key(Date.now()),a=pluss(nå,-28),b=pluss(nå,-56),ut=[];if(første>b)return ut;const A=L.filter(x=>key(x.s)>=b&&!pagar(x)&&delMin(x)>=5);
   for(const[n]of perSpill(A)){const Q=A.filter(x=>x.n===n),N=Q.filter(x=>key(x.s)>=a),F=Q.filter(x=>key(x.s)<a);if(N.length<5||F.length<5)continue;const s=R=>add(R.map(x=>delMin(x)))/R.length,mn=s(N),mf=s(F),r=mn/mf;if(r<1.3&&r>.77)continue;
     const V=Array.from({length:8},(_,i)=>{const f=pluss(b,i*7),t=pluss(f,7),R=Q.filter(x=>key(x.s)>=f&&key(x.s)<t);return R.length?s(R):0});ut.push({id:'endr'+n,t:`${esc(vis(n))} sessions are getting ${r>1?'longer':'shorter'}`,u:`${dur(mn)} on average the last four weeks, ${dur(mf)} the four before`,fig:vaSoyler(V,i=>i>3,i=>i%2?'':fmt(from(pluss(b,i*7)),SH),vaKort,spillfarge(n)),K:[...new Set(N.map(x=>key(x.s)))].sort().reverse()})}
   return ut.slice(0,2);
@@ -30,10 +30,10 @@ function vaEndring(L,første=vaForst()){
 /* ---------- Dager på rad ---------- */
 // Alle rekkene på tre dager eller mer i hvert spill, som [spill, dagene]. Pausedager hoppes over, som i streak().
 function vaRekker(L){
-  const M=new Map;for(const x of L){M.has(x.n)||M.set(x.n,new Set);M.get(x.n).add(tidDato(x.s))}const ut=[];
+  const M=new Map;for(const x of L){M.has(x.n)||M.set(x.n,new Set);M.get(x.n).add(key(x.s))}const ut=[];
   for(const[n,s]of M){let R=[];const slutt=()=>{if(R.length>=3)ut.push([n,R]);R=[]};for(const k of [...s].sort()){if(R.length&&!oaSkift(k,R.at(-1)))slutt();R.push(k)}slutt()}return ut;
 }
-const vaRId=([n,K])=>`r|${K[0]}|${n}`,vaRSum=(L,[n,K])=>{const s=new Set(K);return delSum(L.filter(x=>x.n===n&&s.has(tidDato(x.s))))};
+const vaRId=([n,K])=>`r|${K[0]}|${n}`,vaRSum=(L,[n,K])=>{const s=new Set(K);return delSum(L.filter(x=>x.n===n&&s.has(key(x.s))))};
 function rekkeSide(L){
   const R=vaRekker(L);if(!R.length)return'';const nå=key(Date.now()),a=[pluss(nå,-364),R.map(r=>r[1][0]).sort()[0]].sort()[1],fra=until(nå)-until(a)<27?pluss(nå,-27):a.slice(0,8)+'01',N=until(nå)-until(fra)+1,p=k=>(until(k)-until(fra))/N*100,V=R.filter(r=>r[1].at(-1)>=fra),rad=perSpill(L).map(g=>g[0]).filter(n=>V.some(r=>r[0]===n)).slice(0,6);
   const m=[];if(N>62){for(let k=fra.slice(0,7);k<=nå.slice(0,7);k=mndFlytt(k,1))m.push([k+'-01',mnavn(k,{month:'short'}).slice(0,3)])}else for(let k=pluss(mandag(+from(fra)),7);k<=nå;k=pluss(k,7))m.push([k,fmt(from(k),SH)]);
@@ -45,7 +45,7 @@ const dagSpenn=K=>{const[a,b]=[K[0],K.at(-1)].map(from),y=K.at(-1).startsWith(iA
 /* ---------- En vanlig dag ---------- */
 // Minuttene i hver time, i snitt på dagene du spilte det siste året.
 function vaDagen(L){
-  const a=pluss(key(Date.now()),-364),A=L.filter(x=>tidDato(x.s)>=a&&!pagar(x)),D=perDag(A);if(D.size<14||delV)return'';const H=Array(24).fill(0);
+  const a=pluss(key(Date.now()),-364),A=L.filter(x=>key(x.s)>=a&&!pagar(x)),D=perDag(A);if(D.size<14||delV)return'';const H=Array(24).fill(0);
   for(const x of A){const l=Math.max(1,x.e-x.s);for(let t=x.s;t<x.e;){const d=new Date(t),n=Math.min(x.e,+new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()+1));if(n<=t)break;H[(d.getHours()+19)%24]+=(n-t)/l*x.m;t=n}}
   const V=H.map(m=>m/D.size),top=Math.max(...V),i=V.indexOf(top),X=j=>(j+.5)/24*100,Y=v=>96-v/top*84,pkt=V.map((v,j)=>[X(j),Y(v)]),d=curve(pkt),kl=j=>p2((j+5)%24)+':00',start=vaMidt([...D.values()].map(Q=>Math.min(...Q.map(x=>vaKv(x.s))))),slutt=vaMidt([...D.values()].map(Q=>Math.max(...Q.map(x=>vaKv(x.e)))));
   return`<section>${hdr('An ordinary day',`From the last ${fl(D.size,'day')} with games`)}<div class="vad"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}L${X(23)} 100L${X(0)} 100Z" fill="var(--acc)" opacity=".12"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.25" vector-effect="non-scaling-stroke"/></svg><i style="left:${X(i)}%;top:${Y(top)}%"></i>${V.map((v,j)=>`<u style="left:${j/24*100}%" data-tip="${kl(j)} to ${kl(j+1)}\t${v>=.5?dur(v):'Under a minute'}"></u>`).join('')}</div><div class="vax" aria-hidden="true">${[0,3,6,9,12,15,18,21].map(j=>`<s style="left:${X(j)}%">${p2((j+5)%24)}</s>`).join('')}</div><dl class="val"><div><dd>${kl(i)} to ${kl(i+1)}</dd><dt>the hour you play the most</dt></div><div><dd>${vaKl(start)}</dd><dt>you usually start</dt></div><div><dd>${vaKl(slutt)}</dd><dt>you are usually done</dt></div></dl></section>`;

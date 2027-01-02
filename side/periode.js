@@ -22,9 +22,7 @@ function pspenn(a,b){
   const A=from(a),B=from(b),å=medAar(A);
   return a===b?fmt(B,{...SH,...å}):`${fmt(A,A.getFullYear()!==B.getFullYear()?{...SH,...å}:A.getMonth()===B.getMonth()?{day:'numeric'}:SH)}–${fmt(B,{...SH,...å})}`;
 }
-// En måned du åpner fra grafen, heter det samme som når du velger den i menyen.
-const helMnd=p=>p.fra.endsWith('-01')&&p.til===pluss(mndFlytt(p.fra.slice(0,7),1)+'-01',-1);
-const plab=()=>{if(haAar&&page==='spill'&&!sideNavn)return haAar;const p=valgtPeri();return!p?per||page!=='spill'?PER.find(q=>q[0]===per)?.[1]||`Last ${per} days`:'Since you started':p.v?p.v==='aar'&&page==='spill'?'Since 1 January':FASTPER[p.v]:p.m||helMnd(p)?fmt(from(p.fra.slice(0,7)+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>{const p=valgtPeri();return!p?plab().toLowerCase():p.v?lav0(plab()):plab()};
+const plab=()=>{if(haAar&&page==='spill'&&!sideNavn)return haAar;const p=valgtPeri();return!p?per||page!=='spill'?PER.find(q=>q[0]===per)?.[1]||`Last ${per} days`:'Since you started':p.v?p.v==='aar'&&page==='spill'?'Since 1 January':FASTPER[p.v]:p.m?fmt(from(p.m+'-01'),{month:'long',year:'numeric'}):pspenn(p.fra,p.til)},plabI=()=>{const p=valgtPeri();return!p?plab().toLowerCase():p.v?lav0(plab()):plab()};
 // Forrige periode vises bare når det finnes målinger for hele den perioden.
 const prev=n=>n===undefined?(peri||per>0)&&age()>=pB()+2*len()-1:n>0&&age()>=2*n-1;
 // De samme dagene i fjor: 52 uker før, så ukedagene er like.
@@ -32,8 +30,6 @@ const kanFjor=()=>(peri||per>0)&&len()<=364&&age()>=pB()+len()-1+364,ukeSkift=()
 const kanMot=()=>(!!peri||per>0&&per<=30)&&skift()>0;
 // Det du valgte sist, er der neste gang. Egne datoer huskes ikke, for de hører til det du så på da.
 function huskPeri(){try{if(!peri)localStorage.setItem('altmulig-periode',per);else if(peri.v)localStorage.setItem('altmulig-periode',peri.v)}catch{}}
-// Et punkt du åpner i grafen, og Year, får sin egen plass i historikken, så Tilbake går til perioden før (TGVAR i sted.js).
-const perSteg=()=>{if(page==='spill')try{history.pushState({...history.state},'')}catch{}};
 function velgPeri(p,n){zoom=null;haAar='';haV=null;peri=p;if(!p&&n!==undefined)per=n;huskPeri();perApen='';perV=[];draw();$('per')?.focus({preventScroll:true})}
 const pilKnapp=(gjør,d,t,av)=>`<button class="kpl" data-do="${gjør}" data-id="${d}" aria-label="${t}" ${av?'disabled':''}>${ic('chevron-down')}</button>`;
 // Rutene i en måned. av sier om dagen ikke kan velges, og trykt om den er valgt.
@@ -66,11 +62,9 @@ addEventListener('hashchange',()=>{perApen='';datoM=''});
 /* Gå til en dato i Sessions: skriv den, eller pek i kalenderen. */
 let datoM='',datoQ='';
 const MNDER=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],MNDNO={mai:5,okt:10,des:12};
-// «saturday» og «last sat» er den siste før i dag, som i søket øverst.
-const lesUkedag=t=>{const x=/^(?:last |on )?([a-z]{3,})$/.exec(t.trim().toLowerCase()),u=x?['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].findIndex(n=>n===x[1]||n.slice(0,3)===x[1]):-1;if(u<0)return'';const n=new Date();return key(new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()-u+7)%7||7)))};
 // «14 nov», «nov 14», «14.11», «14/11/2025», «2026-11-14», «today» og «yesterday». Uten år er det den siste gangen datoen var. Svaret er 'ÅÅÅÅ-MM-DD' eller ''.
 function lesDato(t){
-  t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));const ud=lesUkedag(t);if(ud)return ud;
+  t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));
   const mnd=s=>/^\d+$/.test(s)?+s:MNDNO[s.slice(0,3)]||MNDER.indexOf(s.slice(0,3))+1;let d,m,y,x;
   if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[x[1],+x[2],+x[3]];
   else if(x=/^(\d\d?)(?:st|nd|rd|th)?(?:[\s./-]+(?=\d)|[\s./-]*(?=[a-z]))(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]];
@@ -89,18 +83,5 @@ const DATODO={datoapne:()=>{doListe=null;datoM=datoM?'':key(Date.now()).slice(0,
 document.addEventListener('input',e=>{if(e.target.id==='gdato'){tip.hidden=true;datoQ=e.target.value;const k=lesDato(datoQ);if(k&&k<=key(Date.now()))datoM=k.slice(0,7);$('gsvar').textContent=datoSvar(datoQ);$('gkal').innerHTML=datoKal()}});
 document.addEventListener('keydown',e=>{if(e.target.id==='gdato'&&e.key==='Enter'){e.preventDefault();const T=doTreff(datoQ),k=T.length?doDager(T)===1?T[0][0]:'':lesDato(datoQ);if(k)datoGaa(k);else document.querySelector('.dol button')?.focus()}});
 addEventListener('resize',()=>plasserKal());
-// Alle menyene på siden holder seg inne på siden, uansett hvor knappen står. En liste som er skjult, har ingen plass å måle, og skal ikke flyttes. Listen på Overview blir der du har dratt den.
-function plasserKal(){
-  const M=$('main'),l=M.getBoundingClientRect().left,m={left:l,right:l+M.clientLeft+M.clientWidth};for(const e of document.querySelectorAll('#main .kal')){
-    if(getComputedStyle(e).position==='fixed')continue;const[x,y]=e.matches('.opl')?oppPos:[0,0];e.style.translate=x||y?`${x}px ${y}px`:'';if(!e.getClientRects().length)continue;
-    const r=e.getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=`${x+d}px ${y}px`}
-}
-// Når dagen skifter mens MAYA står åpen, følger sidene med: den som så på denne uken, måneden eller året, ser på den nye. Det du har valgt lenger tilbake, står.
-// Kalenderen teller måneder fra i dag, så den flyttes like langt den andre veien. f og n er dagen før og dagen nå.
-function periFolg(f,n){
-  const m=f.slice(0,7),d=(n.slice(0,4)-f.slice(0,4))*12+(n.slice(5,7)-f.slice(5,7));
-  if(d){if(mnd===m)mnd='';if(cmM[1]===m)cmM=[cmM[0]===mndFlytt(m,-1)?'':cmM[0],'']}
-  if(oaV===+f.slice(0,4))oaV=0;
-  if(uke&&uke===mandag(+from(f))&&uke!==mandag(+from(n))){uke='';ukdag=''}
-  if(!kalSteg&&(!kalDag||kalDag===f))kalDag='';else kalSteg-=d;
-}
+// Alle menyene på siden holder seg inne på siden, uansett hvor knappen står.
+function plasserKal(){for(const e of document.querySelectorAll('#main .kal')){if(getComputedStyle(e).position==='fixed')continue;e.style.translate='';const r=e.getBoundingClientRect(),m=$('main').getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=d+'px 0'}}

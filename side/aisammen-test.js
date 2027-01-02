@@ -1,12 +1,11 @@
 // To mapper som ett prosjekt, og prosjektene under Claude i Shortcuts. Bruker det oppdiktede oppsettet i aisiden-test.js. Kjør etter build.py: node side/aisammen-test.js
 const felles=require('fs').readFileSync(__dirname+'/aisiden-test.js','utf8').split('\nconst rett=')[0].replace('(async()=>{const b=','const b=');
 new(Object.getPrototypeOf(async()=>{}).constructor)('require','__dirname',felles+`;return{b,apne,ok,errs,id,dag,days,FIL,slutt:()=>[pass,feil]}`)(require,__dirname).then(async({b,apne,ok,errs,id,dag,days,FIL,slutt})=>{
-const pro=async p=>{p.setDefaultTimeout(30000);p.setDefaultNavigationTimeout(9e4);await p.evaluate(()=>location.hash='ai');await p.vent();await p.trykk('[data-do=aifane][data-id=aipro]')},kort=(p,n)=>p.locator('.aprk',{hasText:n}),meny=async(p,n)=>{await kort(p,n).click({button:'right'});await p.vent(500);return p.t('#smeny')},velg=async(p,t)=>{await p.locator('#smeny button',{hasText:t}).first().click();await p.vent(700)},
+const pro=async p=>{p.setDefaultTimeout(6000);p.setDefaultNavigationTimeout(9e4);await p.evaluate(()=>location.hash='ai');await p.vent();await p.trykk('[data-do=aifane][data-id=aipro]')},kort=(p,n)=>p.locator('.aprk',{hasText:n}),meny=async(p,n)=>{await kort(p,n).click({button:'right'});await p.vent(500);return p.t('#smeny')},velg=async(p,t)=>{await p.locator('#smeny button',{hasText:t}).first().click();await p.vent(700)},
  les=async(p,s)=>{await p.evaluate(()=>window.__send({k:'t',n:'x',i:1}));await p.vent(2500);return p.evaluate(([f,s])=>{const d=JSON.parse(window.__F[f]);return s?d[s]:d},[FIL.replace('data.json','app/data.json'),s])},bilde=async(p,n)=>{if(process.env.BILDER)await p.vent(1500),await p.screenshot({path:process.env.BILDER+'/sam-'+n+'.png'})},samle=async(p,a,til)=>{await meny(p,a);await velg(p,'Put together with');const t=await p.t('#smeny');await velg(p,til);return t};
 const tall=async(p,n)=>{const m=/(\d+) h/.exec((await kort(p,n).innerText()).replace(/[\u00a0\u202f]/g,' '));await kort(p,n).click();await p.vent(400);const N=await p.evaluate(()=>[...document.querySelectorAll('.aprch .aprgr h2 span')].reduce((s,e)=>s+ +e.textContent,0));await p.trykk('[data-do=aifane][data-id=aipro]');return{m:+m?.[1],n:N}},spor=(p,re)=>p.les().then(L=>L.filter(x=>re.test(x)));
 const RO={st:'ok',L:[]};
-// Høyst tre sider om gangen: på en travel maskin ventet et trykk ellers i over et halvt minutt.
-await require('./testhjelp.js').itur([
+await Promise.all([
 async()=>{ // Slå sammen, tallene, siden for prosjektet, angre, og ta ut igjen
  const p=await apne({svar:RO,w:1300,h:1000});await p.evaluate(()=>window.__send({k:'a',l:[]}));await pro(p);const n=await p.locator('.aprk').count(),A=await tall(p,'Recipe app'),B=await tall(p,'Photo sorter');
  const før=JSON.stringify((await les(p)).days);let m=await meny(p,'Recipe app');ok('valget står i menyen på prosjektet',/Open folder.*Put together with….*Hide project.*Delete folder/.test(m),m);await velg(p,'Put together with');m=await p.t('#smeny');ok('overskriften sier hva du flytter, og prosjektet selv er ikke med',/^Put Recipe app together with/.test(m)&&/Photo sorter/.test(m)&&m.split('Recipe app').length===2,m);ok('navn med tegn vises som tekst',/Discord <b>bot<\/b>/.test(m));await bilde(p,'meny');
@@ -32,5 +31,5 @@ async()=>{ // Shortcuts
 async()=>{ // Mange prosjekter får søk
  const D=JSON.parse(JSON.stringify(days));for(let i=0;i<14;i++){const x='c'+String(i).padStart(12,'e'),k=dag(2);D[k].ak[x]=['c','Proj '+i,+new Date(k+'T10:00:00+01:00'),+new Date(k+'T11:00:00+01:00')];D[k].akt[x]=[36000,39600];D[k].ai.push(x)}
  const p=await apne({svar:RO,data:{days:D}});await pro(p);await meny(p,'Recipe app');await velg(p,'Put together with');ok('søk når det er mange',await p.getAttribute('#smsok','placeholder')==='Search projects');await p.fill('#smsok','Proj 13');await p.vent(200);await p.keyboard.press('Enter');await p.vent(700);ok('søk og Enter velger',JSON.stringify(await les(p,'aisam'))==='{"Recipe app":"Proj 13"}',await les(p,'aisam'));await p.context().close()}
-].map(f=>()=>f().catch(e=>ok('krasj',false,e.stack))));
+].map(f=>f().catch(e=>ok('krasj',false,e.stack))));
 ok('ingen feil på siden',!errs.length,errs);await b.close();const[o,f]=slutt();console.log(o,'ok',f,'feil');process.exit(f?1:0)}).catch(e=>{console.log('FAIL',e.stack);process.exit(1)});

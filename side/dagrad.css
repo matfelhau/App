@@ -9,10 +9,3 @@
 @media(max-width:760px){.dlrgr{margin:0;clip-path:none}.dlrgr>div{flex:1 0 100%;border:0;padding:0}.dlrgr>div+div{border-top:1px solid var(--line);padding-top:12px}.dlrgr>div>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dlrgr div>button{gap:6px;padding:0 0 0 7px;font-size:13px;letter-spacing:-.01em}.dlrad .app{width:26px;height:26px}.dlrok{width:18px;height:18px;margin:0}}
 /* Blyanten står ved siden av perioden. Linjen for brede knapper trengs ikke for den. */
 @media(min-width:801px) and (max-width:1240px){#head.hd.hbi:has(>.ctl>.ss+.opw:last-child)::after{display:none}#head.hd.hbi>.ctl>.ss+.opw:last-child{margin-left:0}}
-/* Most used på Overview: listen krymper aldri under radene sine, så Everything else ikke legger seg oppå den siste. Lange navn får tre linjer, og hele navnet står i boksen ved peking. */
-.dgr .mu{min-height:max-content}.dgr .mu b.el{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-/* Your week: pilene står stille når knappen bytter mellom «Week 52» og «Week 1, 2027». */
-#uvelg{min-width:156px}#uvelg svg.i:last-child{margin-left:auto}
-/* Dailies og weeklies for samme spill på én linje. Ringene har navn når det er to. */
-.dlrto{display:flex;align-items:center;gap:7px;height:44px;padding-left:7px;margin-right:16px;font-weight:500;font-size:14px;white-space:nowrap;min-width:0}.dlrgr .dlrto>button{display:flex;align-items:center;gap:6px;height:36px;padding:0 7px 0 6px;border-radius:var(--d-hjorne);font-weight:400;color:var(--mut);flex:none}.dlrgr .dlrto>button:first-of-type{margin-left:4px}.dlrto>button+button{margin-left:-3px}.dlrgr .dlrto>button:hover{background:var(--d-peker)}
-@media(max-width:760px){.dlrgr>div>div:has(.dlrto){grid-template-columns:minmax(0,1fr)}.dlrto{margin:0;font-size:13px}.dlrto>.el{flex:1;white-space:normal}.dlrgr .dlrto>button{font-size:13px}}

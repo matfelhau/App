@@ -1,7 +1,7 @@
 name: Prøv det som starter spill og programmer på Windows
 on:
   push:
-    branches: ['claude/project-thread-h4btm9', 'claude/project-thread-9cgcj6']
+    branches: ['claude/project-thread-h4btm9']
     paths: ['program/starte-app-test.js', 'side/starte-test.js', 'side/snarveier.js', 'side/dagrunde.js', 'side/maling.js', 'program/src/core.js', '.github/workflows/starte-test.yml']
 permissions: { contents: read }
 jobs:

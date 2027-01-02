@@ -1,5 +1,5 @@
 /* Tallboksene øverst på en side: prosenten til høyre i overskriften, og hva tallet på et spillkort gjelder. */
-.kp h3>.d{margin-left:auto;flex:none;line-height:20px;letter-spacing:0;margin-block:-3px}.kp>div:where(.kp>*):has(.etb,.ptp) h3>.d{margin-right:24px}
+.kp h3>.d{margin-left:auto;flex:none;line-height:20px;letter-spacing:0;margin-block:-3px}.kp>div:has(.etb,.ptp) h3>.d{margin-right:24px}
 .g .sum,.ets{white-space:nowrap}.g .sum small{display:block;font-size:12.5px;line-height:16px;font-weight:400;letter-spacing:0;text-align:right;color:var(--mut)}
 /* Pila som bytter mellom lengste, korteste og vanligste økt, står rett etter navnet, som på PC time. */
 .kp h3>.kpa{position:relative;inset:auto;flex:none;width:24px;height:24px;margin:-4px 0 -4px -8px;pointer-events:auto}

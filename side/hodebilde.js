@@ -14,25 +14,8 @@ function hodeLinje({x,G,o}){
 }
 // Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){
-  const e=$('head'),H=page==='oversikt'?hodeSpill():null;e.classList.toggle('hbi',!!H);e.classList.toggle('hbs',!!H?.G);
-  if(!H){e.style.removeProperty('--t');return bliTilbake()}
+  const e=$('head'),H=page==='oversikt'?hodeSpill():null;const kort=!!H&&!H.G&&oktKortet(H.o);e.classList.toggle('hbi',!!H);e.classList.toggle('hbk',kort);e.classList.toggle('hbs',!!H?.G);
+  if(!H){e.style.removeProperty('--t');return}
   VIST.set(H.x.id,H.x);e.style.setProperty('--t',spillTone(H.x));
-  e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);bliTilbake();
-}
-/* Bildet åpner seg når et spill starter, og lukker seg når det er over. Høyden på toppen glir, så resten av siden følger med i samme takt av seg selv. */
-// Et spill starter ikke med et trykk, så bevegelsen hører til spillet: den går bare når det kom eller gikk, aldri fordi siden ble tegnet. Leses før og etter tegningen av bevegelse.js.
-const hbFor=()=>{const e=$('head');return page==='oversikt'?{bi:e.classList.contains('hbi'),paa:e.classList.contains('hbs'),h:e.getBoundingClientRect().height,rullet:faRuller()?.scrollTop>0,e:e.querySelector(':scope>.bi:not(.glbak)')}:null};
-// Bytter du side mens toppen glir, skal den nye siden ikke arve bevegelsen. Toppen er det samme elementet på alle sidene.
-const hbStopp=()=>{if(page!=='oversikt')for(const a of $('head').getAnimations())if(a.id==='hbgli')a.cancel()};
-function hbGli(f){
-  const e=$('head'),bi=e.classList.contains('hbi');if(!f||page!=='oversikt'||f.bi===bi&&f.paa===e.classList.contains('hbs'))return;
-  const gml=e.getAnimations().filter(a=>a.id==='hbgli');for(const a of gml)a.cancel(); // Kom det et nytt spill midt i, går den videre derfra til den nye høyden.
-  // Har du rullet ned, holder bliTilbake det du leser i ro, og da skal ingenting gli. En åpen liste i toppen ville blitt klippet.
-  if(f.rullet||faRuller()?.scrollTop>0||e.querySelector('.opl,.nyhl'))return;
-  const h=e.getBoundingClientRect().height;if(Math.abs(h-f.h)<1)return;
-  // Uten bilde står datoen midt i høyden. Det ekstra legges under den, så den ikke flytter seg på veien.
-  const pb=parseFloat(getComputedStyle(e).paddingBottom),K=x=>({height:x+'px',minHeight:x+'px',overflow:'hidden',...(bi?{}:{paddingBottom:Math.max(0,pb+x-h)+'px'})});
-  glSpill(e,[K(f.h),K(h)],{id:'hbgli',duration:380,easing:GLSTOR});
-  // Er det ikke noe bilde igjen, blir det gamle med til toppen er lukket.
-  if(!bi&&f.e){f.e.removeAttribute('data-pic');f.e.classList.add('glbak');e.prepend(f.e);glSpill(f.e,[{opacity:1},{opacity:0}],{duration:380,easing:'ease-out',fill:'forwards'}).finished.finally(()=>f.e.remove())}
+  e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');if(!kort)e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);
 }

@@ -106,7 +106,7 @@ async function fireTimer(b,skjult){
     // På en annen skjerm skal tallene være høyst ett minutt gamle. Alt en slik tegning gjør, gjøres høyst én gang i minuttet.
     if(!skjult){
       a.ok(U['tegn innstillinger']>=230&&U['tegn innstillinger']<=250,'tegnes én gang i minuttet: '+U['tegn innstillinger']);
-      for(const k of ['spør synlig:','spør aispor:','tegn innstillinger','tegn tegnMeny','DOM stat ','DOM th ','DOM SPAN ','DOM tpt hidden','DOM brk data-h'])if((U[k]||0)<=250)lov.add(k);
+      for(const k of ['spør synlig:','spør aispor:','tegn innstillinger','tegn tegnMeny','DOM stat ','DOM th ','DOM SPAN '])if((U[k]||0)<=250)lov.add(k);
       if(U['tegn tegnStatus']<=500)lov.add('tegn tegnStatus');
       for(const k in U)if(/^readFile (storikon|ikon|naboikon|startikon):/.test(k)&&U[k]===1)lov.add(k)
     }

@@ -7,7 +7,7 @@ function prøve(){
   const kode=les('slipp').split('let slippProvd')[0]+'\n'+les('onske').split('const slValg=')[0];
   return {store,svar,...new Function('store','desk','uid',`
     const own=true,demo=false,loaded=true,playing=()=>false,sjekkNokkel=()=>true,
-      save=()=>{},soft=()=>{},draw=()=>{},say=()=>{},fl=()=>'',steamFeil=()=>'',navnene=()=>[],bibliotek=()=>[],likt=x=>x.toLowerCase(),olnInn=()=>{},until=()=>300,alderNaa=(t,naa=Date.now())=>t-naa>6e4?Infinity:naa-t;
+      save=()=>{},soft=()=>{},draw=()=>{},say=()=>{},fl=()=>'',steamFeil=()=>'',navnene=()=>[],bibliotek=()=>[],likt=x=>x.toLowerCase(),olnInn=()=>{},until=()=>300;
     ${kode}
     return {bytt:slBytt,hent:hentSteamliste,tell:slAntall,last:renskSlipp}
   `)(store,desk,()=>String(++nr))}

@@ -7,7 +7,7 @@ const toFilter=n=>n===ALLE?'c:Spill':hvType(n)||hvLag(n)?n:'a:'+n;
 const hvOkt=n=>n===ALLE||!hvType(n)&&hvDeler(n).every(x=>catOf(x)==='Spill'),hvMed=(n,app)=>n===ALLE?catOf(app)==='Spill':med(app,catOf(app),toFilter(n));
 function hvNavn(n){
   if(n===ALLE)return'All games';if(hvLag(n))return hvDeler(n).map(vis).join(' + ');if(!hvType(n))return vis(n);
-  return visT(n.slice(2)); // en type heter det samme her som på PC time
+  const c=n.slice(2),t=visT(c);return'All '+(CATS.includes(c)&&c!=='AI'?t.toLowerCase():t);
 }
 const hvE=n=>esc(hvNavn(n)),hvHex=c=>HVFARGE[hueC(c)]||HVFARGE.ga;
 const hvTypeIko=(c,f)=>`<i class="app" style="--t:${esc(f)}" aria-hidden="true">${ic(TIKON[c]||'layout-grid')}</i>`;
@@ -61,9 +61,9 @@ let hvDrar=-1;
 const hvRydd=()=>document.querySelectorAll('[data-hvi].mot').forEach(x=>x.classList.remove('mot')),hvMaal=e=>{const m=hvDrar>=0&&e.target.closest?.('[data-hvi]');return m&&+m.dataset.hvi!==hvDrar&&hvPluss(0,toS[+m.dataset.hvi]||ALLE)?m:null};
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-hvi]');if(!k)return;const n=toS[+k.dataset.hvi];if(!n||n===ALLE||hvType(n))return e.preventDefault();hvDrar=+k.dataset.hvi;drar='lag';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});
 document.addEventListener('dragover',e=>{if(hvDrar<0)return;const m=hvMaal(e);if(!m?.classList.contains('mot'))hvRydd();if(!m)return;e.preventDefault();m.classList.add('mot')});
-document.addEventListener('drop',e=>{const m=hvMaal(e);if(!m)return;e.preventDefault();const i=+m.dataset.hvi,fra=hvDrar;hvDrar=-1;drar='';hvRydd();toS[i]=hvLagAv(toS[i],toS[fra]);toS=toS.filter((_,q)=>q!==fra);toHusk();draw()});
+document.addEventListener('drop',e=>{const m=hvMaal(e);if(!m)return;e.preventDefault();const i=+m.dataset.hvi,fra=hvDrar;hvDrar=-1;drar='';hvRydd();toS[i]=hvLagAv(toS[i],toS[fra]);toS=toS.filter((_,q)=>q!==fra);draw()});
 document.addEventListener('dragend',()=>{if(hvDrar>=0){hvDrar=-1;drar='';hvRydd()}});
-document.addEventListener('change',e=>{const m=/^tlag([0-3])$/.exec(e.target.id),v=e.target.value;if(!m||!v)return;const i=+m[1];toS[i]=v[0]==='-'?hvLagAv(...hvDeler(toS[i]).filter(x=>x!==v.slice(1))):hvLagAv(toS[i],v);toHusk();draw()});
+document.addEventListener('change',e=>{const m=/^tlag([0-3])$/.exec(e.target.id),v=e.target.value;if(!m||!v)return;const i=+m[1];toS[i]=v[0]==='-'?hvLagAv(...hvDeler(toS[i]).filter(x=>x!==v.slice(1))):hvLagAv(toS[i],v);draw()});
 const HVDO={hvapne:()=>{const P=hvDagens();if(P)toÅpne(P.map(x=>x.n))()}};
 // Ikonet i valget kan dras over på et annet. Et vanlig trykk på det åpner listen.
 document.addEventListener('click',e=>{const s=e.target.closest?.('.hvg')?.parentElement.querySelector('select');if(s)vsKan(s)?vsApne(s):s.showPicker?.()});

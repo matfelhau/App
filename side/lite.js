@@ -7,7 +7,7 @@ const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift 
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const F=festede(),G=grpNavn(),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);
-  return(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(snNavn(l))}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
+  return(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(l.n)}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
     (A.length?`<section><h6>Played lately</h6>${A.map(x=>liteRad(spillIko(x),x.n,x.v?.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x))).join('')}</section>`:'')+
     (F.length||G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }

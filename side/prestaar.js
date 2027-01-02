@@ -1,8 +1,7 @@
 /* Achievements på Time and stats: hentingen fra Steam, året måned for måned, og dagene i en måned. Veggen og de andre fanene er i prestvegg.js. Settes inn foran start.js av build.py. */
 // pqAar er året som vises ('' er den vanlige siden), pqM måneden som er åpen, pqSp spillet, og pqDu de to spillene nederst. pqGang er hentingen som pågår.
 let pqAar='',pqM='',pqSp='',pqDu=['',''],pqGang=null,pqUte=[],pqStopp='';
-// Er hentingen slått av, står det som alt er lagret.
-const pqKan=()=>!!PR&&(prPaa||Object.values(PR).some(prHar)),pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="${iAar()}">${ic('trophy')}Achievements</button>`:''};
+const pqKan=()=>prPaa&&!!PR,pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="${iAar()}">${ic('trophy')}Achievements</button>`:''};
 // Alle spillene med prestasjoner, og alle prestasjonene som har en dato, de nyeste først. Skjulte spill er ikke med.
 function pqData(){
   const S=nSkjult(),B=prSpill(bibliotek()),G=[],L=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;const F=prFaatt(g);G.push({x,g,id,n:F.length,av:g.s.length});for(const o of F)if(o.t)L.push({x,o,id,k:key(o.t)})}
@@ -15,16 +14,16 @@ const pqGammel=id=>{const g=PR[id];return!g||alderNaa(g.t||0)>(g.ingen?30:g.nekt
 // Med forut hentes bare dem, stille etter start, så siden er klar når du åpner den.
 const pqNy=()=>!!pqGang?.ny;
 async function pqHent(alt=false,forut=false){
-  if(pqGang||!own||demo||!prPaa||!PR)return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):forut?!PR[id]:pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
+  if(pqGang||!own||demo||!pqKan())return;const L=bibliotek().filter(x=>x.min>=1).flatMap(x=>prIder(x).map(id=>({n:x.n,min:x.min,id}))).filter(({id})=>/^\d{1,10}$/.test(id)&&(alt?pqUte.includes(id):forut?!PR[id]:pqGammel(id)&&!pqUte.includes(id))).sort((a,b)=>b.min-a.min);if(!L.length)return;
   const runde=prRunde,g=pqGang={i:0,av:L.length,n:'',ny:L.some(x=>!PR[x.id])};let sviktet=0;pqStopp='';if(alt)pqUte=[];
   for(const x of L){
-    if(playing())prSkrivRest();while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;prSpar=true;
+    while(playing())await new Promise(r=>setTimeout(r,3e4));if(runde!==prRunde||!prPaa)break;
     g.n=x.n;if(pqAar&&g.ny)soft();const{id}=x;await prHent(id);g.i++;const f=prFeil.id===id&&prFeil.hva;if(f){if(prNokkel(f)||f==='konto'){pqStopp='nokkel';break}if(!forut)pqUte.push(id);else if(++sviktet>2)break}
     // Er profilen privat, sier Steam nei til alt. Da er det nok med tre.
     if(PR[id]?.nekt&&g.i>=3&&L.slice(0,3).every(q=>PR[q.id]?.nekt)){pqStopp='nekt';break}
     await new Promise(r=>setTimeout(r,1e3));
   }
-  prSkrivRest();pqGang=null;if(pqAar)soft();if(forut&&page==='prest'&&runde===prRunde)pqHent();
+  pqGang=null;if(pqAar)soft();if(forut&&page==='prest'&&runde===prRunde)pqHent();
 }
 /* ---------- Siden ---------- */
 const pqRad=(i,t,k,kl='')=>`<div class="pqs ${kl}">${ic(i)}<span>${t}</span>${k}</div>`;
@@ -35,7 +34,7 @@ function pqStatus(){
 }
 // Timene i spillet da du fikk den. Bare når alt er målt av MAYA, og ingen timer kom fra Steam eller er skrevet inn.
 function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Math.floor(m/60))} h`:m>=1?`, after ${dur(m)}`:''}
-function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqboks" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
+function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqvis" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
 function pqSide(){
   const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(Q);if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
   const{G,L:alle}=Q,L0=pqSp&&G.some(g=>g.id===pqSp)?alle.filter(q=>q.id===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),y=Å.includes(pqAar)?pqAar:pqAar=iAar(),L=L0.filter(q=>q.k.startsWith(y)),nå=key(Date.now()),x=pqSp&&G.find(g=>g.id===pqSp).x;
@@ -53,9 +52,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqspill'){pqS
 // Egen side under Stats. Hentingen begynner når du kommer hit, ikke ved hver tegning.
 let pqInne=false;
 function pqHele(){
-  const n=pqFaner();if(!pqKan())return['Achievements','',n,own&&!demo&&!PR?prLesefeil?`<section>${tomSide('triangle-alert','Your achievements can’t be read right now','The file is in use. MAYA tries again every minute.')}</section>`:'':`<section>${tomSide('trophy','No achievements yet','Connect Steam in Settings, and they show up here.',PRSETT)}</section>`];
+  const n=pqFaner();if(!pqKan())return['Achievements','',n,own&&!demo&&!PR?'':`<section>${tomSide('trophy','No achievements yet','Connect Steam in Settings, and they show up here.',PRSETT)}</section>`];
   pqAar||=iAar();if(!pqInne){pqInne=true;setTimeout(()=>{if(page==='prest')pqHent()})}return['Achievements','',n,pqSide()];
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
 const PQDO={pqaar:y=>{pqAar=y;pqM='';pqVis='mnd';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
-  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;$('dlg').close();prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
+  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};

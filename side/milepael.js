@@ -12,7 +12,7 @@ function nesteRamme(x){
   if(!går)return null;const b=RANG.at(-1),y=String(+iAar()+1);return{r:b,m:0,dato:jFramme(Math.ceil(b[1]*60/f*7),[],until(y+'-01-01')-1),ny:y};
 }
 // Spill du følger som har en dag og ikke er ute ennå. Datoen er den som er meldt, og følger ikke farten din.
-const milSlipp=()=>kalSlipp().filter(x=>x.d.length===10&&until(x.d)>=0&&until(x.d)<=1100).map(x=>({id:'s'+x.id,slipp:true,n:x.n,T:`${x.n} comes out`,kort:'Comes out',hva:x.n,s:until(x.d)?slippUnder(x)+'.':'It is out today.',igjen:'',p:0,dato:x.d,dager:until(x.d)}));
+const milSlipp=()=>(store.slipp||[]).filter(x=>x.d.length===10&&until(x.d)>=0&&until(x.d)<=1100).map(x=>({id:'s'+x.id,slipp:true,n:x.n,T:`${x.n} comes out`,kort:'Comes out',hva:x.n,s:until(x.d)?slippUnder(x)+'.':'It is out today.',igjen:'',p:0,dato:x.d,dager:until(x.d)}));
 function milepaeler(){
   const L=milSlipp(),S=samling(),ÅR=new Map(aarets().map(x=>[x.n,x])),d=Math.min(28,age()+1);if(d<14)return L.length?L.sort((a,b)=>a.dager-b.dager):null;const legg=(o)=>L.push({...o,dager:o.dato?until(o.dato):null});
   // Alle spillene til sammen, til neste hele hundre timer.

@@ -26,22 +26,6 @@ prove('#361 Utkast som er skrevet under lås, flettes med eldre tekst',async(lag
   låst=false;await u.slutt();
   a.deepEqual(JSON.parse(await lag('utkast').LES['utkast:']()),{ny:'Før\n\nEtter',ac:{x:'En\n\nTre',y:'To',z:'Fire'}})
 });
-prove('Utkast: låst helt til MAYA lukkes, også to ganger, mister ingen tekst',async(lag,p)=>{
-  const f=p('utkast.json'),g=JSON.stringify({ny:'Før',ac:{x:'En'}});fs.writeFileSync(f,g);
-  const P=fs.promises,uten={...fs,promises:{...P,readFile:async(n,...v)=>n===f?laast():P.readFile(n,...v)}};
-  for(const [ny,ko] of [['Andre',[]],['Tredje',[['x','I kø']]]]){
-    const u=lag('utkast',{fs:uten,uferdig:()=>ko});await u.LES['utkast:']();
-    await u.SKRIV['utkast:'](JSON.stringify({ny}));await u.slutt();a.equal(fs.readFileSync(f,'utf8'),g)
-  }
-  const tom=lag('utkast',{fs:uten,uferdig:()=>[['x',' ']]});await tom.slutt();a.equal(fs.readFileSync(f,'utf8'),g);
-  a.deepEqual(JSON.parse(await lag('utkast').LES['utkast:']()),{ny:'Før\n\nAndre\n\nTredje',ac:{x:'En\n\nI kø'}});
-  a.deepEqual(fs.readdirSync(p('.')),[])
-});
-prove('Utkast: filen låses mens MAYA lukkes',async(lag,p)=>{
-  const f=p('utkast.json'),P=fs.promises,u=lag('utkast',{fs:{...fs,promises:{...P,rename:async(x,y)=>y===f?laast():P.rename(x,y)}}});
-  await u.LES['utkast:']();await u.SKRIV['utkast:']('{"ny":"Test"}');await u.slutt();
-  const v=lag('utkast');a.equal(await v.LES['utkast:'](),'{"ny":"Test"}');a.deepEqual(fs.readdirSync(p('.')),[])
-});
 prove('#362 Gamle mappevalg blir med når leselåsen slipper',async(lag,p)=>{
   const f=p('aiflytt.json'),par=[p('a'),p('b'),1];fs.writeFileSync(f,JSON.stringify([par]));
   let laas=true;

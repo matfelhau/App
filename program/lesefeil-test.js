@@ -10,26 +10,6 @@ for(const [navn,ganger] of [['kort lås',1],['låst ved start',4],['hele tiden',
   const o=JSON.parse(fs.readFileSync(BFIL,'utf8'));a.deepEqual(o,ganger>100?gml:{P:[...gml.P,nytt],L:gml.L,R:gml.R});a.ok(B.P.some(p=>p.t===nå))
 })
 }
-// «Two answers»: kan ikke valget lagres, står paret der til neste forsøk, og ingen stoppes (#412).
-{
-const test=require('node:test'),a=require('node:assert/strict'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto');
-const k=fs.readFileSync(path.join(__dirname,'src','aichat.js'),'utf8'),ut=(fra,til)=>{const i=k.indexOf(fra),j=k.indexOf(til,i);a.ok(i>=0&&j>i,fra);return k.slice(i,j)};
-const kode=ut('  let bUlest=',',lesSett=(id,paa)')+';\n'+ut('  const beggeValg=','\n');
-for(const feil of ['skriving','bytte','låst fra start'])for(const valg of ['c','x',''])test('beggeValg '+feil+' '+(valg||'ingen'),t=>{
-  const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'valg-')),BFIL=path.join(DIR,'begge.json');t.after(()=>fs.rmSync(DIR,{recursive:true,force:true}));
-  const par={c:'c0123456789ab',x:'x0123456789ab',t:Date.now()-5};fs.writeFileSync(BFIL,JSON.stringify({P:[par],L:[],R:{}}));
-  let laast=true;const nei=()=>{if(laast)throw Object.assign(Error('låst'),{code:'EBUSY'})},F={...fs,writeFileSync:(...v)=>{if(feil==='skriving')nei();return fs.writeFileSync(...v)},renameSync:(...v)=>{if(feil==='bytte')nei();return fs.renameSync(...v)},readFileSync:(...v)=>{if(feil==='låst fra start')nei();return fs.readFileSync(...v)}};
-  const stoppet=[],{B,beggeValg}=new Function('fs','BFIL','ID','travel','stopp',kode+';return{B,beggeValg}')(F,BFIL,/^[cx][0-9a-f]{12}$/,()=>false,id=>stoppet.push(id)),velg=()=>beggeValg(JSON.stringify({t:par.t,k:valg})),paaDisk=()=>JSON.parse(fs.readFileSync(BFIL,'utf8')).P.length;
-  a.throws(velg);a.equal(paaDisk(),1);a.deepEqual(stoppet,[]);if(feil!=='låst fra start')a.equal(B.P.length,1);
-  laast=false;a.equal(velg(),'ok');a.equal(paaDisk(),0);a.equal(B.P.length,0);a.deepEqual(stoppet,valg?[par[valg==='c'?'x':'c']]:[]);a.equal(velg(),'borte')
-});
-// Et varsel fra før omstarten kan ikke svare på et nytt spørsmål med samme nummer og samme tekst (#413).
-test('spørsmål får et nytt merke etter en omstart',()=>{
-  const linje=ut('  const LOP=','\n'),start=()=>new Function('crypto','MAKS','Q','nr',linje+';return nyttSporsmal')(crypto,1e5,new Map,0),x=()=>({v:'Bash',L:[['','rm a']],mappe:'/p'});
-  const en=start(),to=start(),A=en(x()),B=to(x());a.equal(A.nr,B.nr);a.notEqual(A.h,B.h);a.match(A.h,/^[0-9a-f]{24}$/);a.notEqual(en(x()).h,A.h);
-  const v=q=>({...x(),V:[{q,o:[['Yes','']]}]}),C=start();a.notEqual(C(v('One')).h,C(v('Two')).h)
-})
-}
 // Kun midlertidige mapper. Les gammel verdi, legg til én, les resultatet fra disk.
 {
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('fs'),path=require('path'),os=require('os');

@@ -45,43 +45,35 @@ function sttSider(n,G){
 const sttSted=(n,g)=>{const s=sttSider(n,alsRegn('games',n)).find(s=>s.grupper.some(x=>x.id===g));return s?.id?'/'+encodeURIComponent(s.id):''};
 // Timene er de samme som i listen til venstre og på Cards, også de fra før MAYA.
 function sttTopp(n,G){
-  const rad=(g,id)=>G.find(x=>x.id===g)?.rader.find(r=>r.id===id)?.v,S=stsSpill(),x=S.find(x=>x.n===n),L=[[sttTimer(x.m),foer(n)>=1?'In total':'Hours played']]; // «Hours played» i listen under er bare det MAYA har målt
+  const rad=(g,id)=>G.find(x=>x.id===g)?.rader.find(r=>r.id===id)?.v,S=stsSpill(),x=S.find(x=>x.n===n),L=[[sttTimer(x.m),'Hours played']];
   if(rad('okter','okter')>0){
     const a=rad('okter','apnet'),p=rad('prest','prest'),i=rad('prest','prest-igjen'),r=rad('vaner','rad');L.push([nf(rad('okter','okter')),'Sessions']);if(a>0)L.push([nf(a),'Times opened']);
     if(p!==undefined&&i!==undefined)L.push([`${nf(p)} of ${nf(p+i)}`,'Achievements']);if(L.length<4&&r>0)L.push([nf(r),'Days in a row']);
   }else{const plass=[...S].sort((a,b)=>b.m-a.m).findIndex(x=>x.n===n)+1,t=medNavn(n).sist;L.push([`No. ${plass}`,'Of all your games']);if(t)L.push([alsDato(key(t)),'Last played'])}
   return L;
 }
-// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn, vis}]. Kortene har verdiene sine i f og tallene i s. Kortet viser tallet det sorteres på når vis gir en tekst, ellers linjen i under. En verdi kan være en liste, og et valg kan være [id, navn, ikon]. Ikonet er en nøkkel til typeikon.js.
+// Kort i et rutenett, med valg over: g.filtre [{id, navn, verdier}] og g.sortering [{id, navn}]. Kortene har verdiene sine i f og tallene i s. En verdi kan være en liste, og et valg kan være [id, navn, ikon]. Ikonet er en nøkkel til typeikon.js.
 // Valgene huskes til MAYA lukkes, også når du har vært inne på et kort.
 const STTVIS=new Map,sttVis=(v,g)=>{const k=v+'/'+g;STTVIS.has(k)||STTVIS.set(k,{f:{},s:''});return STTVIS.get(k)},sttPar=x=>Array.isArray(x)?x:[x,String(x)];
-// Kortene slik de er valgt og sortert nå. Siden for én karakter blar i den samme rekkefølgen.
-const sttRekke=(g,på,s,V)=>{const L=g.kort.filter(k=>på.every(f=>[k.f?.[f.id]].flat().includes(V.f[f.id])));
-  return s?L.map((k,i)=>[k,i]).sort(([a,i],[b,j])=>{const x=a.s?.[s.id],y=b.s?.[s.id],ux=x===undefined||x===null,uy=y===undefined||y===null;return ux||uy?ux-uy||i-j:(typeof x==='string'?x.localeCompare(y,'en'):y-x)||i-j}).map(x=>x[0]):L};
-const sttPaa=(g,V)=>(g.filtre||[]).filter(f=>V.f[f.id]!==undefined&&f.verdier.some(x=>sttPar(x)[0]===V.f[f.id])),sttSortert=(g,V)=>(g.sortering||[]).find(o=>o.id===V.s)||g.sortering?.[0];
-function sttNabo(n,s,k){
-  const g=(s.grupper||[]).find(g=>g.kort?.some(x=>x.id===k.id));if(!g)return'';const V=sttVis(n,g.id),O=sttSortert(g,V);let L=sttRekke(g,sttPaa(g,V),O,V);if(!L.some(x=>x.id===k.id))L=sttRekke(g,[],O,V);
-  const i=L.findIndex(x=>x.id===k.id),kn=(x,t,ikon)=>x?`<a href="#${esc(x.gaa)}" aria-label="${t}: ${esc(x.navn)}" title="${esc(x.navn)}" data-nabo="${ikon}">${ic('chevron-'+ikon)}</a>`:`<span aria-hidden="true">${ic('chevron-'+ikon)}</span>`;
-  return L.length>1?`<nav class="sttnb" aria-label="Other characters">${kn(L[i-1],'Previous','left')}${kn(L[i+1],'Next','right')}</nav>`:'';
-}
 function sttKort(v,g,a,hode){
-  const V=sttVis(v,g.id),F=g.filtre||[],O=g.sortering||[],s=sttSortert(g,V),på=sttPaa(g,V),kn=(f,t,valgt,ikon)=>`<button class="bt${valgt?' sttpa':''}" data-do="sttvelg" data-id="${esc([g.id,f].join('/'))}" aria-haspopup="menu">${tkIkon(ikon)}${esc(t)}${ic('chevron-down')}</button>`;
-  const L=sttRekke(g,på,s,V);
+  const V=sttVis(v,g.id),F=g.filtre||[],O=g.sortering||[],s=O.find(o=>o.id===V.s)||O[0],på=F.filter(f=>V.f[f.id]!==undefined&&f.verdier.some(x=>sttPar(x)[0]===V.f[f.id])),kn=(f,t,valgt,ikon)=>`<button class="bt${valgt?' sttpa':''}" data-do="sttvelg" data-id="${esc([g.id,f].join('/'))}" aria-haspopup="menu">${tkIkon(ikon)}${esc(t)}${ic('chevron-down')}</button>`;
+  let L=g.kort.filter(k=>på.every(f=>[k.f?.[f.id]].flat().includes(V.f[f.id])));
+  if(s)L=L.map((k,i)=>[k,i]).sort(([a,i],[b,j])=>{const x=a.s?.[s.id],y=b.s?.[s.id],ux=x===undefined||x===null,uy=y===undefined||y===null;return ux||uy?ux-uy||i-j:(typeof x==='string'?x.localeCompare(y,'en'):y-x)||i-j}).map(x=>x[0]);
   // Rekkefølgen står ved overskriften når det er en, så den aldri blir alene på en rad.
   const sort=O.length>1?kn('',s.navn):'',oppe=!!(sort&&g.navn&&!g.kilde),valg=F.length||sort&&!oppe?`<div class="sttvg">${F.map(f=>{const x=på.includes(f)&&sttPar(f.verdier.find(x=>sttPar(x)[0]===V.f[f.id]));return kn(f.id,x?x[1]:f.navn,!!x,x?.[2])}).join('')}${på.length?`<button class="lnk" data-do="sttnull" data-id="${esc(g.id)}">Clear</button>`:''}${sort&&!oppe?`<span>${sort}</span>`:''}</div>`:'';
-  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length?`<div class="sttko">${L.map(k=>{const u=s?.vis?.(k.s?.[s.id])||k.under;return`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${u?`<span class="m">${esc(u)}</span>`:''}</a>`}).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
+  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length?`<div class="sttko">${L.map(k=>`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}</span><b>${esc(k.navn)}</b>${k.under?`<span class="m">${esc(k.under)}</span>`:''}</a>`).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
 }
 function sttGruppe(v,g){
   const kilde=g.kilde?`<span class="m">${esc(g.kilde)}</span>`:'',hode=mer=>`<div class="alshd"><h2>${esc(g.navn)}</h2>${mer||kilde}</div>`,a=`data-alsg="${esc(g.id)}"`;
-  if(g.stor)return`<section ${a}>${hode()}<div class="sttst">${g.rader.map(r=>`<div data-alsr="${esc(['games',v,r.id].join('/'))}"><b>${kabgRettKn(r.rett,r.navn,esc(alsT(r.v,r.f)))}</b><span>${esc(r.navn)}</span><small>${[r.uke>0||r.uke===0&&!r.pluss?`${r.pluss&&r.uke>0?'+':''}${esc(alsT(r.uke,r.f))} this week`:'',r.naar?alsNaar(r,''):''].filter(Boolean).join(', ')}</small></div>`).join('')}</div>${alsLister(g)[0]}${sttTabell(g)}</section>`;
+  if(g.stor)return`<section ${a}>${hode()}<div class="sttst">${g.rader.map(r=>`<div data-alsr="${esc(['games',v,r.id].join('/'))}"><b>${esc(alsT(r.v,r.f))}</b><span>${esc(r.navn)}</span><small>${[r.uke>0||r.uke===0&&!r.pluss?`${r.pluss&&r.uke>0?'+':''}${esc(alsT(r.uke,r.f))} this week`:'',r.naar?alsNaar(r,''):''].filter(Boolean).join(', ')}</small></div>`).join('')}</div>${alsLister(g)[0]}${sttTabell(g)}</section>`;
   if(g.punkter)return`<section ${a}>${hode(`<button class="lnk" data-do="sttprest" data-id="${esc(v)}">Show all ${nf(g.alle)}</button>`)}<div class="sttmp">${g.punkter.map(p=>`<div data-alsn="${esc(p.navn)}">${p.bilde}<b>${esc(p.navn)}</b><span>${alsDato(p.k)}</span><span>${p.timer}</span></div>`).join('')}</div></section>`;
   if(g.kort)return sttKort(v,g,a,m=>g.navn?hode(m):'');
   if(g.eget)return`<section ${a}>${hode(g.mer)}${g.eget()}</section>`;
   if(g.tabell)return`<section ${a}>${hode()}${sttTabell(g)}</section>`;
   return kilde&&!g.rader.length?alsGruppe('games',v,g).replace('</h2>','</h2>'+kilde):alsGruppe('games',v,g);
 }
-// Et felt i hodet er tekst, eller {navn, naa, ned} når det kan sorteres på det. En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
-const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>typeof h==='object'?`<th scope="col" aria-sort="${h.naa?h.ned?'descending':'ascending':'none'}"><button data-do="svsorter" data-id="${esc(h.navn)}">${esc(h.navn)}${h.naa?ic(h.ned?'arrow-down':'arrow-up'):''}</button></th>`:`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
+// En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
+const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`<tr>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
 // To og to lister ved siden av hverandre, resten i full bredde.
 function sttInnhold(v,G){
   let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&(g.soyler||g.side)&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
@@ -90,11 +82,10 @@ const sttAdr=(n,...u)=>[alsAdr('games',n),...u.filter(Boolean).map(encodeURIComp
 // En side under en underside, som en karakter: bildet med navnet på, eller bare navnet når det ikke er noe bilde. Fakta uten verdi vises ikke. En dato har en kortere form (kort) til når det er trangt.
 function sttUnder(n,s,k){
   const til=`href="${sttAdr(n,s.id)}">${ic('chevron-left')}${esc(s.navn)}</a>`,F=(k.fakta||[]).filter(f=>f.verdi!==undefined&&f.verdi!==null&&f.verdi!=='');
-  return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}${sttNabo(n,s,k)}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}${sttNabo(n,s,k)}<h2>${esc(k.navn)}</h2></div>`)
+  return(k.bilde?`<div class="stthe sttka" style="--t:${spillTone(medNavn(n))}"><span class="bi">${k.bilde}</span><a class="stttb1" ${til}<div><h2>${esc(k.navn)}</h2></div></div>`:`<div class="sttov"><a class="m" ${til}<h2>${esc(k.navn)}</h2></div>`)
     +(F.length?`<div class="sttop" style="--n:${F.length}">${F.map(f=>`<div><b>${f.kort?`<span class="sttlg">${esc(String(f.verdi))}</span><span class="sttkt">${esc(f.kort)}</span>`:esc(String(f.verdi))}</b><span>${esc(f.navn)}</span></div>`).join('')}</div>`:'')+sttInnhold(n,k.grupper||[]);
 }
 // Veien rett til tallene, fra panelet i Library og fra siden for spillet. Bare spill som har en side i Stats.
-document.addEventListener('click',e=>{const a=e.target.closest?.('.sttnb a');if(!a||e.detail||e.ctrlKey||e.metaKey||e.shiftKey)return;const v=a.dataset.nabo;addEventListener('hashchange',()=>setTimeout(()=>(document.querySelector(`.sttnb [data-nabo=${v}]`)||document.querySelector('.sttnb a'))?.focus({preventScroll:true})),{once:true})});
 const sttKnapp=(x,c='')=>stsSpill().some(y=>y.n===x.m)?`<a class="bt ${c}" href="${sttAdr(x.m)}">Stats</a>`:'';
 const sttHer=(S,u)=>S.find(s=>s.id===u[0])||S[0];
 function sttSide(n,u=[]){
@@ -115,6 +106,6 @@ function sttListe(H,v,u=[]){
 const STTDO={sttvelg:id=>{
     const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};
     if(!f)return meny(['Sort by',...g.sortering.map((o,i)=>['',o.navn,sett(o.id),{valgt:V.s?V.s===o.id:!i}])],r.right-210,r.bottom+6);
-    const F=g.filtre.find(x=>x.id===f),P=F.verdier.map(sttPar),med=P.some(x=>x[2]),foran=ikon=>!med?'':ikon?tkIkon(ikon):'<span class="tkik"></span>';meny([[foran(),'All',sett(undefined),{valgt:V.f[f]===undefined}],...P.map(([k,t,ikon])=>[foran(ikon),t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
+    const F=g.filtre.find(x=>x.id===f),P=F.verdier.map(sttPar),med=P.some(x=>x[2]),foran=(valgt,ikon)=>med?`${valgt?ic('check'):'<i></i>'}${ikon?tkIkon(ikon):'<span class="tkik"></span>'}`:'';meny([[foran(V.f[f]===undefined),'All',sett(undefined),{valgt:V.f[f]===undefined}],...P.map(([k,t,ikon])=>[foran(V.f[f]===k,ikon),t,sett(k),{valgt:V.f[f]===k}])],r.left,r.bottom+6)},
   sttnull:gr=>{sttVis(alsHer().v,gr).f={};draw()},
   sttprest:n=>{const x=medNavn(n),g=PR?.[prId(x)],o=g&&prFaatt(g)[0];if(!o)return;prGaa={...o,n:''};location.hash=sideAdr(sideFor(x))}};

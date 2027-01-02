@@ -8,7 +8,7 @@ module.exports=d=>{
     q.stdout.setEncoding('utf8');q.stdout.on('data',b=>{if(t.length<1e6)t+=b});q.on('error',()=>ja(null));q.on('close',k=>ja(k===0?t:null))});
   // st: ok, flyttet (mappen er borte), uten (ikke i git, eller git finnes ikke). L er [[kort nummer, når, teksten]], nyeste først.
   const les=async id=>{
-    if(!FRA.test(id))throw Error('EINVAL: project');if(d.spiller())throw Error('EBUSY');const h=husk.get(id),alder=Date.now()-h?.t;if(alder>=0&&alder<2e4)return h.s;
+    if(!FRA.test(id))throw Error('EINVAL: project');if(d.spiller())throw Error('EBUSY');const h=husk.get(id);if(h&&Date.now()-h.t<2e4)return h.s;
     const m=await d.mappeTil(id);if(!m||!path.isAbsolute(m)||!d.erMappe(m))return'{"st":"flyttet","L":[]}';
     // Ligger prosjektet inni et større lager, er det bare endringene i denne mappen som gjelder.
     const inne=await git(m,['rev-parse','--is-inside-work-tree']);let s='{"st":"uten","L":[]}';

@@ -20,11 +20,11 @@ try{
  const dag=a=>({a,h:Array(24).fill(0),ai:[]}),kjop=(id,d,b)=>({n,id,d,b,t:'kort',p:'Kort',k:'selv'});
  {const p=await side([{n}],{days:{[d]:dag({[n]:30})},sess:[{n,s:tid-18e5,e:tid,m:30}]});
    await p.evaluate(n=>__send({k:'t',n,p:'D:\\GenshinImpact.exe',t:'',i:0}),n);await p.clock.runFor(5000);
-   await p.kn(hake);const v=await p.textContent('.gqk');ok('aktiv økt og dagens tid i månedssummen',v.includes('Playing now')&&v.includes('December0 kr30 min played'),v);await p.context().close()
+   await p.kn(hake);const v=await p.textContent('.gqk');ok('aktiv økt og dagens tid i månedssummen',v.includes('Playing now')&&v.includes('December30 min played'),v);await p.context().close()
  }
  for(const [sone,kl] of [['Europe/Oslo','04:00'],['America/New_York','22:00']]){
    const p=await side([{n,e:{v:110,t:tid-80*60000}}],{days:{[d]:dag({[n]:75}),'2026-12-01':dag({[n]:45}),'2026-11-30':dag({[n]:500})},penger:{val:'kr',kj:[kjop('a',d,41),kjop('b','2026-12-01',39),kjop('c','2026-11-30',80)],ab:[]}},sone);
-   const t=await p.textContent('.gqk');ok('dag, måned, utgifter og ny dag '+sone,t.includes('Played 1 h 15 min today')&&t.includes('December80 kr2 h played')&&t.includes('Until '+kl),t);
+   const t=await p.textContent('.gqk');ok('dag, måned, utgifter og ny dag '+sone,t.includes('Played 1 h 15 min today')&&t.includes('December2 h played80 kr')&&t.includes('Until '+kl),t);
    ok('energi i kort og hint '+sone,await p.textContent('.gqr b')==='120'&&await p.getAttribute('.gqe b[data-tip]','data-tip')==='In 10 h 40 min');
    await p.kn('[data-do=gqsett]');ok('oppdatering foreslår samme energi',await p.inputValue('#gqi')==='120');await p.fill('#gqi','127');await p.kn('#dlg .bk');
    await p.kn(hake);const x=(await p.lagret())[0];ok('riktig spilldag og energi',x.d===d&&x.e.v===127,x);

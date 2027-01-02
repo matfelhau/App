@@ -1,6 +1,6 @@
 /* Cards: rutenettet med rammene øverst, kortet du har åpnet, og veien det har gått som kurve gjennom nivåene. Settes inn foran app.js av build.py. */
 const kvDag=k=>fmt(from(k),from(k).getFullYear()===new Date().getFullYear()?SH:{...SH,year:'numeric'});
-const kvLop=(n,y='')=>{let s=0,start=y?y+'-01-01':'';const P=y?[[start,0]]:[],nar={},f=y?0:foer(n);for(const k of datoRekke(y)){const m=has(store.days[k].a,n)?store.days[k].a[n]:0;if(!start&&!(m>0))continue;if(!start){start=k;s=f;P.push([k,f]);if(f)for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}s+=m;P.push([k,s]);for(const r of RANG)if(!nar[r[0]]&&Math.round(s)>=r[1]*60)nar[r[0]]=[k,s]}if(!P.length){const k=key(Date.now());P.push([k,f]);for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}return{P,nar}};
+const kvLop=(n,y='')=>{let s=0,start=y?y+'-01-01':'';const P=y?[[start,0]]:[],nar={},f=y?0:foer(n);for(const k of maalteDager().slice().sort()){if(!k.startsWith(y))continue;const m=has(store.days[k].a,n)?store.days[k].a[n]:0;if(!start&&!(m>0))continue;if(!start){start=k;s=f;P.push([k,f]);if(f)for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}s+=m;P.push([k,s]);for(const r of RANG)if(!nar[r[0]]&&Math.round(s)>=r[1]*60)nar[r[0]]=[k,s]}if(!P.length){const k=key(Date.now());P.push([k,f]);for(const r of RANG)if(Math.round(f)>=r[1]*60)nar[r[0]]=[k,f,1]}return{P,nar}};
 const kvIgjen=x=>dur(over(x.m)[1]*60-Math.round(x.m)),kvSist=x=>over(x.m)?`${kvIgjen(x)} to ${over(x.m)[0]}`:(d=>d&&!d[2]?`${RANG[0][0]} since ${kvDag(d[0])}`:RANG[0][0])(kvLop(x.n,x.serie).nar[RANG[0][0]]);
 // K er kortene i serien, B er kortet det gjelder, og C et kort det sammenlignes med. y er et år eller «alle».
 function kortSti(K,B,y='alle',C=null){
@@ -35,14 +35,13 @@ const krMot=(x,v)=>{const m=v[1]*60,f=rang(x.m)[1]*60;return Math.round(x.m)>=m|
 const krIgjen=x=>{const o=over(x.m);return`<span class="kzg">${o?`<b>${kvIgjen(x)}</b> to ${o[0]}`:'Every frame'}</span>`};
 const krKort=y=>kortSynlig(serieKort(y)).filter(x=>x.m>=1);
 const krVises=(y,K=krKort(y))=>{const F=krRamme&&K.filter(x=>rang(x.m)[0]===krRamme);return krSorter(F&&F.length?F:K,y)};
-// Et kort med nummer har ikke rammen skrevet på seg, og har derfor sin egen plass i KORT og i lageret («nr:»). Ellers tegnes det på nytt hver gang du har vært innom det samme kortet på Frames, Album eller siden til spillet.
 function kortsiden(y){
   const K=krKort(y),V=krVises(y,K),nr=kortNr(y,K.filter(x=>rang(x.m)!==TOM)),alle=V.length===K.length,B=valgt&&K.find(x=>x.n===valgt),v0=kv0(y);
   if(!K.length)return`<section>${tomSide('layers',y==='alle'?'No cards yet':`No ${y===iAar()?'':y+' '}cards yet`,krLaast(y)?'No games were tracked that year.':'Play a game, and its card shows up here.')}${kortSkjulte(y)}</section>`;
   const rad=[[null,K.length],...[...RANG,TOM].map(r=>[r,K.filter(x=>rang(x.m)===r).length])].filter(q=>q[1]).map(([r,n])=>`<button data-do="krramme" data-id="${r?r[0]:''}" aria-pressed="${r?!alle&&krRamme===r[0]:alle}">${r?`<i style="background:${krFarge(r)}"></i>`:''}${r?r[0]:'All'}<span>${nf(n)}</span></button>`).join('');
   const bunn=kbLinje()+(krLaast(y)?`<button class="bt" data-do="sammenlign" data-id="${y}">Compare with ${iAar()}</button>`:'');
   return`<section class="kzl"${B?' inert':''}><div class="kzr" role="group" aria-label="Frame">${rad}</div>${krValg(y)}</section>
-  <section${B?' inert':''}><div class="kg ks${y==='alle'?' alle':''}">${V.map(x=>`<button ${alle?'draggable="true" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" ':''}data-do="kort" data-id="${esc(x.n)}"${nyRamme(x)?' class="lys"':''}${kortSju(x)}>${kort(nr.includes(x.n)?{...x,nr:1}:x,false,v0+(nr.includes(x.n)?'nr:':''),nr.includes(x.n)?`<span class="knr">No. ${p2(nr.indexOf(x.n)+1)}</span>`:'')}</button>`).join('')}</div>${bunn?`<div class="ctl kzn">${bunn}</div>`:''}${kortSkjulte(y)}</section>${B?kortAapent(K,V,B,y):''}`;
+  <section${B?' inert':''}><div class="kg ks${y==='alle'?' alle':''}">${V.map(x=>`<button ${alle?'draggable="true" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight" ':''}data-do="kort" data-id="${esc(x.n)}"${nyRamme(x)?' class="lys"':''}${kortSju(x)}>${kort(nr.includes(x.n)?{...x,nr:1}:x,false,v0,nr.includes(x.n)?`<span class="knr">No. ${p2(nr.indexOf(x.n)+1)}</span>`:'')}</button>`).join('')}</div>${bunn?`<div class="ctl kzn">${bunn}</div>`:''}${kortSkjulte(y)}</section>${B?kortAapent(K,V,B,y):''}`;
 }
 /* ---------- Kortet du har åpnet ---------- */
 // valgt er kortet som er åpent, krVis rammen du ser det med, og kvFane det som er foldet ut under.
@@ -80,7 +79,7 @@ function krEtter(){
   if(f.fane&&kvFane){const p=e.querySelector('.kzp');p?.animate([{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1}],{duration:280,easing:GLSTOR})}
 }
 function krAapne(n){tittBort();const c=trykket?.closest?.('.ks [data-do=kort]')?.querySelector('canvas');krFra={r:c?.isConnected&&c.closest(`[data-id="${CSS.escape(n)}"]`)?c.getBoundingClientRect():null};valgt=n;krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()}
-const krLukk=()=>{if(serieFra!==null&&page==='samlekort')serie=serieFra;serieFra=null;valgt='';krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()};
+const krLukk=()=>{valgt='';krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()};
 function krVelg(k){const c=document.querySelector('.kv .ksf .kort>canvas');if(c&&!glRolig()){const g=document.createElement('canvas');g.width=c.width;g.height=c.height;try{g.getContext('2d').drawImage(c,0,0);krFra={bilde:g}}catch{}}kSnu='';krVis=krVis===k?'':k;const x=krKort(valgtSerie()).find(x=>x.n===valgt);if(x&&rang(x.m)[0]===krVis)krVis='';draw()}
 async function krFane(k){
   if(kvFane!==k){krFra={fane:!kvFane};kvFane=k;motN='';return draw()}

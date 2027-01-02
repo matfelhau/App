@@ -12,8 +12,7 @@ let bibVerktoy=[];const erVerktoyMappe=p=>!!p&&bibVerktoy.some(e=>iMappen(p,e.d)
 let bibRaa=null,egRaa=null;const bibDisker=()=>{if(bibRaa)bibSett(bibRaa);if(egRaa)egneSett(...egRaa)}; // når diskene blir kjent
 // Et spill som er flyttet, kan stå igjen på den gamle disken også. Da gjelder det som er klart.
 function bibSett(L){const gml=BIB;BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b].test(x.id)&&x.n&&!(erVerktoy({b:x.b,n:String(x.n)})&&!Object.keys(store.apps).some(n=>likt(n)===likt(String(x.n))&&catOf(n)==='Spill'))).map(x=>({b:x.b,n:butNavn(String(x.n),x.b),d:String(x.d||''),id:String(x.id),gb:+x.gb||0,s:['ok','venter'].includes(x.s)?x.s:'borte',...(+x.o>0?{o:+x.o}:{})})).map(x=>x.b==='Xbox'&&/^minecraft( launcher)?$/i.test(x.n)?{...x,n:'Minecraft'}:x);BIB.push(...diskBehold(gml,BIB,e=>e.b+':'+e.id).map(e=>({...e,s:'borte'})));{const M=new Map,nr=e=>['ok','venter','borte'].indexOf(e.s);for(const e of BIB){const f=M.get(bibId(e));if(!f||nr(e)<nr(f))M.set(bibId(e),e)}BIB=[...M.values()]}bibVerktoy=L.filter(x=>x?.d&&typeof x.n==='string'&&has(BUTIKK,x.b)&&erVerktoy(x)&&!/ (soundtrack|OST)$/i.test(x.n)&&!BIB.some(e=>e.d&&(iMappen(e.d+'\\',x.d)||iMappen(x.d+'\\',e.d))));bibKlar=true;bibBlittSpill();bibHuskId();huskSett();try{localStorage.setItem('altmulig-spill',JSON.stringify(BIB))}catch{}}
-// De samme navnene spørres om mange tusen ganger for hver tegning, så svarene huskes.
-const liktM=new Map,likt=n=>{let l=liktM.get(n);if(l===undefined){l=n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');if(liktM.size>2e4)liktM.clear();liktM.set(n,l)}return l};
+const likt=n=>n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
 const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
 function renskBibliotek(s){
@@ -41,13 +40,10 @@ function bibHuskId(){
 const iMappen=(p,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';return d.length>4&&String(p||'').toLowerCase().startsWith(d)};
 // Det målte programmet i mappen til et spill. Startvinduet ligger i den samme mappen og måles ofte først, men er ikke spillet.
 const bibIMappe=(S,f)=>S.find(n=>catOf(n)==='Spill'&&f(n))||S.find(n=>f(n)&&!FORAN.test(String(store.apps[n].p).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()));
-// K er navnene slik de slås opp: stiene med små bokstaver, og navnene uten tegn. De regnes ut én gang for hele listen.
-const bibOppslag=S=>{const sti=[],navn=new Map;for(const n of S){const p=store.apps[n].p,l=likt(n);if(p&&!nettSp(n))sti.push([n,String(p).toLowerCase()]);if(!navn.has(l))navn.set(l,n)}return{sti,navn}};
-const bibSti=(K,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';if(d.length<5)return'';const T=K.sti.filter(q=>q[1].startsWith(d)).map(q=>q[0]);return T.length?bibIMappe(T,()=>true):''};
-function bibMaalt(e,S,M,K){const al=sammeSom(e.n);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||bibSti(K,e.d)||K.navn.get(likt(al))||''}
+function bibMaalt(e,S,M){const al=sammeSom(e.n),l=likt(al);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||bibIMappe(S,n=>!nettSp(n)&&iMappen(store.apps[n].p,e.d))||S.find(n=>likt(n)===l)||''}
 // Alle spillene i butikkene med det målte navnet. Et spill som ligger i to butikker, er ett spill, også når bare den ene er spilt.
 function bibMaalte(S){
-  const M=bidKart(),K=bibOppslag(S),L=BIB.filter(e=>!(store.butikkerAv||[]).includes(e.b)).map(e=>[e,bibMaalt(e,S,M,K)]),N=new Map;for(const[e,m]of L)if(m&&!N.has(likt(e.n)))N.set(likt(e.n),m);
+  const M=bidKart(),L=BIB.filter(e=>!(store.butikkerAv||[]).includes(e.b)).map(e=>[e,bibMaalt(e,S,M)]),N=new Map;for(const[e,m]of L)if(m&&!N.has(likt(e.n)))N.set(likt(e.n),m);
   return L.map(([e,m])=>[e,m||N.get(likt(e.n))||''])
 }
 // Et navn som ikke er målt før, i mappen til et spill som er det. Da fortsetter timene og øktene på det samme spillet.

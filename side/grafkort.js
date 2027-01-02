@@ -33,11 +33,9 @@ function eSetning(g,S){
 // EKD har tallene bak hver tegning, så pekeren kan lese dem uten å tegne siden på nytt.
 const EKD=new Map;
 const ePar=(D,n,Y,bro)=>{const x=i=>n>1?i/(n-1)*100:50,B=[];let r=[];D.forEach((v,i)=>{if(v===null){if(r.length&&!bro)B.push(r),r=[]}else r.push([x(i),100-v/Y*100])});if(r.length)B.push(r);return B};
-function eTegn(id,S,P,{n=P.length,topp=0,v='t',gruppe='',akse=false,fot=null,navn='',naa=false}){
-  // V er høydene som tegnes. Uken som går, er i takt med de andre, og tallet i boksen er det som er målt.
-  const takt=naa&&P.length>2;if(takt)S=S.map(s=>({...s,V:[...s.D.slice(0,-1),naaVist(s.D.at(-1),naa)]}));
-  const[st,Y,t]=linjeAkse(Math.max(v==='o'?1:20,topp,...S.flatMap(s=>(s.V||s.D).map(x=>x||0))),v!=='o'),px=i=>n>1?i/(n-1)*100:50,py=m=>100-m/Y*100;EKD.set(id,{S,P,n,Y,v,gruppe,navn});
-  return`<span class="epl${akse?' ekax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(takt?s.D.slice(0,-1):s.D,n,Y,v==='s').map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')+(takt&&s.V.at(-1)!==null&&s.V.at(-2)!==null?`<path class="naad" style="stroke:${s.f}" d="M${px(P.length-2)} ${py(s.V.at(-2))}L${px(P.length-1)} ${py(s.V.at(-1))}"/>`:'')).join('')}</svg></span>${fot?`<span class="epf${akse?' ekax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
+function eTegn(id,S,P,{n=P.length,topp=0,v='t',gruppe='',akse=false,fot=null,navn=''}){
+  const[st,Y,t]=linjeAkse(Math.max(v==='o'?1:20,topp,...S.flatMap(s=>s.D.map(x=>x||0))),v!=='o');EKD.set(id,{S,P,n,Y,v,gruppe,navn});
+  return`<span class="epl${akse?' ekax':''}" data-ekd="${esc(id)}">${akse?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<i class="gl" style="bottom:${i*st/Y*100}%"><em>${t(i*st)}</em></i>`).join(''):''}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${S.map(s=>ePar(s.D,n,Y,v==='s').map(r=>{const c=r.length>1?curve(r):`M${r[0][0]-.6} ${r[0][1]}h1.2`;return`${S.length===1&&r.length>1?`<path class="fl" style="fill:${s.f}" d="${c}L${r.at(-1)[0]} 100L${r[0][0]} 100Z"/>`:''}<path style="stroke:${s.f}" d="${c}"/>`}).join('')).join('')}</svg></span>${fot?`<span class="epf${akse?' ekax':''}">${fot.map(x=>`<span>${esc(x)}</span>`).join('')}</span>`:''}`;
 }
 const eFot=P=>P.length<3?P.map(p=>p.l):[P[0].l,P[Math.floor((P.length-1)/2)].l,P.at(-1).l];
 /* ---------- Kortene ---------- */
@@ -45,7 +43,7 @@ function mineGrafer(){
   const alle=toNavn(),G=store.grafer||[],her=page==='graf',par=her?'':parKort();for(const k of EKD.keys())if(k[0]==='k')EKD.delete(k);if(!G.length&&(her||!par)||!alle.length)return'';
   return`<section class="egm">${hdr('Your graphs','',her?'':'<button class="bt" data-do="gny">New graph</button>')}<div class="egk">${par}${G.map(g=>{
     const P=ePunkter(g.p,g.l),S=g.kl?[]:eSerier(g,P),stor=g.st==='m'||g.st==='l',en=g.kl?null:eEtt(g),id=esc(g.id);
-    return`<div class="ekk${g.st?' st'+g.st:''}${en?' en':''}" data-egk="${id}" ${her&&eg?.id===g.id?'aria-current="true"':''}><button data-do="gapnel" data-id="${id}"><b class="el">${esc(g.navn)}</b><span class="m el">${g.kl?'All games':S.length?eUnder(g)+(en&&g.mk?', by tag':''):'The games are hidden'}</span>${g.kl?gfMini(g.kl,gfOkter('alt')):P.length<2||!S.length?'<span class="epl"></span>':eTegn('k'+g.id,S,P,{v:g.v,gruppe:g.p+g.l,akse:stor,fot:stor?eFot(P):null,naa:eNaaDel(g)})}</button>${en?`<button class="eki" data-do="gbytt" data-id="${id}" aria-haspopup="menu" aria-label="Change game, ${esc(en)}" title="Change game">${ico(en)}</button>`:''}<button class="bt ikon ekm" data-do="gmeny" data-id="${id}" aria-haspopup="menu" aria-label="More for ${esc(g.navn)}">${ic('ellipsis')}</button>${eSetning(g,S)}</div>`}).join('')}</div></section>`;
+    return`<div class="ekk${g.st?' st'+g.st:''}${en?' en':''}" data-egk="${id}" ${her&&eg?.id===g.id?'aria-current="true"':''}><button data-do="gapnel" data-id="${id}"><b class="el">${esc(g.navn)}</b><span class="m el">${g.kl?'All games':S.length?eUnder(g)+(en&&g.mk?', by tag':''):'The games are hidden'}</span>${g.kl?gfMini(g.kl,gfOkter('alt')):P.length<2||!S.length?'<span class="epl"></span>':eTegn('k'+g.id,S,P,{v:g.v,gruppe:g.p+g.l,akse:stor,fot:stor?eFot(P):null})}</button>${en?`<button class="eki" data-do="gbytt" data-id="${id}" aria-haspopup="menu" aria-label="Change game, ${esc(en)}" title="Change game">${ico(en)}</button>`:''}<button class="bt ikon ekm" data-do="gmeny" data-id="${id}" aria-haspopup="menu" aria-label="More for ${esc(g.navn)}">${ic('ellipsis')}</button>${eSetning(g,S)}</div>`}).join('')}</div></section>`;
 }
 const eFinn=id=>(store.grafer||[]).find(g=>g.id===id);
 // Et valg på kortet lagres med en gang, og gjelder også den åpne grafen.
@@ -62,7 +60,7 @@ function ekPek(e,i,X,Y){
     ekPekBort();ekHer=id+' '+i;const R=[],sett=new Set;
     for(const q of document.querySelectorAll('.epl[data-ekd]')){
       const o=EKD.get(q.dataset.ekd);if(!o||o.gruppe!==d.gruppe||!o.P[i])continue;const x=o.n>1?i/(o.n-1)*100:50,l=document.createElement('i');l.className='gzkl';l.style.left=x+'%';q.append(l);
-      for(const s of o.S){const m=s.D[i],h=(s.V||s.D)[i];if(h!==null&&h!==undefined){const p=document.createElement('i');p.className='ekd';p.style.cssText=`left:${x}%;top:${100-h/o.Y*100}%;--f:${s.f}`;q.append(p)}
+      for(const s of o.S){const m=s.D[i];if(m!==null&&m!==undefined){const p=document.createElement('i');p.className='ekd';p.style.cssText=`left:${x}%;top:${100-m/o.Y*100}%;--f:${s.f}`;q.append(p)}
         if(o.navn&&o.S.length>1&&q!==e)continue;const n=o.navn&&o.S.length===1?o.navn:s.navn,k=n+' '+o.v;if(sett.has(k))continue;sett.add(k);R.push(`<div class="ttr">${o.navn&&o.S.length===1&&!s.spill?'':s.ico}<span class="el">${esc(n)}</span><b>${eVis(o.v,m??null)}</b></div>`)}
     }
     const b=document.createElement('div');b.id='ekboks';b.className='meny';b.setAttribute('role','status');b.innerHTML=`<h6>${esc((d.navn&&d.S.length>1?d.navn+', ':'')+d.P[i].full)}</h6>${R.slice(0,12).join('')}${R.length>12?`<p class="m">and ${R.length-12} more</p>`:''}`;document.body.append(b);
@@ -83,9 +81,9 @@ function eDelt(g,S,P){
     R=[...M].map(([y,Q])=>{const f=new Date(+y.slice(0,4),+y.slice(5)-1,1),T=hent(Q).map(s=>{const D=Array(31).fill(null);Q.forEach((q,i)=>{D[q.dag-1]=s.D[i]});return{...s,D}});return{t:fmt(f,{month:'long'}),S:T,P:Array.from({length:Q.at(-1).dag},(_,i)=>({l:String(i+1),full:`Day ${i+1}`})),fot:['1','16','31']}})}
   // Tallet øverst: snittet av ukedagen, ellers summen. Er alle spillene samlet med, er det tallet for dem.
   for(const r of R)if(r.tall===undefined){const L=alt?r.S.filter(s=>s.spill===ALLE):r.S,D=L.flatMap(s=>s.D);r.tall=v==='s'?L.length===1?snitt(D):null:r.snitt?add(L.map(s=>snitt(s.D)||0)):add(D.map(x=>x||0))}
-  const naa=g.de==='g'&&eNaaDel(g),topp=Math.max(0,...R.flatMap(r=>r.S.flatMap(s=>[...s.D,naa?naaVist(s.D.at(-1),naa):0].map(x=>x||0)))),mest=Math.max(...R.map(r=>r.tall||0));
+  const topp=Math.max(0,...R.flatMap(r=>r.S.flatMap(s=>s.D.map(x=>x||0)))),mest=Math.max(...R.map(r=>r.tall||0));
   const tall=m=>m===null?'':v==='o'?nf(m,m%1?1:0):m>=1?dur(m):'–';
-  return`<div class="edt">${R.map((r,i)=>`<div class="edl" tabindex="0" role="img" aria-label="${esc(`${r.t}, ${tall(r.tall)}`)}"><span class="edh">${r.ico||''}<b class="el">${esc(r.t)}</b><span class="${r.tall===mest&&mest>=1&&R.length>1?'emst':'m'}"${r.snitt&&v!=='s'?' data-tip="Average"':''}>${tall(r.tall)}</span></span>${eTegn('d'+i,r.S,r.P,{n,topp,v,gruppe:'delt',akse:true,fot:r.fot||eFot(r.P.filter(p=>p.l)),navn:g.de==='g'?'':r.t,naa})}</div>`).join('')}</div>`;
+  return`<div class="edt">${R.map((r,i)=>`<div class="edl" tabindex="0" role="img" aria-label="${esc(`${r.t}, ${tall(r.tall)}`)}"><span class="edh">${r.ico||''}<b class="el">${esc(r.t)}</b><span class="${r.tall===mest&&mest>=1&&R.length>1?'emst':'m'}"${r.snitt&&v!=='s'?' data-tip="Average"':''}>${tall(r.tall)}</span></span>${eTegn('d'+i,r.S,r.P,{n,topp,v,gruppe:'delt',akse:true,fot:r.fot||eFot(r.P.filter(p=>p.l)),navn:g.de==='g'?'':r.t})}</div>`).join('')}</div>`;
 }
 /* ---------- Brikkene med spillene, og Others ---------- */
 function eBrikker(g){

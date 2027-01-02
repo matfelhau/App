@@ -23,9 +23,8 @@ function lgHelger(l,aar,D){
   const X=[new Map,new Map];for(const[k,n,m]of D){const M=X[(from(k).getDay()+6)%7>4?1:0];M.set(n,(M.get(n)||0)+m)}const L=X.map(M=>rank(M).filter(x=>x[1]>=1).slice(0,LAG));if(!L[0].length||!L[1].length)return'';
   return`<section>${hdr(`Weekdays and weekends in ${aar}`,'')}<div class="lbg">${L.map((R,i)=>`<div><p class="lbt"><b>${i?'Saturday and Sunday':'Monday to Friday'}</b></p>${R.map(([n,m],j)=>`<div class="hl"><em>${j+1}</em>${ico(n)}<b class="el">${l.app?esc(vis(n)):tilSpill(n)}</b><b>${dur(m)}</b></div>`).join('')}</div>`).join('')}</div></section>`;
 }
-function lgAarMer(l,aar=lgAar(l.uke)){
-  const ok=lgOk(!!l.app),D=[],idag=key(dayAt(0));for(const k in store.days)if(k<=idag&&k.startsWith(aar+'-'))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>0&&ok(n))D.push([k,n,m]);
+function lgAarMer(l){
+  const aar=lgAar(l.uke),ok=lgOk(!!l.app),D=[],idag=key(dayAt(0));for(const k in store.days)if(k<=idag&&k.startsWith(aar+'-'))for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>0&&ok(n))D.push([k,n,m]);
   return lgMedaljer(l,aar)+lgMaaneder(l,aar,D)+lgHelger(l,aar,D);
 }
-// Radene som forsvinner, står i en egen tabell til avsnittet er lukket, for en rad kan ikke stå utenfor en tabell. Hodet er med uten høyde, for det gir bredden på kolonnene.
-const LGADO={lgmedalle:()=>gqFold('#view>section:has(>.lym)',()=>1,()=>{lgMedAlle=!lgMedAlle;draw()},g=>{const t=g.querySelector('.lym').cloneNode(),b=document.createElement('tbody'),h=g.querySelector('.lym thead');t.style.marginTop=0;h.style.visibility='collapse';b.append(...glAlle('.lym tbody tr',g).slice(8));t.append(h,b);return[t]})};
+const LGADO={lgmedalle:()=>{lgMedAlle=!lgMedAlle;draw()}};

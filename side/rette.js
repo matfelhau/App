@@ -49,15 +49,14 @@ function angreSlett(){
   const y=store.sess.find(y=>y.n===x.n&&y.s>=x.e-1e3&&y.s-x.e<GAP&&!y.d);if(y){store.sess.splice(store.sess.indexOf(y),1);if(Array.isArray(x.b))x.b=[...x.b,[x.e,y.s],...(y.b||[])];x.e=y.e;x.m+=y.m;if(!x.k&&y.k)x.k=y.k;if(y.mu)x.mu=[...(x.mu||[]),...y.mu].slice(0,MOOKT*2)}
   store.sess.push(x);store.sess.sort((a,b)=>a.s-b.s);save();
 }
-// panel er sant i sidepanelet. Der panelet viser økta, er feltet i panelet og ikke på raden, så det aldri er to.
-const tidFelt=(x,panel=false)=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)&&opnApen(rettV)===panel?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}${panel?' to ':'–'}${klokE(x)}</button>`;
+const tidFelt=x=>pagar(x)?`<span>${klok(x.s)}</span>`:rettV&&esc(rettV)===mid(x)?`<span class="rtf"><label>${klok(x.s)} to <input class="in" id="rett" value="${klok(x.e)}" maxlength="9" autocomplete="off" aria-label="When ${esc(visX(x))} ended"></label><button class="bt bk" data-do="rettok">Save</button></span>`:`<button class="rtk" data-do="rett" data-id="${mid(x)}" data-tip="Change when it ended">${klok(x.s)}–${klokE(x)}</button>`;
 const slettKnapp=x=>`<button class="slb" data-do="slett" data-id="${mid(x)}" aria-label="Delete ${esc(visX(x))}, ${dur(x.m)}" title="Delete">${ic('trash-2')}</button>`;
 const slettRad=k=>slettet?.k===k?`<div class="ok sld" role="status"><span class="el">${esc(visX(slettet.x))}, ${dur(slettet.x.m)}, deleted</span><button class="bt" data-do="slettangre">${ic('undo-2')}Undo</button></div>`:'';
-const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('.bpn [data-do=rett]'),...document.querySelectorAll('[data-do=rett]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})};
+const rettAv=()=>{const id=rettV;rettV='';draw();[...document.querySelectorAll('[data-do=rett]')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})};
 const RETTDO={
   rett:id=>{rettV=id;draw();$('rett')?.select()},
   rettok:()=>{const i=$('rett'),x=i&&merkOkt(rettV);if(!x)return;const f=rettSlutt(x,i.value);if(f){say(f);i.focus();i.select()}else rettAv()},
-  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);if(rettV===id)rettV='';draw();const k=document.querySelector('[data-do=slettangre]'),S=slettet;if(k)return k.focus({preventScroll:true});
+  slett:id=>{const x=merkOkt(id);if(!x)return;slettOkt(x);draw();const k=document.querySelector('[data-do=slettangre]'),S=slettet;if(k)return k.focus({preventScroll:true});
     // Der dagen ikke står, som i All og Longest, står Undo i beskjeden nederst.
     undone=()=>{if(store.sess.includes(S.x))return;slettet=S;angreSlett()};say(`${visX(x)}, ${dur(x.m)}, deleted`,true)},
   slettangre:()=>{angreSlett();draw()}};

@@ -3,13 +3,11 @@
 let d1V='',d1Mot='',d1Aar=false;
 // Et spill som ble spilt den første uka MAYA målte, eller som har timer fra før, har en første dag vi ikke kjenner.
 function d1Data(){
-  const S=nSkjult(),F=new Map,D=Object.keys(store.days).filter(k=>until(k)<=0).sort();let start='';for(const k of D){const a=store.days[k].a;for(const n in a)if(a[n]>=1){start||=k;if(catOf(n)==='Spill'&&!S(n)){const g=F.get(n)||F.set(n,{n,k,D:[],sum:0}).get(n);g.D.push([k,a[n]]);g.sum+=a[n]}}}
+  const S=nSkjult(),F=new Map,D=Object.keys(store.days).filter(k=>until(k)<=0).sort();let start='';for(const k of D)for(const n in store.days[k].a)if(store.days[k].a[n]>=1){start||=k;if(catOf(n)==='Spill'&&!S(n)){const g=F.get(n)||F.set(n,{n,k,D:[],sum:0}).get(n);g.D.push([k,store.days[k].a[n]]);g.sum+=store.days[k].a[n]}}
   const grense=start&&pluss(start,7),L=[],U=[];for(const g of F.values())if(foer(g.n)>=1||g.k<grense)U.push(g);else if(g.D.length>=3)L.push(g);
-  for(const g of L)g.dager=-until(g.k)+1;
+  for(const g of L){g.dager=-until(g.k)+1;g.T=[];let s=0,i=0;for(let q=0;q<Math.min(365,g.dager);q++){const k=pluss(g.k,q);while(g.D[i]&&g.D[i][0]<=k)s+=g.D[i++][1];g.T.push(s)}}
   return{L:L.sort((a,b)=>b.sum-a.sum),U:U.sort((a,b)=>b.sum-a.sum)};
 }
-// Timene dag for dag det første året. Regnes bare ut for spillene som vises.
-function d1Kurve(g){g.T=[];let s=0,i=0;for(let q=0;q<Math.min(365,g.dager);q++){const k=pluss(g.k,q);while(g.D[i]&&g.D[i][0]<=k)s+=g.D[i++][1];g.T.push(s)}}
 // Kurven stopper etter et år, men dagen spillet nådde timene, kan være senere.
 const d1Naadd=(g,t)=>{let s=0;for(const[k,m]of g.D)if(visMin(s+=m)>=t*60)return Math.round((new Date(k)-new Date(g.k))/864e5)+1;return 0},d1T=m=>m>=60?nf(Math.floor(visMin(m)/60))+' h':dur(m),d1Tim=m=>m>=60?fl(Math.floor(visMin(m)/60),'hour'):dur(m);
 function d1Linje(v,A,M){
@@ -20,7 +18,7 @@ function d1Linje(v,A,M){
 }
 function dagen1(){
   if(demo&&!gameSess().length)return'';const{L,U}=d1Data();if(!L.length)return'';
-  const v=L.find(g=>g.n===d1V)||[...L].sort((a,b)=>b.k.localeCompare(a.k))[0],A=L.filter(g=>g!==v).slice(0,3);if(!A.some(g=>g.n===d1Mot))d1Mot='';const V=[v,...A];V.forEach(d1Kurve);const lang=V.some(g=>g.dager>60),N=lang&&d1Aar?365:60,F=ulikeFarger(V.map(g=>g.n)),M=Math.max(...V.map(g=>g.sum))<1500?[1,5,10]:[10,25,50];
+  const v=L.find(g=>g.n===d1V)||[...L].sort((a,b)=>b.k.localeCompare(a.k))[0],A=L.filter(g=>g!==v).slice(0,3);if(!A.some(g=>g.n===d1Mot))d1Mot='';const V=[v,...A],lang=V.some(g=>g.dager>60),N=lang&&d1Aar?365:60,F=ulikeFarger(V.map(g=>g.n)),M=Math.max(...V.map(g=>g.sum))<1500?[1,5,10]:[10,25,50];
   const top=Math.max(20,...V.map(g=>g.T[Math.min(N,g.T.length)-1])),[st,Y,akse]=linjeAkse(top,true),x=i=>i/(N-1)*100,y=m=>100-m/Y*100,hopp=N===60?1:5,I=Array.from({length:Math.ceil(N/hopp)},(_,i)=>Math.min(N-1,i*hopp));
   const bane=g=>{const P=I.filter(i=>i<g.T.length).map(i=>[x(i),y(g.T[i])]),s=Math.min(N,g.T.length)-1;if(P.at(-1)[0]<x(s))P.push([x(s),y(g.T[s])]);return P.length>1?curve(P):`M0 ${P[0][1]}h1`};
   // Bildet står der kurven slutter. Ligger to tett, skyves den nederste ned.

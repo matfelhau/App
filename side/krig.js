@@ -170,7 +170,7 @@ function rensk(s){
 }
 // Behold kartene. Tomme plasser tegnes grått på samme måte som skjulte spill.
 function slett(s,S){
-  vent=null;sistSvar=null;sistVist=null;
+  vent=null;sistSvar=null;
   if(!s.krig)return;
   const H=Array.isArray(s.krig.hist)?s.krig.hist:[];
   for(const b of [...H,s.krig])if(Array.isArray(b?.navn))b.navn=b.navn.map(n=>S.has(n)?null:n);
@@ -178,7 +178,7 @@ function slett(s,S){
 // Ved sammenslåing beholder øya samme størrelse. Den ledige plassen har ingen eier eller målinger.
 function flytt(s,fra,til){
   if(!s.krig||fra===til)return;
-  vent=null;sistSvar=null;sistVist=null;
+  vent=null;sistSvar=null;
   for(const b of [...s.krig.hist,s.krig]){
     if(!b.navn)continue;
     const a=b.navn.indexOf(fra),k=b.navn.indexOf(til),K=b.navn.length;
@@ -228,7 +228,7 @@ function nyMaaned(m,hist,skj){
   frys(b,startDag(fro,kartet(b),K));
   return b;
 }
-let sistKart=null,sistSvar=null,vent=null,sistVist=null;
+let sistKart=null,sistSvar=null,vent=null;
 function kartet(b){
   const K=b.navn.length;
   if(sistKart?.fro!==b.fro||sistKart.K!==K)sistKart={fro:b.fro,K,kart:oy(b.fro,K)};
@@ -267,13 +267,9 @@ function sjekk(naa=Date.now()){
     if(b?.m){
       lagre=spiltIMaaneden(m,nr);
       if(b.navn){
-        // Vinneren som er vist, står, også når et spill skjules før det første spillet i den nye måneden.
-        if(vent?.fra===b&&vent.ny.m===m)hist.push(vent.ny.hist.at(-1));
-        else{
-          // Bare kopien får de resterende dagene. Ikke frys en framtidig dato i store.
-          const kopi={...b,dager:[...b.dager]},r=beregn(kopi,lengde(b.m)+1,skj,false);
-          hist.push({m:b.m,navn:b.navn,fro:b.fro,kart:kopi.dager.at(-1),land:r.land,vinner:r.vinner});
-        }
+        // Bare kopien får de resterende dagene. Ikke frys en framtidig dato i store.
+        const kopi={...b,dager:[...b.dager]},r=beregn(kopi,lengde(b.m)+1,skj,false);
+        hist.push({m:b.m,navn:b.navn,fro:b.fro,kart:kopi.dager.at(-1),land:r.land,vinner:r.vinner});
       }
     }
     if(vent?.fra!==b||vent?.ny.m!==m)vent={fra:b,ny:nyMaaned(m,hist,skj)};
@@ -288,10 +284,8 @@ function sjekk(naa=Date.now()){
     x.navn.every((n,k)=>synlig(n,skj)===sistSvar.r.hist[i].navn[k])))return sistSvar.r;
   const r=b.navn?beregn(b,nr,skj,lagre):{m,ant:b.ant};
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
-  sistSvar={b,id,r};sistVist={store,skjult:JSON.stringify([...skj]),r};return r;
+  sistSvar={b,id,r};return r;
 }
-// Siden mens et spill er foran: kartet slik det sto sist, hvis ingenting er skjult siden.
-const forrige=()=>sistVist?.store===store&&sistVist.skjult===JSON.stringify([...skjulteNavn()])?sistVist.r:null;
-return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,forrige,flytt,rensk,les,visDager,slett};
+return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,flytt,rensk,les,visDager,slett};
 })();
 const krigSjekk=krig.sjekk,krigFlytt=krig.flytt,renskKrig=krig.rensk;

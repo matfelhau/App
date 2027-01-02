@@ -43,18 +43,13 @@ module.exports=({battlepass})=>{
   const SPILL=[
     {re:/genshin/i,navn:'Genshin Impact',les:[{felt:'energi',min:8,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(200)},{...passet,ro:[180,218,1340,44],naer:bpNaer,finn:pass('Genshin Impact')},{felt:'ukesboss',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:ukesboss},{felt:'daglig',utsnitt:[0,0,1920,HEL],lang:1920,stille:true,ro:BOK,finn:daglig},{felt:'eksp',ved:['energi',/expedition\s*limit/i],utsnitt:[0,0,1920,HEL],lang:1920,finn:ekspedisjon}]},
     {re:/star ?rail/i,navn:'Honkai: Star Rail',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:energi(300,true)},{...passet,finn:pass('Honkai: Star Rail')},{felt:'daglig',fullt:true,...lister,finn:trening},{felt:'kort',utsnitt:[0,0,1920,BAND],lang:1920,stille:true,ro:[700,40,520,130],finn:maanedskort},{felt:'hall',...lister,finn:runde('Forgotten Hall',36)},{felt:'fiksjon',...lister,finn:runde('Pure Fiction',12)},{felt:'skygge',...lister,finn:runde('Apocalyptic Shadow',12)}]},
-    {re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,ny:144e5,fra:'sider'},{felt:'pass',uke:12,fra:'sider'}]},
+    {re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:[{felt:'energi',min:6,utsnitt:[864,0,1056,108],hoyre:true,lang:1056,finn:pixels},{felt:'daglig',fullt:true,ny:144e5,fra:'sider'},{felt:'pass',fra:'sider'}]},
     // Alt i Endfield leses i sider.js. Taket på energien går opp med nivået på kontoen, og den fylles i andre steg enn ti, så her er det nok at tallet er lest to ganger (fri).
     {re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:[{felt:'energi',min:7.2,fri:true,ny:324e5,fra:'sider'},{felt:'pass',ny:324e5,fra:'sider'}]},
-    {re:/silver\s*palace/i,navn:'Silver Palace',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'},{felt:'pass',uke:12,fra:'sider'}]},
+    {re:/silver\s*palace/i,navn:'Silver Palace',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'},{felt:'pass',fra:'sider'}]},
     {re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:[{felt:'daglig',fullt:true,fra:'sider'}]},
     // Dagen skifter ved midnatt UTC.
-    {re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:[{felt:'daglig',fullt:true,ny:0,fra:'sider'}]},
-    {re:/zenless/i,navn:'Zenless Zone Zero',les:[{felt:'energi',min:6,fri:true,fra:'sider'},{felt:'daglig',fullt:true,fra:'sider'}]},
-    // Nedtellingen i spillet 01.01.2027 gikk ut 20.00 UTC, og uken sluttet mandag 20.00 UTC.
-    {re:/(?:^|\W)nikke(?:\W|$)/i,navn:'NIKKE',les:[{felt:'daglig',fullt:true,ny:72e6,fra:'sider'}]},
-    // Seks minutter per poeng har to enige kilder (Research 01.01.2027), og 240 står i spillet.
-    {re:/star\s*savior/i,navn:'StarSavior',les:[{felt:'energi',min:6,fri:true,ny:684e5,fra:'sider'}]}];
+    {re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:[{felt:'daglig',fullt:true,ny:0,fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
   const nyDag=o=>o.ny??108e5;
   // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.
@@ -79,20 +74,20 @@ module.exports=({battlepass})=>{
     return E}
   // Mellom to lesinger øker energien med tiden. Alt den brukes på, og alt som fyller den, går opp i ti. Reserven i Star Rail kan hentes ut i alle mengder, så der må det holde at tallet ikke er for høyt uten grunn.
   function mulig(o,f,F){
-    if(!f||o.fri||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return passMulig({...f,kl:f.til*1e3},{...F,kl:F.til*1e3,kl0:F.t*1e3},o.uke);const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
+    if(!f||o.fri||o.felt==='eksp'||o.felt==='daglig'||o.felt==='kort'||o.felt in RUNDER)return true;if(o.felt==='ukesboss')return F.v<=f.v||F.v===3;if(o.felt==='pass')return passMulig({...f,kl:f.til*1e3},{...F,kl:F.til*1e3,kl0:F.t*1e3});const min=(F.t-f.til)/60;if(f.v>=f.tak)return F.v<=f.v||(F.v-f.v)%10===0||F.res!==undefined;
     const ventet=f.v+min/o.min;if(ventet>=f.tak)return true;const rest=((F.v-ventet)%10+10)%10;
     // Quick Farm i Star Rail tar det siste som mangler fra reserven, og da står det 0 igjen. Med 238 og 3 i reserve går det an å kjøre 24 ganger.
     if(F.v===0&&f.res!==undefined&&Math.ceil(ventet/10)*10-ventet<=f.res+.1)return true;return rest<=1.1||rest>=8.9||f.res!==undefined&&F.res!==undefined&&F.res<f.res&&F.v>f.v}
   // Nivået i Battle Pass går bare ned når et nytt pass har begynt. Det vet vi når tiden på det forrige er ute, eller når det nye slutter mye senere. Et pass varer i seks uker.
-  // Et hopp langt over det en uke gir, og det du kan kjøpe på én gang, er også et tegn på at tallet er lest feil. `uke` er nivåene poengene i en uke gir: 10 000 i de fleste, 12 000 i Neverness to Everness og Silver Palace.
-  function passMulig(a,b,uke=10){
+  // Et hopp langt over det en uke gir, og det du kan kjøpe på én gang, er også et tegn på at tallet er lest feil.
+  function passMulig(a,b){
     const D=864e5,slutt=x=>Number.isFinite(x.igjenMin)?x.kl+x.igjenMin*6e4:null,sa=slutt(a),sb=slutt(b);
     if(sa!==null&&(b.kl0>=sa-6e5||sb!==null&&sb-sa>7*D)||sa===null&&(sb!==null?a.kl<sb-43*D:b.kl0-a.kl>=42*D))return true;
-    return b.v>=a.v&&b.v-a.v<=uke*2+uke*Math.floor(Math.max(0,b.kl0-a.kl)/(7*D))&&!(b.v===a.v&&b.poeng<a.poeng)}
+    return b.v>=a.v&&b.v-a.v<=20+10*Math.floor(Math.max(0,b.kl0-a.kl)/(7*D))&&!(b.v===a.v&&b.poeng<a.poeng)}
   // Kan b stemme når a er lest før, også i et annet opptak? kl er når tallet sist sto der, og kl0 når det først gjorde det.
   function stemmer(o,a,b){
     const D=864e5,dag=t=>Math.floor((t-nyDag(o,t))/D),d=dag(b.kl0)-dag(a.kl);
-    if(b.rettet&&a.rettet)return true;if(o.felt==='pass')return passMulig(a,b,o.uke);
+    if(b.rettet&&a.rettet)return true;if(o.felt==='pass')return passMulig(a,b);
     // Dagens oppdrag går bare opp til dagen skifter. Ukens bosser teller ned til mandag klokken 04 på serveren. 1. januar 1970 var en torsdag.
     if(o.felt==='daglig')return d>0||b.v>=a.v&&!(a.hentet&&!b.hentet);
     if(o.felt==='ukesboss')return b.v<=a.v||Math.floor((dag(b.kl0)+3)/7)>Math.floor((dag(a.kl)+3)/7);

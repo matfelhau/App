@@ -28,9 +28,8 @@ function likGjor(a,b){
   while(a.childNodes.length>N.length)a.lastChild.remove();
 }
 // Fanene i Games og Challenges får hver sin plass i historikken, så Back går til den forrige.
-const faneNk=()=>page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';
 function huskFane(){
-  const f=faneNk();if(!f||history.state?.sf===f)return;
+  const f=page==='okter'?'okt-'+oktV:page==='spill'&&!sideNavn?spillFane():page==='challenges'?fane:page==='pc-tid'?pcFane:page==='musikk'&&!msArtist()&&!lstHer()?abFaneNk():page==='to'?'cm-'+cmVis:page==='prest'?'pq-'+pqVis:page==='ai'&&!aiHer()&&!beT()?aiFane+(aiFane==='aipro'&&aiValgt?'~'+aiValgt:''):'';if(!f||history.state?.sf===f)return;
   try{history.state?.sf?history.pushState({sf:f},''):history.replaceState({sf:f},'')}catch{}
 }
 addEventListener('popstate',e=>{const f=e.state?.sf;if(!f)return;const samme=location.hash==='#'+page;if(has(FANENAVN,f)){if(sfane===f)return;sfane=f}else if(has(UTFNAVN,f)){if(fane===f)return;fane=f}else if(has(PCFANER,f)){if(pcFane===f)return;pcFane=f}else if(has(MUFANER,f.split('~')[0])){const[m,...g]=f.split('~');if(abFaneNk()===f)return;muFane=m;if(m==='muart')abSj=g.join('~')}else if(has(AIFANER,f.split('~')[0])){const[m,...g]=f.split('~'),v=g.join('~');if(aiFane===m&&aiValgt===v)return;if(v||AIMENY.includes(m)){aiFane=m;aiValgt=v}else aprInn(m)}else if(f.startsWith('okt-')){if(oktV===f.slice(4))return;oktV=f.slice(4)}else if(f.startsWith('cm-')){if(cmVis===f.slice(3))return;cmVis=f.slice(3)}else if(f.startsWith('pq-')){if(pqVis===f.slice(3))return;pqVis=f.slice(3)}else return;if(samme)draw()});
@@ -53,7 +52,7 @@ const menyTall={
   clips:()=>{const n=sbNye();return n?`<em>${nf(n)} new</em>`:''},
   spill:()=>kortTid(iDag('c:Spill')),'pc-tid':()=>kortTid(iDag('')),musikk:()=>kortTid(add(lyDag(key(Date.now())).map(x=>x.m))/60),ai:()=>{const v=(AINAA?.L||[]).filter(r=>!ayFast(r)&&aiVenter(r)).length,j=AINAA?AINAA.L.filter(r=>!ayFast(r)&&aiKol(r)==='jobb').length:new Set(ais.filter(x=>Date.now()-x.t<12e4).map(x=>x.a+x.id)).size;return v?`<em>${v} ${v===1?'waits':'wait'}</em>`:j?`${j} working`:kortTid(iDagAi(0))},okter:()=>{const SK=skjulteNavn(),n=gameSess().filter(x=>key(x.e)===key(Date.now())&&!SK.has(likt(x.n))).length;return n?n+' today':''},
   // Kort som er nye siden du sist så på beskjedene.
-  samlekort:()=>{const n=synVarsler().filter(v=>v.t==='kort'&&!v.l).length;return n?`<em>${n} new</em>`:''},
+  samlekort:()=>{const n=(Array.isArray(store.varsler)?store.varsler:[]).filter(v=>v?.t==='kort'&&!v.l&&!v.lest).length;return n?`<em>${n} new</em>`:''},
   challenges:()=>{const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,G=aapentSpill();if(!l||l.lag.length<3||!G||!l.lag.includes(G.n)||skjulteNavn().has(likt(G.n)))return'';return plass(stilling(l,l.uke).findIndex(t=>t.n===G.n)+1)}};
 let underApen=false;try{underApen=localStorage.getItem('altmulig-under')==='1'}catch{}
 const menySide=()=>({next:'oversikt',uka:'oversikt',utenom:'oversikt',versjoner:'innstillinger',lest:'innstillinger',snart:'samlekort',jakten:'samlekort',milepaeler:'samlekort',veien:'samlekort',progkort:'samlekort',albumet:'samlekort',ferdig:'samlekort',okt:'okter',kveld:'okter',to:'spill',stats:'spill',graf:'spill',prest:'spill',hylle:'spill',klippvis:'clips'})[page]||page;
@@ -76,7 +75,7 @@ const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));retu
 // Bunnlinjen sier bare fra om målingen når den er av eller på pause. At den går, ser du av tallene.
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
-  const on=!!child,sier=demo||on&&!pauset?'':`<button class="slav" data-do="slgaa" data-id="innstillinger" data-tip="Open Settings"><i class="prikk av"></i><span>${on?'Paused':'Tracking is off'}</span></button>`,ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R,ingen?'':sier);e.hidden=ingen&&!M;$('app').classList.toggle('medlinje',!e.hidden);lyrSjekk(!!M&&!!MUS);if(e.hidden)return menySett(e,'');
+  const on=!!child,sier=demo||on&&!pauset?'':`<button class="slav" data-do="slgaa" data-id="innstillinger" data-tip="Open Settings"><i class="prikk av"></i><span>${on?'Paused':'Tracking is off'}</span></button>`,ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R,ingen?'':sier);e.hidden=ingen&&!M;lyrSjekk(!!M&&!!MUS);if(e.hidden)return menySett(e,'');
   if(M){menySett(e,M);return musFyll()}
   const V=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   if(demo)V.push(ting('innstillinger','<i class="prikk av"></i>','Sample data','Open Settings'));

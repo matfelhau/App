@@ -13,7 +13,7 @@ function ukeTall(u,k0,k1,nå,S){
   if(!utfSkjult('fantasy')&&store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
     if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:K?`${esc(vis(K))} ${nå?'is':'was'} captain`:''])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
-  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`<span title="${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}">${esc(vis(L.n))}</span>`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
+  return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){
@@ -36,13 +36,13 @@ function ukeDag(k){
 function ukeVelger(første,denne){
   const M=new Map;if(uvApen)for(const k of maalteDager()){let s=0;for(const n in store.days[k].a)if(catOf(n)==='Spill')s+=store.days[k].a[n];const u=mandag(+from(k));M.set(u,(M.get(u)||0)+s)}
   const U=[];if(uvApen)for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);const år=u=>from(pluss(u,3)).getFullYear(),navn=u=>`Week ${week(from(u))}${år(u)===år(denne)?'':', '+år(u)}`;
-  return`<span class="kalw ukvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}" ${uvApen?'':`data-tip="${ukeSpenn(uke)}"`}>${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal meny gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
+  return`<span class="kalw ukvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}">${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal meny gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
 }
 function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
   if(l&&i>=0&&(!nå||l.lag.length>=3)){
     const T=nå?stilling(l,u).map(x=>x.n):l.hist[i].L,F=l.hist[i-1]?.L,flytt=(n,j)=>{if(!F)return'';const f=F.indexOf(n),d=f-j;return f<0?'New in the league':!d?j?'Same place':'Stays first':`${d>0?'Up':'Down'} ${Math.abs(d)===1?'one place':Math.abs(d)+' places'}`};
-    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+(tom=>T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=tom?'':flytt(n,j);return`<div class="hl">${tom?'':`<em>${j+1}</em>`}${ico(n)}<div><b class="el" title="${esc(vis(n))}">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join(''))(nå&&!T.some(n=>minutter(n,u,7)>=1))}
+    return hdr('League this week',nå?'Ends Sunday at midnight':'Final table')+(tom=>T.slice(0,6).map((n,j)=>{const m=minutter(n,u,7),s=tom?'':flytt(n,j);return`<div class="hl">${tom?'':`<em>${j+1}</em>`}${ico(n)}<div><b class="el">${esc(vis(n))}</b>${s?`<span class="m">${s}</span>`:''}</div><span>${m>=1?dur(m):'–'}</span></div>`}).join(''))(nå&&!T.some(n=>minutter(n,u,7)>=1))}
   const L=rank(group(k0,k1,'c:Spill','a')).filter(x=>x[1]>=1),t=add(L.map(x=>x[1]));return hdr('Most played',L.length?fl(L.length,'game'):'')+(L.slice(0,5).map(([n,m])=>line(n,dur(m),m/t*100,null,ico(n),spillfarge(n))).join('')||empty('No games this week.'));
 }
 // Det som ble nådd i uka, viktigst først: ny ramme, ny rekord, dager på rad.
@@ -52,7 +52,7 @@ function ukeNytt(u,k1,nå,S){
   for(const å of new Set([u.slice(0,4),pluss(u,6).slice(0,4)])){const A=new Map,B=new Map;for(const k of maalteDager())if(k<slutt&&k.startsWith(å))for(const n in store.days[k].a)if(catOf(n)==='Spill'){const m=store.days[k].a[n];B.set(n,(B.get(n)||0)+m);if(k<u)A.set(n,(A.get(n)||0)+m)}
     for(const[n,m]of rank(B)){const r=rang(m);if(r!==TOM&&r!==rang(A.get(n)||0))R.push(['layers',spillfarge(n),'New frame',`${vis(n)} is now ${r[0].toLowerCase()}`])}}
   const T=+from(u),før=new Map;for(const x of gameSess())if(x.s<T){const f=før.get(x.n)||[0,0];f[0]++;f[1]=Math.max(f[1],x.m);før.set(x.n,f)}
-  const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&visMin(x.m)>visMin(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${vis(rek.n)} session, ${dur(rek.m)}`]);
+  const rek=S.filter(x=>{const f=før.get(x.n);return f?.[0]>=3&&visMin(x.m)>visMin(f[1])}).sort((a,b)=>b.m-a.m)[0];if(rek)R.push(['timer','var(--li)','New record',`Longest ${rek.n} session, ${dur(rek.m)}`]);
   for(const f of synligFerdig().filter(f=>f.d>=u&&f.d<slutt))R.push(['trophy',spillfarge(f.n),'Finished',`You finished ${f.n}${f.k?`, ${f.k} of 10`:''}`]);
   let k=k1,st=0;if(nå&&mins(k,'c:Spill')<1)k++;for(;k<=age()&&(mins(k,'c:Spill')>=1||pausedag(k));k++)if(mins(k,'c:Spill')>=1)st++;if(st>=3)R.push(['flame','var(--or)','Days in a row',`${fl(st,'day')}${nå?', still going':''}`]);
   const rar=ukSjLinje(ukSjelden(u,S));return R.length||rar?`<section>${hdr('New this week','')}${rar}${R.length?`<div class="unt">${R.slice(0,4).map(([i,f,t,s])=>`<div><i style="--t:${f}">${ic(i)}</i><b>${t}</b><p class="m">${esc(s)}</p></div>`).join('')}</div>`:''}</section>`:'';
@@ -67,14 +67,9 @@ function ukeside(){
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
   return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):'')];
 }
-// Boksen med øktene kommer og går som de andre boksene ved en knapp, fra siden av søylen den hører til.
-function ukPanel(tegn){
-  const er=()=>document.querySelector('#view .ukp'),nr=e=>glAlle('#view .ukc').indexOf(e.closest('.ukc')),g=glRolig()?null:er(),i=g?nr(g):-1;tegn();if(page!=='uka'||glRolig())return;
-  const e=er(),j=e?nr(e):-1;if(j===i)return;if(e)glInn(e,e.parentElement.getBoundingClientRect().left);const C=glAlle('#view .ukc')[i];if(g&&C)glUt(g,C);
-}
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=pluss(mandag(Date.now()),7)){uke=u;ukdag='';draw()}},
-  uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>ukPanel(()=>{ukdag=ukdag===k?'':k;draw()}),
+  uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>{ukdag=ukdag===k?'':k;draw()},
   ukokt:k=>{svUt=null;apen=k;mnd='';oktV='';oktMrk='';valgteS=[];delV='';shown=30;ukeBare(k);location.hash='okter';setTimeout(()=>document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'center'}),60)}};
-document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.ukvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')ukPanel(draw)}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';ukPanel(draw);document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
+document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.ukvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')draw()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';draw();document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
 addEventListener('hashchange',()=>{uvApen=false;ukdag=''});

@@ -36,8 +36,6 @@ const eVis=(v,m)=>m===null?'No sessions':v==='o'?fl(m,'session'):m>=1?dur(m):'�
 const eUnder=g=>`${{t:'Hours',o:'Sessions',s:'Session length'}[g.v]} per ${{d:'day',u:'week',m:'month'}[g.p]}`,eForslag=g=>`${g.n.length>2?eBareSpill(g)?fl(g.n.length,'game'):`${eNavn(g.n[0])} and ${g.n.length-1} more`:g.n.map(n=>has(EFOLG,n)?n==='>s'?'Last played':'Most played':eNavn(n)).join(' and ')||'Others'}, ${eUnder(g).toLowerCase()}`.slice(0,40);
 // Økter finnes bare for spill. Med et program eller en type vises timene.
 const eBareSpill=g=>[...g.n,...(g.an||[])].every(n=>has(EFOLG,n)||hvOkt(n));
-// Uken eller måneden som går. En snittlengde har ingen takt, og en dag er hel nok.
-const eNaaDel=g=>g.p!=='d'&&g.v!=='s'&&periodeGaatt(g.p);
 /* ---------- Siden ---------- */
 function egenSide(){
   const ferdig=gfHer();if(ferdig)return gfSide(ferdig);
@@ -46,11 +44,11 @@ function egenSide(){
   const hvorfor=(k,id)=>k==='v'&&id!=='t'&&!bare?'Only games have sessions':k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!(en&&bare)?'Works with one game':'';
   const valg=(t,k,L)=>`<div><span class="m">${t}</span><div class="ss" role="group" aria-label="${t}">${L.map(([id,n])=>{const h=hvorfor(k,id);return`<button data-do="gegen" data-id="${k}:${id}" aria-pressed="${String(k==='mk'?en&&eg.mk||'':eg[k]||'')===id}" ${h?sperret(n,h):''}>${n}</button>`}).join('')}</div></div>`;
   const kort=S.map(s=>{const D=s.D,m=Math.max(...D.map(x=>x||0)),j=D.lastIndexOf(m);return`<div>${s.ico}<div><b class="el">${esc(s.navn)}</b><span class="m">${m>=1?`Most ${P[j].når}, <span style="white-space:nowrap">${eg.v==='o'?nf(m):dur(m)}</span>`:'Nothing in this time'}</span></div><b class="ets">${s.sum===null?'–':eg.v==='o'?nf(s.sum):s.sum>=1?dur(s.sum):'–'}</b></div>`}).join('');
-  return[lagret?lagret.navn:'Your graphs','',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button>`:'')+`<button class="bt" data-do="gny">New graph</button><button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
+  return[lagret?lagret.navn:'Your graphs','',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button><button class="bt" data-do="gny">New graph</button>`:'')+`<button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
   `<section><div class="egc">${eBrikker(eg)}${eg.n.length<EMAKS?eLegg([...eg.n,...(eg.an||[])],folg):''}</div>
   <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}${valg('Lines','mk',[['','Games'],['1','Tags']])}${valg('Split by','de',[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']])}</div>
-  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s',naa:eNaaDel(eg)})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
+  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s',naa:eg.p!=='d'&&eg.v!=='s'})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
 }
 const eLegg=(U,folg)=>`<span class="bt sel medspill">${ic('plus')}<select id="gadd" aria-label="Add game or program"><button><selectedcontent></selectedcontent></button><option value="" hidden selected>Add game or program</option>${folg.map(n=>`<option value="${esc(n)}">${esc(EFOLG[n])}</option>`).join('')}${hvSpillene(U)}${hvAndre(U)}</select>${ic('chevron-down')}</span>`;
 function lagreGraf(){

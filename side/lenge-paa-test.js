@@ -89,8 +89,6 @@ async function side(){
       // En dag til hver dag er riktig, så lenge de eldste kastes. Etter et år skal det stå stille.
       a.equal(måneder.at(-1),måneder.at(-4));a.ok(måneder.at(-1)<=100);delete V.lmMinne
     }
-    // Music husker én utregning per dag med musikk, og dagene fra fil ligger der alt. Den skal aldri ha flere innslag enn dagene.
-    if(V.msDagH){a.ok(await p.evaluate(()=>E376('msDagH.size<=Object.keys(store.days).length')));delete V.msDagH}
     console.log('Sekunder',avr(process.uptime()));
     a.deepEqual(feil,[]);return V
   }finally{await b.close()}

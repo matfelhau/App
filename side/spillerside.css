@@ -14,7 +14,3 @@
 .knt{display:grid;place-items:center}section>.knb:first-child{margin-top:0}.knb{margin-top:26px}.knb .hl .app{filter:grayscale(1);opacity:.6}
 /* Lønnen: hva hver ting har gitt, og hva alle tjente. */
 .lonk{width:36px;height:36px;border-radius:var(--d-hjorne);display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--card));color:color-mix(in srgb,var(--c) 85%,var(--ink))}.lonr>b{min-width:58px;text-align:right}
-/* Navnet i en handel brytes. Det kuttes aldri. */
-:is(.ldr2,.ldrn2) .hl b.el{white-space:normal;overflow-wrap:anywhere}
-/* Nivået og «You» skal kunne leses på den svake fargen bak. */
-.cnm.cnm,.ldri.ldri:not(.ldrp){color:color-mix(in srgb,var(--nf,var(--f)) 62%,var(--ink))}

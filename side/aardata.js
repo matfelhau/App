@@ -17,7 +17,7 @@ function adTallDa(g,start){const o=Object.fromEntries(g.tall);for(let i=g.h.leng
 // Spill med tid som aldri er spurt etter, hentes ett i sekundet. Gir hvor mange som fortsatt mangler.
 async function adManglende(for_){
   const L=[...new Set(bibliotek().filter(x=>x.min>=1).map(prId).filter(id=>/^\d{1,10}$/.test(id)&&!PR[id]))];let nekt=0;
-  for(const id of L){if(playing()||!prPaa||store!==for_||!adKan())break;if(alderNaa(PRTID.get(id)||0)<18e5)continue;await prHent(id);if(prFeil.id===id&&(prNokkel(prFeil.hva)||prFeil.hva==='konto'||prFeil.hva==='nett'))break;if(PR[id]?.nekt&&++nekt>2)break;await new Promise(r=>setTimeout(r,1e3))}
+  for(const id of L){if(playing()||!prPaa||store!==for_||!adKan())break;if(Date.now()-(PRTID.get(id)||0)<18e5)continue;await prHent(id);if(prFeil.id===id&&(prNokkel(prFeil.hva)||prFeil.hva==='konto'||prFeil.hva==='nett'))break;if(PR[id]?.nekt&&++nekt>2)break;await new Promise(r=>setTimeout(r,1e3))}
   return L.filter(id=>!PR[id]).length;
 }
 async function adMerke(nå=Date.now()){

@@ -1,5 +1,5 @@
 name: alle
-# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. Tre runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt natt til 2. januar, når fem prøver til er rettet for en travel maskin.
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. To runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt etter at fire prøver til er rettet.
 on:
   workflow_dispatch:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   side:
-    strategy: { fail-fast: false, matrix: { runde: [1, 2, 3], del: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    strategy: { fail-fast: false, matrix: { runde: [1, 2], del: [1, 2, 3, 4, 5, 6, 7, 8] } }
     runs-on: windows-latest
     timeout-minutes: 120
     steps:

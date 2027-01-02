@@ -7,14 +7,8 @@ const spillFane=()=>['bib','ko','tid'].includes(sfane)?sfane:BIB.length?'bib':'t
 const spillFaner=()=>sideFaner('Games','sfane',spillFane(),UNDER.spill.L());
 // Programfilen til spillet: den som er målt, ellers en Windows kjenner fra før i samme mappe.
 // Spill med juksevern lar ikke Windows si hvor programfilen ligger. Da brukes navnet på prosessen, og mappen HoYoPlay oppgir.
-// Veien til et spill er den samme gjennom hele tegningen, og regnes ut én gang i hver (bibBuf i ko.js).
-let prosKart=null,stiLiten=[null];const prosNavn=n=>{if(!prosKart){prosKart=new Map;for(const k in GAMES){const l=likt(GAMES[k]);prosKart.has(l)?prosKart.get(l).push(k):prosKart.set(l,[k])}}return prosKart.get(likt(n))||[]};
-const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(prosNavn(x.n))||'';
-const stierSmaa=()=>stiLiten[0]===STIER?stiLiten[1]:(stiLiten=[STIER,STIER.map(p=>p.toLowerCase())])[1];
-const spillSti=x=>{const M=bibBuf&&(bibBuf.STI||=new Map);if(M?.has(x))return M.get(x);const p=spillStiLag(x);M?.set(x,p);return p};
-// Spillene med en kjent programfil, slått opp på navnet. Å gå gjennom alle programmene for hvert spill tok 90 ms med 1000 spill. Står flere av navnene der, gjelder det som kom først.
-const stiNavn=N=>{let M=bibBuf?.STN;if(!M){M=new Map;let i=0;for(const n of Object.keys(store.apps))if(store.apps[n]?.p&&!M.has(likt(n))&&catOf(n)==='Spill')M.set(likt(n),[i++,store.apps[n].p]);if(bibBuf)bibBuf.STN=M}let f;for(const n of N){const r=M.get(n);if(r&&(!f||r[0]<f[0]))f=r}return f?f[1]:''};
-const spillStiLag=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||stiNavn(navnene(x))||x.v?.d&&(d=>STIER.find((p,i)=>stierSmaa()[i].startsWith(d)&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop())))(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
+const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(Object.keys(GAMES).filter(k=>likt(GAMES[k])===likt(x.n)))||'';
+const spillSti=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(n=>n?store.apps[n].p:'')(Object.keys(store.apps).find(n=>store.apps[n]?.p&&catOf(n)==='Spill'&&navnene(x).includes(likt(n))))||x.v?.d&&STIER.find(p=>p.toLowerCase().startsWith(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop()))||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 // Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
@@ -31,7 +25,7 @@ function nettBilde(x,eget=egetBilde(x),form='l'){
 function spillBilde(x){
   if(!own||skjultX(x))return null;const e=egetBilde(x);if(e){const i=bilde('eget:'+e,()=>desk.fs.readFile(`${DIR}/${e}`,'utf8'));if(i)return i}
   const nb=nettBilde(x,e);if(nb!==undefined)return nb;
-  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const ulest=bilUlest,s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;if(bilUlest>ulest)return null;if(s)return steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null);for(const f of[hoyoBilde,epicBilde,butikkBilde,bhSkjerm,appBilde]){const i=f(x);if(i||bilUlest>ulest)return i}return null;
+  if(x.sa)return bilde('vare:'+x.sa,()=>desk.fs.readFile('varebilde:'+x.sa),1);const s=bildeSteam(x),t=s&&valgtFor(store.bildetype,x),v=t&&bilde(`steam:${s.id}/${t}`,()=>desk.fs.readFile(`steambilde:${s.id}/${t}`));if(v)return v;return s?steamBildet('steam:'+s.id,s.id)||(BTOM.has('steam:'+s.id)?bhSkjerm(x):null):hoyoBilde(x)||epicBilde(x)||butikkBilde(x)||bhSkjerm(x)||appBilde(x);
 }
 // Der bildet er stort, brukes scenen uten logo, så ikke logoen kuttes eller havner under teksten. Har du valgt bilde eller utsnitt selv, gjelder det.
 const BREDT=700;
@@ -52,9 +46,7 @@ const storIko=x=>{if(skjultX(x))return skjultIko('stor');const[i,ekte]=motiv(x.m
 let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
 function settBilder(rot=document){
-  // Breddene leses før det første bildet settes inn. Ellers regner nettleseren ut siden på nytt for hvert av dem. Hyllene og panelet er aldri så brede, så der måles det ikke.
-  const E=[...rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')],stor=new Set(E.filter(e=>e.dataset.pic&&!e.closest(innerWidth>1100?'.hff,.bpb':'.hff')&&(e.closest('.plb,.uvb,.pekb')||e.clientWidth>BREDT)));
-  for(const e of E){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(stor.has(e)?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
+  for(const e of rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(e.clientWidth>BREDT||e.closest('.plb,.uvb,.pekb')?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
 const kjorer=x=>spillVises(x)||!!child&&!!exe(x)&&!/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
@@ -73,10 +65,9 @@ function spillKnapp(x,stor=false){
 }
 // Knappen på kortene: ett rundt tegn, alltid like stort og på samme plass, så ingenting flytter seg når du peker bortover en rad.
 const kortStand=x=>{const h=spillKnapp(x);return h.startsWith('<button')?'':h.replace(/<[^>]+>/g,'')};
-// data-eget: navnet for skjermlesere sier hvilket spill det er, og byttes ikke ut med tipset (tegning.js).
 function kortKnapp(x){
   const h=spillKnapp(x);if(!h.startsWith('<button'))return'';const t=h.replace(/<[^>]+>/g,''),k=/data-do="(\w+)"/.exec(h)[1],av=/^<button[^>]* disabled/.test(h),hva=k==='butikk'?t:av?`${t} ${visX(x)}`:/aria-label="([^"]*)"/.exec(h)?.[1]||esc(t);
-  return`<button class="bt spb rund" data-eget data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
+  return`<button class="bt spb rund" data-do="${k}" data-id="${esc(x.id)}" ${av?'disabled':''} aria-label="${av||k==='butikk'?esc(hva):hva}" data-tip="${launcherFor(x)&&!av?`Opens ${launcherFor(x)}`:k==='butikk'?esc(t):av?'Starting':k==='installer'?'Install':'Play'}">${ic(k==='installer'?'download':k==='butikk'?'triangle-alert':av?'hourglass':'play')}</button>`;
 }
 const spillDag=x=>{const i=x.m?mins(0,'a:'+x.m):0;if(i>=1)return`${dur(i)} today`;if(!x.sist)return x.min>=1?'Played before MAYA':'No time yet';const k=-until(key(x.sist));return k<=0?'Played today':k===1?'Played yesterday':k<30?`${k} days ago`:near(k)};
 const spillTid=x=>x.min>=1?x.min<600?dur(x.min):heleTimer(x.min):x.min>0?'Under 1 min':'No time yet',spillTimer=x=>[spillTid(x),x.v?.b].filter(Boolean).join(', ');
@@ -90,9 +81,9 @@ const finnSpill=id=>bibliotek().find(x=>x.id===id)||(String(id).startsWith('k:')
 function startSpill(x,e=x.v,nei){
   if(demo)return say(e.b==='HoYoPlay'?'In the app on your PC, HoYoPlay would open now.':`In the app on your PC, ${visX(x)} would start now.`),true;
   if(!e.u&&kjorer(x))return say(`${visX(x)} is already running.`),false;if(START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,e)?5e3:child?3e4:1e4))return true;
-  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},true,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
+  if(e.u){START.set(x.id,Date.now());setTimeout(soft,10100);const g=launch({n:x.n,u:e.u},false,()=>{START.delete(x.id);nei?.();soft()});if(!g)START.delete(x.id);draw();return g}const c=startKommando(e);if(!c)return say(e.b==='HoYoPlay'?'Couldn’t find HoYoPlay in the Start menu.':`${visX(x)} can’t be started from here.`),false;
   startetHer(x);START.set(x.id,Date.now());setTimeout(soft,launcherFor(x,e)?5100:child?30100:10100);
-  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(lnFeil(visX(x),f,c[1].at(-1)));nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
+  desk.childProcess.spawn(...c).on('error',f=>{START.delete(x.id);say(`Couldn’t open ${visX(x)}: ${grunn(f)}`);nei?.();soft()});{const l=launcherFor(x,e);if(l&&l!=='HoYoPlay'&&!drnGaar())say(`Press Start in ${l}.`)}draw();return true;
 }
 // Et eget bilde gjøres mindre før det lagres i datamappen. Originalen røres ikke.
 function velgBilde(x,etter){
@@ -127,15 +118,13 @@ function menyValg(x,rad=[]){
     ...(x.min>=1?[['trending-up','See its stats',()=>{location.hash=sideAdr(sideFor(x))},{g:'aapne',k:'Its page'}]]:[]),...(målt?[['layers','Open its card',()=>VDO.tilkort(x.m),{g:'aapne',k:'Its card'}]]:[]),...(målt&&store.sess.some(s=>s.n===x.m)?[['history','See its sessions',()=>BDO.spillokt(x.id),{g:'aapne',k:'Its sessions'}]]:[]),
     ...((x.k.length||x.m)&&!rad.length?[festPlass(x)>=0?['pin','Unpin',()=>losne(x)]:['pin','Pin it first in Library',()=>{fest(x);say(`${visX(x)} is pinned in Library.`)}]]:[]),
     ...(x.k.length||x.m?[['layers','Shelf',()=>{hyMeny(x,smSist.left,smSist.top)},{g:'plan',h:hyFor(x).map(h=>h.n).join(', ')}]]:[]),iKo(x)>=0?['list','Remove from your queue',()=>utAvKo(x),{g:'plan'}]:['list','Add to your queue',()=>leggIKo(x.n),{g:'plan'}],iAlltid(x)>=0?['infinity','Take out of Always playing',()=>alltidUt(x),{g:'plan'}]:['infinity','Always playing',()=>alltidInn(x),{g:'plan'}],['trophy','Mark as finished',()=>ferdigSkjema(x.n)],
-    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its notifications back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),...(egneHar(x)&&x.min<1?[['trash-2','Remove from Library',()=>egneBort(x)]]:[]),['eye-off','Hide from Library',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
+    ...(spillMappe(x)?[['folder','Open game folder',()=>aapneMappe(x),{g:'aapne',k:'Game folder'}]]:[]),['image','Picture and colour',()=>bvVindu(x.id)],...(x.s==='ok'?[['plus','Create shortcut',()=>lsMeny(x),{g:'aapne'}]]:[]),...(vsAv(x.m||x.n)?[['bell','Turn its notifications back on',()=>vsSlaaPaa(x.m||x.n)]]:[]),...(egneHar(x)&&x.min<1?[['trash-2','Remove from Library',()=>egneBort(x)]]:[]),['eye-off','Hide from Games',()=>BDO.bskjul(navnEkte(x.m||x.n))]];
 }
 const progValg=n=>[...(pcProg()===n?[]:[['timer','See its page',()=>PPDO.progapne(n)]]),...(catOf(n)==='Spill'?[]:[['pencil','Name and icon',()=>pcNavn(n)]]),['layers','Change its type',typene],...nsValg(n),['eye-off','Stop counting it',()=>{const a=store.apps[n];store.apps[n]={...a,c:HIDE,u:1};angreType(n,()=>store.apps[n]=a);save();draw();say(`${vis(n)} is no longer counted.`,true)}]];
 // Escape gir fokus tilbake til knappen som åpnet menyen.
 let smSist={left:200,top:200};
-// Haken på det valgte står til høyre, som i nedtrekkslistene. Plassen til den er der på alle valgene, så tallene foran står under hverandre. luft er plassen til ikonet, når noen av radene har et.
 function menyRader(m,V,rot){
-  const luft=V.some(v=>Array.isArray(v)&&v[0])?'<i></i>':'';
-  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}if(typeof v==='string'){m.append(Object.assign(document.createElement('h6'),{textContent:v}));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:i?ic(i):luft;s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.tip)b.title=o.tip;if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if('valgt'in o)b.classList.add('smv');if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}if(o.fare)b.classList.add('fare');if(o.av){b.disabled=true;if(o.av!==true)b.insertAdjacentHTML('beforeend',`<small>${esc(o.av)}</small>`)}if(o.under){b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.insertAdjacentHTML('beforeend',ic('chevron-right'));b.onclick=()=>smUnder(m,b,o.under,true);b.onpointermove=e=>{if(smRad(e,b))smTid=setTimeout(()=>b.isConnected&&smUnder(m,b,o.under,false),90)}}else{b.onpointermove=e=>{if(smRad(e,b)&&m===rot)smTid=setTimeout(()=>smLukkUnder(m),220)};b.onclick=()=>{clearTimeout(smTid);smSist=rot.getBoundingClientRect();rot.remove();f()}};m.append(b)}
+  for(const v of V){if(!v){m.append(document.createElement('hr'));continue}if(typeof v==='string'){m.append(Object.assign(document.createElement('h6'),{textContent:v}));continue}const[i,t,f,o={}]=v,b=document.createElement('button'),s=document.createElement('span');b.innerHTML=i[0]==='<'?i:i||o.valgt?ic(i||'check'):'<i></i>';s.className='el';s.textContent=t;b.append(s);b.setAttribute('role',o.paa===undefined?'menuitem':'menuitemcheckbox');if(o.tip)b.title=o.tip;if(o.h)b.insertAdjacentHTML('beforeend',`<span class="m">${esc(o.h)}</span>`);if(o.valgt)b.setAttribute('aria-current','true');if(o.paa!==undefined){b.setAttribute('aria-checked',o.paa);b.insertAdjacentHTML('beforeend','<i class="smb"></i>')}if(o.fare)b.classList.add('fare');if(o.av){b.disabled=true;if(o.av!==true)b.insertAdjacentHTML('beforeend',`<small>${esc(o.av)}</small>`)}if(o.under){b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.insertAdjacentHTML('beforeend',ic('chevron-right'));b.onclick=()=>smUnder(m,b,o.under,true);b.onpointermove=e=>{if(smRad(e,b))smTid=setTimeout(()=>b.isConnected&&smUnder(m,b,o.under,false),90)}}else{b.onpointermove=e=>{if(smRad(e,b)&&m===rot)smTid=setTimeout(()=>smLukkUnder(m),220)};b.onclick=()=>{clearTimeout(smTid);smSist=rot.getBoundingClientRect();rot.remove();f()}};m.append(b)}
 }
 function meny(V,X,Y){
   const fra=$('smeny')?.fra||document.activeElement;$('smeny')?.remove();const m=document.createElement('div');m.id='smeny';m.fra=fra;m.setAttribute('role','menu');
@@ -143,10 +132,10 @@ function meny(V,X,Y){
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.querySelector('button')?.focus();
 }
 // En meny med spill å velge mellom. De ti første vises, og resten finnes med søk. Menyen har samme høyde mens du skriver.
-function menySok(V,hale,X,Y,hva='games',foran=[]){
-  const slutt=hale.length?[null,...hale]:[];meny([...foran,...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
+function menySok(V,hale,X,Y,hva='games'){
+  const slutt=hale.length?[null,...hale]:[];meny([...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
   m.style.width=m.offsetWidth+'px';m.style.minHeight=m.offsetHeight+'px';m.style.alignContent='start';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';const inn=l.querySelector('input');inn.focus({preventScroll:true});
-  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...(k?[]:foran),...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
+  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
   inn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();m.treff?.click()}};
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.
@@ -159,10 +148,10 @@ document.addEventListener('contextmenu',e=>{let V=medBuf(()=>tsMeny(e.target,mes
 addEventListener('hashchange',()=>$('smeny')?.remove());
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#smeny'))$('smeny')?.remove()});
 document.addEventListener('keydown',e=>{const m=$('smeny');if(!m)return;const u=document.activeElement?.closest?.('.smu')||m,K=[...u.querySelectorAll(':scope>button')],i=K.indexOf(document.activeElement),rad=m.querySelector(':scope>[aria-expanded=true]');if(e.key==='ArrowRight'&&u===m&&K[i]?.getAttribute('aria-haspopup')){e.preventDefault();K[i].click()}else if(u!==m&&(e.key==='ArrowLeft'||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation();smLukkUnder(m);rad?.focus()}else if(e.key==='Escape'||e.key==='Tab'){m.remove();if(e.key==='Escape'&&m.fra?.isConnected)m.fra.focus({preventScroll:true})}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();K[(i+(e.key==='ArrowDown'?1:K.length-1))%K.length].focus()}});
-const BDO={btell:()=>toggle(),
+const BDO={
   sfane:k=>{if(!clFane(k))return;sfane=k;koInne=false;stedAapen='';if(koVis!==uvFast){koVis=uvFast;kalNullstill()}try{localStorage.setItem('altmulig-spillfane',k)}catch{}if(page==='spill'&&!sideNavn)draw();else location.hash='spill'},alespill:()=>{BDO.sfane('bib');location.hash='spill'},allebib:()=>{alleBib=!alleBib;draw()},
   spillstart:id=>{const x=finnSpill(id);if(x?.v)startSpill(x)},butikk:id=>{const b=finnSpill(id)?.v?.b,a=has(HJEM,b||'')&&start.find(a=>HJEM[b].test(a.n));if(a)launch({n:b,u:'app:'+a.id})},
   spillokt:id=>{const x=finnSpill(id);if(!x)return;velgSpill(x.m);location.hash='okter'},bbilde:id=>{const x=finnSpill(id);if(x&&!venterPåFil())velgBilde(x)},
   bbildevekk:id=>{const x=finnSpill(id);if(!x||!utenEget(x))return;store.bildeform=utenNavn(store.bildeform,x);save();draw()},
-  bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Library. Find it again in Settings.`,true)},
+  bskjul:n=>{store.skjulte=[...new Set([...(store.skjulte||[]),n])];undone=()=>store.skjulte=store.skjulte.filter(x=>x!==n);save();draw();say(`${n} is hidden from Games. Find it again in Settings.`,true)},
   bvis:n=>{store.skjulte=(store.skjulte||[]).filter(x=>x!==n);save();draw();if($('dlg').open&&document.querySelector('.tre'))typene()}};

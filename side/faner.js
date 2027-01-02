@@ -42,8 +42,9 @@ function faGaa(id){
   const t=faL.find(q=>q.id===id);if(!t||id===faNaa)return;faTaVare();faNaa=id;faSett(t.v);if(t.f&&has(FANENAVN,t.f))sfane=t.f;else if(t.f&&has(UTFNAVN,t.f))fane=t.f;pcFane=has(PCFANER,t.f)?t.f:'pcover';faRull=t.r||0;faHusk();mobLukk();
   if(location.hash==='#'+t.h||!location.hash&&t.h===page){history.pushState({fa:id,...(t.f?{sf:t.f}:{})},'');draw();faTilbake()}else{faVei=true;location.hash=t.h} // siden bytter først når adressen har byttet
 }
-// Siden kan bli lengre mens bildene og tallene kommer. Da holdes stedet, til du ruller selv (sted.js).
-const faTilbake=()=>{if(faRull===null)return;const r=faRull;faRull=null;if(tgMaal===null){tgRull(r);tgNed()}};
+// Siden kan bli lengre mens bildene og tallene kommer. Da prøves det igjen, til du ruller selv.
+let faRort=0;for(const n of['wheel','pointerdown','keydown','hashchange'])addEventListener(n,()=>{faRort++},{capture:true,passive:true});
+const faTilbake=()=>{if(faRull===null)return;const r=faRull,n=faRort;faRull=null;const sett=()=>{const e=faRuller();if(n===faRort&&Math.abs(e.scrollTop-r)>1)e.scrollTop=r};sett();if(r)for(const ms of[150,500,1200])setTimeout(sett,ms)};
 // Hvor langt du har rullet, lagres når du har stått stille et øyeblikk, så MAYA åpner samme sted neste gang.
 let faRullT=0;const faRullet=()=>{faRullT=0;const t=faAktiv();if(!t||faRull!==null||!faLest)return;const r=Math.round(faRuller().scrollTop);if(t.r!==r){t.r=r;faHusk()}};
 document.addEventListener('scroll',e=>{const m=e.target;if(m!==document&&m.id!=='main'&&!m.classList?.contains('idd'))return;clearTimeout(faRullT);faRullT=setTimeout(faRullet,300)},{capture:true,passive:true});addEventListener('pagehide',faRullet);

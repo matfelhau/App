@@ -9,5 +9,3 @@
 @media(max-width:1180px){.bpi .oat :is(td,th):nth-child(4){display:none}.bpi .oat thead th:nth-child(1){width:30%}.bpi .oat thead th:nth-child(5){width:24%}}
 /* Raden under musa har samme bakgrunn som i Library, uten strek. */
 .oat tbody tr[data-okt]:hover td:first-child{box-shadow:none}
-/* Slutten rettes der tiden står i panelet. */
-.opnd h3>.rtk{font-weight:inherit;height:auto}.opnd h3>.rtf{flex-wrap:wrap}

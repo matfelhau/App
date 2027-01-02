@@ -33,6 +33,5 @@ function toSokKort([a,b]){
   const X=[a,b].map(hvTall),okt=[a,b].every(hvOkt),T=[a,b].map(n=>toTall(n,Math.max(0,age()),0)),u=[a,b].map(n=>span(6,0,toFilter(n))),d=v=>v>=1?dur(v):'–',R=(t,p,q)=>`<div><b class="${p>=q?'':'s'}">${d(p)}</b><span class="m">${t}</span><b class="${q>=p?'':'s'}">${d(q)}</b></div>`;
   return`<div class="tsk"><div><span>${ico(a)}<b class="el">${hvE(a)}</b></span><i></i><span>${ico(b)}<b class="el">${hvE(b)}</b></span></div>${R('Last 7 days',u[0],u[1])}${R('In total',X[0].m,X[1].m)}${okt?R('Longest session',T[0].l,T[1].l):R('Biggest day',T[0].st,T[1].st)}</div>`;
 }
-// Kommer du fra Time and stats, følger tiden du ser på med.
-const toÅpne=P=>()=>{toS=P;toHusk();cmVis='spill';if(page==='to')return draw();if(page==='spill'&&!sideNavn&&spillFane()==='tid')cmFoelg();location.hash='to'};
-document.addEventListener('change',e=>{const m=/^tos([0-3])$/.exec(e.target.id);if(!m)return;const i=+m[1],v=e.target.value,j=toS.indexOf(v);if(j>=0)toS[j]=toS[i];toS[i]=v;toHusk();draw()});
+const toÅpne=P=>()=>{toS=P;cmVis='spill';if(page==='to')draw();else location.hash='to'};
+document.addEventListener('change',e=>{const m=/^tos([0-3])$/.exec(e.target.id);if(!m)return;const i=+m[1],v=e.target.value,j=toS.indexOf(v);if(j>=0)toS[j]=toS[i];toS[i]=v;draw()});

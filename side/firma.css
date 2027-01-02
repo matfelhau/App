@@ -23,5 +23,3 @@ dialog:has(.fzd){width:min(980px,calc(100vw - 32px));max-height:calc(100vh - 24p
 @media(max-width:1180px){.fzg.fzg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.fz2.fz2{grid-template-columns:minmax(0,1fr)}.fzv{min-height:0}.fzv .fib{width:min(60%,260px)}}
 @media(max-width:600px){.fzby{margin:calc(4px + var(--o)*1%) 4px 16px;width:100%}.fzt{margin:14px 0 0 16px}.fzs{margin:14px 16px 0 0}.fzs b{font-size:24px}.fzp{height:30px;font-size:12.5px;padding:0 8px 0 4px;gap:5px}.fzp .app{width:22px;height:22px}.fzmange .fzp .app+b,.fzsnart b{display:none}.fzmange .fzp:has(.app),.fzsnart.fzsnart{padding:0 4px}.fzp svg{width:14px;height:14px;margin-left:3px}.fzr{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 0}.fzr .bt,.fzr>.m{grid-column:2/4}.fzr>.m{text-align:left}.fzf,.fz4{grid-template-columns:repeat(2,minmax(0,1fr))}.fzdh,.fz4,.fzb,.fzin{padding-inline:16px}.fzw>:not(.fzdh){margin-inline:16px}.fzy.fzy{width:calc(100% - 32px)}.fzw>.fzse.fzse{margin-left:10px}.fz5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* Uten en pris til høyre står teksten midt i knappen. */
-.fzy.fzy:not(:has(em)){justify-content:center}

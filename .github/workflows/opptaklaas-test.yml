@@ -1,11 +1,11 @@
 name: Prøv låste filer og avbrutte opptak på Windows
-# #181, #192, #196 og #207 med ekte låser, og #199: MAYA lukket, krasjet eller drept midt i et opptak. Prøver koden på denne grenen.
+# #181, #192, #196 og #207 med ekte låser, og #199: MAYA lukket, krasjet eller drept midt i et opptak. Koden hentes fra grenen til Codex.
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/src/leseopptak.js', 'program/laas-app-test.js', 'program/data-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', 'program/slettlaas-app-test.js', 'program/slettmappe-test.js', 'program/krasj-test.js', 'program/funnfil-test.js', 'program/minide-test.js', '.github/workflows/opptaklaas-test.yml']
+    paths: ['program/laas-app-test.js', 'program/data-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', 'program/slettlaas-app-test.js', 'program/slettmappe-test.js', 'program/krasj-test.js', 'program/funnfil-test.js', 'program/minide-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
-env: { NY: '${{ github.sha }}' }
+env: { NY: 5ab02fce153e5ec003b898d8e579c290b5e44a6c }
 jobs:
   prove:
     runs-on: windows-latest

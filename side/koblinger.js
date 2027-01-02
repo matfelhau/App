@@ -2,16 +2,16 @@
 // Her står bare om noe er koblet til, hva det leser, og knappen for å koble til eller fra. Hva du gjør med tallene, står i delen for tjenesten. Nøkler vises aldri igjen.
 const kobMerke=(paa,feil)=>feil?tag('Needs you','or'):paa?tag('Connected','gr'):'';
 // Feil som bare du kan rette. Er nettet borte, går det over av seg selv.
-const kobFeil=()=>!!own&&(stFeil==='igjen'||['nokkel','nivaa'].includes(tnFeil));
+const kobFeil=()=>!!own&&(stFeil==='igjen'||tnFeil==='nokkel');
 const kobMc=()=>mcPaa||!!medNavn('Minecraft').m;
 // Radene for tjenestene. innst.js legger dem i Games, AI og Data. steamMer er det som kan velges når Steam er koblet til.
 function kobRader(row,btn){
-  const steam=sjekkNokkel(),tw=!!stInfo?.paa,twF=stFeil==='igjen',tnF=['nokkel','nivaa'].includes(tnFeil),niva=esc((tnInfo.niva||'').replace(' Access','').toLowerCase()),sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`;
+  const steam=sjekkNokkel(),tw=!!stInfo?.paa,twF=stFeil==='igjen',tnF=tnFeil==='nokkel',niva=esc((tnInfo.niva||'').replace(' Access','').toLowerCase()),sw=(id,on)=>`<input type="checkbox" class="sw" role="switch" id="${id}" ${on?'checked':''}>`;
   return{
     steam:!own?'':row('Steam',steam?'':'For your hours, achievements and wishlist',kobMerke(steam)+(steam?'<button class="bt" data-do="idel" data-id="Steam" aria-label="Change, Steam">Change</button>':btn('Connect','steamtimer'))),
     steamMer:own&&steam?[prValg(row,sw),...slValg(row,sw),row('Your key','Encrypted on this PC',btn('Remove key','steamglem'))]:null,
     twitch:row('Twitch',twF?STFEIL.igjen:tw?'Reads who is live of the streamers you picked. It can’t see who you follow or your chat':'For the streamers you pick, and when they go live',kobMerke(tw,twF)+btn('What it reads','stlesmer')+(tw?btn('Your streamers','stvis')+btn('Disconnect','stfra'):btn('Connect','stkoble'))),
-    torn:TNKLAR?row('Torn',tnF?TNFEIL[tnFeil]:tnHar?`Reads your numbers${niva?` with a ${niva} key`:''}${tnD&&!(tnD.p&&tnD.bs)?`. The key doesn’t give ${ogListe([...(tnD.p?[]:['money','points']),...(tnD.bs?[]:['battle stats'])])}`:''}`:'For energy, cooldowns and travel. MAYA only reads, and never plays for you',kobMerke(tnHar,tnF)+(tnHar===null&&tnFeil!=='laast'&&own&&!demo?'':(tnHar&&!tnF?'':btn('Connect','tnkoble'))+(tnHar?btn('Remove key','tnglem'):''))):'',
+    torn:TNKLAR?row('Torn',tnF?TNFEIL.nokkel:tnHar?`Reads your numbers${niva?` with a ${niva} key`:''}${tnD&&!(tnD.p&&tnD.bs)?`. The key doesn’t give ${ogListe([...(tnD.p?[]:['money','points']),...(tnD.bs?[]:['battle stats'])])}`:''}`:'For energy, cooldowns and travel. MAYA only reads, and never plays for you',kobMerke(tnHar,tnF)+(tnHar===null&&tnFeil!=='laast'&&own&&!demo?'':tnHar?btn('Remove key','tnglem'):btn('Connect','tnkoble'))):'',
     mc:kobMc()?row('Minecraft worlds',mcPaa?'Reads the numbers in your world files when the game is closed':'For what you mined, built and beat. Turn it on from the page for Minecraft',mcPaa?kobMerke(true)+btn('Turn off','mcav'):'<a class="bt" href="#spill/Minecraft">Open Minecraft</a>'):'',
     ai:own&&!demo?nyInnst(row):[],hva:row('What is sent','When MAYA looks up pictures, lyrics, release dates and free games',btn('Read','kobhva'))};
 }

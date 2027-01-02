@@ -9,29 +9,10 @@ const ro=p=>p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{const o=new Inte
 // Setter begge delene på siden. Skal stå rett før p.clock.install.
 // Bevegelsene i bevegelse.js er ferdige med en gang, så prøven måler siden slik den blir stående. De har sin egen prøve, bevegelse-test.js.
 const utenGlid=p=>p.addInitScript(()=>{const a=Element.prototype.animate;Element.prototype.animate=function(...x){const r=a.apply(this,x);if(r.id==='glid')r.finish();return r};document.startViewTransition=undefined});
-// Klokka til Playwright venter på en ny oppgave mellom hvert par av hendelser.
-// Chrome legger til 4 ms etter fem nøstede tidtakere. Start en ny kjede når
-// klokka ber om neste tur uten en angitt tid. runFor kjører fortsatt hver hendelse.
-// Bare for lange prøver som selv ber om det, før Playwright lagrer den ekte klokka.
-async function kortKjede(p){
-  await p.context().addInitScript(()=>{
-    if(!window.scheduler?.yield)return;
-    const vent=window.setTimeout;
-    window.setTimeout=(f,ms,...a)=>ms===undefined&&typeof f==='function'
-      ?vent(()=>scheduler.yield().then(()=>f.apply(window,a)),0):vent(f,ms,...a);
-  });
-}
-let kort=false;
-// Flere prøver låner starten på en annen prøve. Bare den som kjøres selv, velger rask klokke.
-function raskKlokke(fil){
-  if(require.main?.filename!==require('node:path').join(__dirname,fil))return false;
-  kort=true;
-  return true;
-}
 function rolig(p){
   p.setDefaultNavigationTimeout?.(9e4); // En travel maskin kan bruke over et halvt minutt på å åpne siden.
   // Med klokka stoppet viser også performance.now() det samme hele tiden. Prøver som måler fart, må bruke __ekteTid().
-  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);if(kort)await kortKjede(p);await utenGlid(p);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
+  const inst=p.clock.install.bind(p.clock);p.clock.install=async o=>{const t=+new Date(o.time);await utenGlid(p);await p.addInitScript(()=>{window.__ekteTid=performance.now.bind(performance)});await inst({time:t-6e4});await p.clock.pauseAt(t)}; // Den kan bare stoppes fram i tid, og klokka rekker å gå litt før den stoppes.
   for(const n of['click','hover','setViewportSize']){const f=p[n].bind(p);p[n]=async(...a)=>{const v=await f(...a);await ro(p);return v}}
   // Det som nettopp ble skrevet i localStorage, er av og til borte når siden lastes på nytt med en gang.
   const om=p.reload.bind(p);// Et merke skrives sist. Mangler det etterpå, mistet nettleseren skrivingen, ikke siden, og da legges alt tilbake og siden lastes en gang til.
@@ -59,7 +40,7 @@ const sidetid=async(p,ms)=>{await p.evaluate(ms=>new Promise(r=>setTimeout(r,ms)
 const itur=async(L,n=3)=>{const K=[...L];await Promise.all(Array.from({length:n},async()=>{for(let f;f=K.shift();)await f()}))};
 // En lang prøve sier fra for hvert steg den er ferdig med, høyst én gang i minuttet. alle.js stopper en prøve som er stille i seks minutter.
 let sistFramme=Date.now();const framme=t=>{if(Date.now()-sistFramme>6e4){sistFramme=Date.now();console.log('     underveis: '+t)}};
-module.exports={kortKjede,raskKlokke,framme,itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
+module.exports={framme,itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');

@@ -7,32 +7,19 @@ module.exports=d=>{
   // En disk som bare er koblet fra, er ikke en mappe som er flyttet. Da letes det ikke, og bare en mappe du har valgt selv, brukes i stedet.
   const disk=d.disk||(p=>d.erMappe(path.parse(path.resolve(p)).root));
   // [[hvor den lå, hvor den ligger, 1 når du valgte den selv]], den nyeste først.
-  let M=null,leser=null,laast=-Infinity,runde=0;
-  const rensk=o=>o.filter(x=>Array.isArray(x)&&(x.length===2||x.length===3&&x[2]===1)&&x.slice(0,2).every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)
-  const tolk=t=>{try{const o=JSON.parse(t);if(Array.isArray(o))return rensk(o)}catch{}};
-  const lås=e=>['EBUSY','EPERM','EACCES'].includes(e.code);
-  const les=async()=>{
-    const maks=Math.abs(Date.now()-laast)<5e3?0:3;
-    for(let i=0;!M;i++){
-      let t;try{t=await P.readFile(FIL,'utf8')}catch(e){
-        if(e.code==='ENOENT'){M=[];return}
-        if(i>=maks||!lås(e)){laast=Date.now();throw e}
-        await new Promise(r=>setTimeout(r,25));continue
-      }
-      if(M)return;
-      const o=tolk(t);if(!o)await P.copyFile(FIL,FIL+'.skadet');
-      M??=o||[]
+  // naa kalles for hvert prosjekt. Er filen fortsatt låst, ventes det derfor bare den første gangen i løpet av fem sekunder.
+  let laast=0;const lesFlytt=()=>{
+    let t;const maks=Math.abs(Date.now()-laast)<5e3?0:3;
+    for(let i=0;;i++)try{t=fs.readFileSync(FIL,'utf8');break}catch(e){
+      if(e.code==='ENOENT')return [];
+      if(i>=maks||!['EBUSY','EPERM','EACCES'].includes(e.code)){laast=Date.now();throw e}
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)
     }
+    let o;try{o=JSON.parse(t)}catch{}
+    if(Array.isArray(o))return o;
+    fs.copyFileSync(FIL,FIL+'.skadet');return []
   };
-  const klar=()=>M?undefined:leser??=les().finally(()=>{leser=null});
-  // Hovedprogrammet venter på klar(). Direkte brukere med synkront grensesnitt får ingen venting.
-  const alle=()=>{
-    if(M||d.ventPåValg||leser)return M||[];
-    for(let i=0;;i++)try{
-      const o=tolk(fs.readFileSync(FIL,'utf8'));if(!o)fs.copyFileSync(FIL,FIL+'.skadet');
-      return M=o||[]
-    }catch(e){if(e.code==='ENOENT')return M=[];if(i>=3||!lås(e))return[]}
-  };
+  let M=null;const alle=()=>{if(!M)try{const o=lesFlytt();M=o.filter(x=>Array.isArray(x)&&(x.length===2||x.length===3&&x[2]===1)&&x.slice(0,2).every(s=>typeof s==='string'&&s.length<=1000&&path.isAbsolute(s))).slice(0,300)}catch{return []}return M};
   // Mappen slik den er nå. Et prosjekt inne i en mappe som er flyttet, følger med den. Finnes ingen av dem, er svaret det samme som før.
   const naa=p=>{if(typeof p!=='string'||!p||!path.isAbsolute(p)||!alle().length||d.erMappe(p))return p;let q=p;for(let n=0;n<6;n++){const er=disk(q),x=alle().filter(([a,,selv])=>(selv||er)&&(lik(a)===lik(q)||under(q,a))).sort((a,b)=>b[0].length-a[0].length)[0];if(!x)return p;q=path.join(x[1],path.relative(x[0],q));if(d.erMappe(q))return q}return p};
   // Det siste du valgte selv, og koblingen som var der før. Undo setter den tilbake.
@@ -40,7 +27,7 @@ module.exports=d=>{
   const sett=(fra,til,selv)=>{if(!fra||!path.isAbsolute(fra)||!path.isAbsolute(til)||rotenAv(fra)||d.erMappe(fra)||!d.erMappe(til)||lik(fra)===lik(til))return false;alle();if(!M)return false;if(selv)sist={fra:lik(fra),til:lik(til),før:alle().find(([a])=>lik(a)===lik(fra))};M=[selv?[fra,til,1]:[fra,til],...alle().filter(([a])=>lik(a)!==lik(fra))].slice(0,300);d.put(FIL,JSON.stringify(M));return true};
   // Angrer: mappen som ligger her nå, er ikke den prosjektet lå i.
   const bort=til=>{alle();if(!M)return false;if(sist&&sist.til===lik(til||'.')&&alle().some(([a,b])=>lik(a)===sist.fra&&lik(b)===sist.til)){const{fra,før}=sist;sist=null;M=[...(før?[før]:[]),...alle().filter(([a])=>lik(a)!==fra)];d.put(FIL,JSON.stringify(M));return true}const n=alle().length;M=alle().filter(([,b])=>lik(b)!==lik(til||'.'));if(M.length===n)return false;d.put(FIL,JSON.stringify(M));return true};
-  const glem=()=>{fs.rmSync(FIL,{force:true});runde++;M=[];sist=null;T.clear()};
+  const glem=()=>{M=[];sist=null;fs.rmSync(FIL,{force:true})};
   /* ---------- Letingen ---------- */
   const HOPP=/^(?:[.$].*|node_modules|appdata|windows|program files.*|programdata|__pycache__|venv|site-packages|system volume information|recovery|steam|steamapps|steamlibrary|epic games|xboxgames|riot games|gog galaxy|my games|hoyoplay|onedrive.*|dropbox|google drive|iclouddrive)$/i;
   // Nærmeste mappe som fortsatt finnes over der den lå.
@@ -67,7 +54,7 @@ module.exports=d=>{
   // Kalles med stiene til prosjekter uten mappe. Går i bakgrunnen, én om gangen. En mappe som ikke finnes igjen, letes det etter sjeldnere og sjeldnere: etter ti minutter, tjue, førti, og så videre opp til seks timer.
   const T=new Map;let gaar=null;const let_=L=>{const N=[...new Set(L)].filter(p=>{if(typeof p!=='string'||!path.isAbsolute(p)||rotenAv(p))return false;const x=T.get(lik(p));return!x||Math.abs(Date.now()-x[0])>=x[1]}).slice(0,40);if(!N.length||gaar||d.spiller())return gaar;
     // Bare ventetiden har et tak på antall mapper. Selve flyttingene ligger i M.
-    const nr=runde;return gaar=(async()=>{await klar();if(nr!==runde||d.spiller())return;const V=N.filter(p=>{const k=lik(p),x=T.get(k);T.delete(k);T.set(k,[Date.now(),Math.min(x?x[1]*2:IGJEN,216e5)]);if(T.size>512)T.delete(T.keys().next().value);return!d.erMappe(naa(p))&&disk(p)});if(!V.length)return;const K=await kandidater(V);if(!K){for(const p of V)T.delete(lik(p));return}
-      for(const p of V){if(d.spiller())break;if(d.erMappe(naa(p)))continue;try{const til=await finn(p,K.get(p));if(til&&nr===runde){sett(p,til);T.delete(lik(p))}}catch{}}})().catch(()=>{}).finally(()=>{gaar=null})};
-  return{klar,naa,sett,bort,glem,over,let:let_};
+    return gaar=(async()=>{const V=N.filter(p=>{const k=lik(p),x=T.get(k);T.delete(k);T.set(k,[Date.now(),Math.min(x?x[1]*2:IGJEN,216e5)]);if(T.size>512)T.delete(T.keys().next().value);return!d.erMappe(naa(p))&&disk(p)});if(!V.length)return;const K=await kandidater(V);if(!K){for(const p of V)T.delete(lik(p));return}
+      for(const p of V){if(d.spiller())break;if(d.erMappe(naa(p)))continue;try{const til=await finn(p,K.get(p));if(til){sett(p,til);T.delete(lik(p))}}catch{}}})().catch(()=>{}).finally(()=>{gaar=null})};
+  return{naa,sett,bort,glem,over,let:let_};
 };

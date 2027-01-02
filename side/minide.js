@@ -15,7 +15,7 @@ async function miHent(spor){if(!own||demo||MI?.st!=='ok'||playing())return;miHen
 const miSend=()=>{clearTimeout(miT);miT=setTimeout(()=>miHent(),3e3)};
 setTimeout(miLes,4e3);
 // Er noe ikke sendt, prøves det igjen hvert femte minutt. Ellers hentes det bare mens siden er åpen.
-const miTikk=()=>{if(roBorte()&&!MI?.usendt)return;const ser=!roBorte()&&(miVises()||frVises());if(ser)miLes();if((ser||MI?.usendt)&&Date.now()-miHentT>3e5)miHent()};setInterval(miTikk,8e3);roNaar(miTikk);
+setInterval(()=>{if(document.hidden&&!MI?.usendt)return;const ser=miVises()||frVises();if(ser)miLes();if((ser||MI?.usendt)&&Date.now()-miHentT>3e5)miHent()},8e3);
 /* ---------- Siden ---------- */
 const miKn=x=>`<div class="mikn">${[['yes','Approve','Y'],['later','Maybe later','L'],['no','No','N']].map(([k,t,q])=>`<button class="bt${k==='yes'?' bk':''}" data-do="misvar" data-id="${k}" aria-keyshortcuts="${q}">${k==='yes'?ic('check'):''}${t}<kbd aria-hidden="true">${q}</kbd></button>`).join('')}${x.str?`<span class="m">${IDESTR[x.str]} to build</span>`:''}</div>`;
 const miNaa=()=>{const L=miI('vent');if(miNr>=L.length)miNr=0;return L[miNr]||null};

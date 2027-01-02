@@ -1,16 +1,15 @@
 /* Time and stats: det som kommer når du peker. Dagen i listen ved siden av grafen, dagen forstørret, uka over grafen, og hva som ligger bak én time. Settes inn foran start.js av build.py. */
 /* ---------- Listen ved siden av grafen viser dagen du peker på ---------- */
 let gpDag='';
-// Er punktet flere dager, er a den eldste og b den nyeste. t er navnet på punktet.
-function gpListe(k,b=k,t=''){
-  const f=uten.size?'v:Spill':'c:Spill',flere=k!==b,m=flere?span(k,b,f):k?mins(k,f):iDag(f),S=dagsS(k,b).filter(s=>med(s.n,'Spill',f)),L=rank(group(k,b,f,'a')).filter(x=>x[1]>=1),mx=Math.max(1,L[0]?.[1]||1);
-  return hdr(flere?esc(t):k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:flere?'No games these days':'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?flere||O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
+function gpListe(k){
+  const f=uten.size?'v:Spill':'c:Spill',b={a:k,b:k},m=k?mins(k,f):iDag(f),S=dagsS(k).filter(s=>med(s.n,'Spill',f)),L=rank(group(k,k,f,'a')).filter(x=>x[1]>=1),mx=Math.max(1,L[0]?.[1]||1);
+  return hdr(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',m>=1?`${dur(m)}${S.length?` in ${fl(S.length,'session')}`:''}`:'No games this day')+L.slice(0,6).map(([n,q])=>{const O=S.filter(s=>s.n===n),t=O.length?O.length>2?fl(O.length,'session'):O.map(s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`).join(', '):'';return line(n,dur(q),q/mx*100,[t],ico(n),spillfarge(n))}).join('');
 }
-const dagsS=(k,b=k)=>{const a=+dayAt(k),e=+dayAt(b-1);return gameSess().filter(s=>s.s>=a&&s.s<e)};
+const dagsS=k=>{const a=+dayAt(k),e=+dayAt(k-1);return gameSess().filter(s=>s.s>=a&&s.s<e)};
 const gpBort=()=>{if(!gpDag)return;gpDag='';document.querySelector('.gpd')?.remove();document.querySelector('.gpk0')?.classList.remove('gpk0')};
 function gpVis(c){
-  const i=c&&GRAF&&page==='spill'&&!tallV&&!iGraf.length?kolonner().indexOf(c):-1,b=GRAF?.[i],H=document.querySelector('#view .msp')?.closest('section');if(!b||b.no||grafStor||!H||innerWidth<=1000)return gpBort();const id=b.a+'|'+b.b;
-  if(gpDag===id&&H.querySelector('.gpd'))return;gpBort();gpDag=id;H.classList.add('gpk0');const d=document.createElement('div');d.className='gpd';d.setAttribute('aria-hidden','true');d.innerHTML=gpListe(b.a,b.b,b.full);H.append(d);
+  const i=c&&GRAF&&page==='spill'&&!tallV&&!iGraf.length?kolonner().indexOf(c):-1,b=GRAF?.[i],H=document.querySelector('#view .msp')?.closest('section');if(!b||b.a!==b.b||b.no||grafStor||!H||innerWidth<=1000)return gpBort();const id=String(b.a);
+  if(gpDag===id&&H.querySelector('.gpd'))return;gpBort();gpDag=id;H.classList.add('gpk0');const d=document.createElement('div');d.className='gpd';d.setAttribute('aria-hidden','true');d.innerHTML=gpListe(b.a);H.append(d);
 }
 document.addEventListener('pointermove',e=>gpVis(e.buttons?null:e.target.closest?.('#plot>.col,#plot>.gtn')?.matches('.col')?e.target.closest('.col'):null));
 document.addEventListener('focusin',e=>gpVis(e.target.matches?.('#plot>.col:focus-visible')?e.target:null));document.documentElement.addEventListener('pointerleave',gpBort);addEventListener('hashchange',gpBort);

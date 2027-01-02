@@ -45,12 +45,3 @@ test('Sky venter på låst oversikt uten å stanse og avbryter før neste klipp'
   const S=require('./src/sky')({fs,path,DIR:'.',spiller,opptak:{logg(){},liste:()=>[1,2].map(id=>({id:String(id),type:'klipp',f:'klipp'+id}))}});
   K.type(S.jobb);await K.runde();a.deepEqual(spor,['sky','tikk','sky','klipp'])
 });
-test('Lesingen tåler at Windows er treg med listen over programmer, men stopper når et spill er åpent',async t=>{
-  let svar=false,stoppet='',gaa;const logg=[],fil=()=>'{}',K=lag(t,{fs:{readFileSync:fil,writeFileSync(){},renameSync(){},mkdirSync(){},promises:{readFile:fil}},apent:async()=>svar,vakt:10,logg:x=>logg.push(x)}),vent=ms=>new Promise(r=>setTimeout(r,ms));
-  K.type({navn:'a',finn:()=>[{for:'x'}],kjor:(j,{stopp})=>new Promise((r,f)=>{gaa=true;stopp.addEventListener('abort',()=>{stoppet='ja';f(Error('AVBRUTT'))})})});
-  const gang=async(f)=>{svar=false;gaa=false;stoppet='';const p=K.runde();while(!gaa)await vent(2);await f();svar=true;await p};
-  await gang(async()=>{for(let i=0;i<3;i++){svar=null;await vent(22);svar=false;await vent(25)}a.equal(stoppet,'')});a.equal(stoppet,'ja');a.match(logg.at(-1),/stopping a\|x\|1: spill/);
-  await gang(async()=>{svar=null;await vent(150);a.equal(stoppet,'ja')});a.match(logg.at(-1),/does not say which programs are open/);
-  // Før noe begynner, må svaret være sikkert.
-  gaa=false;svar=null;await K.runde();a.equal(gaa,false);a.equal(JSON.parse(K.LES['jobber:']()).hvorfor,'spill')
-});

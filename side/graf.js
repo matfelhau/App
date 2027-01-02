@@ -53,15 +53,12 @@ function grafKnapper(velg){
 }
 /* ---------- Zoom ---------- */
 // Stripen under grafen står i tidsgraf.js.
-function zoomInn(){if(merke&&GRAF){const[i,j]=[merke.i,merke.j].sort((a,b)=>a-b);zoomTil(i,j)}}
-// Punktene i til j i grafen blir perioden du ser på.
-function zoomTil(i,j){
-  const f=key(dayAt(Math.min(GRAF[i].a,Math.max(0,age())))),t=key(dayAt(GRAF[j].b)),e=pB(),z=zoom||{peri,per,grain,fra:key(dayAt(Math.min(e+len()-1,Math.max(0,age())))),til:key(dayAt(e)),i:globalThis.navigation?.currentEntry?.index};
-  // i er plassen i historikken du zoomet fra. Zoom out går dit, så Tilbake ikke har et steg for mye.
+function zoomInn(){
+  if(!merke||!GRAF)return;const[i,j]=[merke.i,merke.j].sort((a,b)=>a-b),f=key(dayAt(Math.min(GRAF[i].a,Math.max(0,age())))),t=key(dayAt(GRAF[j].b)),e=pB(),z=zoom||{peri,per,grain,fra:key(dayAt(Math.min(e+len()-1,Math.max(0,age())))),til:key(dayAt(e))};
   // Søylene per uke og måned kan gå lenger tilbake enn perioden som er valgt.
-  if(f<z.fra)z.fra=f;perSteg();merke=null;grain='';velgPeri({fra:f,til:t});zoom=z;draw();document.querySelector('[data-do=zoomut]')?.focus({preventScroll:true});
+  if(f<z.fra)z.fra=f;merke=null;grain='';velgPeri({fra:f,til:t});zoom=z;draw();document.querySelector('[data-do=zoomut]')?.focus({preventScroll:true});
 }
-function zoomUt(){if(!zoom)return;const z=zoom;zoom=null;peri=z.peri;per=z.per;grain=z.grain;draw();const n=page==='spill'?(globalThis.navigation?.currentEntry?.index??0)-(z.i??Infinity):0;if(n>0)history.go(-n)}
+function zoomUt(){if(!zoom)return;const z=zoom;zoom=null;peri=z.peri;per=z.per;grain=z.grain;draw()}
 /* ---------- Hendelser ---------- */
 document.addEventListener('click',e=>{if(grApent&&!grafStor&&e.target.isConnected&&!e.target.closest?.('.gpw')){grApent=false;draw()}});
 // Escape lukker det som ligger øverst først: merket, valgene, det store vinduet og så zoomen.
@@ -70,4 +67,4 @@ document.addEventListener('keydown',e=>{
   if(grApent){grApent=false;draw();document.querySelector('[data-do=gapne]')?.focus()}else if(grafStor){grafStor=false;draw();document.querySelector('[data-do=gstor]')?.focus()}else if(zoom&&(page==='spill'||page==='pc-tid'))zoomUt();
 },true);
 addEventListener('hashchange',()=>{grApent=grafStor=false;if(zoom){peri=zoom.peri;per=zoom.per;grain=zoom.grain;zoom=null}});
-const GRAFDO={gapne:()=>{grApent=!grApent;draw();document.querySelector('.gpk')?.scrollIntoView({block:'nearest'})},gstor:()=>{grafStor=!grafStor;grApent=false;draw()},gvis:k=>{grafLagre({v:k});draw()},gnull:()=>{if(venterPåFil())return;delete store.graf;save();draw()},zoominn:zoomInn,tspunkt:i=>{if(GRAF?.[i])zoomTil(+i,+i)},zoomut:zoomUt};
+const GRAFDO={gapne:()=>{grApent=!grApent;draw();document.querySelector('.gpk')?.scrollIntoView({block:'nearest'})},gstor:()=>{grafStor=!grafStor;grApent=false;draw()},gvis:k=>{grafLagre({v:k});draw()},gnull:()=>{if(venterPåFil())return;delete store.graf;save();draw()},zoominn:zoomInn,zoomut:zoomUt};

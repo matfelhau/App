@@ -10,10 +10,9 @@ function prøve(){
    store.days[dato]={h,a:{Example:75},t:{Example:{8:5,12:60,15:10}},f:{Example:[f,f+3600]}};
    store.pc=[[a,a+36e5]];store.sess=[-1,0,1].map(i=>({n:'Example',s:a+i*36e5,e:a+i*36e5+18e5,m:30}));
    const x=document.createElement('div');x.innerHTML=dagSoyler(k,[]);
-   const L=[...x.querySelectorAll('.col')].filter(e=>e.dataset.tip.includes('Without a break')),b=x.querySelector(`.dsyo[data-s="${a}"]`),y=document.createElement('div'),tv=L[0],midt=(parseFloat(tv.style.left)-parseFloat(tv.style.width)/2).toFixed(3);y.innerHTML=dgBand(k,t=>t/24*100);const bb=y.querySelector('.tmb');
+   const L=[...x.querySelectorAll('.col')].filter(e=>e.dataset.tip.includes('Without a break')),b=x.querySelector('.tmb');
    sjekk(dato,'strekk',L.length===1&&L[0].dataset.t==='12');
-   sjekk(dato,'bånd',bb?.dataset.tip.includes('12:00 to 13:00')&&bb.style.left==='50%'&&+bb.dataset.s===a);
-   sjekk(dato,'stripe',b?.dataset.tip.includes('12:00 to 12:30')&&b.getAttribute('style').includes(midt+'cqw'));
+   sjekk(dato,'bånd',b?.dataset.tip.includes('12:00 to 13:00')&&b.style.left==='50%'&&+b.dataset.s===a);
    const pl=x.querySelector('#plot');x.className='dgr';pl.getBoundingClientRect=()=>({left:0,width:800});
    const før=oktBoks;let valgt;dagV=dato;
    try{oktBoks=(_,o)=>valgt=o;dsyOkt({target:b,type:'click',clientX:420,stopPropagation(){},preventDefault(){}})}finally{oktBoks=før}

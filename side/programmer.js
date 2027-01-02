@@ -1,4 +1,4 @@
-/* PC time: hva hver type består av, programlisten med søk, og egne typer. Settes inn foran start.js av build.py. */
+/* PC time: hva hver type består av, mer og mindre enn før, programlisten med søk, og egne typer. Settes inn foran start.js av build.py. */
 // pq er det du søker etter, og typeInne er typen ringen viser programmene i.
 let pq='',typeInne='';
 // Egne typer ligger i store.typer=[{n: navn, f: farge}]. Programmene peker på navnet, slik de gjør på de andre typene.
@@ -32,10 +32,18 @@ function slettType(t){
   store.typer=E.filter(x=>x.n!==t);for(const n of P)store.apps[n].c='Annet';if(typeInne===t)typeInne='';pcUt.delete(t);if(pcBare===t)pcBare='';if(pcSam?.includes(t))pcSam=null;if(pcMot?.includes(t))pcMot=null;$('dlg').close();save();draw();
   undone=()=>{store.typer=[...egneTyper().slice(0,i),E[i],...egneTyper().slice(i)];for(const n of P)if(has(store.apps,n)&&store.apps[n].c==='Annet')store.apps[n].c=t};say(`${t} is deleted.${P.length?` ${fl(P.length,'program')} moved to Other.`:''}`,true);
 }
+/* ---------- Mer og mindre enn før ---------- */
+// Tatt bort fra siden (gjennomgangen 28.12.2026). Endringen står i kolonnen som velges i tabellen.
+function merAv(){return'';
+  const sk=skift();if(!sk)return'';const e=pB(),N=len(),A=group(e+N-1,e,'','a'),W=group(e+N-1+sk,e+sk,'','a'),D=[...new Set([...A.keys(),...W.keys()])].map(n=>[n,A.get(n)||0,W.get(n)||0]).filter(x=>Math.abs(Math.round(x[1])-Math.round(x[2]))>=1).sort((a,b)=>b[1]-b[2]-a[1]+a[2]);if(!D.length)return'';
+  const mer=D.filter(x=>x[1]>x[2]).slice(0,3),mindre=D.filter(x=>x[1]<x[2]).slice(-3).reverse(),kol=(t,L)=>`<section>${hdr(t,`Compared with ${førT()}`)}${L.map(([n,m,w])=>`<button class="mvr" data-do="pvforsk" data-id="${esc(n)}" aria-pressed="${pvForsk===n}" aria-label="${esc(vis(n))}, day by day">${ico(n)}<b class="el">${esc(vis(n))}</b>${tidDelta(m,w)}</button>`).join('')||empty('Nothing this time.')}</section>`;
+  if(pvForsk&&![...mer,...mindre].some(x=>x[0]===pvForsk))pvForsk='';const fra=pvForsk&&mindre.some(x=>x[0]===pvForsk),del=()=>`<section>${pvForskjell(pvForsk)}</section>`;
+  return`<div class="r mvl">${fra?del():kol('More than before',mer)}${pvForsk&&!fra?del():kol('Less than before',mindre)}</div>`;
+}
 /* ---------- Programlisten ---------- */
-const progDel=()=>{const dg=pcDagK(),e=dg<0?pB():dg,N=dg<0?len():1,n=group(e+N-1,e,'','a').size;return`<section class="tb tett">${hdr((all?'All programs':'Most used')+(dg<0?'':`<small class="pcmdg">${fmt(dayAt(dg),{weekday:'short',day:'numeric',month:'short'})}</small>`),'',`<div class="ctl"><label class="sfl">${ic('search')}<input class="in" id="pfinn" type="search" value="${esc(pq)}" placeholder="Find a program" aria-label="Find a program" autocomplete="off" maxlength="60"></label>${pvVis==='l'?`<button class="bt" data-do="pcgrp" aria-pressed="${pcGrp}">Group by type</button>`:''}${pvVis==='l'&&n>12?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:''}${pvVelg()}</div>`)}<div class="tyd" aria-hidden="true">${[...alleTyper(),HIDE].map(c=>`<span class="${hueC(c)}" data-tildel="${esc(c)}"><i></i>${esc(visT(c))}</span>`).join('')}</div>${dg>0?'':pvStorst()}${pcNyLinje()}<div id="pgl">${pvInnhold()}</div></section>`};
+const progDel=()=>{const e=pB(),N=len(),n=group(e+N-1,e,'','a').size;return`<section class="tb tett">${hdr(all?'All programs':'Most used','',`<div class="ctl"><label class="sfl">${ic('search')}<input class="in" id="pfinn" type="search" value="${esc(pq)}" placeholder="Find a program" aria-label="Find a program" autocomplete="off" maxlength="60"></label>${pvVis==='l'?`<button class="bt" data-do="pcgrp" aria-pressed="${pcGrp}">Group by type</button>`:''}${pvVis==='l'&&n>12?`<button class="bt" data-do="all">${all?'Show fewer':'Show all'}</button>`:''}${pvVelg()}</div>`)}<div class="tyd" aria-hidden="true">${[...alleTyper(),HIDE].map(c=>`<span class="${hueC(c)}" data-tildel="${esc(c)}"><i></i>${esc(visT(c))}</span>`).join('')}</div>${pvStorst()}${pcNyLinje()}<div id="pgl">${pvInnhold()}</div></section>`};
 document.addEventListener('input',e=>{if(e.target.id==='pfinn'){pq=e.target.value;$('pgl').innerHTML=pcUtvalg(pvInnhold)}});
-addEventListener('hashchange',e=>{if(pcNy(e))pq=typeInne=''});
+addEventListener('hashchange',()=>{pq='';typeInne=''});
 // Dra et program opp på en type. Typene kommer fram først når du drar.
 let progFra='';const mål=e=>progFra&&e.target.closest?.('[data-tildel]');
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-prog]');if(!k)return;if(venterPåFil())return e.preventDefault();progFra=k.dataset.prog;drar='prog';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');const b=k.querySelector('.n');if(b)e.dataTransfer.setDragImage(b,12,16);setTimeout(()=>{const s=document.querySelector('.tett');if(progFra&&s){s.classList.add('drar');s.querySelectorAll('[data-tildel]').forEach(x=>x.hidden=x.dataset.tildel===catOf(progFra))}})});

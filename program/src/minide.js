@@ -24,18 +24,12 @@ module.exports=d=>{
     await klargjor(NY);await P.mkdir(ROT,{recursive:true});await P.rename(NY,M);feil='';sist=Date.now();return'ok'};
   // Bare MINE legges til, og lagringen tar det som er lagt til. Mappene nevnes ikke der, for git feiler når en av dem er tom.
   // Først lagres det du har svart, så hentes det nye, så sendes ditt. Ingenting av ditt blir borte om nettet er nede: det sendes neste gang.
-  // Et git fra før MAYA startet på nytt, kan fortsatt holde på. Låsen er da fersk, og den får gjøre seg ferdig. En gammel lås er etter noe som stoppet midt i.
-  const ledig=async()=>{const g=path.join(M,'.git'),L=[...['index','HEAD','config','packed-refs'].map(n=>path.join(g,n+'.lock'))];for(const m of['refs/heads','refs/remotes/origin'])for(const n of await P.readdir(path.join(g,m)).catch(()=>[]))if(n.endsWith('.lock'))L.push(path.join(g,m,n));
-    for(const f of L)for(let n=0;;n++){const s=await P.stat(f).catch(()=>null);if(!s)break;if(Math.abs(Date.now()-s.mtimeMs)>65e3){await P.rm(f,{force:true}).catch(()=>{});break}if(n>40)return false;await new Promise(r=>setTimeout(r,100))}return true};
-  const kjor=async spor=>{if(!await koblet())return'uten';await klargjor(M);const G=(a,o)=>git(M,a,o);if(!await ledig())return'feil';
-    // Gikk strømmen mens git skrev, kan listen over filer være ødelagt. Den lages på nytt av det som er lagret, og filene røres ikke.
-    if((await G(['reset','-q'])).k!==0){await P.rm(path.join(M,'.git','index'),{force:true}).catch(()=>{});await G(['reset','-q'])}let r,nytt=false;/* Byttes en fil akkurat mens git leser den, kan den bli kuttet i lageret. Da leses den på nytt. */for(let n=0;n<5;n++){r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);nytt=(await G(['diff','--cached','--quiet'])).k===1;if(!nytt||(await G(['diff','--quiet','--',...MINE])).k===0)break}if(nytt){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
+  const kjor=async spor=>{if(!await koblet())return'uten';await klargjor(M);const G=(a,o)=>git(M,a,o);await P.rm(path.join(M,'.git','index.lock'),{force:true}).catch(()=>{});
+    await G(['reset','-q']);let r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);if((await G(['diff','--cached','--quiet'])).k===1){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
     // Ble en henting avbrutt, kan filer som andre skriver, stå halvferdige og stoppe alt. De settes tilbake. Det du har skrevet, røres aldri.
     const ANDRE=['--','.',...MINE.map(m=>':(exclude)'+m)];if((await G(['status','--porcelain',...ANDRE])).t.trim()){await G(['merge','--abort']);await G(['checkout','-q','HEAD',...ANDRE]);await G(['clean','-fq',...ANDRE])}
     for(let n=0;n<3;n++){r=await G(['fetch','-q','--no-recurse-submodules','origin','HEAD'],{spor});if(r.k!==0)return hvorfor(r);if(d.spiller())return'spill';
       r=await G(['merge','-q','--no-edit','-X','ours','FETCH_HEAD']);if(r.k!==0){await G(['merge','--abort']);return'feil'}
-      // Det andre skriver, skal være helt likt det som ble hentet. Er det ikke det, settes det rett før noe sendes.
-      if((await G(['diff','--quiet','FETCH_HEAD','HEAD',...ANDRE])).k!==0){r=await G(['restore','--source=FETCH_HEAD','--staged','--worktree',...ANDRE]);if(r.k===0)r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0||(await G(['diff','--quiet','FETCH_HEAD','HEAD',...ANDRE])).k!==0)return'feil'}
       if(!+(await G(['rev-list','--count','FETCH_HEAD..HEAD'])).t)return'';r=await G(['push','-q','origin','HEAD'],{spor});if(r.k===0)return'';if(!/rejected|fetch first|non-fast-forward|cannot lock/i.test(r.e))return hvorfor(r)}return'feil'};
   const hent=async t=>{if(d.spiller())return'spill';if(jobber){venter=true;return jobber}jobber=(async()=>{let s;do{venter=false;try{s=await kjor(t==='1')}catch{s='feil'}}while(venter&&s==='');if(s!=='spill'){feil=s;if(!s)sist=Date.now()}return s||'ok'})();try{return await jobber}finally{jobber=null}};
   // Det som ikke er framme ennå: svar som ikke er lagret i git, eller som ikke er sendt.

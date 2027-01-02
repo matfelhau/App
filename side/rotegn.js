@@ -1,15 +1,13 @@
 /* Når siden skal tegnes på nytt av seg selv: aldri når vinduet er borte, og sjelden mens et spill er i gang. Settes inn foran start.js av build.py. */
-// document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt: 0 er borte, 1 er synlig bak noe annet eller på en annen skjerm, 2 er framme, 3 er helt dekket av spillet.
+// document.hidden er alltid false i dette vinduet (backgroundThrottling er av), så skallet blir spurt: 0 er borte, 1 er synlig bak noe annet eller på en annen skjerm, 2 er framme.
 const ROSPILL=6e4;let roGammel=false,roMaalt=0,roLeser=null,roT=0;
 // Borte er lukket til skuffen eller minimert. Da står alt. Bak et spill står bare det som går i ring. Uten dette tegner nettleseren et lukket vindu like ofte som et åpent.
 // var og function, fordi bevegelse.js spør før denne filen er kjørt.
-var roFramme=true,roErBorte=false,roDekket=false;function roBorte(){return document.hidden||!!roErBorte}
-// Det som bare trengs når noen ser på, hentes ikke mens vinduet er borte. Det som står her, kjøres med en gang det er framme igjen, så du aldri venter på neste runde.
-var roKom;function roNaar(...F){(roKom||=[]).push(...F)}
+var roFramme=true,roErBorte=false;function roBorte(){return document.hidden||!!roErBorte}
 function roHer(){return roFramme!==false&&document.hasFocus()}
 function roSpillForan(){return own&&!roHer()&&!!playing()&&!demo}
 function roStille(){const e=document.documentElement,v=roErBorte?'borte':!roHer()&&playing()?'spill':'';if(v!==(e.dataset.stille||'')){if(v)e.dataset.stille=v;else delete e.dataset.stille}}
-function roSett(v){const f=roErBorte;roDekket=v==='3';roErBorte=v==='0';if(roErBorte&&!f)oqStopp();roStille();if(f&&!roErBorte)for(const g of roKom||[])setTimeout(g)}
+function roSett(v){const f=roErBorte;roErBorte=v==='0';if(roErBorte&&!f)oqStopp();roStille()}
 // Uten fokus blir skallet spurt hvert femte sekund, også når målingen er av, og når MAYA startet rett i skuffen og aldri har hatt fokus.
 // Under et spill holder det med én gang i minuttet, rett før siden tegnes.
 function roSeEtter(tving){
@@ -25,8 +23,7 @@ const roTur=()=>!roSpillForan()||Math.abs(Date.now()-roT)>=ROSPILL;
 async function roMaling(){
   if(document.hidden)return;if(!own||roHer())return roTegn();
   roMaalt=Date.now();roGammel=true;medBuf(roligSjekk);if(roBorte()&&playing())return;const tur=roTur();await roSeEtter(tur&&!!playing());
-  // Dekker spillet hele vinduet, tegnes ingenting. Da spørres det igjen ved neste måling, så siden er fersk få sekunder etter at den synes.
-  if(roGammel&&!roBorte()&&!(roDekket&&playing())&&tur&&roTur())roTegn();
+  if(roGammel&&!roBorte()&&tur&&roTur())roTegn();
 }
 // Også når målingen er av. Etter venting kan noen ha tegnet eller begynt å skrive.
 const roNyDag=()=>roDag&&roDag!==key(Date.now());

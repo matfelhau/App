@@ -1,6 +1,6 @@
 /* Spørsmål til Ask Maya slik modellen kan skrive dem ned når de blir sagt høyt. Ikke med på siden.
    Som i sporsmaal.js, men hvert spørsmål er [det den norske runden hørte, det den engelske hørte]. En av dem kan være tom.
-   k: 'kan' er riktig svar, valg eller ikke noe svar. 'nei' er aldri et tall. 'penger' er veien til Spending. 'tom' er ingen tid. Ingen av dem skal bli en kommando. */
+   k: 'kan' er riktig svar, valg eller ikke noe svar. 'nei' er aldri et tall. 'tom' er ingen tid. Ingen av dem skal bli en kommando. */
 module.exports=function lag(F,D,H){
   const{T,timer,pluss,uked,sum,topp}=H,Q=[],sp=F.spill,i=F.idag,man=F.man,y=+i.slice(0,4),er=n=>x=>x===n,maks=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b,vis=m=>[...T(m),timer(m-1e-6),timer(m+1e-6)],NO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
   const inn=(k,v,hva,...S)=>{for(const s of S){const[no,en]=[].concat(s);Q.push({no:no||'',en:en||'',k,v,hva})}},om=(a,b,f,hva,...S)=>{a=maks(a,F.forste);b=min(b,i);const m=a>b?0:F.min(a,b,f);inn(m>=1?'kan':'tom',m>=1?vis(m):[],hva+' '+a+' til '+b,...S)};
@@ -46,7 +46,7 @@ module.exports=function lag(F,D,H){
   {const n=Q.length;mest(pluss(man,-7),pluss(man,-1),['Hva spilte jeg mest i forrige uke?','What did I play most last week?'],['Hva spilte jeg mest i forrige uke?','What did I play mostly last week?']);for(const q of Q.slice(n))if(q.k==='kan')q.k='riktig'}
   // «Hadde sist» var Hades. Det siste spørsmålet var om penger, som er noe annet enn tid.
   {const x=F.sess.filter(x=>x.n==='Hades II').sort((a,b)=>b.e-a.e)[0],EN=['January','February','March','April','May','June','July','August','September','October','November','December'];inn('kan',[x.k,H.dato(x.e)].map(k=>`${+k.slice(8)} ${EN[+k.slice(5,7)-1]}`),'Hades',["Når spilte jeg 'Hadde sist'?",'When was the last time I played his video last?'])}
-  inn('penger',[],'penger på spill',['Hvor mye brukte jeg på å spille i november?','How much did I spend on games in November?'],['Hvor mye brukte jeg på spill i november?','How much did I spend on games in November?']);
+  inn('nei',[],'penger på spill',['Hvor mye brukte jeg på å spille i november?','How much did I spend on games in November?'],['Hvor mye brukte jeg på spill i november?','How much did I spend on games in November?']);
   inn('nei',[],'neste reset uten spill',['Når er neste resett?','When is the next reset?'],['Når er neste oppskrift?','When is the next recipe?']);
   return Q;
 };
