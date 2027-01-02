@@ -1,5 +1,5 @@
 /* Karusellen på Gacha (gachakarusell.js). Radene står på samme høyde i det åpne kortet og de smale. */
-.gkr{position:relative;display:flex;gap:8px;list-style:none;margin:0;padding:1px;overflow:hidden}.gkr.rull{overflow-x:auto;scrollbar-width:thin;padding-bottom:10px}
+.gkr{position:relative;display:flex;gap:8px;list-style:none;margin:0;padding:1px;overflow:hidden}.gkr.rull{overflow-x:auto;padding-bottom:10px}
 .gkr>li{min-width:0;box-sizing:border-box}.gkra{flex:0 0 446px;max-width:100%;display:flex;overflow:hidden;border-radius:var(--d-hjorne)}.gkra:focus-visible{outline-offset:-2px}.gkra>.gqk{flex:0 0 446px;max-width:100vw}.gkra .gqe,.gkre{min-height:137px}.gkra .gqe{min-height:137px}
 .gkrs{flex:1 1 0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card)}.gkr.rull .gkrs{flex:0 0 var(--gkrb)}.gkrs:has(>.gkrk:hover){border-color:var(--d-valgt);box-shadow:0 0 0 1px var(--d-valgt)}
 #view .gkrk{display:block;flex:none;width:100%;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:center}.gkrk:focus-visible{outline-offset:-3px}
