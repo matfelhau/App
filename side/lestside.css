@@ -31,3 +31,7 @@ dialog:has(.lsq){width:min(660px,94vw);padding:26px 30px}.lsq{outline:0;gap:16px
 .knsfr{grid-template-columns:44px minmax(90px,1fr) minmax(0,calc(var(--k)*150px)) auto auto auto}.knsfr>.bt:not(.ikon){height:32px;padding:0 12px}
 .knsut{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:6px 14px 6px 10px;background:var(--fill)}.knsut:not(:first-child){border-top:1px solid var(--line)}.knsut b{display:block;font-weight:500}.knsut .m{display:block;font-size:13.5px}.knsut .knsfi{filter:grayscale(1);opacity:.6}.knsut .bt{background:var(--card);height:34px}
 @media(max-width:700px){.knsfr{grid-template-columns:44px minmax(0,1fr) auto auto auto;gap:8px 10px}}
+/* Navnet på en achievement er lengre enn et tall, så knappene går over flere linjer. */
+.knsna .knsv{flex-wrap:wrap}.knsna .knsv .bt:not(.ikon){flex:none;width:auto;max-width:100%;height:auto;min-height:32px;padding:5px 12px;white-space:normal;text-align:left}.knsna .knsn b{white-space:normal;overflow-wrap:anywhere}
+.lsqv.lsqna{grid-auto-flow:row}.lsqna .bt{height:auto;min-height:48px;padding:10px 14px;font-size:17px;white-space:normal}
+.klvna{flex-wrap:wrap;grid-column:1/-1}.klvna .bt{height:auto;min-height:36px;padding-block:6px;white-space:normal;text-align:left}
