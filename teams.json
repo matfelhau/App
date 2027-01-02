@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:44:52Z",
+ "updated": "2027-01-02T03:49:29Z",
  "teams": [
   {
    "id": "development",
@@ -663,10 +663,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Building six chosen improvements for Music and the world passport",
-   "updated": "2027-01-02T02:40:02Z",
+   "status": "waiting",
+   "doing": "The song queue button waits for testing",
+   "updated": "2027-01-02T03:49:28Z",
    "log": [
+    [
+     "working",
+     "Building six chosen improvements for Music and the world passport",
+     "2027-01-02T02:40:02Z"
+    ],
     [
      "working",
      "Testing Music, dictation and Cards on Windows, and fixing small faults",
@@ -711,11 +716,6 @@
      "working",
      "Fixing small things in Achievements and artist pages",
      "2027-01-01T21:26:59Z"
-    ],
-    [
-     "working",
-     "Testing Music, Arcade, Milestones and Achievements fixes together",
-     "2027-01-01T20:51:17Z"
     ]
    ]
   },
