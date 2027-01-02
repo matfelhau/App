@@ -9,8 +9,10 @@ const spsKart=()=>{if(spsK)return spsK;const K=new Map,H=new Map;for(const[l,n]o
 const spsNavn=n=>{const K=spsKart(),l=likt(String(n));if(!l||nettSp(n))return n;let t=K.get(l);if(!t){const b=String(n).replace(/[\s_-]+(?:game|games|client|global|launcher game|pc)$/i,'');if(b!==n)t=K.get(likt(b))}return t&&likt(t)!==l?t:n};
 // Det du selv har slått sammen, går foran.
 const spsFelles=n=>{const s=sammeSom(n);return s!==n?s:spsNavn(n)};
-// Navnet tiden føres på. Er spillet målt før med samme bokstaver («The Sims™ 4»), fortsetter det der.
-const spsMaalt=n=>{if(has(store.apps,n)||has(store.samme||{},n))return n;const t=spsNavn(n);if(has(store.apps,t))return t;const l=likt(t);return l&&Object.keys(store.apps).find(k=>store.apps[k]?.c==='Spill'&&likt(k)===l)||t};
+// Likt for alle navnene til det samme spillet. Huskes, for listen i Library spør om hvert navn for hver tegning.
+const spsM=new Map,spsNok=n=>{let l=spsM.get(n);if(l===undefined){l=likt(spsNavn(n));if(spsM.size>5e3)spsM.clear();spsM.set(n,l)}return l};
+// Navnet tiden føres på. Er spillet målt før under et av de andre navnene («The Sims™ 4»), fortsetter det der.
+const spsMaalt=n=>{if(has(store.apps,n)||has(store.samme||{},n))return n;const t=spsNavn(n);if(has(store.apps,t))return t;const l=likt(t);return l&&Object.keys(store.apps).find(k=>store.apps[k]?.c==='Spill'&&spsNok(k)===l)||t};
 // Mappen over et spill laget med Unreal heter ofte bare «Windows» eller «p1». Da er det mappen til selve spillet som har navnet.
 const SPSSVAK=/^(?:windows(?:noeditor|client)?|win(?:32|64)?|builds?|dist|release|shipping|output|p?\d{1,2}|v?\d+(?:[._-]\d+)+)$/i,spsMappe=(a,b)=>SPSSVAK.test(a)&&b&&!SPSSVAK.test(b)&&!/^(?:game|client|project|engine)$/i.test(b)?b:a;
 // Det samme når spillet ikke er laget med Unreal: den nærmeste mappen over som har et ordentlig navn. Spill i mappene til butikkene har alltid det.
@@ -18,9 +20,8 @@ const spsSti=(n,p)=>{if(!SPSSVAK.test(n)||!p||FOLD.test(p))return n;const M=p.sp
 // Det som alt er lagret på to navn, blir ett når MAYA lastes. Alt følger med (slaaInn i sammen.js), og ingenting telles to ganger. Svarer med parene som ble slått sammen.
 function spsRydd(){
   if(!loaded||demo)return[];const A=store.apps,ut=[],sp=n=>A[n]?.c==='Spill'&&!nettSp(n),inn=(g,n,husk)=>{slaaInn(store,{m:g,n:g,k:[],b:g},n,husk);ut.push([g,n])};
-  const vekt=n=>(has(store.foer||{},n)?4:0)+(bidAv(n).length?2:0)+(A[n].u||A[n].navn?1:0);
-  for(const g of Object.keys(A))if(sp(g)&&!has(store.samme||{},g)){const t=spsNavn(g);if(t!==g){const n=Object.keys(A).find(k=>k!==g&&sp(k)&&likt(k)===likt(t))||t;if(!has(A,n)||sp(n))inn(g,n,true)}}
-  const L=new Map;for(const g of Object.keys(A))if(sp(g)){const l=likt(g),f=L.get(l);if(!l||f===undefined){L.set(l,g);continue}const[a,b]=vekt(g)>vekt(f)?[f,g]:[g,f];inn(a,b,true);L.set(l,b)}
+  const vekt=n=>(has(store.foer||{},n)?8:0)+(bidAv(n).length?4:0)+(spsNavn(n)===n?2:0)+(A[n].u||A[n].navn?1:0),L=new Map;
+  for(const g of Object.keys(A))if(sp(g)){const l=spsNok(g),f=L.get(l);if(!l||f===undefined){L.set(l,g);continue}const[a,b]=vekt(g)>vekt(f)?[f,g]:[g,f];inn(a,b,true);L.set(l,b)}
   // Et hjelpevindu i mappen til spillet, som innloggingen til Endfield, er ikke et eget spill.
   const mappe=n=>String(A[n]?.p||'').toLowerCase().replace(/\\[^\\]*$/,''),fil=n=>String(A[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
   for(const g of Object.keys(A))if(sp(g)&&!A[g].u&&A[g].p&&fil(g)&&FORAN.test(fil(g))&&likt(g)===likt(fil(g))){const n=Object.keys(A).find(k=>k!==g&&sp(k)&&mappe(k)===mappe(g)&&!FORAN.test(fil(k)));if(n)inn(g,n,false)}
