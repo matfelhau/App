@@ -59,14 +59,17 @@ module.exports=d=>{
   const SEND=['Send it','Don’t send it'],sendes=e=>`Send this task to ${NAVN[e.id[0]]}?`,fraSky=e=>e.sky?{T:e.navn,full:e.tekst,raad:e.raad,grunn:e.grunn}:{};
   // Hvorfor du spørres: det sjefen selv sa at oppgaven rører ved.
   const KAN={money:'It can cost money.',deleting:'It can delete something.',sending:'It can send something out of this PC.',plan:'It can change the plan.',annet:'It may be something you should choose yourself.'};
+  // Oppgaver som er på vei, men ikke talt ennå. To prosjekter kan ellers ta den samme siste plassen.
+  const PLASS={c:0,x:0};
   async function driv(p){
-    if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
+    if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;let holdt='';const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
       if(d.spiller())return igjen(p);if(!erMappe(p.mappe)){p.grunn='flyttet';return igjen(p,4*vent)}const e=p.V[0];
       if(e.s==='oppgave'){
         const k=e.id[0];if(e.sky&&!d.sky.gyldig(e.sky)){p.V.shift();return igjen(p,50)}if(!await harKvote(p,k)||!ok()||p.V[0]!==e){if(e.sky&&p.grunn)d.sky.venter(e.sky,p.grunn).catch(()=>{});return}if(d.spiller())return igjen(p);
         if(e.sky&&e.spor&&!e.ja){p.V.shift();d.sky.venter(e.sky,'person').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,'',{ja:true}),{...fraSky(e),hv:KAN[e.rorer]||KAN.annet})}
         // Et annet prosjekt kan ha gitt den siste oppgaven imens.
-        if(!e.ja&&teller()[k]>=W[k].d){p.V.shift();if(e.sky)d.sky.venter(e.sky,'grense').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,fullt(k)+'\n'+e.tekst,{ja:true}),{full:e.tekst,...fraSky(e),hv:fullt(k)})}
+        if(!e.ja&&teller()[k]+PLASS[k]>=W[k].d){/* Er en annen på vei med den siste plassen, ventes det på den. Går den ikke, er plassen ledig igjen. */if(teller()[k]<W[k].d)return igjen(p);p.V.shift();if(e.sky)d.sky.venter(e.sky,'grense').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,fullt(k)+'\n'+e.tekst,{ja:true}),{full:e.tekst,...fraSky(e),hv:fullt(k)})}
+        PLASS[k]++;holdt=k;
         // Prosjektet kopieres i git før hver oppgave, så alt kan hentes tilbake. Går det ikke, sendes ikke oppgaven før du har sagt ja til det.
         // En oppgave fra skyen til Codex kan bare skrive i sin egen mappe, hentet fra GitHub, og den sikres i skysjef.js. Da trengs ingen kopi av mappen din (Mathias sa ja 1.1.2027 kl. 19.50 UTC).
         if(d.kopi!==undefined&&!(e.sky&&k==='x')&&!e.utenKopi&&!(Date.now()-e.kopiT<6e4)){let f='';try{if(!d.kopi)throw Error('feil');const k=await d.kopi.kopier(p.mappe),M=k.U.filter(u=>!['lages','lenke'].includes(u[1])).map(u=>u[0]),s=JSON.stringify(M);e.kopiT=Date.now();
@@ -82,7 +85,7 @@ module.exports=d=>{
       p.naa=e;const t=teksten(p,e,x);let st;if(p.id)st=await A.igjen(p.id,t);else{const r=await A.ny(p.k,p.mappe,t,true);st=r.st;if(r.id){if(p.gen!==g){A.stopp(r.id);return}p.id=r.id;p.G=[...p.G.slice(-19),r.id]}}if(p.gen!==g)return;
       if(st==='sender'){skjedd(p,'ser',e.id);if(TIDLIG.delete(p.id))svarte(p,'ferdig')}
       else{p.naa=null;p.V.unshift(e);if(st==='borte'||st==='flyttet'){p.id='';igjen(p)}else{p.grunn=st==='uten'?'uten':st==='opptatt'||st==='spill'||st==='jobber'?'':'feil';igjen(p,4*vent)}lagre()}
-    }catch{if(ok()){if(p.naa){p.V.unshift(p.naa);p.naa=null}p.grunn='feil';igjen(p,4*vent)}}finally{p.driver=false}
+    }catch{if(ok()){if(p.naa){p.V.unshift(p.naa);p.naa=null}p.grunn='feil';igjen(p,4*vent)}}finally{if(holdt)PLASS[holdt]--;p.driver=false}
   }
   const KOPIFEIL={utengit:'Git isn’t installed on this PC',plass:'the disk is almost full',stor:'the project is too big'};
   // Kopiene av prosjektet. Siden sender bare navnet på prosjektet og nummeret på kopien, aldri en mappe.
