@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:34:22Z",
+ "updated": "2027-01-02T06:36:49Z",
  "teams": [
   {
    "id": "development",
@@ -152,10 +152,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the final package of the next big update on Windows",
-   "updated": "2027-01-02T06:19:10Z",
-   "next": "Starting a chat later, from the AI page",
+   "doing": "Reading new game page, search and screenshot tools",
+   "updated": "2027-01-02T06:36:48Z",
+   "next": "The final package of the next big update",
    "log": [
+    [
+     "working",
+     "Testing the final package of the next big update on Windows",
+     "2027-01-02T06:19:10Z"
+    ],
     [
      "working",
      "Testing the alert levels, undo list and bug reports",
@@ -200,11 +205,6 @@
      "working",
      "Looking for bugs across all pages",
      "2027-01-02T01:29:36Z"
-    ],
-    [
-     "working",
-     "Testing music changes for the next big update",
-     "2027-01-02T01:14:17Z"
     ]
    ]
   },
