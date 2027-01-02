@@ -153,7 +153,7 @@ while($true){ $i++;
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>rammeSett(m),()=>nsSett(m),()=>seen(m),()=>aabMaal(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
-    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),()=>nypHent(),()=>ljsSend(),
+    ()=>{if(loaded&&!demo){bossSjekk()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),()=>nypHent(),()=>ljsSend(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>drnMaal(m),()=>roMaling());
 }
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.

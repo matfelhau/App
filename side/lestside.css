@@ -40,3 +40,7 @@ dialog:has(.lsad){width:min(870px,94vw);padding:26px 28px}.lsad{outline:0}.lsal{
 .lsnaa>.knsk{grid-template-columns:154px minmax(0,1fr) auto}.lsnaa .knsu i{border-width:2px}.knsny{padding:3px 9px;border-radius:4px;background:color-mix(in srgb,var(--bl) 14%,transparent);color:var(--bl);font-size:13px;font-weight:500}.lsnaa>p{grid-column:1/-1;min-height:60px;margin:0}
 /* Fire knapper ved tittelen: de går under den når vinduet er smalt */
 @media(min-width:601px) and (max-width:1330px){#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x){flex-wrap:wrap;gap:0 10px;padding-bottom:14px}#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x)>.ctl{margin-left:0}}
+/* Navnet på en achievement er lengre enn et tall, så knappene går over flere linjer. */
+.knsna .knsv{flex-wrap:wrap}.knsna .knsv .bt:not(.ikon){flex:none;width:auto;max-width:100%;height:auto;min-height:32px;padding:5px 12px;white-space:normal;text-align:left}.knsna .knsn b{white-space:normal;overflow-wrap:anywhere}
+.lsqv.lsqna{grid-auto-flow:row}.lsqna .bt{height:auto;min-height:48px;padding:10px 14px;font-size:17px;white-space:normal}
+.klvna{flex-wrap:wrap;grid-column:1/-1}.klvna .bt{height:auto;min-height:36px;padding-block:6px;white-space:normal;text-align:left}

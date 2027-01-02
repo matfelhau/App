@@ -37,8 +37,8 @@ function loAndre(i,k,T=Infinity){
 /* ---------- Siden ---------- */
 // Som utbTall, men rask nok til mange søyler.
 const loTall=c=>c<100?c.toFixed(1):mtal(c);
-// Søyler delt i farger, for dagene i Pay og ukene i Company. S er [{l: teksten under, b: tallet over, tip, D: [[verdi, farge]] nedenfra}], Y er toppen, og st er avstanden mellom strekene bak, 0 for ingen.
-const gmSoyler=(S,Y,st=0)=>`<div class="gsoy${st?' gsoa':''}${S.length>12?' gsot':''}">${st?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/Y*100)}%"><em>${i*st<1e4?nf(i*st,st<1?1:0):mtal(i*st)}</em></div>`).join(''):''}${S.map(s=>`<div class="gsok"${s.tip?` data-tip="${esc(s.tip)}"`:''}>${s.b?`<b>${s.b}</b>`:''}${s.D.filter(([v])=>v/Y>.004).reverse().map(([v,f])=>`<i style="height:${nf2(v/Y*100)}%;background:${f}"></i>`).join('')}${s.l?`<s>${s.l}</s>`:''}</div>`).join('')}</div>`;
+// Søyler delt i farger, for dagene i Pay og ukene i Company. S er [{l: teksten under, b: tallet over, tip, D: [[verdi, farge]] nedenfra}], Y er toppen, st er avstanden mellom strekene bak, 0 for ingen, og ord er enheten etter hele tall på dem.
+const gmSoyler=(S,Y,st=0,ord='')=>`<div class="gsoy${st?' gsoa':''}${S.length>12?' gsot':''}">${st?Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${nf2(i*st/Y*100)}%"><em>${ord?nf(i*st)+ord:i*st<1e4?nf(i*st,st<1?1:0):mtal(i*st)}</em></div>`).join(''):''}${S.map(s=>`<div class="gsok"${s.tip?` data-tip="${esc(s.tip)}"`:''}>${s.b?`<b>${s.b}</b>`:''}${s.D.filter(([v])=>v/Y>.004).reverse().map(([v,f])=>`<i style="height:${nf2(v/Y*100)}%;background:${f}"></i>`).join('')}${s.l?`<s>${s.l}</s>`:''}</div>`).join('')}</div>`;
 // Denne uken, det hver ting har gitt, og hva alle tjente.
 function loSide(K){
   const mon=mandag(Date.now()),u=store.mynt?.u?.[mon],D=Array.from({length:7},(_,j)=>pluss(mon,j)).filter(k=>loPaa(k)&&until(k)<=0);if(!(u?.b>0)||!D.length)return tomSide('coins','Your first pay comes tomorrow','','');

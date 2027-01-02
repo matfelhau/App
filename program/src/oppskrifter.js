@@ -54,7 +54,11 @@ module.exports=({battlepass})=>{
     // Nedtellingen i spillet 01.01.2027 gikk ut 20.00 UTC, og uken sluttet mandag 20.00 UTC.
     {re:/(?:^|\W)nikke(?:\W|$)/i,navn:'NIKKE',les:[{felt:'daglig',fullt:true,ny:72e6,fra:'sider'}]},
     // Seks minutter per poeng har to enige kilder (Research 01.01.2027), og 240 står i spillet.
-    {re:/star\s*savior/i,navn:'StarSavior',les:[{felt:'energi',min:6,fri:true,ny:684e5,fra:'sider'}]}];
+    {re:/star\s*savior/i,navn:'StarSavior',les:[{felt:'energi',min:6,fri:true,ny:684e5,fra:'sider'}]},
+    // Blue Archive: seks minutter per AP har to kilder (2.1.2027). Farten i Girls' Frontline 2 har kildene forskjellige tall for, så der samles energien uten å regne videre.
+    {re:/^\W*blue\s*archive/i,navn:'Blue Archive',les:[{felt:'energi',min:6,fri:true,ny:684e5,fra:'sider'}]},
+    {re:/^\W*stella\s*sora/i,navn:'Stella Sora',les:[{felt:'energi',min:6,fri:true,ny:72e6,fra:'sider'}]},
+    {re:/girls\W*frontline\s*2|gf2[\s_]*exilium/i,navn:'Girls’ Frontline 2: Exilium',les:[{felt:'daglig',fullt:true,ny:324e5,fra:'sider'}]}];
   // Når en ny dag begynner, i millisekunder etter midnatt UTC. Genshin og Star Rail: 04 på serveren i Europa, som er 03 UTC hele året. Neverness to Everness: 05 på den samme serverklokken, 04 UTC hele året.
   const nyDag=o=>o.ny??108e5;
   // Står siden fremme når dagen skifter, hører tallet til dagen det først sto der. Svarer med det siste øyeblikket i den dagen, om kl er senere.

@@ -86,5 +86,18 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     if(!btLager){btLager={};try{const o=JSON.parse(fs.readFileSync(BTFIL,'utf8'));if(erO(o))btLager=o}catch{}}const g=Object.hasOwn(btLager,k)?btLager[k]:null;if(g&&btOk(g.x)&&Math.abs(Date.now()-g.kl)<30*864e5)return JSON.stringify(g.x);
     let x;try{x=await BT[m[1]](m[2])}catch(e){if(g&&btOk(g.x))return JSON.stringify(g.x);if(!/\b404\b/.test(String(e?.message)))throw e}if(!btOk(x)||!x.t.some(Boolean))return'';
     btLager[k]={kl:Date.now(),x};try{fs.writeFileSync(BTFIL+'.ny',JSON.stringify(btLager));fs.renameSync(BTFIL+'.ny',BTFIL)}catch{}return JSON.stringify(x)};
-  return{srnavn,LES:{'byggtekst:':byggtekst,'typeikon:':typeikon,'srnye:':srnye,'bdnavn:':()=>JSON.stringify(bdRens(bdLest().N)),'bdnye:':bdnye,'bdbilde:':bdbilde}};
+  // Hvilke substats som er gode for hver karakter (st-godesub og st-godegen, 2.1.2027): halvparten av full vekt eller mer. Filene hentes til PC-en én gang i uka og ligger aldri i MAYA.
+  // Star Rail: {id: [egenskaper]}, fra StarRailScore. Genshin: {navn: [egenskaper]}, fra miao-plugin (MIT, Copyright (c) 2023 Yoimiya). Den er kode, så tallene leses med et mønster, og den kjøres aldri. De kinesiske navnene kobles til de engelske med genshin-db.
+  const GODSR=Object.entries({BreakDamageAddedRatioBase:'Break Effect',SpeedDelta:'SPD',AttackAddedRatio:'ATK',CriticalChanceBase:'CRIT Rate',CriticalDamageBase:'CRIT DMG',HPAddedRatio:'HP',DefenceAddedRatio:'DEF',StatusProbabilityBase:'Effect Hit Rate',StatusResistanceBase:'Effect RES'}),GODGI=Object.entries({hp:'HP',cpct:'CRIT Rate',cdmg:'CRIT DMG',recharge:'Energy Recharge',atk:'ATK',def:'DEF',mastery:'Elemental Mastery'});
+  const godOk=o=>erO(o)&&Object.keys(o).length>40&&Object.values(o).every(L=>Array.isArray(L)&&L.every(x=>typeof x==='string')),gjson=async p=>JSON.parse((await bufr(p)).toString('utf8'));
+  const GODE={
+    sr:async()=>{const S=await gjson('/Mar-7th/StarRailScore/master/score.json');if(!erO(S))throw Error('NETT: svar');return Object.fromEntries(Object.entries(S).filter(([id,x])=>/^\d{4}$/.test(id)&&erO(x?.weight)).map(([id,x])=>[id,GODSR.filter(([k])=>x.weight[k]>=.5).map(k=>k[1])]))},
+    gi:async()=>{const DB='/theBowja/genshin-db/main/src/data/index/',[t,C,E]=await Promise.all([bufr('/yoimiya-kokomi/miao-plugin/master/resources/meta-gs/artifact/artis-mark.js').then(b=>b.toString('utf8')),gjson(DB+'ChineseSimplified/characters.json'),gjson(DB+'English/characters.json')]),navn=new Map(Object.entries(E?.names||{}).map(([n,f])=>[f,n])),ut={};
+      for(const m of t.matchAll(/^\s*['"]?([\u4e00-\u9fff·]{1,12})['"]?\s*:\s*\{([^{}]{20,300})\}/gm)){const n=m[1]==='旅行者'?'Traveler':navn.get(C?.names?.[m[1]]);if(!n)continue;const v=Object.fromEntries([...m[2].matchAll(/([a-z]+)\s*:\s*(\d{1,3})/g)].map(x=>[x[1],+x[2]]));ut[n]=GODGI.filter(([k])=>v[k]>=50).map(k=>k[1])}return ut}};
+  const godestats=async s=>{if(!Object.hasOwn(GODE,s))throw Error('EINVAL: game');const F=path.join(DIR,`godestats-${s}.json`);let g={};try{const o=JSON.parse(fs.readFileSync(F,'utf8'));if(erO(o)&&godOk(o.G))g=o}catch{}
+    if(g.G&&Math.abs(Date.now()-g.t)<6048e5)return JSON.stringify(g.G);let G;try{G=await GODE[s]();if(!godOk(G))throw Error('NETT: svar');
+      // Har den nye færre karakterer, er noe galt med den, og den gamle blir stående.
+      if(g.G&&Object.keys(G).length<Object.keys(g.G).length)G=g.G}catch(e){if(g.G)return JSON.stringify(g.G);throw e}
+    fs.writeFileSync(F+'.ny',JSON.stringify({t:Date.now(),G}));fs.renameSync(F+'.ny',F);return JSON.stringify(G)};
+  return{srnavn,LES:{'godestats:':godestats,'byggtekst:':byggtekst,'typeikon:':typeikon,'srnye:':srnye,'bdnavn:':()=>JSON.stringify(bdRens(bdLest().N)),'bdnye:':bdnye,'bdbilde:':bdbilde}};
 };

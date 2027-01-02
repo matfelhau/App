@@ -121,7 +121,9 @@ assert.ok(brytere,'Finner ikke bryterne for opptak');
 for(const k of brytere[1].split('|').filter(x=>/^\w+$/.test(x)))
   prøv({opptak:{...opptak,[k]:k!=='les'}});
 // Det som settes rett i oqSett({navn: …}), for eksempel «Gachas in full». Et nytt navn må stå i renskOpptak.
-const oqKjent=new Set('paa les sek tast bildetast okttast kval kamsted kamstr plass kampos disk kam ute spill psek pkval utatt'.split(' '));
+const oqKjent=new Set('paa les sek tast bildetast okttast kval kamsted kamstr plass kampos disk kam ute spill psek pkval utatt rydd v'.split(' '));
+// Ryddingen etter lesing er et objekt: {paa, v}, og v er det som beholdes.
+for(const paa of [false,true])for(const v of ['k','kp','kpd','r'])prøv({opptak:{...opptak,rydd:{paa,v}}});
 for(const f of Object.values(kilde))for(const [,o] of f.matchAll(/\boqSett\(\{([^}]*)\}/g))for(const [,k] of o.matchAll(/(?:^|,)(\w+):/g))
   if(!oqKjent.has(k))prøv({opptak:{...opptak,[k]:true}});
 prøv({opptak:{paa:false,les:false,kam:'Test',kampos:[0.2,0.4,0.3],disk:'D:',ute:[navn]}});
@@ -134,7 +136,7 @@ for(const status of id(m.TESTAT))for(const orden of id(m.TEORD))for(const dager 
 const fil='spillbilde-test.txt',dato='2027-01',bilde=[50,50,1],nå=Klokke.now();
 const øvrige={
   links:[{n:navn,id:'a',g:'',u:'app:alfa'}],apps:{Alfa:{c:'Annet',navn:'Test'}},
-  aibort:{test:nå},aisam:{test:'prosjekt'},aislett:{x:nå},aiforav:1,
+  aibort:{test:nå},aisakc:{'me/town#31':['c0123456789ab']},aisam:{test:'prosjekt'},aislett:{x:nå},aiforav:1,
   soner:[[0,'UTC']],aiunder:{x123456abcdef:''},aifor:{til:dag,d:{}},
   aipause:{x123456abcdef:nå},aivekk:{x123456abcdef:nå},aisett:{x123456abcdef:nå},
   rad:[null,navn],oktrute:[navn],lestVenter:['alt'],gpunaa:[nå,12,5,'abc'],
