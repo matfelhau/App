@@ -32,7 +32,7 @@ function opnTall(x){
 }
 function opnInnhold(x){
   const S=opnSanger(x),K=opnKlipp(x),P=eoPrest(x),B=own?eoBilder(x):[],flere=(n,vist)=>n>vist?`<span class="m">${nf(n)} in all</span>`:'';
-  return`<div class="bpt">${opnTall(x).map(([v,t,s])=>`<div><b${s?` data-siltall="${s}"`:''}>${v}</b><span class="m">${t}</span></div>`).join('')}</div><div class="bpg opnd"><h3>${pagar(x)?`${klok(x.s)} to now`:tidFelt(x,true)}</h3>${opnLinje(x,K)}</div>`+opnKlDel(x,K)
+  return`<div class="bpt">${opnTall(x).map(([v,t,s])=>`<div><b${s?` data-siltall="${s}"`:''}>${v}</b><span class="m">${t}</span></div>`).join('')}</div>${aabDelen(x)||`<div class="bpg opnd"><h3>${pagar(x)?`${klok(x.s)} to now`:tidFelt(x,true)}</h3>${opnLinje(x,K)}</div>`}`+opnKlDel(x,K)
     +(S.length?`<div class="bpg opnd"><h3>Songs${flere(S.length,3)}</h3>${S.slice(0,3).map(s=>`<a class="opnr" href="${artAdr(s.a)}" data-artist="${esc(s.a)}">${s.al?omsl(s.a,s.al,'app'):artBolge(sjNokkel(s.a),'app')}<span class="el" title="${esc(s.t)}">${esc(s.t)}</span><span class="m">${fl(s.n,'play')}</span></a>`).join('')}</div>`:'')
     +(P.length?`<div class="bpg opnd"><h3>Achievements${flere(P.length,3)}</h3>${P.slice(0,3).map(o=>`<div class="opnr">${prIkon(o)}<span class="el" title="${esc(o.n)}">${esc(o.n)}</span><span class="m">${klok(o.t)}</span></div>`).join('')}</div>`:'')
     +(B.length?`<div class="bpg opnd"><h3>Screenshots${flere(B.length,4)}</h3><div class="opnb">${B.slice(0,4).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="Open the picture from ${klok(b.t)}"><i>${ic('image')}</i></button>`).join('')}</div></div>`:'');

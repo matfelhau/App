@@ -34,7 +34,10 @@ const delAv=(x,a,b)=>x.s>=a&&x.e<=b?x.m:x.m*aktiv(x,Math.max(a,x.s),Math.min(b,x
 const pagar=x=>playing()?.n===x.n&&Date.now()-x.e<GAP&&store.sess.findLast(y=>y.s<=Date.now()&&y.n===x.n)===x;
 function rettSlutt(x,t){
   const k=lesKlokke(t);if(!k)return'Write the time like 21:30.';const e=inniOkta(x,k);if(e===x.e)return'';
-  if(!e)return`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;
+  return e?rettTil(x,e):`Choose a time between ${klok(x.s)} and ${klok(x.e)}. You can take time away, but not add any.`;
+}
+// Setter slutten til et tidspunkt inne i økta. Svaret er '' når det gikk, ellers hvorfor ikke.
+function rettTil(x,e){
   const før=x.e,b=x.b,m=x.m*aktiv(x,e,før)/Math.max(1,aktiv(x,x.s,før));if(x.m-m<1)return'Less than a minute would be left. Delete the session instead.';
   const gml={e:før,m:x.m,...(Array.isArray(b)?{b}:{}),...(x.mu?{mu:x.mu}:{})},M=endrMu(x),R=trekk(x.n,e,før,m,b);x.e=e;x.m-=m;if(Array.isArray(b))x.b=b.filter(p=>p[0]<e).map(([p,q])=>[p,Math.min(q,e)]);
   const mu=x.mu;if(mu){x.mu=moRaa(x).filter(p=>p[1]*1e3<e).flat();if(!x.mu.length)delete x.mu}
