@@ -30,9 +30,9 @@ function minnedisk(){
     a.deepEqual((await hent(x)).d,før);a.deepEqual((await hent(y)).d,før);
     sett(etter);borte=true;await Promise.all([a.rejects(lag(A),/ENODEV/),lag(B)]);borte=false;
     a.deepEqual((await hent(x)).d,før);a.deepEqual((await hent(y)).d,etter);
-    await a.rejects(hent(x+'.tmp'),/KOPI: skadet/);
+    const halv=[...F.keys()].filter(f=>path.dirname(f)===A&&f!==x);a.equal(halv.length,1);/* Hver kopi har sin egen arbeidsfil. */await a.rejects(hent(halv[0]),/KOPI: (skadet|ukjent)/);
     // Sted A kommer tilbake. Forrige hele kopi skal fortsatt kunne leses.
-    const gammel=await hent(x);await lag(A);a.ok(!F.has(x+'.tmp'));a.deepEqual((await hent(x)).d,etter);
+    const gammel=await hent(x);await lag(A);a.ok(!F.has(halv[0]));a.deepEqual((await hent(x)).d,etter);
     F.set(x,JSON.stringify({...før,utg:'0.001.0'}));const eldre=await hent(x);
     F.set(x,JSON.stringify({...før,utg:'99.999.0'}));const nyere=await hent(x);
     return {gammel,eldre,nyere}
