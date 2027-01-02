@@ -40,7 +40,8 @@ async function olnHent(bare){
     }
     if(!i)return;
     for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));
-    if(!bare&&i>=L.length&&M.size)o.t=nå;save();
+    // Kom det nye spill mens prisene ble hentet, hentes de ved neste minutt, og ikke om seks timer.
+    if(!bare&&i>=L.length&&M.size){if(olnL().every(x=>!olnMed(x)||L.includes(x.s)))o.t=nå;else olnProvd=0}save();
     // Et raskt svar kan komme før Enter er sluppet. Vis den nye prisen uten å avbryte neste søk.
     if(bare&&page==='wishlist'&&!olnQ&&!$('dlg').open)draw();else soft()
   }
@@ -59,11 +60,15 @@ setInterval(()=>olnHent(),6e4);
 // Spill som ikke er ute, står etter dato bak de andre, og de uten dato til slutt. Har de rabatt eller pris, står de der den sier.
 const OLNABC=new Intl.Collator('en'),olnUteNaar=x=>x.k?olnNaar(x.d)==='No date yet'?1e6:until(spenn(x.d)[1]):-1e6,olnListe=()=>(demo?OLNPROVE():olnVises()).map(x=>{const r=olnRab(x),p=olnPris(x);return[x,visX(x),olnSort==='rab'?-r:olnSort==='pris'?p??1e9:0,olnSort==='rab'&&!r||olnSort==='pris'&&p===null?olnUteNaar(x):0]}).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||OLNABC.compare(a[1],b[1])).map(r=>r[0]);
 // Trappen går fra den første dagen MAYA så prisen, høyst et år tilbake, og til i dag.
+// Lavere enn alle prisene MAYA har sett før. Sies først når prisen er fulgt i tretti dager og har endret seg minst én gang før, så det aldri bare er den første rabatten.
+function olnLavest(x){
+  const p=olnPris(x),H=x.h.filter(r=>r[0]<=key(Date.now()));if(!(p>0)||!H.length||H[0][0]>key(dayAt(30)))return false;let i=H.length;while(i&&H[i-1][1]===p)i--;
+  const F=H.slice(0,i).map(r=>r[1]);return F.length>1&&F.some(v=>v!==F[0])&&F.every(v=>v>p)}
 function olnGraf(x){
   const i=key(Date.now()),fra=key(dayAt(365)),alle=x.h.filter(r=>r[0]<=i),før=alle.findLast(r=>r[0]<fra),H=[...(før?[[fra,før[1]]]:[]),...alle.filter(r=>r[0]>=fra)],a=H[0]?.[0];if(!a||a===i)return'<span class="olngr"></span>';
   const nå=olnPris(x)??H.at(-1)[1],V=[...H.map(r=>r[1]),nå],m=Math.max(...V)*1.03||1,mi=Math.min(...V)*.85,T=from(a),dl=from(i)-T,X=d=>((from(d)-T)/dl*162).toFixed(1),y=v=>(40-(v-mi)/(m-mi)*36).toFixed(1),lav=Math.min(...V),ld=H.findLast(r=>r[1]===lav);
   let d=`M0 ${y(H[0][1])}`;for(const[k,v]of H.slice(1))d+=`H${X(k)}V${y(v)}`;d+=`H162${nå===H.at(-1)[1]?'':`V${y(nå)}`}`;const t=lav===Math.max(...V)?`${olnKr(lav)} since ${fmt(from(a),{day:'numeric',month:'long'})}`:`Lowest ${olnKr(lav)}, ${ld?fmt(from(ld[0]),{day:'numeric',month:'long'}):'now'}`;
-  return`<svg class="olngr${olnRab(x)?' ned':''}" viewBox="0 0 170 44" role="img" tabindex="0" data-tip="${esc(t)}"><path d="${d}"/><circle cx="162" cy="${y(nå)}" r="3"/></svg>`;
+  return`<svg class="olngr${olnRab(x)?' ned':''}" viewBox="0 0 170 44" role="img" tabindex="0" data-tip="${esc(t)}"><path d="${d}"/>${olnLavest(x)?`<circle class="olnla1" cx="162" cy="${y(nå)}" r="6"/>`:''}<circle cx="162" cy="${y(nå)}" r="3"/></svg>`;
 }
 function olnBjelle(x){
   const n=esc(visX(x));if(x.g||olnPris(x)===0)return'<span></span>';
@@ -74,7 +79,7 @@ function olnBjelle(x){
 const olnNaar=d=>!d||until(spenn(d)[1])<0&&d.length!==10?'No date yet':erUte({d})?until(d)?`Came out ${slippTekst(d,true)}`:'Out today':`Comes out ${slippTekst(d,true)}`;
 function olnRad(x,har){
   const gf=har(x)?null:gkfPris(x),p=olnPris(x),r=olnRab(x),n=esc(visX(x)),under=har(x)?'In your library':r?x.til?`Until ${olnDag(x.til)}`:'On sale':x.k?olnNaar(x.d):p===null?x.g?'Free to play':'':'Not on sale';
-  return`<li class="oln${gf&&gnNy(gf)?' olnny':''}" data-s="${x.s}"><button class="olnb" data-do="olnapne" data-id="${x.s}" aria-label="Open ${n} on Steam"><i data-olnb="${x.s}"></i><span><b>${n}</b><span class="m">${esc(under)}</span></span></button>${olnGraf(x)}${har(x)?'<span></span>':olnBjelle(x)}<div class="olnp">${r?`<em>-${r}%</em>`:''}${r?`<s>${nf(Math.round(x.f/100))}</s>`:''}${x.g||p!==null?`<strong>${x.g?'Free':olnKr(p)}</strong>`:`<span class="m">${x.k||x.h.length||x.f!==null?'No price yet':olnGang||!store.onsker?.t?'':'No price'}</span>`}${gkfLenke(gf)}</div><button class="bt ikon olnx" data-do="olnbort" data-id="${x.s}" aria-label="Remove ${n}">${ic('x')}</button></li>`;
+  return`<li class="oln${gf&&gnNy(gf)?' olnny':''}" data-s="${x.s}"><button class="olnb" data-do="olnapne" data-id="${x.s}" aria-label="Open ${n} on Steam"><i data-olnb="${x.s}"></i><span><b>${n}</b><span class="m">${esc(under)}</span></span></button>${olnGraf(x)}${har(x)?'<span></span>':olnBjelle(x)}<div class="olnp">${!har(x)&&olnLavest(x)?'<span class="olnla">Lowest yet</span>':''}${r?`<em>-${r}%</em>`:''}${r?`<s>${nf(Math.round(x.f/100))}</s>`:''}${x.g||p!==null?`<strong>${x.g?'Free':olnKr(p)}</strong>`:`<span class="m">${x.k||x.h.length||x.f!==null?'No price yet':olnGang||!store.onsker?.t?'':'No price'}</span>`}${gkfLenke(gf)}</div><button class="bt ikon olnx" data-do="olnbort" data-id="${x.s}" aria-label="Remove ${n}">${ic('x')}</button></li>`;
 }
 // Med «Show all» fylles bare radene nær skjermen. De andre holder plassen sin og fylles når de er på vei inn, så 1000 ønsker er like raske som 40.
 const OLNNAER=900,OLNTOPP=12,OLNH=new Map;let olnKart=new Map,olnHar=()=>false,olnSpor='',olnVer=0,olnFok='',olnSer=null,olnBredde=0;
@@ -125,9 +130,13 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='olnsok'||e.isComposing
 document.addEventListener('pointerdown',e=>{if((olnTid||olnTreff!==null)&&!e.target.closest?.('.olnsok')){olnStopp();olnTegn()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===null&&olnQ.trim().length>1)olnFinn()});
 const olnX=s=>olnL().find(x=>x.s===s);
+// Legger spillet på ønskelisten og henter prisen. Brukes også av Add a game på Up next (kodel.js).
+function olnTa(r){
+  let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
+  save();olnHent(new Set([r.s]));return x;
+}
 function olnLegg(r){
-  if(!r)return;olnTom();let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
-  const f=$('olnsok');if(f)f.value='';save();glBort();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);olnHent(new Set([r.s]));
+  if(!r)return;olnTom();const f=$('olnsok');if(f)f.value='';const x=olnTa(r);glBort();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);
 }
 function olnUnder(s){
   const x=olnX(s);if(!x)return;const p=olnPris(x),maks=Math.floor((x.f||p)/100),V=[...new Set([.7,.5,.3].map(k=>Math.max(1,Math.round((x.f||p)*k/1000)*10)))].filter(v=>v<maks&&v*100<p),n=esc(visX(x));

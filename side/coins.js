@@ -139,7 +139,9 @@ const cnKnapp=()=>{const e=document.querySelector('#main .gmsv');return e&&{e,b:
   cnFor=()=>{const k=cnKnapp();return k&&{t:k.b.textContent,w:k.w}};
 // Svarer om boksene på Your coins skal rulle.
 function cnRull(f){
-  const k=f&&glFersk()&&cnKnapp();if(!k||k.b.textContent===f.t)return false;const w=k.w;
+  const k=f&&glFersk()&&cnKnapp();if(!k)return false;const w=k.w,bredde=()=>Math.abs(w-f.w)>=.5&&glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});
+  // Tegnes siden på nytt mens bredden glir, fortsetter den derfra.
+  if(k.b.textContent===f.t){bredde();return false}
   // Blir tallet kortere eller lengre, glir bredden på knappen like lenge som sifrene ruller, så den ikke hopper.
-  if(glRull(k.b,f.t,k.b.textContent)&&Math.abs(w-f.w)>=.5)glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});return true;
+  if(glRull(k.b,f.t,k.b.textContent))bredde();return true;
 }

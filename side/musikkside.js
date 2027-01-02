@@ -186,9 +186,6 @@ function msOversikt(p,P,F){
     `<div class="r lik">${msSjanger(P)}${msNaar(P)}</div>`;
 }
 const msIPer=p=>msPer==='alt'?`since ${fmt(from(p.f),{day:'numeric',month:'long',year:'numeric'})}`:msPer==='uke'?/week/.test(p.n)?p.n.toLowerCase():esc(p.n):'in '+esc(p.n);
-function msSanger(p,P){
-  const T=msSum(P),V=T.S.slice(0,MSVIS*msAntall);const naa=s=>MUS?.s==='spiller'&&sangNaa(s.a,s.t);sangListe=sangMusNk();return spMed(`<section>${hdr(fl(T.S.length,'song'),'')}${msListe(V.map((s,i)=>`<li class="bred${naa(s)?' lsnaa':''}${spSang===spId(s)?' valgt':''}" data-sipd="${esc(spId(s))}">${lstNr(s,naa(s)?'<span class="snnaa" role="img" aria-label="Playing now"><i></i><i></i><i></i></span>':i+1)}${spBilde(s)}<div>${sangL(s)}<small>${artLenke(s.a)}</small></div><span class="m el mqal">${albL(s.a,s.al)}</span><span>${fl(s.c,'time')}</span><span class="m">${msTid(s.m)}</span></li>`))}${msMer(V.length,T.S.length)}</section>`,V);
-}
 // Andelen hver sjanger har av hver måned, som bånd som følger hverandre.
 function sjBaand(p,P,G,f){
   const L=msPunkter(p,'mnder').filter(x=>x.k>=p.f.slice(0,7));if(L.length<3)return'';const N=G.L.slice(0,7).map(x=>x.g),M=msMnd(P),D=L.map(l=>{const q=M.get(l.k),S=sjAv(q?.A||[],q?.alt||0);return S.kjent?[...N.map(g=>(S.L.find(x=>x.g===g)?.m||0)/S.alt),add(S.L.filter(x=>!N.includes(x.g)).map(x=>x.m))/S.alt,sjVisU(S)?S.ukjent/S.alt:0]:null}),I=D.map((d,i)=>d?i:-1).filter(i=>i>=0);if(I.length<3)return'';
@@ -199,7 +196,8 @@ function msSjangrer(p,P){
   const G=sjSum(P),f=sjFarger();if(G.kjent<60)return`<section>${sjVenter(P)}</section>`;const flere=until(p.b)-until(p.a)>62,navn=msRegn('navn',P,()=>new Map,(M,P)=>{for(const x of P)M.set(x.ar,x.a);return M},msKopi);
   const A=new Map,SM=new Map;if(flere)for(const[m,q]of msMnd(P)){A.set(m,q.alt);for(const[k,v]of q.A){const s=sjFor(k)[0];if(!s)continue;const M=SM.get(s)||new Map;M.set(m,(M.get(m)||0)+v);SM.set(s,M)}}
   const best=g=>{const[m,v]=[...SM.get(g)].map(([m,v])=>[m,v/A.get(m)]).sort((a,b)=>b[1]-a[1])[0];return`Biggest in ${fmt(from(m+'-01'),{month:'long'})}, ${Math.round(v*100)}%`};
-  return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres','')}${msListe(G.L.map(x=>`<li class="sj"><i class="mqp" style="--f:${f(x.g)}"></i><div>${sjKnapp(x.g)}</div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${artBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="m sjb">${flere?best(x.g):fl(x.A.size,'artist')}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.alt)}</span></li>`).concat(sjVisU(G)?`<li class="sj"><i class="mqp" style="--f:${MSUTEN}"></i><div class="m">${SJUTEN}</div><span class="sja"></span><span class="m sjb"></span><span>${msTid(G.ukjent)}</span><span class="mqf m">${msPst(G.ukjent,G.alt)}</span></li>`:[]))}</section>`;
+  const OV=sjSanger(msSum(P).S);
+  return(flere?sjBaand(p,P,G,f):'')+`<section>${hdr('All genres','')}${msListe(G.L.map(x=>`<li class="sj">${sjSpill(x.g)}<i class="mqp" style="--f:${f(x.g)}"></i><div data-tip="${esc(`${sjNavn(x.g)}\n${fl(x.A.size,'artist')}${flere?'\n'+best(x.g):''}`)}">${sjKnapp(x.g)}</div><span class="sja">${rank(x.A).slice(0,2).map(([k])=>`<a href="${artAdr(navn.get(k))}">${artBolge(k)}<span class="el">${esc(navn.get(k))}</span></a>`).join('')}</span><span class="sjb">${sjTopp(OV.get(x.g)?.[0])}</span><span>${msTid(x.m)}</span><span class="mqf m">${msPst(x.m,G.alt)}</span></li>`).concat(sjVisU(G)?`<li class="sj">${lstKan()?'<span class="sjtom"></span>':''}<i class="mqp" style="--f:${MSUTEN}"></i><div class="m">${SJUTEN}</div><span class="sja"></span><span class="m sjb"></span><span>${msTid(G.ukjent)}</span><span class="mqf m">${msPst(G.ukjent,G.alt)}</span></li>`:[]))}</section>`;
 }
 /* ---------- Den første uka ---------- */
 function msForste(P,f){

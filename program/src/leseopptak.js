@@ -3,7 +3,7 @@
 const HENT=[{url:'https://files.pythonhosted.org/packages/95/6b/9867b4316ef83931a631470c9a79145a4f1206866085363b012b7bf58c75/rapidocr-3.10.1-py3-none-any.whl',b:27292350,sum:'2ee479ab844a802aaffb22b8dd3ae05b5a5f73094578cfdd533c16bf8431a31d',fra:'rapidocr/models/',ut:{'PP-OCRv6_det_small.onnx':'090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f','PP-OCRv6_rec_small.onnx':'6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884'}},
   {url:'https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.20.1.tgz',b:20439316,sum:'0a38facf0672dfaaeaf352e8a9f44533732b60b4af93b9dd507fe7c2d2be437b',fra:'package/dist/',ut:{'ort.wasm.min.js':'e66568724f8848e57cc2a56e4bea3a5b86ce3ff81b2da11eac8ed7ab02b27bd4','ort-wasm-simd-threaded.mjs':'745eb7c0ce6f18a6aa521971b2877babc7ffb27eecb58ab3bc6e5ef4692672e8','ort-wasm-simd-threaded.wasm':'207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea'}}];
 // Prosessen får koden sin på stdin, så ingen programfil fra MAYA ligger løst på disken.
-const START="const L=require('readline').createInterface({input:process.stdin});let F=null,k=Promise.resolve();const si=o=>process.stdout.write(JSON.stringify(o)+'\\n');L.on('line',t=>{const o=JSON.parse(t);k=k.then(async()=>{if(!F){const m={exports:{}};new Function('module','require','process',o.kode['leser.js'])(m,require,process);F=await m.exports({ort:require(require('path').join(o.verk,'ort.wasm.min.js')),kode:o.kode,verk:o.verk,si});return}await F[o.gjor](o)}).catch(e=>{si({feil:String(e&&e.message||e).slice(0,300)});process.exit(1)})});L.on('close',()=>process.exit(0))";
+const START="const L=require('readline').createInterface({input:process.stdin});let F=null,k=Promise.resolve();const si=o=>process.stdout.write(JSON.stringify(o)+'\\n');L.on('line',t=>{const o=JSON.parse(t);k=k.then(async()=>{if(!F){const m={exports:{}};new Function('module','require','process',o.kode['leser.js'])(m,require,process);F=await m.exports({ort:require(require('path').join(o.verk,'ort.wasm.min.js')),kode:o.kode,verk:o.verk,si,...(o.traader?{traader:o.traader}:{})});return}await F[o.gjor](o)}).catch(e=>{si({feil:String(e&&e.message||e).slice(0,300)});process.exit(1)})});L.on('close',()=>process.exit(0))";
 module.exports=d=>{
   const{fs,path,DIR,spawn,crypto,opptak}=d,P=fs.promises,O=d.oppskrifter,ROT=path.join(DIR,'opptak'),VERK=d.leseverk||path.join(ROT,'leser'),FUNN=path.join(ROT,'funn'),PROVE=path.join(ROT,'prove'),PROVFIL=path.join(PROVE,'prove.json'),logg=opptak.logg;
   let paa=false,cache=null,verkOk=false;const erId=id=>/^[0-9a-z]{6,24}$/.test(id),fil=(id,del)=>path.join(FUNN,id+(del?'.del':'')+'.json');
@@ -48,11 +48,11 @@ module.exports=d=>{
         for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
     verkOk=true}
   // Kjører leseren på en oppgave. Den får lavest prioritet, og stoppes med en gang køen sier fra.
-  const kjor=(o,stopp,ved)=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
+  const kjor=(o,stopp,ved,traader)=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
     try{require('os').setPriority(c.pid,19)}catch{}const av=()=>c.kill();stopp.addEventListener('abort',av);c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stderr.on('data',b=>feil=(feil+b).slice(-600));
     c.stdout.on('data',t=>{if(stopp.aborted)return;buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L){let m;try{m=JSON.parse(l)}catch{continue}if(m.feil)feil=m.feil;else{try{ved(m)}catch(e){feil=e.message;c.kill();return}if(m.ferdig||'svar'in m){ferdig=true;c.stdin.end()}}}});
     c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'the reader stopped'))});
-    c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK})+'\n'+JSON.stringify(o)+'\n')});
+    c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK,traader})+'\n'+JSON.stringify(o)+'\n')});
 
   const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
@@ -64,7 +64,7 @@ module.exports=d=>{
       const bort=funn().get(x.id)?.bort||[],gamle=(funn().get(x.id)?.e||[]).filter(e=>e.rettet),ved=(g,n)=>g.felt===n.felt&&g.t<=n.til+20&&g.til>=n.t-20,e=[...O.samle(A.R,S.les).filter(n=>!gamle.some(g=>ved(g,n))&&!bort.some(b=>b.v===n.v&&ved(b,n))),...gamle].sort((a,b)=>a.t-b.t),o={v:O.VERSJON,n:x.n,type:x.type,s:x.s,l:x.l,e,...(bort.length?{bort}:{})};
       skrivFunn(x.id,o);funn().set(x.id,o);await P.rm(fil(x.id,1),{force:true});logg(`read ${x.id}: ${e.length} found, ${e.filter(e=>e.sikker).length} certain`);d.si?.();await opptak.rydd()}};
   const KJ=d.kampjobb?.({fs,path,ROT,opptak,KM:d.kamper,SR:d.srnavn,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet});
-  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn,NN:d.ntenavn,kjede:O.kjede}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
+  const KS=d.sidejobb&&d.sider?d.sidejobb({fs,path,ROT,spawn,ledig:d.ledig,opptak,SD:d.sider,klar,kjor,les,skriv,iro,logg,dekket,paa:()=>paa,slettet:id=>funn().get(id)?.slettet,si:d.si,GI:d.ginavn,SN:d.srnavn,NN:d.ntenavn,kjede:O.kjede,lesere:d.lesere}):null,medSider=(id,e)=>[...e,...(KS?.daglig(id)||[])];
   // Når en ny utgave av oppskriftene kommer, leses alle bildene som er rettet før, og treffene telles.
   const bilder=()=>{const o=les(PROVFIL);return Array.isArray(o?.b)?o:{v:0,b:[]}};
   const provJobb={navn:'prove',finn:async()=>{
@@ -118,7 +118,7 @@ module.exports=d=>{
     const M=funn(),L=opptak.liste();hentNokler();
     // Kan én av filene leses, men ikke slettes, røres ingen av dem. Ellers går noen av tallene, mens svaret er at det ikke gikk.
     for(const f of[...[...M].filter(([,o])=>med(o)).map(([id])=>id),...(N?[]:skadet)].flatMap(id=>[fil(id,1),fil(id)]))
-      try{iro(()=>fs.renameSync(f,f))}catch(e){if(e.code!=='ENOENT')throw e}
+      /* Å gi filen sitt eget navn går på Windows selv når en annen bare lar den leses, så den åpnes også for skriving. */try{iro(()=>{fs.closeSync(fs.openSync(f,'r+'));fs.renameSync(f,f)})}catch(e){if(e.code!=='ENOENT')throw e}
     if(!N)for(const id of skadet)if(!M.has(id)&&!L.some(x=>x.id===id)){
       fs.rmSync(fil(id,1),{force:true});fs.rmSync(fil(id),{force:true});skadet.delete(id)
     }
@@ -150,7 +150,7 @@ module.exports=d=>{
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
     ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Midt i hver kamp som er lest i opptaket, i sekunder, de lengste først.
-    kamptider:id=>[...(KJ?.kamper()||[]).filter(k=>k.id===id).map(k=>[k.t+(k.e-k.s)/2e3,k.e-k.s]),...(KS?.ett(id)||[]).filter(e=>e.type==='kamp').map(e=>[e.t-(e.d.sek||0)/2,(e.d.sek||0)*1e3])].filter(x=>x.every(tall)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
+    kamptider:id=>[...(KJ?.kamper()||[]).filter(k=>k.id===id).map(k=>[k.t+(k.e-k.s)/2e3,k.e-k.s]),...(KS?.ett(id)||[]).filter(e=>e.type==='kamp').map(e=>[e.t-(e.d.sek||0)/2,(e.d.sek||0)*1e3])].filter(x=>x.every(Number.isFinite)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
     glem:id=>{fs.rmSync(fil(id,1),{force:true});KJ?.glem(id);KS?.glem(id);KO?.glem(id);const B=bilder(),ut=B.b.filter(b=>b.f.startsWith(id+'-'));if(ut.length){for(const b of ut)fs.rmSync(path.join(PROVE,b.f),{force:true});skriv(PROVFIL,{...B,b:B.b.filter(b=>!ut.includes(b))})}},
     alt,LES:{...(KO?{...KO.LES,'lestkontroll:':()=>{KAMP=KJ?.kamper()||[];try{return KO.LES['lestkontroll:']()}finally{KAMP=null}}}:{}),'lestalt:':()=>JSON.stringify({...alt(),fraFør:[...funn().keys()]}),...(KS?{'lestbilde:':t=>KS.bilde(t)}:{}),'lestsiste:':()=>JSON.stringify(siste()),'lesthendelser:':()=>JSON.stringify(hendelser()),'lestrunder:':()=>JSON.stringify(runder()),...(KJ?{'lestkamper:':()=>{const kamper=KJ.kamper(),folk={};for(const k of kamper)for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!folk[id]&&d.srnavn?.[id])folk[id]=d.srnavn[id].slice(0,4);return JSON.stringify({kamper,folk})}}:{}),...(KS?{'lestsider:':()=>JSON.stringify(KS.funn()),'lestfolk:':()=>{const F={};for(const e of KS.funn())if(e.spill==='Genshin Impact'&&!F[e.k]&&d.ginavn&&Object.hasOwn(d.ginavn,e.k))F[e.k]=d.ginavn[e.k].slice(0,4);return JSON.stringify(F)}}:{}),'lestprove:':()=>{const{v,antall,riktig,sikkerFeil,b}=bilder();return JSON.stringify({v,antall:antall||0,riktig:riktig||0,sikkerFeil:sikkerFeil||0,bilder:b.length})}},
