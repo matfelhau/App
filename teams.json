@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:05:49Z",
+ "updated": "2027-01-02T07:07:44Z",
  "teams": [
   {
    "id": "development",
@@ -152,10 +152,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Checking that private things stay covered in pictures you send",
-   "updated": "2027-01-02T07:00:15Z",
+   "doing": "Trying everything for the next two big updates together",
+   "updated": "2027-01-02T07:07:43Z",
    "next": "The final package of the next big update",
    "log": [
+    [
+     "working",
+     "Checking that private things stay covered in pictures you send",
+     "2027-01-02T07:00:15Z"
+    ],
     [
      "working",
      "Trying the new market map, project cards and Progress pages",
@@ -200,11 +205,6 @@
      "working",
      "Testing all of 0.215.0 on Windows",
      "2027-01-02T03:51:26Z"
-    ],
-    [
-     "working",
-     "Testing the next big update",
-     "2027-01-02T03:20:37Z"
     ]
    ]
   },
