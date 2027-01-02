@@ -59,7 +59,7 @@ function pdHelg(a,e){
 }
 function pcdognside(){
   const N=len(),e=pB(),a=Math.min(e+N-1,Math.max(e,age())),S=pdU<0?'':(s=>s&&`<section>${s}</section>`)(pdStart()),H=pdU<0?`<section>${pdHelg(a,e)}</section>`:'';
-  return['PC time','',pcPeriode(),pcFaner()+pdValg()+pdHvem(a,e)+(pdU>=0?S:H)];
+  return['PC time','',pcPeriode(),pcFaner()+pdValg()+pmnVis()+pdHvem(a,e)+(pdU>=0?S:H)];
 }
 // Et trykk velger én time, og å dra velger flere. Shift og et trykk utvider valget, også med tastaturet.
 let pdDra=null,pdSkift=false;const pdSett=(a,b)=>{pdR=[Math.min(a,b),Math.max(a,b)];pdAlleProg=false},pdUnder=e=>{const K=[...document.querySelectorAll('.pdk')];if(!K.length)return null;const k=K.find(k=>e.clientX<=k.getBoundingClientRect().right+2)||K.at(-1);return+k.dataset.id};

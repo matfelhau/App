@@ -1,0 +1,4 @@
+/* Lær MAYA et ord (taleord.js) */
+.tord{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 6px 6px 12px;border-radius:7px;background:var(--fill);font-size:15px}.tord s{text-decoration:line-through;min-width:0;max-width:38%;overflow:hidden;color:var(--mid);text-overflow:ellipsis;white-space:nowrap}.tord b{flex:1;min-width:0;font-weight:500}.tord .bt{flex:none;height:34px}.tord .bt svg.i{width:16px;height:16px}.tord .bt.ikon{width:34px;padding:0;border-color:transparent;background:none}
+.aifltom .sfe:has(.tord){display:block}
+.tordl{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.tordl span{display:flex;align-items:center;gap:2px;height:32px;padding:0 3px 0 11px;border:1px solid var(--edge);border-radius:6px;font-size:14px}.tordl button{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;color:var(--mid)}.tordl button:hover{background:var(--fill);color:var(--ink)}.tordl svg.i{width:14px;height:14px}
