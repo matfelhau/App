@@ -8,7 +8,8 @@ try{
    const data={v:1,days,sess:[],apps,links:[],hide:[],skjulte:['Skjult'],imported:true,norge:{verden:{fra:dato(0),vist:59,...verden}}};
    const p=await mk(1400,940,{__own:1,'auto:':'1','synlig:':'2',[D]:JSON.stringify(data)},{timezoneId:sone});
    p.setDefaultTimeout(5000);await p.evaluate(()=>location.hash='challenges');await p.clock.runFor(200);
-   p.kn=async(s,k='Enter')=>{await p.locator(s).first().press(k);await p.clock.runFor(150)};
+   // Kartet glir til målet når du zoomer eller går hjem, så der ventes det til det står.
+   p.kn=async(s,k='Enter',ms=150)=>{await p.locator(s).first().press(k);await p.clock.runFor(ms)};
    await p.kn('[data-do=fane][data-id=norge]');return p
  };
  const km=p=>p.textContent('.vewb b').then(t=>Number(t.replace(/\D/g,''))),passknapp='[data-do=vepass]',kart='#vekart';
@@ -24,9 +25,9 @@ try{
    // Mål posisjonen til reisemerket, uavhengig av kantutjevning og når skriften lastes.
    const sted=()=>p.locator('.vewp').evaluate(e=>[e.style.left,e.style.top].join());const a=await sted();
    for(const k of ['ArrowRight','ArrowLeft','ArrowUp','ArrowDown']){
-     await p.kn(kart,k);ok(k+' flytter globusen',(await sted())!==a);await p.kn(kart,'Home');ok('Home setter globusen tilbake',(await sted())===a)
+     await p.kn(kart,k);ok(k+' flytter globusen',(await sted())!==a);await p.kn(kart,'Home',1500);ok('Home setter globusen tilbake',(await sted())===a)
    }
-   await p.kn(kart,'+');ok('tastaturzoom',(await sted())!==a);await p.kn('[data-do=vezoom][data-id="0"]');ok('tilbake til ruten',(await sted())===a);
+   await p.kn(kart,'+');ok('tastaturzoom',(await sted())!==a);await p.kn('[data-do=vezoom][data-id="0"]','Enter',1500);ok('tilbake til ruten',(await sted())===a);
    await p.context().close()
  }
  {const days={};for(let i=1825;i>=0;i--)days[dato(i)]=dag(i<1000?30:0);

@@ -25,3 +25,5 @@ dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{dis
 .pzg button.pzso{padding:0;border-radius:3px;cursor:pointer;min-width:0}.pzg button.pzso:focus-visible{outline-offset:4px}.pzgv .pzso{opacity:.36}.pzgv button.pzso:hover{opacity:.7}.pzgv .pzso[aria-pressed=true]{opacity:1}.pzg .pzso[aria-pressed=true]:is(*)>:is(b,span){color:var(--ink);font-weight:500}.pzgv .pzso.na[aria-pressed=false]>:is(b,span){color:var(--mid);font-weight:400}
 .pzvg[aria-pressed=true]{background:var(--sel)}.pzvs{display:flex;align-items:center;gap:10px;flex:none;margin-block:-4px}.pzvs b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}.pzl>.pzab{padding-right:46px}
 @media(max-width:700px){.pzg .pzso[aria-pressed=true]>span{display:block}}
+/* Laget som vises mens søylene endrer høyde, se pzsoGli i penger.js. */
+.pzgl{position:absolute;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}.pzgl>i{position:absolute;inset:0;border-radius:3px 3px 0 0}.pzgl.to>.pza{border-top:2px solid var(--card);border-radius:0}

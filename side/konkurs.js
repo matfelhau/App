@@ -60,7 +60,7 @@ const knTilbake=(K,g)=>K.kon?.get(g)?.at(-1)?.[1]===K.get(g).length-1;
 const knRensk=o=>({...(typeof o.kd==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.kd)?{kd:o.kd}:{}),...(o.kn&&typeof o.kn==='object'&&!Array.isArray(o.kn)?(N=>N.length?{kn:Object.fromEntries(N)}:{})(Object.entries(o.kn).map(([g,L])=>[g,(Array.isArray(L)?L:[]).filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))]).filter(x=>x[0]&&x[1].length)):{})});
 // Varselet åpner siden til det som er i fare. Er det alt borte, åpnes listen.
 function knVis(id){const g=store.varsler?.find(v=>v.id===id)?.n,K=kurser();fane='market';if(g&&K.has(g)){gmsKart=false;aksje=g;if(knBorte(K,g)&&'xfhd'.includes(bsV))bsV='m';mvis=mkSlag(g)}if(page==='challenges')draw();else location.hash='challenges'}
-const KNDO={knse:g=>{gmsKart=false;aksje=g;bsMed='';bsFri=null;if('xfhd'.includes(bsV))bsV='m';draw();$('main').scrollTo({top:0,behavior:'smooth'})}};
+const KNDO={knse:g=>{gmsKart=false;aksje=g;bsMed='';bsFri=null;if('xfhd'.includes(bsV))bsV='m';draw();$('main').scrollTo({top:0,behavior:glRolig()?'auto':'smooth'})}};
 /* ---------- Grafen ---------- */
 // Lyset fra a til b når det berører en konkurs, ellers undefined. Midnatt faller det fra siste pris til null, så er det tomt til det er tilbake, fra timen det ble brukt igjen.
 function knLys(K,g,a,b){

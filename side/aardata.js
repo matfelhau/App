@@ -59,15 +59,16 @@ async function adKlipp(){
 // Bilder uten et kjent spill telles ikke, men de prøves igjen når Windows-bildene slås på.
 let adSb=-1;function adSkjerm(){if(adSb===sbNr)return;adSb=sbNr;const{L,H}=sbListe();adTell('b',[...L,...H].filter(x=>x.n!=='Other'&&x.n!=='Steam').map(x=>[x.id.slice(0,8),x.n,x.t,'b',0]))}
 /* ---------- PC-en og praten ---------- */
-let adTungT=0;
+// adTungR er det avrundingen tok eller la til, i minutter. Det blir med neste gang, så summen stemmer uten lange desimaltall i filen.
+let adTungT=0,adTungR=0;
 function adTungt(m,nå=Date.now()){
-  const siden=nå-adTungT;adTungT=nå;if(+m.g>90&&m.g!==null&&siden>0&&siden<6e4){const x=pxDag();x.t=Math.round(((x.t||0)+siden/6e4)*100)/100;dirty=true}
+  const siden=nå-adTungT;adTungT=nå;if(+m.g>90&&m.g!==null&&siden>0&&siden<6e4){const x=pxDag(),sum=(x.t||0)+adTungR+siden/6e4;x.t=Math.round(sum*100)/100;adTungR=sum-x.t;dirty=true}
   const M=loggNavn(),topp=(Array.isArray(m.top)?m.top:m.top?[m.top]:[]).map(x=>[M.get(String(x.n).toLowerCase()+'.exe')||M.get(String(x.n).toLowerCase())||String(x.n).slice(0,80),+x.m]).filter(x=>x[1]>0&&catOf(x[0])!==HIDE&&!LOGGIKKE.test(x[0])).sort((a,b)=>b[1]-a[1])[0];
   if(topp){const x=pxDag();if(!(x.r?.[1]>=topp[1])){x.r=topp;dirty=true}}
 }
 // Kalles med hvert stykke mikrofonen var i bruk. Økta som går, er målt noen sekunder bakover.
 function adPrat(fil,p,q){
-  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=aktiv(s,Math.max(p,s.s),Math.min(q,e))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*100)/100;dirty=true}}
+  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=aktiv(s,Math.max(p,s.s),Math.min(q,e))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*1e4)/1e4;dirty=true}}
 }
 /* ---------- Formuen og bruken av MAYA ---------- */
 function adFormue(nå=Date.now()){if(!adKan()||playing())return;const k=key(nå),v=[Math.round(ubrukt()*100)/100,Math.round(verdi(kurser())*100)/100],F=store.formue||={};if(JSON.stringify(F[k])!==JSON.stringify(v)){F[k]=v;dirty=true}}

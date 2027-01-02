@@ -34,7 +34,7 @@ function kfLop(){
 }
 function rammeside(){
   const velg=`<div class="ss" role="group" aria-label="Show">${[['hunt','Hunt'],['aar','This year'],['race','Race']].map(([k,n])=>`<button data-do="kfvis" data-id="${k}" aria-pressed="${kfVis===k}">${n}</button>`).join('')}</div>`;
-  return['Cards',{hunt:'Press a card to follow it to the next frame.',aar:'Every frame your cards have earned.',race:'The same frame, all your games.'}[kfVis],velg+kortVelger('jakten'),kfVis==='hunt'?jaktside():kfVis==='aar'?kfAaret():kfLop()];
+  return['Cards','',velg+kortVelger('jakten'),kfVis==='hunt'?jaktside():kfVis==='aar'?kfAaret():kfLop()];
 }
 const tilRamme=(v,r='')=>{kfVis=v;kfRamme=r;kfMerk='';if(page==='jakten')draw();else location.hash='jakten'};
 // Høyreklikk på en ramme på streken.

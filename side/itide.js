@@ -56,11 +56,11 @@ const itTekst=(id,T,s)=>{const v=store.varsler?.find(v=>v.id===id);if(v&&(v.T!==
 function itSjekk(){if(demo||!own||!loaded||itSpill())return;itEnergi();itDaglig();itBanner();itOppdatering()}
 // Rundt 90 %, og bare når tallet er sikkert. Én gang til energien er brukt, uansett hvor lenge den står full.
 function itEnergi(){
-  const S=gqSpill();for(const n of S){const e=gqEnergi(n),id='energi-'+n;if(!e||e.v===null)continue;if(e.tvil||e.spilt||e.gammel){varselBorte(i=>i===id);continue}
+  const S=gqSpill();for(const n of S){const e=gqEnergi(n),id='energi-'+n;if(!e||e.v===null||gqPause(n))continue;if(e.tvil||e.spilt||e.gammel){varselBorte(i=>i===id);continue}
     if(e.naa<e.tak*ITFULL-.5){varselBorte(i=>i===id);if(e.naa<e.tak*(ITFULL-.05))itGlem('e',n);continue}
     const T=`${e.navn==='Stamina'?`Stamina in ${vis(n)}`:e.navn} is ${e.naa>=e.tak?'full':'almost full'}`,s=e.naa>=e.tak?`${nf(e.naa)} of ${nf(e.tak)}`:`${nf(e.naa)} of ${nf(e.tak)}, full ${e.ca?'around':'at'} ${klok(e.full)}`;
     if(itSagt('e',n)){itTekst(id,T,s);continue}itHusk('e',n);varsle('energi',{id,n,T,s,k:['Show','#gacha'],kort:true})}
-  varselBorte(i=>i.startsWith('energi-')&&!S.includes(i.slice(7)));
+  varselBorte(i=>i.startsWith('energi-')&&(!S.includes(i.slice(7))||gqPause(i.slice(7))));
 }
 // Kl. 21, eller en time før. Er det mer enn 16 timer fra kl. 21 til resetten, eller mindre enn én, gjelder en time før.
 const itDagT=slutt=>{const d=new Date(slutt),time=slutt-36e5;if(store.itide?.naar==='time')return time;d.setHours(21,0,0,0);let t=+d;if(t>=slutt)t=+new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,21);return slutt-t>576e5||slutt-t<36e5?time:t};

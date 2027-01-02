@@ -15,7 +15,7 @@ function sfTegn(f,o=sfSist.get(f)){
   const M=e.querySelector('.tak');M.disabled=!!o.spill||T?.st==='skriver'||T?.st==='aapner';
 }
 // Mikrofonen sier fra i feltet når det er framme, ellers i en beskjed.
-function sfFeil(f,t,h){if(!$(f))return say(h);sfGalt={f,t,h};sfTegn(f)}
+function sfFeil(f,t,h){if(f===FMEF&&$(f))return fmeSi(h);if(!$(f))return say(h);sfGalt={f,t,h};sfTegn(f)}
 for(const n of['pointerdown','keydown'])addEventListener(n,()=>{if(!sfGalt)return;const{f}=sfGalt;sfGalt=null;sfTegn(f)},true);
 /* ---------- Spørsmålet over knappen ---------- */
 // Cancel har fokus, så Enter to ganger aldri sender.
