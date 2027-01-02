@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:40:01Z",
+ "updated": "2027-01-02T04:40:04Z",
  "teams": [
   {
    "id": "development",
@@ -685,10 +685,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Releases from your artists and the boss fight day by day are with Test",
-   "updated": "2027-01-02T04:40:00Z",
+   "status": "working",
+   "doing": "Adding the last twelve months to Achievements",
+   "updated": "2027-01-02T04:40:04Z",
    "log": [
+    [
+     "waiting",
+     "Releases from your artists and the boss fight day by day are with Test",
+     "2027-01-02T04:40:00Z"
+    ],
     [
      "working",
      "Building new releases from your artists and the boss fight day by day",
@@ -733,11 +738,6 @@
      "working",
      "Running every check three times on Windows",
      "2027-01-01T23:37:39Z"
-    ],
-    [
-     "working",
-     "Merging the music pages and running every test three times on Windows",
-     "2027-01-01T22:52:28Z"
     ]
    ]
   },
