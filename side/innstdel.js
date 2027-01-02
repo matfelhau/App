@@ -4,11 +4,13 @@ const IDOM='About MAYA',idTilbake=u=>!u?'':idFra?`<button class="bt uten idt" da
 const IDGAMLE={Next:'Notifications',Pages:'Look',Connections:'Games',Recording:'Recording settings',Library:'Games',Gacha:'Gacha games',Torn:'Torn notifications','About the app':IDOM};
 // Noen sider finnes bare når de har noe å vise. Ellers åpnes delen de hører til.
 const IDOVER={'Recording settings':'Games','Where games come from':'Games','Hours from before MAYA':'Games',Steam:'Games','Torn notifications':'Notifications'};
-// Valget huskes til MAYA lukkes, i sessionStorage. «alle» viser alt på én gang, og brukes bare av prøvene som ser på mange deler.
+// Valget huskes til MAYA lukkes. «alle» viser alt på én gang, og brukes bare av prøvene som ser på mange deler.
 // idFra er søket du kom fra, når du åpnet en underside rett fra et treff. Da går tilbakeknappen dit.
 // idSted er hvor langt du hadde rullet da du åpnet en underside: [delen over, punktene].
 let idApen=false,idSok='',idFra='',idSted=null;
-const velgDel=n=>{idApen=false;idSok='';idFra='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
+// I appen ligger valget i navnet på vinduet, for første gang sessionStorage leses, kan Windows bruke opptil et sekund, og da står hele MAYA stille.
+const IDAPP=location.protocol==='app:',idLes=()=>{if(IDAPP)return window.name.startsWith('idel:')?window.name.slice(5):'';try{return sessionStorage.getItem('altmulig-idel')||''}catch{return velgDel.n||''}},
+  velgDel=n=>{idApen=false;idSok='';idFra='';if(idLes()==='alle')return;if(IDAPP)return void(window.name='idel:'+n);try{sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{const v=idLes();return IDGAMLE[v]||v};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
 const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||dkFeil().length):n==='Games'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
 // Ord man leter etter, men som ikke står på raden: navnene fra før 0.162.0, andre ord for det samme, og norske ord. Nøkkelen er navnet på raden eller delen. Brukes her og i søket øverst.

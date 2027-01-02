@@ -40,5 +40,10 @@ await STED.ko(p);n+=await sePaa('Up next');await STED.bilder(p);n+=await sePaa('
 for(const h of['prest','samlekort','oversikt','pc-tid','musikk']){await p.evaluate(h=>location.hash=h,h);await p.vent(700);n+=await sePaa(h)}ok('fant nok å peke på',n>25,n);
 // Med tastaturet kommer den samme boksen.
 await STED.bib(p);await p.evaluate(()=>document.querySelector('[data-do=bform][data-id=liste]').click());await p.vent(400);await p.evaluate(()=>{document.querySelector('.ss [data-do=bform][data-id=kort]').focus({focusVisible:true})});await p.vent(60);ok('med Tab kommer den samme boksen',await p.evaluate(()=>!document.getElementById('tip').hidden&&document.getElementById('tip').innerText.trim()==='Grid'));
+// Hintet byttes mens musa står der: boksen følger med, og verken title eller det gamle navnet blir igjen.
+const H=await p.evaluate(()=>{const e=document.createElement('button');e.id='hlp1';e.style.cssText='position:fixed;left:400px;top:300px;width:60px;height:40px;z-index:99';e.title='Start talking';e.innerHTML='<i></i>';document.body.append(e);return 1});await p.mouse.move(2,2);await p.mouse.move(430,320);await p.vent(40);
+const hl=()=>p.evaluate(()=>{const e=document.getElementById('hlp1'),t=document.getElementById('tip');return[t.hidden?'':t.innerText.trim(),e.getAttribute('title'),e.getAttribute('aria-label'),e.getAttribute('aria-description')]}),f1=await hl();await p.evaluate(()=>document.getElementById('hlp1').title='Stop talking');await p.vent(40);const f2=await hl();
+ok('hintet byttes mens musa står der',f1.join()==='Start talking,,Start talking,'&&f2.join()==='Stop talking,,Stop talking,',[f1,f2]);
+await p.evaluate(()=>document.getElementById('hlp1').title='Play');await p.vent(40);const f3=await hl();ok('og boksen går bort når hintet ikke trengs',f3.join()===',,Play,',f3);await p.evaluate(()=>document.getElementById('hlp1').remove());
 ok('ingen feil',!p.feil.length,p.feil);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)}
 const tekst=proven.toString();new AsyncF('require','__dirname','process','console',kilde.slice(0,slutt)+tekst.slice(tekst.indexOf('{')+1,-1))(require,__dirname,process,console);

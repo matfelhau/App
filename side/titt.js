@@ -37,7 +37,6 @@ function tipFyll(tip,tekst){
 // Det det går an å peke på: [velgeren, ventetiden, innholdet]. Id er teksten som skiller dem fra hverandre.
 // En boks som bare sier hva et tydelig ikon gjør, vises ikke, verken vår egen eller den Windows lager av title. Navnet blir stående for skjermlesere.
 const TIPLAGT=/^(Play|Line|Candles|Starting|Install|Close|Search|Back|Forward|Earlier|Later|Settings|Notifications|Remove|Edit|Change|Hide|(Next|Previous|More|Opens?)( .*)?|Edit Overview)$/;
-document.addEventListener('pointerover',e=>{const t=e.target.closest?.('[title]');if(!t||!TIPLAGT.test(t.title))return;if(!t.hasAttribute('aria-label')&&!t.textContent.trim())t.setAttribute('aria-label',t.title);t.removeAttribute('title')},true);
 const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id],['.undut [data-do=fane]:not([aria-current])',500,e=>faneTitt(e.dataset.id),e=>'fane'+e.dataset.id,true],['tr[data-lhvem]',0,e=>ligaHvem(e.dataset.lhvem),e=>'rad'+e.dataset.lhvem],['[data-nvei]',0,e=>nVeiBoks(+e.dataset.nvei),e=>'vei'+e.dataset.nvei],
   ['.ks.alle [data-do=kort] .kort',400,e=>mBoks(e.closest('[data-do]').dataset.id),e=>'mester'+e.closest('[data-do]').dataset.id,true],['li[data-mmnd]',250,e=>mMndBoks(e.dataset.mmnd),e=>'mmnd'+e.dataset.mmnd]];
 function tittPek(m){
