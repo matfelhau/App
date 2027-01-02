@@ -9,7 +9,7 @@ function bnowJobb(o){
   if(!rest||n?.type==='sky')J.T=J.F=0;else if(!J.T){J.T=rest;J.F=0;J.g=null}else if(rest>J.rest)J.T+=rest-J.rest;else J.F+=J.rest-rest;
   J.rest=rest;if(o.hvorfor||o.pause||nå-J.t>BNOWTAUS)J.j=J.g=null;
   if(n){const k=[n.type,n.n,n.s].join('|'),p=n.pst||0;if(J.j?.k!==k||p<J.j.p)J.j={k,p0:p,t0:nå,p};J.j.p=p;if(n.type==='sky')J.g=null;else J.g||={F0:J.F,p0:p,t0:nå}}
-  if(n){J.n=n;J.t=nå}if(vApen){bnowTegn();bnowTikk()}
+  if(n){J.n=n;J.t=nå}if(vApen){bnowTegn();bansEtter();bnowTikk()}
 }
 // Millisekunder igjen, eller null når det ikke kan regnes ut ennå. Én jobb trenger fem prosent og ti sekunder, og en hel kø trenger tre ferdige.
 function bnowIgjen(nå){
@@ -57,7 +57,7 @@ function bnowTegn(nå=Date.now()){
   if(!fast){let sist=E.querySelector('h6');for(const k of['les','sky','bilder','kopi']){let e=E.querySelector(`[data-bnow=${k}]`);const r=M.get(k);if(!e&&r){e=document.createElement('div');e.className='var bnowr';e.dataset.bnow=k;e.innerHTML=`<i class="vik ${r.f}">${ic(r.i)}</i><span class="vtx"><span class="bnowh"><b></b><span class="bnowt"></span></span><span class="m"></span><span class="bnowb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></span></span>`;bnowFyll(e,r);sist.after(e)}if(e)sist=e}}
   const noe=!!E.querySelector('[data-bnow]');E.hidden=!noe;const tom=$('vp').querySelector('.vtom');if(tom)tom.hidden=noe;
 }
-function bnowTikk(){if(bnowT||!vApen||!own||demo||playing()||roBorte())return;bnowT=setTimeout(()=>{bnowT=0;if(!vApen||playing()||roBorte())return;bnowTegn();bnowTikk()},1e3)}
+function bnowTikk(){if(bnowT||!vApen||!own||demo||playing()||roBorte())return;bnowT=setTimeout(()=>{bnowT=0;if(!vApen||playing()||roBorte())return;if(bansVent)return tegnVarsler();bnowTegn();bansEtter();bnowTikk()},1e3)}
 const bnowStopp=()=>{clearTimeout(bnowT);bnowT=0;bnowB=null};
 // Er vinduet framme igjen mens bjella er åpen, tas det opp der det slapp.
 roNaar(()=>{if(vApen)tegnVarsler()});

@@ -1,0 +1,6 @@
+/* Svar til Claude og Codex i bjella. */
+#vp .bansr{align-items:flex-start;outline-offset:-2px}#vp .bansr:not(:has(.bansh>.vkl)){align-items:center}.bansh{display:flex;align-items:center;gap:13px}.bansh b{flex:1;min-width:0}
+.bansk{display:block;margin:9px 66px 0 0;padding:9px 10px;border-radius:var(--d-hjorne);background:var(--fill);font-size:13px;line-height:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bansq{margin-top:9px;font-size:13.5px;line-height:19px}.bansm{margin-top:7px;white-space:pre-line}.bansf{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;color:color-mix(in srgb,var(--d-fare) 88%,var(--ink))}.bansf svg.i{width:15px;height:15px;flex:none}
+#vp .bansv{flex-wrap:wrap}.bansv .bt{max-width:100%;height:auto;min-height:var(--d-liten);white-space:normal;text-align:left}.bansu{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--d-liten);margin-top:9px;font-size:13px;color:var(--mut)}.bansu>span{display:flex;align-items:center;gap:7px}.bansu svg.i{width:15px;height:15px;flex:none}
+@media(max-width:600px){.bansk{margin-right:0}}

@@ -8,7 +8,7 @@ const vsBytt=(s,g,n)=>{if(Array.isArray(s.varselav))s.varselav=[...new Set(s.var
 const vsLagre=()=>{if(loaded)save();draw();tegnVarsler()};
 // Radene tas bort, og Undo setter dem tilbake der de sto. Det som er kommet imens, blir stående.
 function vsBort(f,tekst,angre){
-  const B=(store.varsler||[]).filter(f);varselBorte(id=>B.some(v=>v.id===id));vsLagre();
+  const B=(store.varsler||[]).filter(f);bansNull();varselBorte(id=>B.some(v=>v.id===id));vsLagre();
   undone=()=>{angre?.();const I=new Set((store.varsler||[]).map(v=>v.id));store.varsler=[...(store.varsler||[]),...B.filter(v=>!I.has(v.id))].sort((a,b)=>b.at-a.at).slice(0,VMAKS)};say(tekst,true);
 }
 const vsStopp=n=>{const navn=vsNavn(n);store.varselav=[...vsListe(),navn];vsBort(v=>v.t!=='feil'&&vsAv(v.n),`No more notifications from ${vis(navn)}.`,()=>vsPaa(navn))};
