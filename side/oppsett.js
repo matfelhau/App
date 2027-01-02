@@ -1,13 +1,15 @@
 /* Overview slik du vil ha den: delene kan flyttes og skjules, på siden og i en liste. Settes inn foran start.js av build.py. */
 // store.oppsett={r: rekkefølgen, av: de som er skjult, nye: de som er kommet til siden sist, v: 2 når Your PC now og Your games er slått av én gang}. b er hvor mye av bredden en del tar: 3 er alt.
-const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['World',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['pc','spill','ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
+const ODELER={topp:['Top picture',3],tall:['Your four numbers',3],dag:['Your day',2],mest:['Most used',1],fradag:['Clips from the day',3],pc:['Your PC now',3],spill:['Your games',3],ko:['Your queue',3],liga:['League this week',1],kort:['Your next card',1],snart:['Coming up',3],nye:['Not tried yet',3],marked:['Game Market',1],fantasy:['Fantasy',1],norge:['World',1],pass:['Battle pass',1],vegg:['Your week in pictures',3]},DELAV=['pc','spill','ko','liga','kort','snart','nye','marked','fantasy','norge','pass','vegg'];
 let oppRed=false,oppPos=[0,0],oppFra='';
 function oppsett(){
   const o=store.oppsett,alle=Object.keys(ODELER);if(!o||typeof o!=='object'||!Array.isArray(o.r))return{r:alle,av:DELAV,nye:[]};
   const r=[...new Set(o.r)].filter(x=>has(ODELER,x)),nye=alle.filter(x=>!r.includes(x)&&x!=='topp');if(!r.includes('topp'))r.unshift('topp');
+  // Klippene fra dagen hører til rett under dagen, også i en rekkefølge du har laget selv (ho-fradag).
+  const R=[...r,...nye.filter(x=>x!=='fradag')],di=R.indexOf('dag');if(nye.includes('fradag'))R.splice(di<0?R.length:di+(R[di+1]==='mest'?2:1),0,'fradag');
   // Feltet øverst har alltid stått der, og er ikke nytt. Nye deler som er av fra start, er av her også.
   // Mathias tok bort Your PC now og Your games 28.12.2026. De slås av én gang, og den som slår dem på igjen, beholder dem.
-  return{r:[...r,...nye],av:[...new Set([...(o.v===2?[]:['pc','spill']),...(Array.isArray(o.av)?o.av:[]).filter(x=>has(ODELER,x)),...nye.filter(x=>DELAV.includes(x))])],nye:[...new Set([...(Array.isArray(o.nye)?o.nye:[]).filter(x=>r.includes(x)),...nye])]};
+  return{r:R,av:[...new Set([...(o.v===2?[]:['pc','spill']),...(Array.isArray(o.av)?o.av:[]).filter(x=>has(ODELER,x)),...nye.filter(x=>DELAV.includes(x))])],nye:[...new Set([...(Array.isArray(o.nye)?o.nye:[]).filter(x=>r.includes(x)),...nye])]};
 }
 // Boksen til Fantasy følger fanen i Arcade. Plassen og valget blir stående i store.oppsett, så den er der igjen når Fantasy slås på.
 const delFinnes=id=>id!=='fantasy'||!utfSkjult(id);
@@ -44,7 +46,7 @@ function oppBygg(){
   const o=oppsett(),paa=x=>!o.av.includes(x)&&delFinnes(x),felt=paa('topp')?opptattFelt():'',rad=paa('topp')&&!felt&&paa('spill')&&!oppRed&&!hodeSpill()?storRad():'',V=o.r.filter(x=>paa(x)&&(x!=='topp'||oppRed&&!hodeSpill()||felt||rad)&&(x!=='spill'||!rad)),pi=V.indexOf('pc'),D=V.some(x=>x==='dag'||x==='mest')?dagDeler():null,ut=[];
   // Mens et spill er åpent, ligger PC-en øverst. Har du valgt en rekkefølge selv, gjelder den.
   if(!store.oppsett&&!oppRed&&pi>0&&aapentSpill())V.splice(V[0]==='topp'?1:0,0,...V.splice(pi,1));
-  const inni={topp:()=>felt||rad,snart:snartDel,nye:nyeDel,tall:dagTall,dag:()=>D.dag,mest:()=>D.mest,pc:pcBand,spill:dineSpill,ko:koDel,liga:ligaDel,kort:kortDel,marked:markedDel,fantasy:fantasyDel,norge:norgeDel,pass:passDel,vegg:ukeVeggDel};
+  const inni={topp:()=>felt||rad,snart:snartDel,nye:nyeDel,tall:dagTall,dag:()=>D.dag,mest:()=>D.mest,pc:pcBand,spill:dineSpill,ko:koDel,liga:ligaDel,kort:kortDel,marked:markedDel,fantasy:fantasyDel,norge:norgeDel,pass:passDel,vegg:ukeVeggDel,fradag:fradagDel};
   const ett=id=>{const h=inni[id](),hel=ODELER[id][1]===3;if(!oppRed)return(hel?medFold(id,h):`<section>${h}</section>`)+(id==='tall'?hjDel():'');return`<div class="opd" draggable="true" data-del="${id}"><div class="opk"><span class="bt liten ikon" aria-hidden="true">${ic('grip')}</span><button class="bt liten ikon" data-do="delvis" data-id="${id}" aria-label="Hide ${ODELER[id][0]}" title="Hide">${ic('eye-off')}</button></div><div inert>${hel?h||`<section>${hdr(ODELER[id][0],'')}${empty(id==='topp'?'Claude Code and Codex show up here while they work.':'Nothing to show yet.')}</section>`:`<section>${h}</section>`}</div></div>`};
   for(let i=0;i<V.length;i++){const a=V[i],b=V[i+1],A=ODELER[a][1],B=b?ODELER[b][1]:3;if(A===3){ut.push(ett(a));continue}
     const par=B<3&&A+B<=3;ut.push(`<div class="r ${[a,par?b:''].some(x=>x==='dag'||x==='mest')?`dgr ${D.kl}`:''} ${!par?'alene':A===B?'lik':A<B?'bak':''}">${ett(a)}${par?ett(b):''}</div>`);if(par)i++}

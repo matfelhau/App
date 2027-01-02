@@ -7,7 +7,7 @@ function vbBilde(v){
     const G=vbGratis(v).filter(id=>bilde('gratis:'+id,()=>desk.fs.readFile('gratisbilde:'+id),1)),o=vbOnske(v);
     if(G.length)return boks(G.map(id=>`<i data-gratis="${esc(id)}"></i>`).join(''));
     if(o&&bilde('vare:'+o,()=>desk.fs.readFile('varebilde:'+o),1))return boks(`<i data-olnb="${esc(o)}"></i>`);
-    if(v.t==='event'){const x=evlFinn(v.id.slice(5)),a=x&&evlAnsikt(x).find(a=>a.id&&svB[a.id]);if(a)return boks(svImg(a.id,x.g),'vbf')}
+    if(v.t==='event'){const x=evlFinn(v.id.replace(/^event(?:v:)?/,'')),a=x&&evlAnsikt(x).find(a=>a.id&&svB[a.id]);if(a)return boks(svImg(a.id,x.g),'vbf')}
     if(v.n&&catOf(v.n)==='Spill'||v.n&&/^(slipp|event|oppd|energi|daglig)$/.test(v.t)){const x=medNavn(v.n);if(spillBilde(x)){VIST.set(x.id,x);return boks(`<i class="bi" data-pic="${esc(x.id)}"></i>`)}}
   }
   return boks(vIkon(v),'vbf');

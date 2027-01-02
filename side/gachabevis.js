@@ -46,4 +46,4 @@ document.addEventListener('keydown',e=>{
 },true);
 addEventListener('scroll',()=>gqbN&&gqbSted(),true);addEventListener('resize',()=>gqbN&&gqbSted());addEventListener('hashchange',()=>gqbLukk());
 // Siden er tegnet på nytt: det som er åpent, følger med.
-const gqEtter=()=>{if(gqUkN)gqUkTegn();if(gqsN)gqsTegn();if(gqbN){if(!gqbKn()||!gqbO(gqbN))gqbLukk();else if($('gqbev'))gqbVis()}};
+const gqEtter=()=>{if(gqUkN)gqUkTegn();if(gqsN)gqsTegn();if(gmdN)gmdTegn();if(gqbN){if(!gqbKn()||!gqbO(gqbN))gqbLukk();else if($('gqbev'))gqbVis()}};
