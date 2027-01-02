@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:26:00Z",
+ "updated": "2027-01-02T00:26:23Z",
  "teams": [
   {
    "id": "development",
@@ -543,9 +543,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Making Codex ask you less often",
-   "updated": "2027-01-01T23:22:21Z",
+   "doing": "Fixing small things on the AI pages and PC time",
+   "updated": "2027-01-02T00:26:21Z",
    "log": [
+    [
+     "working",
+     "Making Codex ask you less often",
+     "2027-01-01T23:22:21Z"
+    ],
     [
      "working",
      "Cutting the approval questions from Codex down to the ones that matter",
@@ -590,11 +595,6 @@
      "working",
      "Making MAYA and its repo one project, so the cloud boss can be chosen",
      "2027-01-01T17:51:22Z"
-    ],
-    [
-     "waiting",
-     "AI, Torn, PC time and Performance fixes are approved and wait for the next version",
-     "2027-01-01T16:51:18Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
