@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:54:35Z",
+ "updated": "2027-01-02T13:59:28Z",
  "teams": [
   {
    "id": "development",
@@ -732,12 +732,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "The new movements are joined with 0.219.0, and every number was counted again",
-   "updated": "2027-01-02T13:51:38Z",
-   "next": "Calmer Boss and PC time",
-   "version": "0.219.0",
+   "status": "working",
+   "doing": "Compared the pages with the last version, and checked that switching pages never blinks",
+   "updated": "2027-01-02T13:59:26Z",
    "log": [
+    [
+     "idle",
+     "The new movements are joined with 0.219.0, and every number was counted again",
+     "2027-01-02T13:51:38Z"
+    ],
     [
      "working",
      "Joining the new movements with the rest of 0.219.0",
@@ -782,14 +785,9 @@
      "working",
      "Building eight new motions you said yes to",
      "2027-01-02T07:47:38Z"
-    ],
-    [
-     "idle",
-     "34 motions are with testing, 15 measured on Windows at about 60 frames a second",
-     "2027-01-02T07:36:43Z"
     ]
    ],
-   "helped": "2027-01-02T12:29:26Z"
+   "helped": "2027-01-02T13:59:26Z"
   }
  ],
  "jobs": [
