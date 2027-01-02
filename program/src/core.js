@@ -107,11 +107,11 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   // Er hovedprogrammet uendret, byttes bare siden, og vinduet blir stående. Ellers startes appen på nytt.
   // Et spill kan ligge bak andre vinduer i timevis. Da byttes siden, men MAYA starter ikke på nytt.
   // Rett etter start vet ikke MAYA om et spill er åpent. Da ventes det på første måling, men høyst tre minutter.
-  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
+  const ikkeNå=()=>quitting||spillApent||opptak?.opptatt()||aichat?.opptatt()||skychat?.iGang()||tale?.opptatt?.()||utkast?.venter()||state.auto===false||(spillBak||!spillMålt&&process.uptime()<180)&&annenKode();
   // En omstart stopper AI-chattene som jobber. Trykker du på Update imens, ventes det til de er ferdige, og så kommer utgaven av seg selv. «Update now anyway» venter ikke.
   const slippVent=()=>{if(!ventAi)return;clearInterval(ventAi);ventAi=0;menu()};
   const ventPaaAi=()=>{
-    if(!ventAi)ventAi=setInterval(()=>{if(!next||quitting)return slippVent();if(!(spillApent||spillBak||opptak?.opptatt()||aichat?.opptatt()||tale?.opptatt?.()||utkast?.venter()))apply(win.isVisible())},5e3);
+    if(!ventAi)ventAi=setInterval(()=>{if(!next||quitting)return slippVent();if(!(spillApent||spillBak||opptak?.opptatt()||aichat?.opptatt()||skychat?.iGang()||tale?.opptatt?.()||utkast?.venter()))apply(win.isVisible())},5e3);
     menu();if(win.isVisible())side('oppvent');else api.note('MAYA updates when your AI chats are done.')};
   // Windows som slås av, og installasjonsfilen, går ikke hit. De skal aldri stoppes av et spørsmål.
   async function avslutt(){
@@ -122,7 +122,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     if(!next)return byttMotor(vis);
     if(busy||motorBytter)return;busy=true;const ok=await flush();busy=false;
     // Et spill kan ha blitt åpnet mens det ble lagret.
-    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode()){if(!trass&&aichat?.opptatt())return ventPaaAi();return restart(vis)}
+    if(!ok||quitting||!next||selv&&ikkeNå())return;if(annenKode()){if(!trass&&(aichat?.opptatt()||skychat?.iGang()))return ventPaaAi();return restart(vis)}
     killAll();bundle=next;next=ready=null;backup();menu();if(lite&&!lite.isDestroyed()){lite.destroy();lite=null}win.reload();
     // En opptatt PC kan bruke lang tid én gang. Derfor prøves utgaven en gang til etter en omstart før main.js legger den bort.
     vakt(VAKT||30,()=>{state.trying=bundle.v;state.tries=1;lagreState();restart(win.isVisible())});

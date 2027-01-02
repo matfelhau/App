@@ -15,9 +15,9 @@ function sjsListe(w){
   return`<section class="aprgr sjs"><h2>${k.size===1?AGN[SJSL[0].k]||'The boss':'The boss'} answered for you<span>${SJSL.length}</span></h2><ul>${L.map(sjsRad).join('')}</ul>${n?`<button class="bt liten" data-do="sjsalle">Show ${n} more</button>`:''}</section>`;
 }
 async function sjsSend(){
-  const A=SJSA,x=A&&SJSL.find(x=>x.t===A.t),t=A?.tekst.trim();if(!x||!t||sjsSender||acKlikk>1)return;if(playing())return void say(ACNEI.spill);sjsSender=true;draw();
+  const A=SJSA,x=A&&SJSL.find(x=>x.t===A.t),t=A?.tekst.trim();if(!x||!t||sjsSender||acKlikk>1)return;if(playing())return void say(ACNEI.spill);sjsSender=true;const w=sjsW;draw();
   const s=await flgTil(x.id,`You asked: “${x.q}”\nThe answer you got was “${x.ny||x.a}”. I want this instead:\n\n${t}`);sjsSender=false;
-  if(s==='sender'||s==='koe'){x.ny=t;try{await desk.fs.writeFile('sjefsvar:',JSON.stringify({w:sjsW,t:x.t,ny:t}))}catch{}if(SJSA===A)SJSA=null;say(s==='koe'?`In the queue until ${aiProg(x.id)} is done.`:`Sent to ${aiProg(x.id)}.`);sjsHent(sjsW,true)}else say(flgNei(s));if(page==='ai')draw();
+  if(s==='sender'||s==='koe'){x.ny=t;try{await desk.fs.writeFile('sjefsvar:',JSON.stringify({w,t:x.t,ny:t}))}catch{}if(SJSA===A)SJSA=null;say(s==='koe'?`In the queue until ${aiProg(x.id)} is done.`:`Sent to ${aiProg(x.id)}.`);if(w===sjsW)sjsHent(w,true)}else say(flgNei(s));if(page==='ai')draw();
 }
 document.addEventListener('input',e=>{if(e.target.id!=='sjsf'||!SJSA)return;SJSA.tekst=e.target.value;if($('sjsk'))$('sjsk').disabled=!e.target.value.trim()||sjsSender});
 document.addEventListener('keydown',e=>{if(!SJSA||$('dlg').open||$('smeny')||!e.target.closest?.('.sjsa'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();SJSDO.sjslukk()}else if(e.key==='Enter'&&e.target.id==='sjsf'&&!e.isComposing){e.preventDefault();if(!e.repeat){acKlikk=1;sjsSend()}}},true);

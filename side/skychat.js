@@ -45,7 +45,7 @@ function sxcHvor(){
 /* ---------- Filene som sendes ---------- */
 // F={id, h: merket til listen, L: [fil, slag, hvorfor ikke, ny for git], V: de du har valgt}. Filer git ikke følger, må du velge selv.
 async function sxcFiler(id){let o={};try{o=JSON.parse(await desk.fs.readFile('skychatfiler:'+id))}catch{}return o.st==='ok'&&Array.isArray(o.F)?{id,h:o.h,L:o.F,V:new Set(o.F.filter(x=>!x[2]&&!x[3]).slice(0,400).map(x=>x[0]))}:{id,st:o.st,feil:o.st==='mange'?'There are too many files. Send them with git first.':'MAYA couldn’t read the changes. Try again.',L:[],V:new Set}}
-const sxcFilLinje=F=>F.leser?`<p class="m sxcx">${aySpinn}Looking at the files</p>`:F.feil?`<p class="er">${F.feil}</p>`:`<p class="sxcx">${ic('git-branch')}<button class="under" data-do="sxcfiler">${fl(F.V.size,'changed file')}</button><span class="m">${F.V.size===1?'goes':'go'} to a new branch on GitHub</span></p>`;
+const sxcFilLinje=F=>F.leser?`<p class="m sxcx">${aySpinn}Looking at the files</p>`:F.feil?`<p class="er">${F.feil}</p>`:`<p class="sxcx">${ic('git-branch')}<button class="under" data-do="sxcfiler">${fl(F.V.size,'changed file')}</button><span class="m">${F.V.size===1?'goes':'go'} to a new branch on GitHub${F.L.length>F.V.size?`. ${F.L.length-F.V.size} more ${F.L.length-F.V.size===1?'doesn’t':'don’t'} go with ${F.V.size===1?'it':'them'}`:''}</span></p>`;
 const SXCHVA={nokkel:'Looks like it has a key in it',stor:'Too big',slag:'Can’t be sent',laast:'Is in use'};
 let sxcF=null;
 function sxcFilVis(F){
