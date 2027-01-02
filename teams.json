@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:35:31Z",
+ "updated": "2027-01-02T14:41:06Z",
  "teams": [
   {
    "id": "development",
@@ -427,10 +427,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Fixing a short freeze when Settings opens",
-   "updated": "2027-01-02T14:35:30Z",
+   "status": "waiting",
+   "doing": "Settings no longer freezes when it opens. Waiting for testing",
+   "updated": "2027-01-02T14:41:06Z",
    "log": [
+    [
+     "working",
+     "Fixing a short freeze when Settings opens",
+     "2027-01-02T14:35:30Z"
+    ],
     [
      "working",
      "Measuring how fast Settings opens on Windows",
@@ -475,11 +480,6 @@
      "waiting",
      "Clips by week and boss fights in search are with Test",
      "2027-01-02T10:44:34Z"
-    ],
-    [
-     "working",
-     "Testing clips by week and boss fights in search",
-     "2027-01-02T10:42:08Z"
     ]
    ]
   },
