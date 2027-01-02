@@ -1208,7 +1208,7 @@ while($true){
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
-      if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
+      if(c==='rundll32.exe'&&/^(steam:\/\/open\/downloads|steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       // Et program i Programmer åpnes av Explorer. Adressen står alltid i anførselstegn: et komma eller = uten mellomrom deler den ellers i to, og da åpnes Documents.
       const forsk=(k,A,o)=>new Promise((ja,nei)=>{const p=spawn(k,A,{detached:true,stdio:'ignore',...o});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
