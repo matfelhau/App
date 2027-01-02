@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:42:55Z",
+ "updated": "2027-01-02T04:43:08Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "Delivered one ready-made test that covers eight gaps",
-   "updated": "2027-01-02T04:42:54Z",
+   "status": "working",
+   "doing": "Checking what Torn and Discord allow for the newest ideas",
+   "updated": "2027-01-02T04:43:07Z",
    "log": [
+    [
+     "idle",
+     "Delivered one ready-made test that covers eight gaps",
+     "2027-01-02T04:42:54Z"
+    ],
     [
      "working",
      "Writing ready-made tests for the gaps",
@@ -313,11 +318,6 @@
      "working",
      "Checking keyboard, contrast and screen reader support on every page",
      "2027-01-01T23:51:19Z"
-    ],
-    [
-     "waiting",
-     "Tonight's checks are done. Next speed check is tomorrow afternoon",
-     "2027-01-01T23:35:14Z"
     ]
    ]
   },
