@@ -49,10 +49,10 @@ const naa=(K,g)=>Math.round((K.get(g)?.at(-1)??10)*1000)/1000,verdi=K=>ubrukt()+
 const klBak=(nå=Date.now())=>{if(handler().some(h=>h[0]>nå+36e5&&h[0]<nå+3456e5))return true;const i=key(nå);let n=0;for(const k in store.days)if(k>i&&++n>2)return true;return false},klStopp=()=>klBak()&&(say('The clock on this PC is behind. Set it right first.',false,'Undo',{slag:'feil'}),true);
 // Gikk det konkurs ved midnatt, er andelene alt tapt, også før sjekken har skrevet raden. Et salg da ville tatt dem to ganger, og et kjøp ville gått til prisen fra i går.
 function handle(g,a,K=kurser()){if(knBorte(K,g)){knSist=0;knSjekk();return false}const p=bsPris(K,g);if(klBak()||!a||a>0&&!(p>0)||a>0&&a*p>ubrukt()+1e-6||a<0&&-a>eier(g)+1e-9)return false;if(!Array.isArray(store.market))store.market=[];store.market.push([Date.now(),g,a,p]);if(a<0)bnkSolgt(g,p);save();return true}
-// Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står. Utbytte som ble coins, har ingen andeler og røres ikke.
+// Slås to spill sammen, eller slettes timene til ett, regnes prisene på nytt fra første dag. Da deles andelene om, som en aksjesplitt: det du har er verdt det samme, og det hver handel kostet står. Utbytte som ble coins, har ingen andeler og røres ikke. Raden som tok andelene i en konkurs, følger handlene før den, og de står.
 function mkSplitt(gjor){
   const H=handler().map(h=>[h,h[1]]);if(demo||!H.length)return gjor();const K=kurser();gjor();const N=kurser(),M=new Set(handler());
-  for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1])||!naa(K,g)||!naa(N,h[1])||knTapt(K,g,h[0]))continue;const f=naa(K,g)/naa(N,h[1]);if(h[2]&&Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}hrNy();
+  for(const[h,g]of H){if(!M.has(h)||!K.has(g)||!N.has(h[1])||!naa(K,g)||!naa(N,h[1])||knTapt(K,g,h[0])||/^x\d/.test(h[4]||''))continue;const f=naa(K,g)/naa(N,h[1]);if(h[2]&&Math.abs(f-1)>1e-6){h[2]*=f;h[3]/=f}}hrNy();
 }
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
 function ryddMarked(K){if(undone?.spill)return;ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
