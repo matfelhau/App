@@ -93,4 +93,4 @@ function pqDuell({G,L}){
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqsort')pqSort=t.value;else if(t.id==='pqmaar')pqMotAar=t.value;else return;draw();$(t.id)?.focus({preventScroll:true})});
 const pqNullV=()=>{pqVis='siste';pqMotAar='';pqAlleB=false;pqFylt.clear()};
 const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'siste';pqFylt.clear();if(page==='prest')draw();else location.hash='prest'},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqmotv:k=>{pqMotV=k;draw()},
-  pqdag:id=>{const i=id.lastIndexOf('|'),k=id.slice(i+1);pqSp=id.slice(0,i);pqAar=k.slice(0,4);pqM=k.slice(0,7);pqVis='mnd';draw();$('main').scrollTo(0,0);document.querySelector(`[data-do=pqmnd][data-id="${pqM}"]`)?.focus()}};
+  pqdag:id=>{const i=id.lastIndexOf('|'),k=id.slice(i+1);pqSp=id.slice(0,i);pqAar=pqTolv(PQ12).includes(k.slice(0,7))&&pqData().L.some(q=>q.k.slice(0,4)!==iAar())?PQ12:k.slice(0,4);pqAuto='';pqM=k.slice(0,7);pqVis='mnd';draw();$('main').scrollTo(0,0);document.querySelector(`[data-do=pqmnd][data-id="${pqM}"]`)?.focus()}};
