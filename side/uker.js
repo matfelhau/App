@@ -60,7 +60,7 @@ function uker(L,A=L){
   const til=Math.max(NUKER(),apen?U.indexOf(mandag(+from(apen)))+1:0,ukeKun?U.indexOf(ukeKun)+1:0),V=U.slice(0,til),pg=L.find(pagar),na=x=>x===pg,rek=rekorder();
   const ramR=eoRammer(V.filter(ukeErOp).flatMap(u=>uM.get(u)||[]));
   return V.map(u=>{const S=uM.get(u)||[],sum=delSum(S);
-    if(!ukeErOp(u))return`<section class="ukf"><button data-do="ukeapen" data-id="${u}" data-k="${pluss(u,6)>nå?nå:pluss(u,6)}" aria-expanded="false" ${S.length?'':'disabled'} aria-label="${ukeTittel(u)}, ${S.length?dur(sum):'no games'}"><b>${ukeTittel(u)}</b>${ukeStripe(u,S)}${ukeSpill(perSpill(S),sum)}${ic('chevron-down')}</button></section>`;
+    if(!ukeErOp(u))return`<section class="ukf"><button data-do="ukeapen" data-id="${u}" data-k="${pluss(u,6)>nå?nå:pluss(u,6)}" aria-expanded="false" ${S.length?'':'disabled'} aria-label="${ukeTittel(u)}, ${S.length?dur(sum):'no games'}"><b>${ukeTittel(u)}</b>${ukeLukket(u,S)}${ukeSpill([],sum)}${ic('chevron-down')}</button></section>`;
     const R=[];for(let i=6;i>=0;i--){const k=pluss(u,i);if(k>nå)continue;const Q=D.get(k);if(Q)R.push([k,Q]);else if(!valgteS.length&&!delV&&maaltDag(k))R.push([k,[]])}
     const live=S.includes(pg)&&okLive(pg,sum),gml=dagerSiden(u)>=14,h=ukeAkse([0,1,2,3,4,5,6].map(i=>pluss(u,i)));
     return`<section class="uk" data-k="${R[0]?.[0]||pluss(u,6)}" data-uke="${u}"><div class="t">${gml||ukeOp.has(u)?`<h2><button data-do="ukeapen" data-id="${u}" aria-expanded="true">${ukeTittel(u)}${ic('chevron-down')}</button></h2>`:`<h2>${ukeTittel(u)}</h2>`}${motVanlig(u,A)}${ukeSpill([],sum,live)}<button class="bt" data-do="uke" data-id="${u}">See the week</button></div>${ukeVis==='spill'?ukeSpillene(u,S):R.length?`
