@@ -51,7 +51,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),pzso:pzsoFor(),cmku:cmkuFor(),msku:mskuFor(),gmsg:gmsgFor(),drnp:drnpFor(),boss:bossFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),pzso:pzsoFor(),cmku:cmkuFor(),msku:mskuFor(),gmsg:gmsgFor(),drnp:drnpFor(),boss:bossFor(),vei:veiFor(),snart:snartFor(),mm:mmFor(),kser:kserFor(),art:artReiseFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -193,7 +193,7 @@ function glEtter(F){
   if(F.form&&F.form!==glForm()&&F.side.split('|',2).join()===h.split('|',2).join()){glMinutt();glPil=null;return}
   glPlater(F.gr);glMinutt();
   if(h!==F.side){
-    kvReise(F.klv);if(!sttGli(F.stt))glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
+    kvReise(F.klv);if(!sttGli(F.stt)&&!mmGli(F.mm)&&!artReise(F.art))glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
     if(he&&F.kort?.id===he.dataset.spill)glReise(F.kort.i,F.kort.r,he.getBoundingClientRect());else if(F.he?.i&&!he){const k=glBildeFra(F.he.id);if(k)glReise(F.he.i,F.he.r,k.r)}
     // Bildene i Library kommer ett og ett. Det som reiser fra eller til, venter ikke.
     glAlle('#view .bib .spk .bi img').filter(i=>glSynlig(i.getBoundingClientRect())).slice(0,24).forEach((i,n)=>glSpill(i,[{opacity:0},{opacity:1}],{duration:220,delay:Math.min(n*18,260),fill:'backwards'}));
@@ -202,11 +202,11 @@ function glEtter(F){
   hbGli(F.hode); // Før radene måles, så de følger toppen og ikke glir en gang til.
   for(const e of glAlle('#view .sw')){const f=F.bryt.get(glBryt(e));if(!f)continue;const t=glStil(e,'::after'),b=glStil(e);if(f[1]!==t||f[2]!==b){glSpill(e,[{translate:f[1]},{translate:t}],{duration:180,pseudoElement:'::after'});glSpill(e,[{backgroundColor:f[2]},{backgroundColor:b}],{duration:180})}}
   const fersk=glFersk(),pil=fersk&&glPil;glPil=null;
-  const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
+  kserGli(F);const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
   // Det som er nytt i en liste du nettopp endret, toner inn mens resten gjør plass. Er alt nytt, er det en annen liste.
   glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov'))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
   if(fersk&&!pil)for(const e of glAlle('#view .uk .ud'))if(!F.ud?.has(glUd(e)))glSpill(e,[{clipPath:'inset(0 0 100% 0)',opacity:.3},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:280,easing:GLSTOR});
-  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);bossGli(F.boss);sttVidere(F.stt);kvVidere(F.klv);mndbGli(F.mnd);pzsoGli(F.pzso);cmkuGli(F.cmku);mskuGli(F.msku);gmsgGli(F.gmsg);drnpGli(F.drnp);
+  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);bossGli(F.boss);sttVidere(F.stt);kvVidere(F.klv);mndbGli(F.mnd);pzsoGli(F.pzso);cmkuGli(F.cmku);mskuGli(F.msku);gmsgGli(F.gmsg);drnpGli(F.drnp);veiGli(F.vei);snartGli(F.snart);mmVidere(F.mm);artVidere(F.art);
   for(const e of glAlle('#view .mu>[data-mest]')){const i=e.querySelector('.bar>i'),f=F.bar.get(e.dataset.mest),w=i?.getBoundingClientRect().width;if(f!=null&&w&&Math.abs(f-w)>1)glSpill(i,[{width:f+'px'},{width:w+'px'}],{duration:320})}
   glSoyler(F.soy);glKurver(F.kurve);
   for(const e of glAlle(GLBUE)){const f=F.bue.get(glBueId(e));if(!f)continue;const c=getComputedStyle(e);if(glUlik(f[0],c.strokeDasharray)||glUlik(f[1],c.strokeDashoffset))glSpill(e,[{strokeDasharray:f[0],strokeDashoffset:f[1]},{strokeDasharray:c.strokeDasharray,strokeDashoffset:c.strokeDashoffset}],{duration:420})}
