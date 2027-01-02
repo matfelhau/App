@@ -129,7 +129,7 @@ function acTegn(){
   const R=e.querySelector('.acr'),hoy=R.clientHeight,nede=!R.acH||acNede(R);
   D(':scope>header',`${ayHvem({id:acId})}${chpKnapp()}${r||k!=='tur'?ayPil(k):''}${acUt(r)}${chfKnapp()}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
-  const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${cfeHtml(k)}${ovsHtml(k)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
+  const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${cfeHtml(k)}${ovsHtml(k)}${vdsHtml(k)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
    ${Q.map(acBoks).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the chat, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}${acKoen()}`);
   if(ny&&acFunn)csMerk();
@@ -139,7 +139,7 @@ function acTegn(){
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
   // Feltet tar av plassen til samtalen, så det rulles ned først når det står der. Ellers lå slutten av svaret bak feltet, og svaret ble aldri regnet som lest.
   if(!acFunn){if(nede&&(ny||R.clientHeight!==hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}
-  nwtTegn(e);acMerk();acSiSvar(e,S,k,Q);
+  nwtTegn(e);vdsEtter();acMerk();acSiSvar(e,S,k,Q);
 }
 // En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.
 function acSiSvar(e,S,k,Q){

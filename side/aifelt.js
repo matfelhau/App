@@ -18,7 +18,7 @@ function aflGjett(t){
 function aflAi(id){
   const K=['c','x'].filter(k=>nyFinnes(k)),sist=(id||'c')[0];if(K.length<2)return K[0]||sist;const[a,b]=K.map(k=>{const v=agHoved(k);return v?nyTom(k)?0:agIgjen(v):null});if(a===null||b===null||a===b)return a===0&&b===null?'x':b===0&&a===null?'c':sist;return a>b?'c':'x';
 }
-const aflHtml=()=>own&&!demo&&nyProsjekter().length?`<div class="aifl" id="afl">${sfHtml('aflf','aflsend','Write a new task').replace('<div class="sfv"','<div class="aiflv" role="group" aria-label="Project and AI"></div><div class="sfv"')}</div>`:'';
+const aflHtml=()=>own&&!demo&&aflPro().length?`<div class="aifl" id="afl">${sfHtml('aflf','aflsend','Write a new task').replace('<div class="sfv"','<div class="aiflv" role="group" aria-label="Project and AI"></div><div class="sfv"')}</div>`:'';
 function aflTegn(){
   const e=$('afl'),T=$('aflf');if(!e||!T)return;const A=AFL,tom=!T.value.trim()&&!A.sender&&!A.feil;e.classList.toggle('aifltom',tom);T.placeholder='What do you want done?';T.readOnly=A.sender;
   if(!tom){if(!A.pw){const p=aflGjett(T.value);A.w=p?.w||'';A.id=p?.id||''}if(!A.pk)A.k=aflAi(A.id)}

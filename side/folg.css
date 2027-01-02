@@ -1,0 +1,3 @@
+.aprc.flgr{flex-wrap:wrap}.aprc.flgr>button:first-child>svg.i{flex:none;width:18px;height:18px;margin-right:6px;color:var(--mut);transition:rotate .28s cubic-bezier(.32,.72,0,1)}.aprc.flgr.flgut>button:first-child>svg.i{rotate:180deg}.aprc.flgr.flgut{border-color:color-mix(in srgb,var(--acc) 50%,var(--edge))}.aprc.flgr.flgut:hover{background:var(--card)}
+.flgs{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:9px}.flgs li{display:flex;align-items:center;gap:12px;min-height:24px;font-size:15px;line-height:22px}.flgs li>svg.i{flex:none;width:17px;height:17px;color:light-dark(#14803a,#4ed883)}.flgs li>span{flex:1;min-width:0}.flgs li>small{flex:none;color:var(--mid);font-size:14px}
+@media(prefers-reduced-motion:reduce){.aprc.flgr>button>svg.i{transition:none}}
