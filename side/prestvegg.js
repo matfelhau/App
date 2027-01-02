@@ -1,6 +1,6 @@
 /* Achievements på Time and stats, de tre andre fanene: alle på én vegg, den beste dagen i hvert spill, og to spill mot hverandre. Settes inn foran start.js av build.py. */
-// pqVis er fanen, pqSort rekkefølgen på veggen, og pqMotV om de to spillene måles etter timer eller måneder. pqFylt er spillene på veggen som alt er tegnet.
-let pqVis='siste',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set,pqSer=null,pqKol=0;
+// pqVis er fanen, pqSort rekkefølgen på veggen, pqLin om veggen er en tidslinje, pqSpenn den første og siste tiden på den, og pqMotV om de to spillene måles etter timer eller måneder. pqFylt er spillene på veggen som alt er tegnet.
+let pqVis='siste',pqSort='ny',pqMotV='',pqMotAar='',pqAlleB=false,pqFylt=new Set,pqSer=null,pqKol=0,pqLin=false,pqSpenn=[0,1];
 // Best days (dag) og Two games (to) er skjult etter ønske fra Mathias 28.12.2026. Koden er der.
 const PQV=[['siste','Newest'],['mnd','By month'],['vegg','Wall']],PQSORT=[['ny','Newest first'],['naer','Closest to all'],['flest','Most unlocked'],['navn','A to Z']],PQTAK=300;
 const pqFaner=()=>sideFaner('Achievements','pqfane',pqVis,PQV);
@@ -29,22 +29,42 @@ function pqMangler({g,id}){
 }
 function pqVegg({G,L}){
   if(!G.length)return pqTom('No achievements yet',pqVenter());
-  const siste=new Map;for(const q of L)if(!siste.has(q.x))siste.set(q.x,q.k);const s=q=>siste.get(q.x)||'',ord={ny:(a,b)=>s(a)<s(b)?1:s(a)>s(b)?-1:0,naer:(a,b)=>b.n/b.av-a.n/a.av||b.n-a.n,flest:(a,b)=>b.n-a.n,navn:(a,b)=>a.x.n.localeCompare(b.x.n)}[pqSort],R=[...G].sort(ord),eldst=L.at(-1)?.k.slice(0,4);
+  const siste=new Map;for(const q of L)if(!siste.has(q.x))siste.set(q.x,q.k);const s=q=>siste.get(q.x)||'',ord={ny:(a,b)=>s(a)<s(b)?1:s(a)>s(b)?-1:0,naer:(a,b)=>b.n/b.av-a.n/a.av||b.n-a.n,flest:(a,b)=>b.n-a.n,navn:(a,b)=>a.x.n.localeCompare(b.x.n)}[pqSort],R=[...G].sort(ord),eldst=L.at(-1)?.k.slice(0,4),lin=pqLin&&!!eldst;
+  // Minst et halvt år og litt luft foran, så noen få dager ikke blir strukket ut til en hel linje.
+  if(lin)pqSpenn=[Math.min(L.at(-1).o.t,Date.now()-183*864e5)-9*864e5,Date.now()];
   // De første spillene er på skjermen med en gang. Resten fylles når du ruller til dem.
   // Ved en ny tegning er det radene ved skjermen som fylles. De andre holder av plassen til du kommer dit igjen.
   const E=[...document.querySelectorAll('.pqfelt')],H=innerHeight,inne=E.flatMap((e,i)=>{const r=e.getBoundingClientRect();return r.bottom>-400&&r.top<H+400?[i]:[]});
   pqFylt=new Set((inne.length?inne.map(i=>R[i]).filter(Boolean):R.slice(0,4)).map(q=>q.id));
-  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${q.av}${q.n<q.av?';--k:1':''}${pqKol?`;min-height:${pqHoy(q.av,q.n<q.av)}px`:''}"`}>${pqFylt.has(id)?pqRuter(q):''}</div>${pqAapne.has(id)?pqMangler(q):''}</div>`}).join('')}</div></section>`;
+  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,`<div class="ctl">${eldst?`<div class="ss" role="group" aria-label="Show as">${[['','Wall'],['1','Timeline']].map(([v,t])=>`<button data-do="pqlin" data-id="${v}" aria-pressed="${!!v===lin}">${t}</button>`).join('')}</div>`:''}${sel('pqsort',pqSort,PQSORT,'Order')}</div>`)}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div>${lin?`<div class="pqfelt pqtid" data-pqid="${esc(id)}"></div></div>`:`<div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${q.av}${q.n<q.av?';--k:1':''}${pqKol?`;min-height:${pqHoy(q.av,q.n<q.av)}px`:''}"`}>${pqFylt.has(id)?pqRuter(q):''}</div>${pqAapne.has(id)?pqMangler(q):''}</div>`}`}).join('')}${lin?'<div class="pqakse" aria-hidden="true"></div>':''}</div></section>`;
 }
 // Rader som ikke er tegnet, holder av plassen sin, så siden ikke hopper.
 // n er antallet i spillet. Flere enn PQTAK blir en lenke på to ruter, og knappen for det som mangler (k), er tre.
 const pqHoy=(n,k)=>{let p=Math.min(n,PQTAK),rad=Math.ceil(p/pqKol)||1,i=p-(rad-1)*pqKol;for(const b of[n>PQTAK?2:0,k?3:0]){if(i+b>pqKol&&b){rad++;i=0}i+=b}return rad*34-4};
 function pqSynlig(){
-  pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=pqKol=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=pqHoy(+e.style.getPropertyValue('--n'),+e.style.getPropertyValue('--k'))+'px';
+  pqSer?.disconnect();pqSer=null;if(document.querySelector('.pqtid'))return pqTidslinje();const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=pqKol=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=pqHoy(+e.style.getPropertyValue('--n'),+e.style.getPropertyValue('--k'))+'px';
   pqSer=new IntersectionObserver(L=>{
     const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;const B=prSpill(bibliotek());
     for(const e of V){const id=e.dataset.pqid,x=B.get(id);pqSer?.unobserve(e);if(!x||!PR?.[id])continue;pqFylt.add(id);e.innerHTML=pqRuter({x,g:PR[id],id});e.dataset.full='';e.style.minHeight=''}prIkoner();
   },{root:document.body.classList.contains('own')?$('main'):null,rootMargin:'400px 0px'});for(const e of E)pqSer.observe(e);
+}
+/* ---------- Veggen som tidslinje ---------- */
+// Hver prestasjon på dagen du fikk den. De som ikke får plass ved siden av hverandre, og alle fra samme dag, er ett tegn med et tall. Trykket åpner den første av dem, og After tar deg videre.
+// Bredden avgjør hva som får plass, så linjene fylles når raden står der, før den vises. Høyden er den samme hele tiden.
+const pqTidRad=(g,id,W,str)=>{
+  const[a,b]=pqSpenn,G=[];for(const o of prFaatt(g).reverse()){if(!o.t)continue;const p=Math.max(0,Math.min(1,(o.t-a)/(b-a))),s=G.at(-1);if(s&&((p-s.p)*W<str+4||key(s.O[0].t)===key(o.t)))s.O.push(o);else G.push({p,O:[o]})}
+  return G.map(({p,O},i)=>{const[o]=O,n=O.length,d=prNaar(o.t),e=prNaar(O.at(-1).t),t=n>1?fl(n,'achievement'):esc(o.n),naar=d===e?d:`${d} to ${e}`;return`<button data-do="pqboks" data-id="${esc(id+'|'+o.id)}" tabindex="${i?-1:0}" style="--p:${p.toFixed(4)}" aria-label="${t}, ${naar}" data-tip="${t}\n${naar}">${prIkon(o)}${n>1?`<b>${nf(n)}</b>`:''}</button>`}).join('');
+};
+// Måneder når det er plass til dem, ellers hver tredje, hver sjette eller bare årene. Går linjen over flere år, står året der januar er.
+function pqTidAkse(W){
+  const[a,b]=pqSpenn,A=new Date(a),B=new Date(b),n=(B.getFullYear()-A.getFullYear())*12+B.getMonth()-A.getMonth(),st=[1,3,6,12,24,60].find(s=>n/s*44<=W)||120,R=[];
+  for(let i=1;i<=n;i++){const d=new Date(A.getFullYear(),A.getMonth()+i,1),m=d.getFullYear()*12+d.getMonth();if(m%st===0)R.push(`<span style="--p:${((d-a)/(b-a)).toFixed(4)}">${n>12&&!d.getMonth()?d.getFullYear():fmt(d,{month:'short'}).slice(0,3)}</span>`)}
+  return R.join('');
+}
+function pqTidslinje(){
+  const E=[...document.querySelectorAll('.pqtid')],str=innerWidth>1000?44:30,W=E[0].clientWidth-str-8,B=prSpill(bibliotek()),H=innerHeight,fyll=e=>{const id=e.dataset.pqid;if(B.has(id)&&PR?.[id])e.innerHTML=pqTidRad(PR[id],id,W,str);e.dataset.full=W};
+  const U=E.filter(e=>e.dataset.full!==String(W)),S=new Set(U.filter(e=>{const r=e.getBoundingClientRect();return r.bottom>-400&&r.top<H+400}));if(U.length)document.querySelector('.pqakse').innerHTML=pqTidAkse(W);S.forEach(fyll);if(S.size)prIkoner();
+  pqSer=new IntersectionObserver(L=>{const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;for(const e of V){pqSer?.unobserve(e);fyll(e)}prIkoner()},{root:document.body.classList.contains('own')?$('main'):null,rootMargin:'400px 0px'});for(const e of U)if(!S.has(e))pqSer.observe(e);
 }
 // Et trykk på en tom rute gjør det samme som knappen bak dem, som er den tastaturet og skjermleseren bruker.
 document.addEventListener('click',e=>{const r=e.target.closest?.('.pqtom');if(r)PQVDO.pqmangler(r.closest('.pqfelt').dataset.pqid)});
@@ -101,7 +121,7 @@ function pqDuell({G,L}){
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqsort')pqSort=t.value;else if(t.id==='pqmaar')pqMotAar=t.value;else return;draw();$(t.id)?.focus({preventScroll:true})});
 const pqNullV=()=>{pqVis='siste';pqMotAar='';pqAlleB=false;pqFylt.clear();pqAapne.clear()};
-const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'siste';pqFylt.clear();if(page==='prest')draw();else location.hash='prest'},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqmotv:k=>{pqMotV=k;draw()},
+const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'siste';pqFylt.clear();if(page==='prest')draw();else location.hash='prest'},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqlin:v=>{pqLin=!!v;draw()},pqmotv:k=>{pqMotV=k;draw()},
   // Bare raden endres, så resten av veggen står.
   pqmangler:id=>{const E=[...document.querySelectorAll('.pqfelt')].find(e=>e.dataset.pqid===id),g=PR?.[id];if(!E||!g)return;const ny=!pqAapne.delete(id);if(ny)pqAapne.set(id,false);E.querySelector('.pqap')?.setAttribute('aria-expanded',ny);E.parentNode.querySelector('.pqmg')?.remove();if(ny)E.insertAdjacentHTML('afterend',pqMangler({g,id}))},
   pqmalle:id=>{const videre=fmNeste(),E=[...document.querySelectorAll('.pqfelt')].find(e=>e.dataset.pqid===id);pqAapne.set(id,true);E.parentNode.querySelector('.pqmg').outerHTML=pqMangler({g:PR[id],id});videre(E.querySelector('.pqap'))},

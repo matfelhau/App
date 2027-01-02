@@ -18,7 +18,7 @@ const TGVAR={
   ferdig:[()=>[fsMnd],v=>{[fsMnd]=v}],
   snart:[()=>[slippAlle,alleGratis,gratisApen],v=>{[slippAlle,alleGratis,gratisApen]=v}],
   stats:[()=>[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke],v=>{[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke]=v}],
-  prest:[()=>[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer],v=>{[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer]=v}],
+  prest:[()=>[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer,pqLin],v=>{[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer,pqLin]=v}],
   to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm]=v}],
   graf:[()=>[eg,gfPer,gfValgt,gfT,gfMer],v=>{[eg,gfPer,gfValgt,gfT,gfMer]=v}],
   utenom:[()=>[utPer,utNavn,utAlle],v=>{[utPer,utNavn,utAlle]=v}],
