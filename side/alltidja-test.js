@@ -1,5 +1,5 @@
 // «Always» på et spørsmål, og listen i Settings (side/alltid.js). Oppsettet er det fra radsvar-test.js, og alt er oppdiktet. Kjør etter build.py: node side/alltidja-test.js  (BILDER=mappe gir bilder)
-const fs=require('fs'),T=fs.readFileSync(__dirname+'/radsvar-test.js','utf8'),A='await Promise.all([\n',i=T.indexOf(A),j=T.lastIndexOf('\n].map(f=>f()');if(i<0||j<i)throw Error('radsvar-test er bygget om');
+const fs=require('fs'),T=require('./testhjelp.js').les('radsvar-test.js'),A='await Promise.all([\n',i=T.indexOf(A),j=T.lastIndexOf('\n].map(f=>f()');if(i<0||j<i)throw Error('radsvar-test er bygget om');
 // Programmet: listen, og svaret på et trykk.
 const AL=()=>{window.__AL=[];const b=claude.use;claude.use=async n=>{const d=await b(n);if(n!=='desktop'||!d||d.__al)return d;d.__al=1;const l=d.fs.readFile,s=d.fs.writeFile;d.fs.readFile=(f,...x)=>f==='aialltid:'?Promise.resolve(JSON.stringify(window.__AL)):l(f,...x);d.fs.writeFile=(f,t,...x)=>{if(f==='aialltid:'){window.__sendt.push([f,t]);window.__AL=t==='alle'?[]:window.__AL.filter(y=>y.id!==t);return Promise.resolve('ok')}if(f==='aisvar:'&&JSON.parse(t).alltid){const q=window.__Q.find(q=>q.nr===JSON.parse(t).nr);window.__AL.push({id:'aaaaaaaaaaaa',c:q.L[0][1],w:'Photo sorter',t:1,n:0});return s(f,t,...x).then(r=>r==='ok'?'ok:aaaaaaaaaaaa':r)}return s(f,t,...x)};return d}};
 const DEL=String.raw`
