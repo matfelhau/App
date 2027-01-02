@@ -14,6 +14,19 @@ function krigPrøve(K){
   for(const m of ['09','10','11'])krigSjekk(+from('2026-'+m+'-28'));
   draw();
   if(!krigVis)return 0;
+  window.twFra=()=>{
+    const {L,d,r}=krigVis,les=h=>{const e=document.createElement('div');e.innerHTML=h;return[...e.querySelectorAll('p')].map(x=>x.textContent)};let bytte=0,rett=true,uten=0,utenRett=true,i0=-1;
+    d.E.forEach((j,i)=>{
+      let sist=0;for(let k=1;k<=d.i;k++)if(L[k].E[i]!==L[k-1].E[i])sist=k;
+      const P=les(krigTips(j,i));
+      if(!sist){uten++;utenRett&&=P.length===2;return}
+      bytte++;i0=i;const k=krigDag(r.m,sist);
+      rett&&=P.length===5&&P[2]==='Taken from '+r.navn[L[sist-1].E[i]]&&P[3]==='On '+fmt(from(k),{day:'numeric',month:'long'})&&P[4]==='Played that day '+dur(store.days[k].a[r.navn[j]]||0);
+    });
+    // Er spillet den ble tatt fra skjult, får det aldri navn eller ikon.
+    let s=d.i;while(L[s].E[i0]===L[s-1].E[i0])s--;const f=L[s-1].E[i0],n=r.navn[f];r.navn[f]=null;const h=krigTips(d.E[i0],i0);r.navn[f]=n;
+    return[bytte>0&&rett,utenRett,uten>0||bytte===d.E.length,/Taken from <b>Hidden game/.test(h)&&!h.includes(n+'<')&&/eye-off/.test(h)];
+  };
   window.twVelg=i=>{krigVis.i=i;krigOppdater()};
   window.twSlett=()=>{
     const før=structuredClone(store),n=spill[0],j=store.krig.navn.indexOf(n);
@@ -156,6 +169,8 @@ async function bevegelser(b,feil){
       // Vinneren kåres når måneden er over, aldri mens den siste dagen teller
       a.match(await p.locator('.twv').innerText(),/^Game \d+ won November\n+\d+ of 612 tiles$/);await p.setViewportSize({width:430,height:1760});await bilde('start430');await p.setViewportSize({width:1400,height:1590});await velg(14);await p.locator('#twoy').hover();await bilde('midt');
       a.ok(await p.locator('.twb').isVisible());
+      // Hvem ruta ble tatt fra, regnet på nytt fra kartene
+      a.deepEqual(await p.evaluate(()=>window.twFra()),[true,true,true,true]);
       await p.mouse.move(8,8);await p.emulateMedia({reducedMotion:'reduce'});await velg(31);await bilde('slutt');a.equal(await p.locator('.twv').count(),0);a.match(await p.locator('.twn').innerText(),/of 36 left, last day/);
       await p.click('.twr');a.equal(await p.locator('.twr').getAttribute('aria-expanded'),'true');
       for(const w of [1400,1300,1000,900,640,420]){ // dagen skal kunne leses på alle spillene

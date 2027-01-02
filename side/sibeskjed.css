@@ -1,0 +1,4 @@
+/* Kortet med en beskjed til en AI (side/sibeskjed.js), i pillen til talekommandoene. */
+.heskk{padding:0 14px 14px 67px}.heskk textarea{display:block;width:100%;box-sizing:border-box;min-height:46px;max-height:180px;padding:11px 14px;resize:none;font:inherit;font-size:16px;line-height:22px}.heskk>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hesfe{margin:10px 0 0;font-size:14px;line-height:19px;color:light-dark(#a84a06,#ffad70)}
+#smeny.hesm{width:420px;max-width:calc(100vw - 16px);max-height:60vh;overflow-y:auto}#smeny.hesm .m{min-width:0;flex:1 1 50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}#smeny.hesm .el{flex:0 1 auto}
+@media(max-width:480px){.heskk{padding-left:14px}}

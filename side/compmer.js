@@ -19,7 +19,49 @@ function cmFelt(n,m,f){
 function cmNaa(V,X,F){
   const a=Math.max(0,age()),P={dag:[0,'today'],uke:[(dayAt(0).getDay()+6)%7,'this week'],mnd:[dayAt(0).getDate()-1,'this month'],alt:[a,'in total']},[k,t]=P[CMV.peri]||P.uke,M=CMV.peri==='alt'?X:V.map(n=>({n,m:k?span(Math.min(a,k),0,toFilter(n)):mins(0,toFilter(n))})),L=[...M].sort((x,y)=>y.m-x.m),d=visDiff(L[0].m,L[1].m),spilt=L[0].m>=1,fler=V.length>2;
   const hvem=!spilt?`<span>${fler?'None of them':'Neither of them'} ${V.every(hvOkt)?'played':'used'} ${t}</span>`:d<1?`<span>${fler?`${hvE(L[0].n)} and ${hvE(L[1].n)} are level`:'Level'}</span>`:`<span class="el">${hvE(L[0].n)}</span> <span>${n1(L[0].n)} ${dur(cmSkiller(L[0].m,L[1].m))} ahead</span>`;
-  return`<div class="cdu${fler?' cduo':''}" data-ant="${V.length}"><div class="cdub">${M.map((x,i)=>cmFelt(x.n,x.m,F[i])).join('')}</div>${cmSs('Who leads','peri',[['dag','Today'],['uke','Week'],['mnd','Month'],['alt','Total']])}<p class="cduv" role="status">${hvem}</p><u>${spilt?M.map((x,i)=>x.m>0?`<i style="flex:${x.m};background:${F[i]}"></i>`:'').join(''):''}</u></div>`;
+  return`<div class="cdu${fler?' cduo':''}" data-ant="${V.length}"><div class="cdub">${M.map((x,i)=>cmFelt(x.n,x.m,F[i])).join('')}</div>${cmSs('Who leads','peri',[['dag','Today'],['uke','Week'],['mnd','Month'],['alt','Total']])}<p class="cduv" role="status">${hvem}</p><u>${spilt?M.map((x,i)=>x.m>0?`<i data-n="${hvE(x.n)}" style="flex:${x.m};background:${F[i]}"></i>`:'').join(''):''}</u></div>`;
+}
+/* ---------- Duellen glir ---------- */
+// Bytter du periode, glir streken under bildene til den nye stillingen, og tallene toner inn (Mathias valgte A 2.1.2027, an-duell). cduFor og cduGli kalles fra cmkuFor og cmkuGli i compare.js.
+function cduDel(){
+  const d=document.querySelector('#view .cdu');if(!d)return null;const B=new Map(glAlle(':scope>.cdub:not(.glut)>.cduf',d).map(e=>[e.querySelector('.el').title,{e,b:e.querySelector('b')}]));
+  return{d,B,n:[...B.keys()].join('\n'),k:d.querySelector('.ss [aria-pressed=true]')?.dataset.id,I:new Map(glAlle(':scope>u>i,:scope>i.glut',d).map(e=>[e.dataset.n,{e}])),v:d.querySelector('.cduv')};
+}
+// Plassen måles fra hjørnet av duellen, for linjen over den kan bytte høyde. En farge på streken som er på vei bort (glut), er med, så den kan snu der den er.
+const cduPlass=(d,e)=>{const o=d.getBoundingClientRect(),r=e.getBoundingClientRect();return{x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height}};
+// Et bilde som er på vei ut, ligger i et eget lag (.cdub.glut) under de andre.
+const cduFor=()=>{const x=cduDel();if(!x)return null;for(const q of x.B.values()){q.t=q.b.textContent;q.r=cduPlass(x.d,q.e);q.G=CDUB.map(s=>glGaar(s?q.e.querySelector(s):q.e))}for(const q of x.I.values())Object.assign(q,cduPlass(x.d,q.e),{G:glGaar(q.e),ut:q.e.matches('.glut')});return{...x,lag:glAlle(':scope>.cdub.glut',x.d),vt:x.v.textContent,vG:glGaar(x.v)}},CDUB=['','p','b'];
+function cduGli(F){
+  const N=cduDel();if(!N||N.d===F.d)return;const samme=N.n===F.n,[a,b]=[F.B,N.B].sort((x,y)=>x.size-y.size),ny=N.k!==F.k,fersk=glFersk();
+  // Bare når ett eller flere er tatt ut eller lagt til. Bytter du ett spill med et annet, er det en ny duell.
+  if(!samme&&!(fersk&&a.size<b.size&&[...a.keys()].every(n=>b.has(n)))||ny&&!fersk)return;
+  const videre=(e,f,i)=>glVidere(i?e.querySelector(CDUB[i]):e,f?.G[i]||[]);
+  if(samme){for(const[n,q]of N.B){const f=F.B.get(n);videre(q.e,f,0);videre(q.e,f,1)}N.d.prepend(...F.lag)}else cduBilder(N,F);
+  if(samme&&!ny){for(const[n,q]of N.I)glVidere(q.e,F.I.get(n)?.ut?[]:F.I.get(n)?.G||[]);N.d.append(...[...F.I].filter(([n,q])=>q.ut&&!N.I.has(n)).map(([,q])=>q.e))}else cduStrek(N,F);
+  for(const[n,q]of N.B){const f=F.B.get(n);if(ny&&f&&q.b.textContent!==f.t)glSpill(q.b,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:280});else videre(q.e,f,2)}
+  if(ny&&N.v.textContent!==F.vt)glSpill(N.v,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:420});else if(samme)glVidere(N.v,F.vG);
+}
+/* Tar du ut et spill, glir de andre sammen over plassen dets. Legger du til ett, gjør de plass (Mathias valgte A 2.1.2027, an-duellut). */
+// Alle bildene tas ut av rutenettet mens de glir. Det som går ut, og det som er nytt, ligger stille under til de andre har dekket eller gitt fra seg plassen.
+function cduBilder(N,F){
+  const T={duration:420,easing:GLSTOR},L=[...N.B].map(([n,q])=>[q,cduPlass(N.d,q.e),F.B.get(n)?.r,q.e.querySelector('p')]).map(x=>[...x,x[3].offsetWidth]),K=(r,zIndex)=>({position:'absolute',left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',zIndex});
+  // Fire spill i et smalt vindu står i to rader, og da bytter duellen høyde. Der byttes bildene med en gang.
+  if([...L.map(x=>x[1]),...[...F.B.values()].map(q=>q.r)].some(r=>r.y>1))return;
+  for(const[q,r,f,p,b]of L){glSpill(q.e,[K(f||r,f?1:0),K(r,f?1:0)],T);if(f){const m={maxWidth:b+1+'px'};glSpill(p,[m,m],T)}} // Ellers kortes navnet av mens bildet er smalt.
+  const ut=[...F.B].filter(([n])=>!N.B.has(n)),lag=F.lag.filter(l=>!N.B.has(l.dataset.n));
+  for(const[n,{e,r}]of ut){
+    for(const x of[e,...glAlle('*',e)])for(const a of x.getAnimations())a.cancel();e.removeAttribute('data-pic');for(const x of glAlle('[data-pic]',e))x.removeAttribute('data-pic');
+    for(const x of glAlle(':scope>:not(.bi)',e))x.style.visibility='hidden';e.style.cssText+=`;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+    const l=document.createElement('div');l.className='cdub glut';l.dataset.n=n;l.setAttribute('aria-hidden','true');l.append(e);lag.push(l);glSpill(l,[{opacity:1},{opacity:1}],T).finished.finally(()=>l.remove());
+  }
+  N.d.prepend(...lag);
+}
+// Fargene flyttes og strekkes med transform, så siden ikke regnes ut på nytt for hvert bilde. En farge som er ny, vokser fram fra den foran seg, og en som forsvinner, krymper inn til den.
+function cduStrek(N,F){
+  const T={duration:420,easing:GLSTOR},topp=cduPlass(N.d,N.d.querySelector(':scope>u')).y,kant=(L,i,M)=>{for(i--;i>=0;i--){const q=M.get(L[i][0]);if(q)return q.x+q.w}return 0};for(const q of N.I.values())Object.assign(q,cduPlass(N.d,q.e));
+  const L=[...N.I],G=[...F.I].sort((a,b)=>a[1].x-b[1].x),K=(q,a,b)=>[a,b].map(p=>({transform:`translateX(${p.x-q.x}px) scaleX(${p.w/q.w})`}));
+  L.forEach(([n,q],i)=>{const f=F.I.get(n)||{x:kant(L,i,F.I),w:0};if(Math.abs(f.x-q.x)+Math.abs(f.w-q.w)>.5)glSpill(q.e,K(q,f,q),T)});
+  G.forEach(([n,q],i)=>{if(N.I.has(n)||q.w<.5)return;const e=document.createElement('i');e.className='glut';e.dataset.n=n;e.setAttribute('aria-hidden','true');e.style.cssText=`position:absolute;left:${q.x}px;top:${topp}px;width:${q.w}px;height:${q.h}px;background:${q.e.style.background}`;N.d.append(e);glSpill(e,K(q,q,{x:kant(G,i,N.I),w:0}),{...T,fill:'forwards'}).finished.finally(()=>e.remove())});
 }
 /* ---------- Tallene i alt, eller regnet om per dag, uke eller måned ---------- */
 const CMENH={sum:['Total',0],dag:['Per day',1],uke:['Per week',7],mnd:['Per month',365.25/12]};

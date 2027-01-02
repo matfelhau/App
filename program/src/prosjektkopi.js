@@ -102,5 +102,5 @@ module.exports=d=>{
     for(const t of(await les(L,r)).T){const p=path.join(m,...t.split('/'));let o=p;while(!fs.existsSync(o))o=path.dirname(o);const x=path.relative(rot,await P.realpath(o).catch(()=>path.parse(rot).root));if(x==='..'||x.startsWith('..'+path.sep)||path.isAbsolute(x))continue;await P.mkdir(p,{recursive:true}).catch(()=>{})}
     for(const t of M)await P.lstat(path.join(m,...t.split('/'))).then(()=>OK.push(t),()=>feil.push(t));
     const S=samlet(feil);return{n:samlet(OK).length,feil:S.slice(0,100),nfeil:S.length,nnyere:samlet(nyere).length,angre:OK.some(f=>ES.has(f))?før.id:''}});
-  return{kopier:(m,slag='oppgave',uten=false)=>iKoe(m,()=>lagKopi(m,slag,uten)),liste:m=>iKoe(m,()=>liste(m)),sjekk,tilbake,pakk,lager};
+  return{kopier:(m,slag='oppgave',uten=false)=>iKoe(m,()=>lagKopi(m,slag,uten)),liste:m=>iKoe(m,()=>liste(m)),har:async m=>fs.existsSync(path.join(lager(m),'HEAD'))?refs(lager(m)):[],sjekk,tilbake,pakk,lager};
 };

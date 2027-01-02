@@ -8,7 +8,7 @@ const skriv=m=>fs.writeFileSync(path.join(DATA,'data.json'),JSON.stringify({days
     fs.mkdirSync(DATA);skriv(25);await lag();
     const fil=path.join(M,fs.readdirSync(M)[0]),før=fs.readFileSync(fil,'utf8');
     skriv(50);
-    await a.rejects(lag({async readFile(f,...args){const t=await fs.promises.readFile(f,...args);return f===fil+'.tmp'?t.slice(0,-5):t}}),/EIO/);
+    await a.rejects(lag({async readFile(f,...args){const t=await fs.promises.readFile(f,...args);return f.startsWith(fil)&&f.endsWith('.tmp')?t.slice(0,-5):t}}),/EIO/);
     a.equal(fs.readFileSync(fil,'utf8'),før);
     await a.rejects(lag({async rename(){throw Error('EBUSY')}}),/EBUSY/);
     a.equal(fs.readFileSync(fil,'utf8'),før);

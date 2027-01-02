@@ -11,7 +11,7 @@ await skjerm(1500,900,1);await p.goto('file://'+__dirname+'/index.html');await p
 const kort=()=>p.evaluate(()=>{const L=[...document.querySelectorAll('#view .kort canvas')].filter(c=>c.clientWidth&&c.getBoundingClientRect().top<innerHeight).map(c=>c.width/c.clientWidth);return Math.min(...L)});
 await side('samlekort',1500);await skjerm(1500,899,2);let g=0;for(let i=0;i<12&&g<2;i++){await p.waitForTimeout(400);g=await kort()}ok('kortene blir skarpe på en skjerm med 200 %',g>=2,g);
 await skjerm(1500,900,1);await p.evaluate(()=>__e("location.hash='challenges'"));await p.waitForTimeout(400);await p.evaluate(()=>__e("fane='norge';draw()"));await p.waitForTimeout(1200);await skjerm(1500,899,2);await p.waitForTimeout(1500);
-const k=await p.evaluate(()=>{const c=document.querySelector('#vekart,.vekart,canvas');return[c.width,c.clientWidth]});ok('kartet også',k[0]>=k[1]*1.9,k);
+await p.waitForSelector('.vejo img',{timeout:30000});const k=await p.evaluate(()=>{const c=document.querySelector('.vejo img');return[c.naturalWidth,c.clientWidth]});ok('planetene i World også',k[0]>=k[1]*1.9,k);
 const rute=(q)=>p.evaluate(q=>{const L=[...document.querySelectorAll(q)].filter(e=>e.offsetWidth);return Math.max(...L.map(e=>e.offsetWidth))},q);
 for(const[w,mk,mo,mq]of[[1920,300,480,360],[3440,400,560,470],[3840,400,560,470],[5120,420,560,440]]){await skjerm(w,1300,1);await side('samlekort');const a=await rute('#view .ks>*');await side('spill');const o=await rute('#view .osl>.os');await side('clips');const c=await rute('#view .oqgr>.oqt:not(.to)');ok(`${w}: kort, omslag og klipp holder seg i vanlig størrelse`,a<=mk&&o<=mo&&c<=mq,[a,o,c])}
 // Brede vinduer: dagene på Clips deler rad, og bryteren i Settings står ved teksten.

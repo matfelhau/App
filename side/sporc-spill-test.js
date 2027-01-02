@@ -16,12 +16,12 @@ try{
  async function enOkt(navn){
    const p=await side({[id]:dag({[navn]:75})},[okt(tid,75,navn)],navn);
    const t=await p.innerText('#view');ok('én økt på siden '+navn.slice(0,11),t.includes('1 h 15 min')&&!!await p.locator('.sgfa').count(),t.slice(0,350));
-   ok('Played viser hele økten '+navn.slice(0,11),await p.locator('.kp').evaluateAll(L=>L.some(e=>e.textContent.includes('Played1 h 15 min'))),t.slice(0,350));
+   ok('Played viser hele økten '+navn.slice(0,11),(await p.textContent('.sgtn>button >> nth=0'))==='1 h 15 minplayed',t.slice(0,350));
    if(navn===n){
      const r=p.locator('.sgc[data-do]').last();ok('samme i grafhint',(await r.getAttribute('data-tip')).includes('1 h 15 min'));
      await r.press('Enter');await p.clock.runFor(100);ok('samme i grafboksen',/1 h 15 min, 1 session/.test(await p.textContent('#view')));
      await p.trykk('.sgfa [data-id=okter]');ok('samme i Sessions og måneden',await p.locator('.sgol b').last().textContent()==='1 h 15 min'&&/1 h 15 min in 1 session/.test(await p.textContent('[data-sgmnd]')));
-     await p.trykk('.sgfa [data-id=""]');await p.trykk('.hxr p');ok('Enter på sist spilt åpner Sessions',await p.evaluate(()=>location.hash)==='#okter');
+     await p.trykk('.sgfa [data-id=""]');await p.trykk('.sgtn>button >> nth=1');await p.locator('.sgtb [data-do=sgdag]').press('Enter');await p.clock.runFor(100);ok('Enter på sist spilt åpner Sessions',await p.evaluate(()=>location.hash)==='#okter');
    }
    await p.close()
  }
@@ -38,9 +38,9 @@ try{
  }
  for(const [sone,start] of [['Europe/Oslo','2025-12-31T22:40Z'],['America/New_York','2026-01-01T04:40Z']]){
    const p=await side({'2025-12-31':dag({[n]:20}),'2026-01-01':dag({[n]:55})},[okt(Date.parse(start),75)],n,{},sone);
-   ok('årsskiftet, hele økten '+sone,(await p.textContent('.kp')).includes('Played1 h 15 min'));
+   ok('årsskiftet, hele økten '+sone,(await p.textContent('.sgtn')).includes('1 h 15 minplayed'));
    await p.trykk('#sgtid');await p.trykk('#smeny button:has-text("This year")');
-   const t=await p.textContent('.kp');ok('årsskiftet etter lokal midnatt '+sone,t.includes('Played55 min')&&t.includes('Longest session55 min'),t);
+   await p.trykk('.sgtn>button >> nth=0');const t=await p.textContent('.sgtb');ok('årsskiftet etter lokal midnatt '+sone,t.includes('Played55 min')&&t.includes('Longest session55 min'),t);
    await p.trykk('.sgfa [data-id=okter]');const r=await p.textContent('.sgol');ok('hele økten i Sessions '+sone,r.includes('23:40 to 00:55')&&r.includes('1 h 15 min'),r);await p.close()
  }
  {const days={},sess=[];for(let i=0;i<1826;i++){const s=tid-i*86400000,k=new Date(s).toISOString().slice(0,10);days[k]=dag({Skjult:15});if(i%2===0||i<174){days[k].a[n]=60;sess.unshift(okt(s,60))}}

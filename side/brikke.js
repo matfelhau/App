@@ -26,7 +26,7 @@ const brkMerke=s=>s==='okt'?'<i class="brkp"></i>':s==='siste'?'<i class="brkp h
 const brkAnnet=G=>OQ?.tar&&likt(sideFor(medNavn(OQ.tar.n)))!==likt(sideFor(G.x))?vis(OQ.tar.n):'';
 function brkKlipp(){
   if(!brkL)return'';if(OQ?.feil==='KORT'||!OQ?.tar&&!OQ?.lagrer&&Date.now()-brkL.t>3e4){brkL=null;return''}
-  if(OQ.nr>brkL.nr&&!OQ.lagrer){if(!brkL.ferdig){brkL.ferdig=Date.now();setTimeout(tegnBrikke,4100)}oqLes();return'ferdig'}return Date.now()-brkL.t<6e4||OQ.lagrer?'lagrer':'';
+  if(OQ.nr>brkL.nr&&!OQ.lagrer){if(!brkL.ferdig){brkL.ferdig=Date.now();setTimeout(tegnBrikke,4100)}oqLes(oqNr!==OQ.nr);return'ferdig'}return Date.now()-brkL.t<6e4||OQ.lagrer?'lagrer':'';
 }
 function brkPanel(A,m){
   const G=A[0],s=brkOpptak(),k=brkKlipp(),klipp=k==='ferdig'&&OQL?.find(x=>x.type==='klipp'&&x.s>=brkL.t-9e5),nylig=k==='ferdig'&&Date.now()-brkL.ferdig<4e3;

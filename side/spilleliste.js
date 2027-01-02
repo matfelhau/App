@@ -130,8 +130,10 @@ let lstSendt=null;function lstEndret(){
   const l=LSTS.paa&&lstSendt&&store.lister?.find(l=>l.id===lstSendt.id);if(l&&l.s!==lstSendt.s){lstSendt.s=l.s;desk.fs.writeFile('sangkostyr:','liste '+JSON.stringify({id:l.id,L:l.s.map(x=>x.slice(0,5))}),'utf8').catch(()=>{})}
 }
 // Plassen i lista huskes i l.sto=[sang, artist, nummeret fra 0] mens den spiller, så Continue fortsetter der. Er lista ferdig, og MAYA spiller videre med sanger du liker, begynner den på toppen neste gang. Med shuffle er det ingen plass å fortsette fra.
-function lstStopp(s,før){
-  const l=s.paa&&!s.sh&&s.s==='spiller'&&store.lister?.find(l=>l.id===(s.id||før.id));if(!l)return;
+let lstIdSist='';function lstStopp(s,før){
+  // Mens Spotify starter den neste sangen, er lista alt borte fra svaret. Den som nettopp ble ferdig, huskes til den spiller.
+  if(s.id)lstIdSist=s.id;else if(!s.paa)lstIdSist='';
+  const l=s.paa&&!s.sh&&s.s==='spiller'&&store.lister?.find(l=>l.id===(s.id||før.id||lstIdSist));if(!l)return;if(!s.id)lstIdSist='';
   if(!s.id){if(l.sto&&l.s.length&&lstNk(l.sto)===lstNk(l.s.at(-1))&&!(LSTS.ko||[]).length&&s.i>=(s.egne??1e9)){delete l.sto;dirty=true}return}
   const x=l.s[s.i];if(!x?.[0]||s.t&&lstNk(x)!==lstNk([s.t,s.a])||l.sto&&l.sto[2]===s.i&&lstNk(l.sto)===lstNk(x))return;l.sto=[x[0],x[1],s.i];dirty=true;
 }

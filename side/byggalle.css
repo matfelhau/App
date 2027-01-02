@@ -1,0 +1,8 @@
+/* Ideas, Yes: «Build all» (byggalle.js). Navnet på AI-en ligger oppå raden, foran pilen, så den er sin egen knapp. */
+.byhd{display:flex;align-items:center;gap:10px;min-height:40px;margin-bottom:12px}.byhd h2{flex:1;min-width:0;margin:0;font-size:18px;line-height:24px;font-weight:500}.byhd h2 span{margin-left:12px;color:var(--mid);font-weight:400}.byhd .bt{white-space:nowrap}
+.byst{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:-4px 0 14px;color:var(--mid);font-size:14px;line-height:20px}.byst span{min-width:0;overflow-wrap:anywhere}.byst svg{width:16px;height:16px;flex:none}.byst .under{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.iql>.byrad{position:relative}.iql .bypl{flex:none;width:134px;height:1px}.iql .byrad>button>.m{flex:none;font-size:13px}
+.skl>.byrad>.byval{position:absolute;top:7px;right:48px;z-index:1;width:134px;height:34px;min-height:0;justify-content:center;gap:8px;padding:0 8px;border:1px solid var(--edge);background:var(--card);font-size:14px}.skl>.byrad>.byval svg{width:16px;height:16px;color:inherit}.skl>.byrad>.byval use[href="#logo-claude"]{color:#d97757}
+.skl>.byrad:has(>.skfx){display:list-item;padding-right:0}.skl>.byrad>.skfx{position:absolute;top:10px;right:48px;z-index:1}
+@media(max-width:760px){.byhd{flex-wrap:wrap}.byhd h2{flex:1 0 auto}}
+@media(max-width:480px){.iql .bypl{width:36px}.skl>.byrad>.byval{width:36px;font-size:0;gap:0;padding:0}.skl>.byrad>.skfx{max-width:150px}.iql .byrad:has(>.skfx) .bypl{width:120px}}

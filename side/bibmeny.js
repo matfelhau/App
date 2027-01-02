@@ -7,9 +7,9 @@ function menyDelt(V,x){
   const G=k=>V.filter(v=>v[3]?.g===k).map(([i,t,f,o])=>[i,o.k||t,f,o]),id=bmSteam(x),hoved=V.filter(v=>v&&!v[3]?.g),bort=hoved.filter(v=>v[0]==='eye-off'),spill=hoved.filter(v=>v[0]==='play'),bild=hoved.filter(v=>v[1]==='Picture and colour'),rest=hoved.filter(v=>!bort.includes(v)&&!spill.includes(v)&&!bild.includes(v)),
     U=[['list','Plan',G('plan').sort((a,b)=>(a[1]==='Shelf')-(b[1]==='Shelf'))],['arrow-right','Open',G('aapne')],['globe','On Steam',id?STEAMSIDER.map(([i,t,u])=>[i,t,()=>bmSide(x,id,u)]).concat(x.v?.b==='Steam'&&x.s==='ok'&&!kjorer(x)?[['check','Check files',()=>bmSjekk(x)]]:[]):[]]].filter(u=>u[2].length).map(([i,t,L])=>[i,t,null,{under:L}]),
     B=x.s==='ok'&&x.v?.b?[['trash','Uninstall',()=>lager(x.id),{fare:true}]]:[];
-  if(!store.bibmeny)return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),...bild,null,...bort,...B];
+  if(!store.bibmeny)return[...spill,...(spill.length?[null]:[]),...rest,...U.slice(0,1),...(U.length>1?[null]:[]),...U.slice(1),...bild,null,...G('vok'),...bort,...B];
   // Med din egen rekkefølge står radene slik du har satt dem. Det som hører til stedet, som Move left, står alltid øverst.
-  const u=t=>U.filter(v=>v[1]===t),fest=rest.filter(v=>['Unpin','Pin it first in Library'].includes(v[1])),ferdig=rest.filter(v=>v[1]==='Mark as finished'),K={spill,fest,ferdig,plan:u('Plan'),aapne:u('Open'),steam:u('On Steam'),bilde:bild,skjul:bort},d=bmSett(),mine=d.r.filter(k=>!d.b.includes(k)).flatMap(k=>K[k]);
+  const u=t=>U.filter(v=>v[1]===t),fest=rest.filter(v=>['Unpin','Pin it first in Library'].includes(v[1])),ferdig=rest.filter(v=>v[1]==='Mark as finished'),K={spill,fest,ferdig,plan:u('Plan'),aapne:u('Open'),steam:u('On Steam'),bilde:bild,skjul:[...G('vok'),...bort]},d=bmSett(),mine=d.r.filter(k=>!d.b.includes(k)).flatMap(k=>K[k]);
   const L=[...rest.filter(v=>!fest.includes(v)&&!ferdig.includes(v)),...mine];
   // Er alt tatt bort, går den eneste raden til Settings, så menyen aldri er tom.
   return L.length||B.length?[...L,...(L.length&&B.length?[null]:[]),...B]:[['settings','Choose what is here',()=>{velgDel('Games');location.hash='innstillinger'}]];

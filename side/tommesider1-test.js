@@ -21,7 +21,7 @@ const[W,CS]=(process.env.VIS||'1400light').split(/(?<=\\d)(?=[a-z])/);
  await i("for(const d of Object.values(store.days))d.ly=[];store.days[Object.keys(store.days).sort().at(-1)].ly=[1,43200,12];msHusk=[];muFane='muhist'");await p.gå('musikk');await tom('historikk','No songs yet','A song counts when you have listened for 30 seconds.');
  await p.gå('musikk/Paper%20Tide');await i("arPer='alt';arFane='s';draw()");await tom('artist sanger','No songs yet','A song counts when you have listened for 30 seconds.');
  // Clips
- await i("store.opptak={paa:false};OQL=null;oqFeil='';SB=null;oqHent=true;sbHenter=true");await p.gå('clips');await i("OQL=null;SB=null;oqFeil='';draw()");await ikke('opptak av, mens listen leses',/disabled recording/);
+ await i("store.opptak={paa:false};OQL=null;oqFeil='';SB=null;oqHent=true;sbHenter=true");await p.gå('clips');await i("OQL=null;SB=null;oqFeil='';draw()");await ikke('opptak av, mens listen leses',/Looking for your clips/);
  await i("OQL=[];SB=[];draw()");await tom('opptak av','Recording is off','Turn it on, and your clips show up here.','Open Settings');
  await i("store.opptak={paa:true};OQL=null;oqFeil='the file is locked';draw()");await tom('klipp feil','Your clips can’t be read right now','The file is locked');
  await i("oqFeil='';draw()");await ikke('klipp mens de leses',/Looking for your clips/);

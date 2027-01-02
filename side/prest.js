@@ -18,6 +18,7 @@ async function lesEgenFil(f){
   try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet');return{}}
 }
 async function prLes(){
+  if(own&&loaded&&!pgNr)pgLes();
   if(PR||prLeser||!own||!loaded)return;
   const runde=prRunde,leser=prLeser={},gjelder=()=>runde===prRunde&&prLeser===leser;
   let d={};try{
@@ -132,7 +133,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='prq')return;prSok=e.targ
 // Søket øverst: det du har klart først. Et skjult spill og en skjult prestasjon kommer aldri fram.
 function prTreff(m){
   if(!PR)return[];const S=nSkjult(),B=prSpill(bibliotek()),R=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;for(const o of[...prFaatt(g),...prIgjen(g).filter(o=>!o.skjult)])if(m(o.n))R.push([o.igjen?1:0,-o.t,x,o])}
-  return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,3).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
+  return R.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,sokN(3)).map(([,,x,o])=>[ic('trophy'),o.n,`${x.n}, ${o.igjen?'not yet':prNaar(o.t)}`,()=>{const h=sideAdr(sideFor(x));prGaa=o;if(location.hash===h){sgNull();draw()}else location.hash=h}]);
 }
 // Ikonene hentes når de trengs, seks om gangen, og huskes av hovedprogrammet. PRI={adressen: ferdig Image}, og null når det er på vei eller ikke finnes.
 let prJobb=0,PRKO=[];const PRIKSAMT=6;

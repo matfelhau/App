@@ -1,13 +1,13 @@
 /* Det lille vinduet ved klokka: snarveiene, de siste spillene og søket. Tegnes her og vises av skallet. Settes inn foran start.js av build.py. */
 // Skallet sender {q} når noe skrives og {i} når noe velges. Her lages innholdet, så det alltid er det samme som i appen.
-let lite=[],liteNr=0,liteTil=0;
+let lite=[],liteNr=0,liteTil=0,liteSok='';
 // Går noe galt etter et trykk i det lille vinduet, står beskjeden i MAYA. Da må MAYA fram, ellers ser det ut som om ingenting skjedde.
 const liteFeil=t=>{if(Date.now()<liteTil&&/can’t|n’t (open|find|start|be)|isn’t/.test(t)){liteTil=0;desk?.window?.show()}};
 const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift Space'],['Control+Shift+M','Ctrl Shift M'],['Control+Shift+K','Ctrl Shift K']],tasten=()=>store.tast===undefined?TASTER[0][0]:store.tast;
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const F=festede(),G=grpNavn(),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);
-  return ltaiDel()+(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(snNavn(l))}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
+  return ltaiDel()+liteNytt()+(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)||gjrFram(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(snNavn(l))}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
     (A.length?`<section><h6>Played lately</h6>${A.map(x=>liteRad(spillIko(x),x.n,x.v?.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x))).join('')}</section>`:'')+
     (F.length||G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }
@@ -53,15 +53,16 @@ const LITEMUS={forrige:()=>MUS.k[0]&&MUSDO.musforrige(),pause:()=>MUS.k[1]&&MUSD
 function liteTegn(q){
   lite=[];liteNr++;if(liteVelg)return liteLister(q.trim().toLowerCase());const ord=q.trim();q=ord.toLowerCase();if(!q)return liteTom();
   const G=treff(q),svar=askGjelder(ord,G)?.a;if(svar)return liteSvar(svar);
+  const jobb=ogTegn(ord);if(jobb)return jobb;
   const spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
-  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
+  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,2),h[2]||h[4]?.litt||'',h[3],!h[4]?.bryter&&(g==='Games'||/^Pages/.test(g)||SALVINDU.includes(g))])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
 // sok er teksten i feltet når det er MAYA som spør, som etter et trykk på «The month before».
-const liteVis=(q,sok=null,mus=null)=>{const h=loaded?liteTegn(q):'<p class="m">Loading your numbers</p>';return skall('panel',JSON.stringify([TASTER.find(t=>t[0]===tasten())?.[1]||'',h,liteNr,mus,sok]))};
+const liteVis=(q,sok=null,mus=null)=>{liteSok=q.trim();if(OGST&&OGST.q!==liteSok&&OGST.st!=='start')OGST=null;const h=loaded?liteTegn(q):'<p class="m">Loading your numbers</p>';return skall('panel',JSON.stringify([TASTER.find(t=>t[0]===tasten())?.[1]||'',h,liteNr,mus,sok]))};
 function liteKall(v){let o;try{o=JSON.parse(v)}catch{return}ltaiKall(o);if(o.mus){liteMusT=Date.now();musHent();return liteSang()}if(o.m)return void(MUS&&litePaa()&&Object.hasOwn(LITEMUS,o.m)&&LITEMUS[o.m]());
-  if(typeof o.q==='string'){if(!o.ny)return liteVis(o.q);liteVelg=null;liteSpilt=false;liteSaT=0;return liteVis(o.q,null,liteMusH=liteMus())}
+  if(typeof o.q==='string'){if(!o.ny)return liteVis(o.q);liteVelg=null;liteSpilt=false;liteSaT=0;if(LKS?.st!=='jobb')LKS=null;setTimeout(lkHent,0);return liteVis(o.q,null,liteMusH=liteMus())}
   const h=o.g===liteNr&&lite[o.i];if(!h)return;if(h[1]&&$('dlg').open)$('dlg').close();liteTil=Date.now()+1e4;h[0]();if(h[1])desk.window.show()}
 /* Tasten som åpner vinduet fra hvor som helst. Den er borte mens et spill er foran, med mindre du har slått det på. */
 let tastFeil=false;

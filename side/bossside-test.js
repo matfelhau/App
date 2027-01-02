@@ -20,7 +20,7 @@ function eksempel(tilstand){
     for(let i=1;i<=16;i++)store.apps['Extra '+i]={c:'Spill'};
     store.days[key(Date.now())]={a:{'Extra 7':90}};
     store.boss.dager=7;
-    for(let i=1;i<=6;i++)treff.push({skade:2,slag:['Extra '+i,t(28)]});
+    for(let i=1;i<=6;i++)treff.push({skade:2,slag:['Extra '+i,t(28)],svak:i===2});
   }
   // Mandag før ukas første time: bossen fra uka før lever
   if(tilstand==='mandag'){store.boss.fra=pluss(fra,-7);store.boss.naa=512.4;store.days={};store.sess=[];bossSist=null}
@@ -42,7 +42,7 @@ const bossFold=async()=>{
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1440,height:1330}});
       p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});p.setDefaultTimeout(8000);p.setDefaultNavigationTimeout(9e4);
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.rad=()=>bossRad();window.siste=()=>{for(const x of bossSist.r.treff)x.slag[1]-=2*864e5;draw()};window.eksempel='+eksempel+';'+';window.bossFold='+bossFold+';</script></body>')}));
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.rad=()=>bossRad();window.laget=()=>{const S={},V={};for(const x of bossSist.r.treff){const n=x.slag[0];if(!store.apps[n])continue;S[n]=(S[n]||0)+x.skade;if(x.svak)V[n]=1}return Object.fromEntries(Object.entries(S).map(([n,s])=>[n,[n,...(V[n]?["Hits the weak spot"]:[]),String(Math.round(s))]]))};window.siste=()=>{for(const x of bossSist.r.treff)x.slag[1]-=2*864e5;draw()};window.eksempel='+eksempel+';'+';window.bossFold='+bossFold+';</script></body>')}));
       require('./testhjelp.js').rolig(p);await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       await p.locator('#nav [data-id=boss]').first().click();
@@ -91,6 +91,12 @@ const bossFold=async()=>{
           if(s==='lag'){
             a.equal(await p.locator('.ukbossvalg [aria-checked=true]').count(),3);
             a.equal(await p.locator('.ukbossvalg button').nth(3).innerText(),'Extra 7');
+            // Skaden står ved spillene som har gjort noe denne uka, og søket ser bare på navnet
+            a.match(await p.locator('#dlg p.m').first().innerText(),/Up to three games\s*Damage this week/);
+            const rad=n=>p.locator('.ukbossvalg button',{has:p.getByText(n,{exact:true})}).innerText().then(t=>t.split(/\s*\n\s*/).filter(Boolean));
+            const T=await p.evaluate(()=>window.laget());a.deepEqual(await rad('Game one'),T['Game one']);a.deepEqual(await rad('Extra 7'),['Extra 7']);a.ok(Object.values(T).some(r=>r.includes('Hits the weak spot')));
+            for(const n in T)a.deepEqual(await rad(n),T[n]);
+            for(const q of ['weak',T['Game one'].at(-1)]){await p.fill('#bossq',q);a.equal(await p.locator('.ukbossvalg button:visible').count(),3)}
             await p.fill('#bossq','extra 7');a.equal(await p.locator('.ukbossvalg button:visible').count(),4);
             const ny=p.locator('.ukbossvalg [aria-checked=false]:visible').first();a.ok(await ny.isDisabled());
             await p.locator('.ukbossvalg [aria-checked=true]').first().click();a.ok(await ny.isEnabled());

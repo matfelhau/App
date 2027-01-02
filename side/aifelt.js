@@ -6,7 +6,7 @@ const AFLTOM=()=>({t:'',w:'',id:'',k:'',pw:false,pk:false,feil:'',sender:false,r
 const AFLSMAA=new Set('the and for with that this from into have make made can you your our are was not all any but now new more less some when what how why where which should would could please add fix use get set put like just then than them they there here also only its project app page game file code det den som med for til fra har kan vil skal ikke jeg meg deg min din vår og men når hva hvor hvordan lag lage fiks legg gjør bare også mer ett ein eit prosjekt side spill'.split(' ')),aflOrd=t=>[...new Set(String(t||'').replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2').toLowerCase().match(/[\p{L}\d]{3,}/gu)||[])],aflLik=(a,b)=>a===b||Math.min(a.length,b.length)>=4&&Math.abs(a.length-b.length)<=3&&(a.startsWith(b)||b.startsWith(a));
 // Prosjektene med ordene i navnet og i titlene på chattene. Leses på nytt høyst hvert tiende sekund mens du skriver.
 function aflPro(){
-  if(aflP&&Date.now()-aflP.t<1e4)return aflP.L;const T=new Map,inn=(w,t)=>{if(w&&t){const S=T.get(w)||T.set(w,new Set).get(w);for(const o of aflOrd(t))if(!AFLSMAA.has(o))S.add(o)}};for(const r of AINAA?.L||[])inn(aiW2(r.id),[r.tit,r.kort].join(' '));
+  if(aflP?.L.length&&Date.now()-aflP.t<1e4)return aflP.L;const T=new Map,inn=(w,t)=>{if(w&&t){const S=T.get(w)||T.set(w,new Set).get(w);for(const o of aflOrd(t))if(!AFLSMAA.has(o))S.add(o)}};for(const r of AINAA?.L||[])inn(aiW2(r.id),[r.tit,r.kort].join(' '));
   const L=nyProsjekter(),med=new Set(L.map(p=>p.w));for(const o of aiAlleOkter())if(med.has(o.w)&&AUN.get(o.id))inn(o.w,AUN.get(o.id));aflP={t:Date.now(),L:L.map(p=>({...p,n:aflOrd(p.w+' '+aprNavn(p.w)),T:T.get(p.w)||new Set}))};return aflP.L;
 }
 // Et ord i navnet teller mest. Et ord i titlene teller mindre jo flere prosjekter som har det. Er det ingen klar vinner, er det prosjektet du brukte sist.
@@ -18,7 +18,7 @@ function aflGjett(t){
 function aflAi(id){
   const K=['c','x'].filter(k=>nyFinnes(k)),sist=(id||'c')[0];if(K.length<2)return K[0]||sist;const[a,b]=K.map(k=>{const v=agHoved(k);return v?nyTom(k)?0:agIgjen(v):null});if(a===null||b===null||a===b)return a===0&&b===null?'x':b===0&&a===null?'c':sist;return a>b?'c':'x';
 }
-const aflHtml=()=>own&&!demo&&nyProsjekter().length?`<div class="aifl" id="afl">${sfHtml('aflf','aflsend','Write a new task').replace('<div class="sfv"','<div class="aiflv" role="group" aria-label="Project and AI"></div><div class="sfv"')}</div>`:'';
+const aflHtml=()=>own&&!demo&&aflPro().length?`<div class="aifl" id="afl">${sfHtml('aflf','aflsend','Write a new task').replace('<div class="sfv"','<div class="aiflv" role="group" aria-label="Project and AI"></div><div class="sfv"')}</div>`:'';
 function aflTegn(){
   const e=$('afl'),T=$('aflf');if(!e||!T)return;const A=AFL,tom=!T.value.trim()&&!A.sender&&!A.feil;e.classList.toggle('aifltom',tom);T.placeholder='What do you want done?';T.readOnly=A.sender;
   if(!tom){if(!A.pw){const p=aflGjett(T.value);A.w=p?.w||'';A.id=p?.id||''}if(!A.pk)A.k=aflAi(A.id)}
