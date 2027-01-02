@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:18:21Z",
+ "updated": "2027-01-02T01:21:15Z",
  "teams": [
   {
    "id": "development",
@@ -624,11 +624,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Waiting for the Windows test of the new checks",
-   "updated": "2027-01-02T01:18:20Z",
-   "next": "Read the next answers from Codex",
+   "status": "working",
+   "doing": "Checking that our tests catch mistakes in the safety rules",
+   "updated": "2027-01-02T01:21:15Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the Windows test of the new checks",
+     "2027-01-02T01:18:20Z"
+    ],
     [
      "working",
      "Testing three fixes and faster tests on Windows",
@@ -673,11 +677,6 @@
      "waiting",
      "Read the last changes from the other teams. One small bug was found and fixed",
      "2027-01-01T22:54:42Z"
-    ],
-    [
-     "working",
-     "Reading the newest changes for the next big version",
-     "2027-01-01T22:53:22Z"
     ]
    ]
   },
