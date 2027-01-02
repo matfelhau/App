@@ -39,7 +39,7 @@ function milLinje(L,dager){
   return[vis.map(v=>v.m),`<div class="mil"><u></u><s style="left:0">Today</s>${S.filter(([d])=>d>dager*.06&&d<=dager*.97).map(([d,t])=>`<s style="left:${d/dager*100}%">${t}</s>`).join('')}${vis.map(({m,x,v,s})=>`<i class="mlp" style="left:${x/w*100}%"></i><i class="mls ${s?'u':''}" style="left:${x/w*100}%"></i><div class="mlk ${s?'u':''}" style="left:${v/w*100}%">${milIko(m)}<div><b class="el">${esc(m.kort)}</b><span class="m"><i class="el">${esc(m.hva)}</i><s>, ${m.dager?fmt(from(m.dato),SH):'today'}</s></span></div></div>`).join('')}</div>`];
 }
 // Er det neste en ramme, vises kortet slik det blir, foran det du har nå. Teksten ved siden av sier det samme, så kortene leses ikke opp. Kortene tegnes som alle andre kort (samlekort.js).
-function milKort(f){
+function milKortvei(f){
   const x=f.ramme&&aarets().find(x=>x.n===f.n);if(!x||f.ramme[1]*60<=x.m)return'';const{ramme,...nå}=x;
   return`<div class="mlkk" aria-hidden="true">${kort(nå,false,'M0')}${kort({...nå,m:f.ramme[1]*60},false,'M1')}</div>`;
 }
@@ -47,7 +47,7 @@ function snartSide(){
   const L=milepaeler(),i=new Date,år=i.getFullYear()+(i.getMonth()===11?1:0),knapper=`<div class="ss" role="group" aria-label="Show">${[['5','Next 5 weeks'],['a',år]].map(([k,t])=>`<button data-do="milv" data-id="${k}" aria-pressed="${milV===k}">${t}</button>`).join('')}</div>`,topp=['Cards',''];
   if(!L||!L.length)return[...topp,kortVelger('snart'),`<section>${tomSide('calendar','Nothing to show yet',L?'Play a few games, and this page shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`];
   const dager=milV==='5'?35:until(`${år}-12-31`),D=L.filter(x=>x.dager!==null),inn=D.filter(x=>x.dager<=dager),f=D[0],[vist,linje]=milLinje(inn,dager),bred=($('main').clientWidth||900)>=720,rest=L.filter(x=>!(bred&&vist.includes(x))&&x!==f);
-  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milKort(f)||milIko(f)}</section>`:'')+
+  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milKortvei(f)||milIko(f)}</section>`:'')+
     (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'')}${linje}</section>`:'')+
     (rest.length?`<section>${hdr(rest.some(x=>x.dager!==null&&x.dager<=dager)?'More coming up':'Further ahead')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
 }
