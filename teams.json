@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:21:46Z",
+ "updated": "2027-01-02T09:30:51Z",
  "teams": [
   {
    "id": "development",
@@ -629,10 +629,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Read new code for the next version and found two things to fix before release",
-   "updated": "2027-01-02T09:14:12Z",
-   "next": "Read the fixes when they come",
+   "doing": "Checked everything in MAYA that deletes by itself, and the next version",
+   "updated": "2027-01-02T09:30:50Z",
+   "next": "Read the fix for cleaning up recordings",
    "log": [
+    [
+     "waiting",
+     "Read new code for the next version and found two things to fix before release",
+     "2027-01-02T09:14:12Z"
+    ],
     [
      "waiting",
      "Read two fixes and added a test from Codex",
@@ -677,11 +682,6 @@
      "waiting",
      "Three small bugs fixed and four changes read. Waiting for fixes to come back",
      "2027-01-02T06:02:36Z"
-    ],
-    [
-     "working",
-     "Fixed three small bugs in Your day, search and microphone time",
-     "2027-01-02T06:00:28Z"
     ]
    ]
   },
