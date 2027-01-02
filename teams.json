@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:51:32Z",
+ "updated": "2027-01-02T04:53:30Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "Checked Torn and Discord for the newest ideas: all four can be built",
-   "updated": "2027-01-02T04:45:08Z",
+   "status": "working",
+   "doing": "Looking into relic pictures, translated lyrics and code end dates",
+   "updated": "2027-01-02T04:53:29Z",
    "log": [
+    [
+     "idle",
+     "Checked Torn and Discord for the newest ideas: all four can be built",
+     "2027-01-02T04:45:08Z"
+    ],
     [
      "working",
      "Checking what Torn and Discord allow for the newest ideas",
@@ -313,11 +318,6 @@
      "working",
      "Reading Chrome's change lists for the next engine update",
      "2027-01-02T00:31:08Z"
-    ],
-    [
-     "working",
-     "Finding good examples from other apps for new suggestions",
-     "2027-01-02T00:27:46Z"
     ]
    ]
   },
