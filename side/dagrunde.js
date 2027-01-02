@@ -200,23 +200,24 @@ document.addEventListener('dragover',e=>{
 });
 document.addEventListener('drop',e=>{if(drnDrar&&e.target.closest?.('.drnrad ul')){e.preventDefault();const V=[...document.querySelectorAll('.drnrad li[data-drn]')].map(e=>e.dataset.drn),g=drnDrar;drnDrar=drar='';if(V.join('\n')!==drnAlleR().filter(n=>V.includes(n)).join('\n'))drnFestI(g,V);draw()}});
 document.addEventListener('dragend',()=>{if(drnDrar){drnDrar=drar='';draw()}});
-/* Det neste spillet i runden vokser fra raden sin til den store plassen, og det du lukket, glir ned til sin (Mathias valgte A 2.1.2027, an-runde og ga-spillnaa). Det gjelder også når spillet ble lukket uten et trykk i MAYA, for da gikk runden videre. */
-// L er spillene i den rekkefølgen runden har dem, og i er det som er på tur. E er det som kan være i bevegelse, alltid i den samme rekkefølgen.
+/* Det neste spillet i runden vokser fra raden sin til det store kortet, og det du lukket, får haken sin i listen (Mathias valgte A 2.1.2027, an-runde). Det gjelder også når spillet ble lukket uten et trykk i MAYA, for da gikk runden videre. */
+// E er det som kan være i bevegelse, alltid i den samme rekkefølgen. sk er det forrige store kortet mens det toner ut.
 function drnpDel(){
-  const s=page==='gacha'&&document.querySelector('#view>.drnrad');if(!s)return null;const L=glAlle(':scope>ul>li[data-dri]',s).sort((a,b)=>a.dataset.dri-b.dataset.dri),i=L.findIndex(e=>e.matches('.na')),H=L.map(e=>e.querySelector('.drnok')),U=glAlle(':scope~*',s),t=s.querySelector('header>div'),k=s.querySelector('[data-do=drnaapne]');
-  return{s,L,i,H,U,t,k,E:[t,k,...L,...H,...H.map(e=>e?.firstElementChild),...U]};
+  const s=page==='gacha'&&document.querySelector('#view>.drnrad');if(!s)return null;const u=s.querySelector('ul'),L=glAlle(':scope>li:not(.drnsk)',u),na=L.find(e=>e.matches('.na')),H=L.map(e=>e.querySelector('.drnok')),U=glAlle(':scope~*',s),t=s.querySelector('header>div'),k=s.querySelector('[data-do=drnaapne]');
+  return{s,u,L,na,H,U,t,k,g:na?.dataset.dri,sk:u?.querySelector(':scope>.drnsk'),E:[t,k,...L,...H,...H.map(e=>e?.firstElementChild),...U]};
 }
-const drnpFor=()=>{const x=drnpDel();return x&&x.i>=0?{...x,R:x.L.map(e=>e.getBoundingClientRect()),y:x.U[0]?.getBoundingClientRect().top,G:x.E.map(e=>e?glGaar(e):[])}:null};
+const drnpR=e=>e.getBoundingClientRect(),drnpFor=()=>{const x=drnpDel();if(!x?.na)return null;return{...x,o:drnpR(x.u),r:drnpR(x.na),klipp:getComputedStyle(x.na).clipPath,R:new Map(x.L.map(e=>[e.dataset.dri,[drnpR(e),drnpR(e.querySelector('.app')),!!e.querySelector('.drnok')]])),y:x.U[0]&&drnpR(x.U[0]).top,G:x.E.map(e=>e?glGaar(e):[]),sG:x.sk?glGaar(x.sk):[]}};
+// Det forrige kortet ligger under det nye til det er tonet ut.
+function drnpSkygge(u,e,G){e.classList.remove('fyl');e.classList.add('drnsk');e.removeAttribute('aria-current');e.inert=true;u.append(e);e.getAnimations().forEach(a=>a.cancel());if(G)glVidere(e,G);else glSpill(e,[{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});Promise.all(e.getAnimations().map(a=>a.finished)).then(()=>e.remove(),()=>{})}
 function drnpGli(F){
-  const N=F&&drnpDel();if(!N||N.i<0||N.s===F.s||N.L.length!==F.L.length)return;
-  if(N.i===F.i){N.E.forEach((e,i)=>{if(e)glVidere(e,F.G[i]||[])});return}
-  const y=N.U[0]?F.y-N.U[0].getBoundingClientRect().top:0,R=N.L.map(e=>e.getBoundingClientRect());
-  N.L.forEach((e,i)=>{
-    const f=F.R[i],r=R[i],transform=`translate(${f.left-r.left}px,${f.top-r.top}px)`,o={duration:420,easing:GLSTOR};
-    if(i===N.i)glSpill(e,[{transform,clipPath:`inset(0 ${Math.max(0,r.width-f.width)}px ${Math.max(0,r.height-f.height)}px 0)`,position:'relative',zIndex:2},{transform:'none',clipPath:'inset(0 0 0 0)',position:'relative',zIndex:2}],o);
-    else if(Math.abs(f.left-r.left)+Math.abs(f.top-r.top)>1)glSpill(e,i===F.i?[{transform,opacity:0},{transform:'none',opacity:1}]:[{transform},{transform:'none'}],o);
-  });
-  N.H.forEach((e,i)=>{if(!e||F.H[i])return;glSpill(e,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:220});glSpill(e.firstElementChild,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260,delay:60,fill:'backwards'})});
+  const N=F&&drnpDel(),e=N?.na;if(!e||N.s===F.s||N.L.length!==F.L.length)return;
+  if(N.g===F.g){if(F.sG.length)drnpSkygge(N.u,F.sk,F.sG);N.E.forEach((e,i)=>{if(e)glVidere(e,F.G[i]||[])});return}
+  const fra=F.R.get(N.g);if(!fra)return;const r=drnpR(e),i=drnpR(e.querySelector('.app')),x=fra[1].left-i.left,y=fra[1].top+fra[1].height/2-i.top-i.height/2,inn=(a,b,c,d)=>`inset(${[a,b,c,d].map(v=>Math.max(0,v)+'px').join(' ')})`,dy=N.U[0]?F.y-drnpR(N.U[0]).top:0;
+  F.na.style.cssText+=`;left:${F.r.left-F.o.left}px;top:${F.r.top-F.o.top}px;width:${F.r.width}px;height:${F.r.height}px;clip-path:${F.klipp}`;drnpSkygge(N.u,F.na);
+  // Kortet begynner som raden: ikonet på samme sted, og bare så mye av kortet som raden var.
+  glSpill(e,[{zIndex:2,transform:`translate(${x}px,${y}px)`,clipPath:inn(fra[0].top-r.top-y,r.right+x-fra[0].right,r.bottom+y-fra[0].bottom,fra[0].left-r.left-x)},{zIndex:2,transform:'none',clipPath:'inset(0px 0px 0px 0px)'}],{duration:420,easing:GLSTOR});
+  N.L.forEach((l,i)=>{if(l===e)return;const f=F.R.get(l.dataset.dri),h=N.H[i];if(l.dataset.dri===F.g||!f)glSpill(l,[{opacity:0},{opacity:1}],{duration:260,delay:120,fill:'backwards'});else{const v=f[0].top-drnpR(l).top;if(Math.abs(v)>1)glSpill(l,[{transform:`translateY(${v}px)`},{transform:'none'}],{duration:300,easing:GLSTOR})}
+    if(h&&!f?.[2]){glSpill(h,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:220,delay:120,fill:'backwards'});glSpill(h.firstElementChild,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260,delay:180,fill:'backwards'})}});
   glSpill(N.t,[{opacity:.2},{opacity:1}],{duration:260});if(N.k&&!F.k)glSpill(N.k,[{opacity:0},{opacity:1}],{duration:240});
-  if(Math.abs(y)>1)for(const e of N.U)glSpill(e,[{transform:`translateY(${y}px)`},{transform:'none'}],{duration:300,easing:GLSTOR});
+  if(Math.abs(dy)>1)for(const e of N.U)glSpill(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:300,easing:GLSTOR});
 }
