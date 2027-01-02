@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:36:49Z",
+ "updated": "2027-01-02T06:40:46Z",
  "teams": [
   {
    "id": "development",
@@ -271,10 +271,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "Facts for the new suggestions are with the teams that build them",
-   "updated": "2027-01-02T05:54:42Z",
+   "status": "working",
+   "doing": "Looking through new research answers",
+   "updated": "2027-01-02T06:40:45Z",
    "log": [
+    [
+     "idle",
+     "Facts for the new suggestions are with the teams that build them",
+     "2027-01-02T05:54:42Z"
+    ],
     [
      "working",
      "Looking into which new suggestions need facts first",
@@ -319,11 +324,6 @@
      "working",
      "Breaking a copy on purpose: play time, gacha, AI tokens, spending and music",
      "2027-01-02T02:51:27Z"
-    ],
-    [
-     "waiting",
-     "Next: checking new research answers in the morning, then a full speed test",
-     "2027-01-02T02:24:15Z"
     ]
    ]
   },
