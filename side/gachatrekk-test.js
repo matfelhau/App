@@ -1,0 +1,33 @@
+// Pulls for each new character på Gacha: et tall bare når hvert trekk tilbake til den forrige femstjernen er lest. Alt er oppdiktet. Kjør etter build.py: node side/gachatrekk-test.js
+const{start,data,les,dag,NAA,DAG,G,S,Z,N,PNG}=require('./gachahjelp.js');
+// Lager listen slik spillet viser den, det nyeste først. T er [navn, stjerner] fra eldst til nyest, med ett trekk i minuttet og ti om gangen på det samme sekundet når tier er satt.
+const kl=i=>String(Math.floor(i/60)%24).padStart(2,'0')+':'+String(i%60).padStart(2,'0')+':00',liste=(T,tier)=>T.map(([n,s,slag='karakter',d=3],i)=>[n,s,slag,dag(d),kl(tier?Math.floor(i/10):i)]).reverse();
+const lav=n=>Array.from({length:n},(_,i)=>['Våpen '+i%4,3,'vaapen']),fem=(n,d)=>[n,5,'karakter',d];
+const sider=(R,{k='Limited',per=5,id='okt00001',fra=0,spill=S}={})=>{const ut=[];for(let i=0;i<R.length;i+=per)ut.push(les(spill,'trekkside',k,{side:i/per+1,per,rader:R.slice(i,i+per),...(i+per>=R.length?{slutt:1}:{})},NAA-36e5+i*1e3,{id,t:fra+i}));return ut};
+const A=dagene=>dagene,F=(l,o=['okt00001','okt00002'])=>({'lestsider:':JSON.stringify(l),'opptakliste:':JSON.stringify({l:o.map(id=>({id,n:S,type:'okt',s:NAA-4e6,l:3000,b:1e6,m:[]})),ledig:1e12,mappe:'C:\\V'})});
+const D=(n,d)=>lav(n).map(x=>[...x,d]);
+// Eldst først: Kafka (ukjent), 67 til Phainon (68), 20 til Huohuo (21), 73 til Firefly (74), og så 12 som ikke ga noe ennå.
+const alt=[...D(4,40),fem('Kafka',40),...D(67,30),fem('Phainon',30),...D(20,20),fem('Huohuo',20),...D(73,10),fem('Firefly',10),...D(12,2)],navn=p=>p.evaluate(()=>[...document.querySelectorAll('.gtb li')].map(e=>e.querySelector('b').textContent+' '+e.querySelector('.gtbs').innerText.trim()).join('|'));
+const tell=(p,L)=>p.i('JSON.stringify(gtbTell('+JSON.stringify(L)+').map(x=>x.navn+" "+x.antall))').then(JSON.parse);
+start([
+async({apne,ok})=>{const p=await apne(data(),'gacha',{F:F(sider(liste(alt)))});await p.blir(()=>p.locator('.gtb button').count());const t=await navn(p);
+ ok('tallene, det nyeste først, og «Not read» på den eldste',t==='Firefly 74|Huohuo 21|Phainon 68|Kafka Not read',t);ok('New characters står ikke også',!await p.locator('.gtr').count());ok('ingenting om trekkene som er gjort siden, eller som er igjen',!/\b12\b|\b78\b|left|guarantee|pity/i.test(await p.t('.gtb')),await p.t('.gtb'));
+ ok('søylene følger tallene',await p.evaluate(()=>{const H=[...document.querySelectorAll('.gtbs i')].map(e=>e.getBoundingClientRect().height);return H.length===3&&H[0]>H[2]&&H[2]>H[1]*2.5&&Math.abs(H[1]/H[0]-21/74)<.03}));
+ ok('hjelpemidler får alt',await p.getAttribute('.gtb button','aria-label')===`Firefly, 74 pulls, ${(await p.t('.gtb li:first-child .m'))}. Watch in the recording`,await p.getAttribute('.gtb button','aria-label'));await p.bilde('trekk');
+ for(const w of[1000,760,420]){await p.setViewportSize({width:w,height:1000});await p.vent(300);ok('får plass på '+w,await p.bred()<=0&&await p.evaluate(()=>[...document.querySelectorAll('.gtb li')].every(e=>e.scrollWidth<=e.clientWidth+1)));await p.locator('.gtb').scrollIntoViewIfNeeded();await p.bilde('trekk'+w)}
+ await p.setViewportSize({width:1400,height:1000});await p.locator('.gtb button').first().focus();await p.keyboard.press('Enter');await p.vent(300);ok('et trykk går til stedet i opptaket',await p.evaluate(()=>location.hash)==='#klippvis/okt00001');await p.slutt()},
+async({apne,ok})=>{const p=await apne(data(),'gacha',{F:F([])}),R=liste(alt),P=sider(R),uten=f=>P.filter(f),T=L=>tell(p,L),j=x=>x.join('|');
+ ok('mangler én side, mangler bare det tallet',j(await T(uten(e=>e.d.side!==10)))==='Firefly null|Huohuo 21|Phainon 68|Kafka null',await T(uten(e=>e.d.side!==10)));
+ ok('mangler ett trekk, mangler tallet',j(await T(P.map(e=>e.d.side===25?{...e,d:{...e.d,rader:e.d.rader.map((r,i)=>i===1?null:r)}}:e)))==='Firefly 74|Huohuo 21|Phainon null|Kafka null',await T(P.map(e=>e.d.side===22?{...e,d:{...e.d,rader:e.d.rader.map((r,i)=>i===1?null:r)}}:e)));
+ ok('en halv side midt i listen er ikke nok',(await T(P.map(e=>e.d.side===5?{...e,d:{...e.d,rader:e.d.rader.slice(0,3)}}:e)))[0]==='Firefly null');
+ ok('sidene kan være sett i hvilken som helst rekkefølge, og flere ganger',j(await T([...P].reverse().concat(P.slice(2,6))))==='Firefly 74|Huohuo 21|Phainon 68|Kafka null');
+ ok('en side lest dårligere en gang til, ødelegger ikke',j(await T([...P,{...P[6],kl:P[6].kl+5e5,d:{...P[6].d,rader:P[6].d.rader.map((r,i)=>i?r:null)}}]))==='Firefly 74|Huohuo 21|Phainon 68|Kafka null');
+ const ny=sider(liste([...alt,...D(1,0)])).slice(0,3).map(e=>({...e,kl:e.kl+9e5}));ok('kom det et trekk mellom to ganger listen var åpen, sies ingenting',(await T([...P,...ny])).every(x=>/null$/.test(x)),await T([...P,...ny]));
+ const halv=[...uten(e=>e.d.side<=12),...uten(e=>e.d.side>12).map(e=>({...e,id:'okt00002'}))];ok('to halve lister fra hvert sitt opptak legges ikke sammen',(await T(halv))[0]==='Firefly null',await T(halv));
+ ok('lest to ganger med ulikt svar: ikke noe tall',(await T([...P,...sider(R.filter((r,i)=>i!==130),{id:'okt00002'}),...sider(R,{id:'okt00003'})])).includes('Phainon null'));
+ const V=sider(liste([...D(1,50),['Lys',5,'vaapen',50],...D(30,3),['Blade Tong',5,'vaapen',3]]),{k:'Light cone'}),U=sider(liste([...D(1,50),fem('Bronya',50),...D(9,3),fem('Welt',3)]),{k:'Standard'}),b=j(await T([...P,...V,...U]));ok('hver type banner telles for seg',/Firefly 74.*Blade Tong 31.*Welt 10/.test(b),b);
+ ok('ti trekk på det samme sekundet teller som ti',(await T(sider(liste([fem('A',5),...D(29,5),fem('B',5)],true)))).join('|')==='B 30|A null',await T(sider(liste([fem('A',5),...D(29,5),fem('B',5)],true))));
+ ok('ødelagte sider tåles',(await T([les(S,'trekkside','x',{}),les(S,'trekkside','x',{side:1,per:5,rader:'nei'}),les(S,'trekkside','x',{side:1,per:5,rader:[null,1,['a']]})])).length===0);await p.slutt()},
+async({apne,ok})=>{let p=await apne(data(),'gacha',{F:F(sider(liste([...D(3,9),fem('Firefly',9),...D(4,2)])))});await p.blir(()=>p.locator('.gtr').count());ok('er ikke ett eneste tall lest, står New characters som før',!await p.locator('.gtb').count()&&/Firefly/.test(await p.t('.gtr')),await p.t('.gtr'));await p.slutt();
+ p=await apne(data(undefined,{skjulte:[S]}),'gacha',{F:F(sider(liste(alt)))});await p.blir('geL.length>0');await p.vent(300);ok('et skjult spill er ikke med',!await p.locator('.gtb,.gtr').count()&&!/Firefly/.test(await p.t('#view')));await p.slutt();
+ p=await apne(data(),'gacha',{F:F(sider(liste(alt)),[]),mork:true});await p.blir(()=>p.locator('.gtb').count());ok('er opptaket slettet, står tallet uten å være en knapp',await navn(p)==='Firefly 74|Huohuo 21|Phainon 68|Kafka Not read'&&!await p.locator('.gtb button').count());await p.locator('.gtb').scrollIntoViewIfNeeded();await p.bilde('trekk-mork');await p.slutt()}]);
