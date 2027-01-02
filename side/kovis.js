@@ -4,7 +4,7 @@ let kviApen=false,kviVist='',KVID=null;
 const kviAlle=()=>[...(LSTS.ko||[]).map(([q,t,a,al,fra])=>({q,s:[t,a,al],fra})),...(LSTS.nx||[]).map(s=>({s}))];
 function kviTegn(){
   let e=$('kobo');const vis=kviApen&&lstKo();if(!vis){if(kviApen&&!lstGaar())kviApen=false;if(e&&!e.hidden){const f=e.contains(document.activeElement);e.hidden=true;e.replaceChildren();kviVist='';KVID=null;if(f)$('kok')?.focus({preventScroll:true})}return}
-  if(KVID?.til!=null)return;if(!e){e=document.createElement('div');e.id='kobo';e.tabIndex=-1;e.setAttribute('role','dialog');e.setAttribute('aria-label','Queue');e.hidden=true;document.body.append(e);toppSe.observe(e)}
+  if(KVID)return;if(!e){e=document.createElement('div');e.id='kobo';e.tabIndex=-1;e.setAttribute('role','dialog');e.setAttribute('aria-label','Queue');e.hidden=true;document.body.append(e);toppSe.observe(e)}
   const ko=LSTS.ko||[],nx=LSTS.nx||[],l=store.lister?.find(l=>l.id===LSTS.liste),nk=JSON.stringify([ko,nx,l?.n,LSTS.re==='Track']);kviPlass(e);if(nk===kviVist&&!e.hidden)return;kviVist=nk;
   const b=document.activeElement?.closest?.('#kobo [data-kvd]')?.dataset.kvd,i0=ko.length,rad=(x,i,q)=>lstKoRad(x,q||'n'+lstNk(x),q,`<button class="kvd" data-kvd="${i}" aria-label="Move ${esc(x[0]||'the song')}" title="Drag to move">${ic('grip-vertical')}</button>`),y=e.scrollTop;
   e.innerHTML=`<div class="spnx">${ko.length||nx.length?`<h3>${ko.length||!l?'Next':'Next from '+esc(l.n)}</h3>`:''}${ko.length?`<ul>${ko.map(([q,...x],i)=>rad(x,i,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map((x,i)=>rad(x,i0+i)).join('')}</ul>`:''}${ko.length||nx.length?'':`<h3>${LSTS.re==='Track'?'This song plays again':'Nothing is next'}</h3>`}</div>`;
@@ -23,12 +23,17 @@ function kviFlytt(i,p,over){
   const m=Math.max(0,p-K),til=m>n?m-1:m;if(til===n)return-1;nx.splice(til,0,...nx.splice(n,1));lstKoEndre({flytt:n,til,n:navn},ko,nx);return K+til;
 }
 const kviMaal=y=>{const R=[...document.querySelectorAll('#kobo li')],h=document.querySelector('#kobo h4')?.getBoundingClientRect();let p=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(p<0)p=R.length;return{R,p,over:!!h&&y<h.y+h.height/2}};
+// Radene slik de sto da du tok tak. Går musikken videre imens, er listen en annen når du slipper, så sangen og plassen finnes igjen på det de er, ikke på nummeret.
+const kviNk=()=>{const N=new Map;return kviAlle().map(x=>{if(x.q)return'q'+x.q;const k='n'+lstNk(x.s),n=N.get(k)||0;N.set(k,n+1);return k+'\n'+n})};
+function kviSlippPaa({i,S,K},p,over){
+  const N=kviNk(),K1=(LSTS.ko||[]).length,ko=p<K||K>0&&p===K&&over,finn=(a,b)=>{for(let j=a;j<b;j++){const n=j===i?-1:N.indexOf(S[j]);if(n>=0)return n}return-1},n=finn(p,ko?K:S.length);return kviFlytt(N.indexOf(S[i]),n>=0?n:ko?K1:N.length,ko);
+}
 // Streken viser hvor sangen havner. En sang fra køen stopper på den siste plassen i køen.
-function kviMerk(y){const{R,p,over}=kviMaal(y),K=(LSTS.ko||[]).length,d=KVID,q=d.i<K?Math.min(p,K):p,slutt=q===R.length||K&&q===K&&(d.i<K||over);d.til=q;d.over=over;R.forEach((r,j)=>{r.classList.toggle('dras',j===d.i);r.classList.toggle('her',!slutt&&j===q);r.classList.toggle('sist',!!slutt&&j===q-1)})}
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('#kobo [data-kvd]');if(b&&!e.button){e.preventDefault();b.focus({preventScroll:true,focusVisible:false});KVID={i:+b.dataset.kvd,y:e.clientY,til:null};b.setPointerCapture(e.pointerId);return}
+function kviMerk(y){const{R,p,over}=kviMaal(y),d=KVID,K=d.K,q=d.i<K?Math.min(p,K):p,slutt=q===R.length||K&&q===K&&(d.i<K||over);d.til=q;d.over=over;R.forEach((r,j)=>{r.classList.toggle('dras',j===d.i);r.classList.toggle('her',!slutt&&j===q);r.classList.toggle('sist',!!slutt&&j===q-1)})}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('#kobo [data-kvd]');if(b&&!e.button){e.preventDefault();b.focus({preventScroll:true,focusVisible:false});KVID={i:+b.dataset.kvd,S:kviNk(),K:(LSTS.ko||[]).length,y:e.clientY,til:null};b.setPointerCapture(e.pointerId);return}
   if(kviApen&&!e.target.closest?.('#kobo,#slin,#smeny,#msg,#tip'))kviLukk()});
 document.addEventListener('pointermove',e=>{if(!KVID||KVID.til===null&&Math.abs(e.clientY-KVID.y)<5)return;const b=$('kobo').getBoundingClientRect(),v=e.clientY>b.bottom-30?10:e.clientY<b.top+30?-10:0;if(v)$('kobo').scrollTop+=v;kviMerk(e.clientY)});
-const kviSlipp=e=>{const d=KVID;KVID=null;if(!d)return;for(const r of document.querySelectorAll('#kobo li'))r.classList.remove('dras','her','sist');if(d.til!==null&&e.type==='pointerup'){const{p,over}=kviMaal(e.clientY),n=kviFlytt(d.i,p,over);if(n>=0){kviTegn();return}}kviTegn()};
+const kviSlipp=e=>{const d=KVID;KVID=null;if(!d)return;for(const r of document.querySelectorAll('#kobo li'))r.classList.remove('dras','her','sist');if(d.til!==null&&e.type==='pointerup'){const{p,over}=kviMaal(e.clientY),n=kviSlippPaa(d,p,over);if(n>=0){kviTegn();return}}kviTegn()};
 document.addEventListener('pointerup',kviSlipp);document.addEventListener('pointercancel',kviSlipp);
 document.addEventListener('keydown',e=>{
   if(!kviApen||$('dlg').open||$('smeny'))return;const b=e.target.closest?.('#kobo [data-kvd]'),d={ArrowUp:-1,ArrowDown:1}[e.key];
