@@ -7,7 +7,7 @@ function miiSanger(k,app){
 // Jobber to chatter samtidig i det samme prosjektet, teller tiden én gang, som på AI-siden.
 function miiProsjekter(k,a){
   const d=aiDag(k),P=new Map;for(const id in d?.akt||{}){const w=aiS(d.ak?.[id]?.[1]);if(id[0]!==a||w===undefined||aiBorte(w)||!Array.isArray(d.akt[id]))continue;P.set(w,[...(P.get(w)||[]),...d.akt[id]])}
-  return[...P].map(([w,L])=>[w,aiMin(loggSlaaI(L,1))]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([w,m])=>[aprNavn(w),'',dur(m)]);
+  return[...P].map(([w,L])=>[w,aiMin(loggSlaaI(L,1))]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([w,m])=>[aprNavn(w),'',dur(m)]).filter(([w])=>!nevnerSkjult(w));
 }
 function miiListe(k,n){
   const e=navnEkte(n);if(['Spotify','Apple Music','TIDAL','YouTube Music'].includes(e))return miiSanger(k,e);

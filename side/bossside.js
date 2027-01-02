@@ -26,13 +26,16 @@ function bossNettopp(r){
   return`<button class="bsny" data-do="bosskort"><i style="background-image:var(--boss-${x.id}-kort)"></i><span><b>You beat ${bossNavnet(x.id)}</b>${t===undefined?'':`<small>${key(t)===key(Date.now())?'Today':fmt(t,{weekday:'long'})}, ${bossKl(t)}</small>`}</span></button>`;
 }
 /* Bevegelse, kalt fra bevegelse.js. Bossen mister liv: linjen går ned, det du slo bort, står igjen som et lyst spor og tømmes like etter, og tallet ruller. */
-let bossRull={t:-1e4};const bossTallet=()=>document.querySelector('#view .ukbossliv p b'),bossHits=()=>glAlle('#view .ukbosssl>div');
+let bossRull={t:-1e4};const bossTallet=()=>document.querySelector('#view .ukbossliv p b'),bossHits=()=>glAlle('#view .ukbosssl>div').filter(e=>!e.closest('.glut'));
 function bossFor(){
   const B=document.querySelector('#view .ukbossba');if(!B)return null;const i=B.querySelector('i'),o=B.getBoundingClientRect(),s=B.querySelector('.ukbossspor'),y0=document.querySelector('#view .ukbosssl')?.getBoundingClientRect().top,pst=e=>{const r=e.getBoundingClientRect();return r.width?100*(r.right-o.left)/o.width:0};
-  return{i,hvem:document.querySelector('#view .ukboss h2')?.textContent,ny:i.style.width,f:pst(i),h:Math.max(...glAlle('u',B).map(pst)),n:bossTallet().textContent,Gi:glGaar(i),s:s&&[s.style.left,glGaar(s)],L:bossHits().map(e=>({t:e.textContent,n:e.querySelector('.el').firstChild.textContent,y:e.getBoundingClientRect().top-y0,G:glGaar(e)}))};
+  const b=B.closest('.ukboss'),m=b.querySelector('.bsny>i');
+  return{b,slo:b.querySelector('.bsny b')?.textContent,lag:glAlle(':scope>.glut',b),Gm:m?glGaar(m):[],i,hvem:document.querySelector('#view .ukboss h2')?.textContent,ny:i.style.width,f:pst(i),h:Math.max(...glAlle('u',B).map(pst)),n:bossTallet().textContent,Gi:glGaar(i),s:s&&[s.style.left,glGaar(s)],L:bossHits().map(e=>({t:e.textContent,n:e.querySelector('.el').firstChild.textContent,y:e.getBoundingClientRect().top-y0,G:glGaar(e)}))};
 }
 function bossGli(f){
-  const B=document.querySelector('#view .ukbossba');if(!B||!f||f.hvem!==document.querySelector('#view .ukboss h2')?.textContent)return;
+  const B=document.querySelector('#view .ukbossba');if(!B||!f||f.b===B.closest('.ukboss'))return;if(f.hvem!==document.querySelector('#view .ukboss h2')?.textContent)return bossVant(f,B.closest('.ukboss'));
+  // Det siste slaget, tegnet på nytt midt i: lagene er de samme elementene, så de går videre der de var.
+  if(f.lag.length){B.closest('.ukboss').append(...f.lag);const m=B.closest('.ukboss').querySelector('.bsny>i');if(m)glVidere(m,f.Gm)}
   const i=B.querySelector('i'),u=B.querySelector('u'),ny=parseFloat(i.style.width),N=bossTallet(),L=bossHits(),lik=f.ny===i.style.width;if(f.i===i||!lik&&!(f.f-ny>.3))return;
   const spor=(left,start)=>{const s=document.createElement('u');s.className='ukbossspor';s.style.left=left;u.style.visibility='hidden';i.before(s);start(s);const slutt=()=>{s.remove();u.style.visibility=''},a=s.getAnimations()[0];if(a)a.finished.then(slutt,()=>{});else slutt()};
   // Tegnet på nytt midt i, uten nytt treff: alt går videre der det var.
@@ -47,6 +50,20 @@ function bossGli(f){
   L.forEach((e,j)=>{if(!e.offsetWidth)return;const g=f.L.find(x=>x.t===T[j])||f.L.find((x,k)=>k<3&&x.n===e.querySelector('.el').firstChild.textContent&&!T.includes(x.t));
     if(!g)glSpill(e,[{opacity:0,transform:'translateY(-10px)'},{opacity:0,offset:.35},{opacity:1,transform:'none'}],{duration:320});else if(Math.abs(g.y-Y[j])>=1)glSpill(e,[{translate:`0 ${g.y-Y[j]}px`},{translate:'0 0'}],{duration:320,easing:GLSTOR})});
   if(glRull(N,f.n,N.textContent))bossRull={t:glNaa(),fra:f.n};
+}
+// Det siste slaget, mens du ser på: livet tømmes helt, kampen blir mørk, og kortet du vant, reiser seg midt på (Mathias valgte A 2.1.2027, an-bossvant). Så glir kortet til plassen sin ved den neste bossen, som kommer fram under.
+// Kampen som var, ligger igjen som en kopi oppå. Ingenting under den venter, og den tar ikke imot trykk.
+function bossVant(f,b){
+  const n=b.querySelector(':scope>.ukbosssl>.bsny'),x=store.boss?.hist?.at(-1);if(!n||!x||f.slo===n.querySelector('b').textContent||n.querySelector('b').textContent!=='You beat '+f.hvem)return;
+  const o=f.b.cloneNode(true),k=document.createElement('div'),m=n.querySelector('i'),T=1650,BLI=1230/T,R=b.getBoundingClientRect(),flat='position:absolute;inset:0;height:auto;z-index:2;pointer-events:none;';
+  for(const e of glAlle('.glut,.ukbossba u',o))e.remove();o.style.cssText+=';'+flat;o.querySelector('.ukbossliv p b').textContent='0';o.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;background:#05070dc4"></div>');
+  k.style.cssText=flat+'display:grid;place-items:center';k.innerHTML=bossKort(x,true);
+  const mål=m.getBoundingClientRect(),inn=mål.width>0;glUt(o,b,{k:[{opacity:1},{opacity:1,offset:BLI},{opacity:0}],tid:T,easing:'linear'});glUt(k,b,{k:inn?[{opacity:1},{opacity:1}]:[{opacity:1},{opacity:1,offset:BLI},{opacity:0}],tid:T,easing:'linear'});
+  const[O,K]=glAlle(':scope>.glut',b),kort=K.firstElementChild,r=kort.getBoundingClientRect();
+  glSpill(O.querySelector('.ukbossba i'),[{width:f.f+'%'},{width:'0%'}],{duration:130,fill:'forwards'});glSpill(O.lastElementChild,[{opacity:0},{opacity:1}],{duration:240,delay:130,fill:'backwards'});
+  const til=inn?`translate(${mål.left+mål.width/2-r.left-r.width/2}px,${mål.top+mål.height/2-r.top-r.height/2}px) scale(${mål.width/r.width})`:'none';
+  glSpill(kort,[{opacity:0,transform:'translateY(26px) scale(.84)',easing:GLSTOR},{opacity:1,offset:.11},{opacity:1,transform:'none',offset:340/(T-150)},{opacity:1,transform:'none',offset:(1230-150)/(T-150),easing:GLSTOR},{opacity:1,transform:til}],{duration:T-150,delay:150,easing:'linear',fill:'both'});
+  if(inn){glSpill(kort.querySelector('span'),[{opacity:1},{opacity:1,offset:BLI},{opacity:0,offset:.85},{opacity:0}],{duration:T,easing:'linear',fill:'forwards'});glSpill(m,[{opacity:0},{opacity:0}],{duration:T})}
 }
 // De åtte siste vises først, og alle seirene ligger bak knappen.
 let bossAlle=false;
