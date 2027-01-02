@@ -40,7 +40,9 @@ module.exports=d=>{
   const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const innen=(p,ms=d.stille||6e4)=>{let k;return Promise.race([p,new Promise((_,j)=>k=setTimeout(()=>j(Error('NETT stopped')),ms))]).finally(()=>clearTimeout(k))};
   // Verktøyet hentes én gang, fra faste adresser, og brukes bare når innholdet er akkurat det som er prøvd.
-  async function klar(stopp){
+  // Flere jobber kan spørre samtidig. Bare én henter.
+  let klarKo=Promise.resolve();const klar=stopp=>verkOk?Promise.resolve():klarKo=klarKo.catch(()=>{}).then(()=>klarNa(stopp));
+  async function klarNa(stopp){
     if(verkOk)return;for(const H of HENT){let god=true;for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n)).catch(()=>'')!==s)god=false;if(god)continue;
       if(d.leseverk)throw Error('VERKTOY');logg('getting what is needed to read recordings');await P.mkdir(VERK,{recursive:true});const z=path.join(VERK,'ny.pakke');
       try{const r=await innen(d.fetch(H.url));if(!r.ok||!r.body)throw Error('NETT '+r.status);const w=await P.open(z,'w');let n=0;const L=(r.body[Symbol.asyncIterator]||r.body[Symbol.iterator]).call(r.body);try{for(let q;!(q=await innen(Promise.resolve(L.next()))).done;){const b=q.value;if(stopp.aborted)throw Error('AVBRUTT');n+=b.length;if(n>H.b)throw Error('SUM');await w.write(b)}}catch(e){Promise.resolve(L.return?.()).catch(()=>{});throw e}finally{await w.close()}/* Kom ikke alt, ble nettet borte, eller siden til et nett du må logge inn på svarte i stedet. */if(n<H.b)throw Error('NETT stopped');if(await sum(z)!==H.sum)throw Error('SUM');
@@ -48,13 +50,13 @@ module.exports=d=>{
         for(const[n,s]of Object.entries(H.ut))if(await sum(path.join(VERK,n))!==s)throw Error('SUM')}finally{await P.rm(z,{force:true}).catch(()=>{})}}
     verkOk=true}
   // Kjører leseren på en oppgave. Den får lavest prioritet, og stoppes med en gang køen sier fra.
-  const kjor=(o,stopp,ved,traader)=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
+  const kjor=(o,stopp,ved,traader=d.traader?.())=>new Promise((r,j)=>{if(stopp.aborted)return j(Error('AVBRUTT'));const c=spawn(process.execPath,['-e',START],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});let buf='',feil='',ferdig=false;
     try{require('os').setPriority(c.pid,19)}catch{}const av=()=>c.kill();stopp.addEventListener('abort',av);c.stdin.on('error',()=>{});c.stdout.setEncoding('utf8');c.stderr.on('data',b=>feil=(feil+b).slice(-600));
     c.stdout.on('data',t=>{if(stopp.aborted)return;buf+=t;const L=buf.split('\n');buf=L.pop();for(const l of L){let m;try{m=JSON.parse(l)}catch{continue}if(m.feil)feil=m.feil;else{try{ved(m)}catch(e){feil=e.message;c.kill();return}if(m.ferdig||'svar'in m){ferdig=true;c.stdin.end()}}}});
     c.on('error',e=>{stopp.removeEventListener('abort',av);j(e)});c.on('close',()=>{stopp.removeEventListener('abort',av);stopp.aborted?j(Error('AVBRUTT')):ferdig?r():j(Error(feil.trim().split('\n').at(-1)||'the reader stopped'))});
     c.stdin.write(JSON.stringify({kode:d.kode,verk:VERK,traader})+'\n'+JSON.stringify(o)+'\n')});
 
-  const jobb={navn:'les',finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'les',flere:true,finn:()=>ugjort().map(x=>({for:x.id,v:O.VERSJON,...(funn().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for);if(!x)return;const S=O.finnSpill(x.n);let A=les(fil(x.id,1));if(A?.v!==O.VERSJON||!Array.isArray(A.R))A={v:O.VERSJON,til:0,R:[]};
       if(S.les.some(o=>!o.fra))await kjor({gjor:'opptak',ff:opptak.exe,fil:x.f,spill:x.n,fra:A.til},stopp,m=>{A.R.push(...m.R.filter(r=>!A.R.length||r.t>A.til||A.til===0));A.til=Math.max(A.til,m.til);pst(A.til/x.l*100);if(!m.ferdig)skriv(fil(x.id,1),A)});

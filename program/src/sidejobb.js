@@ -43,7 +43,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
       .then(()=>{A.D[f]=ende(f)},e=>{if(!c.signal.aborted)feil||=e}).then(()=>{G.delete(f);fyll()})};
     const stans=()=>{for(const c of G.values())c.abort()},fyll=()=>{const n=Math.max(1,lesere());if(feil)stans();else if(!stopp.aborted){for(const c of[...G.values()].slice(n))c.abort();for(const f of rest().slice(0,Math.max(0,n-G.size)))start(f)}ferdig()};
     const vakt=setInterval(fyll,lesevakt);stopp.addEventListener('abort',stans);fyll()});
-  const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:vn(x.n),...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'side',flere:true,etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:vn(x.n),...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for),T0=Date.now();if(!x)return;let A=les(fil(x.id,1));const v=vn(x.n);if(A?.v!==v||!Array.isArray(A.R))A={v,til:0,R:[]};
       if(A.D||lesere()>1&&!SD.finnSpill(x.n)?.kamp)await iDeler(x,A,stopp,pst);

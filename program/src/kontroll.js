@@ -67,7 +67,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,u
     return U}
   // Ett opptak lages bare ett sted om gangen. Åpner du det mens køen holder på med det, følger du med på det samme.
   const ett=(id,o)=>{if(gar.has(id))return gar.get(id);const p=hent(id,o).finally(()=>gar.delete(id));gar.set(id,p);return p};
-  const jobb={navn:'utsnitt',etter:['les','kamp','side'],stille:true,finn(){if(!paa())return[];const L=opptak.liste(),finnes=new Set(L.map(x=>x.id));if(L.length)bort(Object.keys(indeks()).filter(id=>!finnes.has(id)));/* Er det nesten fullt, lages bare de som er nyere enn det eldste som ligger der. Det eldste går da ut. */const S=new Map(L.map(x=>[x.id,x.s])),etter=plass()>TAK*.9?Math.min(...Object.keys(indeks()).map(id=>S.get(id)??1/0)):-1/0;
+  const jobb={navn:'utsnitt',flere:'en',etter:['les','kamp','side'],stille:true,finn(){if(!paa())return[];const L=opptak.liste(),finnes=new Set(L.map(x=>x.id));if(L.length)bort(Object.keys(indeks()).filter(id=>!finnes.has(id)));/* Er det nesten fullt, lages bare de som er nyere enn det eldste som ligger der. Det eldste går da ut. */const S=new Map(L.map(x=>[x.id,x.s])),etter=plass()>TAK*.9?Math.min(...Object.keys(indeks()).map(id=>S.get(id)??1/0)):-1/0;
       return L.filter(x=>x.s>etter&&!ugjort(x)&&!feilet(x.id)&&!gar.has(x.id)).filter(x=>{const K=kort(x.id);return K.length&&indeks()[x.id]?.k!==sum(merke(K))&&fs.existsSync(x.f)}).sort((a,b)=>b.s-a.s).map(x=>({for:x.id,v:1,...(Date.now()-x.s-x.l*1e3>7*864e5?{omigjen:1.5}:{}),vis:{n:x.n,s:x.s}}))},
     kjor:(j,{stopp,pst})=>ett(j.for,{stopp,pst})};
   let nå=null;const HUSK=new Map;
