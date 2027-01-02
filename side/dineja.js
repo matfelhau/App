@@ -10,7 +10,9 @@ const djIder=s=>String(s).split(',').map(x=>x.trim());
 function djMed(L){const I=Object.values(djLinjer()).flatMap(djIder),P=new Map(L.map(x=>[x.id,x]));return[...new Set([...I,...L.filter(x=>x.ute&&x.v===own.version).map(x=>x.id)])].map(i=>P.get(i)).filter(x=>x)}
 // Stedet på linjen er det sikreste. Ellers stedet i listen. Et opptak eller et spill i skissen er oppdiktet, så da åpnes siden det ligger på.
 function djSted(x){
-  const I=djLinjer(),t=Object.keys(I).find(t=>djIder(I[t]).includes(x.id)),s=t&&vfSted(t);if(s&&vfFinnes(vfDel(s)))return s;
+  const I=djLinjer(),t=Object.keys(I).find(t=>djIder(I[t]).includes(x.id)),s=t&&vfSted(t);const linje=s&&vfFinnes(vfDel(s))?s:'';
+  // Står flere forslag på samme linje, er stedet til hvert forslag mer nøyaktig enn linjen.
+  if(linje&&(djIder(I[t]).length<2||!x.til||x.til==='hjem'||!vfFinnes(vfDel(x.til))))return linje;
   if(!x.til||x.til==='hjem')return/^(search|ask maya|voice)/i.test(x.side)?'søk':/^settings\b/i.test(x.side)?'innstillinger':'';const d=vfDel(x.til);if(d.p==='klippvis')return'clips';if(d.p==='okt')return'okter';
   if(d.p==='spill'&&d.u){let n='';try{n=decodeURIComponent(x.til.slice(6))}catch{}return bibliotek().some(s=>s.n===n)?'spill/'+encodeURIComponent(n):'spill'}
   return vfFinnes(d)?x.til:vfFinnes({p:d.p})?d.p:'';
