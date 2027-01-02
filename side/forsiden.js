@@ -74,8 +74,8 @@ function apneProgram(n){
 }
 // Uka til ett program, under raden.
 function folden(k,n){
-  const D=[6,5,4,3,2,1,0].map(b=>({b:k+b,m:mins(k+b,'a:'+n)})),M=Math.max(1,...D.map(d=>d.m));
-  return`<div class="fld"><div>${D.map(d=>`<span role="img" aria-label="${esc(near(d.b))}, ${dur(d.m)}"><b>${d.m>=1?nf(visMin(d.m)):'–'}</b><u style="height:${Math.max(3,d.m/M*62)}px"></u><span>${d.b?WD[(dayAt(d.b).getDay()+6)%7]:'Today'}</span></span>`).join('')}</div><p class="m">Minutes per day, ${dur(add(D.map(d=>d.m)))} in all</p></div>`;
+  const D=[6,5,4,3,2,1,0].map(b=>({b:k+b,m:mins(k+b,'a:'+n)})),M=Math.max(1,...D.map(d=>d.m)),I=miiListe(k,n);
+  return`<div class="fld">${I.length?miiDel(I):''}<div>${D.map(d=>`<span role="img" aria-label="${esc(near(d.b))}, ${dur(d.m)}"><b>${d.m>=1?nf(visMin(d.m)):'–'}</b><u style="height:${Math.max(3,d.m/M*62)}px"></u><span>${d.b?WD[(dayAt(d.b).getDay()+6)%7]:'Today'}</span></span>`).join('')}</div>${I.length?'':`<p class="m">Minutes per day, ${dur(add(D.map(d=>d.m)))} in all</p>`}</div>`;
 }
 const DAGDO={filt:c=>{filt=filt===c?'':c;draw()},time:i=>{timeV=timeV===+i?-1:+i;draw()},fold:n=>{foldP=foldP===n?'':n;draw()},aapne:apneProgram,
   kalapne:()=>{kalMot=false;kal=kal?'':(dagV||key(Date.now())).slice(0,7);draw()},kalm:d=>{kal=mndFlytt(kal,+d);draw()},dagv:d=>{heVis='';dagNull();if(kalMot){kalMot=false;kal='';dagMot=d;draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true});return}dagV=d===key(Date.now())?'':d;kal='';timeV=-1;draw();document.querySelector('[data-do=kalapne]')?.focus({preventScroll:true})}};
