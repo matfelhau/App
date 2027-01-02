@@ -3,3 +3,16 @@ sangko-test
 slettmappe-test
 side/kopisteder-test
 side/steamtid-test
+side/radsvar-test
+hardkveld-test ffmpeg 2
+kontroll-test
+opptak-test 1
+opptak-test 2
+opptak-test 3
+opptak-test 4
+opptak-test 5
+opptak-test 6
+opptak-test 7
+opptak-test 8
+opptak-test 9
+opptak-test A
