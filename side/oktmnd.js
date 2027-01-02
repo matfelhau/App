@@ -11,7 +11,7 @@ const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=tidDato(x.s).slice(0,
 const mndDelt=L=>{let a=1,b=0;return L.flatMap(x=>{
   // De fleste øktene ligger i samme måned som den før. Da holder det å se på grensene.
   if(x.s>=a&&x.e<=b)return[x];const g=tidDato(x.s).slice(0,7);a=+from(g+'-01');b=+from(mndFlytt(g,1)+'-01');if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
-  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:(e-s)/(x.e-x.s)*x.m,hele:x};if(delMin(b)>=.5)B.unshift(b)}
+  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:delAv(x,s,e),hele:x};if(delMin(b)>=.5)B.unshift(b)}
   return B.length?B:[x];
 })};
 const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
