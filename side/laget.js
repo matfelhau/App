@@ -92,9 +92,9 @@ const LT=(()=>{
     const nyest=(a,b)=>b[0]-a[0],B=L.filter(x=>!x[1]).sort(nyest).slice(0,2);return[...B,...L.filter(x=>!B.includes(x)).sort(nyest).slice(0,(smal()?4:6)-B.length)].sort(nyest);
   }
   const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`},NETT={nett:'No internet, tries again',inn:'Sign in to GitHub again',git:'Git isn’t on this PC',feil:'Couldn’t get the tasks, tries again'};
-  // Hva sjefen gjør eller venter på. Oppgavene fra skyen går til Codex her, og de andre chattene og teamene er ikke dens.
+  // Hva sjefen gjør eller venter på. Oppgavene fra skyen går til Codex her, og de andre chattene er ikke dens. På MAYA er teamene dens, så der telles alle, men det som stopper den, står først.
   function gjør(p,N){
-    const s=p.k==='s',k=s?'x':p.k,t=talt(s?N.filter(x=>p.H.some(h=>h.s==='oppgave'&&h.id===x.id)):N),g=p.grunn;if(!p.paa)return'Stopped';if(p.spor)return'Needs you';if(s&&t)return t;
+    const s=p.k==='s',k=s?'x':p.k,egne=s?talt(N.filter(x=>p.H.some(h=>h.s==='oppgave'&&h.id===x.id))):'',t=!s||egne&&D?.avd?talt(N):egne,g=p.grunn;if(!p.paa)return'Stopped';if(p.spor)return'Needs you';if(s&&t)return t;
     if(agSt[k]==='ut')return`Sign in to ${AGPR[k]}`;if(agSt[k]==='uten')return GRUNN.uten(k);if(g&&has(GRUNN,g))return GRUNN[g](['kvote','trykk'].includes(g)&&p.hvem||k);
     return s&&has(NETT,MI?.feil)?NETT[MI.feil]:p.ser?`Looks at ${esc(navn(p.ser)).slice(0,60)}`:t||s&&D?.avd&&talt(N)||(s?'Waits for a task':'Waits for an answer');
   }
@@ -192,17 +192,20 @@ const LT=(()=>{
   // Bare det som er nytt, byttes. Noder kjennes igjen på data-n, data-l og data-key, så ingenting hopper eller begynner forfra.
   const nkl=e=>{const d=e.dataset||{},k=[d.n,d.l,d.key,d.id&&!d.n?d.do+d.id:undefined].filter(x=>x!==undefined).join('|');return k?e.nodeName+'|'+k:''};
   function lapp(a,b){
+    if(a.isEqualNode(b))return;
     for(const{name:n,value:w}of[...b.attributes])if(a.getAttribute(n)!==w)a.setAttribute(n,w);for(const{name:n}of[...a.attributes])if(!b.hasAttribute(n))a.removeAttribute(n);
     const G=new Map,merk=(L,f)=>{const c={};for(const e of L){if(e.dataset?.fri!==undefined)continue;let k=nkl(e)||e.nodeName;c[k]=(c[k]||0)+1;f(k+'#'+c[k],e)}};merk([...a.childNodes],(k,e)=>G.set(k,e));let sist=null;
     merk([...b.childNodes],(k,e)=>{const g=G.get(k);let n=e;if(g){G.delete(k);n=g;if(g.nodeType===3){if(g.data!==e.data)g.data=e.data}else if(g.nodeType===1)lapp(g,e)}let ny=sist?sist.nextSibling:a.firstChild;while(ny&&ny!==n&&(ny.dataset?.fri!==undefined||[...G.values()].includes(ny)))ny=ny.nextSibling;if(ny!==n)a.insertBefore(n,ny);sist=n});for(const e of G.values())e.remove();
   }
+  // Er alt som sist, røres ingenting. HT er det som sto der sist, og HE er noden det sto i.
+  let HT='',HE=null;
   function tegn(){
     const r=R(),v=pro();if(!r||!v)return;br=r.clientWidth||br||1000;const s=vis()+(smal()?'s':'')+(fo?'i':'')+v.w;les(v);const h=X(inn());r.classList.toggle('lt-sm',smal());
-    const k=document.createElement('div');k.innerHTML=h;const ny=!(VK===s&&r.firstChild),før=!ny&&!rolig()&&vis()==='C'?rekt():null,hjFør=!ny&&fo&&!rolig()?hjPlass():null;if(!ny){const inn=document.activeElement,f=r.contains(inn)&&nkl(inn);const H=document.createElement('div');H.id=r.id;H.className=r.className;H.append(...k.childNodes);lapp(r,H);if(f&&!r.contains(document.activeElement))Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})}else{r.replaceChildren(...k.childNodes);if(!utenInn)AK={};VA=null}VK=s;skala();etter(før,ny,hjFør);const l=levert(),hj=hjNytt();if(l)lys(l,true);else if(hj)hjLys(hj);
+    const ny=!(VK===s&&r.firstChild),lik=!ny&&HE===r&&HT===h,k=document.createElement('div');HT=h;HE=r;if(!lik)k.innerHTML=h;const før=!ny&&!rolig()&&vis()==='C'?rekt():null,hjFør=!ny&&fo&&!rolig()?hjPlass():null;if(lik);else if(!ny){const inn=document.activeElement,f=r.contains(inn)&&nkl(inn);const H=document.createElement('div');H.id=r.id;H.className=r.className;H.append(...k.childNodes);lapp(r,H);if(f&&!r.contains(document.activeElement))Q('button').find(e=>nkl(e)===f)?.focus({preventScroll:true})}else{r.replaceChildren(...k.childNodes);if(!utenInn)AK={};VA=null}VK=s;skala();etter(før,ny,hjFør);const l=levert(),hj=hjNytt();if(l)lys(l,true);else if(hj)hjLys(hj);
     for(const b of document.querySelectorAll('.lt-byt button'))b.setAttribute('aria-pressed',b.dataset.id===vis());panelTegn();
   }
   // Kretsen er tegnet for 1080 punkter, eller 372 på smalt, og scenen inne i et team for 640. De skaleres til plassen som er der. Hjulet følger bredden selv.
-  const skala=()=>{const k=$('ltkr'),s=$('ltsc');if(k?.classList.contains('lt-kA'))k.style.zoom=smal()?Math.min(1.3,Math.max(.8,br/372)):Math.min(1.1,br/1080);if(s)s.style.zoom=smal()?Math.min(1.5,br/380):Math.min(1,(br-400)/640)};
+  const skala=()=>{const k=$('ltkr'),s=$('ltsc');if(k?.classList.contains('lt-kA'))k.style.zoom=smal()?Math.min(1.3,Math.max(.8,br/372)):Math.min(1.1,br/1080);if(s)s.style.zoom=smal()?Math.min(1.15,br/380):Math.min(1,(br-400)/640)};
   // Ingen jobber: peker du på en rad, lyser biten i hjulet, og omvendt.
   document.addEventListener('pointerover',e=>{if(!D?.ro||!R())return;const k=e.target.closest?.('#lagr [data-n]')?.dataset.n;for(const x of Q('.lt-sg,.lt-hl button'))x.classList.toggle('lt-pek',x.dataset.n===k)},{passive:true});
   new ResizeObserver(()=>{const r=R();if(r&&Math.abs(r.clientWidth-br)>1)tegn()}).observe(document.getElementById('main'));
