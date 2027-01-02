@@ -1,0 +1,27 @@
+# Prøvene for bevegelse og sidene som er rørt, på Windows. Bare på grenen til Animasjon.
+name: bevegelse på Windows
+on:
+  push:
+    branches: ['claude/project-thread-7v6krx']
+    paths: ['.github/workflows/bevegelse-win.yml']
+permissions:
+  contents: read
+jobs:
+  side:
+    strategy: { fail-fast: false, matrix: { del: [1, 2, 3, 4] } }
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - shell: bash
+        env: { PYTHONUTF8: '1', DEL: '${{ matrix.del }}' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node side/alle.js --del "$DEL/4" bevegelse-test stille-test torn-test aichat-test bilder-test hodebilde coins-test ligny sidepanel innst-test bossside krigside verdenside sporc-verden bibpanel oktpanel sangpanel events-test undermeny forside
