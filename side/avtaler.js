@@ -111,7 +111,7 @@ async function avNed(){
   try{const t=await desk.fs.readFile('avtned:','utf8');if(t)await avInne(t)}catch(e){if(!['spill','svar'].includes(avKode(e)))say(avSi(e))}
 }
 async function avTikk(){
-  if(demo||!own||!loaded)return;if(!avLest){avLest=true;try{await avLes()}catch(e){avFeil=avKode(e)}soft()}avHent();avNed();planFlytt();reiseSjekk();
+  if(demo||!own||!loaded)return;if(!avLest){avLest=true;try{await avLes()}catch(e){avFeil=avKode(e)}soft()}avHent();avNed();planFlytt();fuTikk();reiseSjekk();
 }
 setInterval(avTikk,6e4);addEventListener('focus',()=>{if(avLest)avNed()});addEventListener('online',()=>{avProvd=0;avHent()});
 const avForst=setInterval(()=>{if(!own||demo||!loaded)return;clearInterval(avForst);avTikk()},300);

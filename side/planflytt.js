@@ -18,7 +18,7 @@ function planFlytt(){
   const nå=new Date;if(!loaded||demo||playing()||venterPåFil()||avFeil==='last'||nå.getHours()<6)return;const igår=pluss(key(nå),-1),p=store.planfl;if(p?.d>=igår)return;
   // Den første gangen gjelder det bare dagen i går, og etter en lang pause høyst en uke, så gamle planer ikke kommer tilbake.
   const uke=pluss(igår,-6);let k=p?pluss(p.d,1):igår,n=0;if(k<uke)k=uke;const F=Object.fromEntries(Object.entries(p?.f||{}).filter(([d])=>d>=k));store.planfl={d:igår,f:F};
-  for(;k<=igår;k=pluss(k,1)){for(const m of planSynlig(k)){const x=medNavn(m),før=pfFra(k,x);if(pfSpilt(k,x))continue;if(før){planBort(k,m);n++;continue}const t=pfDag(x,nå);if(t&&planPutt(t,m,k)){if((planKl(t,m)??1440)<1020)planSettKl(t,m,null);/* Et klokkeslett på dagen gjelder ikke en kveld. */pfSett(t,x,k);n++}}}
+  for(;k<=igår;k=pluss(k,1)){for(const m of planSynlig(k)){const x=medNavn(m),før=pfFra(k,x);if(pfSpilt(k,x))continue;if(før||fuFinn(k,x)/* Kommer igjen neste uke av seg selv. */){planBort(k,m);n++;continue}const t=pfDag(x,nå);if(t&&planPutt(t,m,k)){if((planKl(t,m)??1440)<1020)planSettKl(t,m,null);/* Et klokkeslett på dagen gjelder ikke en kveld. */pfSett(t,x,k);n++}}}
   store.planfl={d:igår,f:Object.fromEntries(Object.entries(store.planfl.f).filter(([d])=>d>igår))};save();if(n)soft();
 }
 // Tilbake til dagen det kom fra. Den er gått gjennom, så spillet blir stående der.

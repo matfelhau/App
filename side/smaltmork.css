@@ -1,8 +1,6 @@
 /* Mørkt utseende og smale vinduer på tvers av sidene. Ligger sist, så den gjelder foran filen til hver side. */
 /* Tiden står på blått i Sessions, og der er den svake teksten for svak. */
 .okuk button,.odr>button .m{color:var(--mid)}.odr .ute{opacity:.62}
-/* Hvitt ikon på en lys farge */
-.unt i{background:oklch(from var(--t) min(l,.58) c h)}
 /* Streken i veien foran navnet */
 #head .over .tvei i,#head .tvei i{opacity:.9}
 /* Tallet under den lengste søylen i Compare står midt under den. */
