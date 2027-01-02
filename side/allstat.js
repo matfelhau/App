@@ -86,8 +86,8 @@ function alsLister(g){
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
-  const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a+(g.knapp||''); // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
-  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${g.aar||(s?'In all':'')}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}${g.mer||''}</div>${g.over||''}${g.eget?g.eget():''}${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
+  const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':g.knapp||a; // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
+  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${g.aar||(s?'In all':'')}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}${g.mer||''}</div>${g.over||''}${g.eget?g.eget():''}${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&alle!==a?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Det viktigste stort ---------- */
 // Valgt av Mathias 2.1.2027 (st-hoved): fire store tall, så rekordene i to kolonner, og resten bak «Show everything». Det som alt er en graf eller en liste, står som før. Rader med 0 både i alt og denne uka vises ikke her.
