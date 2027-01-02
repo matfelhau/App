@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:25:42Z",
+ "updated": "2027-01-02T00:25:56Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.214.5 is being tested on Windows before it goes out",
-   "updated": "2027-01-02T00:25:30Z",
+   "status": "working",
+   "doing": "Running every test on the next big version",
+   "updated": "2027-01-02T00:25:55Z",
    "log": [
+    [
+     "waiting",
+     "0.214.5 is being tested on Windows before it goes out",
+     "2027-01-02T00:25:30Z"
+    ],
     [
      "working",
      "Measuring how much memory MAYA uses after a whole day",
@@ -53,11 +58,6 @@
      "working",
      "Getting a small urgent release ready",
      "2027-01-01T19:20:42Z"
-    ],
-    [
-     "working",
-     "Trying MAYA on the next engine version",
-     "2027-01-01T19:05:39Z"
     ]
    ]
   },
