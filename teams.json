@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:36:49Z",
+ "updated": "2027-01-02T11:44:46Z",
  "teams": [
   {
    "id": "development",
@@ -128,10 +128,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing new Spending and boss changes, and the next version's layout",
-   "updated": "2027-01-02T11:29:07Z",
+   "doing": "Running every Windows test on 0.217.0. The pages already look right",
+   "updated": "2027-01-02T11:44:45Z",
    "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Testing new Spending and boss changes, and the next version's layout",
+     "2027-01-02T11:29:07Z"
+    ],
     [
      "working",
      "Checking five differences found in tonight's gacha delivery",
@@ -176,11 +181,6 @@
      "working",
      "Trying everything for the next two big updates together",
      "2027-01-02T07:07:43Z"
-    ],
-    [
-     "working",
-     "Checking that private things stay covered in pictures you send",
-     "2027-01-02T07:00:15Z"
     ]
    ]
   },
