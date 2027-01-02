@@ -87,7 +87,7 @@ document.addEventListener('pointermove',e=>{const t=e.pointerType==='mouse'&&e.t
   oqBla.p=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width));oqBlaVis()});
 document.documentElement.addEventListener('pointerleave',oqBlaSlutt);
 // Et klipp som er hentet tilbake fra papirkurven, eller flyttet i mappen, skal stå her når du kommer tilbake til MAYA eller til Clips, ikke først etter et minutt.
-const oqFrisk=()=>setTimeout(()=>{if(OQL&&oqPaaSiden()&&Date.now()-oqVent>3e3){oqVent=0;oqLes()}});addEventListener('focus',oqFrisk);addEventListener('hashchange',oqFrisk);
+const oqFrisk=()=>setTimeout(()=>{if(OQL&&oqPaaSiden()&&Math.abs(Date.now()-oqVent)>3e3){oqVent=0;oqLes()}});addEventListener('focus',oqFrisk);addEventListener('hashchange',oqFrisk);
 document.addEventListener('pointerdown',()=>oqStopp());document.addEventListener('visibilitychange',()=>document.hidden&&oqStopp());document.documentElement.addEventListener('pointerleave',()=>oqStopp());
 // Går du fra listen til et klipp, kommer du tilbake der du var, også når du har sett på flere klipp imens.
 let clRull=null;addEventListener('hashchange',e=>{

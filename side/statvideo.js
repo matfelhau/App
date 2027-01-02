@@ -59,7 +59,7 @@ const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page===
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.
 function svData(n){
-  if(!SVSPILL.test(n)||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(svM)return svM;const K=svK.filter(k=>SVSPILL.test(k.n)).sort((a,b)=>b.s-a.s),bygg=kabgSr();if(!K.length&&!svR.length&&!bygg.size)return null;
+  if(!SVSPILL.test(n)||skjultSpill(n))return null;if(own&&loaded&&Math.abs(Date.now()-svSist)>6e4){svSist=Date.now();setTimeout(svLes)}if(svM)return svM;const K=svK.filter(k=>SVSPILL.test(k.n)).sort((a,b)=>b.s-a.s),bygg=kabgSr();if(!K.length&&!svR.length&&!bygg.size)return null;
   const mod=new Map;for(const k of K){const r=k.runde||k.res?.runde,m=k.modus||k.res?.modus;if(r&&m)mod.set(r,m)}
   const L=K.map(k=>{const runde=k.runde||k.res?.runde||'',modus=k.modus||k.res?.modus||mod.get(runde)||'',noder=k.res?.noder,node=noder?.length||k.node||0;return{...k,runde,modus,node,grad:k.grad||k.res?.grad||0,poeng:noder?noder.at(-1):null,sum:k.res?.poeng??null,sekunder:Math.round((k.e-k.s)/1e3),folk:[...new Set([...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)].filter(Boolean))],hva:k.sted||[modus||runde,node?`node ${node}`:''].filter(Boolean).join(', ')||'Fight'}});
   const P=new Map,p=id=>P.get(id)||P.set(id,{id,skade:0,ant:0,topp:null,kamper:[],best:null,trekk:new Map}).get(id);

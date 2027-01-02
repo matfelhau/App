@@ -9,7 +9,7 @@ const lsNavn=(x,c)=>(LSNAVN[c.felt]||((n,k)=>k||c.felt))(x.n,c.k),lsTall=(c,v=c.
 // En kopi til skyen er også en jobb, men da leses ingenting.
 const lsLeser=()=>BJ?.na&&BJ.na.type!=='sky'?BJ.na:null,lsNaa=x=>{const n=lsLeser();return n&&n.s===x.s&&n.n===x.n?n:null},lsSjekk=x=>x.K.filter(c=>!c.sikker).length;
 async function lsLes(){
-  if(!own||lsHenter||!loaded||Date.now()-lsSvikt<9e3)return;lsHenter=true;const nr=lsNr;try{const L=JSON.parse(await desk.fs.readFile('lestkontroll:','utf8'));if(Array.isArray(L)){const S=oqSkjult();lsL=L.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.K)&&S(x));lsFeil=''}}
+  if(!own||lsHenter||!loaded||Math.abs(Date.now()-lsSvikt)<9e3)return;lsHenter=true;const nr=lsNr;try{const L=JSON.parse(await desk.fs.readFile('lestkontroll:','utf8'));if(Array.isArray(L)){const S=oqSkjult();lsL=L.filter(x=>x&&typeof x.n==='string'&&Array.isArray(x.K)&&S(x));lsFeil=''}}
   // Kan listen ikke leses akkurat nå, prøves det igjen etter ti sekunder.
   catch(e){lsFeil=grunn(e);lsSvikt=Date.now();setTimeout(()=>{if(page==='lest')lsLes()},1e4)}
  
