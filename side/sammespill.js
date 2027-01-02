@@ -34,7 +34,7 @@ function spsRydd(){
 }
 // Er MAYA usikker, spør den. Bare når minst ett av de to er uten butikk, for to spill i den samme butikken er to spill. To kjente spill er heller aldri det samme.
 // Svaret «Not the same» ligger i store.settnei som «=|a|b», ved siden av de andre parene som ikke skal foreslås igjen.
-const spsPar=(a,b)=>'=|'+[fastNavn(a),fastNavn(b)].sort().join('|'),spsOrd=n=>String(n).toLowerCase().replace(/[™®©’']/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const spsPar=(a,b)=>'=|'+[fastNavn(a),fastNavn(b)].sort().join('|'),spsOM=new Map,spsOrd=n=>{let o=spsOM.get(n);if(!o){o=String(n).toLowerCase().replace(/[™®©’']/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);if(spsOM.size>5e3)spsOM.clear();spsOM.set(n,o)}return o};
 const spsIligner=(kort,lang)=>{
   const a=spsOrd(kort),b=spsOrd(lang),k=a.join('');if(!a.length||k===b.join(''))return false;
   if(a.length<b.length&&k.length>=5&&a.every((o,i)=>o===b[b.length-a.length+i]))return true;
@@ -43,7 +43,7 @@ const spsIligner=(kort,lang)=>{
 };
 function spsForslag(B){
   const butikk=x=>x.k.some(e=>e.b)||x.k.some(e=>e.u)||(store.steam||[]).some(n=>n===x.m||n===x.n),kjent=x=>spsKart().has(likt(x.n)),nei=new Set(store.settnei||[]),uten=B.filter(x=>!butikk(x)&&!nettSp(x.n)),ut=[];
-  for(const x of uten)for(const y of B){if(x===y||nettSp(y.n)||kjent(x)&&kjent(y)||nei.has(spsPar(x,y)))continue;const k=x.n.length<=y.n.length;if(!spsIligner(k?x.n:y.n,k?y.n:x.n))continue;
+  for(const x of uten)for(const y of B){if(x===y)continue;const k=x.n.length<=y.n.length;if(!spsIligner(k?x.n:y.n,k?y.n:x.n)||nettSp(y.n)||kjent(x)&&kjent(y)||nei.has(spsPar(x,y)))continue;
     // Butikken har det riktige navnet. Ellers er det det lengste som sier mest.
     const[a,b]=butikk(y)||k?[x,y]:[y,x];if(!ut.some(p=>p.includes(a)||p.includes(b)))ut.push([a,b])}
   return ut;
