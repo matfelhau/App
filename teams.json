@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:45:10Z",
+ "updated": "2027-01-02T12:47:03Z",
  "teams": [
   {
    "id": "development",
@@ -367,11 +367,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Running the new World, with your last session on Arcade, on Windows",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Linking an issue to the chat that fixes it",
-   "version": "0.218.0",
+   "doing": "Testing the next release on Windows, and making sure an issue remembers its chat when the fix starts later",
+   "updated": "2027-01-02T12:47:02Z",
    "log": [
+    [
+     "working",
+     "Running the new World, with your last session on Arcade, on Windows",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Joining the new World and Build all with the newest version",
@@ -416,11 +419,6 @@
      "working",
      "Running every test on Windows for the new Team page and Game Market",
      "2027-01-02T03:51:26Z"
-    ],
-    [
-     "working",
-     "Checking the new Team page and merging it",
-     "2027-01-02T03:05:41Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
