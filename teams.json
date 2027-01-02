@@ -1,16 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:49:35Z",
+ "updated": "2027-01-02T13:51:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Trying a newer engine in MAYA on Windows. 0.217.0 is planned for tomorrow morning",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "Packing 0.218.0",
-   "version": "0.217.0",
+   "doing": "Getting 0.218.0 ready with the last tidying of Next and Overview",
+   "updated": "2027-01-02T13:51:37Z",
+   "next": "0.217.0 goes out tomorrow morning",
+   "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Trying a newer engine in MAYA on Windows. 0.217.0 is planned for tomorrow morning",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "working",
      "Getting 0.218.0 ready and testing an engine update",
@@ -55,21 +60,23 @@
      "idle",
      "0.215.1 is out",
      "2027-01-02T08:05:57Z"
-    ],
-    [
-     "waiting",
-     "A small fix so clips reach the cloud is being checked on Windows",
-     "2027-01-02T07:51:33Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Tidied Events, Overview and the empty pages, waiting for the Windows run",
-   "updated": "2027-01-02T13:10:01Z",
+   "status": "working",
+   "doing": "Joining the tidier pages with the work of four other teams",
+   "updated": "2027-01-02T13:51:37Z",
+   "next": "Handing it on to the next team",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Tidied Events, Overview and the empty pages, waiting for the Windows run",
+     "2027-01-02T13:10:01Z"
+    ],
     [
      "working",
      "Running every Windows test on the joined sessions and Gacha inventory",
@@ -114,11 +121,6 @@
      "working",
      "Building the next ideas from round two, and fixing what the code review found",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "working",
-     "24 small ideas are with Test. Building the next 24 now.",
-     "2027-01-02T07:12:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -428,9 +430,16 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Library is faster with many games, and hints look the same everywhere. In testing",
-   "updated": "2027-01-02T13:26:20Z",
+   "doing": "Lining up the list of next games in Daily run",
+   "updated": "2027-01-02T13:51:38Z",
+   "next": "All of MAYA on Windows with three years of data",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Library is faster with many games, and hints look the same everywhere. In testing",
+     "2027-01-02T13:26:20Z"
+    ],
     [
      "working",
      "Measuring every page with three years of data",
@@ -475,23 +484,23 @@
      "working",
      "Running the last tests of a calmer wishlist and game page",
      "2027-01-02T09:52:49Z"
-    ],
-    [
-     "working",
-     "Making the wishlist and the page for a game calmer",
-     "2027-01-02T08:51:48Z"
     ]
    ]
   },
   {
    "id": "clips",
    "name": "Clips",
-   "status": "waiting",
-   "doing": "Clips and relics are in 0.219.0, and the Windows tests are running",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "From a recording to how good your team is, in fewer clicks",
+   "status": "idle",
+   "doing": "Clips shows years instead of repeated months, and small errors on Stats are fixed",
+   "updated": "2027-01-02T13:51:38Z",
+   "next": "Calmer Characters, Relics and Moments",
    "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Clips and relics are in 0.219.0, and the Windows tests are running",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "waiting",
      "A fix for getting clips back from the cloud is being tried on Windows",
@@ -536,11 +545,6 @@
      "working",
      "Building the character page with big pictures",
      "2027-01-02T09:08:51Z"
-    ],
-    [
-     "idle",
-     "Clean up after reading is ready to be checked",
-     "2027-01-02T09:08:48Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -549,11 +553,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI work in the cloud is approved and waits for its turn in 0.219.0",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "AI pages with a year of chats",
+   "doing": "Calmer AI and Torn pages are approved and wait for their turn in 0.219.0",
+   "updated": "2027-01-02T13:51:38Z",
    "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "AI work in the cloud is approved and waits for its turn in 0.219.0",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "waiting",
      "AI work in the cloud is built, and its code is being read",
@@ -598,11 +606,6 @@
      "working",
      "Building AI suggestions, and testing the last six on Windows",
      "2027-01-02T05:52:17Z"
-    ],
-    [
-     "working",
-     "Building five more AI and PC time features",
-     "2027-01-02T04:29:17Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -670,10 +673,17 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "Calmer pages are approved, waiting for my turn to merge",
-   "updated": "2027-01-02T13:03:28Z",
+   "status": "working",
+   "doing": "Checking the last two tests after joining Music with 0.219.0",
+   "updated": "2027-01-02T13:51:38Z",
+   "next": "Handing it on to the next team",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Calmer pages are approved, waiting for my turn to merge",
+     "2027-01-02T13:03:28Z"
+    ],
     [
      "working",
      "Fixing the last tests after joining Music with 0.218.0",
@@ -718,23 +728,23 @@
      "working",
      "Checking the new music features on Windows",
      "2027-01-02T07:18:22Z"
-    ],
-    [
-     "working",
-     "Building search by a line you remember",
-     "2027-01-02T06:21:46Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Joining the new movements with the rest of 0.219.0",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "Handing it on to Music",
+   "status": "idle",
+   "doing": "The new movements are joined with 0.219.0, and every number was counted again",
+   "updated": "2027-01-02T13:51:38Z",
+   "next": "Calmer Boss and PC time",
    "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Joining the new movements with the rest of 0.219.0",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "working",
      "Checked that nothing moves with Calm on, on all 82 pages",
@@ -779,11 +789,6 @@
      "idle",
      "34 motions are with testing, 15 measured on Windows at about 60 frames a second",
      "2027-01-02T07:36:43Z"
-    ],
-    [
-     "working",
-     "34 motions are with testing. Next: dark theme, and the rest measured on Windows",
-     "2027-01-02T07:15:59Z"
     ]
    ],
    "helped": "2027-01-02T12:29:26Z"
