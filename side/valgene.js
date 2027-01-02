@@ -3,7 +3,6 @@
 const grainValg=(g,K)=>`<div class="ss gv" id="grain" role="group" aria-label="Show chart">${K.map(k=>`<button data-do="grain" data-id="${k}" aria-pressed="${k===g}">${{s:'Period',t:'Hour',d:'Day',u:'Week',m:'Month'}[k]}</button>`).join('')}</div>`;
 // Så lenge pleier du å spille: snittet av de siste tjue øktene på minst fem minutter. Med færre enn tre sies ingenting.
 const pleier=n=>{const L=gameSess().filter(x=>x.n===n&&x.m>=5&&Date.now()-x.e>=GAP).slice(-20);return L.length>=3?add(L.map(x=>x.m))/L.length:0};
-const oktLinje=(n,m)=>{const p=pleier(n);return p?`<div class="usu">${bar(m/p*100)}<div class="m"><span>${dur(m)} so far</span><span>Usually ${dur(p)}</span></div></div>`:''};
 // Veien til neste kort, som en stripe med det neste kortet i enden.
 const nesteKort=m=>{const o=over(m),r=o||RANG[0];return`<div class="nk">${bar(o?m/o[1]/.6:100)}<span>${o?`${nf(Math.floor(Math.round(m)/60))} of ${o[1]} h`:r[0]}</span><i style="background:linear-gradient(135deg,${r[3]})" title="${o?`Next: ${o[0].toLowerCase()} card`:r[0]+' card'}"></i></div>`};
 // Øktene som var de lengste i spillet da de ble spilt, etter minst tre økter.
