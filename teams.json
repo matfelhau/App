@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:17:18Z",
+ "updated": "2027-01-02T08:18:22Z",
  "teams": [
   {
    "id": "development",
@@ -472,11 +472,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Testing all 23 choices from round three together",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "Handing them over for testing",
+   "status": "waiting",
+   "doing": "Round 3 is built and with the test team",
+   "updated": "2027-01-02T08:18:21Z",
    "log": [
+    [
+     "working",
+     "Testing all 23 choices from round three together",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "Starting the third round for games, Gacha and search",
@@ -521,11 +525,6 @@
      "working",
      "Building the first four approved ideas for Library, Wishlist and League",
      "2027-01-02T02:33:54Z"
-    ],
-    [
-     "waiting",
-     "The game pages are with Test for 0.215.0",
-     "2027-01-02T02:32:02Z"
     ]
    ]
   },
