@@ -34,7 +34,7 @@ kontroll=''.join([delkode('start','const dayAt='),delkode('penger','const PZT=')
     delkode('penger','const pzNy=','function reddPenger'),delkode('gacha','const GQDAG=','function reddGacha'),
     delkode('lytt','const helSang='),delkode('programlogg','const plOk='),delkode('skjermkort','const stmOkNaa='),
     delkode('lagring','const erObj='),delkode('lagring','const helOkt='),delkode('lagring','const helApp='),
-    delkode('ytlogg','const YTBOLK='),delkode('ytlogg','const ytOk='),
+    delkode('ytlogg','const YTBOLK='),delkode('ytlogg','const ytOk='),delkode('ytarbeid','const ymoOk='),
     delkode('lagring','const loggTall=','function reddHistorikk'),delkode('lagring','const loggSang=','function reddSpor'),
     delkode('dekning','const dekHull='),delkode('dekning','const dekDato=','function reddDekning'),
     delkode('lagring','const loggRader=','// En kjent start'),delkode('lagring','const helFil='),r('kopiarbeid.js')])
