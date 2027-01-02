@@ -1,5 +1,5 @@
-/* AI, Projects, MAYA, Progress: hva som lages, hva som er opp til deg, hva som kommer og hva som er ute. Tegnet av Team Idé (skisser/oversikt-1, A). Settes inn etter minide.js av build.py.
-   Listen er todo.json i det private lageret (MI i minide.js), og vises som ren tekst. Out now og søylene er versjonslisten (VLOGG). Ingen varsler og ingen tall på menyen. */
+/* AI, Projects, Progress. Først MAYA sin egen side: hva som lages, hva som er opp til deg, hva som kommer og hva som er ute. Tegnet av Team Idé (skisser/oversikt-1, A). Settes inn etter minide.js av build.py.
+   Listen er todo.json i det private lageret (MI i minide.js), og vises som ren tekst. Out now og søylene er versjonslisten (VLOGG). Ingen varsler og ingen tall på menyen. De andre prosjektene står under «De andre prosjektene». */
 const FRKOL=[['lages','Being made','#2f6df0'],['deg','Up to you','#d8790f'],['neste','Next','#7a53d6'],['senere','Later','#6b7280'],['ute','Out now','#1c8a55']],FRFARGE=Object.fromEntries(FRKOL.map(x=>[x[0],x[2]])),FRNAVN=Object.fromEntries(FRKOL),
   FRIKON={Music:'music',Everywhere:'layout-grid',Play:'gamepad-2',Settings:'settings',AI:'sparkles',Stats:'chart-column','Top bar':'mic',Recording:'video',PC:'monitor',Arcade:'trophy',Home:'layout-grid',Overview:'layout-grid',Torn:'map',Alerts:'bell',Menu:'list',Spending:'coins'},FRUTE=7,FRMER=40;
 let frId='',frKol='lages',frFlere=false,frSenere=false;
@@ -40,6 +40,43 @@ function frTegn(){
 }
 const frKnapp=id=>[...document.querySelectorAll('.frd')].find(b=>b.dataset.id===id),frMerk=()=>{for(const b of document.querySelectorAll('.frd'))b.setAttribute('aria-expanded',b.dataset.id===frId)};
 function frLukk(fokus=true){if(!frId)return;const id=frId,e=$('frp'),inne=e?.contains(document.activeElement);frId='';frMerk();if(e){e.id='';e.inert=true;e.className='frut';if(glRolig())e.remove();else e.animate([{transform:'none'},{transform:'translateX(100%)'}],{duration:220,easing:GLSTOR,fill:'forwards'}).finished.then(()=>e.remove(),()=>e.remove())}if(fokus&&inne)frKnapp(id)?.focus({preventScroll:true})}
+/* ---------- De andre prosjektene ---------- */
+// Progress i hvert prosjekt (valgt av Mathias 2.1.2027, skisser/natt-100, ai-frem). Ingen egen liste: Being made er chattene som jobber, Up to you er dem som spør, Next er idéene du sa ja til og de åpne sakene, og Done er endringene i Git.
+// Det som ikke finnes (ikke i Git, ikke på GitHub), er utelatt. Navn, idéer, saker og endringer er skrevet av andre, og vises som ren tekst.
+// FRJA={prosjekt: [[id, navn, steg]]} er idéene du sa ja til, fra sist gang, så de står der før filene er lest (pjsSist i prosjektside.js).
+const FRJA=new Map,frMer=new Set;let frVis='',frVisW='',frLeser=false;
+const frAndre=()=>pjsI()&&pjsF()==='frem'&&!aprErMaya(pjsNavn()),frJa=w=>{const D=IDX.get(w);return D?.st==='ok'?D.L.filter(x=>ideHarSvart(x)==='yes'&&x.st?.v!=='done').sort((a,b)=>b.s.t-a.s.t).map(x=>[x.id,x.n,x.st?.v||'']):FRJA.get(w)};
+async function frHent(){
+  const p=frAndre()&&own&&!demo&&!roBorte()&&!playing()&&!frLeser&&pjsProsjekt();if(!p||ideUten(p.w))return;frLeser=true;const før=JSON.stringify(IDX.get(p.w)),feil=ideFeil.has(p.w);
+  try{await ideLes(p)}finally{frLeser=false}if(JSON.stringify(IDX.get(p.w))!==før){ideBilderBort();pjsHusk()}else if(feil===ideFeil.has(p.w))return;if(frAndre())soft();
+}
+setInterval(frHent,3e4);roNaar(frHent);
+// {lages, deg}: samtalene i prosjektet, den siste øverst. h er navnet, alt gjort om til ren tekst.
+function frChats(v){
+  const G={lages:[],deg:[]},sett=new Set,uten=[],inn=(k,h,gjor,id,e)=>G[k].push({h,i:'message-circle',s:'Chat',m:k==='deg'?'Answer':'Building',gjor,id,e});
+  for(const p of beP)if(beW(p)===v.w){const k=beKol(p),r=beR(p).find(Boolean);sett.add(p.c).add(p.x);if(k==='vent'||k==='jobb')inn(k==='vent'?'deg':'lages',r?aiTit(r):esc(beSpm(p).replace(/\s+/g,' ').slice(0,80))||'Two answers','beapne',p.t,p.t)}
+  for(const r of AINAA?.L||[]){if(sett.has(r.id)||aiW2(r.id)!==v.w)continue;sett.add(r.id);if(ayFast(r))continue;if(aiVenter(r))inn('deg',aiTit(r),rsVent(r)&&r.fast?'aivindu':'acapne',r.id,r.e);else if(aiKol(r)==='jobb')inn('lages',aiTit(r),'acapne',r.id,r.e)}
+  for(const o of v.O)if(!sett.has(o.id)&&aiNaa(o)){uten.push(o.id);inn('lages',pjsTit(o),'acapne',o.id,o.e)}
+  if(uten.length)setTimeout(auNavn,0,uten);for(const k in G)G[k].sort((a,b)=>b.e-a.e);return G;
+}
+// Kolonnene: [id, navn, kortene]. Uten kort (null) betyr at de ikke er lest ennå.
+function frDeler(v){
+  const C=AINAA||aiFeil?frChats(v):{lages:null,deg:null},J=ideUten(v.w)?[]:frJa(v.w),l=pjsLager(),S=l&&SKD.get(l.r),D=PJSE.get(v.w),K=[['lages','Being made',C.lages],['deg','Up to you',C.deg]];
+  const N=[...(J||[]).map(([id,n,st])=>({h:esc(n),i:'lightbulb',s:'Idea',m:st==='building'||st==='testing'?IDESTEG[st]:'',gjor:'fride',id})),...(S?.L||[]).filter(x=>!x.lukket&&!x.pr).sort((a,b)=>b.nr-a.nr).map(x=>({h:esc(x.t),i:'git-branch',s:`Issue ${x.nr}`,gjor:'sakapne',id:x.nr}))];
+  K.push(['neste','Next',N.length||(J||ideFeil.has(v.w)||IDX.has(v.w))&&(l?S||skFeil.has(l.r):SKR)?N:null]);
+  if(!ideUten(v.w)&&(!D||D.st==='ok'))K.push(['ute','Done',D?D.L.map(([,t,n])=>({h:esc(n||'No message'),i:'check',s:`${nearT(t)} ${klok(t)}`})):null]);return K;
+}
+const frKort2=x=>{const inn=`<b>${x.h}</b><small>${ic(x.i)}<span>${x.s}</span>${x.m?`<em>${x.m}</em>`:''}</small>`;return`<li>${x.gjor?`<button class="frd" data-do="${x.gjor}" data-id="${esc(String(x.id))}"${x.gjor==='sakapne'?` aria-expanded="${skId===x.id}"`:''}>${inn}</button>`:`<div class="frd frdf">${inn}</div>`}</li>`};
+// Git gir de 20 siste endringene, så er det så mange, kan det være flere.
+const frTall=(k,L)=>!L?'':k==='ute'&&L.length>=20?'20+':L.length;
+function frSide(v){
+  const w=v.w,K=frDeler(v),fyll=K.find(x=>x[2]?.length);if(!IDX.has(w)&&!ideFeil.has(w))setTimeout(frHent);
+  if(!fyll&&K.every(x=>x[2]))return`<section>${tomSide('layout-grid','Nothing here yet','Chats, ideas and changes in this project show up here.',pjsNy(v))}</section>`;
+  // På en smal side vises én kolonne. Den første med noe i, til du velger en annen, og den bytter ikke av seg selv mens du leser.
+  if(frVisW!==w){frVisW=w;frVis=''}const vis=K.some(x=>x[0]===frVis)?frVis:(fyll||K[0])[0];if(!frVis&&K.every(x=>x[2]))frVis=vis;
+  return`<section class="frs"><div class="frn" role="group" aria-label="Show">${K.map(([k,n,L])=>`<button data-do="frvis" data-id="${k}" aria-pressed="${vis===k}" style="--p:${FRFARGE[k]}"><i></i>${n} ${frTall(k,L)}</button>`).join('')}</div><div class="frk frp n${K.length}" data-vis="${vis}">${K.map(([k,n,L])=>{const mer=frMer.has(w+'|'+k);
+    return`<section class="frc" data-k="${k}" style="--p:${FRFARGE[k]}"><h3><i></i>${n}<small>${frTall(k,L)}</small></h3>${!L?`<div class="frv" aria-busy="true" aria-label="${n}"></div>`:L.length?`<ul>${(mer?L:L.slice(0,FRUTE)).map(frKort2).join('')}</ul>`:'<p class="frt">Nothing here</p>'}${L?.length>FRUTE?`<button class="bt frm" data-do="frvismer" data-id="${esc(w+'|'+k)}" aria-expanded="${mer}">${mer?'Show less':'Show more'}</button>`:''}</section>`}).join('')}</div></section>`;
+}
 /* ---------- Trykkene ---------- */
 // Nei takk lagres sammen med de andre svarene og sendes etterpå. Undo tar det bort igjen.
 async function frSvar(id,nei){const x=MI?.T?.find(x=>x.id===id);if(!x)return false;x.nei=nei;miSkriver++;let s='feil';try{s=await desk.fs.writeFile('minsvar:',JSON.stringify({id,v:nei?'no':''}))}catch{}finally{miSkriver--}
@@ -48,7 +85,8 @@ async function frNei(id){
   const k=frKnapp(id);frLukk(false);if(k&&!glRolig())try{await k.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-24px)'}],{duration:220,easing:GLSTOR,fill:'forwards'}).finished}catch{}
   const l=frSvar(id,true);draw();document.querySelector('.frc[data-k=deg] .frd')?.focus({preventScroll:true});if(await l){undone=()=>{frSvar(id,false);draw()};say('Taken off your list.',true)}
 }
-const FRDO={frapne:id=>{if(frId===id)return frLukk();frId=id;frMerk();frTegn();if(fmTast)$('frp')?.focus({preventScroll:true})},frlukk:()=>frLukk(),frnei:frNei,frkol:k=>{frLukk(false);frKol=k;draw();document.querySelector('.frn [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},frmer:()=>{frFlere=!frFlere;draw()},
+const FRDO={frvis:k=>{frVis=k;draw();document.querySelector('.frn [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},frvismer:k=>{if(!frMer.delete(k))frMer.add(k);draw()},fride:id=>{PJSDO.pjsfane('ideer');ideFelt='';ideListe='yes';ideApen=id;draw();document.querySelector('.iql [aria-expanded=true]')?.scrollIntoView({block:'nearest'})},
+  frapne:id=>{if(frId===id)return frLukk();frId=id;frMerk();frTegn();if(fmTast)$('frp')?.focus({preventScroll:true})},frlukk:()=>frLukk(),frnei:frNei,frkol:k=>{frLukk(false);frKol=k;draw();document.querySelector('.frn [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},frmer:()=>{frFlere=!frFlere;draw()},
   frsenere:()=>{frSenere=!frSenere;const b=document.querySelector('.frlk');b?.setAttribute('aria-expanded',frSenere);b?.nextElementSibling.classList.toggle('ut',frSenere)}};
 addEventListener('resize',()=>{const e=$('frp');if(e)frPlass(e)});addEventListener('hashchange',()=>{if(frId&&!frVises())frLukk(false)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!frId||e.defaultPrevented||$('dlg').open||$('smeny')||e.target.closest?.('#top'))return;e.preventDefault();frLukk()});
