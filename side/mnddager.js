@@ -44,7 +44,7 @@ document.addEventListener('pointermove',e=>{
   const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.odr [data-odm]')?.dataset.odm;if(!k||k===odmTa.til)return;
   odmTa.til=k;odmTa.igang=true;odmSett(odmTa.fra,k);getSelection()?.removeAllRanges();odmVis();
 });
-document.addEventListener('pointerup',()=>{if(!odmTa)return;const t=odmTa;odmTa=null;if(!t.igang)return;odmStopp=true;if(odmV[0]===odmV[1]){apen=odmV[0];odmV=null}draw()});
+document.addEventListener('pointerup',()=>{if(!odmTa)return;const t=odmTa;odmTa=null;if(!t.igang)return;odmStopp=true;if(odmV[0]===odmV[1]){apen=odmV[0];odmV=null}draw();$('tip').hidden=true});
 document.addEventListener('click',e=>{
   // Klikket som følger etter et drag, er ikke et valg.
   if(odmStopp){odmStopp=false;e.stopPropagation();e.preventDefault();return}
