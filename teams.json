@@ -1,16 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:47:44Z",
+ "updated": "2027-01-02T14:51:47Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Getting 0.218.0 ready with the last tidying of Next and Overview",
-   "updated": "2027-01-02T13:51:37Z",
+   "doing": "Trying a newer engine in MAYA on Windows, six of ten parts pass",
+   "updated": "2027-01-02T14:51:43Z",
    "next": "0.217.0 goes out tomorrow morning",
-   "version": "0.218.0",
+   "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Getting 0.218.0 ready with the last tidying of Next and Overview",
+     "2027-01-02T13:51:37Z"
+    ],
     [
      "working",
      "Trying a newer engine in MAYA on Windows. 0.217.0 is planned for tomorrow morning",
@@ -55,11 +60,6 @@
      "waiting",
      "Waiting for the last approvals before gathering the next update",
      "2027-01-02T08:21:35Z"
-    ],
-    [
-     "idle",
-     "0.215.1 is out",
-     "2027-01-02T08:05:57Z"
     ]
    ]
   },
@@ -188,10 +188,17 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Checked 0.218.0 in dark mode and tried the new things",
-   "updated": "2027-01-02T13:01:49Z",
+   "status": "waiting",
+   "doing": "Pictures for What's new in 0.219.0 are made, and round 6 is ready for your answers",
+   "updated": "2027-01-02T14:51:43Z",
+   "next": "Holding 0.219.0 up against what you chose",
+   "version": "0.219.0",
    "log": [
+    [
+     "idle",
+     "Checked 0.218.0 in dark mode and tried the new things",
+     "2027-01-02T13:01:49Z"
+    ],
     [
      "idle",
      "Checked the news for 0.218.0, two things are not in it yet",
@@ -236,11 +243,6 @@
      "idle",
      "Substats and relics are chosen and sent to be built",
      "2027-01-02T08:58:24Z"
-    ],
-    [
-     "waiting",
-     "New sketches of substats and the relics page are ready",
-     "2027-01-02T08:55:02Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -367,9 +369,16 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Playing a full year of Game Market with random trades to check the numbers",
-   "updated": "2027-01-02T14:17:43Z",
+   "doing": "Joining faster Game Market with 0.219.0, and replaying the years with the fixes",
+   "updated": "2027-01-02T14:51:43Z",
+   "next": "Handing 0.219.0 on for packing",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Playing a full year of Game Market with random trades to check the numbers",
+     "2027-01-02T14:17:43Z"
+    ],
     [
      "working",
      "Making Game Market and the start of MAYA faster",
@@ -414,11 +423,6 @@
      "working",
      "Building the trip into space, and the last approved AI and Achievements ideas",
      "2027-01-02T08:13:27Z"
-    ],
-    [
-     "working",
-     "Finishing round two for Cards, Achievements and Arcade",
-     "2027-01-02T07:51:33Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -548,10 +552,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "Calmer AI and Torn pages are approved and wait for their turn in 0.219.0",
-   "updated": "2027-01-02T13:51:38Z",
+   "doing": "AI and the new PC time are joined with 0.219.0, and the Windows tests are running",
+   "updated": "2027-01-02T14:51:43Z",
    "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Calmer AI and Torn pages are approved and wait for their turn in 0.219.0",
+     "2027-01-02T13:51:38Z"
+    ],
     [
      "waiting",
      "AI work in the cloud is approved and waits for its turn in 0.219.0",
@@ -596,11 +605,6 @@
      "working",
      "Testing the AI chat beside the page, and building voice messages to an AI",
      "2027-01-02T06:51:41Z"
-    ],
-    [
-     "working",
-     "Building AI suggestions, and testing the last six on Windows",
-     "2027-01-02T05:52:17Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -668,12 +672,16 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Checking the last two tests after joining Music with 0.219.0",
-   "updated": "2027-01-02T13:51:38Z",
-   "next": "Handing it on to the next team",
+   "status": "waiting",
+   "doing": "Music and Gacha are joined with 0.219.0, and the Windows tests are running",
+   "updated": "2027-01-02T14:51:43Z",
    "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Checking the last two tests after joining Music with 0.219.0",
+     "2027-01-02T13:51:38Z"
+    ],
     [
      "waiting",
      "Calmer pages are approved, waiting for my turn to merge",
@@ -718,21 +726,22 @@
      "working",
      "Building five ideas for the small window",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "working",
-     "Checking the new music features on Windows",
-     "2027-01-02T07:18:22Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Compared the pages with the last version, and checked that switching pages never blinks",
-   "updated": "2027-01-02T13:59:26Z",
+   "status": "idle",
+   "doing": "The new PC time looks right after joining, and switching pages never blinks",
+   "updated": "2027-01-02T14:51:43Z",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Compared the pages with the last version, and checked that switching pages never blinks",
+     "2027-01-02T13:59:26Z"
+    ],
     [
      "idle",
      "The new movements are joined with 0.219.0, and every number was counted again",
@@ -777,11 +786,6 @@
      "working",
      "Seven new motions are with testing, the boss one is waiting for the new Boss page",
      "2027-01-02T08:30:41Z"
-    ],
-    [
-     "working",
-     "Building eight new motions you said yes to",
-     "2027-01-02T07:47:38Z"
     ]
    ],
    "helped": "2027-01-02T13:59:26Z"
