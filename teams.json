@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:12:04Z",
+ "updated": "2027-01-02T05:15:12Z",
  "teams": [
   {
    "id": "development",
@@ -505,9 +505,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Building the small Stats ideas from round two",
-   "updated": "2027-01-02T04:45:50Z",
+   "doing": "Building the next Clips ideas, starting with sharing a clip at the right size",
+   "updated": "2027-01-02T05:15:12Z",
    "log": [
+    [
+     "working",
+     "Building the small Stats ideas from round two",
+     "2027-01-02T04:45:50Z"
+    ],
     [
      "idle",
      "Six more things for Clips and Stats are ready for testing",
@@ -552,11 +557,6 @@
      "waiting",
      "Waiting to test locked files and the new recorder on Windows",
      "2027-01-01T22:53:22Z"
-    ],
-    [
-     "working",
-     "Testing Clips on Windows and a new version of the recorder",
-     "2027-01-01T21:51:27Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -797,26 +797,6 @@
      "Fixing the last test failures in smoother AI, Music and Overview pages",
      "2027-01-01T20:51:17Z"
     ]
-   ],
-   "helpers": [
-    {
-     "n": "Build clips and stats",
-     "s": "working",
-     "w": "Clip grows from its tile, and the Stats list",
-     "at": "2027-01-02T03:44:51Z"
-    },
-    {
-     "n": "Build Arcade motion",
-     "s": "working",
-     "w": "Boss health, map zoom and borders",
-     "at": "2027-01-02T03:44:51Z"
-    },
-    {
-     "n": "Build drag and answers",
-     "s": "working",
-     "w": "Dragging songs and answering on the AI page",
-     "at": "2027-01-02T03:44:51Z"
-    }
    ],
    "helped": "2027-01-02T03:44:51Z"
   }
