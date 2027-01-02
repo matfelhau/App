@@ -13,9 +13,9 @@ function renskSnar(s){
   s.links=[...fest,...inni];if(s.grp)s.grp=grp;if(s.medspill)s.medspill=med;
 }
 // Sidene i MAYA som kan ligge blant snarveiene, som u:'side:okter'.
-const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Frames','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:erSpill(l)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
+const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[0])),['uka','Your week','calendar'],['snart','Coming up','flag'],['jakten','Frames','layers']],lenkeIko=l=>{const s=erSide(l)&&SNSIDER().find(p=>p[0]===l.u.slice(5));return s?`<span class="app sid">${ic(s[2])}</span>`:erGjor(l)?gjrIko(l):erSpill(l)?spillIko(medNavn(l.u.slice(6))):ico(snProg(l))};
 // Det Open åpner. Et spill startes bare med Play.
-const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
+const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)&&!erGjor(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
 /* ---------- Å åpne et sett ---------- */
 // aapner er {g, L, i, t: da siste ble startet, borte: de som ikke finnes, feil: {snarvei: hvorfor den ikke lot seg åpne}}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
 let aapner=null,aapT=0;const snAapnet=new Set;
@@ -44,13 +44,12 @@ function settKort(g){
 const TRYGT=/^(discord\w*|slack|ms-teams|teams|telegram|whatsapp(\.root)?|signal|messenger|skype|element|spotify|deezer|tidal\w*|itunes|applemusic|amazon music|vlc|notion|notion calendar|obsidian|todoist|trello|calculatorapp|weather)$/i;
 /* ---------- Siden ---------- */
 // Et skjult spill som er festet, heter «Hidden game» her også.
-const snNavn=l=>skjultSpill(snProg(l))||skjultSpill(l.n)||erSpill(l)&&skjultSpill(l.u.slice(6))?SKJULTNAVN:l.n;
+const snNavn=l=>skjultSpill(snProg(l))||skjultSpill(l.n)||erSpill(l)&&skjultSpill(l.u.slice(6))||/^gjor:koder/.test(l.u)&&skjultSpill(gjrDel(l)[1])?SKJULTNAVN:l.n;
 // Lange navn kan bli kuttet, og da står hele når du peker.
 const snTip=(t,n)=>t.length>n?` data-tip="${esc(t)}"`:'';
-const snFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span>${lenkeIko(l)}</span><em>${esc(snNavn(l))}</em></button>`;
 function snarSide(){
-  const G=grpNavn(),F=festede();if(!F.length&&!G.length)return forslag()+`<section>${tomSide('zap','No shortcuts yet','Pin the games, programs and pages you open most.',`<button class="bt bk" data-do="newlink">${ic('plus')}Add</button>`)}</section>`;
-  return`<section class="snsd">${G.length?`<h2>Open together</h2><div class="snss">${G.map(settKort).join('')}</div>`:''}<h2>Pinned</h2><div class="snfl">${F.map(snFlis).join('')}<button class="snfi" data-do="newlink"><span><i class="snny">${ic('plus')}</i></span><em>Add</em></button></div></section>`+forslag();
+  const G=grpNavn(),F=festede();if(!F.length&&!G.length)return sfgDel()+forslag()+`<section>${tomSide('zap','No shortcuts yet','Pin the games, programs and pages you open most.',`<button class="bt bk" data-do="newlink">${ic('plus')}Add</button>`)}</section>`;
+  return sfgDel()+`<section class="snsd">${G.length?`<h2>Open together</h2><div class="snss">${G.map(settKort).join('')}</div>`:''}${gjrAlle()}</section>`+forslag();
 }
 // Et grønt merke der du trykket, til programmet er på vei.
 function snHake(l){
@@ -85,7 +84,7 @@ function hjFelt(){
   if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(dlrNavn(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'',esc(vis(n)))}
   if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r)),p=a.p?aiNavn(a.p):'',t=a.e?aiNaarT(a.e):'';h+=hjRad('hjai',a.id,ico(a.id[0]==='c'?'Claude':'ChatGPT'),esc(a.t),v?'Waiting for you':p?`<span class="hjnt"><span class="el">${esc(p)}</span>${t?`<i>, ${t}</i>`:''}</span>`:esc(t.charAt(0).toUpperCase()+t.slice(1)),v?'<i class="tkp tkpv"></i>':ic('arrow-right'))}
   const m=hjListe();if(m){const paa=lstKo()&&LSTS.id===m.l.id&&MUS?.s==='spiller';h+=hjRad('hjmusikk',m.l.id,`<i class="aim hjmu">${ic('music')}</i>`,esc(m.l.n),paa?'Playing now':`Song ${m.i+1} of ${m.l.s.length}`,paa?'':ic('play'))}
-  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${snTip(snNavn(l),22)}>${lenkeIko(l)}<span>${esc(snNavn(l))}</span></button>`).join('')}</div></div>`:'');
+  const F=gjrMeny();return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${snTip(snNavn(l),22)}>${lenkeIko(l)}<span>${esc(snNavn(l))}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
@@ -93,17 +92,18 @@ const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINS
 const festetSom=(u,n)=>festede().find(l=>snLik(l.u)===snLik(u)||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
 function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=tilFør({links:før});save();draw()}
 // Radene å velge fra: [tegn, navn, slag, adresse]. Uten søk står det du bruker mest øverst.
-function snValgbare(q){
+function snValgbare(q,bare){
+  const gjor=gjrValg();if(bare)return gjor.filter(r=>r[1].toLowerCase().includes(q.toLowerCase()));
   const S=nSkjult(),B=synlige().filter(x=>x.s==='ok'&&!S(x.n)&&!S(x.m||x.n)),N=new Set(B.flatMap(navnene)),
     spill=B.sort(BIBSORT.sist).map(x=>[()=>spillIko(x),visX(x),'Game','spill:'+(x.m||x.n)]),prog=start.filter(a=>!N.has(likt(a.n))&&!S(a.n)&&!avinst(a)).map(a=>[()=>ico(a.n),a.n,'Program','app:'+a.id]),sider=SNSIDER().map(([k,n,i])=>[()=>`<span class="app sid">${ic(i)}</span>`,n,'Page','side:'+k]);
-  if(!q){const mest=rank(group(29,0,'','a')).map(x=>finn(x[0])).filter(Boolean).slice(0,6),M=prog.filter(p=>mest.some(a=>'app:'+a.id===p[3]));return[...spill.slice(0,4),...M,...prog.filter(p=>!M.includes(p)).slice(0,6-M.length),...sider]}
-  const a=adresse(q,true),rang=r=>{const n=r[1].toLowerCase();return n.startsWith(q.toLowerCase())?0:n.split(/\s+/).some(o=>o.startsWith(q.toLowerCase()))?1:n.includes(q.toLowerCase())?2:9};
-  return[...(a?[[()=>ico(a.n),a.n,/^http/i.test(a.u)?'Website':'Folder',a.u]]:[]),...[...spill,...prog,...sider].map((r,i)=>[rang(r),i,r]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).slice(0,40)];
+  if(!q){const mest=rank(group(29,0,'','a')).map(x=>finn(x[0])).filter(Boolean).slice(0,6),M=prog.filter(p=>mest.some(a=>'app:'+a.id===p[3]));return[...spill.slice(0,4),...M,...prog.filter(p=>!M.includes(p)).slice(0,6-M.length),...gjor.slice(0,4),...sider]}
+  const a=adresse(q,true),rang=r=>{const n=r[1].toLowerCase();return q.length>2&&'actions'.startsWith(q.toLowerCase())&&r[2]==='Action'||n.startsWith(q.toLowerCase())?0:n.split(/\s+/).some(o=>o.startsWith(q.toLowerCase()))?1:n.includes(q.toLowerCase())?2:9};
+  return[...(a?[[()=>ico(a.n),a.n,/^http/i.test(a.u)?'Website':'Folder',a.u]]:[]),...[...spill,...prog,...sider,...gjor].map((r,i)=>[rang(r),i,r]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).slice(0,40)];
 }
 let snVR=[];
-function linkForm(q=''){
-  $('dlg').innerHTML=`<div class="f snvl"><h2>Add to Shortcuts</h2><input class="in" id="lu" autocomplete="off" spellcheck="false" placeholder="Search, or type a web address or folder" aria-label="Search, or type a web address or folder" value="${esc(q)}"><div class="snvr" id="lur"></div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;
-  const vis=()=>{const q=$('lu').value.trim();snVR=snValgbare(q);$('lur').innerHTML=snVR.map(([b,n,s,u],i)=>{const p=festetSom(u,n);return`<button data-do="snfest" data-id="${i}" aria-pressed="${!!p}">${b()}<b class="el">${esc(n)}</b><small>${s}</small><i>${ic(p?'check':'plus')}</i></button>`}).join('')||'<p class="m">No matches. You can also type a web address, or a folder like C:\\Games.</p>'};
+function linkForm(q='',bare=false){
+  $('dlg').innerHTML=`<div class="f snvl"><h2>${bare?'Add an action':'Add to Shortcuts'}</h2><input class="in" id="lu" autocomplete="off" spellcheck="false" placeholder="${bare?'Search':'Search, or type a web address or folder'}" aria-label="${bare?'Search':'Search, or type a web address or folder'}" value="${esc(q)}"><div class="snvr" id="lur"></div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;
+  const vis=()=>{const q=$('lu').value.trim();snVR=snValgbare(q,bare);$('lur').innerHTML=snVR.map(([b,n,s,u],i)=>{const p=festetSom(u,n);return`<button data-do="snfest" data-id="${i}" aria-pressed="${!!p}">${b()}<b class="el">${esc(n)}</b><small>${s}</small><i>${ic(p?'check':'plus')}</i></button>`}).join('')||(bare?'<p class="m">No matches</p>':'')||'<p class="m">No matches. You can also type a web address, or a folder like C:\\Games.</p>'};
   vis();$('lu').oninput=()=>{vis();$('lur').scrollTop=0};$('lu').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const b=$('lur').querySelector('button');if(b?.getAttribute('aria-pressed')==='false'){b.click();$('lu')?.select()}};if(!$('dlg').open)$('dlg').showModal();$('lu').focus();
 }
 function snFest(i){
@@ -111,25 +111,27 @@ function snFest(i){
   undone=null;b.setAttribute('aria-pressed',!p);b.lastElementChild.innerHTML=ic(p?'plus':'check');
 }
 /* ---------- Et sett: nytt eller endret ---------- */
-let gred=null; // {g, L: programmene, s: spillet, M: spillene det åpnes sammen med}
+// A er bryteren under spillet (Mathias valgte A 2.1.2027): programmene åpnes når spillet i settet starter. Den lagres som de andre spillene i store.medspill, og MAYA starter aldri spillet selv (medStart i windows.js).
+let gred=null; // {g, L: programmene, s: spillet, A, M: de andre spillene det åpnes sammen med}
+const gredSpill=m=>!!gred.s&&navnene(medNavn(gred.s)).includes(m);
 const naaApne=()=>apneProg().filter(n=>catOf(n)!=='Spill').map(n=>{const a=finn(n);return a?{n:a.n,u:'app:'+a.id}:has(store.apps,n)&&okUrl(store.apps[n].p||'')?{n,u:store.apps[n].p}:null}).filter(Boolean);
 function grEndre(g=''){
-  const s=g&&settSpill(g);gred={g,L:g?aapnes(g):[],s:s?s.u.slice(6):'',M:g?[...medFor(g)]:[]};const mer=gred.M.length||grp(g).ord;
-  $('dlg').innerHTML=`<form id="gef"><h2>${g?'Edit set':'New set'}</h2><label>Name<input class="in" id="gen" maxlength="30" required value="${esc(navnEkte(g))}" placeholder="For example Gaming"></label><h3>Programs</h3><div class="gem" id="gepr"></div><h3>Game</h3><div class="gem" id="gesp"></div><details ${mer?'open':''}><summary>More</summary><h3>Open the programs when I start</h3><div class="gem" id="geme"></div><label>Word in search<input class="in" id="geo" maxlength="30" value="${esc(grp(g).ord||'')}" placeholder="For example gg"></label><p class="m s" id="geh"></p></details><p id="gee" class="fm" role="alert" hidden></p>${kryss.replace('<button','<button type="button"')}<div class="end">${g?`<button type="button" class="bt rd" data-do="grslett" data-id="${esc(g)}">Delete set</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;grSkjema();$('geo').oninput=grHint;if(!$('dlg').open)$('dlg').showModal();$('gef').onsubmit=grLagre;
+  const s=g&&settSpill(g);gred={g,L:g?aapnes(g):[],s:s?s.u.slice(6):'',M:g?[...medFor(g)]:[]};gred.A=gred.M.some(gredSpill);gred.M=gred.M.filter(m=>!gredSpill(m));const mer=gred.M.length||grp(g).ord;
+  $('dlg').innerHTML=`<form id="gef"><h2>${g?'Edit set':'New set'}</h2><label>Name<input class="in" id="gen" maxlength="30" required value="${esc(navnEkte(g))}" placeholder="For example Gaming"></label><h3>Programs</h3><div class="gem" id="gepr"></div><h3>Game</h3><div class="gem" id="gesp"></div><label class="gesw" id="gesw">Open the programs when I start the game<input type="checkbox" class="sw" role="switch" id="gesa" ${gred.A?'checked':''}></label><details ${mer?'open':''}><summary>More</summary><h3>Open them with other games too</h3><div class="gem" id="geme"></div><label>Word in search<input class="in" id="geo" maxlength="30" value="${esc(grp(g).ord||'')}" placeholder="For example gg"></label><p class="m s" id="geh"></p></details><p id="gee" class="fm" role="alert" hidden></p>${kryss.replace('<button','<button type="button"')}<div class="end">${g?`<button type="button" class="bt rd" data-do="grslett" data-id="${esc(g)}">Delete set</button>`:''}<button type="button" class="bt" data-do="close">Cancel</button><button class="bt bk">Save</button></div></form>`;grSkjema();$('geo').oninput=grHint;if(!$('dlg').open)$('dlg').showModal();$('gef').onsubmit=grLagre;
 }
 const grHint=()=>{const o=$('geo').value.trim();$('geh').textContent=o?`Type ${o} in search and press Enter to open the set.`:'A word of your own that opens this set from search.'};
 function grSkjema(){
   const chip=(gjor,id,b,n,t)=>`<button type="button" class="bt" data-do="${gjor}" data-id="${esc(id)}" aria-label="${t} ${esc(n)}">${b}<span class="el">${esc(n)}</span>✕</button>`,har=u=>gred.L.some(l=>snLik(l.u)===snLik(u)),B=synlige().filter(x=>x.s==='ok').sort(BIBSORT.sist),SN=new Set(B.flatMap(navnene)),S=nSkjult(),
-    P=[...festede().filter(l=>!erSide(l)&&!erSpill(l)).map(l=>({n:l.n,u:l.u})),...start.filter(a=>!avinst(a)&&!SN.has(likt(a.n))&&!S(a.n)).map(a=>({n:a.n,u:'app:'+a.id}))].filter((l,i,A)=>!har(l.u)&&A.findIndex(y=>y.u===l.u)===i),naa=naaApne().filter(l=>!har(l.u));gred.P=P;gred.naa=naa;
+    P=[...festede().filter(l=>!erSide(l)&&!erSpill(l)&&!erGjor(l)).map(l=>({n:l.n,u:l.u})),...start.filter(a=>!avinst(a)&&!SN.has(likt(a.n))&&!S(a.n)).map(a=>({n:a.n,u:'app:'+a.id}))].filter((l,i,A)=>!har(l.u)&&A.findIndex(y=>y.u===l.u)===i),naa=naaApne().filter(l=>!har(l.u));gred.P=P;gred.naa=naa;
   $('gepr').innerHTML=gred.L.map((l,i)=>chip('geprut',i,lenkeIko(l),l.n,'Remove')).join('')+(P.length?sel('gepny','',[['','Add a program',1],...P.map((l,i)=>[i+1,l.n])],'Add a program','plus'):'')+(naa.length>1?`<button type="button" class="bt" data-do="genaa">${ic('plus')}Add the ${naa.length} that are open</button>`:'');
   const x=gred.s&&medNavn(gred.s);$('gesp').innerHTML=x?chip('gesput','',spillIko(x),visX(x),'Remove'):B.length?sel('gespny','',[['','Choose a game',1],...B.map(x=>[x.id,visX(x)])],'Choose a game','plus'):`<span class="m">${synlige().length?'MAYA can’t start any of your games yet':'No games found yet'}</span>`;
-  const V=B.filter(x=>!gred.M.some(m=>navnene(x).includes(m)));$('geme').innerHTML=gred.M.map(m=>[m,medNavn(m)]).filter(([,x])=>x.m||x.k.length).map(([m,x])=>chip('gemut',m,spillIko(x),visX(x),'Don’t open with')).join('')+(V.length?sel('geny','',[['','Add a game',1],...V.map(x=>[x.id,visX(x)])],'Add a game','plus'):'');grHint();
+  $('gesw').hidden=!x;const V=B.filter(x=>!navnene(x).some(gredSpill)&&!gred.M.some(m=>navnene(x).includes(m)));$('geme').innerHTML=gred.M.map(m=>[m,medNavn(m)]).filter(([,x])=>x.m||x.k.length).map(([m,x])=>chip('gemut',m,spillIko(x),visX(x),'Don’t open with')).join('')+(V.length?sel('geny','',[['','Add a game',1],...V.map(x=>[x.id,visX(x)])],'Add a game','plus'):'');grHint();
 }
 function grLagre(e){
   e.preventDefault();if(venterPåFil())return;const g=gred.g,n=$('gen').value.trim(),o=$('geo').value.trim(),feil=t=>{$('gee').textContent=t;$('gee').hidden=false},A=grpNavn().filter(x=>x!==g),opptatt=o&&A.find(x=>likt(grp(x).ord||'')===likt(o)||likt(navnEkte(x))===likt(o));
   if(!n)return feil('The set needs a name.');if(A.some(x=>navnEkte(x)===n||likt(n)&&likt(navnEkte(x))===likt(n)))return feil('You already have a set with that name.');if(!gred.L.length)return feil('Add at least one program.');if(o&&!likt(o))return feil('Use letters or numbers in the word.');if(opptatt)return feil(`${navnEkte(opptatt)} already uses that word.`);
   const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;tmnSettNavn(g,til);
-  const P={...store.grp},M={...store.medspill};if(g){delete P[g];delete M[g]}if(o)P[til]={ord:o};if(gred.M.length)M[til]=gred.M;store.grp=P;store.medspill=M;snAapnet.delete(g);
+  const P={...store.grp},M={...store.medspill};if(g){delete P[g];delete M[g]}if(o)P[til]={ord:o};const med=[...(gred.s&&$('gesa').checked?[fastNavn(medNavn(gred.s))]:[]),...gred.M.filter(m=>!gredSpill(m))];if(med.length)M[til]=med;store.grp=P;store.medspill=M;snAapnet.delete(g);
   $('dlg').close();const angre=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});undone=()=>{tmnSettNavn(til,g);return angre()};save();draw();say(`Saved ${navnEkte(til)}.`,true);
 }
 function grSlett(g){
@@ -145,7 +147,7 @@ function snLos(id){
 }
 function snValg(id){
   const l=store.links.find(l=>l.id===id);if(!l)return null;const F=festede(),slutt=[...(F[0]!==l?[['arrow-left','Move to the front',()=>{if(venterPåFil())return;snFlytt([l,...store.links.filter(x=>x!==l)],l);snFok(id)}]]:[]),['x','Unpin',()=>snLos(id)]];if(erSpill(l)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,...slutt]}
-  return[...(snAi(l)?[['terminal','Open Claude Code in…',()=>snAiMeny(smSist.left,smSist.top)],null]:[]),['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),...slutt];
+  return[...(snAi(l)?[['terminal','Open Claude Code in…',()=>snAiMeny(smSist.left,smSist.top)],null]:[]),['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)||erGjor(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),...slutt];
 }
 const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=tilFør({links:før});save();draw();say(t,true)};
 function snFelt(l,k){
@@ -157,7 +159,7 @@ function snFelt(l,k){
 let snDrar='',snDraT=0;
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('.snfi[data-sn]');if(!k)return;if(venterPåFil())return e.preventDefault();snDrar=k.dataset.sn;drar='sn';tip.hidden=true;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');requestAnimationFrame(()=>k.classList.add('drar'))});
 document.addEventListener('dragover',e=>{
-  if(!snDrar||!e.target.closest?.('.snfl'))return;e.preventDefault();const m=e.target.closest('.snfi[data-sn]'),k=document.querySelector(`.snfi[data-sn="${CSS.escape(snDrar)}"]`);if(!m||!k||m===k||Date.now()-snDraT<220)return;snDraT=Date.now();
+  if(!snDrar||!e.target.closest?.('.snfl'))return;e.preventDefault();const m=e.target.closest('.snfi[data-sn]'),k=document.querySelector(`.snfi[data-sn="${CSS.escape(snDrar)}"]`);if(!m||!k||m===k||m.parentElement!==k.parentElement||Date.now()-snDraT<220)return;snDraT=Date.now();
   const F=[...k.parentElement.children],fra=F.map(x=>x.getBoundingClientRect());F.indexOf(k)<F.indexOf(m)?m.after(k):m.before(k);if(glRolig())return;const til=F.map(x=>x.getBoundingClientRect());F.forEach((x,i)=>{const X=fra[i].left-til[i].left,Y=fra[i].top-til[i].top;if(X||Y)x.animate([{transform:`translate(${X}px,${Y}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.22,.8,.24,1)'})});
 });
 document.addEventListener('drop',e=>{
@@ -167,8 +169,8 @@ document.addEventListener('drop',e=>{
 document.addEventListener('dragend',()=>{if(!snDrar)return;snDrar='';drar='';draw()});
 // Utklippstavlen leses bare når du trykker Ctrl + V på siden.
 document.addEventListener('paste',e=>{if(page!=='snarveier'||$('dlg').open||e.target.matches?.('input,textarea'))return;const t=(e.clipboardData?.getData('text/plain')||'').trim(),a=t&&!/\s*\n/.test(t)&&t.length<2000?adresse(t,true):null;if(!a)return say('That isn’t a web address or a folder.');if(festetSom(a.u,a.n))return say(`${a.n} is already pinned.`);if(venterPåFil())return;festNy(a);say(`Pinned ${a.n}.`,true)});
-document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)return;if(t.id==='geny'){const x=finnSpill(t.value);if(x)gred.M.push(fastNavn(x))}else if(t.id==='gepny')gred.L.push(gred.P[t.value-1]);else if(t.id==='gespny'){const x=finnSpill(t.value);if(x)gred.s=x.m||x.n}else return;grSkjema()});
+document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)return;if(t.id==='geny'){const x=finnSpill(t.value);if(x)gred.M.push(fastNavn(x))}else if(t.id==='gepny')gred.L.push(gred.P[t.value-1]);else if(t.id==='gespny'){const x=finnSpill(t.value);if(x){gred.s=x.m||x.n;$('gesa').checked=gred.M.some(gredSpill);gred.M=gred.M.filter(m=>!gredSpill(m))}}else return;grSkjema()});
 addEventListener('hashchange',()=>snAapnet.clear());
-const GRDO={group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
-  geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
+const GRDO={gjrny:()=>linkForm('',true),group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
+  geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';$('gesa').checked=false;grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
   hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Samtalen åpnes. Ingenting skrives i den. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id))acApne(id);else location.hash='ai/'+id},/* Går lista alt, vises den. Ellers fortsetter den med sangen den var kommet til. */hjmusikk:id=>{const m=hjListe();if(!m||m.l.id!==id)return;if(lstKo()&&LSTS.id===id&&MUS?.s==='spiller')location.hash=lstAdr(m.l).slice(1);else lstSpill(m.l.s,m.i,id)},hodeplay:id=>{const x=finnSpill(id);if(x?.v&&x.s==='ok')startSpill(x)}};
