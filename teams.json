@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:34:31Z",
+ "updated": "2027-01-02T10:35:04Z",
  "teams": [
   {
    "id": "development",
@@ -746,9 +746,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "New PC time page built: one menu over the graph, one over the list. In testing",
-   "updated": "2027-01-02T09:36:27Z",
+   "doing": "Sessions, Month shows who you used most each day",
+   "updated": "2027-01-02T10:35:03Z",
    "log": [
+    [
+     "working",
+     "New PC time page built: one menu over the graph, one over the list. In testing",
+     "2027-01-02T09:36:27Z"
+    ],
     [
      "working",
      "Seven new motions are with testing, the boss one is waiting for the new Boss page",
@@ -793,14 +798,9 @@
      "working",
      "Building the rest of the approved motion",
      "2027-01-02T03:44:51Z"
-    ],
-    [
-     "working",
-     "Building the motion that got a yes",
-     "2027-01-02T03:02:57Z"
     ]
    ],
-   "helped": "2027-01-02T09:36:27Z"
+   "helped": "2027-01-02T10:35:03Z"
   }
  ],
  "jobs": [
