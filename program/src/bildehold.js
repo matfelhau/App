@@ -18,7 +18,8 @@ module.exports=d=>{
   let gaar=false;
   async function rydd(){
     if(gaar||spiller())return 0;const h=les(),dag=Math.floor(naa()/DAG);if(h.D.at(-1)===dag)return 0;gaar=true;let n=0;
-    try{for(const[m,er,dager]of STED){if(h.D.length<dager)continue;const gr=h.D.at(-dager)*DAG;
+    // Grensen er den tidligste av dagene, så en dag klokka sto feil fram i tid, aldri blir den.
+    try{for(const[m,er,dager]of STED){if(h.D.length<dager)continue;const gr=Math.min(...h.D.slice(-dager))*DAG;
         for(const f of await P.readdir(path.join(DIR,m)).catch(()=>[])){if(spiller())return n;const p=path.join(DIR,m,f);
           if(/\.(tmp|ny)$/.test(f)||er.test(f))try{const s=await P.stat(p);if(s.isFile()&&Math.max(s.atimeMs,s.mtimeMs)<gr){await P.rm(p,{force:true});h.A.delete(f);n++}}catch{}}}
       // Dagen telles til slutt. Kom et spill i veien, fortsetter den senere i dag.
