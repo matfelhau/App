@@ -1,7 +1,7 @@
 /* PC time, Through the day: hvem som tar hver time, når du setter deg og gir deg, hverdag mot helg, og det du bruker rundt spillene. Settes inn foran start.js av build.py. */
 // pdR er timene du har valgt i grafen, [fra, til og med], og pdU er ukedagen (0 er mandag), eller -1 for alle.
-let pdR=null,pdU=-1,pdAlleSpill=false,pdAlleProg=false;
-const PDVENT=7,PDOKTER=5,PDUKER=8,UKED=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],pdUkedag=k=>(dayAt(k).getDay()+6)%7;
+let pdR=null,pdU=-1,pdAlleProg=false;
+const PDVENT=7,PDUKER=8,UKED=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],pdUkedag=k=>(dayAt(k).getDay()+6)%7;
 // Døgnet begynner kl. 06, så en kveld som går over midnatt, henger sammen. pdJ gir plassen til en time, og pdT klokkeslettet på en plass.
 const PDNATT=6,pdJ=h=>(h+24-PDNATT)%24,pdT=j=>p2((j+PDNATT)%24),PDDELER=['Morning','Afternoon','Evening','Night'];
 // De siste åtte av ukedagen du har valgt, også fra før perioden.
@@ -69,7 +69,7 @@ document.addEventListener('pointermove',e=>{if(!pdDra)return;const t=pdUnder(e);
 document.addEventListener('pointerup',()=>{const d=pdDra;pdDra=null;if(!d||d.til===null)return;pdSett(d.fra,d.til);const stopp=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',stopp,true);setTimeout(()=>{removeEventListener('click',stopp,true);pdGli()})});
 // Tabellen for timene du valgte, folder seg ut, og det under glir ned.
 const pdGli=()=>glFold(draw,{sek:'#view>section',rad:null});
-const PDDO={pdstart:()=>box('Start and end',pdStart(1)),pdtime:i=>{i=+i;if(pdSkift&&pdR)pdSett(Math.min(pdR[0],i),Math.max(pdR[1],i));else if(pdR?.[0]===i&&pdR[1]===i)pdR=null;else pdSett(i,i);pdGli()},pdlukk:()=>{pdR=null;pdGli()},pduke:u=>{pdU=+u;pdR=null;pdAlleProg=false;draw()},pdalle:()=>{pdAlleSpill=!pdAlleSpill;draw()},pdprog:()=>{pdAlleProg=!pdAlleProg;pdGli()}};
+const PDDO={pdstart:()=>box('Start and end',pdStart(1)),pdtime:i=>{i=+i;if(pdSkift&&pdR)pdSett(Math.min(pdR[0],i),Math.max(pdR[1],i));else if(pdR?.[0]===i&&pdR[1]===i)pdR=null;else pdSett(i,i);pdGli()},pdlukk:()=>{pdR=null;pdGli()},pduke:u=>{pdU=+u;pdR=null;pdAlleProg=false;draw()},pdprog:()=>{pdAlleProg=!pdAlleProg;pdGli()}};
 // Periode og ukedag er to måter å velge dager på, så en ny periode viser alle dagene i den.
 document.addEventListener('click',e=>{if(pdU>=0&&e.target.closest?.('[data-do=perfast],[data-do=per],[data-do=pervis],[data-do=permnd]'))pdU=-1},true);
-addEventListener('hashchange',e=>{if(pcNy(e)){pdR=null;pdU=-1;pdAlleSpill=pdAlleProg=false}});
+addEventListener('hashchange',e=>{if(pcNy(e)){pdR=null;pdU=-1;pdAlleProg=false}});
