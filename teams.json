@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:46:31Z",
+ "updated": "2027-01-02T08:46:34Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Building the next ideas from round two, and fixing what the code review found",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "Sessions that join by themselves",
+   "doing": "Joining short sessions, and four more suggestions for the next update",
+   "updated": "2027-01-02T08:46:34Z",
    "log": [
+    [
+     "working",
+     "Building the next ideas from round two, and fixing what the code review found",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "24 small ideas are with Test. Building the next 24 now.",
@@ -113,11 +117,6 @@
      "working",
      "Making the Gacha cards even, and fixing the close button on dialogs",
      "2027-01-01T23:51:36Z"
-    ],
-    [
-     "waiting",
-     "Round three is with Test: Events dates, Gacha, dialogs and speed",
-     "2027-01-01T23:29:46Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
