@@ -93,20 +93,22 @@ module.exports=d=>{
     try{
       const G=await lager(o.id);if(G.st!=='ok')return JSON.stringify({st:G.st});const nr=åtte(),gren='claude/maya-'+nr,hel=fraG=>`Repository: ${G.r}\nStart from: ${fraG}\nWork on: ${gren}\nPull request: yes\n\n${foran?foran+'\n\n':''}${tekst}`;if(hel(G.gren).length>MAKS-200)return'{"st":"lang"}';
       const N=await nokkel();if(!N)return JSON.stringify({st:harNokkel()?'laas':'uten'});let fraG=G.gren;if(o.send){const s=await send(G,{...o.send,apen:o.apen===true});if(s.st!=='ok')return JSON.stringify(['apent','byttet','spill'].includes(s.st)?s:{st:'send',hva:s.st});fraG=s.gren}
-      if(d.spiller())return'{"st":"spill"}';x={nr,r:G.r,w:o.w,fra:o.id,base:fraG,tit:kort(o.tit||tekst.split('\n')[0],120),tekst:tekst.slice(0,2e4),t:nå(),st:'sender',b0:G.spiss,...(o.videre===true?{v:1}:{}),...(o.natt===true?{n:1}:{})};base().L.push(x);lagre();
-      const s=svar(await kall(N.u,N.n,hel(fraG)));if(s.st==='ok'){Object.assign(x,{st:'ok',url:s.url,sid:s.id});B.ok=nå();delete B.feil;for(const n of E.length?o.etter.slice(0,10):[])d.vent.ta(n)}else if(s.st==='uviss')x.st='uviss';else{B.L=B.L.filter(y=>y!==x);if(['nokkel','pauset','konto'].includes(s.st))B.feil=s.st}lagre();return JSON.stringify({...s,nr:x.nr,id:undefined})}
+      if(d.spiller())return'{"st":"spill"}';x={nr,r:G.r,w:o.w,fra:o.id,base:fraG,tit:kort(o.tit||tekst.split('\n')[0],120),tekst:tekst.slice(0,2e4),t:nå(),st:'sender',b0:G.spiss,...(E.length?{E:o.etter.slice(0,10).map(n=>[n,d.vent.tid(n)])}:{}),...(o.videre===true?{v:1}:{}),...(o.natt===true?{n:1}:{})};base().L.push(x);lagre();
+      const s=svar(await kall(N.u,N.n,hel(fraG)));if(s.st==='ok'){Object.assign(x,{st:'ok',url:s.url,sid:s.id});B.ok=nå();delete B.feil;tatt(x)}else if(s.st==='uviss')x.st='uviss';else{B.L=B.L.filter(y=>y!==x);if(['nokkel','pauset','konto'].includes(s.st))B.feil=s.st}lagre();return JSON.stringify({...s,nr:x.nr,id:undefined})}
     catch(e){if(x&&x.st==='sender'){x.st='uviss';try{lagre()}catch{}return JSON.stringify({st:'uviss',nr:x.nr})}console.warn('skychat:',e.code||e.name||'error');return'{"st":"feil"}'}finally{starter=false;gaar=null}
   }
 
   // --- listen ---
   // Grenene og pull requestene leses fra GitHub med git, så private lagre også virker. Om en pull request er lukket, vet vi bare når lageret er åpent for alle.
+  // Det som ventet på chatten på PC-en, ble med til skyen. Kom det ikke noe svar, tas det først bort når grenen er kommet.
+  const tatt=x=>{for(const[n,t]of x.E||[])d.vent?.ta(n,t);delete x.E};
   let lest=0,leser=null;const PRK=x=>Number.isInteger(x?.number)&&x.number>0;
   async function hent(){
     const L=base().L.filter(x=>!x.borte),R=Map.groupBy(L,x=>x.r);let nytt=false;
     for(const[r,X]of R){if(d.spiller())return;const G=await lager(X.at(-1).fra).catch(()=>null);const u=G?.st==='ok'&&G.r===r?G.u:`https://github.com/${r}.git`,q=await git(DIR,['ls-remote',u,...X.map(x=>`refs/heads/claude/maya-${x.nr}`),...new Set(X.map(x=>x.base).filter(b=>GREN.test(b||'')).map(b=>'refs/heads/'+b)),'refs/pull/*/head'],{tid:3e4});if(q.k!==0)continue;
       const H=new Map,N=new Map,S=new Map;let topp=0;for(const l of q.t.split('\n')){const h=/^([0-9a-f]{40,64})\trefs\/heads\/(.+)$/.exec(l);if(h)S.set(h[2],h[1]);const m=/^([0-9a-f]{40,64})\trefs\/(?:heads\/claude\/maya-([a-z0-9]{8})|pull\/(\d+)\/head)$/.exec(l);if(m?.[2])H.set(m[2],m[1]);else if(m){N.set(m[1],Math.max(+m[3],N.get(m[1])||0));topp=Math.max(topp,+m[3])}}
       let A=null;if(X.some(x=>H.has(x.nr)||x.pr))try{const p=await d.nettJson('api.github.com',`/repos/${r}/pulls?state=all&sort=created&direction=desc&per_page=60`);if(Array.isArray(p))A=p.filter(PRK)}catch{}
-      for(const x of X){const s=H.get(x.nr);if(s&&!x.g){x.g=nå();nytt=true}if(s&&x.st==='uviss'){x.st='ok';nytt=true}const a=A?.find(p=>p.head?.ref==='claude/maya-'+x.nr),
+      for(const x of X){const s=H.get(x.nr);if(s&&!x.g){x.g=nå();nytt=true}if(s&&x.st==='uviss'){x.st='ok';tatt(x);nytt=true}const a=A?.find(p=>p.head?.ref==='claude/maya-'+x.nr),
         // En ny gren uten lagringer peker på det samme som den begynte på, og det kan en gammel pull request også gjøre.
         g=s&&s!==S.get(x.base)&&s!==x.b0&&N.get(s),n=a?.number||(g>(x.p0||0)?g:0);if(!s&&!x.g&&topp>(x.p0||0)){x.p0=topp;nytt=true}if(n&&x.pr!==n){x.pr=n;nytt=true}if(a&&(a.state==='closed')){x.borte=1;nytt=true}}}
     if(nytt)lagre();

@@ -37,7 +37,7 @@ async function ntkSi(x){
 async function ntkSe(x){
   if(Date.now()<(x.fra||0)||Date.now()-(x.sist||0)<15e3)return;x.sist=Date.now();if(x.E.length&&Date.now()-(x.h||0)>6e5)await ntkHold(x);
   const t=await desk.fs.readFile('skychat:ny'),V=JSON.parse(t).V;if(!Array.isArray(V)||x.st!=='sjekk')return;sxcTa(t);const v=V.findLast(v=>v[0]===x.id&&v[1]>x.t);
-  if(!v||v[3]==='uviss'&&Date.now()-v[1]>12e5){x.sist=0;return ntkTilbake(x)}if(v[3]!=='ok')return;for(const nr of x.E)await avtGjor({gjor:'bort',nr});beVekk(x.id);ntkFerdig(x);avtHent();
+  if(!v||v[3]==='uviss'&&Date.now()-v[1]>12e5){x.sist=0;return ntkTilbake(x)}if(v[3]!=='ok')return;beVekk(x.id);ntkFerdig(x);avtHent();
 }
 async function ntkEn(x){
   if(!own||demo||Date.now()<(x.fra||0))return;if(x.st==='her')return ntkSi(x);if(x.st==='sjekk')return ntkSe(x);
