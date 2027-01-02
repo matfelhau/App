@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:27:58Z",
+ "updated": "2027-01-02T05:31:58Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Testing 0.215.0 on Windows and preparing the branch for 0.216.0",
-   "updated": "2027-01-02T03:51:24Z",
+   "status": "waiting",
+   "doing": "0.215.0 is packed for a full round on Windows, out this afternoon",
+   "updated": "2027-01-02T05:31:57Z",
    "log": [
+    [
+     "working",
+     "Testing 0.215.0 on Windows and preparing the branch for 0.216.0",
+     "2027-01-02T03:51:24Z"
+    ],
     [
      "working",
      "Collecting the last fixes for 0.215.0, out this afternoon",
@@ -53,11 +58,6 @@
      "working",
      "Running every test on the next big version",
      "2027-01-02T00:25:55Z"
-    ],
-    [
-     "waiting",
-     "0.214.5 is being tested on Windows before it goes out",
-     "2027-01-02T00:25:30Z"
     ]
    ]
   },
