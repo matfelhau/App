@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:51:42Z",
+ "updated": "2027-01-02T08:51:49Z",
  "teams": [
   {
    "id": "development",
@@ -447,10 +447,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Round 3 is built and with the test team",
-   "updated": "2027-01-02T08:31:40Z",
+   "status": "working",
+   "doing": "Making the wishlist and the page for a game calmer",
+   "updated": "2027-01-02T08:51:48Z",
    "log": [
+    [
+     "waiting",
+     "Round 3 is built and with the test team",
+     "2027-01-02T08:31:40Z"
+    ],
     [
      "working",
      "Testing all 23 choices from round three together",
@@ -495,11 +500,6 @@
      "working",
      "Building the next five approved game ideas",
      "2027-01-02T02:50:01Z"
-    ],
-    [
-     "working",
-     "Building the first four approved ideas for Library, Wishlist and League",
-     "2027-01-02T02:33:54Z"
     ]
    ]
   },
