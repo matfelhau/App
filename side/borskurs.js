@@ -83,10 +83,12 @@ function bkGang(g,M,P,i0,fra,D,del){
   for(let i=0;fra>=i0&&i<fra;i++)P[i]=BK.NY; // før det kom på børsen, står det på startprisen
   return G;
 }
+// Når på dagen PC-en først ble brukt, som en del av dagen, og 1 i dag til den er brukt. Da ender en dag ingen brukte den, likt enten MAYA sto åpen eller ikke.
+const bkForste=k=>{if(!has(store.days,k))return k===key(Date.now())?1:0;const i=(store.days[k].h||[]).findIndex(x=>x>0);return i>0?i/24:0};
 // Dagene med den nye regelen, regnet én gang for alle spillene. i0 er den første av dem.
 function bkDager(n){
   const N=Array.from({length:n},(_,i)=>dagNk(n-1-i)),i0=store.nykurs?N.findIndex(nyKurs):-1;if(i0<0)return null;
-  return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),tr:rtPaa(k),ny:myPaa(k)&&levende(k),st:knStille(k),ud:(from(k).getDay()+6)%7})};
+  return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),tr:rtPaa(k),ny:myPaa(k)&&levende(k),st:knStille(k),fra:knStille(k)?bkForste(k):0,ud:(from(k).getDay()+6)%7})};
 }
 // Den ekte prisen på et klokkeslett den dagen.
 function bkBane(K,g,k,S,graf){
