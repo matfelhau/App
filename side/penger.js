@@ -67,6 +67,19 @@ function pzGrupper(L){
 }
 // Har du ført kortet eller passet selv etter at MAYA spurte, er spørsmålet besvart. De samme dagene som i pzForslag. Slettes kjøpet, kommer spørsmålet tilbake.
 const pzUbesvart=P=>(P.f||[]).filter(x=>{const slutt=x.id.split('|')[2];return x.id.includes('|til|')||!P.kj.some(y=>gsSamme(y.n,x.n)&&y.t===x.t&&(x.t==='kort'?y.d>pluss(x.d,-25)&&y.d<=pluss(x.d,5):x.t==='pass'&&pzErDag(slutt)&&y.d>pluss(slutt,-42)&&y.d<=slutt))});
+/* ---------- De du kjøper oftest ---------- */
+// De tre oftest førte på tvers av spillene, med prisen du betalte sist. Rekkefølgen settes når du kommer inn på siden, så ingenting bytter plass under pekeren.
+let pzAttO=[],pzAttT=['',0];addEventListener('hashchange',()=>{if(location.hash!=='#spending')pzAttO=[]});
+function pzAtter(){
+  const M=new Map,skjult=nSkjult();for(const x of [...pzP().kj].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)){const i=[x.n,x.t,x.p].join('|'),f=M.get(i);M.set(i,{i,x,c:(f?.c||0)+1})}
+  const L=[...M.values()].filter(a=>a.c>1&&!skjult(a.x.n)).sort((a,b)=>b.c-a.c||(a.x.d<b.x.d?1:a.x.d>b.x.d?-1:0)),plass=a=>{const i=pzAttO.indexOf(a.i);return i<0?99:i};L.sort((a,b)=>plass(a)-plass(b));
+  const V=L.slice(0,3);pzAttO=V.map(a=>a.i);return V;
+}
+const pzAtterDel=()=>{const V=pzAtter();return V.length?`<div class="pzat">${hdr('Add again','')}${V.map(({i,x})=>`<button data-do="pzatter" data-id="${esc(i)}" aria-label="Add ${esc(x.p)} in ${esc(vis(x.n))} again, ${pzKr(x.b)}">${ico(x.n)}<b class="el">${esc(x.p)}</b><span class="m">${pzKr(x.b)}</span>${ic('plus')}</button>`).join('')}</div>`:''};
+// Fører bare kjøpet. MAYA kjøper aldri noe.
+function pzAtterInn(i){
+  if(dobbelt()||pzAttT[0]===i&&Date.now()-pzAttT[1]<700)return;const x=pzAtter().find(a=>a.i===i)?.x;if(!x)return;pzAttT=[i,Date.now()];pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'});
+}
 /* ---------- Siden ---------- */
 function pzGraf(L){
   const i=key(Date.now()).slice(0,7),B=Array.from({length:12},(_,m)=>{const k=`${pzAar}-${p2(m+1)}`,V=L.filter(x=>x.d.startsWith(k)),ab=pzSum(V.filter(x=>x.t==='abo'));return{k,ab,sp:pzSum(V)-ab}}),t=Math.max(1,...B.map(b=>b.ab+b.sp)),st=[25,50,100,200,250,500,1e3,2e3,2500,5e3,1e4,2e4,5e4,1e5,25e4].find(s=>t/s<=4)||1e6,T=Math.ceil(t/st)*st;
@@ -89,7 +102,7 @@ function pengeside(){
   const KJ=L.filter(x=>x.t!=='abo'),forslag=pzUbesvart(P).map(x=>`<li class="pzf1" data-pz="f${esc(x.id)}">${ico(x.n)}<div><b class="el">${x.p?`Bought ${x.ant>1?nf(x.ant)+' × ':''}${esc(x.p)}?`:'Bought something?'}</b><small class="el">${esc(vis(x.n))}, ${lav(near(-until(x.d)))}${x.b!=null?', '+pzKr(x.b*(x.ant||1)):''}</small></div><button class="bt liten" data-do="pzja" data-id="${esc(x.id)}">Yes</button><button class="bt liten" data-do="pznei" data-id="${esc(x.id)}">No</button></li>`).join('');
   const siste=KJ.length||forslag?`<ul class="pzl pzl2">${forslag}${KJ.slice(0,pzAlle?KJ.length:6).map(x=>`<li data-pz="k${esc(x.id)}"><button class="pzr" data-do="pzendre" data-id="${esc(x.id)}">${ico(x.n)}<div><b class="el">${esc(x.p)}</b><small class="el">${esc(vis(x.n))}, ${lav(near(-until(x.d)))}</small></div><strong>${pzKr(x.b)}</strong></button><button class="bt uten ikon liten" data-do="pzslett" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.p)}" title="Delete">${ic('x')}</button></li>`).join('')}</ul>${KJ.length>6?`<button class="bt" data-do="pzalle">${pzAlle?'Show fewer':`Show all ${KJ.length}`}</button>`:''}`:pzTom(`No purchases in ${pzAar}.`);
   const aar=Y.length>4?sel('pzaarv',pzAar,[...Y].reverse().map(y=>[y,y]),'Year'):Y.length>1?`<div class="ss" role="group" aria-label="Year">${Y.map(y=>`<button data-do="pzaar" data-id="${y}" aria-pressed="${y===pzAar}">${y}</button>`).join('')}</div>`:'';
-  return['Spending','',aar+ny,top+`<div class="r"><section>${hdr('Month by month','',`<div class="pzn"><span><i class="pzs"></i>Games</span><span><i class="pza"></i>Subscriptions</span></div>`)}${pzGraf(L)}</section><section>${hdr('Coming up','',`<button class="bt" data-do="pzabo">Subscriptions</button>`)}${kommer}</section></div><div class="r"><section>${hdr('Where it went','')}${hvor}</section><section>${hdr('Latest','')}${siste}</section></div>`];
+  return['Spending','',aar+ny,top+`<div class="r"><section>${hdr('Month by month','',`<div class="pzn"><span><i class="pzs"></i>Games</span><span><i class="pza"></i>Subscriptions</span></div>`)}${pzGraf(L)}</section><section>${hdr('Coming up','',`<button class="bt" data-do="pzabo">Subscriptions</button>`)}${kommer}</section></div><div class="r"><section>${hdr('Where it went','')}${hvor}</section><section>${pzAtterDel()}${hdr('Latest','')}${siste}</section></div>`];
 }
 /* ---------- Føre et kjøp: spill, så pakke ---------- */
 // «1 290», «1.290», «59,90», «59,-» og «59.90 kr» leses likt. null når det ikke er et beløp.
@@ -206,10 +219,10 @@ document.addEventListener('focusin',e=>{if(e.target.id==='pzdato'&&e.target.max)
 document.addEventListener('change',e=>{if(e.target.id==='pzaarv'){pzAarBytt++;pzAar=e.target.value;pzAuto='';draw()}});
 // Holdes Enter inne, trykkes knappen som får fokus etterpå også. Bare det første trykket gjelder, til tasten slippes.
 let pzHoldt=false;
-document.addEventListener('keydown',e=>{if(!e.repeat)pzHoldt=!!e.target.closest?.('[data-do=pzslett],[data-do=pzja],[data-do=pznei],[data-do=pzigjen],[data-do=lgslipp],[data-do=lgtaut]');else if(pzHoldt&&e.key==='Enter')e.preventDefault()},true);
+document.addEventListener('keydown',e=>{if(!e.repeat)pzHoldt=!!e.target.closest?.('[data-do=pzslett],[data-do=pzja],[data-do=pznei],[data-do=pzigjen],[data-do=pzatter],[data-do=evlhak],[data-do=lgslipp],[data-do=lgtaut]');else if(pzHoldt&&e.key==='Enter')e.preventDefault()},true);
 // «Show all» folder resten ut. «Show fewer» gjør siden kortere enn der du står, så den bytter med en gang.
 const pzFold=(sel,ut)=>ut?gqFold(sel,()=>1,draw,()=>[]):draw();
 // Raden under flytter seg opp når den første er borte, så det andre trykket i et dobbelttrykk ville ha truffet den.
-const PZDO={pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzabovis:id=>pzAboEndre(id),pzaar:y=>{pzAarBytt++;pzAar=y;pzAuto='';draw()},pzhvor:()=>pzFold('.pzl1',pzHvorAlle=!pzHvorAlle),pzkomalle:()=>pzFold('.pzl3',pzKomAlle=!pzKomAlle),pzalle:()=>pzFold('.pzl2',pzAlle=!pzAlle),pzendre:id=>pzEndre(id),pzslett:id=>dobbelt()||pzSlett(id),pzja:id=>dobbelt()||pzSvar(id,true),pznei:id=>dobbelt()||pzSvar(id,false),pzigjen:id=>{if(dobbelt())return;const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};
+const PZDO={pzatter:pzAtterInn,pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzabovis:id=>pzAboEndre(id),pzaar:y=>{pzAarBytt++;pzAar=y;pzAuto='';draw()},pzhvor:()=>pzFold('.pzl1',pzHvorAlle=!pzHvorAlle),pzkomalle:()=>pzFold('.pzl3',pzKomAlle=!pzKomAlle),pzalle:()=>pzFold('.pzl2',pzAlle=!pzAlle),pzendre:id=>pzEndre(id),pzslett:id=>dobbelt()||pzSlett(id),pzja:id=>dobbelt()||pzSvar(id,true),pznei:id=>dobbelt()||pzSvar(id,false),pzigjen:id=>{if(dobbelt())return;const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
 const pzProve=()=>{const d=k=>key(dayAt(k)),G='Genshin Impact',H='Honkai: Star Rail',kj=[],K=(k,n,t,p,b)=>kj.push({id:'e'+kj.length,d:d(k),n,t,p,b,k:'selv'});for(let k=322;k>0;k-=30)K(k,G,'kort','Blessing of the Welkin Moon',59);for(const k of[143,113,83,53,23])K(k,H,'kort','Express Supply Pass',59);for(const k of[276,234,192,150,108,66,24])K(k,G,'pass','Gnostic Hymn',119);for(const k of[300,170,40])K(k,G,'topp','1980 Genesis Crystals',379);for(const k of[215,95,8])K(k,H,'topp','980 Oneiric Shards',199);return{val:'kr',kj,ab:[{id:'a1',n:'ChatGPT',p:'Plus',pr:[[d(319),249]],h:'mnd'},{id:'a2',n:'Claude',p:'Pro',pr:[[d(176),229]],h:'mnd'}]}};

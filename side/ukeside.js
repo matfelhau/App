@@ -15,12 +15,13 @@ function ukeTall(u,k0,k1,nå,S){
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;
   return[...R,['timer','or','Longest session',L?dur(L.m):'–','',L?`<span title="${esc(vis(L.n))}, ${fmt(L.s,{weekday:'long'})}">${esc(vis(L.n))}</span>`:'No sessions'],['calendar','li','Days with games',`${D} of ${n}`,'',D?`${dur(tot/D)} on average`:'No games yet'],['history','bl','Sessions',nf(S.length),'',S.length?`${dur(add(S.map(x=>x.m))/S.length)} each`:'No sessions']].slice(0,4);
 }
+// Bildet av spillet fyller søylen. Er den lavere enn 24 piksler, eller har spillet ikke noe bilde, står ikonet der, mindre når søylen er lav.
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){
   const D=Array.from({length:7},(_,i)=>{const k=k0-i,L=k<k1?[]:rank(group(k,k,'c:Spill','a')).filter(x=>x[1]>=1);return{k,L,m:add(L.map(x=>x[1])),f:før&&k>0?mins(k+7,'c:Spill'):null}}),top=Math.max(...D.map(d=>d.m)),B=D.find(d=>d.m===top),H=178,mot=d=>{if(d.f===null||d.m<1&&d.f<1)return'';const x=visMin(d.m)-visMin(d.f);return`<em class="${x>0?'up':''}">${x?(x>0?'+':'−')+dur(Math.abs(x)):'Same'}</em>`};
   return hdr('Day by day',(top>=1?`${B.k?fmt(dayAt(B.k),{weekday:'long'}):'Today'} was the big one`.replace('Today was','Today is'):'No games yet'))+`<div class="ukd ${før?'mf':''} ${D.some(d=>key(dayAt(d.k))===ukdag&&d.m)?'vlg':''}">${D.map((d,i)=>{
-    const V=d.L.length>4?[...d.L.slice(0,3),['',add(d.L.slice(3).map(x=>x[1]))]]:d.L,h=m=>Math.max(6,m/top*H),k=key(dayAt(d.k)),op=ukdag===k&&d.m>0;
-    return`<div class="ukc ${op?'op':''} ${i>3?'vn':''}"><${d.m?'button':'div'} class="ukk ${d.k<k1?'kom':''}" ${d.m?`data-do="ukdag" data-id="${k}" aria-expanded="${op}" ${op?'data-lukk':'data-tip'}="${esc(fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'}))}${d.L.slice(0,6).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join('')}"`:''}>${ukMål(d,B,H,top)}${V.map(([n,m])=>`<i class="blokk" style="height:${h(m)}px;--q:${n?spillfarge(n):'var(--ga)'}">${h(m)>=32?n?ico(n):`<b>+${d.L.length-3}</b>`:''}</i>`).join('')||'<i class="tom"></i>'}<span>${d.k?WD[i]:'Today'}</span></${d.m?'button':'div'}>${mot(d)}${op?ukeDag(k):''}</div>`}).join('')}</div>`;
+    const blokk=([n,m])=>{const y=h(m),x=n&&y>=24?medNavn(n):null;if(x&&spillBilde(x)){VIST.set(x.id,x);return`<i class="blokk ukbi" style="height:${y}px"><span class="bi" data-pic="${esc(x.id)}"></span></i>`}return`<i class="blokk${y<32?' ukli':''}" style="height:${y}px;${y<32?`--u:${Math.min(22,Math.floor(y-6))}px;`:''}--q:${n?spillfarge(n):'var(--ga)'}">${y>=32?n?ico(n):`<b>+${d.L.length-3}</b>`:n&&y>=16?ico(n):''}</i>`},V=d.L.length>4?[...d.L.slice(0,3),['',add(d.L.slice(3).map(x=>x[1]))]]:d.L,h=m=>Math.max(6,m/top*H),k=key(dayAt(d.k)),op=ukdag===k&&d.m>0;
+    return`<div class="ukc ${op?'op':''} ${i>3?'vn':''}"><${d.m?'button':'div'} class="ukk ${d.k<k1?'kom':''}" ${d.m?`data-do="ukdag" data-id="${k}" aria-expanded="${op}" ${op?'data-lukk':'data-tip'}="${esc(fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'}))}${d.L.slice(0,6).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join('')}"`:''}>${ukMål(d,B,H,top)}${V.map(blokk).join('')||'<i class="tom"></i>'}<span>${d.k?WD[i]:'Today'}</span></${d.m?'button':'div'}>${mot(d)}${op?ukeDag(k):''}</div>`}).join('')}</div>`;
 }
 // Tiden over søylen. Har du spilt i dag, og en annen dag i uka leder, viser en stiplet boks hvor mye som mangler, med en strek bort til den dagen.
 function ukMål(d,B,H,top){
@@ -29,7 +30,7 @@ function ukMål(d,B,H,top){
 }
 // Øktene bak en dag i uka, ved siden av søylen.
 function ukeDag(k){
-  const a=+from(k),b=+from(pluss(k,1)),del=x=>x.m*(Math.min(b,x.e)-Math.max(a,x.s))/Math.max(1,x.e-x.s),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
+  const a=+from(k),b=+from(pluss(k,1)),del=x=>delAv(x,a,b),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
   return`<div class="kal ukp" role="dialog" aria-label="Sessions that day"><div class="t"><b>${fmt(a,{weekday:'long',day:'numeric',month:'long'})}</b><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></div><div class="ukq">${S.map(x=>`<div>${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${klok(x.s)}–${klokE(x)}</span></div><b>${dur(del(x))}</b></div>`).join('')||'<p class="m">Only short stops that day.</p>'}</div><button class="bt" data-do="ukokt" data-id="${k}">Open in Sessions</button></div>`;
 }
 // Alle ukene som er målt, med timene.
@@ -65,7 +66,7 @@ function ukeside(){
   // Uka som kommer, er bare planen.
   const topp=['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
-  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):'')];
+  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&(upHar(uke)||avHar(uke))?upPlan(uke):'')];
 }
 // Boksen med øktene kommer og går som de andre boksene ved en knapp, fra siden av søylen den hører til.
 function ukPanel(tegn){

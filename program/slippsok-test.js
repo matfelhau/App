@@ -10,5 +10,7 @@ const lag=new Function('sokSteam','sokWiki',s.slice(s.indexOf('const likn='),s.i
     if(samme)a.deepEqual(L,[{...x,q:'Q1'}]);
     else{a.equal(L.length,2);a.deepEqual(L.find(r=>!r.q),x);a.deepEqual(L.find(r=>r.q),y)}
   }
-  console.log('OK: 6 kombinasjoner av datoer og Steam-ID')
+  const pris=new Function(s.match(/const sokpris=.*/)[0]+'return sokpris')(),b=(c,f)=>({best_purchase_option:{final_price_in_cents:c,formatted_final_price:f}});
+  for(const[x,v]of[[b('24500','245,00 kr'),{p:24500}],[b('24500'),{p:24500}],[b('2499','24,99€'),{}],[b('0','0,00 kr'),{}],[b('-5','kr'),{}],[b('1e9','kr'),{}],[{},{}],[{is_free:true,...b('100','1 kr')},{g:1}],[{is_free:'ja'},{}]])a.deepEqual(pris(x),v);
+  console.log('OK: 6 kombinasjoner av datoer og Steam-ID, og prisen')
 })().catch(e=>{console.error(e);process.exitCode=1});
