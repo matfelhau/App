@@ -30,7 +30,7 @@ const pzRen=b=>pzKr(b).replace(/&amp;/g,'&');
 function sklTreff(m,q){
   if(!OQL){if((store.opptak||OQ)&&q.length>1)oqLes().then(()=>{if(OQL&&q0()===q){soktId='';find()}});return[]}if(q.length<2)return[];
   const o=/^(.+?)\s+(clips?|klipp|recordings?|opptak)$/.exec(q),s=o&&sokTreffer(o[1]),alle=o&&/^(rec|opp)/.test(o[2]),S=oqSkjult(),n=sosNorm(q);
-  return OQL.filter(x=>S(x)&&(x.navn&&m(x.navn)||s&&(alle||x.type==='klipp')&&(s(clNavn(x.n))||x.navn&&s(x.navn)))).map((x,i)=>[x,x.navn&&sosNorm(x.navn)===n?0:1,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(([x])=>sklRad(x,x.navn||clNavn(x.n),x.navn?clNavn(x.n):x.type==='okt'?'Whole session':'Clip'));
+  return OQL.filter(x=>S(x)&&(x.navn&&m(x.navn)||s&&(alle||x.type==='klipp')&&(s(clNavn(x.n))||x.navn&&s(x.navn)))).map((x,i)=>[x,x.navn&&sosNorm(x.navn)===n?0:1,i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,sokN(3)).map(([x])=>sklRad(x,x.navn||clNavn(x.n),x.navn?clNavn(x.n):x.type==='okt'?'Whole session':'Clip'));
 }
 const sklLen=x=>x.type==='okt'&&x.l>59?dur(x.l/60):oqLen(x.l),sklRute=x=>`<span class="sklr" data-oq="${esc(x.id)}"><i>${ic('video')}</i><em>${sklLen(x)}</em></span>`;
 function sklRad(x,navn,to,fra){
@@ -46,7 +46,7 @@ function sklBilder(){const E=document.querySelectorAll('#hits [data-oq],#sokt [d
 // En karakter som bare er sett i kamper på én dag, og aldri på siden sin, kan være lånt. Den er ikke med.
 function sknAlle(){return[...(svM?[svM]:[]),...gkM.values()].filter(D=>D?.P&&!skjultSpill(D.n)).flatMap(D=>D.P.map(x=>({D,x,sr:D===svM,navn:D===svM?svFolk(x.id):x.navn}))).filter(r=>r.navn&&(!r.sr||r.x.bygg||new Set(r.x.kamper.map(k=>key(k.s))).size>1))}
 function sknTreff(m,q){
-  if(q.length<2)return[[],[]];const g=sokGrad(q),T=sknAlle().filter(r=>m(r.navn)).map((r,i)=>[r,g(r.navn),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3);if(!T.length)return[[],[]];
+  if(q.length<2)return[[],[]];const g=sokGrad(q),T=sknAlle().filter(r=>m(r.navn)).map((r,i)=>[r,g(r.navn),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,sokN(3));if(!T.length)return[[],[]];
   const R=T.map(([r])=>{const{D,x,sr}=r,K=(sr?x.kamper:(D.K||[]).filter(k=>k.folk?.includes(x))),niva=sr?x.bygg?.karakter?.niva:x.niva,siste=K.find(k=>OQL?.some(o=>o.id===k.id)),side=gaaTil(svAdr(D.n,'characters',x.id)),spill=siste&&(()=>{kvFra=Math.max(0,(siste.t||0)-3);oqVis(siste.id)}),spm=medNavn(D.n);
     return{r,K,siste,side,rad:[`<span class="sknb">${sr?svBilde(x.id,34):gkBilde(x,34)}</span>`,r.navn,niva?'Level '+niva:K.length?fl(K.length,'fight'):'',side,{to:vis(D.n),titt:()=>{
       soktF=[['user','Open',side],...(siste?[['play','Last clip',spill]]:[])];VIST.set(spm.id,spm);const Q=[niva&&[nf(niva),'level'],K.length&&[nf(K.length),K.length===1?'fight':'fights'],sr&&x.topp&&[svKort(x.topp.v),'best hit']].filter(Boolean);
@@ -57,7 +57,7 @@ function sknTreff(m,q){
 }
 /* ---------- Rekkefølgen ---------- */
 // Karakterer og klipp står etter spill og programmer, og foran sangene. Heter en sang akkurat det du skrev, går den foran klippene.
-const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...(sang?[]:['Clips'])]};
+const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...SALFORAN,...(sang?[]:['Clips'])]};
 // Er det du skrev hele navnet på en artist, og ingen sang heter det, står artisten øverst.
 const sosArtHel=(n,M)=>{if(!n||M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n)))return null;artTreff(()=>false);return artSum[1].find(x=>sosNorm(x.n)===n)||null};
 const sosArtSpill=x=>()=>{const n=sosNorm(x.k||x.n),S=sosAlle().S.filter(r=>sosNorm(r.a)===n||sosNorm(r.a)===sosNorm(x.n)).slice(0,50);if(!lstKan()||!S.length)return say('Songs start from the app on your PC.');lstSpill(S.map(r=>[r.t,r.a,r.al,0]))};

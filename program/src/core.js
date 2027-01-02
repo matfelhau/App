@@ -536,6 +536,9 @@ q.oninput=()=>send({q:q.value});H.onclick=e=>{const b=e.target.closest('[data-hi
     const t=setTimeout(()=>{p.kill();nei(Error('EIO: clipboard'))},2e4);p.on('error',nei);p.on('exit',k=>(clearTimeout(t),k)?nei(Error('EIO: clipboard')):ja(true));p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(JSON.stringify(F),'utf8').toString('base64'))});
   const bildeTilUtklipp=f=>{const i=nativeImage.createFromPath(f);return i.isEmpty()?null:clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>true)};
   // Ett bilde kopieres som bilde, flere som filer.
+  // Et utsnitt legges ved siden av bildet det er klippet fra, med (2) bak navnet og det samme tidspunktet, så det hører til den samme økta. Det gamle bildet røres aldri.
+  const lagreutsnitt=async(id,u)=>{const x=BI.get(id),m=/^data:image\/(png|jpeg);base64,([\w+/]+=*)$/.exec(u);if(!x)throw Error('ENOENT: no such picture');if(!m||u.length>8e7)throw Error('EINVAL: picture');const b=Buffer.from(m[2],'base64');if(nativeImage.createFromBuffer(b).isEmpty())throw Error('EINVAL: picture');
+    const rot=x.p.replace(ER,'').replace(/ \(\d{1,3}\)$/,''),t=new Date(x.t);for(let i=2;i<1000;i++){const p=`${rot} (${i}).${m[1]==='png'?'png':'jpg'}`;try{await fs.promises.writeFile(p,b,{flag:'wx'})}catch(e){if(e.code==='EEXIST')continue;await fs.promises.rm(p,{force:true}).catch(()=>{});throw e}await fs.promises.utimes(p,t,t).catch(()=>{});return true}throw Error('EEXIST: picture')};
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
     if(L.length===1||!win32){const b=bildeTilUtklipp(L[0].p);if(b)return b.then(ja,nei);if(!win32)throw Error('EINVAL: picture')}
     filerTilUtklipp(L.map(x=>x.p)).then(ja,nei)});
@@ -1121,7 +1124,7 @@ while($true){
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');laas.slett(SKONTO);return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
-    if(p==='slettbilde:')return slettbilde(String(d));
+    if(p==='slettbilde:')return slettbilde(String(d));if(p.startsWith('bildeutsnitt:'))return lagreutsnitt(p.slice(13),String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){// Er én fil låst, slettes alle de andre likevel, og siden får vite om den som står igjen.
       let sfeil=null;const bort=(f,o)=>{try{fs.rmSync(f,{force:true,maxRetries:3,...o})}catch(e){sfeil||=e}};
@@ -1145,7 +1148,7 @@ while($true){
   const last=(fil,o)=>{try{const m={exports:{}};new Function('module','require','process',bundle.files[fil])(m,require,process);return m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,finnProgram,erMappe,...o})}catch(e){console.error(fil,e);return null}};
   flytt=last('mappeflytt.js',{ventPåValg:true,put,spiller:()=>spiller,kjente:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),dine:()=>dev?[path.join(HOME,'Documents')]:['documents','desktop','downloads'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),
     logger:async p=>{const L=[],H=Object.entries(aiHusket()).filter(([,x])=>Array.isArray(x)&&x[0]===p).sort((a,b)=>b[1][1]-a[1][1]).slice(0,40);for(const k of['c','x']){const N=H.filter(([i])=>i[0]===k);if(N.length)for(const o of await aiFiler(k))if(N.some(([i])=>i.slice(1)===o.hale))L.push([H.findIndex(([i])=>i===k+o.hale),o.f])}return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}});
-  const aichat=last('aichat.js',{http:require('http'),sletter:last('sletter.js',{}),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
+  const aichat=last('aichat.js',{http:require('http'),sletter:last('sletter.js',{}),konv:aiKonv,logg:aiLogg,laas:aiLaas,status:aiStatus,spiller:()=>spiller,spillApent:()=>spillApent,spillBak:()=>spillBak,versjon:String(bundle.v||''),valgtMappe:id=>prosjekt?.mappe(id)||'',bildemappe:()=>path.join(dev?path.join(HOME,'Pictures'):app.getPath('pictures'),'MAYA Screenshots'),mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id)});
   if(aichat?.fraLogg&&bundle.files['nylogg.js']){
     aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
     for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())
@@ -1174,7 +1177,7 @@ while($true){
   const plassbruk=last('plassbruk.js',{iSpill:()=>spiller,liste:()=>opptak?.liste(),skjerm:()=>path.join(dev?path.join(HOME,'Pictures'):app.getPath('pictures'),'MAYA Screenshots')});
   const slettmappe=last('slettmappe.js',{finnProgram,mappeTil:async id=>(await aiLogg(id[0],id.slice(1)))?.mappe||aiHuskM(id),mapper:()=>Object.values(aiHusket()).map(x=>Array.isArray(x)?naaMappe(x[0]):'').filter(x=>typeof x==='string'&&path.isAbsolute(x)),iBruk:aiIBruk,egne:()=>[DATA,path.dirname(process.execPath)],dine:()=>dev?[]:['desktop','documents','downloads','pictures','videos','music'].map(n=>{try{return app.getPath(n)}catch{return''}}).filter(Boolean),papirkurv:f=>dev&&global.__papirkurv?global.__papirkurv(f):shell.trashItem(f)});
   const tale=last('tale.js',{asynkronStatus:true,spiller:()=>spillApent,spillBak:()=>spillBak,foran:()=>spillForan(),fetch:(u,signal,fra)=>net.fetch(u,{redirect:'follow',credentials:'omit',signal,...(fra?{headers:{range:`bytes=${fra}-`}}:{})}),si:t=>side('tale',t),...(dev?global.__tale||{}:{})});
-  const bildekilde=last('bildekilde.js',{nettJson,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
+  const bildekilde=last('bildekilde.js',{nettJson,ADRESSE,likn,tekst,...(dev&&process.env.ALTMULIG_NETT?{takt:5}:{})});
   const appbilde=last('appbilde.js',{fs,path,likn,nativeImage,nett,nettJson,VAREB});
   const spillfiler=last('spillfiler.js',{fs,path,likn,nativeImage,nett,VAREB,ikonFra:async p=>{const e=ekteSti(p),i=storikon(e)||iFilen(e);return i||(win32?ikon(p):'')},ekte:p=>ekteSti(p),EPIC:dev&&process.env.ALTMULIG_EPIC||path.join(process.env.ProgramData||'C:\\ProgramData','Epic','EpicGamesLauncher','Data','Catalog','catcache.bin')});
   const omspill=last('omspill.js',{nettJson,nett,steamvarer,tekst,spiller:()=>spiller,mappe:path.join(DIR,'omspill')});
@@ -1262,7 +1265,7 @@ while($true){
         p.stdout.on('data',d=>send('barn',id,'data',d));p.stderr.on('data',d=>send('barn',id,'feil',d));p.on('error',e=>send('barn',id,'error',{message:e.message}));p.on('close',()=>{kids.delete(id);send('barn',id,'exit',0)});return}
       const u=String(a?.[a.length-1]||'');
       // Butikkene starter sine egne spill. Bare disse adressene slipper gjennom, med id-er og ingenting annet.
-      if(c==='rundll32.exe'&&/^(steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
+      if(c==='rundll32.exe'&&/^(steam:\/\/open\/downloads|steam:\/\/(?:rungameid|validate)\/\d{1,20}|steam:\/\/nav\/games\/details\/\d{1,20}|ms-settings:appsfeatures-app\?[\w.-]{3,120}|com\.epicgames\.launcher:\/\/apps\/[\w.-]+%3A[\w.-]+%3A[\w.-]+\?action=launch&silent=true)$/.test(u))return shell.openExternal(u);
       if(c==='rundll32.exe'&&/^https?:\/\/[^\s"]+$/i.test(u))return shell.openExternal(u);
       // Et program i Programmer åpnes av Explorer. Adressen står alltid i anførselstegn: et komma eller = uten mellomrom deler den ellers i to, og da åpnes Documents.
       const forsk=(k,A,o)=>new Promise((ja,nei)=>{const p=spawn(k,A,{detached:true,stdio:'ignore',...o});p.once('error',nei);p.once('spawn',()=>{p.unref();ja()})});
