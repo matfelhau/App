@@ -90,7 +90,7 @@ function aiOkDag(id,d,L){
   return`<div class="aiogr"><button class="aiog" data-do="aiflere" data-id="${k}" data-okn="${d}" aria-expanded="${ut}"><i class="${s===L.length?'stoppet':'ferdig'}">${ic(s===L.length?'circle-x':'check')}</i><b>${nearT(L[0].e)}</b><span class="el"><s>${fl(L.length,'agent')}</s>${s?`, ${s} stopped`:''}</span><u>${aiTid(t)}</u>${ic('chevron-down')}</button>${ut?`<div class="aiof" data-fold="${k}">${(aiFlere.has(m)?L:L.slice(0,8)).map(aiOkFerdig).join('')}${aiVisFlere(m,L,8)}</div>`:''}</div>`;
 }
 function aiOktSide(id){
-  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);const borte=AINAA&&aiSlaatt===id;if(!r)return[w||'No folder',borte?'The log of this chat is gone':'','',`<section>${borte?tomSide('terminal','Can’t show this chat','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The chat"></div>'}</section>`];
+  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);const borte=AINAA&&aiSlaatt===id;if(!r)return[w||(borte?'No folder':'Chat'),borte?'The log of this chat is gone':'','',`<section>${borte?tomSide('terminal','Can’t show this chat','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The chat"></div>'}</section>`];
   const k=aiKol(r),m=aiJobbet(id),J=r.A.filter(a=>a.st==='jobber').sort((a,b)=>a.s-b.s),D=r.A.filter(a=>a.st!=='jobber').sort((a,b)=>b.e-a.e),still=m===null?null:Math.max(0,(r.e-r.s)/6e4-m),f=D.filter(a=>a.st==='ferdig').length;
   const dager=new Map;for(const a of D){const d=key(a.e);dager.get(d)?.push(a)||dager.set(d,[a])}
   const jobb=k==='jobb',status=jobb&&J.length&&(!r.naa||r.naa[0]==='agent')?`Waits for ${fl(J.length,'agent')}`:aiStatT(r,k),F=r.F||[],kf=`okf-${id}`;
