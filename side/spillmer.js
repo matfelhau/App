@@ -4,12 +4,12 @@ let sgAarV=false,sgRingM='',sgAndV='',sgKartV='';
 const sgMerNull=()=>{sgAarV=false;sgRingM=sgAndV=sgKartV=''};
 const sgPst=(m,s)=>{const p=s>0?m/s*100:0;return p>0&&p<1?'<1%':Math.round(p)+'%'};
 
-/* ---------- Ved navnet ---------- */
+/* ---------- Plassen, som et merke på Played ---------- */
 const sgRekken=()=>{const S=nSkjult();return samling().filter(g=>g.m>=1&&catOf(g.n)==='Spill'&&!S(g.n)).sort((a,b)=>b.m-a.m)};
-function sgPlass(n){const L=sgRekken(),i=L.findIndex(g=>g.n===n);return i<0||L.length<2?'':`<button class="bt liten sgpl" data-do="sgplass" id="sgplass" aria-haspopup="menu" aria-label="${plassNr(i+1)} of your ${fl(L.length,'game')}" title="Place among your games">${ic('trophy')}${plassNr(i+1)}${ic('chevron-down')}</button>`}
+function sgPlass(n){const L=sgRekken(),i=L.findIndex(g=>g.n===n);return i<0||L.length<2?'':`<button class="d sgpl" data-do="sgplass" id="sgplass" aria-haspopup="menu" aria-label="${plassNr(i+1)} of your ${fl(L.length,'game')}" title="Place among your games">${plassNr(i+1)}</button>`}
 function sgPlassMeny(){
   const n=sgHvem(),L=sgRekken(),i=L.findIndex(g=>g.n===n);if(i<0)return;const a=Math.max(0,Math.min(L.length-5,i-2));
-  sgMeny('sgplass',['Most played of all',...L.slice(a,a+5).map((g,j)=>[ico(g.n),`${plassNr(a+j+1)}  ${vis(g.n)}`,()=>{if(g.n!==n)location.hash=sideAdr(g.n)},{h:g.n===n?tt(g.m):`${tt(g.m)}, ${dur(Math.abs(g.m-L[i].m))} ${a+j<i?'ahead':'behind'}`,valgt:g.n===n}])]);
+  sgMeny('sgplass',['Most played of all',...L.slice(a,a+5).map((g,j)=>[ico(g.n),`${plassNr(a+j+1)}  ${vis(g.n)}`,()=>{if(g.n!==n)sgByttTil(g.n)},{h:g.n===n?tt(g.m):`${tt(g.m)}, ${dur(Math.abs(g.m-L[i].m))} ${a+j<i?'ahead':'behind'}`,valgt:g.n===n}])]);
 }
 // Dagene du har spilt, måned for måned.
 function sgDagTip(n){
@@ -30,7 +30,7 @@ function sgBestTip(n,r){
 }
 const sgMot=n=>{const d=sgInfo(n).mot;return d&&d!==n&&has(store.apps,d)&&sgKanMot()(d)?d:''};
 function sgMotKnapp(n){
-  if(!sgKanMot()(n))return'';const d=sgMot(n);if(!d&&!sgMotKan(n).length)return'';
+  if(!sgKanMot()(n))return'';const d=sgMot(n);if(!d&&!sgMotNavn(n).length)return'';
   return`<button class="sgmk" data-do="sgmotmeny" id="sgmotk" aria-haspopup="menu" aria-label="Against${d?' '+esc(vis(d)):''}" title="Compare the numbers with another game">${ic('versus')}<span>Against</span>${d?`${ico(d)}<b class="el">${esc(vis(d))}</b>`:''}${ic('chevron-down')}</button>`;
 }
 function sgMotMeny(){

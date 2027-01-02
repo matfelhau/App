@@ -17,32 +17,37 @@ const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[
 // Det Open åpner. Et spill startes bare med Play.
 const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
 /* ---------- Å åpne et sett ---------- */
-// aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
+// aapner er {g, L, i, t: da siste ble startet, borte: de som ikke finnes, feil: {snarvei: hvorfor den ikke lot seg åpne}}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
 let aapner=null,aapT=0;const snAapnet=new Set;
-const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
+const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>!!child&&/^app:/.test(l.u)&&!!filnavn(snProg(l));
+// Er målingen av, ser ikke MAYA vinduene, og venter ikke på dem. Svaret er false når ingenting åpnes.
 function openAll(g,L=aapnes(g)){
-  if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this set.');
-  kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
+  if(aapner){if(aapner.g===g)return true;say(`Still opening ${navnEkte(aapner.g)}.`);return false}const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${snNavn(L[0])} is`} already open.`:'There is nothing to open in this set.'),false;
+  kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],feil:new Map};aapSteg();return true;
 }
-const aapInne=l=>aapner.L.indexOf(l)<aapner.i&&(aapner.borte.includes(l.n)||!kanSes(l)||demo||erApen(l)),aapFerdig=()=>aapner.L.filter(aapInne).length;
+const aapIkke=(a,l)=>a.borte.includes(l)||a.feil.has(l),aapInne=l=>aapner.L.indexOf(l)<aapner.i&&(aapIkke(aapner,l)||!kanSes(l)||demo||erApen(l)),aapFerdig=()=>aapner.L.filter(aapInne).length;
 function aapSteg(){
   clearTimeout(aapT);const a=aapner;if(!a)return;
-  if(a.i<a.L.length){const l=a.L[a.i++];a.t=Date.now();if(erBorte(l))a.borte.push(l.n);else launch(l,true);aapVis();aapT=setTimeout(aapSteg,500);return}
+  if(a.i<a.L.length){const l=a.L[a.i++];a.t=Date.now();if(erBorte(l))a.borte.push(l);else if(!launch(l,true,t=>{a.feil.set(l,t);if(aapner!==a){snAapnet.delete(a.g);aapVis(a.g)}}))a.feil.set(l,'');aapVis();aapT=setTimeout(aapSteg,500);return}
   if(aapFerdig()<a.L.length&&Date.now()-a.t<15e3){aapVis();aapT=setTimeout(aapSteg,500);return}
-  const sene=a.L.filter(l=>!a.borte.includes(l.n)&&kanSes(l)&&!demo&&!erApen(l)).map(l=>l.n);aapner=null;if(!a.borte.length&&!sene.length)snAapnet.add(a.g);aapVis(a.g);
-  if(a.borte.length)say(`${ramse(a.borte)} ${a.borte.length>1?'aren’t':'isn’t'} on this PC any more.${a.borte.length<a.L.length?' The rest opened.':''}`);else if(sene.length)say(`${ramse(sene)} ${sene.length>1?'haven’t':'hasn’t'} shown a window yet.`);else if(demo)say(`In the app on your PC, ${fl(a.L.length,'shortcut')} would open now.`);
+  const sene=a.L.filter(l=>!aapIkke(a,l)&&kanSes(l)&&!demo&&!erApen(l)).map(snNavn),B=a.borte.map(snNavn),F=[...a.feil.keys()].map(snNavn),nei=B.length+F.length;aapner=null;if(!nei&&!sene.length)snAapnet.add(a.g);aapVis(a.g);
+  const S=[B.length&&`${ramse(B)} ${B.length>1?'aren’t':'isn’t'} on this PC any more.`,F.length&&(F.length<2&&[...a.feil.values()][0]||`Couldn’t open ${ramse(F)}.`),sene.length?`${ramse(sene)} ${sene.length>1?'haven’t':'hasn’t'} shown a window yet.`:nei&&nei<a.L.length&&'The rest opened.'].filter(Boolean);if(S.length)say(S.join(' '));else if(demo)say(`In the app on your PC, ${fl(a.L.length,'shortcut')} would open now.`);
 }
 // Bare kortet tegnes om, så siden ikke hopper mens programmene åpner.
 function aapVis(g=aapner?.g){for(const e of document.querySelectorAll('.snst'))if(e.dataset.g===g){const ny=document.createElement('template');ny.innerHTML=settKort(g);const f=e.contains(document.activeElement);e.replaceWith(ny.content);if(f)[...document.querySelectorAll('.snst')].find(x=>x.dataset.g===g)?.querySelector('button')?.focus({preventScroll:true})}}
 // Er alt åpent fra før, står spillet klart med en gang.
 const settKlar=g=>{const L=aapnes(g);return L.length>0&&(snAapnet.has(g)&&(demo||L.every(l=>!kanSes(l)||erApen(l)))||!demo&&L.every(l=>kanSes(l)&&erApen(l)))};
 function settKort(g){
-  const L=aapnes(g),s=settSpill(g),a=aapner?.g===g&&aapner,klar=!a&&settKlar(g),plass=s?4:5,V=L.length>plass?L.slice(0,plass-1):L,x=s&&medNavn(s.u.slice(6)),inne=l=>!a.L.includes(l)||aapInne(l),n=esc(navnEkte(g)),sn=s&&esc(visX(x)),venter=a&&(a.L.find(l=>!inne(l))||a.L.at(-1));
-  return`<article class="snst${a||klar?' paa':''}" data-g="${esc(g)}"><header><b class="el">${n}</b>${a||klar?'':`<button class="bt" data-do="group" data-id="${esc(g)}" aria-label="Open ${n}">Open</button>`}<button class="bt ikon" data-do="grendre" data-id="${esc(g)}" aria-label="Edit ${n}" ${a?'disabled':''}>${ic('pencil')}</button></header><div class="snsi">${V.map(l=>`<span class="${a&&!inne(l)?'':'er'}">${lenkeIko(l)}${klar||a&&inne(l)?`<i class="snhk">${ic('check')}</i>`:''}</span>`).join('')}${L.length>V.length?`<span class="er snmer">+${L.length-V.length}</span>`:''}${s?`<span class="er snsp">${spillIko(x)}</span>`:''}</div><footer>${a?`<span class="el" role="status">Opening ${esc(venter.n)}</span>`:klar?s?kjorer(x)?`<span class="el">${sn} is running</span>`:`<span class="el">${sn} is ready</span><button class="bt bk" data-do="open" data-id="${s.id}">${ic('play')}Play</button>`:'<span>All open</span>':`<span class="el">${[...L.map(l=>esc(l.n)),...(s?[sn]:[])].join(', ')}</span>`}</footer></article>`;
+  const L=aapnes(g),s=settSpill(g),a=aapner?.g===g&&aapner,klar=!a&&settKlar(g),plass=s?4:5,V=L.length>plass?L.slice(0,plass-1):L,x=s&&medNavn(s.u.slice(6)),inne=l=>!a.L.includes(l)||aapInne(l),her=l=>!a||inne(l)&&!aapIkke(a,l),n=esc(navnEkte(g)),sn=s&&esc(visX(x)),inni=[...L.map(snNavn),...(s?[visX(x)]:[])].join(', '),venter=a&&(a.L.find(l=>!inne(l))||a.L.at(-1));
+  return`<article class="snst${a||klar?' paa':''}" data-g="${esc(g)}"><header><b class="el"${snTip(navnEkte(g),16)}>${n}</b>${a||klar?'':`<button class="bt" data-do="group" data-id="${esc(g)}" aria-label="Open ${n}" aria-description="${esc(inni)}">Open</button>`}<button class="bt ikon" data-do="grendre" data-id="${esc(g)}" aria-label="Edit ${n}" ${a?'disabled':''}>${ic('pencil')}</button></header><div class="snsi">${V.map(l=>`<span class="${her(l)?'er':''}">${lenkeIko(l)}${klar||a&&her(l)?`<i class="snhk">${ic('check')}</i>`:''}</span>`).join('')}${L.length>V.length?`<span class="er snmer">+${L.length-V.length}</span>`:''}${s?`<span class="er snsp">${spillIko(x)}</span>`:''}</div><footer>${a?`<span class="el" role="status">Opening ${esc(snNavn(venter))}</span>`:klar?s?kjorer(x)?`<span class="el">${sn} is running</span>`:`<span class="el">${sn} is ready</span><button class="bt bk" data-do="open" data-id="${s.id}">${ic('play')}Play</button>`:'<span>All open</span>':`<span class="el">${esc(inni)}</span>`}</footer></article>`;
 }
 const TRYGT=/^(discord\w*|slack|ms-teams|teams|telegram|whatsapp(\.root)?|signal|messenger|skype|element|spotify|deezer|tidal\w*|itunes|applemusic|amazon music|vlc|notion|notion calendar|obsidian|todoist|trello|calculatorapp|weather)$/i;
 /* ---------- Siden ---------- */
-const snFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"><span>${lenkeIko(l)}</span><em>${esc(l.n)}</em></button>`;
+// Et skjult spill som er festet, heter «Hidden game» her også.
+const snNavn=l=>skjultSpill(snProg(l))||skjultSpill(l.n)||erSpill(l)&&skjultSpill(l.u.slice(6))?SKJULTNAVN:l.n;
+// Lange navn kan bli kuttet, og da står hele når du peker.
+const snTip=(t,n)=>t.length>n?` data-tip="${esc(t)}"`:'';
+const snFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span>${lenkeIko(l)}</span><em>${esc(snNavn(l))}</em></button>`;
 function snarSide(){
   const G=grpNavn(),F=festede();if(!F.length&&!G.length)return forslag()+`<section>${tomSide('zap','No shortcuts yet','Pin the games, programs and pages you open most.',`<button class="bt bk" data-do="newlink">${ic('plus')}Add</button>`)}</section>`;
   return`<section class="snsd">${G.length?`<h2>Open together</h2><div class="snss">${G.map(settKort).join('')}</div>`:''}<h2>Pinned</h2><div class="snfl">${F.map(snFlis).join('')}<button class="snfi" data-do="newlink"><span><i class="snny">${ic('plus')}</i></span><em>Add</em></button></div></section>`+forslag();
@@ -52,6 +57,8 @@ function snHake(l){
   const x=erSpill(l)&&medNavn(l.u.slice(6));if(erSide(l)||erBorte(l)||x&&!(x.v&&x.s==='ok'))return;
   for(const e of document.querySelectorAll(`:is(.snfi,.hjpn button,.hjls button)[data-id="${CSS.escape(l.id)}"]`)){const p=e.matches('.snfi')&&e.querySelector('span')||e,m=document.createElement('i');p.querySelector('.snhk')?.remove();m.className='snhk';m.innerHTML=ic('check');p.append(m);setTimeout(()=>m.remove(),1600)}
 }
+// Lot det seg ikke åpne likevel, går merket bort med en gang.
+const snHakeBort=l=>document.querySelectorAll(`[data-id="${CSS.escape(l.id)}"] .snhk`).forEach(e=>e.remove());
 /* ---------- Feltet på Home: det du holdt på med sist, og de seks første festede (Mathias valgte B 30.12.2026) ---------- */
 // Den siste økta huskes, så feltet ikke flytter seg når listen over øktene kommer noen sekunder etter starten.
 let hjAi=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsett'));if(o&&/^[cx][0-9a-f]{12}$/.test(o.id)&&typeof o.t==='string'&&typeof o.p==='string')hjAi=o}catch{}
@@ -67,7 +74,7 @@ function hjFelt(){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
   if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'')}
   if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r));h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),v?'Waiting for you':aiNavn(a.p),v?'<i class="tkp tkpv"></i>':'')}
-  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${l.n.length>22?` data-tip="${esc(l.n)}"`:''}>${lenkeIko(l)}<span>${esc(l.n)}</span></button>`).join('')}</div></div>`:'');
+  const F=festede().slice(0,6);return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${snTip(snNavn(l),22)}>${lenkeIko(l)}<span>${esc(snNavn(l))}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
 const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
@@ -86,7 +93,7 @@ let snVR=[];
 function linkForm(q=''){
   $('dlg').innerHTML=`<div class="f snvl"><h2>Add to Shortcuts</h2><input class="in" id="lu" autocomplete="off" spellcheck="false" placeholder="Search, or type a web address or folder" aria-label="Search, or type a web address or folder" value="${esc(q)}"><div class="snvr" id="lur"></div>${kryss}<div class="end"><button class="bt bk" data-do="close">Done</button></div></div>`;
   const vis=()=>{const q=$('lu').value.trim();snVR=snValgbare(q);$('lur').innerHTML=snVR.map(([b,n,s,u],i)=>{const p=festetSom(u,n);return`<button data-do="snfest" data-id="${i}" aria-pressed="${!!p}">${b()}<b class="el">${esc(n)}</b><small>${s}</small><i>${ic(p?'check':'plus')}</i></button>`}).join('')||'<p class="m">No matches. You can also type a web address, or a folder like C:\\Games.</p>'};
-  vis();$('lu').oninput=()=>{vis();$('lur').scrollTop=0};$('lu').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const b=$('lur').querySelector('button');if(b?.getAttribute('aria-pressed')==='false')b.click()};if(!$('dlg').open)$('dlg').showModal();$('lu').focus();
+  vis();$('lu').oninput=()=>{vis();$('lur').scrollTop=0};$('lu').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const b=$('lur').querySelector('button');if(b?.getAttribute('aria-pressed')==='false'){b.click();$('lu')?.select()}};if(!$('dlg').open)$('dlg').showModal();$('lu').focus();
 }
 function snFest(i){
   const r=snVR[+i],b=$('lur')?.children[+i];if(!r||venterPåFil())return;const p=festetSom(r[3],r[1]);if(p){store.links=store.links.filter(l=>l!==p);save();draw()}else festNy({n:r[1],u:r[3]});
@@ -118,13 +125,15 @@ function grSlett(g){
   if(venterPåFil())return;const gml={l:store.links,p:store.grp,m:store.medspill},P={...store.grp},M={...store.medspill};delete P[g];delete M[g];store.links=gml.l.filter(l=>l.g!==g);store.grp=P;store.medspill=M;if($('dlg').open)$('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Deleted ${navnEkte(g)}.`,true);
 }
 /* ---------- Høyreklikk på en snarvei ---------- */
+// Å flytte en flis kan angres, både når du drar den og når den settes fremst.
+function snFlytt(ny,l){const før=store.links;store.links=ny;undone=tilFør({links:før});save();draw();say(`Moved ${snNavn(l)}.`,true)}
 // Fokus blir på flisen, eller på naboen når flisen er borte.
 const snFok=id=>document.querySelector(`.snfi[data-sn="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
 function snLos(id){
-  const l=store.links.find(l=>l.id===id);if(!l||venterPåFil())return;const før=store.links,F=festede(),i=F.indexOf(l),nabo=F[i+1]||F[i-1];store.links=før.filter(x=>x!==l);undone=tilFør({links:før});save();draw();if(nabo)snFok(nabo.id);say(`Unpinned ${vis(l.n)}.`,true);
+  const l=store.links.find(l=>l.id===id);if(!l||venterPåFil())return;const før=store.links,F=festede(),i=F.indexOf(l),nabo=F[i+1]||F[i-1];store.links=før.filter(x=>x!==l);undone=tilFør({links:før});save();draw();if(nabo)snFok(nabo.id);say(`Unpinned ${snNavn(l)===SKJULTNAVN?SKJULTNAVN:vis(l.n)}.`,true);
 }
 function snValg(id){
-  const l=store.links.find(l=>l.id===id);if(!l)return null;const F=festede(),slutt=[...(F[0]!==l?[['arrow-left','Move to the front',()=>{store.links=[l,...store.links.filter(x=>x!==l)];save();draw();snFok(id)}]]:[]),['x','Unpin',()=>snLos(id)]];if(erSpill(l)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,...slutt]}
+  const l=store.links.find(l=>l.id===id);if(!l)return null;const F=festede(),slutt=[...(F[0]!==l?[['arrow-left','Move to the front',()=>{if(venterPåFil())return;snFlytt([l,...store.links.filter(x=>x!==l)],l);snFok(id)}]]:[]),['x','Unpin',()=>snLos(id)]];if(erSpill(l)){const x=medNavn(l.u.slice(6));return[...menyDelt(menyValg(x),x),null,...slutt]}
   return[...(snAi(l)?[['terminal','Open Claude Code in…',()=>snAiMeny(smSist.left,smSist.top)],null]:[]),['pencil','Rename',()=>snFelt(l,'n')],...(erSide(l)?[]:[['link','Change address',()=>snFelt(l,'u')]]),...slutt];
 }
 const snEndre=(l,ny,t)=>{const før=store.links;store.links=før.map(x=>x.id===l.id?{...x,...ny}:x);undone=tilFør({links:før});save();draw();say(t,true)};
@@ -141,8 +150,8 @@ document.addEventListener('dragover',e=>{
   const F=[...k.parentElement.children],fra=F.map(x=>x.getBoundingClientRect());F.indexOf(k)<F.indexOf(m)?m.after(k):m.before(k);if(glRolig())return;const til=F.map(x=>x.getBoundingClientRect());F.forEach((x,i)=>{const X=fra[i].left-til[i].left,Y=fra[i].top-til[i].top;if(X||Y)x.animate([{transform:`translate(${X}px,${Y}px)`},{transform:'none'}],{duration:200,easing:'cubic-bezier(.22,.8,.24,1)'})});
 });
 document.addEventListener('drop',e=>{
-  if(!snDrar||!e.target.closest?.('.snfl'))return;e.preventDefault();const før=store.links,I=[...document.querySelectorAll('.snfl .snfi[data-sn]')].map(x=>x.dataset.sn);snDrar='';drar='';const F=I.map(id=>før.find(l=>l.id===id)).filter(Boolean),ny=[...F,...før.filter(l=>!F.includes(l))];if(ny.every((l,i)=>l===[...festede(),...før.filter(x=>x.g)][i]))return draw();
-  store.links=ny;undone=tilFør({links:før});save();draw();
+  if(!snDrar||!e.target.closest?.('.snfl'))return;e.preventDefault();const før=store.links,I=[...document.querySelectorAll('.snfl .snfi[data-sn]')].map(x=>x.dataset.sn),dratt=før.find(l=>l.id===snDrar);snDrar='';drar='';const F=I.map(id=>før.find(l=>l.id===id)).filter(Boolean),ny=[...F,...før.filter(l=>!F.includes(l))];if(ny.every((l,i)=>l===[...festede(),...før.filter(x=>x.g)][i]))return draw();
+  snFlytt(ny,dratt);
 });
 document.addEventListener('dragend',()=>{if(!snDrar)return;snDrar='';drar='';draw()});
 // Utklippstavlen leses bare når du trykker Ctrl + V på siden.
@@ -151,4 +160,4 @@ document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)retur
 addEventListener('hashchange',()=>snAapnet.clear());
 const GRDO={group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
   geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
-  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},hjai:id=>{location.hash='ai/'+id}};
+  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Venter den på deg, åpnes spørsmålet, og ikke bare siden. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id&&aiVenter(r)))acApne(id);else location.hash='ai/'+id}};

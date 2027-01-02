@@ -15,7 +15,7 @@ function ferdigUke(h,etterTid=false){const eget=has(LHVA,h.h)?h.h:'tid',hva=ette
 // Spillene utenfor ligaen: mest tid siste 28 dager før «til», så lengst siden det var med, så navn.
 function venter(l,til){
   const S=new Set;for(const k of maalteDager())if(k<til)for(const n in store.days[k]?.a)if(catOf(n)==='Spill'&&store.days[k].a[n]>=1&&!l.lag.includes(n))S.add(n);
-  const fra=pluss(til,-28);return[...S].map(n=>({n,m:minutter(n,fra,28)})).sort((a,b)=>b.m-a.m||(l.ut[a.n]||'').localeCompare(l.ut[b.n]||'')||a.n.localeCompare(b.n,'en'));
+  const fra=pluss(til,-28),ute=n=>has(l.ut,n)?l.ut[n]:'';return[...S].map(n=>({n,m:minutter(n,fra,28)})).sort((a,b)=>b.m-a.m||ute(a.n).localeCompare(ute(b.n))||a.n.localeCompare(b.n,'en'));
 }
 function liga(){ // gjør opp ukene som er ferdige, én etter én, og gir null før det finnes tre spill
   const naaU=mandag(Date.now()),imorgen=key(dayAt(-1));let l=store.league,endret=false;
@@ -42,7 +42,7 @@ function ukeForUke(l,T){
   if(v==='d')return`<section class="uu">${topp(lgUke?`Hours, ${pspenn(lgUke,pluss(lgUke,6))}`:'Hours so far this week')}${dag||empty('The lines start when a game has been played on two days.')}</section>`;
   if(v==='t'){
     const F=ulikeFarger(T.map(x=>x.n)),S=T.map((x,i)=>{const f=førsteUke(x.n);return{n:x.n,f:F[i],D:H.map(h=>f&&h.u>=f?minutter(x.n,h.u,7):null)}}).filter(s=>s.D.some(v=>v>=1));
-    return`<section class="uu">${topp('Hours each week')}${linjer(S,H.map(h=>({l:`wk ${week(from(h.u))}`,full:h.u===l.uke?'This week':ukeNavn(h.u)})),{ende:true,naa:true,vis:v=>v>=1?dur(v):'Not played',tom:'Not there yet'})}</section>`;
+    return`<section class="uu">${topp('Hours each week')}${linjer(S,H.map(h=>({l:`wk ${week(from(h.u))}`,full:h.u===l.uke?'This week':ukeNavn(h.u)})),{ende:true,naa:periodeGaatt('u'),vis:v=>v>=1?dur(v):'Not played',tom:'Not there yet'})}</section>`;
   }
   const N=[...new Set(H.flatMap(h=>h.L))],R=Math.max(...H.map(h=>h.L.length)),x=i=>i/(n-1)*100,y=p=>p/(R-1)*100,inn=H[0].L,M=new Map(N.map(g=>[g,H.map(h=>minutter(g,h.u,7))])),mest=Math.max(1,...[...M.values()].flat()),b=(g,i)=>.5+M.get(g)[i]/mest*4;
   const band=d=>{const o=d.length>1?d:[[d[0][0]-1,d[0][1],d[0][2]],[d[0][0]+1,d[0][1],d[0][2]]];return curve(o.map(([x,y,t])=>[x,y-t]))+curve([...o].reverse().map(([x,y,t])=>[x,y+t])).replace('M','L')+'Z'};
@@ -84,4 +84,9 @@ addEventListener('hashchange',()=>{lgApen=false;lgDag=0});
 document.addEventListener('keydown',e=>{
   const p=e.target.closest?.('.plk');if(!p||e.ctrlKey||e.altKey||e.metaKey)return;const A=[...p.parentElement.querySelectorAll('.plk')],i=A.indexOf(p),n=A[{ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:A.length-1}[e.key]];
   if(e.key.startsWith('Arrow')&&/Left|Right/.test(e.key)||n)e.preventDefault();if(!n)return;for(const q of A)q.tabIndex=q===n?0:-1;n.focus({preventScroll:true});
+});
+// Page Up og Page Down på navnet til uka går én uke bakover eller fram, i samme rekkefølge som i listen.
+document.addEventListener('keydown',e=>{
+  const d={PageUp:1,PageDown:-1}[e.key];if(!d||e.target.id!=='lgb'||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  const l=lgApp?appLiga():liga();if(!l)return;const U=['',...[...l.hist].reverse().map(h=>h.u),...(l.app?[]:[ifjor(l)?.u].filter(Boolean))],u=U[Math.max(0,U.indexOf(lgUke))+d];if(u!==undefined)LIGDO.lguke(u);
 });

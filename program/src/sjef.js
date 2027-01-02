@@ -11,7 +11,7 @@ module.exports=d=>{
   const W={c:{h:20,d:10},x:{h:20,d:10}},B={f:true,dag:'',N:{c:0,x:0},H:{c:false,x:false}},STOPP={c:null,x:null},hel=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
   const teller=()=>{if(B.dag!==dagen()){B.dag=dagen();B.N={c:0,x:0}}return B.N};
   // Er filen låst, er den ikke tom: da prøver vi igjen, og skriver ikke over den før den er lest. Er den skadet, tas den vare på ved siden av.
-  let ulest=false,bytta=new Set;const lesInn=()=>{let t;try{t=fs.readFileSync(FIL,'utf8')}catch(e){ulest=e.code!=='ENOENT';return}ulest=false;
+  let ulest=false,bytta=[];const lesInn=()=>{let t;try{t=fs.readFileSync(FIL,'utf8')}catch(e){ulest=e.code!=='ENOENT';return}ulest=false;
   try{const J=JSON.parse(t),b=J.B;for(const o of J.P){const p=rens(o);if(p&&!P.has(p.w))P.set(p.w,p)}
     if(b&&typeof b==='object'){for(const k in W){const w=b.W?.[k];if(hel(w?.h,0,90))W[k].h=w.h;if(hel(w?.d,1,50))W[k].d=w.d;B.H[k]=b.H?.[k]===true;if(hel(b.N?.[k],0,1e4))B.N[k]=b.N[k]}B.f=b.f!==false;B.dag=String(b.dag||'')}
     // Før 0.212.0 gjaldt taket ett prosjekt. Har du endret det, beholdes tallet, og dagens oppgaver telles fra det som skjedde i dag.
@@ -59,14 +59,17 @@ module.exports=d=>{
   const SEND=['Send it','Don’t send it'],sendes=e=>`Send this task to ${NAVN[e.id[0]]}?`,fraSky=e=>e.sky?{T:e.navn,full:e.tekst,raad:e.raad,grunn:e.grunn}:{};
   // Hvorfor du spørres: det sjefen selv sa at oppgaven rører ved.
   const KAN={money:'It can cost money.',deleting:'It can delete something.',sending:'It can send something out of this PC.',plan:'It can change the plan.',annet:'It may be something you should choose yourself.'};
+  // Oppgaver som er på vei, men ikke talt ennå. To prosjekter kan ellers ta den samme siste plassen.
+  const PLASS={c:0,x:0};
   async function driv(p){
-    if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
+    if(p.driver||!p.paa||p.S||p.naa||!p.V.length)return;let holdt='';const g=p.gen,ok=()=>p.gen===g&&p.paa;p.driver=true;try{
       if(d.spiller())return igjen(p);if(!erMappe(p.mappe)){p.grunn='flyttet';return igjen(p,4*vent)}const e=p.V[0];
       if(e.s==='oppgave'){
         const k=e.id[0];if(e.sky&&!d.sky.gyldig(e.sky)){p.V.shift();return igjen(p,50)}if(!await harKvote(p,k)||!ok()||p.V[0]!==e){if(e.sky&&p.grunn)d.sky.venter(e.sky,p.grunn).catch(()=>{});return}if(d.spiller())return igjen(p);
         if(e.sky&&e.spor&&!e.ja){p.V.shift();d.sky.venter(e.sky,'person').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,'',{ja:true}),{...fraSky(e),hv:KAN[e.rorer]||KAN.annet})}
         // Et annet prosjekt kan ha gitt den siste oppgaven imens.
-        if(!e.ja&&teller()[k]>=W[k].d){p.V.shift();if(e.sky)d.sky.venter(e.sky,'grense').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,fullt(k)+'\n'+e.tekst,{ja:true}),{full:e.tekst,...fraSky(e),hv:fullt(k)})}
+        if(!e.ja&&teller()[k]+PLASS[k]>=W[k].d){/* Er en annen på vei med den siste plassen, ventes det på den. Går den ikke, er plassen ledig igjen. */if(teller()[k]<W[k].d)return igjen(p);p.V.shift();if(e.sky)d.sky.venter(e.sky,'grense').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,fullt(k)+'\n'+e.tekst,{ja:true}),{full:e.tekst,...fraSky(e),hv:fullt(k)})}
+        PLASS[k]++;holdt=k;
         // Prosjektet kopieres i git før hver oppgave, så alt kan hentes tilbake. Går det ikke, sendes ikke oppgaven før du har sagt ja til det.
         // En oppgave fra skyen til Codex jobber i sin egen mappe, som sikres i skysjef.js. Mappen din kopieres likevel, uten å spørre (Mathias 1.1.2027 kl. 19.50 UTC). Går det ikke, går oppgaven videre.
         if(d.kopi&&e.sky&&k==='x'&&!(Date.now()-e.kopiT<6e4)){e.kopiT=Date.now();try{await d.kopi.kopier(p.mappe,'oppgave',true)}catch(x){console.warn('cloud task: no copy of the project folder,',KOPIFEIL[x?.message]||'some of it couldn’t be read')}if(!ok()||p.V[0]!==e)return;if(d.spiller())return igjen(p)}
@@ -78,12 +81,12 @@ module.exports=d=>{
         idag(p);let st,til=e.id;p.ute=e.ny?'':e.id;try{if(e.sky){const r=await d.sky.start(p,e.sky,e.ja);st=r.st;til=r.id||''}else if(e.ny){const r=await A.ny(k,p.mappe,oppgaven(e.tekst,e.ja),false);st=r.st;til=r.id||''}else st=await A.send(e.id,oppgaven(e.tekst,e.ja))}finally{p.ute=''}
         // Trykket du Stop mens den var på vei, stoppes den, og den står ikke som gitt.
         if(!ok()){if(st==='sender'&&til)A.stopp(til);return}
-        if(st==='opptatt'||st==='spill')return igjen(p);p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;teller()[k]++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til);if(d.kopi)setTimeout(()=>d.kopi.pakk(p.mappe).catch(()=>{}),3e5).unref?.()}else if(e.sky){if(st!=='borte')await d.sky.sendtIkke(e.sky);skjedd(p,'ikkesendt',p.fra)}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
+        if(st==='nett'){p.grunn='nett';return igjen(p,4*vent)}/* Er chatten opptatt, slipper de andre oppgavene fra skyen til. */if(st==='opptatt'||st==='spill'){if(e.sky&&st==='opptatt'&&p.V.length>1)p.V=[...p.V.filter(x=>x!==e),e];return igjen(p)}p.V=p.V.filter(x=>x!==e);if(st==='sender'){p.n++;teller()[k]++;if(til)p.T[til]=(p.T[til]||0)+1;skjedd(p,'oppgave',til);if(d.kopi)setTimeout(()=>d.kopi.pakk(p.mappe).catch(()=>{}),3e5).unref?.()}else if(e.sky){if(st!=='borte')await d.sky.sendtIkke(e.sky);skjedd(p,'ikkesendt',p.fra)}else skjedd(p,'ikkesendt',e.id);return igjen(p,50)}
       if(p.id&&A.travel(p.id))return igjen(p);if(!await harKvote(p,p.k)||!ok()||p.V[0]!==e)return;const x=e.s==='svar'?await A.siste(e.id):null;if(!ok()||p.V[0]!==e)return;p.V.shift();if(e.s==='svar'&&!x?.svar)return igjen(p,50);if(d.spiller()){p.V.unshift(e);return igjen(p)}
       p.naa=e;const t=teksten(p,e,x);let st;if(p.id)st=await A.igjen(p.id,t);else{const r=await A.ny(p.k,p.mappe,t,true);st=r.st;if(r.id){if(p.gen!==g){A.stopp(r.id);return}p.id=r.id;p.G=[...p.G.slice(-19),r.id]}}if(p.gen!==g)return;
       if(st==='sender'){skjedd(p,'ser',e.id);if(TIDLIG.delete(p.id))svarte(p,'ferdig')}
       else{p.naa=null;p.V.unshift(e);if(st==='borte'||st==='flyttet'){p.id='';igjen(p)}else{p.grunn=st==='uten'?'uten':st==='opptatt'||st==='spill'||st==='jobber'?'':'feil';igjen(p,4*vent)}lagre()}
-    }catch{if(ok()){if(p.naa){p.V.unshift(p.naa);p.naa=null}p.grunn='feil';igjen(p,4*vent)}}finally{p.driver=false}
+    }catch{if(ok()){if(p.naa){p.V.unshift(p.naa);p.naa=null}p.grunn='feil';igjen(p,4*vent)}}finally{if(holdt)PLASS[holdt]--;p.driver=false}
   }
   const KOPIFEIL={utengit:'Git isn’t installed on this PC',plass:'the disk is almost full',stor:'the project is too big'};
   // Kopiene av prosjektet. Siden sender bare navnet på prosjektet og nummeret på kopien, aldri en mappe.
@@ -124,10 +127,10 @@ module.exports=d=>{
   // Settings: nivået, streken, antallet og «Go on». Alle som venter, ser etter med en gang.
   const videre=()=>{for(const p of P.values())if(p.V.length&&['kvote','trykk'].includes(p.grunn)){p.grunn='';igjen(p,50)}};
   const bruk=()=>{const t=new Date;t.setHours(0,0,0,0);return JSON.stringify({W,f:B.f,N:teller(),H:B.H,S:STOPP,I:[...new Set([...P.values()].flatMap(p=>p.H.filter(h=>h.s==='oppgave'&&h.t>=+t&&h.id).map(h=>h.id)))]})};
-  const settBruk=t=>{const o=JSON.parse(t);if(o.gjor==='fortsett'){if(typeof o.f!=='boolean')throw Error('EINVAL: go on');B.f=o.f;if(o.f)B.H={c:false,x:false}}else{if(!['c','x'].includes(o.k))throw Error('EINVAL: AI');
-      if(o.gjor==='videre')B.H[o.k]=false;else{if(!hel(o.h,0,90)||!hel(o.d,1,50))throw Error('EINVAL: limit');W[o.k]={h:o.h,d:o.d};bytta.add(o.k)}}lagre();videre();return'ok'};
+  const settBruk=t=>{const o=JSON.parse(t);let g;if(o.gjor==='fortsett'){if(typeof o.f!=='boolean')throw Error('EINVAL: go on');g=()=>{B.f=o.f;if(o.f)B.H={c:false,x:false}}}else{if(!['c','x'].includes(o.k))throw Error('EINVAL: AI');
+      if(o.gjor==='videre')g=()=>{B.H[o.k]=false};else{if(!hel(o.h,0,90)||!hel(o.d,1,50))throw Error('EINVAL: limit');g=()=>{W[o.k]={h:o.h,d:o.d}}}}g();if(ulest)bytta.push(g);lagre();videre();return'ok'};
   // Det du valgte mens filen var låst, står fortsatt etterpå.
-  if(ulest){const ur=setInterval(()=>{const V=JSON.stringify(W);lesInn();if(ulest)return;clearInterval(ur);for(const k of bytta)Object.assign(W[k],JSON.parse(V)[k]);lagre();for(const p of P.values())driv(p)},d.lesVent??2e3);ur.unref?.()}
+  if(ulest){const ur=setInterval(()=>{lesInn();if(ulest)return;clearInterval(ur);for(const g of bytta)g();lagre();for(const p of P.values())driv(p)},d.lesVent??2e3);ur.unref?.()}
   const start=setTimeout(()=>{for(const p of P.values())driv(p);seSky()},d.start??2e4);start.unref?.();
   return{LES:{'sjef:':vis,'sjefbruk:':bruk,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'sjefbruk:':settBruk,'prosjektkopi:':hentKopi},_:{seSky,lesValg,erDitt,P}};
 };

@@ -1,0 +1,33 @@
+name: Music med ti år på Windows
+# Hele MAYA med ti års musikk og 2000 spillelister, uten nett og uten Spotify (program/ti-aar-app-test.js). Alt er oppdiktet.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-wuuan0']
+    paths: ['.github/workflows/tiaar.yml', 'program/ti-aar-app-test.js', 'program/en-time-app-test.js']
+permissions:
+  contents: read
+jobs:
+  music:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node ti-aar-app-test.js
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+  # En time uten å lukke MAYA: minnet, feil i loggen, og at sidene viser det som nettopp skjedde.
+  time:
+    runs-on: windows-latest
+    timeout-minutes: 85
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - shell: bash
+        run: cd program && npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1 && node en-time-app-test.js 55
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }

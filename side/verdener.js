@@ -64,7 +64,7 @@ async function mcLast(){
 // Ble PC-en slått av rett etter spillet, er den siste økta aldri lest. Da leses den neste gang MAYA starter.
 function mcIgjen(){const s=store.sess.findLast(s=>s.n==='Minecraft');if(mcPaa&&MC?.t&&s&&s.e>MC.t&&Date.now()-s.e>=3e4&&!etter)mcLes()}
 setTimeout(()=>{if(own&&!demo&&loaded&&store.sess.some(s=>s.n==='Minecraft'))mcLast()},2e4);
-const mcSkriv=()=>mcFilKo=mcFilKo.then(()=>desk.fs.writeFile(MCFIL()+'.tmp',JSON.stringify(MC),'utf8')).then(()=>desk.fs.rename(MCFIL()+'.tmp',MCFIL())).catch(e=>console.warn(e));
+const mcSkriv=()=>mcFilKo=mcFilKo.then(()=>desk.fs.writeFile(MCFIL()+'.tmp',JSON.stringify(MC),'utf8')).then(()=>desk.fs.rename(MCFIL()+'.tmp',MCFIL())).then(()=>null,e=>{console.warn(e);return e});
 // Er Minecraft åpent, eller noe med Java, leses ingenting.
 const mcApent=()=>{const x=mcMitt();return cur?.n==='Minecraft'||spillApent(x)};
 const mcOkt=t=>store.sess.findLast(s=>s.n==='Minecraft'&&t>=s.s&&t<=s.e+GAP);
@@ -126,7 +126,7 @@ function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMi
 function mcKurve(x){
   const R=mcRaderne(),[navn,,,,ord]=MCTALL[mcGraf],vis=mcGraf==='r'?v=>mcKm(v*1e5):v=>nf(v),start=mandag(MC.t0),U=[];for(let u=start;u<=mandag(Date.now());u=pluss(u,7))U.push(u);const D=U.map(u=>add(R.filter(r=>mandag(r[0])===u).map(r=>r[3][mcGraf]||0))/(mcGraf==='r'?1e5:1)).slice(-26),V=U.slice(-26);
   const topp=`<div class="ss" role="group" aria-label="What the graph shows">${[['b','Blocks'],['m','Mobs'],['r','Distance'],['d','Deaths']].map(([k,n])=>`<button data-do="mcgraf" data-id="${k}" aria-pressed="${mcGraf===k}">${n}</button>`).join('')}</div>`;
-  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,naa:true,ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
+  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,naa:periodeGaatt('u'),ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
   return`<section>${hdr(navn,`Each week since you turned this on, ${fmt(MC.t0,{day:'numeric',month:'long'})}`,topp)}${inni}</section>`;
 }
 function mcTabell(){
@@ -166,15 +166,15 @@ async function mcFinn(hva){
 async function mcBruk(){
   const V=mcVelg;try{await desk.fs.writeFile('minecraft:',JSON.stringify([...V.paa]),'utf8')}catch(e){return say('Couldn’t save the folders: '+grunn(e))}if(!mcPaa&&MC.t0)MC.pause=true;mcPaa=true;MC.mapper=Object.fromEntries(V.L.filter(k=>V.paa.has(k.id)).map(k=>[k.id,k.n]));MC.borte=[];mcVelg=null;mcSkriv();draw();mcLes();
 }
-const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
+const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt ven" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
   const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;
-  if(slett&&st===store&&loaded){await mcTom();if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
+  let n='';if(slett&&st===store&&loaded){await mcTom().catch(e=>{n=grunn(e)});if(st!==store||!loaded)return;store.mcokt=undefined;await save()}draw();say(n?'Some of the numbers from your worlds weren’t deleted yet: '+n+' MAYA keeps trying while it is open.':slett?'The numbers from your worlds are deleted. Your worlds are not touched.':'MAYA no longer reads your worlds. What you have stays here.');
 }
-const mcTom=()=>{mcLaster=false;MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return mcSkriv()};
+const mcTom=()=>{mcLaster=false;MC={t:0,t0:0,mapper:{},borte:[],les:[],v:{}};mcVerden='';return slettFerdig(mcSkriv)};
 // Slett alt: også verdenene, og bryteren, så ingenting leses før det slås på igjen.
-const mcGlem=async()=>{if(!own)return;try{await desk.fs.writeFile('minecraft:','','utf8')}catch{}mcPaa=false;mcVelg=null;await mcTom()};
+const mcGlem=async()=>{if(!own)return;let feil=null;try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){feil=e}mcPaa=false;mcVelg=null;await mcTom();if(feil)throw feil};
 function mcMeny(id){
   const b=$(id)?.getBoundingClientRect();if(!b)return;const W=mcVerdenene().filter(w=>w.tall).sort((a,b)=>b.t-a.t);
   meny(id==='mcmeny'?['Show',['','All worlds',()=>DO.mcverden(''),{valgt:!mcVerden}],...W.slice(0,30).map(w=>['',w.n,()=>DO.mcverden(w.id),{valgt:mcVerden===w.id}])]:mcPaa?['Your worlds',['history','Read them now',()=>DO.mcles()],['folder','Choose folders',()=>mcFinn('finn')],null,['pause','Turn off',mcStoppe]]:['Your worlds',['play','Turn on again',()=>mcFinn('finn')],null,['trash-2','Delete the numbers',()=>DO.mcslett()]],b.right-230,b.bottom+4);

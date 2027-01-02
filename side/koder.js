@@ -1,0 +1,61 @@
+/* Codes under Play: kodene til gacha-spillene dine, ett spill om gangen (Mathias valgte A 1.1.2027, skisser/spillkoder-1). Settes inn foran start.js av build.py. */
+// Kodene er funnet av Grok (groknytt.js) og skrevet av andre, så de vises som tekst. MAYA løser aldri inn en kode: Redeem kopierer den og åpner siden til utgiveren, og du krysser av selv.
+// store.koder={id på koden: [når du krysset den av, koden, gaven, spillet, når den ble funnet, siste dag]}. Resten ligger her så den står under «Used and expired» også når Grok har tatt den bort.
+// Sidene til utgiverne ligger fast her og kommer aldri fra Grok. u er siden, k betyr at koden kan stå i lenken. s er stedet i spillet når det ikke finnes en side. Kilder: samordning/koder-sjekk.md, 1.1.2027.
+const KDRSTED={'Genshin Impact':{u:'https://genshin.hoyoverse.com/en/gift',k:1},'Honkai: Star Rail':{u:'https://hsr.hoyoverse.com/gift',k:1},'Zenless Zone Zero':{u:'https://zenless.hoyoverse.com/redemption',k:1},'Brown Dust 2':{u:'https://redeem.bd2.pmang.cloud/bd2/index.html?lang=en-EN'},'NIKKE':{u:'https://www.blablalink.com/cdk'},
+  'Neverness to Everness':{s:'Esc, ⋯, Redeem Code'},'Wuthering Waves':{s:'Settings, Other Settings, Redemption Code'},'Arknights: Endfield':{s:'Settings, Platform & Account, Exchange Code'},'StarSavior':{s:'Settings, Account Management, Enter Coupon'}};
+const KDRVIS=4,KDRNY=7*864e5,KDRBORTE=30*864e5,KDRKODE=/^[A-Za-z\d]{4,30}$/;
+let kdrFilt='',kdrBunn=false;const kdrMer=new Set,kdrSyn=new Set;
+const KDRHER=new Map(Object.entries(KDRSTED).map(([n,s])=>[likt(n),s])),kdrSted=n=>KDRHER.get(likt(gachaInfo(n)?.[0]||navnEkte(n)))||{},kdrSlutt=x=>x.bt||(x.b?+from(pluss(x.b,1)):0),kdrOver=x=>!!x.b&&kdrSlutt(x)<=Date.now(),kdrDager=x=>x.b?until(x.b):99;
+const KDRPROVE=()=>gqSpill().slice(0,2).flatMap((n,g)=>[['SAMPLECODE','60 Gems, 5,000 Gold',1,20],['ANOTHERONE','30 Gems',3,2],['THIRDSAMPLE','10,000 Gold, 3 Books',12,0]].map(([k,t,f,b])=>({i:`kode-prove${g}-${k}`,spill:n,k,n:t,t:Date.now()-f*864e5,b:b?key(dayAt(-b)):'',bt:0})));
+const kdrB=()=>loggObj(store.koder)?store.koder:{},kdrBrukt=i=>Number.isFinite(kdrB()[i]?.[0]);
+// Skriver Grok navnet på spillet på to måter, er koden likevel én. Den du har krysset av, går foran, så den aldri kommer tilbake som ny.
+const kdrEn=K=>{const M=new Map;for(const x of K){const k=x.k.toLowerCase(),f=M.get(k);if(!f||kdrBrukt(x.i)&&!kdrBrukt(f.i))M.set(k,x)}return[...M.values()]};
+// [spillet hos deg, kodene]. Et spill du ikke har, har skjult eller har tatt bort fra Gacha, er ikke med.
+function kdrAlle(){
+  const L=(demo?KDRPROVE():gnFunn('kode')).filter(x=>KDRKODE.test(x.k)),M=new Set(L.map(x=>x.i)),nå=Date.now();
+  for(const[i,r]of Object.entries(kdrB()))if(!M.has(i)&&Array.isArray(r)&&nå-r[0]<KDRBORTE&&KDRKODE.test(r[1])&&typeof r[2]==='string'&&typeof r[3]==='string'&&r[4]>0)L.push({i,k:r[1],n:r[2],spill:r[3],t:r[4],b:DATO.test(r[5])?r[5]:'',bt:0});
+  return gqOrden().map(n=>[n,kdrEn(L.filter(x=>gkfSamme(x.spill,n)))]).filter(([,K])=>K.length);
+}
+// De som snart går ut, står først, så de aldri ligger bak «Show more». Ellers de nyeste.
+const kdrSnart=x=>kdrDager(x)<4,kdrIgjen=K=>K.filter(x=>!kdrBrukt(x.i)&&!kdrOver(x)).sort((a,b)=>kdrSnart(b)-kdrSnart(a)||(kdrSnart(a)?kdrSlutt(a)-kdrSlutt(b):0)||b.t-a.t),kdrNy=x=>!demo&&Date.now()-x.t<KDRNY&&!gnErSett(x.i);
+const kdrDag=t=>fmt(t,{day:'numeric',month:'short'}),kdrFrist=x=>{const d=kdrDager(x);return!x.b?'':kdrOver(x)?`Ended ${kdrDag(from(x.b))}`:d<1?'Ends today':d===1?'Ends tomorrow':d<4?`Ends in ${d} days`:`Ends ${kdrDag(from(x.b))}`};
+function kdrRad(n,x,bunn){
+  const[a,...r]=x.n.split(/,\s+/),brukt=kdrBrukt(x.i),over=kdrOver(x),s=kdrSted(n);
+  return`<li class="kdrr${bunn?' kdrb':''}" data-kdr="${esc(x.i)}"${!bunn&&kdrNy(x)?' data-ny':''}>${over&&!brukt?'<span></span>':`<button class="kdrk" data-do="kdrbrukt" data-id="${esc(x.i)}" aria-pressed="${brukt}" aria-label="Used, ${esc(x.k)}">${ic('check')}</button>`}${bunn?ico(n):''}<span class="kdrn"><b>${esc(x.k)}</b>${!bunn&&kdrNy(x)?gkfPrikk('New'):''}</span><span class="kdrg"><b>${esc(a)}</b>${r.length?`<span class="m">${esc(r.join(', '))}</span>`:''}</span><span class="kdrd m">Found ${kdrDag(x.t)}${x.en?'<span>One source</span>':''}</span><span class="kdrs m${!over&&!brukt&&kdrSnart(x)?' snart':''}">${kdrFrist(x)}</span>${over?'<span></span>':`<button class="bt${s.u&&!brukt?' bk':''}" data-do="kdr${s.u?'apne':'kopi'}" data-id="${esc(x.i)}" aria-label="${s.u?'Redeem':'Copy'} ${esc(x.k)}">${s.u?'Redeem':'Copy'}</button>`}</li>`;
+}
+function kodeside(){
+  setTimeout(kdrPaaSkjermen,300);  const A=kdrAlle();if(!A.length)return['Codes','','',`<section>${tomSide('ticket','No codes right now','New ones for your gacha games show up here.')}</section>`];
+  if(kdrFilt&&!A.some(([n])=>n===kdrFilt))kdrFilt='';const V=A.filter(([n])=>!kdrFilt||n===kdrFilt),B=V.flatMap(([n,K])=>K.filter(x=>kdrBrukt(x.i)||kdrOver(x)).map(x=>[n,x])).sort(([,a],[,b])=>(kdrB()[b.i]?.[0]||kdrSlutt(b))-(kdrB()[a.i]?.[0]||kdrSlutt(a)));
+  const valg=A.length>1?`<div class="kdrf" role="group" aria-label="Game"><button data-do="kdrfilt" data-id="" aria-pressed="${!kdrFilt}">All</button>${A.map(([n])=>`<button data-do="kdrfilt" data-id="${esc(n)}" aria-pressed="${n===kdrFilt}">${ico(n)}<span>${esc(vis(n))}</span></button>`).join('')}</div>`:'';
+  const spill=V.map(([n,K])=>{const L=kdrIgjen(K),vis4=kdrFilt||kdrMer.has(n)?L:L.slice(0,KDRVIS),s=kdrSted(n);return`<section class="kdrspill"><header data-kdrg="h${esc(n)}">${ico(n)}<h2>${esc(vis(n))}</h2>${s.u?'':`<p class="m">In the game${s.s?`: ${esc(s.s)}`:''}</p>`}${L.length?`<button class="lnk kdralle" data-do="kdralle" data-id="${esc(n)}" aria-label="Mark all as used, ${esc(vis(n))}">Mark all as used</button>`:''}</header>${L.length?`<ul>${vis4.map(x=>kdrRad(n,x)).join('')}</ul>${L.length>vis4.length?`<button class="lnk kdrm" data-kdrg="m${esc(n)}" data-do="kdrmer" data-id="${esc(n)}">Show ${L.length-vis4.length} more</button>`:''}`:`<p class="m kdrt" data-kdrg="t${esc(n)}">No codes left</p>`}</section>`}).join('');
+  return['Codes','','',valg+spill+(B.length?`<section class="kdrspill"><button class="kdrv" data-kdrg="v" data-do="kdrbunn" aria-expanded="${kdrBunn}">Used and expired<span>${nf(B.length)}</span>${ic('chevron-down')}</button>${kdrBunn?`<ul>${B.map(([n,x])=>kdrRad(n,x,true)).join('')}</ul>`:''}</section>`:'')];
+}
+const kdrFinn=i=>{for(const[n,K]of kdrAlle()){const x=K.find(x=>x.i===i);if(x)return[n,x]}return null};
+// Merker kodene som brukt. Undo tar bare bort disse kryssene.
+function kdrMerk(X,t){
+  const nå=Date.now(),H=new Set(demo?[]:GN.map(x=>x.i)),G=Object.fromEntries(Object.entries(kdrB()).filter(([i,r])=>H.has(i)||nå-r?.[0]<KDRBORTE)),I=X.map(x=>x.i);for(const x of X)G[x.i]=[nå,x.k,x.n,x.spill,x.t,x.b||''];
+  store.koder=G;undone=()=>{kdrFjern(I);glBort()};save();say(t,true);
+}
+function kdrFjern(I){const G={...kdrB()};for(const i of I)delete G[i];if(Object.keys(G).length)store.koder=G;else delete store.koder}
+const kdrKopi=async(k,t)=>{try{await navigator.clipboard.writeText(k);say(t)}catch(e){say(`Couldn’t copy the code: ${grunn(e)}`)}};
+// En ny kode er sett når den har stått på skjermen og du går videre, som prisene på Wishlist.
+function kdrPaaSkjermen(){if(page!=='koder'||document.hidden||!document.hasFocus())return;for(const e of document.querySelectorAll('.kdrr[data-ny]')){const r=e.getBoundingClientRect();if(r.height&&r.top>=0&&r.bottom<=innerHeight)kdrSyn.add(e.dataset.kdr)}}
+document.addEventListener('scroll',kdrPaaSkjermen,{capture:true,passive:true});
+addEventListener('hashchange',()=>{if(location.hash!=='#koder'&&kdrSyn.size){for(const i of kdrSyn)gnSett(i);kdrSyn.clear()}});
+const KDRDO={
+  kdrfilt:n=>{kdrFilt=n||'';draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;glBort();draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;glBort();draw()},
+  kdralle:n=>{if(dobbelt())return;const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);glBort();draw()},
+  kdrbrukt:i=>{
+    // Det andre trykket i et dobbelttrykk, og et trykk mens raden er på vei bort, gjelder ikke.
+    if(dobbelt()||document.querySelector(`.kdrr[data-vekk][data-kdr="${CSS.escape(i)}"]`))return;
+    const f=kdrFinn(i);if(!f||venterPåFil())return;if(kdrBrukt(i)){const før=kdrB()[i];kdrFjern([i]);undone=()=>{store.koder={...kdrB(),[i]:før};glBort()};save();say(`${f[1].k} is not marked as used.`,true);glBort();return draw()}
+    const K=()=>[...document.querySelectorAll('.kdrr:not(.kdrb) .kdrk')],nr=K().findIndex(e=>e.dataset.id===i),r=K()[nr]?.closest('li'),fokus=K()[nr]===document.activeElement,ferdig=()=>{if(page!=='koder')return;glBort();draw();if(fokus)(K()[Math.min(nr,K().length-1)]||document.querySelector('.kdrv'))?.focus({preventScroll:true})};
+    kdrMerk([f[1]],`${f[1].k} is marked as used.`);if(!r||matchMedia('(prefers-reduced-motion:reduce)').matches)return ferdig();
+    r.querySelector('.kdrk').setAttribute('aria-pressed','true');r.dataset.vekk='';
+    // Raden toner ut, og så gjør de andre plass i den samme tegningen som henter fram den neste koden. Foldet den seg sammen først, gikk alt under opp og så ned igjen.
+    r.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:360,easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'}).finished.then(ferdig,()=>{});
+  },
+  kdrkopi:i=>{const f=kdrFinn(i);if(f)kdrKopi(f[1].k,`${f[1].k} is copied.`)},
+  kdrapne:i=>{const f=kdrFinn(i);if(!f)return;const s=kdrSted(f[0]),k=f[1].k;if(!s.u)return;kdrKopi(k,`${k} is copied.`);launch({n:`the code page for ${vis(f[0])}`,u:s.u+(s.k?'?code='+encodeURIComponent(k):'')})}
+};

@@ -19,10 +19,12 @@ function renskTorn(s){
 /* ---------- Regning ---------- */
 // Når en bar når x. Ingenting spørres for å vite det: Torn sier hvor mye som kommer, og hvor ofte.
 function tnNaar(b,x,t){const[c,,inn,hver,tikk]=b;if(c>=x)return t;if(!(inn>0&&hver>0))return Infinity;return t+((tikk||hver)+(Math.ceil((x-c)/inn)-1)*hver)*1e3}
+// En forbrytelse med ledige plasser kan ikke startes, selv om tiden Torn oppgir, er ute. Flere som blir med, flytter også tiden.
+const TNOCF=['Successful','Failure','Expired'];
 function tnEst(d,nå=Date.now()){
   const B={};for(const[k]of TNBAR){const b=d.b[k];if(!b){B[k]=null;continue}const[c,m,inn,hver,tikk]=b,g=(nå-d.t)/1e3-(tikk||hver),n=inn>0&&hver>0&&g>=0?1+Math.floor(g/hver):0;B[k]={c:c>=m?c:Math.min(m,c+n*inn),m,x:tnGrens(k,m),full:tnNaar(b,m,d.t)}}
   const r=d.r,an=r?r.igjen>0?d.t+r.igjen*1e3:0:0,flyr=an>nå,sted=!r||!r.til||r.til==='Torn'?'Torn':String(r.til).replace(/[<>&"]/g,''),C={};for(const k of['d','m','b'])C[k]=d.c?.[k]>0?Math.max(0,d.c[k]-Math.max(0,nå-d.t)/1e3):0;
-  const o=d.o||null;return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ocKlar:!!o&&o.klar>0&&o.klar*1e3<=nå&&!['Successful','Failure','Expired'].includes(o.s)};
+  const o=d.o||null,ledig=!o||TNOCF.includes(o.s)?0:(o.p||[]).filter(p=>!p.n).length||(o.s==='Recruiting'?1:0);return{B,an,flyr,sted,hjemme:!flyr&&sted==='Torn',C,harC:!!d.c,harR:!!r,o,ledig,ocKlar:!!o&&!ledig&&o.klar>0&&o.klar*1e3<=nå&&!TNOCF.includes(o.s)};
 }
 /* ---------- Beskjedene ---------- */
 // Er du borte, venter barene til du er hjemme, for der ute får du ikke brukt dem. Hvert varsel kommer én gang, og er klart igjen når tallet har vært under.
@@ -57,19 +59,23 @@ const tnVirker=()=>{if(store.torn?.sagt){delete store.torn.sagt;dirty=true}varse
 // Uten nett spørres det oftere enn når Torn selv ber om ro. Kommer nettet tilbake, spørres det med en gang.
 const tnPause=k=>['borte','pause','fengsel'].includes(k)?36e5:Math.min(k==='nett'?3e5:18e5,6e4*2**Math.min(tnTry,9));addEventListener('online',()=>{if(tnHar&&tnFeil==='nett'){tnNeste=0;tnTikk()}});
 // Hvert minutt når siden er åpen, ellers hvert femte. Er noe på vei til å bli klart, spørres det én gang til først, så du ikke får beskjed om energy du nettopp brukte.
+// Kommer du tilbake til MAYA etter å ha logget inn på Torn eller slått på nøkkelen igjen, spørres det med en gang, men høyst én gang i minuttet.
+let tnSpurt=0;addEventListener('focus',()=>{if(tnHar&&['borte','pause'].includes(tnFeil)&&!playing()&&Math.abs(Date.now()-tnSpurt)>=6e4){tnNeste=0;tnTikk()}});
 async function tnHent(){
-  if(tnHenter||!tnHar)return;tnHenter=true;const info=tnInfo; // er nøkkelen byttet eller fjernet imens, gjelder ikke svaret
+  if(tnHenter||!tnHar)return;tnHenter=true;tnSpurt=Date.now();const info=tnInfo; // er nøkkelen byttet eller fjernet imens, gjelder ikke svaret
   try{const d=JSON.parse(await desk.fs.readFile('torn:','utf8'));if(!tnHar||info!==tnInfo)return;tnD=d;tnGml=false;sistGjem('torn',d);tnSist=Date.now();tnFeil='';tnTry=0;tnNeste=0;tnVirker();tnTilTall(d);tnSjekk(tnEst(d));
     if(Array.isArray(d.v)&&d.v.join()!==(tnInfo.v||[]).join()){const v=await desk.fs.readFile('torninfo:','utf8').catch(()=>'');if(v&&info===tnInfo)tnInfo=JSON.parse(v)}}
   catch(e){const k=tnKode(e);if(info!==tnInfo)return;if(k==='spill')tnNeste=Date.now()+3e4;else if(k!=='vent'){tnFeil=k;tnTry++;tnNeste=Date.now()+tnPause(k);if(k==='nokkel'||k==='nivaa')tnMistet(k);else if(k==='mangler'){tnHar=false;tnBort()}}}
-  finally{tnHenter=false;tegnTopptall()}if(page==='torn')soft();
+  finally{tnHenter=false;tegnTopptall()}tnTegn();
 }
 function tnTikk(){
   if(!TNKLAR||demo||!own||!loaded)return;if(Math.abs(tnNeste-Date.now())>37e5)tnNeste=0;if(tnHar===null){if(tnLeser||Date.now()<tnNeste)return;tnLeser=true;desk.fs.readFile('torninfo:','utf8').then(v=>{if(tnHar!==null)return;const I=v?JSON.parse(v):{};tnHar=!!v;if(!v)tnBort();tnFeil='';tnTry=0;tnInfo=I;if(tnHar)tnHent()}).catch(e=>{if(tnHar!==null)return;tnFeil=tnKode(e);if(tnFeil==='laast'){tnTry++;tnNeste=Date.now()+tnPause('nett')}else tnHar=false}).finally(()=>{tnLeser=false;if(page==='torn'||page==='innstillinger'||tnHar)draw()});return}
   if(!tnHar)return;if(page==='torn'&&tnD)tnGraf();const nå=Date.now(),alder=tnD&&!tnGml?Math.abs(nå-tnSist):Infinity;if(playing()){if(tnD&&!tnGml)tnSjekk(tnEst(tnD));return}
-  if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else if(page==='torn')soft();
+  if(nå>=tnNeste&&(alder>=(page==='torn'&&!roBorte()?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else tnTegn();
 }
-setInterval(tnTikk,1e4);
+// Mens du skriver i søket, tegnes siden ikke på nytt, for da lukkes forslagene. Står markøren der mens du er i et annet vindu, som etter et søk med Enter, skal tallene likevel følge med.
+const tnTegn=()=>{if(page!=='torn'||roBorte())return;if(document.activeElement?.id==='tnsok'&&!document.hasFocus())medBuf(()=>tegnAlt(true));else soft()};
+setInterval(tnTikk,1e4);roNaar(tnTikk);
 const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=false;tnInfo={};tnBort();tnG={};tnVarer=null;tnFeil='';tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();varselBorte(i=>i.startsWith('torn-'))};
 /* ---------- Koble til ---------- */
 function tnSkjema(){
@@ -112,7 +118,7 @@ function tnTid(E,nå){
   if(E.flyr)inn('Flight','map-pin','bl',E.an,E.sted==='Torn'?'Home':`Lands in ${tnI(E.sted)}`);
   for(const[k,n,i,h]of TNBAR){const b=E.B[k];if(b&&b.c<b.m)inn(n,i,h,b.full,H&&b.full<H?`Full, ${dur(Math.max(1,(H-b.full)/6e4))} before you can be home`:'Full')}
   for(const[k,n]of[['d','Drug cooldown'],['b','Booster cooldown'],['m','Medical cooldown']])if(E.C[k]>0)inn(n,'timer','tu',nå+E.C[k]*1e3,'Over');
-  const o=E.o;if(o&&o.klar&&!E.ocKlar)inn('Organized crime','swords','li',o.klar*1e3,H&&o.klar*1e3<H?'Ready before you can be home':'Ready');
+  const o=E.o;if(o&&o.klar&&!E.ocKlar&&!E.ledig)inn('Organized crime','swords','li',o.klar*1e3,H&&o.klar*1e3<H?'Ready before you can be home':'Ready');
   const f=tnD.f,brukt=f?[f.e?'energy':'',f.n?'nerve':''].filter(Boolean):[],igjen=f?[f.e?'':'energy',f.n?'':'nerve'].filter(Boolean):[];if(brukt.length)inn('Refills','undo-2','ga',(Math.floor(nå/864e5)+1)*864e5,`New ${brukt.join(' and ')} refill`);
   R.sort((a,b)=>a[3]-b[3]);const x=t=>(t-nå)/(T*36e3),steg=T/6,A=[],d=new Date(nå);d.setMinutes(0,0,0);for(let t=+d+36e5;t<slutt;t+=36e5)if(new Date(t).getHours()%steg===0&&x(t)>5&&x(t)<98)A.push(t);
   const linjer=A.map(t=>`<i style="left:${x(t)}%"></i>`).join(''),under=[E.ocKlar?'Your organized crime is ready now':'',igjen.length?`You still have today’s ${igjen.join(' and ')} refill`:'',uten.length?`Later: ${uten.join(', ')}`:''].filter(Boolean);
@@ -121,20 +127,23 @@ function tnTid(E,nå){
 /* ---------- Grafene ---------- */
 // tnG[dager]={t, d: [[dagen, {networth, strength …}]], feil}. Hentes bare når siden er åpen, og ligger i minnet. Programmet husker punktene i sin egen fil, så hvert punkt hentes én gang.
 // tnGP er periodene der vi har sett etter punktene fra sist. Til det er gjort, står plassen til grafen tom i stedet for at det blinker «Getting …».
-let tnG={},tnGH=false;const tnGP=new Set, tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
+// tnGV er perioden som ble tegnet sist. Den blir stående til den nye er hentet, så siden ikke blir kortere og knappene ikke flytter seg under musa.
+let tnG={},tnGH=false,tnGV=0;const tnGP=new Set, tnDager=()=>[90,365].includes(tnS().dager)?tnS().dager:30,tnVilGraf=()=>['nw','bs','ws'].some(tnPan);
 async function tnGraf(){
-  const k=tnDager(),g=tnG[k];if(tnGH||!tnHar||tnFeil||!tnInfo.h||!tnVilGraf()||playing()||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;const gang=tnInfo;
-  // Punktene fra sist vises med en gang, mens dagens hentes.
-  if(!g)try{const d=JSON.parse(await desk.fs.readFile(`torngraf:${k}|lager`,'utf8'));if(gang===tnInfo&&Array.isArray(d)&&d.length>1){tnG[k]={t:0,d};if(page==='torn')soft()}}catch{}finally{if(!tnGP.has(k)){tnGP.add(k);if(!tnG[k]&&page==='torn')soft()}}
+  const k=tnDager(),gang=tnInfo;if(!tnHar||!tnInfo.h||!tnVilGraf()||playing())return;
+  // Punktene fra sist vises med en gang, også uten nett og mens en annen periode hentes.
+  if(!tnG[k]&&!tnGP.has(k)){try{const d=JSON.parse(await desk.fs.readFile(`torngraf:${k}|lager`,'utf8'));if(gang===tnInfo&&!tnG[k]&&Array.isArray(d)&&d.length>1)tnG[k]={t:0,d}}catch{}tnGP.add(k);if(page==='torn')soft();if(gang!==tnInfo||!tnHar||k!==tnDager()||playing())return}
+  const g=tnG[k];if(tnGH||tnFeil||g&&Math.abs(Date.now()-g.t)<(g.feil?6e5:216e5))return;tnGH=true;
   try{const d=JSON.parse(await desk.fs.readFile('torngraf:'+k,'utf8'));if(gang===tnInfo)tnG[k]={t:Date.now(),d:Array.isArray(d)?d:[]}}catch(e){if(gang===tnInfo){const f=tnKode(e);tnG[k]={t:Date.now(),d:tnG[k]?.d||[],feil:f,nr:tnNr(e)};if(f==='nokkel')tnMistet(f)}}finally{tnGH=false}if(page==='torn')soft();
 }
 function tnGrafPanel(tittel,S,naa,penger){
-  const P=(tnG[tnDager()]?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
-  let g=`<p class="m tnn">${tnG[tnDager()]?.feil?(TNFEIL[tnG[tnDager()].feil]||TNFEIL.svar)+(tnG[tnDager()].nr?` Error ${tnG[tnDager()].nr}.`:''):tnG[tnDager()]?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
-  if(!tnG[tnDager()]&&!tnGP.has(tnDager())&&!playing())g='<div class="tng"></div><div class="tngx m"><span>&nbsp;</span></div>';
-  if(P.length>1){const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120;
-    g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to today">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>Today</span></div>`}
-  return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
+  const k=tnDager(),G=tnG[k]||!tnFeil&&tnG[tnGV]||undefined,venter=!G&&!tnFeil&&!playing(),P=(G?.d||[]).filter(([,v])=>S.every(s=>Number.isFinite(v[s[0]]))),pre=penger?'$':'',sum=v=>add(S.map(s=>v[s[0]])),n=naa??(P.length?sum(P.at(-1)[1]):null),f=P.length>1?(naa??sum(P.at(-1)[1]))-sum(P[0][1]):0;
+  let g=`<p class="m tnn">${G?.feil?(TNFEIL[G.feil]||TNFEIL.svar)+(G.nr?` Error ${G.nr}.`:''):!G&&tnFeil?TNFEIL[tnFeil]||TNFEIL.svar:G?'Torn has no history for this yet.':'Getting the graph from Torn…'}</p>`;
+  // Mens den første grafen hentes, holdes plassen dens av, også for tallet over.
+  if(venter||!G&&!tnGP.has(k)&&!playing())g=`<div class="tng m tnn">${tnGP.has(k)?'Getting the graph from Torn…':''}</div><div class="tngx m"><span>&nbsp;</span></div>`;
+  if(P.length>1){if(tnG[k])tnGV=k;const V=P.flatMap(([,v])=>S.map(s=>v[s[0]])),a=Math.min(...V),b=Math.max(...V),m=(b-a||Math.abs(b)||1)*.12,x=t=>(t-P[0][0])/(P.at(-1)[0]-P[0][0])*400,y=v=>120-(v-a+m)/(b-a+2*m)*120,nå=Date.now()-P.at(-1)[0]<1296e5?'Today':fmt(P.at(-1)[0],SH);
+    g=`<svg class="tng" viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="${tittel} from ${fmt(P[0][0],SH)} to ${nå==='Today'?'today':nå}">${S.map(([k,,h],i)=>{const d=P.map(([t,v])=>`${x(t).toFixed(1)},${y(v[k]).toFixed(1)}`).join(' L');return`${S.length===1?`<path class="flate" d="M${d} L400,120 L0,120Z"/>`:''}<path class="${h}" d="M${d}"/>`}).join('')}</svg><div class="tngx m"><span>${fmt(P[0][0],SH)}</span><span>${fmt((P[0][0]+P.at(-1)[0])/2,SH)}</span><span>${nå}</span></div>`}
+  return`<div>${hdr(tittel,'')}<div class="tngt"><strong>${n===null?venter?'&nbsp;':'':pre+tnK(n)}</strong>${P.length>1?`<span class="${f>=0?'opp':'ned'}">${f>=0?'+':'−'}${pre}${tnK(Math.abs(f))}</span>`:''}</div>${g}${S.length>1?`<div class="tngl">${S.map(([,n,h,v])=>`<div class="${h}"><span><i></i>${n}</span><b>${tnK(v)}</b></div>`).join('')}</div>`:''}</div>`;
 }
 const tnGrafer=()=>{const D=tnD,s=(L,V)=>L.map((x,i)=>[...x,V[i]]),ut=[];
   if(tnPan('nw'))ut.push(tnGrafPanel('Networth',[['networth','Networth','bl']],null,true));
@@ -144,7 +153,7 @@ let tnAlle=false;
 // Bare den du er med i nå. De andre som er med, ligger bak en knapp.
 function tnOC(E,nå){
   const o=E.o;if(!o)return`<div>${hdr('Organized crime','')}<p class="m tnn">You haven’t joined one.</p></div>`;const du=(o.p||[]).find(p=>p.du),R=[['Your role',du?esc(du.r):''],['Your chance',du?du.k+'%':''],['Item',o.mangler?'<span class="tno">You are missing it</span>':du?.ting?'You have it':'']].filter(r=>r[1]);
-  return`<div>${hdr('Organized crime','')}<div class="tngt"><strong>${esc(o.n)}</strong></div><p class="m">${E.ocKlar?'Ready now':o.klar?`Ready ${o.klar*1e3-nå<864e5?'at ':''}${tnOm(o.klar*1e3,nå)}`:esc(o.s)}</p><div class="tnoc">${R.map(([a,v])=>`<div><span class="m">${a}</span><b>${v}</b></div>`).join('')}${tnAlle?o.p.filter(p=>!p.du).map(p=>`<div><span class="m el">${esc(p.r)}</span><span class="el">${p.n?`${esc(p.n)}, ${p.k}%`:'Open'}</span></div>`).join(''):''}</div>${(o.p||[]).length>1?`<button class="bt" data-do="tnalle" aria-expanded="${tnAlle}">${tnAlle?'Hide the others':'Who else is in it'}</button>`:''}</div>`;
+  return`<div>${hdr('Organized crime','')}<div class="tngt"><strong>${esc(o.n)}</strong></div><p class="m">${E.ocKlar?'Ready now':E.ledig?`Waiting for ${E.ledig} more ${E.ledig>1?'people':'person'}`:o.klar*1e3>nå?`Ready ${o.klar*1e3-nå<864e5?'at ':''}${tnOm(o.klar*1e3,nå)}`:esc(o.s)}</p><div class="tnoc">${R.map(([a,v])=>`<div><span class="m">${a}</span><b>${v}</b></div>`).join('')}${tnAlle?o.p.filter(p=>!p.du).map(p=>`<div><span class="m el">${esc(p.r)}</span><span class="el">${p.n?`${esc(p.n)}, ${p.k}%`:'Open'}</span></div>`).join(''):''}</div>${(o.p||[]).length>1?`<button class="bt" data-do="tnalle" aria-expanded="${tnAlle}">${tnAlle?'Hide the others':'Who else is in it'}</button>`:''}</div>`;
 }
 /* ---------- Knappene og søket ---------- */
 // Adressene åpnes i nettleseren. MAYA henter ingenting fra noen av dem. Torn selv tillater bare lenker til forsiden.
@@ -164,9 +173,12 @@ function tnEndre(){
 const TESTAT=[['Online','Online now'],['Idle','Idle'],['Offline','Offline'],['','Any status']],TEORD=[['-effective_price','Highest price first'],['effective_price','Lowest price first'],['-owner__vote_score','Best rating first'],['owner__vote_score','Lowest rating first']];
 let tnSok='',tnVarer=null;const tnStat=()=>tnS().status??'Online',tnOrd=()=>tnS().orden||TEORD[0][0],tnAdr=v=>'https://tornexchange.com/listings?'+new URLSearchParams({model_name_contains:v,order_by:tnOrd(),status:tnStat()});
 // «Stingray plushies» finnes ikke hos dem, men «Stingray Plushie» gjør det. Med varelisten rettes navnet, uten den bare flertallet av plushie og flower.
-function tnVare(t){t=t.trim().replace(/\s+/g,' ').slice(0,60);const L=tnVarer||[],finn=x=>L.find(n=>n.toLowerCase()===x.toLowerCase())||(L.some(n=>n.toLowerCase().includes(x.toLowerCase()))?x:'');return finn(t)||finn(t.replace(/s$/i,''))||t.replace(/\b(plushie|flower)s$/i,'$1')}
-const tnSelg=()=>`<section class="tnse"><h2 id="tnsh">Sell an item</h2><form id="tnsf" role="search" aria-labelledby="tnsh"><input class="in" id="tnsok" list="tnvl" autocomplete="off" maxlength="60" required placeholder="Item, for example Stingray Plushie" aria-label="Item" value="${esc(tnSok)}"><datalist id="tnvl">${(tnVarer||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${sel('tnstat',tnStat(),TESTAT,'Buyers who are')}${sel('tnord',tnOrd(),TEORD,'Sort by')}<button class="bt bk">${ic('arrow-up-right')}Find buyers</button></form>${tnS().sok?.length?`<div class="tnsi"><span class="m">Recent</span>${tnS().sok.map((v,i)=>`<button class="bt" data-do="tnigjensok" data-id="${i}"><span class="el">${esc(v)}</span></button>`).join('')}</div>`:''}<p class="m">Opens Torn Exchange in your browser, with buyers for the item.</p></section>`;
-const tnFinn=t=>{const v=tnVare(t);if(!v)return;launch({n:'Torn Exchange',u:tnAdr(v)});tnSok='';tnSett('sok',[v,...(tnS().sok||[]).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,6))};
+function tnVare(t){t=t.trim().replace(/\s+/g,' ').slice(0,60);const L=tnVarer||[],finn=x=>L.find(n=>n.toLowerCase()===x.toLowerCase())||(L.some(n=>n.toLowerCase().includes(x.toLowerCase()))?x:'');const v=finn(t)||finn(t.replace(/s$/i,''));if(v)return v;
+  // En skrivefeil: er én vare nærmere enn alle andre, er det den. Er flere like nær, må du velge selv.
+  const g=x=>{const q=x.toLowerCase(),f=q.length<5?0:q.length<8?1:2;let b=f+1,N=[];if(f)for(const n of L){const d=Math.max(skrivefeil(q,n.toLowerCase()),Math.abs(n.length-q.length)>f?99:0);if(d<b){b=d;N=[n]}else if(d===b&&d<=f)N.push(n)}return N},N=g(t),M=N.length?N:g(t.replace(/s$/i,''));
+  return M.length>1?M:M[0]||t.replace(/\b(plushie|flower)s$/i,'$1')}
+const tnSelg=()=>`<section class="tnse"><h2 id="tnsh">Sell an item</h2><form id="tnsf" role="search" aria-labelledby="tnsh"><input class="in" id="tnsok" list="tnvl" autocomplete="off" maxlength="60" required placeholder="Item, for example Stingray Plushie" aria-label="Item" value="${esc(tnSok)}"><datalist id="tnvl">${(tnVarer||[]).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${sel('tnstat',tnStat(),TESTAT,'Buyers who are')}${sel('tnord',tnOrd(),TEORD,'Sort by')}<button class="bt bk" title="Opens Torn Exchange in your browser">${ic('arrow-up-right')}Find buyers</button></form>${tnS().sok?.length?`<div class="tnsi"><span class="m">Recent</span>${tnS().sok.map((v,i)=>`<button class="bt" data-do="tnigjensok" data-id="${i}"><span class="el">${esc(v)}</span></button>`).join('')}</div>`:''}</section>`;
+const tnFinn=t=>{const v=tnVare(t);if(!v)return;if(Array.isArray(v)){say(`Did you mean ${v.slice(0,3).join(' or ')}?`);return}launch({n:'Torn Exchange',u:tnAdr(v)});tnSok='';tnSett('sok',[v,...(tnS().sok||[]).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,6))};
 // Navnene på varene kommer fra Torns eget API, når nøkkelen gir dem. De hentes først når du går inn i feltet.
 const tnHentVarer=async()=>{if(tnVarer||!tnInfo.i||playing())return;tnVarer=[];try{const L=JSON.parse(await desk.fs.readFile('tornvarer:','utf8'));tnVarer=L.filter(x=>typeof x==='string');const d=$('tnvl');if(d)d.innerHTML=tnVarer.map(n=>`<option value="${esc(n)}">`).join('')}catch{tnVarer=null}};
 document.addEventListener('focusin',e=>{if(e.target.id==='tnsok')tnHentVarer()});document.addEventListener('input',e=>{if(e.target.id==='tnsok')tnSok=e.target.value});document.addEventListener('submit',e=>{if(e.target.id==='tnsf'){e.preventDefault();tnFinn($('tnsok').value)}});
@@ -180,10 +192,10 @@ function tnSide(){
   const S=[...(D.p?[['Money on you','$'+nf(D.p.w)],['Points',nf(D.p.p)]]:[]),...(D.lv?[['Level',nf(D.lv)]]:[]),...(typeof D.me==='number'?[['Merits',`${nf(D.me)} to use`]]:[]),...(D.r?[[E.flyr?`Travel, lands at ${klok(E.an)}`:'Travel',E.flyr?`${E.sted==='Torn'?'Home':`To ${tnI(E.sted)}`}, ${dur(Math.max(1,(E.an-nå)/6e4))}`:H,!E.hjemme]]:[])];
   if(!tnG[tnDager()])queueMicrotask(tnGraf);
   const G=tnGrafer(),nederst=[...G,...(tnPan('oc')?[tnOC(E,nå)]:[])],valg=G.length?`<section class="tngv">${hdr('Over time','',`<div class="ss" role="group" aria-label="How far back">${[[30,'30 days'],[90,'90 days'],[365,'1 year']].map(([d,n])=>`<button data-do="tndager" data-id="${d}" aria-pressed="${d===tnDager()}">${n}</button>`).join('')}</div>`)}</section>`:'';
-  return['Torn','',`<button class="bt" data-do="tnpaneler">${ic('layout-grid')}Panels</button>`+inn,`${gammel?`<p class="tngml" role="status">${ic(tnFeil?'triangle-alert':'clock')}<span>${gammel}</span></p>`:''}<div class="tnbr">${barer}</div>${S.length?`<div class="tnst">${S.map(([a,b,x])=>`<div${x?' class="paa"':''}><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}${tnKnapper()}${tnSelg()}${!E.hjemme&&tnPan('reise')?tnReise(E,nå):''}${tnPan('tid')?tnTid(E,nå):''}${valg}${nederst.length?`<div class="tnpg">${nederst.join('')}</div>`:''}`];
+  return['Torn','',`<button class="bt" data-do="tnpaneler">${ic('layout-grid')}Panels</button>`+inn,`${gammel?`<p class="tngml" role="status">${ic(tnFeil?'triangle-alert':'clock')}<span>${gammel}</span>${tnFeil&&!playing()?'<button class="bt" data-do="tnigjen">Try again</button>':''}</p>`:''}<div class="tnbr">${barer}</div>${S.length?`<div class="tnst">${S.map(([a,b,x])=>`<div${x?' class="paa"':''}><span class="m">${a}</span><b>${b}</b></div>`).join('')}</div>`:''}${tnKnapper()}${tnSelg()}${!E.hjemme&&tnPan('reise')?tnReise(E,nå):''}${tnPan('tid')?tnTid(E,nå):''}${valg}${nederst.length?`<div class="tnpg">${nederst.join('')}</div>`:''}`];
 }
 const tnSett=(k,v)=>{if(venterPåFil())return;store.torn={...tnS(),[k]:v};if(loaded)save();draw()};
-const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn notifications':'Games');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
+const TNDO={tnvelg:()=>{vLukk();velgDel(tnHar?'Torn notifications':'Games');if(page==='innstillinger')draw();else location.hash='innstillinger'},tnkoble:tnSkjema,tnapne:()=>launch({n:'Torn',u:'https://www.torn.com/'}),tnlenke:i=>{const l=tnLenker()[i];if(l)launch({n:l[0],u:l[1]})},tnendre:tnEndre,tnigjensok:i=>{const v=tnS().sok?.[i];if(v)tnFinn(v)},tnigjen:()=>{if(Math.abs(Date.now()-tnSpurt)<6e4)return say('MAYA just asked Torn. Try again in a minute.');tnNeste=0;tnFeil='';draw();tnHent()},tnside:()=>{location.hash='torn'},tnbjelle:()=>{vApen='v';tegnVarsler()},tnpaneler:tnPaneler,tnalle:()=>{tnAlle=!tnAlle;draw()},tntimer:h=>tnSett('timer',+h),tndager:d=>{tnSett('dager',+d);tnGraf()},
   tnglem:async()=>{try{await tnGlem();save();draw();say('The key is removed from this PC. Delete it on Torn too if you don’t need it.')}catch(e){say('Couldn’t remove the key: '+grunn(e))}}};
 document.addEventListener('change',e=>{
   const i=e.target.id||'',q=/^tnp-(\w+)$/.exec(i);if(q)return tnSett('pan',{...tnS().pan,[q[1]]:e.target.checked});

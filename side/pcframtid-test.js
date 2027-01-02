@@ -7,7 +7,7 @@ function lag(){
   const store={apps:{A:{},B:{}},days:{[i]:{a:{A:30},t:{A:{10:30}}},[f]:{a:{A:60,B:12},t:{A:{10:60},B:{12:12}}}},sess:[{n:'A',s:tid+60000,e:tid+6e5}]};
   const før=JSON.stringify(store),h={store,Date:class extends Date{static now(){return tid}},from,key,dayAt:j=>new Date(+from(key(tid))-j*864e5),
     catOf:()=> 'Spill',HIDE:'skjult',add:L=>L.reduce((x,y)=>x+y,0),skjulteNavn:()=>new Set,likt:String,
-    pB:()=>0,len:()=>1,skift:()=>0,pcKol:['alt','sist'],pcSort:{k:'tid'},rank:M=>[...M],pcForslag:()=> 'Spill',group:()=>new Map([['A',30]])};
+    pB:()=>0,len:()=>1,skift:()=>0,pcDagK:()=>-1,age:()=>0,pcKol:['alt','sist'],pcSort:{k:'tid'},rank:M=>[...M],pcForslag:()=> 'Spill',group:()=>new Map([['A',30]])};
   const kode=kal.slice(kal.indexOf('let pkU='),kal.indexOf('// Alle byttene'))+
     liste.slice(liste.indexOf('function pcTall'),liste.indexOf('const pcVerdi'))+liste.match(/function pcNye\(\)\{[\s\S]*?\n\}/)[0]+
     dogn.slice(dogn.indexOf('function pdKlokke'),dogn.indexOf('function pdStart'));

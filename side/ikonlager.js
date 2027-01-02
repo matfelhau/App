@@ -8,7 +8,8 @@ function ikSkriv(){ikVent=0;try{localStorage.setItem(IKL,JSON.stringify({v:1,L:i
 // Ikonene fra databasen, lest inn før siden tegnes første gang. Det som ligger i localStorage, er nyest og vinner.
 function ikInn(L){if(!Array.isArray(L)){if(ikLes().size)bilIkoner(9e3);return}const M=ikLes(),N=[...M];M.clear();for(const r of L)if(typeof r?.[0]==='string'&&typeof r[1]==='string'&&(!r[1]||IKBILDE.test(r[1])))M.set(r[0],r[1]);for(const[k,u]of N){M.delete(k);M.set(k,u)}}
 function ikTom(){clearTimeout(ikVent);ikVent=0;ikLager=new Map}
-const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=setTimeout(ikSkriv,3e3)},ikTegn=()=>{clearTimeout(ico.t);ico.t=setTimeout(()=>{medBuf(ikPaaPlass);soft()},150)};
+// Egen klokke: ico.t sier at siden må tegnes på nytt (tegning.js), og det trengs ikke for et ikon som settes rett inn.
+let ikT=0;const ikGjem=(k,u)=>{const M=ikLes();M.delete(k);M.set(k,u);if(!ikVent)ikVent=setTimeout(ikSkriv,3e3)},ikTegn=()=>{clearTimeout(ikT);ikT=setTimeout(()=>{medBuf(ikPaaPlass);soft()},150)};
 // Siden tegnes ikke på nytt mens en liste er åpen. Da byttes de tomme flatene ut der de står, ellers ble de stående tomme til listen ble lukket.
 function ikPaaPlass(){for(const e of document.querySelectorAll('.app.ikvent[data-spill],.app.ikvent[data-prog]')){const c=[...e.classList].filter(k=>k!=='app'&&k!=='ikvent').join(' '),h=e.dataset.spill!==undefined?spillIko(medNavn(e.dataset.spill),c):ico(e.dataset.prog,c);if(!/ ikvent /.test(h))e.outerHTML=h}}
 // Svaret for en kilde: bildet, '' når den ikke har noe, og null mens den spørres for første gang. nett er kilder på nettet, som aldri spørres mens du spiller.

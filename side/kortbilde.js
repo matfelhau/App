@@ -29,7 +29,7 @@ function kbTegn(){
   if(fokus)e.querySelector(`[data-id="${CSS.escape(fokus)}"]`)?.focus({preventScroll:true});
 }
 function kbVindu(){
-  $('dlg').innerHTML='<div class="f kbd"><h2>Cards without a picture</h2><div id="kbv"></div><div class="end"><button type="button" class="bt" data-do="close">Close</button></div></div>';kbTegn();if(!$('dlg').open)$('dlg').showModal();$('dlg').addEventListener('close',()=>{kbStans=true;draw()},{once:true});
+  $('dlg').innerHTML='<div class="f kbd"><h2>Cards without a picture</h2><div id="kbv"></div>'+kryss+'</div>';kbTegn();if(!$('dlg').open)$('dlg').showModal();$('dlg').addEventListener('close',()=>{kbStans=true;draw()},{once:true});
 }
 // Glemmer det som ikke ble funnet, og prøver hvert spill på nytt, ett om gangen. Stopper når et spill er foran.
 async function kbFinn(){

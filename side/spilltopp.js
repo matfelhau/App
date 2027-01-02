@@ -11,13 +11,13 @@ function sgLinjeTip(x){
 }
 // Spilles det nå, står Play ikke her.
 function sgTopp(x){
-  const b=spillBilde(x),knapp=!sgDato&&!kjorer(x)&&(x.v||x.s!=='ikke')?spillKnapp(x,true):'';
+  const b=spillBilde(x),knapp=sgPlay(x);
   return`<section class="hs"><div class="he hxf${b?'':' ik'}${b&&!egetBilde(x)&&hoyoId(x)?' hxh':''}${butikkBilde(x)&&!egetBilde(x)?' hxtopp':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${b?`<span class="bi" data-pic="${esc(x.id)}"></span>`:ikonBak(x)+storIko(x)}<i class="hxl"></i><div class="hxr">${knapp}${sgDato?'':sttKnapp(x,'gl2 stor')+`<button class="bt gl2 ikon stor hxm" data-do="sgmer" id="sgmer" aria-haspopup="menu" aria-label="More" title="More">${ic('ellipsis')}</button>`}<p class="el"${sgLinjeTip(x)}>${sgLinje(x)}</p></div></div></section>`;
 }
 // Alt annet du kan gjøre med spillet.
 function sgMerMeny(){
   const x=medNavn(sideNavn),p=sgPass(x),L=sgInfo(sgHvem()).lenker||[],etter=f=>()=>setTimeout(f);
-  sgMeny('sgmer',[...(sgIkkeFerdig(x)?[['check','Finish',()=>DO.ferdig(x.n)]]:[]),...(sgErSpill(x)?[['list',iKo(x)>=0?'In your queue':'Add to queue',etter(()=>DO.sgko())]]:[]),
+  sgMeny('sgmer',[...(sgIkkeFerdig(x)?[['check','Finish',()=>DO.ferdig(x.n)]]:[]),...(sgErSpill(x)?[['list',iKo(x)<0?'Add to queue':iLater(x)?'In Later':'In your queue',etter(()=>DO.sgko())]]:[]),
     ...(p?[['ticket','Battle pass level',()=>DO.pniva(p.id),{h:nf(p.L.at(-1)[1])}]]:[]),...(own?[['image',egetBilde(x)?'Change picture':'Choose picture',etter(sgVelgBilde)]]:[]),...(own||sgErSpill(x)?[null]:[]),
     ...L.map(l=>[/^http/i.test(l.u)?'globe':'folder',l.n,()=>launch(l)]),['plus','Add a link',()=>sgLenke()]]);
 }
