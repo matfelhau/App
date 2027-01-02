@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:47:03Z",
+ "updated": "2027-01-02T12:47:20Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "0.216.0 is out. 0.217.0 is packed and waiting for its Windows tests",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Rehearsing a newer engine for MAYA",
-   "version": "0.217.0",
+   "status": "working",
+   "doing": "Getting 0.218.0 ready and testing an engine update",
+   "updated": "2027-01-02T12:47:19Z",
    "log": [
+    [
+     "waiting",
+     "0.216.0 is out. 0.217.0 is packed and waiting for its Windows tests",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Getting 0.217.0 ready",
@@ -55,11 +58,6 @@
      "waiting",
      "Gathering the next update this afternoon",
      "2027-01-02T07:29:46Z"
-    ],
-    [
-     "idle",
-     "0.215.0 is out",
-     "2027-01-02T06:53:51Z"
     ]
    ]
   },
