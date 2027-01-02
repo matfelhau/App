@@ -73,7 +73,7 @@ function ukeside(){
   const topp=['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
   const B=ukBygd(uke,k0,k1),N=ukeNytt(uke,k1,nå,S);
-  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+`<section>${ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første]),nå)}</section>`+(B&&N?`<div class="ukto">${B}${N}</div>`:B+N)+(nå&&(upHar(uke)||avHar(uke))?upPlan(uke):'')];
+  const TL=ukeTall(uke,k0,k1,nå,S);return[...topp,kpi(TL).replace('"kp"',TL.length===3?'"kp uktre"':'"kp"')+`<section>${ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første]),nå)}</section>`+(B&&N?`<div class="ukto">${B}${N}</div>`:B+N)+(nå&&(upHar(uke)||avHar(uke))?upPlan(uke):'')];
 }
 // Boksen med øktene kommer og går som de andre boksene ved en knapp, fra siden av søylen den hører til.
 function ukPanel(tegn){
