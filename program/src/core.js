@@ -509,9 +509,10 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const filerTilUtklipp=F=>new Promise((ja,nei)=>{
     const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command','$ErrorActionPreference="Stop";$b=[Convert]::FromBase64String([Console]::In.ReadToEnd().Trim());$f=[string[]]@(([Text.Encoding]::UTF8.GetString($b)|ConvertFrom-Json)|ForEach-Object{[string]$_});for($i=0;;$i++){try{Set-Clipboard -LiteralPath $f;break}catch{if($i -ge 9){throw};Start-Sleep -Milliseconds 300}}'],{windowsHide:true,stdio:['pipe','ignore','ignore']});
     const t=setTimeout(()=>{p.kill();nei(Error('EIO: clipboard'))},2e4);p.on('error',nei);p.on('exit',k=>(clearTimeout(t),k)?nei(Error('EIO: clipboard')):ja(true));p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(JSON.stringify(F),'utf8').toString('base64'))});
+  const bildeTilUtklipp=f=>{const i=nativeImage.createFromPath(f);return i.isEmpty()?null:clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>true)};
   // Ett bilde kopieres som bilde, flere som filer.
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
-    if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
+    if(L.length===1||!win32){const b=bildeTilUtklipp(L[0].p);if(b)return b.then(ja,nei);if(!win32)throw Error('EINVAL: picture')}
     filerTilUtklipp(L.map(x=>x.p)).then(ja,nei)});
   const stortbilde=async id=>{const x=BI.get(id);if(!x)return'';if((await fs.promises.stat(x.p)).size>6e7)return'';return`data:image/${/png$/i.test(x.p)?'png':/webp$/i.test(x.p)?'webp':'jpeg'};base64,`+(await fs.promises.readFile(x.p)).toString('base64')};
   // Windows kan gi det nye navnet sammen med det gamle bildet. Derfor leses bildet fire ganger de første to sekundene av en sang, og sendes bare når det er et annet.
@@ -1093,7 +1094,7 @@ while($true){
   const skriv=async(f,d)=>{const h=await fs.promises.open(f,'w');try{await h.writeFile(d);await h.sync()}finally{await h.close()}};
   // Opptaket ligger i sin egen fil. Går den ikke å laste, er bare opptaket borte, og alt annet virker som før.
   let opptak=null;try{const m={exports:{}};new Function('module','require','process',bundle.files['opptak.js'])(m,require,process);
-    opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),bilder:()=>dev?path.join(HOME,'Pictures'):app.getPath('pictures'),nedlastinger:ned,kopier:f=>win32?filerTilUtklipp([f]):Promise.reject(Error('EINVAL: clipboard')),papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
+    opptak=m.exports({fs,path,spawn,crypto:require('crypto'),DIR,HOME,win32,fetch:u=>net.fetch(u,{redirect:'follow',credentials:'omit'}),kode:bundle.files['opptak.cs'],videoer:()=>dev?path.join(HOME,'Videos'):app.getPath('videos'),bilder:()=>dev?path.join(HOME,'Pictures'):app.getPath('pictures'),nedlastinger:ned,kopier:f=>win32?filerTilUtklipp([f]):Promise.reject(Error('EINVAL: clipboard')),kopierBilde:async f=>{if(!await bildeTilUtklipp(f))throw Error('EINVAL: picture')},papirkurv:f=>shell.trashItem(f),vis:f=>shell.showItemInFolder(f),apne:f=>shell.openPath(f),pip:()=>shell.beep(),si:t=>side('opptak',t),taster:()=>tastReg(),...(dev?global.__opptak||{}:{})})}catch(e){console.error('opptak',e)}
   powerMonitor.on('suspend',()=>opptak?.sovner());
   const lesOpptak=p=>{const i=p.indexOf(':')+1,f=p.startsWith('opptak')&&opptak?.LES[p.slice(0,i)];return f&&(()=>f(p.slice(i)))};
   // Skrive og svare på AI-siden. Også i sin egen fil, av samme grunn.

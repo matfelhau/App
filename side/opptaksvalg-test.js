@@ -22,9 +22,9 @@ const lag=new Function('store',`
   return {
     flytt(g,n){oqBytt(store,g,n);if(!store.apps[n])store.apps[n]=store.apps[g];delete store.apps[g]},valgt:()=>V.spill,
     bytt(n,v){settType(n,'Annet');pcNavnSett(n,v);settType(n,'Spill')},
-    sett(n,value){endre({target:{id:'oqp-'+n,value}})},
+    sett(n,value){oqPValg(n,value)},
     ute(n,ut=true){oqPUte(n,ut);return store.opptak.ute},egenFor(n,sek,kval){if(sek!==undefined)endre({target:{id:'oqps-'+n,value:sek}});if(kval!==undefined)endre({target:{id:'oqpk-'+n,value:kval}});return[sekFor({n}),kvalFor({n})]},V:()=>V,
-    meny(n){oqPer();return dokument['oqp-'+n].v},
+    meny(n){oqPer();return/data-id="(\\w+)\\|[^"]*" aria-pressed="true"/.exec(oqRad(n))[1]},
     maal(n,exe){navn=n;oqMaal({k:'t',n:exe});return [melding.n,modus(melding)]}
   }
 `);
