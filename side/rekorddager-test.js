@@ -5,7 +5,7 @@ const s=les('overtall'),start=les('start');
 let tid=+new Date('2026-12-31T23:59:59');
 class Klokke extends Date{constructor(...p){super(...(p.length?p:[tid]))}static now(){return tid}}
 const prøve=new Function('Date',`
-let store,ntPaa=0,bibBuf=null,pcPaa=false;const p2=x=>String(x).padStart(2,'0'),HIDE='Skjult',pcMed=()=>true,catOf=n=>store.apps[n]?.c||'Annet';
+let store,bibBuf=null,pcPaa=false;const p2=x=>String(x).padStart(2,'0'),HIDE='Skjult',pcMed=()=>true,catOf=n=>store.apps[n]?.c||'Annet';
 ${start.slice(start.indexOf('const dayAt='),start.indexOf('const PER='))}
 ${rad('regning','const med=')}
 ${rad('regning','const mins=')}

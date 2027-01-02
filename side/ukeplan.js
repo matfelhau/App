@@ -32,14 +32,12 @@ function upPutt(k,n,fra=''){
 }
 function upTa(k,n){const x=medNavn(n);upGjor(()=>planBort(k,n),`${visX(x)} is off ${dagNavn(k)}.`)}
 const upTidVelg=(k,n,m)=>upGjor(()=>planSettTid(k,n,m),`${medNavn(n).n}, ${m?dur(m):'no limit'} ${/^to/.test(dagNavn(k))?dagNavn(k):'on '+dagNavn(k)}.`);
-// Den samme ukedagen de neste åtte ukene, der det er plass.
-function upHver(k,n){const x=medNavn(n),m=planTid(k,n);upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(let i=1;i<8;i++){const q=pluss(k,7*i);if(!planEr(q,x)&&planPutt(q,n)&&m)planSettTid(q,n,m)}return tilFør({spilldag:g,spilltid:t})},`${visX(x)} is planned every ${fmt(from(k),{weekday:'long'})} for eight weeks.`)}
 function upSom(u){upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k of upDager(u))for(const n of planSynlig(pluss(k,-7)))if(k>=key(Date.now())&&planPutt(k,n)){const m=planTid(pluss(k,-7),n);if(m)planSettTid(k,n,m)}return tilFør({spilldag:g,spilltid:t})},'The plan from the week before is here too.')}
 /* ---------- Menyene ---------- */
 const upSted=(k,n)=>{const e=[...document.querySelectorAll('.upd [data-do=upmeny]')].find(b=>b.dataset.id===k+'|'+n)?.getBoundingClientRect();return e?[e.left,e.bottom+4]:[200,200]};
 function upMeny(id){
   const i=id.indexOf('|'),k=id.slice(0,i),n=id.slice(i+1),x=medNavn(n),[a,b]=upSted(k,n),idag=key(Date.now()),m=planTid(k,n),slutt=pluss(mandag(Date.now()),13),fram=Array.from({length:14},(_,i)=>key(dayAt(-i))).filter(q=>q<=slutt&&q!==k&&!planEr(q,x)&&planPaa(q).length<DAGMAKS),inst=x.s!=='ok'&&steamId(x);
-  meny([...(k<idag?[]:[['clock','Change how long',()=>meny(['How long?',...UPTID.map(t=>['',dur(t),()=>upTidVelg(k,n,t),{valgt:t===m}]),['','No limit',()=>upTidVelg(k,n,0),{valgt:!m}]],a,b),{h:m?dur(m):'No limit'}],['arrow-right','Move to another day',()=>meny(fram.map(q=>['',q===idag?'Today':fmt(from(q),{weekday:'long',day:'numeric',month:'long'}),()=>upPutt(q,n,k)]),a,b)],['copy',`Every ${fmt(from(k),{weekday:'long'})}`,()=>upHver(k,n)]]),['arrow-up-right','Open its page',()=>{location.hash=sideAdr(sideFor(x))}],...(inst?[['download','Install'+(x.gb?`, ${nf(Math.round(x.gb))} GB`:''),()=>DO.installer(x.id)]]:[]),null,['x','Take it out of the plan',()=>upTa(k,n)]],a,b);
+  meny([...(k<idag?[]:[['clock','Change how long',()=>meny(['How long?',...UPTID.map(t=>['',dur(t),()=>upTidVelg(k,n,t),{valgt:t===m}]),['','No limit',()=>upTidVelg(k,n,0),{valgt:!m}]],a,b),{h:m?dur(m):'No limit'}],['arrow-right','Move to another day',()=>meny(fram.map(q=>['',q===idag?'Today':fmt(from(q),{weekday:'long',day:'numeric',month:'long'}),()=>upPutt(q,n,k)]),a,b)],['repeat',`Every ${fuUkedag(store.fastuke?.[fuFinn(k,x)]?.d??from(k).getDay())}`,()=>{const r=fuBytt(k,n);if(r){draw();fuSi(r)}},{valgt:!!fuFinn(k,x)}]]),['arrow-up-right','Open its page',()=>{location.hash=sideAdr(sideFor(x))}],...(inst?[['download','Install'+(x.gb?`, ${nf(Math.round(x.gb))} GB`:''),()=>DO.installer(x.id)]]:[]),null,['x','Take it out of the plan',()=>upTa(k,n)]],a,b);
 }
 function upPluss(k){
   const e=document.querySelector(`.upd [data-do=uppluss][data-id="${k}"]`)?.getBoundingClientRect(),L=planSpill().filter(x=>!planEr(k,x));

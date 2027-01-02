@@ -12,6 +12,7 @@ const aapne=async p=>{await p.evaluate(()=>{INNE('DO').news()});await p.vent(900
 {const p=await apne(data({}),{w:1300});await sett(p);await aapne(p);const K=await kort(p);
  ok('de du sa ja til, i rekkefølgen fra nyhetene, og det som kom ut her',K.map(x=>x.n).join('|')===['Pictures on your <b>milestones</b>','A day is easier to read','Arrow keys in Search','A clip','See who you have','A page that is gone','Out with this one'].join('|'),K);
  ok('stedene',K.map(x=>x.til).join('|')==='samlekort/milepaeler|okter/vaner/An ordinary day|søk|clips|spill||innstillinger',K.map(x=>x.til));
+ {const Q=await p.e("JSON.stringify(djRens([['Settings, Data','hjem'],['Ask Maya','hjem'],['Voice commands',''],['Søket øverst','spill'],['Library, siden for et spill','okter'],['Notifications','hjem']].map(([side,til],i)=>({id:'q'+i,n:'N',side,til,v:''}))).map(x=>[x.side,djSted(x)].join('>')))").then(JSON.parse);ok('uten en side: søket eller Settings, og aldri et sted på norsk',Q.join('|')==='Settings, Data>innstillinger|Ask Maya>søk|Voice commands>søk|>spill|>okter|Notifications>',Q)}
  ok('bildene, og like høye kort uten',K.map(x=>+x.b).join('')==='1000111'&&new Set(K.map(x=>x.bh)).size===1,K);
  ok('spør ikke om bilder som ikke finnes',await p.evaluate(()=>!__les.includes('dinejabilde:te-sok')));
  ok('antallet',(await p.locator('.djv h3').first().textContent())==='You said yes to these 7');
