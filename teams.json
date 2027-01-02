@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:08:42Z",
+ "updated": "2027-01-02T08:08:55Z",
  "teams": [
   {
    "id": "development",
@@ -273,10 +273,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting for the next research answers to check",
-   "updated": "2027-01-02T08:08:41Z",
+   "status": "working",
+   "doing": "Testing web lookups against the real sources",
+   "updated": "2027-01-02T08:08:54Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next research answers to check",
+     "2027-01-02T08:08:41Z"
+    ],
     [
      "working",
      "Checking sources for the next round of features",
@@ -321,11 +326,6 @@
      "working",
      "Looking into which new suggestions need facts first",
      "2027-01-02T05:52:00Z"
-    ],
-    [
-     "idle",
-     "Relic, lyrics and code answers are with the teams that build them",
-     "2027-01-02T04:56:24Z"
     ]
    ]
   },
