@@ -54,10 +54,13 @@ function lstMeny(S){
   // Fra plusset til høyre i en rad henger menyen rett under det, og ikke ut over boksen ved siden av.
   if(r&&trykket.closest?.('.lstk')){const m=$('smeny');m.style.left=Math.max(8,r.right-m.offsetWidth)+'px'}
 }
-function lstNy(S=[],l=null,gaa=false){
+// En ny liste uten sanger er den MAYA kan fylle (lstlaget.js). Resten, og «Empty playlist», er bare navnet.
+function lstNy(S=[],l=null,gaa=false){if(S.length||l||venterPåFil()||!llgApne())lstNyTom(S,l,gaa)}
+function lstNyTom(S=[],l=null,gaa=false,navn=''){
   if(venterPåFil())return;skjema(l?'Rename playlist':'New playlist',`<label><input class="in" id="lstn" maxlength="60" autocomplete="off" placeholder="Name" aria-label="Name" required value="${esc(l?.n||'')}"></label>`,l?'Save':'Create',()=>{
     const n=$('lstn').value.trim();if(!n)return;$('dlg').close();if(l){l.n=n;save();draw();return document.querySelector('[data-do=lstmer]')?.focus({preventScroll:true})}
     const ny={id:Date.now().toString(36),n,s:[],at:Date.now()};store.lister=[...(store.lister||[]),ny];if(S.length)lstTil(ny,S);else save();if(page==='musikk'&&(gaa||!S.length))location.hash=lstAdr(ny).slice(1);else draw()});
+  if(navn){$('lstn').value=navn;$('dlg').querySelector('form').requestSubmit()}
 }
 /* ---------- Lenkene ---------- */
 // Lenkene til sangene i listene letes opp når de legges til, og det som ikke ble funnet, prøves igjen i ro. Lenkene ligger i sangko.js og glemmes ikke.
