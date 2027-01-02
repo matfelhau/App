@@ -21,9 +21,10 @@ module.exports=d=>{
 
   /* ---------- Fra navn til lenke ---------- */
   // Husk={nøkkel: {i:[id, …], d: når, m: hvor grundig det ble lett, n: ganger uten treff, eg: 1 når du limte inn lenken selv}}. En lenke glemmes aldri. En tom liste betyr at sangen ikke fantes noe sted, og da letes det igjen etter én dag, så to, så fire. Ligger sammen med artistbildene og slettes med dem.
-  let runde=0,Husk=null,neste=0,kø=Promise.resolve();
-  const husk=()=>{if(!Husk){try{Husk=JSON.parse(fs.readFileSync(FIL(),'utf8'))}catch{}if(!Husk||typeof Husk!=='object'||Array.isArray(Husk))Husk={}}return Husk};
-  const lagre=()=>{try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
+  let runde=0,Husk=null,laast=0,neste=0,kø=Promise.resolve();
+  // Er filen låst av et annet program, sier laast når det ble prøvd. Da leses den på nytt før noe lagres, så lenkene i den ikke blir skrevet over.
+  const husk=()=>{const n=Date.now();if(!Husk||laast&&Math.abs(n-laast)>=1e3)hentHusk(n);return Husk},hentHusk=n=>{let t='',o;try{t=fs.readFileSync(FIL(),'utf8');laast=0}catch(e){laast=e.code==='ENOENT'?0:n||1}try{o=JSON.parse(t)}catch{}Husk||={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in o)if(!Object.hasOwn(Husk,k))Husk[k]=o[k]};
+  const lagre=()=>{if(laast)hentHusk(Date.now());if(laast)return;try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
   // Et tomt svar fra før 0.142.0 teller ikke, for da ble det lett med feil navn. Trykker du på sangen, letes det på nytt etter noen minutter.
   // m:1 kunne gi treff på deler av et artistnavn. Sjekk disse lenkene igjen, men behold det du limte inn selv.
   const GRUNDIG=2,kjent=(s,trykk=false)=>{if(s.id)return[s.id];const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length&&(x.eg||x.m!==1)||x.m===GRUNDIG&&x.d<=Date.now()&&Date.now()-x.d<(trykk?6e5:Math.min(MND,2**((x.n||1)-1)*864e5)))?x.i:null};
@@ -310,7 +311,7 @@ module.exports=d=>{
     // Navnene er borte når musikkhistorikken slettes.
     glem:()=>{
       // Oppslag kan vente i kø, på neste tillatte forespørsel eller på svar.
-      runde++;clearTimeout(roligT);roligN=0;Husk={};Vent=[];Lister=[];Uten=new Set;Kjente=[];navnH='';clearTimeout(navnT);
+      runde++;clearTimeout(roligT);roligN=0;Husk={};laast=0;Vent=[];Lister=[];Uten=new Set;Kjente=[];navnH='';clearTimeout(navnT);
       if(K)slutt('stoppet');
       status={s:''}
     }};
