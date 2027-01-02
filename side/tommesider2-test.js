@@ -7,7 +7,7 @@ const klikk=async(p,s)=>{await p.evaluate(s=>document.querySelector(s).click(),s
 {const p=await apne(data({[dag(0)]:{Editor:30}},{apps:{Editor:{c:'Annet'}},utf:{r:[],av:[],v:1},hyller:[{id:'a1',n:'Tom',s:[]}]}),'oversikt');
  await til(p);await tom(p,'ingen spill','No games found yet','Add a game');ok('Add a game står ett sted',await p.locator('#view [data-do=bmangler]').count()===1);
  await p.gå('hylle/a1');await tom(p,'tom hylle','Nothing here yet');ok('tom hylle uten tall og graf',!await p.locator('#view .hstop,#view .hsg').count()&&await p.locator('#head [data-do=hyendre]').count()===1);
- await p.gå('hylle/borte');await tom(p,'borte hylle','This shelf is gone','Back to Games');
+ await p.gå('hylle/borte');await tom(p,'borte hylle','This shelf is gone','Back to Library');
  await p.gå('events');await tom(p,'events','No gacha games yet');
  await p.gå('gacha');await tom(p,'gacha','No gacha games yet','Choose games');
  await p.gå('wishlist');await tom(p,'onskeliste','No games yet',await p.locator('#view [data-do=olnsteam]').count()?'Get your Steam wishlist':'');

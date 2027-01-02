@@ -14,25 +14,29 @@ function renskPlan(s){
 const koBytt=()=>`<section class="okv2"><div class="ss" role="group" aria-label="View">${[['liste','List'],['kal','Calendar'],...(stPaa()||koVis==='live'?[['live','Live']]:[])].map(([k,n])=>`<button data-do="kovis" data-id="${k}" aria-pressed="${koVis===k}">${n}</button>`).join('')}</div></section>`;
 const kalVises=k=>!(store.kalskjul||[]).includes(k);
 // Det som skjer på hver dag. Bare det som er kjent: slipp med eksakt dag, siste dag for gratisspill og battle pass, og nye kort.
+const kalSlipp=()=>(store.slipp||[]).filter(x=>!skjultNavnX(x));
 function kalHendelser(fra,til){
   const H=new Map,inn=(d,x)=>{if(d>=fra&&d<=til)H.set(d,[...(H.get(d)||[]),x])};
-  if(kalVises('slipp'))for(const x of store.slipp||[])if(x.d.length===10)inn(x.d,{k:'s',t:x.n,u:erUte(x)?'Came out':'Comes out',l:`${x.n} ${erUte(x)?'came out':'comes out'}`,n:x.n,x});
-  if(kalVises('gratis'))for(const x of demo?GRATISPROVE():GRATIS||[])if(x.d&&!gratisNei(x))inn(x.d,{k:'g',t:`Last day: ${x.n}`,u:`Last day on ${x.b}`,l:`Last day to get ${x.n} for free on ${x.b}`,n:x.n});
+  if(kalVises('slipp'))for(const x of kalSlipp())if(x.d.length===10)inn(x.d,{k:'s',t:x.n,u:erUte(x)?'Came out':'Comes out',l:`${x.n} ${erUte(x)?'came out':'comes out'}`,n:x.n,x});
+  if(kalVises('gratis'))for(const x of demo?GRATISPROVE():GRATIS||[])if(x.d&&!gratisNei(x)&&!skjultNavnX(x))inn(x.d,{k:'g',t:`Last day: ${x.n}`,u:`Last day on ${x.b}`,l:`Last day to get ${x.n} for free on ${x.b}`,n:x.n});
   if(kalVises('kort')){
-    for(const p of passer())inn(p.slutt,{k:'k',t:`${vis(p.n)} pass ends`,l:`The battle pass in ${vis(p.n)}${p.s?`, ${p.s},`:''} ends`,n:p.n});
+    for(const p of passer())if(!skjultSpill(p.n))inn(p.slutt,{k:'k',t:`${vis(p.n)} pass ends`,l:`The battle pass in ${vis(p.n)}${p.s?`, ${p.s},`:''} ends`,n:p.n});
     for(let ym=fra.slice(0,7);ym<=til.slice(0,7);ym=mNeste(ym)){if(ym>=MND0)inn(ym+'-01',{k:'k',t:`${mNavn(ym)} card`,l:`A new month card: ${mRegel(ym)[0].toLowerCase()}`});if(ym.endsWith('-01')&&+ym.slice(0,4)>=2027)inn(ym+'-01',{k:'k',t:`${ym.slice(0,4)} cards`,l:`A new series of cards for ${ym.slice(0,4)}`})}
   }
   if(kalVises('plan')){const s=kalSkjult();for(const k in store.spilldag||{})for(const n of planSynlig(k,s))inn(k,{k:'p',t:vis(n),n})}
   return H;
 }
+// Dagen du velger, kan ha færre eller flere rader under seg, og Plan legger en rad over dagene. Da glir det under på plass i stedet for å hoppe.
+const kalGli=(tegn=draw)=>glFold(tegn,{sek:'#view>section',rad:'.kru',panel:'.kalpr'});
 const kalMnd=()=>{const n=new Date;return new Date(n.getFullYear(),n.getMonth()+kalSteg,1)};
 function kalSide(){
+  // Overskriften har plass til den lengste måneden. Ellers flytter pilene seg for hvert trykk, og Today havner under musa.
   const M=kalMnd(),ym=key(M).slice(0,7),før=(M.getDay()+6)%7,ant=new Date(M.getFullYear(),M.getMonth()+1,0).getDate(),uker=Math.ceil((før+ant)/7),D=Array.from({length:uker*7},(_,i)=>key(new Date(M.getFullYear(),M.getMonth(),1-før+i))),idag=key(Date.now()),H=kalHendelser(D[0],D.at(-1)),tid=kalVises('tid'),vanlig=store.kalvanlig&&kanVanlig(),sq=kalSokt(),ST=new Set(sq?kalTreff().map(t=>t.k):[]);
-  if(!D.includes(kalDag))kalDag=D.includes(idag)?idag:ym+'-01';const sum=k=>k>idag?0:mins(-until(k),'c:Spill');
-  const ute=(store.slipp||[]).filter(x=>x.d.length!==10&&kalVises('slipp')).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1]));
-  return`<section>${`<div class="t kato"><div class="kan"><h2 aria-live="polite">${fmt(M,{month:'long',year:'numeric'})}</h2><button class="bt ikon liten" data-do="kalsteg" data-id="-1" aria-label="Month before" title="Month before">${ic('chevron-left')}</button><button class="bt ikon liten" data-do="kalsteg" data-id="1" aria-label="Next month" title="Next month">${ic('chevron-right')}</button>${kalSteg?'<button class="bt liten" data-do="kalidag">Today</button>':''}</div><div class="ctl">${kalSokFelt()}<button class="bt" data-do="kalplan" aria-pressed="${kalPlan}">Plan</button></div></div>`}${kalMaaneder()}${planRad()}
-<div class="kru ${sq?'soker':''}" role="group" aria-label="Days">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="m" aria-hidden="true">${d}</span>`).join('')}${D.map(k=>{const E=(H.get(k)||[]).toSorted((a,b)=>(b.k==='s')-(a.k==='s')),m=tid?sum(k):0,vl=vanlig&&k>idag?kalVanlig(k):0;return`<button data-do="kaldag" data-id="${k}" class="${k.slice(0,7)===ym?'':'ute'} ${k===idag?'idag':''} ${sq&&ST.has(k)?'treff':''}" aria-pressed="${k===kalDag}" aria-label="${esc([fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),...E.map(e=>e.k==='p'?e.t+' planned':e.t),m>=1?dur(m)+' played':vl>=1?dur(vl)+' usual':''].filter(Boolean).join(', '))}"><span>${k===idag?'Today':+k.slice(8)}</span>${E.slice(0,2).map(e=>{if(e.k!=='p')return`<em class="kh-${e.k}">${esc(e.k==='g'?e.n:e.t)}${e.u?`<i>${e.u}</i>`:''}</em>`;const x=medNavn(e.n);return`<em class="kh-p ${k<idag&&planSpilt(k,x)<1?'ikke':''}" ${k>=idag?`draggable="true" data-kpl="${esc(x.m||x.n)}" data-fra="${k}"`:''}>${spillIko(x)}<b class="el">${esc(visX(x))}</b></em>`}).join('')}${E.length>2?`<small>+${E.length-2}</small>`:''}${m>=1?`<u>${dur(m)}</u>`:vl>=1?`<u class="m">${dur(vl)} usual</u>`:''}</button>`}).join('')}</div></section>
-<section class="kad">${kalRad(kalDag,H.get(kalDag)||[],sum(kalDag),idag)}</section>${planListe(kalDag,idag)?`<section class="kpr4">${planListe(kalDag,idag)}</section>`:''}${ute.length?`<section>${hdr('No day yet','Games you follow, without an exact date')}<div class="kliste">${ute.map(x=>`<button class="krad" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}"><span><b class="el">${esc(visX(x))}</b><span class="m el">${esc(slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div></section>`:''}`;
+  if(!D.includes(kalDag))kalDag=D.includes(idag)?idag:ym+'-01';kalMinn();const sum=k=>k>idag?0:mins(-until(k),'c:Spill');
+  const ute=kalSlipp().filter(x=>x.d.length!==10&&kalVises('slipp')).sort((a,b)=>rekke(spenn(a.d)?.[1],spenn(b.d)?.[1]));
+  return`<section>${`<div class="t kato"><div class="kan"><h2 aria-live="polite" style="min-width:7.8em">${fmt(M,{month:'long',year:'numeric'})}</h2><button class="bt ikon liten" data-do="kalsteg" data-id="-1" aria-label="Month before" title="Month before">${ic('chevron-left')}</button><button class="bt ikon liten" data-do="kalsteg" data-id="1" aria-label="Next month" title="Next month">${ic('chevron-right')}</button>${kalSteg?'<button class="bt liten" data-do="kalidag">Today</button>':''}</div><div class="ctl">${kalSokFelt()}<button class="bt" data-do="kalplan" aria-pressed="${kalPlan}">Plan</button></div></div>`}${kalMaaneder()}${planRad()}
+<div class="kru ${sq?'soker':''}" role="group" aria-label="Days">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<span class="m" aria-hidden="true">${d}</span>`).join('')}${D.map(k=>{const E=(H.get(k)||[]).toSorted((a,b)=>(b.k==='s')-(a.k==='s')),m=tid?sum(k):0,vl=vanlig&&k>idag?kalVanlig(k):0;return`<button data-do="kaldag" data-id="${k}" class="${k.slice(0,7)===ym?'':'ute'} ${k===idag?'idag':''} ${sq&&ST.has(k)?'treff':''} ${E.length>1?'kdto':''}" aria-pressed="${k===kalDag}" aria-label="${esc([fmt(from(k),{weekday:'long',day:'numeric',month:'long'}),...E.map(e=>e.k==='p'?e.t+' planned':e.t),m>=1?dur(m)+' played':vl>=1?dur(vl)+' usual':''].filter(Boolean).join(', '))}"><span>${k===idag?'Today':+k.slice(8)}</span>${E.slice(0,2).map(e=>{if(e.k!=='p')return`<em class="kh-${e.k}">${esc(e.k==='g'?e.n:e.t)}${e.u?`<i>${e.u}</i>`:''}</em>`;const x=medNavn(e.n);return`<em class="kh-p ${k<idag&&planSpilt(k,x)<1?'ikke':''}" ${k>=idag?`draggable="true" data-kpl="${esc(x.m||x.n)}" data-fra="${k}"`:''}>${spillIko(x)}<b class="el">${esc(visX(x))}</b></em>`}).join('')}${E.length>2?`<small>+${E.length-2}</small>`:''}${m>=1?`<u>${dur(m)}</u>`:vl>=1?`<u class="m">${dur(vl)} usual</u>`:''}</button>`}).join('')}</div></section>
+<section class="kad">${kalRad(kalDag,H.get(kalDag)||[],sum(kalDag),idag)}</section>${planListe(kalDag,idag)?`<section class="kpr4">${planListe(kalDag,idag)}</section>`:''}${ute.length?`<section id="kalute">${hdr('No day yet','Games you follow, without an exact date')}<div class="kliste">${ute.map(x=>`<button class="krad" data-do="slippside" data-slipp="${esc(x.id)}" data-id="${esc(x.id)}"><span><b class="el">${esc(visX(x))}</b><span class="m el">${esc(slippUnder(x))}</span></span><b class="${x.d?'':'m'}">${esc(slippTekst(x.d))}</b></button>`).join('')}</div></section>`:''}`;
 }
 // Raden om dagen du har valgt: det du spilte, eller det som skjer.
 function kalRad(k,E,m,idag){
@@ -48,7 +52,7 @@ const slippMnd=(x,y)=>{if(x.d.length<7||x.d.slice(0,4)!==String(y))return 0;cons
 function planen(y){
   const nei=(store.plannei?.[y]||[]).map(likt),P=Array(13).fill(null),brukt=new Set,ta=(m,n,h,mer)=>{const x=medNavn(n);P[m]={n,x,h,...mer};navnene(x).forEach(k=>brukt.add(k))},fri=x=>!navnene(x).some(k=>brukt.has(k)||nei.includes(k)),nå=new Date,min=y===nå.getFullYear()?nå.getMonth()+1:1;
   for(const v of planValgte(y))ta(v.m,v.n,'valgt',{i:v.i,l:v.l,fra:v.fra});
-  for(const x of [...(store.slipp||[])].sort((a,b)=>rekke(a.d,b.d))){const m=slippMnd(x,y);if(m&&!P[m]&&fri(medNavn(x.n)))ta(m,x.n,'slipp')}
+  for(const x of kalSlipp().sort((a,b)=>rekke(a.d,b.d))){const m=slippMnd(x,y);if(m&&!P[m]&&fri(medNavn(x.n)))ta(m,x.n,'slipp')}
   // Forslagene er fra køen, høyst tre, og aldri et spill som er ferdig.
   const F=new Set((store.fullfort||[]).flatMap(f=>navnene(medNavn(f.n)))),S=skjulteNavn();let k=0;for(const n of store.ko||[]){if(k===3)break;const x=medNavn(n);if(!fri(x)||navnene(x).some(q=>F.has(q)||S.has(q)))continue;const m=P.findIndex((p,i)=>i>=min&&!p);if(m<0)break;ta(m,n,'forslag');k++}
   return P;
@@ -86,6 +90,20 @@ function planVelg(m){
 document.addEventListener('change',e=>{const k=e.target.dataset?.kalv;if(!k)return;if(venterPåFil())return draw();if(k==='vanlig'){store.kalvanlig=e.target.checked||undefined;if(loaded)save();draw();return document.querySelector('[data-kalv=vanlig]')?.focus()}const S=new Set(store.kalskjul||[]);e.target.checked?S.delete(k):S.add(k);store.kalskjul=[...S];if(loaded)save();draw();document.querySelector(`[data-kalv="${k}"]`)?.focus()});
 document.addEventListener('keydown',e=>{
   const b=e.target.closest?.('[data-do=kaldag]'),d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!b||!d)return;e.preventDefault();const f=from(b.dataset.id);f.setDate(f.getDate()+d);kalDag=key(f);const n=new Date;kalSteg=(f.getFullYear()-n.getFullYear())*12+f.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${kalDag}"]`)?.focus()});
-const KALDO={kovis:k=>{koVis=k;uvHusk(k);kalNullstill();draw()},kalsteg:d=>{kalSteg+= +d;kalDag='';draw()},kalidag:()=>{kalSteg=0;kalDag='';draw()},kaldag:k=>{if(kalPlan&&kalTatt)return planGjor(k,kalTatt);kalDag=k;draw()},kalokt:k=>UDO.ukokt(k),planvelg:m=>planVelg(+m),
+// Page Up og Page Down bytter måned. Står du på en dag, blir du stående på den samme dagen. I et felt, et vindu eller en meny gjør tastene som ellers.
+document.addEventListener('keydown',e=>{
+  const d={PageUp:-1,PageDown:1}[e.key],K=document.querySelector('#view .kru'),t=e.target;if(!d||!K||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||t!==document.body&&!t.closest('#main')||t.closest('input,select,textarea,#dlg,#smeny,.ksl')||document.querySelector('dialog[open]'))return;
+  e.preventDefault();const k=t.closest('[data-do=kaldag]')?.dataset.id;if(!k)return KALDO.kalsteg(d);
+  const f=from(k),s=new Date(f.getFullYear(),f.getMonth()+d+1,0),n=new Date;kalDag=key(new Date(s.getFullYear(),s.getMonth(),Math.min(f.getDate(),s.getDate())));kalSteg=(s.getFullYear()-n.getFullYear())*12+s.getMonth()-n.getMonth();draw();document.querySelector(`[data-do=kaldag][data-id="${kalDag}"]`)?.focus({preventScroll:true})});
+// Raden om dagen står under måneden. Siden rulles så langt ned at raden synes, og ikke lenger enn at dagen du trykket på fortsatt står der, når det er plass til begge.
+function kalFram(){
+  const m=$('main'),k=document.querySelector('.kad'),c=document.querySelector('.kru [aria-pressed=true]');if(!k||!c)return;const M=m.getBoundingClientRect(),R=k.getBoundingClientRect(),L=document.querySelector('.kpr4')?.getBoundingClientRect(),må=R.bottom-M.top-m.clientHeight+8,ned=Math.min(R.top-M.top-8,Math.max(må,Math.min((L||R).bottom-M.top-m.clientHeight+8,c.getBoundingClientRect().top-M.top-8)));
+  if(ned>0)m.scrollTo({top:m.scrollTop+ned,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+// Måneden og dagen ligger i historikken, så Tilbake fra Sessions eller et spill går til den samme dagen.
+let kalHusk=null;
+function kalMinn(){const v=kalSteg+'|'+kalDag;if(location.hash==='#spill'&&history.state?.kal!==v)try{history.replaceState({...history.state,kal:v},'')}catch{}}
+addEventListener('popstate',e=>{kalHusk=location.hash==='#spill'&&(page!=='spill'||sideNavn)&&typeof e.state?.kal==='string'?e.state.kal:null});
+const KALDO={kovis:k=>{koVis=k;uvHusk(k);kalNullstill();draw()},kalsteg:d=>{kalSteg+= +d;kalDag='';draw()},kalidag:()=>{kalSteg=0;kalDag='';draw()},kaldag:k=>{if(kalPlan&&kalTatt)return planGjor(k,kalTatt);kalDag=k;kalGli(()=>{draw();kalFram()})},kalokt:k=>UDO.ukokt(k),planvelg:m=>planVelg(+m),
   planja:m=>{const y=planAar(),p=planen(y)[m];if(!p)return;undone=planSett(y,+m,p.n);save();draw();say(`${p.x.n} is your game for ${fmt(new Date(y,m-1,1),{month:'long'})}.`,true)},
   plannei:m=>{const y=planAar(),p=planen(y)[m],nei=store.plannei;if(!p)return;store.plannei={...nei,[y]:[...(nei?.[y]||[]),p.n]};undone=tilFør({plannei:nei});save();draw();say(`${p.x.n} won’t be suggested for ${y}.`,true)}};

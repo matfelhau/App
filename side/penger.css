@@ -13,4 +13,8 @@ dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{dis
 .pz2{display:grid;grid-template-columns:2fr 1fr;gap:12px}.pzty{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pzbn .in{width:170px}
 @media(max-width:700px){.pzl .bar,.pzh{display:none}.pzl1>li>div{flex:1}.pzg{margin-left:42px}.pzg>div{gap:2%}.pzg u>b,.pzg u:nth-child(even)>span{display:none}.pzv{grid-template-columns:repeat(2,minmax(0,1fr))}.pzp{grid-template-columns:minmax(0,1fr)}.pzty{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
 /* Til du har spilt en time i et spill du har betalt for, er det tre bokser. */
+.pzv .el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:17px}
+.pzg u>b{align-self:center;white-space:nowrap}
 @media(min-width:1181px){.kp.pzk3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1180px){.kp.pzk3>div:nth-child(3){grid-column:1/-1}}
+/* Et år uten kjøp: teksten står midt i feltet til grafen, uten akser. Like høyt som med. */
+.pzgu{display:grid;place-items:center;margin-left:0}.pzgu>.pztom{margin:0;padding:0}

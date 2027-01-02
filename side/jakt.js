@@ -20,7 +20,10 @@ const jFri=j=>Array.isArray(j?.fri)?j.fri.filter(u=>dekDato(u)&&mandag(+from(u))
 const jDager=(til,fri=[],s=jStart(til))=>until(til)-s-add(fri.map(u=>Math.max(0,Math.min(until(til),until(u)+6)-Math.max(1+s,until(u))+1)));
 const jTrengs=(igjen,til,fri)=>igjen/Math.max(1,jDager(til,fri)/7); // den siste uka gjelder alt som er igjen
 // Dagen du er framme med n dager til å spille, når de frie ukene hoppes over.
-function jFramme(n,fri,d=0){while(n>0&&d<36500){d++;if(!fri.includes(mandag(+dayAt(-d))))n--}return key(dayAt(-d))}
+function jFramme(n,fri,d=0){
+  // Uten uker du tar fri, er svaret n dager fram. Overview spør for hvert spill i hver tegning, ofte flere tusen dager fram.
+  if(!fri.length)return key(dayAt(-(n>0&&d<36500?Math.min(36500,d+Math.ceil(n)):d)));
+  while(n>0&&d<36500){d++;if(!fri.includes(mandag(+dayAt(-d))))n--}return key(dayAt(-d))}
 function jTall(j){
   const x=jSerie(j.n,j.til),start=jStart(j.til),r=RANG.find(r=>r[0]===j.r),igjen=Math.max(0,r[1]*60-Math.round(x.m)),dager=until(j.til),trengs=Math.ceil(jTrengs(igjen,j.til,jFri(j))),fart=jFart(j.n);
   return{x,r,start,igjen,dager,trengs,fart,nådd:!igjen,over:igjen>0&&dager<0,kort:dager-start<7,rute:fart!==null&&(dager-start<7?fart/7*Math.max(1,dager-start)>=igjen:Math.round(fart)>=trengs),framme:fart>=1?jFramme(Math.ceil(igjen/fart*7),jFri(j),start):''};

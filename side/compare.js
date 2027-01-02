@@ -106,8 +106,8 @@ const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b
 const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=()=>sideFaner('Compare','cmvis',cmVis,CMSIDER);
 function toSide(){
   if(cmVis==='dato')return dpSide();
-  const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
-  if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed','Play one more game, and you can see them side by side.',seSpill)}</section>`];
+  toRydd();const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
+  if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed',`Play ${toNavn().length?'one more game':'two games'}, and you can see them side by side.`,seSpill)}</section>`];
   const F=ulikeFarger(V),X=V.map(hvTall),okt=V.every(hvOkt),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),mer=V.length<4&&N.length+hvProg().length>V.length;
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
   // Alt som er målt, også det som er eldre enn tolv måneder.
@@ -123,10 +123,12 @@ function toSide(){
 /* ---------- Blant Your graphs ---------- */
 // Et par viser hvor mange uker hvert spill vant. Tre eller fire viser timene per uke. Hvem som ledet, er et eget kort.
 function parKort(){
-  const alder=Math.max(0,age()),U=buckets('u').filter(b=>b.b<=alder),K=(p,s,h)=>`<button class="cmg" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}"><b class="el">${esc(parNavn(p.n))}</b><span class="m">${s}</span>${h}</button>`,strek=(D,F,mn,mx,bunn)=>`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${D.map((d,i)=>`<path style="stroke:${F[i]}" d="M${d.map((m,j)=>`${(j/(d.length-1)*100).toFixed(2)} ${(38-(m-mn)/(mx-mn)*36).toFixed(2)}`).join('L')}"/>`).join('')}${bunn||''}</svg>`;
+  const alder=Math.max(0,age()),U=buckets('u').filter(b=>b.b<=alder),K=(p,s,h)=>`<button class="cmg" data-do="parvis" data-par="${esc(p.id)}" data-id="${esc(p.id)}"><b class="el">${esc(parNavn(p.n))}</b><span class="m">${s}</span>${h}</button>`,strek=(D,F,mn,mx,bunn,L=D[0].length)=>`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${D.map((d,i)=>`<path style="stroke:${F[i]}" d="M${d.map((m,j)=>`${(j/(L-1)*100).toFixed(2)} ${(38-(m-mn)/(mx-mn)*36).toFixed(2)}`).join('L')}"/>`).join('')}${bunn||''}</svg>`;
+  // Uken som går, er en prikkete strek i samme takt som de andre.
+  const strekNaa=(D,F)=>{const n=D[0].length;if(n<3)return strek(D,F,0,Math.max(1,...D.flat()));const V=D.map(d=>naaVist(d.at(-1),periodeGaatt('u'))),mx=Math.max(1,...D.flatMap(d=>d.slice(0,-1)),...V.map(v=>v||0)),y=m=>(38-m/mx*36).toFixed(2);return strek(D.map(d=>d.slice(0,-1)),F,0,mx,V.map((v,i)=>v===null?'':`<path class="naad" style="stroke:${F[i]}" d="M${((n-2)/(n-1)*100).toFixed(2)} ${y(D[i].at(-2))}L100 ${y(v)}"/>`).join(''),n)};
   return parSynlige().flatMap(p=>{const F=ulikeFarger(p.n),R=[];
     if(p.w){const M=U.map(b=>p.n.map(n=>visMin(span(b.a,b.b,toFilter(n)))));if(p.n.length===2){const v=[0,1].map(i=>M.filter(m=>m[i]>m[1-i]).length);R.push(K(p,`Weeks won, last ${U.length}`,`<span class="cms">${hvIko(p.n[0])}<b>${v[0]} – ${v[1]}</b>${hvIko(p.n[1])}</span><span class="cmy">${v[0]+v[1]?v.map((x,i)=>`<i style="flex:${x||.0001};background:${F[i]}"></i>`).join(''):''}</span>`))}
-      else R.push(K(p,'Hours per week',U.length<2?'':strek(p.n.map((_,i)=>M.map(m=>m[i])),F,0,Math.max(1,...M.flat()))))}
+      else R.push(K(p,'Hours per week',U.length<2?'':strekNaa(p.n.map((_,i)=>M.map(m=>m[i])),F)))}
     if(p.l&&p.n.length===2){const L=ledelse(p.n);if(L&&L.D[0].length>1){const n=L.D[0].length,u=Math.max(1,Math.ceil(n/100)),d=L.D[0].map((x,i)=>cmForsprang(x,L.D[1][i])).filter((_,i)=>(n-1-i)%u===0),mx=Math.max(1,...d),mn=Math.min(0,...d),nå=d.at(-1);R.push(K(p,Math.abs(nå)<1?'Who was ahead: level now':`Who was ahead: ${hvE(p.n[nå>0?0:1])} by ${dur(Math.abs(nå))}`,strek([d],[nå>=0?F[0]:F[1]],mn,mx,`<path class="cm0" d="M0 ${(38+mn/(mx-mn)*36).toFixed(2)}H100"/>`)))}}
     return R}).join('');
 }
@@ -135,8 +137,8 @@ const parValg=id=>{const p=(store.par||[]).find(x=>x.id===id);if(!p)return null;
   return[['chart-line',p.n.length===2?'Weeks won in Your graphs':'Hours in Your graphs',()=>parEndre(p,{w:!p.w},p.w?`${n} is no longer under Your graphs.`:`${n} is under Your graphs.`),{paa:p.w}],...(p.n.length===2?[['flag','Who was ahead in Your graphs',()=>parEndre(p,{l:!p.l},p.l?'Who was ahead is no longer under Your graphs.':'Who was ahead is under Your graphs.'),{paa:p.l}]]:[]),null,['x','Remove from saved',()=>{const L=store.par;store.par=L.filter(x=>x!==p);undone=tilFør({par:L});save();draw();say(`${n} is no longer saved.`,true)}]]};
 const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.par):null};
 const CMPDO={
-  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>{cmUke=cmUke===k?'':k;draw()},cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);draw()},
+  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>gqFold('#view section:has(.cse)',()=>1,()=>{cmUke=cmUke===k?'':k;draw()},g=>[g.querySelector('.cmu')].filter(Boolean)),cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);toHusk();draw()},
   parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
   parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=tilFør({par:før});save();draw();say(`${parNavn(V)} is saved in the menu, and under Your graphs.`,true)}
 };
-document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});
+document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];toHusk();draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});

@@ -4,19 +4,31 @@ let hits=[],sokI=-1,sokVed=null,sokGml='';
 const q0=()=>$('q').value.trim().toLowerCase();
 // Det som vises: [overskrift, rader, form]. Et svar står alene, men et spill eller program som begynner på det du skrev, står over.
 function sokDeler(q){
-  if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(h[1]+' '+(sokVed.alt?h[4]?.to:'')).toLowerCase().includes(q))]]};if(!q)return{G:tomtSok()};
+  if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(sokVed.alt?sosOrd(q)(sosTekst(h[1]+' '+h[4]?.to)):h[1].toLowerCase().includes(q)))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
-  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:A.G||[[A.under||'',A.H]]}}
+  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
   const S=askSok($('q').value.trim(),T);if(S)return S;return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
   const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
-function find(){
-  if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}sokI=Math.min(sokI,hits.length-1);let i=0;
-  const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A,valgt=hits[sokI],enter=A?.enter&&!D.F?.length?A.enter:sokVed||!valgt?'':'Open',taster=valgt&&(q||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${valgt[4]?.enter||enter||'Open'}</span>${valgt[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:'';
+// Listene er de samme gjennom hele tegningen (bibBuf i ko.js).
+function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';
+// Tastene nederst gjelder raden som er valgt.
+function sokTaster(){const v=hits[sokI];return v&&(q0()||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${v[4]?.enter||sokEnter||'Open'}</span>${v[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:''}
+// Flytter merket uten å lete på nytt.
+function sokVelg(i){
+  sokI=i;sokHusket=sokNokkel(hits[i]);for(const e of $('hits').querySelectorAll('[data-hit]')){const p=+e.dataset.hit===i;e.classList.toggle('on',p);e.setAttribute('aria-selected',p)}
+  for(const e of $('hits').querySelectorAll('.amny'))e.classList.remove('amny');$('hits').querySelector('.svt')?.remove();$('hits').insertAdjacentHTML('beforeend',sokTaster());medBuf(soktVis);sokMerk();
+}
+function finnNaa(){
+  if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokHusket='';sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}
+  // Kommer det nye rader til, følger merket raden du har gått til med tastene.
+  else if(sokHusket&&sokI>=0&&sokNokkel(hits[sokI])!==sokHusket){const j=hits.findIndex(h=>sokNokkel(h)===sokHusket);if(j>=0)sokI=j}
+  sokI=Math.min(sokI,hits.length-1);let i=0;
+  const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A;sokEnter=A?.enter&&!D.F?.length?A.enter:'';
   const ask=A?.ask;$('sf').classList.toggle('spm',!!ask);$('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
-  sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||!q&&sokVed?.tom||'No matches'}</p>`))+taster,q);
+  sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||(!q||!sokVed?.H.length)&&sokVed?.tom||'No matches'}</p>`))+sokTaster(),q);
   askInn(ask);$('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;sqvHent();soktVis();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search, or ask Maya';sokMerk();
 }
 // Bytter bare det som er nytt. En rad som sto der fra før, beholder ikonet sitt, så ingenting blinker mellom to bokstaver.
@@ -27,13 +39,15 @@ function sokTegn(html,q){
   H.replaceChildren(...ny.childNodes);if(q!==sokSist0){sokSist0=q;H.scrollTop=0}
 }
 const sokMerk=()=>{const o=$('q');document.activeElement===o&&hits[sokI]?o.setAttribute('aria-activedescendant','hit'+sokI):o.removeAttribute('aria-activedescendant')};
-function sokFlytt(d){askNaa();if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;find();$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
+function sokFlytt(d){askNaa();if(!hits.length)return;sokI=(sokI+d+hits.length+(sokI<0&&d<0?1:0))%hits.length;sokVelg(sokI);$('hit'+sokI)?.scrollIntoView({block:'nearest'})}
 // Valgene tar over listen. Esc går tilbake til treffene.
 function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sokI};$('q').value='';sokGml='\0';$('q').focus();sokStort(true)}
-function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;find();$('q').focus()}
+function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;sokHusket='';find();$('q').focus()}
+// Det som bare regnes én gang, gjøres klart rett etter at søket er åpnet, litt om gangen, så den første bokstaven ikke må vente på det.
+let sokVarmT=0;const SOKVARM=[()=>sosAlle(),()=>artTreff(()=>false),()=>SOKSIDER(),()=>sokInnst()],sokVarm=(i=0)=>{clearTimeout(sokVarmT);if(i<SOKVARM.length&&!playing())sokVarmT=setTimeout(()=>{if(!$('sf').classList.contains('stor'))return;medBuf(SOKVARM[i]);sokVarm(i+1)},i?15:60)};
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
 // Teksten i feltet er kort når feltet er smalt, så den aldri klippes.
-const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find()}else{sqbHusk();sokVed=null;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
+const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
 $('q').oninput=askSkriv;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(askNaa())return;if(q0()||sokVed||sokI>=0)pick(sokI)};
 $('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
@@ -42,11 +56,13 @@ addEventListener('keydown',e=>{
   if(!$('sf').contains(document.activeElement)||!$('sf').classList.contains('stor'))return;const iFelt=document.activeElement===$('q');
   if(e.key==='Escape'){e.preventDefault();if(sokVed)return sokUt();document.activeElement.blur();return sokLukk()}
   if(e.key==='Alt'){e.preventDefault();return sokAlt(true)}
-  if(e.altKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();sokAlt(false);return pick(+e.code[5]-1)}
+  if(e.altKey&&!e.ctrlKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();sokAlt(false);return pick(+e.code[5]-1)}
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();$('q').focus();return sokFlytt(e.key==='ArrowDown'?1:-1)}
   if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&iFelt&&q0()&&!sokVed&&hits[sokI]?.[4]?.valg){e.preventDefault();const h=hits[sokI];sokInn({ikon:h[0],navn:h[1],H:h[4].valg()})}
 });
 addEventListener('keyup',e=>{if(e.key==='Alt'){if($('sf').classList.contains('alt'))e.preventDefault();sokAlt(false)}});addEventListener('blur',()=>sokAlt(false));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sf')||e.target===$('sf'))sokStort(false)});
+// Går du til en rad med Tab, er det den som er merket, for det er den Enter åpner.
+$('hits').addEventListener('focusin',e=>{const b=e.target.closest('[data-hit]');if(b&&+b.dataset.hit!==sokI&&b.matches(':focus-visible'))sokVelg(+b.dataset.hit)});
 // Tab ut av feltet lukker lista. Treffene selv kan fortsatt nås med Tab.
 $('sf').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('sf').contains(e.relatedTarget))sokStort(false)});

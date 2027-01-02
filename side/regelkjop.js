@@ -8,7 +8,7 @@
 const KRNAAR={tid:'At a time',spill:'While I play',ferdig:'When I finish',maya:'While MAYA is open'},KRTRINN={h:[15,30,60,120,180,240,360,480,720],maks:[1,2,3,4,5,6,8,10,15,20],hold:[0,10,25,50,100,200,300,500],c:[5,10,15,20,25,30,40,50,75,100,150,200],a:[1,2,3,4,5,6,7,8,9,10,15,20]},KRMAKS=5,KRALLE=[1,2,3,4,5,6,7],KLOKKE=/^([01]\d|2[0-3]):[0-5]\d$/;
 const krAlle=()=>store.kjopregel&&typeof store.kjopregel==='object'?store.kjopregel:{},krListe=()=>Object.entries(krAlle()).flatMap(([g,L])=>L.map(o=>[g,o])),krNavn=g=>g==='*'?'All games I play':cnNavn(g),krIko=g=>g==='*'?`<span class="app cnfi">${ic('gamepad-2')}</span>`:cnIko(g);
 const krTid=m=>m<60?`${m} minutes`:m===60?'hour':`${m/60} hours`,krHvert=m=>`every ${krTid(m)}`,krBrukt=(k,g)=>mxEr(g)?mxTid(key(dayAt(k)),g):mins(k,g==='*'?'c:Spill':'a:'+g),krMin=(o,g,k=0)=>o.naar==='maya'?mins(k,''):krBrukt(k,g),krUkedag=k=>(from(k).getDay()+6)%7+1;
-const krAnt=n=>n%1?`${inTall(n)} shares`:fl(n,'share'),krMengde=o=>o.e==='c'?fl(o.n,'coin'):fl(o.n,'share'),krUtbytte=h=>typeof utbRad==='function'?utbRad(h):h[4]?.[0]==='u',krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&!krUtbytte(h)&&h[0]>=fra&&(!g||h[1]===g));
+const krAnt=n=>{const r=+n.toFixed(n<9.995?2:1);return r%1?`${inTall(r)} shares`:fl(r,'share')},krMengde=o=>o.e==='c'?fl(o.n,'coin'):fl(o.n,'share'),krUtbytte=h=>typeof utbRad==='function'?utbRad(h):h[4]?.[0]==='u',krHandler=(g,fra=0)=>handler().filter(h=>typeof h[4]==='string'&&!krUtbytte(h)&&h[0]>=fra&&(!g||h[1]===g));
 // Et spill med egen regel er ikke med i «All games I play». Klokkeslett og spilletid er hver for seg.
 const krEgen=(n,o)=>has(krAlle(),n)&&krAlle()[n].some(x=>(x.naar==='tid')===(o.naar==='tid'));
 function krMaal(g,o){if(g!=='*')return g;const n=playing()?.n||gameSess().at(-1)?.n;return n&&!krEgen(n,o)?n:''}
@@ -21,7 +21,7 @@ const autoVarsel=(id,g,T,s)=>varsle('utfordring',{id,n:g,T,s,k:['Show','marked']
 function krKjop(g,o,hvorfor,nå,K){
   const n=krMaal(g,o),i=key(nå),tid=o.naar==='tid';if(!n||!K.has(n)||knBorte(K,n)||!omsettes(n))return;const p=naa(K,n),a=krAndeler(o,p);if(!(a>0)||o.p&&p>=o.p)return;if(o.kd!==i){o.kd=i;o.k=0}if(!tid&&o.k>=o.maks)return;
   const har=Math.max(0,ubrukt()-(o.hold||0)),id=`auto${nå}${g}${hvorfor}${krAlle()[g]?.indexOf(o)}`;
-  if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${mkVis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(a*p)}, and you have ${nf(har)} to spend`);return}
+  if(a*p>har+1e-6){if(!tid){if(o.mk===i)return;o.mk=i}autoMangler(n,hvorfor,nå,a*p);if(tid)autoVarsel(id,n,`Not enough coins for ${mkVis(n)}`,`${krMengde(o)} at ${hvorfor.slice(1)} cost ${nf(Math.ceil(a*p))}, and you have ${nf(Math.floor(ubrukt()+1e-6))}${o.hold?` but always keep ${nf(o.hold)}`:''}`);return}
   if(!autoHandle(n,a,hvorfor,nå,p))return;o.k++;if(tid)autoVarsel(id,n,`Bought ${krAnt(a)} of ${mkVis(n)}`,`For ${nf(p,2)} coins each, at ${klok(nå)}`);
 }
 let krSist=0,krNy=false;
@@ -34,12 +34,14 @@ function krTidSjekk(g,o,nå,før,K){
   if(o.luk==='hopp'&&!(nå>=før&&nå-før<KRSENT)&&krMinutt(w)-krMinutt(T.at(-1))>KRSENT/6e4)return;krKjop(g,o,'t'+T.at(-1),nå,K());
 }
 // Tiden telles når PC-en er i bruk. Er MAYA lukket, telles ingenting, og det tas ikke igjen etterpå.
+// Økter fra da klokka på PC-en gikk for fort, ligger i framtiden og er ikke den siste.
+const krSisteOkt=(g,nå)=>(g==='*'?gameSess():store.sess).findLast(x=>x.s<=nå&&(g==='*'||x.n===g));
 function krSjekk(nå=Date.now()){
   if(demo||!loaded||nå-krSist<2e4&&nå>=krSist||klBak(nå))return;const før=krSist;krSist=nå;const R=krListe().filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let _K=null;const K=()=>_K||=kurser(),gjelder=(o,k)=>o.dg.includes(krUkedag(k));krNy=false;
   for(const[g,o]of R){
     if(o.naar==='tid'){krTidSjekk(g,o,nå,før,K);continue}
     if(o.naar==='ferdig'){
-      const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g);if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
+      const x=krSisteOkt(g,nå);if(o.sist>nå)o.sist=0;if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
     }
     const t=krMin(o,g),y=key(dayAt(1));let d=0;if(o.d===i)d=gjelder(o,i)?Math.max(0,t-o.s):0;else if(o.d)d=(gjelder(o,i)?t:0)+(o.d===y&&gjelder(o,y)?Math.max(0,krMin(o,g,1)-o.s):0);if(o.d!==i||t!==o.s){o.d=i;o.s=t;o.m=(o.m||0)+d;dirty=true}
     if(o.m>=o.h-1e-6){[,o.m]=krHele(o.m,o.h);krKjop(g,o,(o.naar==='maya'?'m':'s')+o.h,nå,K())}
@@ -49,7 +51,7 @@ function krSjekk(nå=Date.now()){
 // Hele ganger h går opp i m, og resten. Målingene er brøker, så litt under en hel gang teller som en hel, og resten blir aldri nesten en gang til.
 const krHele=(m,h)=>{const n=Math.floor((m+1e-6)/h),r=m-n*h;return[n,r>1e-6?r:0]};
 // Begynner å telle fra nå. Klokkeslett som alt er gått i dag, tas ikke.
-const krStart=(g,o)=>{const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g),nå=Date.now();Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
+const krStart=(g,o)=>{const nå=Date.now(),x=krSisteOkt(g,nå);Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
 function renskRegel(s){
   const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),i=(v,L)=>L.includes(v)?v:L[0],dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),i0=key(Date.now()),R={};
   const en=(g,o,gammel)=>{

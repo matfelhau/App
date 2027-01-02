@@ -8,14 +8,16 @@ const OMNETT={Torn:{k:'A text-based crime game you play in the browser. You trai
   'League of Legends':{k:'Two teams of five each pick a champion, fight their way down three lanes, and win by destroying the other team’s Nexus.',u:['Riot Games'],p:[],d:'27 Oct, 2009',j:['Strategy','Action'],s:[],r:'The picture is made by Riot Games. MAYA isn’t endorsed by Riot Games and doesn’t reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.'}},omNett=x=>has(OMNETT,x.n)&&!x.sa?OMNETT[x.n]:null;
 const omSteam=x=>{const i=sgErSpill(x)?String(bildeSteam(x)?.id||prId(x)||''):'';return/^\d{1,10}$/.test(i)?i:''};const omEgne=()=>SBV.filter(b=>!b.sky&&b.k!=='Windows'&&b.k!=='Game Bar'),omHar=x=>!!omNett(x)||!!omSteam(x)||sgErSpill(x)&&omEgne().length>0;
 const omAapen=()=>page==='spill'&&!!sideNavn&&sgFane==='om';
+// Det som ligger på PC-en, leses alt når siden for spillet åpnes, så teksten står der når du trykker på About. Ingenting hentes fra nettet her.
+const OMLES=new Map,omLager=id=>{if(!OMLES.has(id))OMLES.set(id,(async()=>{try{const g=JSON.parse(await desk.fs.readFile(`omspill:${id}|lager`,'utf8')),h=OMV.get(id);if(g&&g.t>0&&!g.tom&&(!h||h.venter))OMV.set(id,{...g,lager:1})}catch{}})());return OMLES.get(id)},omKlar=x=>{const id=own&&!demo&&omSteam(x);if(id&&!omNett(x))omLager(id)};
 async function omHent(id){
-  const h=OMV.get(id);if(!own||demo||h&&!(h.feil&&Date.now()-h.t>OMIGJEN))return;OMV.set(id,{venter:1});
+  const h=OMV.get(id);if(!own||demo||h&&!h.lager&&!(h.feil&&Date.now()-h.t>OMIGJEN))return;OMV.set(id,h?.lager?{...h,lager:0}:{venter:1});
   // Det som ligger på PC-en, vises med en gang, også når det er så gammelt at det hentes på nytt.
-  try{const g=JSON.parse(await desk.fs.readFile(`omspill:${id}|lager`,'utf8'));if(g&&g.t>0&&!g.tom){OMV.set(id,g);if(omAapen())soft()}}catch{}
+  if(!h?.lager){await omLager(id);const g=OMV.get(id);if(g?.lager){OMV.set(id,{...g,lager:0});if(omAapen())soft()}}
   try{const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));OMV.set(id,r&&typeof r==='object'?r:{tom:1})}catch(e){const spill=/NETT: spill/.test(e?.message);OMV.set(id,{feil:spill?'spill':'nett',t:Date.now()-(spill?OMIGJEN-6e4:0)})}if(omAapen())soft();
 }
 async function omHentLik(I){
-  const M=I.filter(i=>!OML.has(i));if(!own||demo||!M.length||Date.now()-omLikT<6e4)return;omLikT=Date.now();
+  const M=I.filter(i=>!OML.has(i));if(!own||demo||!M.length||alderNaa(omLikT)<6e4)return;omLikT=Date.now();
   try{const r=JSON.parse(await desk.fs.readFile('omlik:'+M.slice(0,1000).join(),'utf8'));let ny=0;for(const i of M)if(Array.isArray(r?.[i])&&Array.isArray(r[i][1])){OML.set(i,r[i]);ny++}if(ny&&(omAapen()||page==='spill'&&!sideNavn&&spillFane()==='bib')){soft();bfTegn()}}catch{omLikT=Date.now()+OMIGJEN}
 }
 /* ---------- De som ligner ---------- */
@@ -56,7 +58,8 @@ function sgOm(x){
   const hvorfor=v0?.feil==='spill'?'The text and pictures from Steam come when you close the game you have open.':v0?.feil?'Steam didn’t answer. MAYA tries again when you come back here in a while.':v0?.tom?'Steam has no page for this game any more.':'';
   const tekst=v?.k?`<h2>${esc(visX(x))}</h2><p class="omk">${esc(v.k)}</p>${v.j?.length?`<p class="omj">${v.j.map(j=>omKnapp('type',j)).join('')}</p>`:''}${id&&bnGjett(x)===id?`<p class="omnp"><button class="bt liten" data-do="omnei">Not this game</button></p>`:''}${v.gml?`<p class="m">Steam, ${fmt(v.t,{day:'numeric',month:'long',year:'numeric'})}</p>`:''}${v.r?`<p class="m">${esc(v.r)}</p>`:''}`:hvorfor?`<h2>${esc(visX(x))}</h2><p class="omk m">${hvorfor}</p>`:'';
   for(const[y]of like)VIST.set(y.id,y);
-  return bilder+`<div class="r omr${tekst?'':' en'}">${tekst?`<section>${tekst}</section>`:''}<section><dl class="oml">${R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section></div>`
+  // Mens svaret er på vei, holdes plassen av til teksten og de tre øverste linjene (Made by, Published by og Came out), så det som står der, ikke flytter seg.
+  return bilder+`<div class="r omr${tekst||venter?'':' en'}">${tekst||venter?`<section>${tekst}</section>`:''}<section><dl class="oml">${venter?'<div aria-hidden="true"><dt>&nbsp;</dt></div>'.repeat(3):''}${R.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section></div>`
     +(like.length?`<section>${hdr('Others like it','')}<div class="lg3 osl" style="--n:5">${like.map(([y,,t])=>`<article class="spk os" data-spill="${esc(y.id)}"><div class="osb">${osBilde(y)}</div><div><div><b class="el" title="${esc(visX(y))}">${tilSpill(sideFor(y),esc(visX(y)))}</b><span class="m omkv">${t}</span><span class="m el">${y.min>=1?tt(y.min):'Not played'}</span></div></div></article>`).join('')}</div></section>`:'');
 }
 // Spillet på Steam heter det samme, men er et annet: bildene og teksten derfra tas bort, og navnet slås ikke opp igjen.

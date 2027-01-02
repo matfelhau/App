@@ -24,7 +24,7 @@ function aarets(){const alt=samling(),Å=new Map(samling(iAar()).map(x=>[x.n,x])
 // Bilder fra nettet (nett) venter til spillet er lukket, og et som ikke kom, prøves igjen etter en halv time.
 // Et bilde MAYA hadde sist, står der med en gang, og byttes bare hvis det er endret. BVENT er de som hentes for første gang.
 const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
-  if(BIL.has(k))return BIL.get(k);const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
+  bilForst(k);if(BIL.has(k))return BIL.get(k);if(BILK.has(k)){bilUlest++;BILN2.add(k);BVENT.add(k);return null}const fersk=bilFersk(k),før=bilFra(k);if(nett&&playing())return før;BIL.set(k,før);if(før&&fersk)return før;if(!før)BVENT.add(k);
   // Sletting tømmer kartet. En ny henting for samme bilde erstatter bare sin egen nøkkel.
   const svar={},gjelder=()=>bilSvar.get(k)===svar;bilSvar.set(k,svar);
   const borte=()=>{
@@ -43,9 +43,10 @@ const bilSvar=new Map,BIL=new Map,BVENT=new Set,bilde=(k,hent,nett)=>{
     };i.src=u
   }).catch(borte);return før};
 const motiv=(n,sti=has(store.apps,n)?store.apps[n].p:'')=>{
-  const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1]}
-  for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2]}
-  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];
+  // Ligger det riktige bildet i lageret uten å være lest ennå, er flaten tom så lenge. Ellers ville et dårligere bilde blinke først.
+  const ulest=bilUlest;  const eg=spillIk(n),e=eg&&bilde('valgt:'+eg,()=>eg);if(e)return[e,2];if(bilUlest>ulest)return[null,0,1];const S=own?ikonStier(n,sti):[];for(const p of S){const i=bilde('stor:'+p,()=>desk.fs.readFile('storikon:'+p));if(i)return[i,1];if(bilUlest>ulest)return[null,0,1]}
+  for(const p of S){const l=bilde('liten:'+p,()=>desk.fs.readFile('ikon:'+p));if(l)return[l,2];if(bilUlest>ulest)return[null,0,1]}
+  const fra=own&&ikFra(n,true),fb=fra&&bilde('kilde:'+fra,()=>fra);if(fb)return[fb,2];if(bilUlest>ulest)return[null,0,1];
   // Hentes det ekte bildet fortsatt, er flaten tom. Tegnet er for spill som ikke har noe bilde.
   if(own&&(S.some(p=>BVENT.has('stor:'+p)||BVENT.has('liten:'+p))||ikVenter(n,true)||fra))return[null,0,1];const g=has(GLYPH,n)?GLYPH[n][0]:erProgKort(n)?TIKON[catOf(n)]||'monitor':'gamepad-2';if(g){const s=bilde('tegn:'+g,()=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${$(g).innerHTML}</svg>`)}`);return[s,0]}
   return[null,0]};
@@ -79,9 +80,9 @@ const KORTNAER=1500;let kortSer=null,kortRot;
 const kortBredde=b=>Math.max(200,Math.min(480,Math.ceil(b*devicePixelRatio*1.5/20)*20));
 function kortLag(x,W,naa){const e=document.createElement('canvas');e.width=W;e.height=Math.round(W*1.42);e.lite=W<600;if(e.lite&&kxKan(x))e.classList.add('kx');e.style.aspectRatio=`${W}/${e.height}`;e.tegnes=(b=0)=>{e.tegnet=true;tegn(x,e.lite&&b?kortBredde(b):W,naa,e)};kortTekst(e,x);return e}
 const kortSlipp=e=>{if(!e.tegnet)return;e.tegnet=false;e.kx=undefined;const w=e.width,h=e.height;e.width=1;e.height=1;e.width=w;e.height=h};
-// Å slippe et kort får siden til å males på nytt. Det gjøres derfor først når du ikke har rullet på en stund, noen få om gangen.
+// Å slippe et kort får siden til å males på nytt. Det gjøres derfor først når du ikke har rullet på en stund, noen få om gangen. Et kort som venter på å bli lagret, slippes etterpå. Ellers tegnes det på nytt neste gang.
 const KORTUT=new Set;let kortUtT=0;
-const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
+const kortRydd=(ms=400)=>{if(!kortUtT&&KORTUT.size)kortUtT=setTimeout(()=>{kortUtT=0;if(performance.now()-kxRull<300)return kortRydd();let n=0;for(const e of KORTUT){if(KXLKO.has(e))continue;KORTUT.delete(e);kortSlipp(e);if(++n>9)break}kortRydd(60)},ms)};
 // Blir rutene større, tegnes kortene om, så de fortsatt er skarpe.
 const kortLite=e=>e.lite&&e.tegnet&&e.isConnected&&e.width<480&&$('main').contains(e)&&kortBredde(e.clientWidth)>e.width;
 addEventListener('resize',()=>{for(const{e}of KORT.values())if(kortLite(e)&&!KORTUT.has(e)){e.tegnet=false;KORTKO.add(e)}kortNeste()});

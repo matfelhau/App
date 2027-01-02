@@ -1,5 +1,48 @@
 [
  {
+  "v": "0.215.0",
+  "d": "2027-01-02T03:44Z",
+  "n": [
+   "MAYA opens much faster, and the pages stand still while the last things load",
+   "Codes, under Play: codes for your gacha games, with Redeem and Copy, and a check for the ones you have used",
+   "Clips has a new layout with small pictures in a tight grid. The clips you saved come first, and the sessions are below",
+   "Stats: correct a number MAYA read wrong, right on the page for the character",
+   "MAYA reads Zenless Zone Zero, NIKKE and StarSavior from your recordings",
+   "Overview shows the day once: your sessions are a stripe under the bars in Your day",
+   "The page for a game: Play is at the top on every part. In Library, Play is on the picture",
+   "Back and Forward take you to the same place on the page, with the same filter and search",
+   "AI, Now: questions are on the row, and you can answer there",
+   "Music: Play on an artist or a song, move and remove several songs at once, and keys for pause, next and previous",
+   "The search at the top finds playlists, settings by other words, and games with signs or Roman numerals in the name",
+   "Wishlist: add a game with fewer clicks, and long lists are as quick as short ones",
+   "Game Market: full names, what you have earned, and a rule in Automatic can move to another game",
+   "Daily run: Reset run says what goes away, and you can undo it",
+   "League: pick a year on Year, and Page Up and Page Down go between the weeks",
+   "Music: a queue you can see, Play next, and the years on an artist. An evening that goes past midnight counts as one",
+   "Clips with a star go to the cloud first, and say when they are there"
+  ],
+  "r": [
+   "MAYA is clearer about what is wrong: when the disk for your copies isn’t connected, is full or is busy, and when Steam or the update server doesn’t answer",
+   "Settings: Delete works again when Steam is connected, and MAYA only says something is deleted when it is",
+   "A clip isn’t lost because a file is busy, and recording stays off when you turn it off",
+   "Drafts and messages waiting to be sent survive when a file is busy as MAYA closes",
+   "Numbers that can’t be right in a game are left out when MAYA reads your recordings",
+   "Torn: a crime with open spots isn’t shown as ready, and an old graph shows its date",
+   "Small mistakes in the numbers around New Year on Music, Milestones, Cards, Achievements and Arcade",
+   "Sessions, Calendar, Spending, Events, Codes, League and Torn no longer jump when something opens, closes or loads",
+   "Dictation and Ask Maya handle pauses, repeats and mixed languages better",
+   "Long names are easier to read on most pages",
+   "MAYA does less work while you play",
+   "Press Waiting for you on Home to open the question",
+   "Codex can run tests on its own when it works for Claude in the cloud",
+   "Stats: characters on loan (Trial) aren’t counted, and every number MAYA read can be opened in the video",
+   "Gacha: the cards look the same for every game, and the average per day leaves out today",
+   "Achievements: the wall is ready at once",
+   "New, calmer movement on many pages",
+   "Wishlist: a game you add while prices load gets its price right away"
+  ]
+ },
+ {
   "v": "0.214.6",
   "d": "2027-01-02T03:03Z",
   "n": [],

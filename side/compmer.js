@@ -1,9 +1,14 @@
 /* Compare: hvem som leder nå, hvor klare ukesseirene var, det som skiller dem mest, egen skala, og det som ligger under More about these. Settes inn foran start.js av build.py. */
 // Valgene huskes på denne PC-en. cmSkyv er hvor mange punkter den andre kurven er flyttet bakover, og huskes ikke.
-const CMV={peri:'uke',seier:'uker',skala:'t',enhet:'sum',mer:'lengst',hvem:'',lengst:'a',forst:'a',pause:'a',form:'a',time:17,mnd:'to'};let cmSkyv=0,cmSkyvPaa=false,cmDrar=null;
+const CMV={peri:'uke',seier:'uker',skala:'t',enhet:'sum',mer:'lengst',hvem:'',lengst:'a',forst:'a',pause:'a',form:'a',time:17,mnd:'to',spill:[]};let cmSkyv=0,cmSkyvPaa=false,cmDrar=null;
 try{const v=JSON.parse(localStorage.getItem('altmulig-compare')||'{}');for(const k in CMV)if(typeof v[k]===typeof CMV[k])CMV[k]=v[k]}catch{}
 if(!(CMV.time>=1&&CMV.time<=23))CMV.time=17;
-const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},cmSs=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,hv])=>`<button data-do="cmval" data-hva="${hva}" data-id="${k}" aria-pressed="${CMV[hva]===k}" ${hv?sperret(t,hv):''}>${t}</button>`).join('')}</div>`;
+// Det du valgte å sammenligne, er der etter en omstart. Har du ikke valgt noe, er listen tom, og de to mest spilte vises.
+CMV.spill=Array.isArray(CMV.spill)?CMV.spill.filter(n=>typeof n==='string'&&n).slice(0,4):[];let toLest=false;
+const cmHusk=(k,v)=>{CMV[k]=v;tsHusk('compare',JSON.stringify(CMV))},toHusk=()=>{toLest=true;if(!demo)cmHusk('spill',toS.filter(Boolean))},
+  // Det som huskes, hentes først når dataene er lest, for før det finnes ingen av spillene. Spill som er skjult eller slettet, tas ut av det.
+  toRydd=()=>{if(demo||!loaded||!CMV.spill.length)return;if(!toLest)toS=[...CMV.spill];toLest=true;const fins=hvFinnes(),L=CMV.spill.filter(fins);if(L.length<CMV.spill.length)cmHusk('spill',L)},
+  cmSs=(navn,hva,L)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,hv])=>`<button data-do="cmval" data-hva="${hva}" data-id="${k}" aria-pressed="${CMV[hva]===k}" ${hv?sperret(t,hv):''}>${t}</button>`).join('')}</div>`;
 const cmDato=(k,aar=false)=>fmt(dayAt(k),{day:'numeric',month:'short',...(aar&&dayAt(k).getFullYear()!==dayAt(0).getFullYear()?{year:'numeric'}:{})});
 /* ---------- Hvem leder i dag, denne uka, denne måneden og i alt ---------- */
 function cmNaa(V,X){
@@ -22,7 +27,7 @@ function cmSeire(V,F,U,M,open,ut){
   if(!spilt.length)return[sub,ctl,empty('No weeks with either of them yet.')];
   const tip=(b,m)=>esc(`${b.full}\n${hvTip(V[0])}\t${dur(m[0])}\n${hvTip(V[1])}\t${dur(m[1])}`);
   if(storst){const L=D.map((d,i)=>[i,d]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,6),mx=Math.abs(L[0][1]);return[sub,ctl,`<div class="cst">${L.map(([i,d])=>`<div tabindex="0" data-tip="${tip(U[i],M[i])}"><span>${esc(U[i].full)}</span>${hvIko(V[d>0?0:1])}<span class="bar"><i style="width:${Math.abs(d)/mx*100}%;background:${F[d>0?0:1]}"></i></span><b>${dur(Math.abs(d))}</b></div>`).join('')}</div>`]}
-  return[sub,ctl,`<div class="cse">${U.map((b,i)=>{const d=D[i],h=Math.abs(d)/sum*100,w=d===0?-1:d>0?0:1;return`<button data-do="cmuke" data-id="${key(dayAt(b.a))}" aria-expanded="${i===open}" aria-label="${esc(`${b.full}. ${w<0?'Level':`${hvNavn(V[w])} by ${dur(Math.abs(d))}`}`)}" data-tip="${tip(b,M[i])}"><span><i style="${w<0?`top:calc(${mid}% - 1px);height:2px;background:var(--edge)`:`background:${F[w]};height:max(2px,${h}%);${w?`top:${mid}%`:`bottom:${100-mid}%`}`}"></i>${i===størst&&d?`<b class="${w?'u':''} ${i<U.length*.2?'v':i>U.length*.8?'h':''}" style="${w?`top:${mid+h}%`:`bottom:${100-mid+h}%`}">${dur(Math.abs(d))}</b>`:''}</span><em>${(U.length-1-i)%ev?'':b.l}</em></button>`}).join('')}<u style="top:calc((100% - 22px)*${mid/100})"></u></div>${ut}`];
+  return[sub,ctl,`<div class="cse${D[størst]<0?' cseu':''}">${U.map((b,i)=>{const d=D[i],h=Math.abs(d)/sum*100,w=d===0?-1:d>0?0:1;return`<button data-do="cmuke" data-id="${key(dayAt(b.a))}" aria-expanded="${i===open}" aria-label="${esc(`${b.full}. ${w<0?'Level':`${hvNavn(V[w])} by ${dur(Math.abs(d))}`}`)}" data-tip="${tip(b,M[i])}"><span><i style="${w<0?`top:calc(${mid}% - 1px);height:2px;background:var(--edge)`:`background:${F[w]};height:max(2px,${h}%);${w?`top:${mid}%`:`bottom:${100-mid}%`}`}"></i>${i===størst&&d?`<b class="${w?'u':''} ${i<U.length*.2?'v':i>U.length*.8?'h':''}" style="${w?`top:${mid+h}%`:`bottom:${100-mid+h}%`}">${dur(Math.abs(d))}</b>`:''}</span><em>${(U.length-1-i)%ev?'':b.l}</em></button>`}).join('')}<u style="top:calc((100% - 22px - var(--cseu,0px))*${mid/100})"></u></div>${ut}`];
 }
 /* ---------- Det som skiller dem mest ---------- */
 // Sammenligner hvor stor del av hvert spill sin egen tid som ligger der, så et spill du alltid spiller mest, ikke vinner alle stedene. {hva: 'time'|'dag', i: plassene, q: hvem, t: teksten}.
@@ -49,7 +54,7 @@ function cmGraf(V,kurver,P,g,sub){
   const sk=cmSkNaa(),ord={d:'day',u:'week',m:'month'}[g],to=V.length===2,paa=to&&cmSkyvPaa&&cmSkalaPaa()&&P.length>3,s=paa?Math.max(3-P.length,Math.min(P.length-3,cmSkyv)):0;
   const K=kurver.map(x=>{if(sk==='t')return x;const D=x.D.slice(0,-1).filter(v=>v>=1),m=sk==='b'?Math.max(1,...x.D):Math.max(1,add(x.D.slice(0,-1))/Math.max(1,x.D.length-1));return{...x,D:x.D.map(v=>D.length||v?v/m*100:0)}}),valg=sk==='t'?{}:sk==='b'?{tid:false,vis:v=>Math.round(v)+'%',aks:v=>v+'%'}:{tid:false,vis:v=>cmPst(v-100),aks:v=>v===100?'Usual':cmPst(v-100)};
   if(s){const D=K[1].D;K[1]={...K[1],D:D.map((_,i)=>D[i+s]??null)};valg.tom='–'}
-  if(g!=='d'&&!s)valg.naa=true;
+  if(g!=='d'&&!s)valg.naa=periodeGaatt(g);
   const tekst=s?`${hvE(V[1])} moved ${fl(Math.abs(s),ord)} ${s>0?'back':'forward'}`:paa?`Drag the graph to move ${hvE(V[1])}`:sk==='b'?`${sub}, 100% is the best ${ord} for each`:sk==='v'?`${sub}, against a usual ${ord} for each`:sub;
   return{tekst,knapp:paa?`<button class="bt" data-do="cmskyv">Put it back</button>`:'',html:P.length>1?paa?`<div class="csy" tabindex="0" role="slider" aria-label="Move ${hvE(V[1])}" aria-valuemin="${3-P.length}" aria-valuemax="${P.length-3}" aria-valuenow="${s}" aria-valuetext="${s?`${fl(Math.abs(s),ord)} ${s>0?'back':'forward'}`:'Not moved'}" data-n="${P.length}">${linjer(K,P,valg)}</div>`:linjer(K,P,valg):empty('Shows up after two days.')};
 }

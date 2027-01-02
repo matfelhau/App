@@ -22,7 +22,7 @@ module.exports=d=>{
   const mappe=async s=>{
     if(/^[a-z]:$/i.test(s)){if(dev)return path.join(HOME,'disk-'+s[0]);if(!await finnes(s+'\\'))throw Error('ENOENT: disk');return path.join(s+'\\','MAYA backup')}
     if(!kjent().includes(s)){if(!(await steder()).some(x=>x.sti===s))throw Error('EINVAL: disk');husk(s)}
-    if(!await finnes(path.dirname(s)))throw Error('ENOENT: folder');return s};
+    if(!await finnes(path.dirname(s)))throw Error(await finnes(path.parse(s).root)?'ENOENT: folder':'ENOENT: disk');return s};
   const velg=async()=>{let m=await d.velgMappe();if(!m)return'';m=path.resolve(m);if(under(m,DIR))throw Error('EINVAL: own folder');const S=(await steder()).find(x=>x.rot===m);if(S)m=S.sti;else if(path.dirname(m)===m)m=path.join(m,'MAYA backup');husk(m);return JSON.stringify({sti:m,sky:await sky(m)})};
   const mine=async(M,tmp)=>(await P.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'\\.tmp':''}$`).test(x)).sort();
   // Venter på en kopi som er på vei til samme sted. Ellers la den seg der igjen etter slettingen, med de gamle tallene.
@@ -96,7 +96,8 @@ module.exports=d=>{
     // Bare en kjent skadet fil går foran den eldste i køen. Ikke hent gamle skyfiler for å rydde.
     const andre=egne.filter(g=>g!==navn),vernet=sjekket.get(M);
     if(vernet)andre.sort((a,b)=>Number(b===vernet.skadet)-Number(a===vernet.skadet)||Number(a===vernet.god)-Number(b===vernet.god));
-    for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true});
+    // Er en gammel låst, er dagens likevel tatt. Den gamle ryddes ved neste kopi.
+    for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true}).catch(e=>console.warn('Backup cleanup:',e.code));
     await P.access(f);return true};
   /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
   // Opererer også i kopitråden. Alt den trenger kommer inn som argumenter.

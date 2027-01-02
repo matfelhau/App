@@ -1,6 +1,6 @@
 /* Sessions: én linje per dag, samlet i uker under samme klokke, og en kurve med måneder å hoppe til. Settes inn foran app.js av build.py. */
 // apen er dagen som er foldet ut, valgteS spillene som vises (tom er alle), delV delen av døgnet ('18', eller '1020-1290' i minutter når du har dratt på klokka), og oktV visningen: '' er uker, 'mnd' en måned, 'aar' et år, 'lengst' de lengste og 'alle' tabellen.
-let apen=null,valgteS=[],gApen=false,delV='',oktV='';
+let apen=null,valgteS=[],gApen=false,gvSok='',delV='',oktV='';
 // Denne uka og forrige står åpne, og eldre uker er én linje. ukeOp er det du har åpnet og lukket selv, og ukeKun uka du ble sendt til fra et annet sted.
 let ukeOp=new Map,ukeKun='';
 const ukeErOp=u=>ukeOp.has(u)?ukeOp.get(u):ukeKun?u===ukeKun:dagerSiden(u)<14,ukeBare=k=>{ukedagV=null;if(k)ukeVis='';ukeOp=new Map;ukeKun=k?mandag(+from(k)):''};
@@ -22,7 +22,7 @@ const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth(
 const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':ukeSpenn(u)};
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function vanligUke(u,A){
-  const F=forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
+  const F=bibBuf?bibBuf.FU??=forsteUke():forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
   const nå=dagerSiden(u)<7,lengde=Date.now()-+from(u),sum=k=>{const a=+from(k),b=nå?a+lengde:+from(pluss(k,7));return add(A.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b)))},W=U.map(k=>[k,sum(k)]),v=add(W.map(w=>w[1]))/U.length,m=sum(u);return{W,v,m,nå,d:visMin(m)-visMin(v)};
 }
 let UKA=[];
@@ -39,8 +39,8 @@ const okLive=(pg,sum)=>{if(!pg||delV||!playing())return'';const s=Math.max(0,Mat
 const NUKER=()=>Math.max(6,Math.ceil(shown/30*6));
 // L er øktene som vises, nyest først. A er de samme uten valget av måned.
 function uker(L,A=L){
-  if(!L.length&&!slettet)return'';const D=new Map,nå=key(Date.now());for(const x of L){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet&&!D.has(slettet.k))D.set(slettet.k,[]);
-  const uM=new Map;for(const x of L){const u=mandag(x.s);uM.has(u)||uM.set(u,[]);uM.get(u).push(x)}
+  if(!L.length&&!slettet)return'';const D=new Map,nå=key(Date.now());for(const x of L){const k=tidDato(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet&&!D.has(slettet.k))D.set(slettet.k,[]);
+  const uM=new Map,uF=new Map;for(const x of L){const k=tidDato(x.s);let u=uF.get(k);if(!u)uF.set(k,u=mandag(x.s));uM.has(u)||uM.set(u,[]);uM.get(u).push(x)}
   // Dagen står åpen fra start bare når det er den første dagen med spill.
   if(apen===null)apen=D.size===1&&A.length===L.length?[...D.keys()][0]:'';else if(apen&&!D.get(apen)?.length&&slettet?.k!==apen)apen='';
   const første=[mandag(+from([...D.keys()].sort()[0])),...(ukeKun?[ukeKun]:[])].sort()[0],denne=mandag(Date.now()),U=[];for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);while(U.length>1&&!uM.has(U[0])&&!(slettet&&mandag(+from(slettet.k))===U[0])&&!harMaalt(U[0]))U.shift();
@@ -50,7 +50,7 @@ function uker(L,A=L){
     if(!ukeErOp(u))return`<section class="ukf"><button data-do="ukeapen" data-id="${u}" data-k="${pluss(u,6)>nå?nå:pluss(u,6)}" aria-expanded="false" ${S.length?'':'disabled'} aria-label="${ukeTittel(u)}, ${S.length?dur(sum):'no games'}"><b>${ukeTittel(u)}</b>${ukeStripe(u,S)}${ukeSpill(perSpill(S),sum)}${ic('chevron-down')}</button></section>`;
     const R=[];for(let i=6;i>=0;i--){const k=pluss(u,i);if(k>nå)continue;const Q=D.get(k);if(Q)R.push([k,Q]);else if(!valgteS.length&&!delV&&maaltDag(k))R.push([k,[]])}
     const live=S.includes(pg)&&okLive(pg,sum),gml=dagerSiden(u)>=14;
-    return`<section class="uk" data-k="${R[0]?.[0]||pluss(u,6)}" data-uke="${u}"><div class="t">${gml||ukeOp.has(u)?`<h2><button data-do="ukeapen" data-id="${u}" aria-expanded="true">${ukeTittel(u)}${ic('chevron-down')}</button></h2>`:`<h2>${ukeTittel(u)}</h2>`}${motVanlig(u,A)}${ukeSpill(perSpill(S),sum,live)}<button class="bt" data-do="uke" data-id="${u}">See the week</button></div>${ukeVis==='spill'?ukeSpillene(u,S):R.length?`
+    return`<section class="uk" data-k="${R[0]?.[0]||pluss(u,6)}" data-uke="${u}"><div class="t">${gml||ukeOp.has(u)?`<h2><button data-do="ukeapen" data-id="${u}" aria-expanded="true">${ukeTittel(u)}${ic('chevron-down')}</button></h2>`:`<h2>${ukeTittel(u)}</h2>`}${motVanlig(u,A)}${ukeSpill([],sum,live)}<button class="bt" data-do="uke" data-id="${u}">See the week</button></div>${ukeVis==='spill'?ukeSpillene(u,S):R.length?`
     <div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>
     ${R.map(([k,S])=>ukeRad(k,S,L,D,na,rek,pg,ramR)).join('')}`:''}</section>`}).join('')+(V.length<U.length?'<section><button class="bt" data-do="more">Show more</button></section>':'');
 }
@@ -60,7 +60,7 @@ function ukeRad(k,S,L,D,na,rek,pg,ramR){
   const blokk=(x,s,e,svak)=>e>s?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)>P(s)?P(e)-P(s):(Math.min(b,e)-Math.max(a,s))/864e3}%;--t:${spillfarge(x.n)}">${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
   const linje=`<div class="dgn">${oktPc(k,a,b)}${pbStrek(L)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
   // Knappen for én ukedag ligger ved siden av raden, rett oppå navnet. En knapp inni en annen leses som én.
-  urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${ukedagV===null?`Only ${fmt(a,{weekday:'long'})}s`:'Every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...medAar(a)})}</small></b>`;
+  urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${dagn}, ${ukedagV===null?`only ${fmt(a,{weekday:'long'})}s`:'every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...medAar(a)})}</small></b>`;
   if(!S.length&&slettet?.k!==k)return`<div class="urw" data-k="${k}"><div class="ur tomd" data-k="${k}">${navn}${linje}<span class="sg"></span><b>${I.length?`Until ${klok(Math.max(...I.map(x=>x.e)))}`:'No games'}</b></div>${urn}</div>`;
   const live=S.includes(pg)&&okLive(pg,sum);
   return`<div class="urw" data-k="${k}"><button class="ur" data-do="dag" data-id="${k}" data-k="${k}" aria-expanded="${op}">${navn}${linje}<span class="sg">${(SP.length>3?`<span class="m">+${SP.length-2}</span>`:'')+SP.slice(0,SP.length>3?2:3).map(n=>ico(n)).join('')}</span><b>${live||(S.length?dur(sum):'–')}</b>${ic('chevron-down')}</button>${urn}</div>${op?dagBoks(k,S,na,rek,new Set([...D].filter(d=>d[1].length).map(d=>d[0]))):''}`;
@@ -73,9 +73,10 @@ const mkey=t=>key(t).slice(0,7),mnavn=(k,o)=>fmt(from(k+'-01'),o);
 let MSUM=new Map;
 function spillVelger(S){
   const T=new Map;for(const x of S)T.set(x.n,(T.get(x.n)||0)+x.m);const R=rank(T);if(!R.length)return'';const navn=valgteS.length?valgteS.length===1?esc(vis(valgteS[0])):valgteS.length+' games':'All games',tid=!delV?'':delV.includes('-')?delNavn():DELER.find(d=>d[0]===delV)[1];
-  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${navn}</span>${tid?`<span class="gvt">${tid}</span>`:''}${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="What to show"><h6>Time of day</h6>${delVelger()}${oktV?'':`<h6>Weeks as</h6>${ukevVelger()}`}<h6>Games</h6><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
+  return`<span class="kalw gvw"><button class="bt" id="gvelg" data-do="gvelg" aria-expanded="${gApen}">${ic('gamepad-2')}<span class="el">${navn}</span>${tid?`<span class="gvt">${tid}</span>`:''}${ic('chevron-down')}</button>${gApen?`<div class="kal meny gvl" role="group" aria-label="What to show">${R.length>VSMIN?`<label class="vsq gvq">${ic('search')}<input id="gvsok" type="text" class="in" value="${esc(gvSok)}" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games"></label><p class="m gvtom" hidden></p>`:''}<h6>Time of day</h6>${delVelger()}${oktV?'':`<h6>Weeks as</h6>${ukevVelger()}`}<h6>Games</h6><button data-do="gta" data-id="" aria-pressed="${!valgteS.length}"><i>${ic('check')}</i><b>All games</b></button>${R.map(([n,m])=>`<button data-do="gta" data-id="${esc(n)}" aria-pressed="${valgteS.includes(n)}"><i>${ic('check')}</i>${ico(n)}<b class="el">${esc(vis(n))}</b><span class="m">${dur(m)}</span></button>`).join('')}${store.pcti&&!oktV?`<hr><button data-do="oktpc" aria-pressed="${store.oktpc!==false}"><i>${ic('check')}</i><b>Show PC time</b></button>`:''}</div>`:''}</span>`;
 }
 function oktside(){
+  bliMerk([oktV,mnd,ukeVis,ukedagV??'',!!svUt,valgteS,delV].join('|'));
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
   const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
   return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+datoKnapp():'')+spillVelger(S0),
@@ -89,10 +90,16 @@ function tilbakeLinje(){
 addEventListener('scroll',tilbakeLinje,{capture:true,passive:true});
 const tilTopp=()=>{scrollTo({top:0,behavior:'smooth'});$('main').scrollTo({top:0,behavior:'smooth'})};
 const velgSpill=n=>{valgteS=n?[n]:[];shown=30;gApen=false;ukeBare('')};
-const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;draw()},
-  gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
-  dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'nearest'});document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
+const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;gvSok='';draw();if(gApen)$('gvsok')?.focus({preventScroll:true})},
+  gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();gvFinn();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
+  dagi:k=>{if(ukedagV!==null&&(from(k).getDay()+6)%7!==ukedagV){ukedagV=null;ukeOp.set(mandag(+from(k)),true)}apen=k;rettV='';oktMrk='';draw();oktSyn(document.querySelector(`.ur[data-id="${k}"]`));document.querySelector(`[data-do=dagi][data-id="${k}"]`)?.focus({preventScroll:true})},
   tilidag:()=>{mnd='';oktV='';ukeBare('');apen='';oktMrk='';shown=30;draw();tilTopp();document.querySelector('.ur[data-do=dag]')?.focus({preventScroll:true})}};
+// Søket i menyen skjuler alt annet enn spillene som passer, med samme treff som i de andre listene. Enter velger det første.
+function gvFinn(){
+  const l=document.querySelector('.gvl'),q=gvSok.trim(),t=l?.querySelector('.gvtom');if(!t)return;let n=0;for(const b of l.querySelectorAll('[data-do=gta]')){const ja=!q||!!b.dataset.id&&vsRang(b.querySelector('.el').textContent,q.toLowerCase())<9;b.hidden=!ja;if(ja)n++}l.classList.toggle('sokt',!!q);t.hidden=n>0;t.textContent=n?'':`Nothing matches “${q}”.`;
+}
+document.addEventListener('input',e=>{if(e.target.id==='gvsok'){gvSok=e.target.value;gvFinn()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='gvsok'&&e.key==='Enter'&&gvSok.trim()){e.preventDefault();document.querySelector('.gvl [data-do=gta]:not([hidden])')?.click()}});
 document.addEventListener('click',e=>{if(gApen&&!e.target.closest?.('.gvw')){gApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&gApen){gApen=false;draw();$('gvelg')?.focus()}});
 addEventListener('hashchange',()=>{gApen=false;rettV='';slettet=null});

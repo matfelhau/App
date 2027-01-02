@@ -49,7 +49,7 @@ const nMusNaa=(m,nå=Date.now())=>{nBiter.push([nå,m]);while(nBiter.length&&nBi
 function nFartTekst(){
   if(playing())return'';const nå=Date.now(),v=add(nBiter.filter(([t])=>t>nå-6e4&&t<=nå).map(x=>x[1]))*6;return`${v<.05?0:v<10?v.toFixed(1):nf(v)} km an hour right now`;
 }
-function nFartTikk(){const E=document.querySelectorAll('[data-nfart]');if(!E.length){clearInterval(nFartKl);nFartKl=0;return}if(document.hidden)return;const t=nFartTekst();for(const e of E)if(e.textContent!==t)e.textContent=t}
+function nFartTikk(){const E=document.querySelectorAll('[data-nfart]');if(!E.length){clearInterval(nFartKl);nFartKl=0;return}if(roBorte())return;const t=nFartTekst();for(const e of E)if(e.textContent!==t)e.textContent=t}
 // De ekte meterne på pulten.
 const nMeter=m=>`On your desk\t${m>=1e3?`${nf(m/1e3,1)} km`:fl(Math.floor(m),'metre')}`;
 /* ---------- En vanlig dag, og ukedagene ---------- */

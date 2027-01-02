@@ -2,9 +2,11 @@
 // utPer er '' for dagen og 'uke' for uka. utNavn er programmet du har åpnet.
 let utPer='',utNavn='',utAlle=false;
 const utMin=30,utUke=k=>Math.floor((k+6-(dayAt(0).getDay()+6)%7)/7);
+// Dagene fra i dag og bakover til den første målte. De slås opp én gang per tegning, og ikke for hvert program.
+const utDager=()=>{const F=()=>Array.from({length:age()+1},(_,k)=>store.days[dagNk(k)]);return bibBuf?bibBuf.UD||=F():F()};
 // Tiden i ett program, dag for dag eller uke for uke, fra den første målte dagen. Plass 0 er i dag eller denne uka.
 function utSerie(n,uke=utPer==='uke'){
-  const S=[];for(let k=0;k<=age();k++){const m=store.days[dagNk(k)]?.a?.[n]||0,i=uke?utUke(k):k;S[i]=(S[i]||0)+m}return S;
+  const S=[],D=utDager(),d=(dayAt(0).getDay()+6)%7;for(let k=0;k<D.length;k++){const m=D[k]?.a?.[n]||0,i=uke?Math.floor((k+6-d)/7):k;S[i]=(S[i]||0)+m}return S;
 }
 function utStor(n,k,uke=utPer==='uke'){
   const S=utSerie(n,uke),fra=uke?0:k,m=S[fra]||0,D=S.slice(fra);if(m<10||D.slice(1).filter(x=>x>=1).length<(uke?2:5))return null; // et nytt program har ikke noe vanlig ennå
@@ -29,7 +31,7 @@ function utside(){
   const ctl=(uke?'':dagKal(k))+`<div class="ss" role="group" aria-label="Show">${[['',k?fmt(dayAt(k),SH):'Today'],['uke','This week']].map(([i,t])=>`<button data-do="utper" data-id="${i}" aria-pressed="${utPer===i}">${t}</button>`).join('')}</div>`,titt=uke?'What stands out this week':k?`What stood out ${fmt(dayAt(k),{weekday:'short',day:'numeric',month:'short'}).replace(',','')}`:'What stands out today';
   if(age()+1<utMin)return['What stands out','','',`<section>${tomSide('sparkles','Too early to tell what is rare',`Ready after ${utMin} days in MAYA. This is day ${Math.max(1,age()+1)}.`,'')}</section>`,titt];
   const A=utRader(k,uke),R=A.filter(x=>x.en>=4),V=utAlle?A:R.slice(0,6),rest=A.length-V.length;
-  return['What stands out',`Measured against all ${nf(uke?utUke(age())+1:age()-k+1)} ${e}s in MAYA`,ctl,(V.length?V.map((x,i)=>`<section class="utr ${i?'':'utf'}"><button class="kf" data-do="utnavn" data-id="${esc(x.n)}" aria-label="${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}. See every ${e}"></button>${ico(x.n)}<div><b>${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}</b><span class="m">${utSist(x)}</span></div><div><b>1 in ${nf(x.en)}</b><span class="m">${e}s reach this</span></div>${utKurve(x)}</section>`).join(''):`<section>${empty(A.length?`Nothing is far from the usual ${uke?'this week':k?'that day':'today'}.`:'What you use shows up here.')}</section>`)+(rest>0||utAlle?`<section class="utm">${ic('monitor')}<span>${utAlle?`Everything you used for 10 minutes or more`:`Everything else is close to the usual`}</span><button class="bt" data-do="utalle" aria-expanded="${utAlle}">${utAlle?'Show fewer':'Show all'}</button></section>`:''),titt];
+  return['What stands out',`Measured against all ${nf(uke?utUke(age())+1:age()-k+1)} ${e}s in MAYA`,ctl,(V.length?V.map((x,i)=>`<section class="utr ${i?'':'utf'}"><button class="kf" data-do="utnavn" data-id="${esc(x.n)}" aria-label="${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}. See every ${e}"></button>${ico(x.n)}<div><b>${dur(x.m)} ${utMed(x.n)} ${esc(vis(x.n))}</b><span class="m">${utSist(x)}</span></div><div><b>${x.en>1?`1 in ${nf(x.en)}`:'Most'}</b><span class="m">${e}s reach this</span></div>${utKurve(x)}</section>`).join(''):A.length?'':`<section>${empty('What you use shows up here.')}</section>`)+(rest>0||utAlle?`<section class="utm">${ic('monitor')}<span>${utAlle?`Everything you used for 10 minutes or more`:V.length?'Everything else is close to the usual':`Everything is close to the usual ${uke?'this week':k?'that day':'today'}`}</span><button class="bt" data-do="utalle" aria-expanded="${utAlle}">${utAlle?'Show fewer':'Show all'}</button></section>`:''),titt];
 }
 // Ett program: alle dagene som søyler, og de lengste på en liste.
 function utEn(k){

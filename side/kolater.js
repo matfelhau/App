@@ -57,7 +57,8 @@ function koGjor(f,tekst=''){
   if(t){undone=u;say(t,true)}
   else if(!$('msg').hidden&&!$('undo').hidden){undone=null;say('')}
 }
-const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
+// Er køen full, tar spillet den siste plassen, og det som sto der, går til Later.
+const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q,...(koRom(q)?{}:{foer:koForan(q).at(-1)})});return n},`${medNavn(n).n} is in ${koer().length>1?koer().find(k=>k.id===q)?.n:'your queue'} now.`),koNed=n=>koGjor(()=>{koSett(n,{l:true,foer:store.ko.find(koErL)});return n},`${medNavn(n).n} is in Later.`);
 
 /* To spill på omgang. Turen går videre når det ene er spilt i 15 minutter til sammen samme dag. */
 const turDag=x=>x.m?Object.keys(store.days).filter(k=>(store.days[k].a[x.m]||0)>=TURMIN).reduce((a,b)=>b>a?b:a,''):'';
@@ -103,7 +104,7 @@ function koStart(x,blaa){
 function laterFelt(L,skjult){
   const full=koer().some(k=>!koRom(k.id,skjult)),G=gaaListe().length,N=G?0:gaaListe(true).length;if(!L.length&&!full&&!G&&!N)return'';
   const rad=x=>{const L2=lengdeFor(x),q=koer().length>1?koer().find(k=>k.id===x.q)?.n:'';return`<div class="kq" draggable="true" data-ko="${x.ki}" data-spill="${esc(x.id)}"><button class="kqg" data-flytt="${x.ki}" data-do="ingenting" data-id="${x.ki}" title="Drag to move" aria-label="${esc(visX(x))}, in Later. Move it with the arrow keys">${ic('grip-vertical')}</button>${spillPynt(x)}<div><b class="el" title="${esc(visX(x))}">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${[q&&esc(q),manglerPlass(x)||(L2?igjenFor(x)>0?x.min>=1?igjenT(igjenFor(x)):timerT(L2*60):'Past the usual length':x.min>=1?koTilstand(x):'Not started')].filter(Boolean).join(', ')}</span></div><span class="kqk">${koStart(x)}${koRom(x.q,skjult)?`<button class="bt" data-do="koopp" data-id="${esc(x.kn)}" aria-label="Add ${esc(visX(x))} to your queue">Add to queue</button>`:''}</span></div>`};
-  return`<section class="kqs">${hdr('Later',L.length?fl(L.length,'game'):'',G?`<button class="bt" data-do="gaastart">${G===1?'Go through 1 game':`Go through ${nf(G)} games`} you have not tried</button>`:N?`<button class="bt" data-do="gaastart">${nf(N)} not for you</button>`:'')}${L.length||full?`<div class="kql">${L.map(rad).join('')}${full?`<button class="kq kqn" data-do="nyko" data-id="${KOLATER}" data-kotom="${KOLATER}"><i>${ic('plus')}</i><span><b>Add a game</b><span class="m">By name or from your games</span></span></button>`:''}</div>`:''}</section>`;
+  return`<section class="kqs">${hdr('Later',L.length?fl(L.length,'game'):'',G?`<button class="bt" data-do="gaastart">${G===1?'Go through 1 game':`Go through ${nf(G)} games`} you have not tried</button>`:N?`<button class="bt" data-do="gaastart">${nf(N)} not for you</button>`:'')}${L.length||full?`<div class="kql">${L.map(rad).join('')}${full?`<button class="kq kqn" data-do="nyko" data-id="${KOLATER}" data-kotom="${KOLATER}"><i>${ic('plus')}</i><span><b>Add a game</b></span></button>`:''}</div>`:''}</section>`;
 }
 const KQDO={koopp:n=>koOpp(n),koned:n=>koNed(n),parbytt:parBytt};
 document.addEventListener('change',e=>{if(e.target.id!=='kosort')return;store.kosort=['timer','linje'].includes(e.target.value)?e.target.value:undefined;save();draw()});

@@ -1,32 +1,46 @@
 /* Settings: én del om gangen, med liste til venstre (én knapp på smal skjerm). Delene kommer fra innstDeler i innst.js. */
-const IDOM='About MAYA',idTilbake=u=>u?`<button class="bt uten idt" data-do="idel" data-id="${u}">${ic('chevron-left')}${u}</button>`:'';
+const IDOM='About MAYA',idTilbake=u=>!u?'':idFra?`<button class="bt uten idt" data-do="idfra">${ic('chevron-left')}Search results</button>`:`<button class="bt uten idt" data-do="idel" data-id="${u}">${ic('chevron-left')}${u}</button>`;
 // Navnene fra før 0.162.0, så gamle veier hit fortsatt finner fram.
 const IDGAMLE={Next:'Notifications',Pages:'Look',Connections:'Games',Recording:'Recording settings',Library:'Games',Gacha:'Gacha games',Torn:'Torn notifications','About the app':IDOM};
 // Noen sider finnes bare når de har noe å vise. Ellers åpnes delen de hører til.
 const IDOVER={'Recording settings':'Games','Where games come from':'Games','Hours from before MAYA':'Games',Steam:'Games','Torn notifications':'Notifications'};
 // Valget huskes til MAYA lukkes, i sessionStorage. «alle» viser alt på én gang, og brukes bare av prøvene som ser på mange deler.
-let idApen=false,idSok='';
-const velgDel=n=>{idApen=false;idSok='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
+// idFra er søket du kom fra, når du åpnet en underside rett fra et treff. Da går tilbakeknappen dit.
+// idSted er hvor langt du hadde rullet da du åpnet en underside: [delen over, punktene].
+let idApen=false,idSok='',idFra='',idSted=null;
+const velgDel=n=>{idApen=false;idSok='';idFra='';try{if(sessionStorage.getItem('altmulig-idel')!=='alle')sessionStorage.setItem('altmulig-idel',n)}catch{velgDel.n=n}},valgtDel=()=>{let v=velgDel.n||'';try{v=sessionStorage.getItem('altmulig-idel')||v}catch{}return IDGAMLE[v]||v};
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
 const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||dkFeil().length):n==='Games'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
-// Ord man leter etter, men som ikke står på raden. Navnene fra før 0.162.0 er med. Nøkkelen er navnet på raden.
-const IDORD={'Start with Windows':'startup autostart boot open by itself','Track my time':'tracking measure pause stop counting','Open the small window from anywhere':'keyboard key hotkey quick search','Update by itself':'updates automatic',
-  Appearance:'theme colour color night dark in the evening light mode',"Your look":'text size font bigger smaller letters accent color theme game pictures rounded density compact','How time is written':'hours minutes format clock large numbers','Boxes on Overview':'home page customise edit hide show',
-  Tabs:'browser pages','Numbers at the top and bottom':'numbers at the bottom status line bar battery cpu gpu temperature weather','Something went wrong':'error errors','When Claude Code stops':'ai done finished','AI limit is almost used':'usage codex claude','Dailies and weeklies':'daily weekly reset','Energy in gacha games':'resin stamina full','Games you follow':'release dates','Wishlist':'price sale discount','New version':'update','Cards, records and Arcade':'cards and records challenge','When you are done playing':'after a game summary session close end','Battle pass and monthly cards':'season','Disk almost full':'space storage',
-  'Record my games':'recording recordings video clips microphone mic camera quality folder sound audio','Take screenshots':'picture pictures key','Gacha games':'energy dailies weekly reset pity','Hours from before MAYA':'steam hours hours by hand old playtime add hours','Steam':'steam hours playtime account','Where games come from':'stores epic hoyoplay library launcher','Parts of Library':'hide show sections','Screenshots outside games':'private pictures',
-  Spotify:'player song bar','Keep the music going':'autoplay next','Lyrics':'words karaoke','Music history':'privacy listening songs genres','Count me as away after':'idle afk inactive','Own limit for each program':'idle away afk','Games and programs':'hidden games hide type category',
-  'Rules':'instructions claude.md agents.md','Answer Claude Code from MAYA':'permission allow deny hook','Let Codex open new chats':'session issue automatic by itself','Call Maya':'phone voice','Cloud teams':'projects threads','Speak your messages':'speech model voice microphone mic dictation','Voice commands':'speak microphone mic talk listen',
-  'Copy every day to another place':'backup back up google drive onedrive cloud','Bring back a copy':'bring in a copy restore import backup undo','Save a copy now':'backup export download','What is sent':'privacy internet online data','Data folder':'files location','Delete tracked time':'reset remove erase privacy','Is everything read right?':'recordings numbers check',
-  'What’s new':'news version history','Sources and licences':'licenses credits about'};
-const idOrd=r=>{const n=r.querySelector('label,b')?.textContent.trim()||'';return has(IDORD,n)?' '+likt(IDORD[n]):''};
-// Søket viser radene som passer fra alle delene, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
-function idTreff(D){
-  const O=likt(idSok).split(/\s+/).filter(Boolean);let ut='';
-  for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;for(const S of t.content.querySelectorAll('.set')){const B=S.querySelector('.bx');if(!B)continue;const navn=likt(d.n),R=[...B.children];let n=0;
-    for(const r of R)if(!r.hasAttribute('data-alltid')){const x=likt(r.textContent)+' '+navn+idOrd(r);if(O.every(o=>x.includes(o)))n++;else r.remove()}
-    if(n)ut+=S.outerHTML}}
-  return ut||`<p class="idtom">No setting has “${esc(idSok.trim())}” in it.</p>`;
+// Ord man leter etter, men som ikke står på raden: navnene fra før 0.162.0, andre ord for det samme, og norske ord. Nøkkelen er navnet på raden eller delen. Brukes her og i søket øverst.
+const IDORD={'Start with Windows':'startup autostart boot login open by itself oppstart start automatisk','Track my time':'tracking measure pause stop counting måling mål sporing tid','Hide MAYA when a game starts':'minimise minimize close tray skjul','Open the small window from anywhere':'keyboard key keys hotkey hotkeys shortcut shortcuts quick search hurtigtast snarvei tastatur','Update by itself':'updates automatic automatically oppdatering oppdater oppdateringer',
+  Appearance:'theme themes night dark in the evening light mode mørk mørkt lys lyst tema utseende modus',"Your look":'colour text size font bigger smaller letters accent color theme game pictures rounded density compact zoom scale scaling farge farger tekststørrelse skrift størrelse','How time is written':'hours hour minutes format clock large numbers 24 klokke tidsformat','Boxes on Overview':'home page customise customize edit hide show widgets dashboard bokser forside',
+  'Menu and bars':'menu sidebar side bar navigation layout meny sidemeny',Menu:'sidebar side bar navigation layout icons tiles columns meny sidemeny',Notifications:'notification alert alerts popup sound silent mute quiet disturb varsel varsler varslinger lyd',Look:'utseende',Tracking:'sporing måling',Data:'lagring',
+  Tabs:'browser pages faner','Numbers at the top and bottom':'numbers at the bottom status line bar battery cpu gpu temperature weather temperatur batteri vær','Something went wrong':'error errors feil','When Claude Code stops':'ai done finished','AI limit is almost used':'usage codex claude','Dailies and weeklies':'daily weekly reset','Energy in gacha games':'resin stamina full','Games you follow':'release dates','Wishlist':'price sale discount tilbud','New version':'update','Cards, records and Arcade':'cards and records challenge','When you are done playing':'after a game summary session close end','Battle pass and monthly cards':'season','Disk almost full':'space storage',
+  'Record my games':'recording recordings video clips microphone mic camera quality folder sound audio opptak lyd mikrofon kamera','Take screenshots':'screenshot picture pictures key skjermbilde skjermbilder','Gacha games':'energy dailies weekly reset pity','Hours from before MAYA':'steam hours hours by hand old playtime add hours timer','Steam':'steam hours playtime account api key log in login sign in konto','Torn':'api key log in login account konto','Twitch':'streamer live log in login sign in account konto','Claude Code':'log in login sign in account konto','Codex':'log in login sign in account konto','Where games come from':'stores epic hoyoplay library launcher','Parts of Library':'hide show sections','Screenshots outside games':'private pictures',
+  Spotify:'player song bar musikk','Keep the music going':'autoplay next','Lyrics':'words karaoke sangtekst','Music history':'listening privacy songs genres','Count me as away after':'idle afk inactive inaktiv borte','Own limit for each program':'idle away afk','Games and programs':'hidden games hide type category skjul skjulte',
+  'Rules':'instructions claude.md agents.md','Answer Claude Code from MAYA':'permission allow deny hook','Let Codex open new chats':'session issue automatic by itself','Call Maya':'phone voice','Cloud teams':'projects threads','Speak your messages':'speech model voice microphone mic dictation dictate mikrofon diktering','Voice commands':'speak microphone mic talk listen',
+  'Copy every day to another place':'backup backups back up google drive onedrive cloud sikkerhetskopi sky','Bring back a copy':'bring in a copy restore import backup undo gjenopprett','Save a copy now':'backup back up export download sikkerhetskopi eksporter','What is sent':'privacy internet online data telemetry personvern','Data folder':'files location mappe','Delete tracked time':'reset remove erase clear privacy data history everything all slett fjern nullstill','Is everything read right?':'recordings numbers check',
+  'What’s new':'news version history changelog nyheter','Sources and licences':'licenses credits about'};
+const idOrdL=t=>t.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[],idSyn=n=>has(IDORD,n)?idOrdL(IDORD[n]):[],idNavn=r=>(r.querySelector('label,b')?.textContent||r.getAttribute('aria-label')||'').trim();
+// Et ord passer når noe på raden begynner på det. 0 og 1 er navnet, 1.5 er det første av ordene over, 2 er de andre, 3 er resten av raden eller delen, og 9 er ingenting.
+function idPoeng(O,N,S,R){
+  let p=0,best=9;for(const o of O){const i=[N,S,R].findIndex(L=>L.some(w=>w.startsWith(o)));if(i<0)return[9,9];const v=i===1&&S[0].startsWith(o)?1.5:i+1;p=Math.max(p,v);best=Math.min(best,v)}
+  return[p===1&&N[0].startsWith(O[0])?0:p,best];
 }
+// Småordene i «turn off notifications» teller bare når noe passer med dem.
+const IDFYLL=/^(a|an|the|my|i|to|of|for|how|do|turn|on|off|change|set|settings?|choose|slå|av|på|endre|innstilling(er)?)$/,idSpor=q=>{const O=idOrdL(q),K=O.filter(o=>!IDFYLL.test(o));return K.length&&K.length<O.length?[O,K]:[O]};
+// Søket viser radene som passer fra alle delene, best treff øverst, og de virker med en gang. En overskrift over en rad (data-alltid) blir med når noe under den passer.
+// Passer ingenting, prøves ordene skrevet sammen, og så med en skrivefeil.
+function idTreff(D){
+  const F=[];for(const d of D){const t=document.createElement('template');t.innerHTML=d.html;for(const S of t.content.querySelectorAll('.set')){const B=S.querySelector('.bx');if(B)F.push({S,B,R:[...B.children].filter(r=>!r.hasAttribute('data-alltid')).map(r=>{const n=idNavn(r);return{r,n,N:idOrdL(n),S:idSyn(n),d:d.n,T:[...idOrdL(idTekst(r)),...idOrdL(d.n),...idSyn(d.n)]}})})}}
+  const q=idSok.trim().toLowerCase(),tett=likt(q),prov=f=>{for(const x of F)for(const y of x.R)y.p=f(y);return F.some(x=>x.R.some(y=>y.p<9))};
+  if(!idSpor(q).some(O=>O.length&&prov(y=>idPoeng(O,y.N,y.S,y.T)[0]))&&!(tett&&prov(y=>likt([...y.N,...y.S,...y.T].join('')).includes(tett)?4:9)))prov(y=>nesten(q,y.n)||y.S.some(w=>nesten(q,w))?5:nesten(q,y.d)?6:9);
+  const ut=F.map(x=>({...x,V:x.R.filter(y=>y.p<9).sort((a,b)=>a.p-b.p)})).filter(x=>x.V.length).sort((a,b)=>a.V[0].p-b.V[0].p);
+  for(const{B,R,V}of ut){for(const y of R)y.r.remove();B.append(...V.map(y=>y.r))}
+  return ut.map(x=>x.S.outerHTML).join('')||`<p class="idtom">No setting has “${esc(idSok.trim())}” in it.</p>`;
+}
+// Teksten på raden med mellomrom mellom delene, så «Dark» og «Evening» ikke blir ett ord.
+const idTekst=r=>{const g=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),T=[];while(g.nextNode())T.push(g.currentNode.data);return T.join(' ')};
 // Treffene kommer fra alle delene, så knappen på smal skjerm sier ikke navnet på én av dem.
 const idSokt=()=>!!idSok.trim(),IDTREFF='All parts';
 // Bare listen og treffene tegnes mens du skriver, så feltet beholder plassen sin.
@@ -38,9 +52,15 @@ function innstSide(){
   return['Settings','','',v==='alle'?D.map(d=>d.html).join(''):`<div class="ids"><div class="idv"><h2 class="idh" aria-hidden="true">Settings</h2><label class="sfl sflb">${ic('search')}<input class="in" id="idq" maxlength="60" autocomplete="off" placeholder="Find a setting" aria-label="Find a setting" value="${esc(idSok)}"></label><nav class="idl" aria-label="Parts of Settings">${L.map(d=>knapp(d,idSokt()?'':'tabindex="-1"')).join('')}</nav>${bunn}</div><span class="kalw idw"><button class="bt" data-do="idapne" id="idb" aria-expanded="${idApen}" aria-label="Part of Settings: ${idSokt()?IDTREFF:over.n}">${idSokt()?IDTREFF:over.n}${annen?prikk(annen.n):''}${ic('chevron-down')}</button>${idApen?`<span class="kal meny idm" role="group" aria-label="Parts of Settings">${L.map(d=>knapp(d,'')).join('')}</span>`:''}</span><div class="idd">${idSokt()?idTreff(D):x.html}${idSokt()?'':`<div class="idsm">${bunn}</div>`}</div></div>`];
 }
 // Den nye delen begynner øverst, også når du har rullet langt ned i den forrige.
-function byttDel(n){const smal=idApen;velgDel(n);draw();const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}(document.querySelector('.idd .idt')||(smal?$('idb'):document.querySelector('.idl [aria-current]')))?.focus({preventScroll:true})}
+function idTopp(){const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}}
+// Går du tilbake fra en underside, står delen over der du forlot den.
+function byttDel(n){
+  const smal=idApen,idt=()=>document.querySelector('.idd .idt[data-do=idel]')?.dataset.id,y=faRuller()?.scrollTop||0,før=idt(),sted=før===n&&idSted?.[0]===n?idSted[1]:0;velgDel(n);draw();const over=idt();if(!over)idSted=null;else if(!før)idSted=[over,y];
+  if(sted)faRuller().scrollTop=sted;else idTopp();(document.querySelector('.idd .idt')||(smal?$('idb'):document.querySelector('.idl [aria-current]')))?.focus({preventScroll:true});
+}
 const lukkIdel=()=>{idApen=false;draw()};
-const IDELDO={idel:byttDel,idapne:()=>{idApen=!idApen;draw();(idApen?document.querySelector('.idm [aria-current]'):$('idb'))?.focus()}};
+const IDELDO={idel:n=>{const q=idSokt()&&innstDeler().find(d=>d.n===n)?.u?idSok:'';if(!q)return byttDel(n);velgDel(n);idFra=q;draw();document.querySelector('.idd')?.scrollTo(0,0);document.querySelector('.idd .idt')?.focus({preventScroll:true})},
+  idfra:()=>{const q=idFra;idFra='';idSok=q;draw();const e=$('idq');e?.focus();e?.setSelectionRange(q.length,q.length)},idapne:()=>{idApen=!idApen;draw();(idApen?document.querySelector('.idm [aria-current]'):$('idb'))?.focus()}};
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-del]');if(a)velgDel(a.dataset.del);if(idApen&&e.target.isConnected&&!e.target.closest('.idw'))lukkIdel()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&idApen){e.stopImmediatePropagation();lukkIdel();return $('idb')?.focus()}
@@ -49,4 +69,4 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='idq'){const før=idSokt();idSok=e.target.value;if(før||idSokt())idVis()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='idq'&&idSok){e.stopImmediatePropagation();idSok='';draw();$('idq')?.focus()}},true);
-addEventListener('hashchange',()=>{idApen=false;idSok=''});
+addEventListener('hashchange',()=>{idApen=false;idSok='';idFra=''});

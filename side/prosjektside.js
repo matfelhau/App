@@ -7,20 +7,30 @@ const pjsI=()=>page==='ai'&&aiFane==='aipro'&&!!aiValgt&&!aiHer()&&!beT(),pjsF=(
 const pjsNavn=()=>aiValgt==='?'?'':aiValgt,pjsId=()=>{const p=aprAlle().find(p=>p.w===pjsNavn());return p?.O.length?aiProOkt(p):''};
 // Prosjektet slik ideer.js bruker det. Økter uten mappe har ingen idéer.
 const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pjsLager=()=>{const w=pjsNavn().toLowerCase();if(!w)return null;if(aprErMaya(pjsNavn()))return{w:'MAYA',r:SKR?.find(x=>x[1].toLowerCase()===ATREP)?.[1]||ATREP};const x=[w,...aiDeler(pjsNavn()).map(k=>k.toLowerCase())].map(k=>(SKR||[]).find(x=>x[0].toLowerCase()===k)).find(Boolean);return x?{w:x[0],r:x[1]}:skAlle().find(x=>x.w.toLowerCase()===w)||null};
+// Tallene på fanene og de siste endringene fra sist gang, så fanene ikke flytter seg når svaret kommer. Leses én gang, og rører aldri noe som er hentet nå.
+let pjsSistLest=false;
+function pjsSist(){if(pjsSistLest||!own||demo||!loaded)return;pjsSistLest=true;const v=sistTa('prosjektsider');if(!v)return;
+  if(loggObj(v.I))for(const w in v.I)if(!IDEANT.has(w)&&v.I[w]>=0)IDEANT.set(w,+v.I[w]);if(loggObj(v.E))for(const w in v.E)if(!PJSE.has(w)&&Array.isArray(v.E[w])){PJSE.set(w,{st:'ok',L:v.E[w].filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])});pjsGml.add(w)}}
+let pjsSett='';const pjsGml=new Set,pjsHusk=()=>{const E={};for(const[w,x]of[...PJSE].slice(-12))if(x.st==='ok')E[w]=x.L.slice(0,40);const v={I:Object.fromEntries(IDEANT),E},h=JSON.stringify(v);if(h!==pjsSett){pjsSett=h;sistGjem('prosjektsider',v)}};
+// Hvor mange idéer som venter i hvert prosjekt, hentet samlet når AI åpnes. Da står tallet der før du åpner prosjektet.
+let pjsTallT=0;
+async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||roBorte()||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
+  try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(x=>x[1]).join()));let nytt=false;for(const[w,id]of P)if(o[id]>=0&&+o[id]!==IDEANT.get(w)&&!ideSkriver.has(w)){IDEANT.set(w,+o[id]);nytt=true}if(nytt){pjsHusk();if(pjsI())soft()}}catch{}}
 async function pjsHent(){
-  if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||document.hidden||playing())return;
+  if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||roBorte()||playing())return;
   const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
   const vis=()=>{if(pjsI()&&pjsNavn()===w)soft()};
-  pjsHenter.add(w);
+  pjsHenter.add(w);pjsGml.delete(w);
   try{
     const før=JSON.stringify(PJSE.get(w));
     try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
     if(JSON.stringify(PJSE.get(w))!==før)vis();
-    if(document.hidden||playing())return;
+    if(roBorte()||playing())return;
     try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+id));if(o[id]>=0&&+o[id]!==IDEANT.get(w)){IDEANT.set(w,+o[id]);vis()}}catch{}
+    pjsHusk();
   }finally{pjsHenter.delete(w)}
 }
-setInterval(pjsHent,3e4);
+setInterval(pjsHent,3e4);roNaar(pjsHent);
 /* ---------- Chats ---------- */
 const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Chat from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
 function pjsEndringer(v){
@@ -36,15 +46,21 @@ function pjsTid(v){
   const e=pB(),a=e+len()-1,til=Math.min(a,Math.max(e,aiAlder())),D=[];for(let k=til;k>=e;k--)D.push([k,pjsDag(v.w,k)]);const tot=add(D.map(x=>x[1]));if(tot<1){const x=v.O.reduce((a,o)=>o.m>=1&&o.e>(a?.e||0)?o:a,null);return`<section>${x?tomSide('clock','No time in this period',`You last worked here ${lav0(nearT(x.e))}.`):tomSide('clock','No time yet',`It fills in when you work on ${esc(aprNavn(v.w))}.`,pjsNy(v))}</section>`}
   const O=aiOkter(til,e).filter(o=>o.w===v.w).sort((x,y)=>(y.m||0)-(x.m||0)),dager=D.filter(x=>x[1]>=1).length,topp=D.reduce((x,y)=>y[1]>x[1]?y:x),AI=[['Claude Code','c'],['Codex','x']].map(([n,p])=>[n,add(D.map(([k])=>pjsDag(v.w,k,p)))]).filter(x=>x[1]>=1),Q=punkter(til,e),snitt=p=>{let s=0;for(let k=p.a;k>=p.b;k--)s+=pjsDag(v.w,k);return s/(p.a-p.b+1)},R=o=>AINAA?.L.find(r=>r.id===o.id);
   return kpi([['clock','bl','Worked',dur(tot),'',AI.length>1?AI.map(([n,m])=>`${n} ${dur(m)}`).join(', '):AI.length?`All with ${AI[0][0]}`:''],['calendar','li','Days',nf(dager),'',`of ${til-e+1}`],['flame','or','Longest day',dur(topp[1]),'',near(topp[0])],['terminal','gr','Chats',nf(O.length),'',O[0]?.m>=1?`The longest ${dur(O[0].m)}`:'']])+
-  (Q.length>1?`<section class="aig">${hdr('Hours a day',Q.some(p=>p.a>p.b)?'On average':'')}${linjer([{n:v.w||'No folder',f:aiFarge(v.w),D:Q.map(snitt)}],Q,{flate:true,rett:true,ord:'Worked'})}</section>`:'')+
-  (O.some(o=>o.m>=1)?`<section>${hdr('Longest chats','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}">${pjsTit(o,R(o))}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
+  (Q.length>1?`<section class="aig">${hdr('Hours a day',Q.some(p=>p.a>p.b)?'On average':'')}${linjer([{n:v.w||'No folder',f:aiFarge(v.w),D:Q.map(snitt)}],Q,{flate:true,ord:'Worked'})}</section>`:'')+
+  (O.some(o=>o.m>=1)?`<section>${hdr('Longest chats','')}<ul class="aisu pjsl">${O.filter(o=>o.m>=1).slice(0,5).map(o=>`<li><button class="el" data-do="acapne" data-id="${o.id}" title="${pjsTit(o,R(o))}">${pjsTit(o,R(o))}</button><span class="bar" style="--f:${aiFarge(v.w)}"><i style="width:${o.m/O[0].m*100}%"></i></span><span>${dur(o.m)}</span></li>`).join('')}</ul></section>`:'');
 }
 /* ---------- Siden ---------- */
 function aiProSide(v){
-  const f=pjsF();if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&v.w!==APRMAYA&&!PJSE.has(v.w))setTimeout(pjsHent);
-  const maya=aprErMaya(v.w),lager=pjsLager(),ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>k==='frem'?maya:k==='lag'&&(!own||demo)?false:v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
+  pjsSist();setTimeout(pjsIdeer);const f=pjsF();if(skProN!==v.w||Date.now()-skProT>6e4){skProN=v.w;skProT=Date.now();setTimeout(skHent)}if(v.w&&v.w!==APRMAYA&&(!PJSE.has(v.w)||pjsGml.has(v.w)))setTimeout(pjsHent);
+  const maya=aprErMaya(v.w),lager=pjsLager();if(lager)skSist(lager.r);const ant={ideer:(IDEANT.get(v.w)||0)+(maya?miVent():0),saker:lager?(SKD.get(lager.r)?.L||[]).filter(x=>!x.lukket&&!x.pr).length:0},F=Object.entries(PJSFANER).filter(([k])=>k==='frem'?maya:k==='lag'&&(!own||demo)?false:v.w===APRMAYA?k!=='tid':v.w||k==='naa'||k==='tid');
   return`<section class="aprfn"><nav class="fnr snf" aria-label="Pages in this project">${F.map(([k,[t]])=>`<button data-do="pjsfane" data-id="${k}" aria-pressed="${f===k}"${k==='ideer'?aiStiHint(v.w):''}>${t}${ant[k]?`<span class="pjsn">${ant[k]}</span>`:''}${k==='saker'&&maya?gnPrikk(gnSaker(),'New'):''}</button>`).join('')}</nav>${f==='lag'?LT.byt():''}</section>`+
    (f==='lag'?LT.side():f==='frem'&&maya?frFane():f==='ideer'?ayIdeFane():f==='saker'?aySakFane():f==='tid'?(k=>k?`<div class="aikr">${k}</div>`:'')(aiKn())+pjsTid(v):aprChats(v));
 }
 const pjsCtl=()=>({tid:pcPeriode,ideer:ideKnapp})[pjsF()]?.()||'';
 const PJSDO={pjsfane:k=>{if(!has(PJSFANER,k))return;pjsF();pjsFane=k;skLukkAlt();ideApen='';draw();if(k==='saker')skHent();if(k==='naa')pjsHent();if(k==='lag')LT.hent();if(k==='frem')miSe()},pjsmer:()=>{pjsMer=!pjsMer;draw()}};
+/* ---------- Hentet før du trenger det ---------- */
+setInterval(pjsTall,3e4);setTimeout(pjsTall,2500);addEventListener('hashchange',()=>setTimeout(pjsTall,300));
+// Idéene leses når prosjektet åpnes og det finnes noen, så de står klare når du åpner fanen.
+async function pjsIdeer(){const p=pjsI()&&!document.hidden&&!playing()&&!miPaa()&&pjsProsjekt();if(p&&IDEANT.get(p.w)>0&&!IDX.has(p.w)&&!ideFeil.has(p.w)&&!ideHenter.has(p.w))await ideLes(p);ideNeste()}
+// Navnene på de eldre samtalene hentes når musa kommer over prosjektet, så de står der når det åpnes, i stedet for «Chat from» først.
+addEventListener('pointerover',e=>{const b=page==='ai'&&e.target.closest?.('[data-do=veiprosjekt],[data-do=aipros]');if(!b||b.contains(e.relatedTarget))return;const v=aprFinn(b.dataset.id),R=new Set((AINAA?.L||[]).map(r=>r.id));if(v)auNavn([...v.O].sort((a,b)=>b.e-a.e).filter(o=>!R.has(o.id)).slice(0,6).map(o=>o.id))});

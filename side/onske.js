@@ -12,7 +12,7 @@ function renskSteamliste(s){
 function slInn(w,liste,alle=0){
   const R=(Array.isArray(liste)?liste:[]).filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&DATO.test(r[2])),I=new Set(R.map(r=>r[0])),nei=new Set(store.slippnei||[]),har=new Set(bibliotek().filter(x=>x.k.length).flatMap(navnene));
   // Kjenner Steam bare igjen noen få av spillene, mangler det noe i svaret. Da blir det som står der, stående til neste gang.
-  store.slipp??=[];if(Array.isArray(liste)&&!(R.length<alle/2))slFjern(w,I);
+  store.slipp??=[];if(Array.isArray(liste)&&!(I.size<alle/2))slFjern(w,I);
   let ny=0,n0=store.slipp.filter(x=>x.w&&!erUte(x)).length;for(const[s,n,d]of R){const f=store.slipp.find(x=>x.s===s||likt(x.n)===likt(n));if(f){if(f.w&&f.s===s){if(f.w!==w)f.w2=w;slippFlytt(f,d)}continue}if(nei.has(s)||har.has(likt(n))||d.length===10&&until(d)<=0||n0>=SLMAKS)continue;store.slipp.push({id:uid(),n:n.slice(0,120),q:'',s,d,f:'',w});ny++;n0++}
   return ny;
 }
@@ -28,7 +28,7 @@ function slFjern(w,behold){
 async function hentSteamliste(naa=false){
   // Slås begge bryterne på rett etter hverandre, venter den siste på tur og henter begge.
   const st=store;while(naa&&slGang)await new Promise(r=>setTimeout(r,200));
-  const S=store.steamliste;if(st!==store||!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||(store.onsker||!S.o)&&Date.now()-S.t<DOGN||Date.now()-slProvd<36e5))return;slGang=true;slProvd=Date.now();
+  const S=store.steamliste;if(st!==store||!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||(store.onsker||!S.o)&&alderNaa(S.t)<DOGN||alderNaa(slProvd)<36e5))return;slGang=true;slProvd=Date.now();
   // Vent med begge listene til den siste har svart. Slår innloggingen feil, går bryteren tilbake.
   try{const svar=[];for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(st!==store||!loaded||store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}svar.push([k,r])}
     for(const [k,r]of svar){slInn(k,r.liste,r.alle);if(k==='o')olnInn(r.liste,r.alle)}S.t=Date.now();save();soft();return true}
@@ -41,7 +41,7 @@ async function slBytt(k,paa){
 }
 async function slHent(k,f){
   try{if(!await hentSteamliste(true))return;const n=slAntall(k);say(n?`${fl(n,'game')} from Steam in Coming soon.`:'Nothing there that isn’t out yet.')}
-  catch(e){store.steamliste=f;say(/STEAM: privat/.test(e.message)?'Nothing found, or your Steam profile is private.':/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}save();draw();
+  catch(e){store.steamliste=f;/* Nøkkelen er borte siden sist, og her finnes ikke noe felt å lime den inn i. */if(/STEAM: mangler/.test(e.message)&&page!=='innstillinger'){harNokkel=false;save();velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}say(/STEAM: privat/.test(e.message)?'Nothing found, or your Steam profile is private.':/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC.':steamFeil(e))}save();draw();
 }
 const slValg=(row,sw)=>{const u=(k,av)=>slPaa(k)?`${fl(slAntall(k),'game')} not out yet${store.steamliste.t?'. Checked once a day':''}`:av;
   return[row('Your Steam wishlist',u('o','Games on it that aren’t out yet show up in Coming soon. MAYA never changes your wishlist'),sw('slo',slPaa('o')),'slo'),row('Games you follow on Steam',u('f','The ones that aren’t out yet show up in Coming soon'),sw('slf',slPaa('f')),'slf')]};

@@ -6,7 +6,7 @@ const erSporsmaal=q=>/\?\s*$/.test(q)||/^(what|who|why|how|where|when|which|is|a
 // Det nederste i søket. Finnes det treff, står nettet og AI på én rad hver. Er det et spørsmål, står AI øverst.
 function nettOgSpor(q,T){
   const noe=T.length>0,N=nettDel(q,noe),F=sosFlere(q);if(F.length){const i=T.findIndex(g=>g[0]==='Songs');if(i>=0)T=T.map((g,j)=>j===i?[g[0],[...g[1],...F]]:g);else if(noe)N[1]=[...F,...N[1]];else T=[['Songs',F]]}if(q.length<3)return[...T,N];
-  if(erSporsmaal(q)&&!T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1]))))return[['Ask',sporR(q)],...T,N];
+  if(erSporsmaal(q)&&!T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])))&&!sosPasser(q,T))return[['Ask',sporR(q)],...T,N];
   if(noe)return[...T,[N[0],[...N[1],[sokSy('message-circle'),`Ask about “${q}”`,'Claude or ChatGPT',()=>sokInn({ikon:sokSy('message-circle'),navn:q,H:sporR(q),sp:'Who do you want to ask?'}),{bli:true}]]]];
   return[...T,['Add it',[[sokSy('list'),'Add to Up next',q,()=>leggIKo(q)],[sokSy('calendar-days'),'Wait for it to come out',q,()=>{folgSkjema();$('fos').value=q}],[sokSy('zap'),'Add as a shortcut',q,()=>linkForm(q)]]],N,['Ask',sporR(q)]];
 }
