@@ -82,7 +82,7 @@ function rekkeGraf(){
   <div class="rkt">${T.map(r=>`<div>${ico(mest(r))}<div><b>${fl(r.n,'day')}</b><span class="m">${spenn(r)}</span></div>${r.n===best?tag('Record','bl'):''}</div>`).join('')}</div>`;
 }
 function oktGraf(f){
-  const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=a<e?[]:punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),ord=TLEN[tallL][1],g=P.length?P.at(-1).a-P.at(-1).b+1:1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
+  const n=len(),e=pB(),a=Math.min(e+n-1,Math.max(0,age())),P=a<e?[]:punkter(a,e,31),D=P.map(p=>velgOkt(tsOkter(p.a,p.b,f))),g=P.length?P.at(-1).a-P.at(-1).b+1:1,ant=D.filter(Boolean).length;if(!ant)return hdr(`${TLEN[tallL][0]} session each day`,plab(),tilbakeTid)+empty('No sessions in this period.');
   return hdr(`${TLEN[tallL][0]} session ${g===1?'each day':g===7?'each week':`every ${g} days`}`,plab(),tilbakeTid)+tvOkter(tsOkter(e+n-1,e,f))+linjer([{n:'',f:'var(--or)',D:D.map(x=>x?x.m:null)}],P.map((p,i)=>({...p,l:p.l,full:p.full+(D[i]?`, ${vis(D[i].n)}`:''),k:p.a===p.b&&D[i]?key(dayAt(p.a)):''})),{flate:true,ord:TLEN[tallL][0],tom:'No sessions',kl:'tsl'});
 }
 function snittGraf(f){

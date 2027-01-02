@@ -105,19 +105,19 @@ const cmKort=(t,a,b,vis,F)=>`<div class="tok"><span class="m">${t}</span><div><b
 // Spill eller måneder. Står sist øverst til høyre, som fanene på de andre sidene, så de ikke flytter seg.
 const CMSIDER=[['spill','Games'],['mnd','Months'],['dato','Any dates']],cmFane=()=>sideFaner('Compare','cmvis',cmVis,CMSIDER);
 function toSide(){
-  if(cmVis==='dato')return dpSide();
+  cmAdresse();  if(cmVis==='dato')return dpSide();
   toRydd();const V=toValgt();if(cmVis==='mnd'){const[s,x,h]=cmMaaneder();return['Compare',s,x+cmFane(),h]}
   if(!V)return['Compare','Everything side by side',cmFane(),`<section>${tomSide('gamepad-2','Two games are needed',`Play ${toNavn().length?'one more game':'two games'}, and you can see them side by side.`,seSpill)}</section>`];
-  const F=ulikeFarger(V),X=V.map(hvTall),okt=V.every(hvOkt),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A,B]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),mer=V.length<4&&N.length+hvProg().length>V.length;
+  const F=ulikeFarger(V),X=V.map(hvTall),okt=V.every(hvOkt),alder=Math.max(0,age()),T7=V.map(n=>toTall(n,Math.min(6,alder),0)),TA=V.map(n=>toTall(n,alder,0)),to=V.length===2,[A]=V,d=v=>v>=1?dur(v):'–',N=toNavn(),mer=V.length<4&&N.length+hvProg().length>V.length;
   const g=toG==='7'?'d':toG==='12'?'u':alder<84?'u':'m';let P=toG==='7'?punkter(Math.min(6,alder),0,7):toG==='12'?buckets('u').filter(b=>b.b<=alder):buckets(alder<84?'u':'m').filter(b=>b.b<=alder);
   // Alt som er målt, også det som er eldre enn tolv måneder.
   if(toG==='alt'&&alder>=84){P=[];const s=dayAt(alder),nå=new Date();for(let y=s.getFullYear(),m=s.getMonth();new Date(y,m,1)<=nå;m++){const f=new Date(y,m,1),e=new Date(y,m+1,0);P.push({a:Math.min(alder,-until(key(f))),b:Math.max(0,-until(key(e))),l:fmt(f,{month:'short'}),full:fmt(f,{month:'long',year:'numeric'})})}}
   const kurver=V.map((n,i)=>({n:hvNavn(n),ico:hvIko(n),pk:hvPrikk(n)||hvLag(n)&&'ekp5'||'',f:F[i],D:P.map(p=>span(p.a,p.b,toFilter(n)))}));
   const G=cmGraf(V,kurver,P,g,{7:'Last 7 days',12:`Last ${fl(P.length,'week')}`,alt:'Since MAYA started tracking'}[toG]),graf=hdr(`Hours per ${{d:'day',u:'week',m:'month'}[g]}`,G.tekst,`<div class="ctl cgk">${G.knapp}${cmSkalaKnapp(to)}<div class="ss" role="group" aria-label="Show">${[['7','7 days'],['12','12 weeks'],['alt','All time']].map(([k,t])=>`<button data-do="tog" data-id="${k}" aria-pressed="${toG===k}">${t}</button>`).join('')}</div></div>`)+toNokkel(V,F)+G.html;
   const velgere=V.map((n,i)=>to?toVelg(i,N,n,V[i?0:1],true):`<span class="cmub">${toVelg(i,N,n,V[i?0:1],true,V.filter((_,q)=>q!==i))}<button class="lx cmux" data-do="cmut" data-id="${i}" aria-label="Remove ${hvE(n)}" data-tip="Remove">${ic('x')}</button></span>`).join(to?'<span class="m">vs</span>':'')+(mer?toVelg(-1,N.filter(n=>n===A||!V.includes(n)),'',A,false,V):''),hode=h=>['Compare','',cmFane(),`<section class="cmvl"><div class="ctl">${velgere}</div><span class="cmh m">${cmForan(X)}</span></section>`+h];
-  if(!to)return hode(cmNaa(V,X)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
+  if(!to)return hode(cmNaa(V,X,F)+`<section>${graf}</section>${cmTabell(V,F,X,T7,TA)}`+cmMer(V,F,alder));
   const d7=Math.min(7,alder+1);
-  return hode(cmNaa(V,X)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${okt?cmKort('Longest session',TA[0].l,TA[1].l,d,F)+cmKort('Average session',TA[0].s,TA[1].s,d,F):cmKort('Biggest day',TA[0].st,TA[1].st,d,F)+cmKort('Days it won',...cmDagSeire(V,alder),nf,F)}</div>`+
+  return hode(cmNaa(V,X,F)+`<div class="tkr">${cmKort(cmOmT('all time'),cmOm(X[0].m,alder+1),cmOm(X[1].m,alder+1),d,F)}${cmKort(cmOmT('last 7 days'),cmOm(T7[0].m,d7),cmOm(T7[1].m,d7),d,F)}${okt?cmKort('Longest session',TA[0].l,TA[1].l,d,F)+cmKort('Average session',TA[0].s,TA[1].s,d,F):cmKort('Biggest day',TA[0].st,TA[1].st,d,F)+cmKort('Days it won',...cmDagSeire(V,alder),nf,F)}</div>`+
   (alder<6?`<section>${hdr('Hours per week',`Show up after a week of tracking, ${(d=>d===1?'tomorrow':`in ${d} days`)(6-alder)}`,cmSkalaKnapp(to))}</section>`:`<section>${graf}</section>`)+cmLedet(V,F)+cmMer(V,F,alder));
 }
 /* ---------- Blant Your graphs ---------- */
@@ -137,7 +137,7 @@ const parValg=id=>{const p=(store.par||[]).find(x=>x.id===id);if(!p)return null;
   return[['chart-line',p.n.length===2?'Weeks won in Your graphs':'Hours in Your graphs',()=>parEndre(p,{w:!p.w},p.w?`${n} is no longer under Your graphs.`:`${n} is under Your graphs.`),{paa:p.w}],...(p.n.length===2?[['flag','Who was ahead in Your graphs',()=>parEndre(p,{l:!p.l},p.l?'Who was ahead is no longer under Your graphs.':'Who was ahead is under Your graphs.'),{paa:p.l}]]:[]),null,['x','Remove from saved',()=>{const L=store.par;store.par=L.filter(x=>x!==p);undone=tilFør({par:L});save();draw();say(`${n} is no longer saved.`,true)}]]};
 const parMeny=e=>{const b=e?.closest?.('[data-par]');return b?parValg(b.dataset.par):null};
 const CMPDO={
-  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>gqFold('#view section:has(.cse)',()=>1,()=>{cmUke=cmUke===k?'':k;draw()},g=>[g.querySelector('.cmu')].filter(Boolean)),cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);toHusk();draw()},
+  tog:k=>{toG=k;draw()},cmvis:k=>{cmVis=k;if(page==='to')return draw();if(page==='spill')cmFoelg();location.hash='to'},cmuke:k=>gqFold('#view .cmdl:has(.cse)',()=>1,()=>{cmUke=cmUke===k?'':k;draw()},g=>[g.querySelector('.cmu')].filter(Boolean)),cmdager:k=>{cmDager=k;draw()},cmled:k=>{cmLed=k;draw()},cmut:i=>{toS=toS.filter((_,q)=>q!==+i);toHusk();draw()},
   parvis:id=>{const p=(store.par||[]).find(x=>x.id===id);if(p)toÅpne([...p.n])()},parmeny:id=>{const V=parValg(id),r=trykket?.getBoundingClientRect();if(V&&r)meny(V,r.x,r.bottom+6)},
   parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=tilFør({par:før});save();draw();say(`${parNavn(V)} is saved in the menu, and under Your graphs.`,true)}
 };

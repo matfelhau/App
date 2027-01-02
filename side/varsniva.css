@@ -1,0 +1,8 @@
+/* De tre nivåene øverst i Settings, Notifications (varsniva.js). */
+.vnv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.vnv>button{display:flex;flex-direction:column;align-items:flex-start;min-height:200px;padding:18px;text-align:left;border:0;border-radius:var(--d-hjorne);background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+.vnv>button:hover{background:var(--d-peker)}.vnv>[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--d-valgt)}.vnv>[aria-pressed=true]:hover{background:var(--card)}
+.vnv i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:var(--d-hjorne);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}.vnv i svg{width:17px;height:17px}
+.vnv b{margin-top:14px;font-size:15px;line-height:22px;font-weight:500}.vnv .m{margin:3px 0 16px;font-size:13px;line-height:19px}.vnv em{margin-top:auto;font-style:normal;font-size:13px;line-height:20px}
+.vnvr b{font-weight:500}.vnvr>div:first-child{min-height:40px;display:grid;align-content:center}.vnvr p:empty{display:none}.vnvr [aria-expanded=true] svg{rotate:180deg}
+@media(max-width:760px){.vnv{grid-template-columns:minmax(0,1fr)}.vnv>button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 14px;min-height:0;padding:14px}.vnv i{grid-row:1/3}.vnv b{margin:0}.vnv .m{grid-column:2/4;margin:1px 0 0}.vnv em{grid-area:1/3;margin:0;line-height:22px}}

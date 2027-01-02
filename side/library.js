@@ -53,7 +53,7 @@ let VIST=new Map;
 // Bildene er store, så de settes inn som ferdige bilder etter hver tegning i stedet for å ligge i teksten til siden.
 function settBilder(rot=document){
   // Breddene leses før det første bildet settes inn. Ellers regner nettleseren ut siden på nytt for hvert av dem. Hyllene og panelet er aldri så brede, så der måles det ikke.
-  const E=[...rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')],stor=new Set(E.filter(e=>e.dataset.pic&&!e.closest(innerWidth>1100?'.hff,.bpb':'.hff')&&(e.closest('.plb,.uvb,.pekb')||e.clientWidth>BREDT)));
+  const E=[...rot.querySelectorAll('[data-pic],[data-stp],[data-ikn]')],stor=new Set(E.filter(e=>e.dataset.pic&&!e.closest(innerWidth>1100?'.hff,.bpb':'.hff')&&(e.closest('.plb,.uvb,.pekb,.cdu')||e.clientWidth>BREDT)));
   for(const e of E){const x=VIST.get(e.dataset.pic||e.dataset.stp||e.dataset.ikn),i=x&&(e.dataset.stp?staaBilde(x):e.dataset.pic?(stor.has(e)?stortBilde:spillBilde)(x):motiv(x.m||x.n,spillSti(x))[0]);if(!i)continue;const k=new Image;k.decoding='sync';k.src=i.src;k.alt='';k.draggable=false;const f=e.dataset.stp?'s':'l',u=valgtFor(store.bildeform,x)?.[f]||hoyoUtsnitt(x,f);if(u&&!e.dataset.ikn)k.style.cssText=utsnitt(u);e.replaceChildren(k)}
 }
 const spillVises=x=>playing()?.n===x.m&&!!x.m,exe=x=>spillSti(x).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()||prosess(x);
