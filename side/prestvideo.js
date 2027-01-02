@@ -2,12 +2,12 @@
 // pviValgt er prestasjonen som vises (spill|id). Videoen flyttes med når siden tegnes på nytt, så den aldri begynner forfra.
 let pviValgt='',pviEl=null,pviNaa=null,pviStart=false,pviMer=0,pviBorte='';const PVIFOR=15,PVIETTER=15,PVIVIS=60;
 // Opptaket som dekker øyeblikket. En hel økt går foran et klipp, for der er alltid de 15 sekundene før med.
-const pviOpptak=(x,t)=>t&&own?(OQL||[]).filter(r=>r.type!=='bilde'&&(r.n===x.m||r.n===x.n)&&t>=r.s&&t<=r.s+r.l*1e3).sort((a,b)=>(b.type==='okt')-(a.type==='okt')||b.l-a.l)[0]||null:null;
+const pviOpptak=(x,t)=>t&&own?(OQL||[]).filter(r=>r.type!=='bilde'&&(r.n===x.m||r.n===x.n)&&t>=r.s&&t<=r.s+oqHel(r)*1e3&&oqTil(r,(t-r.s)/1e3)!==null).sort((a,b)=>(b.type==='okt')-(a.type==='okt')||b.l-a.l)[0]||null:null;
 const pviId=(x,o)=>prId(x)+'|'+o.id,pviTid=t=>Date.now()-t>300*864e5?prNaar(t):`${lav(nearT(t))}, ${klok(t)}`;
 // Dagen på kortet. Klokkeslettet står når du peker på den.
 const pviDag=t=>t?nearT(t):prNaar(t);
 const pviKnapp=(x,o)=>o.t&&pviOpptak(x,o.t)?`<button class="bt" data-do="pvispill" data-id="${esc(pviId(x,o))}">${ic('play')}Watch it</button>`:'';
-const pviRute=(q,r)=>{const T=(q.o.t-r.s)/1e3,a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:q.id+'|'+q.o.id}};
+const pviRute=(q,r)=>{const T=oqTil(r,(q.o.t-r.s)/1e3),a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:q.id+'|'+q.o.id}};
 function pviSide({L}){
   oqLes();if(!L.length)return pqTom('No achievements yet',pqVenter());
   const S=new Map;for(const q of L){const r=pviOpptak(q.x,q.o.t);if(r)S.set(q,r)}const har=[...S.keys()],v=har.find(q=>q.id+'|'+q.o.id===pviValgt)||null;pviNaa=v&&pviRute(v,S.get(v));

@@ -32,13 +32,13 @@ let clFK=[],clFM=new Map;function clFolk(){
   for(const M of clFM.values())for(const[n,T]of M)M.set(n,T.sort((a,b)=>a-b).filter((t,i,A)=>!i||t-A[i-1]>60));return clFM}
 // Det du søker etter, som navnet på en karakter i denne økten. Hvert ord må begynne et ord i navnet.
 function clSett(x){const o=likt2(oqSok);if(!o.length||o.join('').length<2)return null;let b=null;for(const[n,T]of clFolk().get(x.id)||[]){const N=likt2(n);if(o.every(w=>N.some(v=>v.startsWith(w)))&&(!b||T.length>b.T.length))b={n,T}}return b}
-const likt2=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean),clSettRad=x=>{const s=oqSok&&clSett(x);return s?`<div class="oqsett"><button data-do="oqfra" data-id="${x.id}|${Math.round(s.T[0]*10)/10}" aria-label="Watch ${esc(s.n)} at ${oqLen(s.T[0])}, ${esc(oqNavn(x))}, ${oqTid(x)}">${ic('play')}<span class="el">${esc(s.n)} at ${oqLen(s.T[0])}</span></button>${s.T.length>1?`<span class="m">and ${nf(s.T.length-1)} more</span>`:''}</div>`:''};
+const likt2=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean),clSettRad=x=>{let s=oqSok&&clSett(x);if(s&&x.ku){const T=s.T.filter(t=>oqTil(x,t)!==null);s=T.length?{...s,T}:null}return s?`<div class="oqsett"><button data-do="oqfra" data-id="${x.id}|${Math.round(s.T[0]*10)/10}" aria-label="Watch ${esc(s.n)} at ${oqLen(s.T[0])}, ${esc(oqNavn(x))}, ${oqTid(x)}">${ic('play')}<span class="el">${esc(s.n)} at ${oqLen(s.T[0])}</span></button>${s.T.length>1?`<span class="m">and ${nf(s.T.length-1)} more</span>`:''}</div>`:''};
 // Om klippet er trygt i skyen, som et lite merke. Uten skyen, og for økter uten stjerne, står det ingenting.
 const clSkyInni=x=>{const s=kvSky(x),p=/(\d+)%/.exec(s);return s?ic('cloud')+(s==='In the cloud'?ic('check'):p?p[0]:s==='No room in the cloud'?'No room':'Waiting'):''},clSky=x=>`<u class="oqsky" data-sky="${x.id}">${clSkyInni(x)}</u>`,clSkyNy=()=>{for(const e of document.querySelectorAll('.oqsky')){const x=oqFinn(e.dataset.sky);if(!x)continue;const h=clSkyInni(x);if(clSkySist.get(e)!==h){clSkySist.set(e,h);e.innerHTML=h}}},clSkySist=new WeakMap;
 /* ---------- Økter som hører sammen ---------- */
 // Samme spill igjen innen ti minutter er samme økt, som i Time and stats. Filene røres ikke. Den første delen står for alle, og «Split» deler dem igjen, på denne PC-en.
 const KLNAER=6e5;let klDelt=(()=>{try{const a=JSON.parse(localStorage.getItem('altmulig-kldelt'));return new Set(Array.isArray(a)?a:[])}catch{return new Set}})(),clDM=new Map;
-const klKjeder=(L,alle)=>{const P=new Map,K=[];for(const x of L.filter(x=>x.type==='okt'&&!x.u).sort((a,b)=>a.s-b.s)){const n=clNavn(x.n),k=P.get(n),f=k?.at(-1),d=f?x.s-f.s-f.l*1e3:1/0;if(d<KLNAER&&(alle||!klDelt.has(x.id)))k.push(x);else{const ny=[x];P.set(n,ny);K.push(ny)}}return K};
+const klKjeder=(L,alle)=>{const P=new Map,K=[];for(const x of L.filter(x=>x.type==='okt'&&!x.u).sort((a,b)=>a.s-b.s)){const n=clNavn(x.n),k=P.get(n),f=k?.at(-1),d=f?x.s-f.s-oqHel(f)*1e3:1/0;if(d<KLNAER&&(alle||!klDelt.has(x.id)))k.push(x);else{const ny=[x];P.set(n,ny);K.push(ny)}}return K};
 const clSkjot=L=>{clDM=new Map;const bort=new Map;for(const k of klKjeder(L))if(k.length>1){clDM.set(k[0].id,k);for(const x of k.slice(1))bort.set(x.id,k[0])}return[bort.size?L.filter(x=>!bort.has(x.id)):L,bort]};
 // Delene på kortet slik det vises, og alle delene av økta uansett hva som vises.
 const clDeler=x=>clDM.get(x.id)||[x],klDelene=(x,alle)=>x.type==='okt'&&!x.u&&klKjeder((OQL||[]).filter(oqSkjult()),alle).find(k=>k.some(y=>y.id===x.id))||[x],klSkriv=()=>{try{localStorage.setItem('altmulig-kldelt',JSON.stringify([...klDelt].slice(-300)))}catch{}};
@@ -52,7 +52,7 @@ const oqDagNavn=t=>{const d=sbDag(t,true);return/^(today|yesterday)$/.test(d)?st
 let clHor=new Map;const clSaml=()=>!oqType,clDag=x=>{const o=clHor.get(x.id);return key(o?o.s:x.s)};
 function clSamlet(A){
   const[L,bort]=clSkjot(A),S=A.filter(x=>x.type==='okt'),N=new Map;for(const o of S){const k=clNavn(o.n);(N.get(k)||N.set(k,[]).get(k)).push(o)}const B=new Map(S.map(o=>[o.id,[]])),D=new Map;
-  for(const x of L)if(x.type==='klipp'){const t=x.s+x.l*500,o=N.get(clNavn(x.n))?.find(o=>t>=o.s&&t<=o.s+o.l*1e3);if(o){const e=bort.get(o.id)||o;clHor.set(x.id,e);B.get(e.id).push(x)}}
+  for(const x of L)if(x.type==='klipp'){const t=x.s+x.l*500,o=N.get(clNavn(x.n))?.find(o=>t>=o.s&&t<=o.s+oqHel(o)*1e3);if(o){const e=bort.get(o.id)||o;clHor.set(x.id,e);B.get(e.id).push(x)}}
   for(const x of L){const k=clDag(x);(D.get(k)||D.set(k,[[],[]]).get(k))[x.type==='okt'?0:1].push(...(x.type==='okt'?[x,...B.get(x.id)]:clHor.has(x.id)?[]:[x]))}return[...D].sort((a,b)=>a[0]<b[0]?1:-1).flatMap(([,X])=>X.flat())}
 const clOrden=L=>{clHor=new Map;if(clSaml())return clSamlet(L);const D=new Map;for(const x of clSkjot(L)[0]){const k=key(x.s);(D.get(k)||D.set(k,[[],[]]).get(k))[x.type==='okt'?1:0].push(x)}return[...D.values()].flat(2)},clAntall=([o,k,b])=>[[o,'session'],[k,'clip'],[b,'screenshot']].filter(x=>x[0]).map(x=>fl(...x)).join(', ');
 const clGrupper=X=>{const G=[];for(const x of X){const o=x.type==='okt'?x:clHor.get(x.id);if(o&&G.at(-1)?.o===o)G.at(-1).L.push(x);else G.push({o,L:[x]})}return G.map(g=>g.o?`<div class="oqgru" data-gr="${g.o.id}">${g.L.map(oqRute).join('')}</div>`:oqRute(g.L[0])).join('')};
@@ -221,7 +221,7 @@ function oqMeny(id){
 }
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
 // Et sted i et opptak: [id, sekund]. Er økta borte, men den delen av den beholdt, er det klippet som gjelder. Ellers null.
-const oqStedI=(id,t)=>{if(!OQL||OQL.some(x=>x.id===id))return[id,t];const x=OQL.find(x=>x.fra?.[0]===id&&+t>=x.fra[1]-3&&+t<=x.fra[1]+x.l);return x?[x.id,Math.max(0,+t-x.fra[1])]:null},oqDekk=(id,t)=>oqStedI(id,t)||[id,t];
+const oqStedI=(id,t)=>{if(!OQL)return[id,t];const o=OQL.find(x=>x.id===id);if(o){const n=oqTil(o,t);return n===null?null:[id,n]}const x=OQL.find(x=>x.fra?.[0]===id&&+t>=x.fra[1]-3&&+t<=x.fra[1]+x.l);return x?[x.id,Math.max(0,+t-x.fra[1])]:null},oqDekk=(id,t)=>oqStedI(id,t)||[id,0];
 /* ---------- Moments: hver kamp og hvert trekk fra alle øktene ---------- */
 // Bitene er de samme som «Keep the best parts» og ryddingen beholder (kvkDeler i klippvis.js), så lengden på kortet er det som blir liggende. Er økta ryddet, ligger biten i et beholdt klipp, og da gjelder tiden der. Finnes økta fortsatt, vises den bare derfra.
 const MOMANT=12;let momAlle=new Set,momK=[],momL=[];

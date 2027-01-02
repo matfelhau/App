@@ -34,7 +34,7 @@ const kvOm=x=>`<div class="klvo" id="klvo"${kvMer?'':' hidden'}><div class="klvi
 // Sangene som spilte: [fra, til, sang, artist, album], i sekunder fra starten av videoen. Nye opptak har dem i `sp`. Et eldre klipp har bare `sang`, den som gikk da det ble lagret.
 // Ellers brukes loggen over avspillinger, men bare når neste sang begynte idet denne sluttet. Da kan den ikke ha stått på pause underveis. Alt annet er usikkert og vises ikke.
 let kvSK='',kvSL=[],kvHoyre='';
-const kvLogg=x=>{const a=x.s/1e3,b=a+x.l,T=[];for(let k=key(x.s-864e5),i=0;i<9&&+from(k)/1e3<b;i++,k=key(+from(k)+36*36e5))T.push(...lyDag(k));return T.flatMap((p,i)=>{const n=T[i+1],s=store.lytt[p.opprinnelig];return n&&p.e>a&&p.s<b&&p.m>=5&&n.s-p.e<=6&&n.s-p.e>=-15?[[Math.max(0,p.s-a),Math.min(x.l,n.s-a,p.e-a),s[0],s[1],s[4]]]:[]})};
+const kvLogg=x=>{if(x.ku)return[];const a=x.s/1e3,b=a+x.l,T=[];for(let k=key(x.s-864e5),i=0;i<9&&+from(k)/1e3<b;i++,k=key(+from(k)+36*36e5))T.push(...lyDag(k));return T.flatMap((p,i)=>{const n=T[i+1],s=store.lytt[p.opprinnelig];return n&&p.e>a&&p.s<b&&p.m>=5&&n.s-p.e<=6&&n.s-p.e>=-15?[[Math.max(0,p.s-a),Math.min(x.l,n.s-a,p.e-a),s[0],s[1],s[4]]]:[]})};
 function kvSanger(x){
   const nk=x.id+'|'+lyNr+'|'+(x.sp?.length??'')+'|'+(x.sang||'');if(kvSK===nk)return kvSL;kvSK=nk;const R=[],logg=()=>{try{return kvLogg(x)}catch{return[]}},L=x.sp||(x.sang?[[0,x.l,...x.sang]]:logg());
   for(const[a,b,t,ar,ap]of L){if(!t||catOf(ap||'Spotify')===HIDE||b-a<1)continue;const q=R.at(-1);if(q&&q[2]===t&&q[3]===ar&&a-q[1]<2)q[1]=b;else R.push([a,b,t,ar||'',''])}
@@ -52,12 +52,12 @@ function kvSangTegn(t){
 }
 const kvSangRad=()=>kvSL.length?`<div class="klvs" id="klvs"><div id="klvsr"></div>${kvSL.length>1?`<span>${kvKnapp('klvsteg','skip-back','The song before','data-id="-1"',' uten')}${kvKnapp('klvsteg','skip-forward','The next song','data-id="1"',' uten')}</span>`:''}</div>`:'';
 // Øyeblikkene i opptaket: kamper, trekk, dagens oppgaver og energien, med sekundet de er lest. To like tettere enn ti sekunder er det samme.
-function kvOy(x){
+function kvOy(x,raa){
   const M=Array.isArray(clLest[x.id]?.o)?clLest[x.id].o.filter(o=>Array.isArray(o)&&Number.isFinite(o[1])):[],g=gachaInfo(x.n),sr=SVSPILL.test(x.n),R=[];
   for(const[k,t,v,tak]of M)if(k==='e'){if(Number.isFinite(v))R.push({k,t,i:'zap',n:`${g?.[1]?.[0]||'Energy'} ${nf(v)}${tak?` of ${nf(tak)}`:''}`})}else if(k==='d')R.push({k,t,i:'circle-check',n:sr?'Daily Training done':'Dailies done'});else if(k==='p')R.push({k,t,i:'sparkles',v});
   const K=sr?svData(x.n)?.K||[]:[];for(const k of K)if(k.id===x.id&&Number.isFinite(k.t))R.push({k:'k',t:k.t,i:'swords',n:k.hva+(k.sum===null?'':', '+nf(k.sum))});for(const e of gkL)if(e.type==='kamp'&&e.id===x.id&&Number.isFinite(e.t))R.push({k:'k',t:Math.max(0,e.t-(e.d?.sek||0)),i:'swords',n:'Fight'});
-  const U=[];for(const r of R.sort((a,b)=>a.t-b.t)){const f=U.findLast(u=>u.k===r.k&&u.n===r.n&&r.t-u.til<10);if(f){f.til=r.t;if(r.k==='p')f.v=f.v&&r.v?f.v+r.v:0}else U.push({...r,til:r.t})}
-  for(const u of U)if(u.k==='p')u.n=u.v?fl(u.v,'pull'):'Pulls';return U.filter(u=>u.t<=x.l+1);
+  const U=[],ned=u=>{if(!x.ku)return[u];const d=oqDel2(x,u.t,u.til);return d?[{...u,t:d[0],til:d[1]}]:[]};for(const r of R.sort((a,b)=>a.t-b.t)){const f=U.findLast(u=>u.k===r.k&&u.n===r.n&&r.t-u.til<10);if(f){f.til=r.t;if(r.k==='p')f.v=f.v&&r.v?f.v+r.v:0}else U.push({...r,til:r.t})}
+  for(const u of U)if(u.k==='p')u.n=u.v?fl(u.v,'pull'):'Pulls';return raa?U:U.flatMap(ned).filter(u=>u.t<=x.l+1);
 }
 // På linjen står de som får plass. Et klipp du lagret selv, går foran, og energien står bare i listen.
 const kvOyMerker=x=>{const P=x.m.slice(0,60).map(t=>t/x.l*100);return kvOy(x).filter(o=>o.k!=='e').map(o=>{const p=Math.min(100,o.t/x.l*100);if(P.some(q=>Math.abs(q-p)<3.4))return'';P.push(p);return`<button data-do="klvoy" data-id="${o.t}" tabindex="-1" style="left:${p.toFixed(2)}%" aria-label="${esc(o.n)} at ${oqLen(o.t)}">${ic(o.i)}</button>`}).join('')};
@@ -67,10 +67,10 @@ function kvOyNy(){if(page!=='klippvis'||!oqX||!$('klvoy'))return;const n=kvOyMer
 /* ---------- Fortsett der du slapp ---------- */
 // Sekundet du sluttet å se en hel økt, på denne PC-en. Bare når du er mer enn ett minutt inn og det er mer enn ett minutt igjen.
 let kvStartet='',kvSted=(()=>{try{const o=JSON.parse(localStorage.getItem('altmulig-klippsted'));return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch{return{}}})(),kvStedSist=0;
-const kvStedFor=x=>{const t=x.type==='okt'&&!x.u?kvSted[x.id]:0;return Number.isFinite(t)&&t>60&&x.l-t>60?t:0};
+const kvStedN=x=>x.ku?x.id+'|'+x.ku.length+'|'+Math.round(x.l):x.id,kvStedFor=x=>{const t=x.type==='okt'&&!x.u?kvSted[kvStedN(x)]:0;return Number.isFinite(t)&&t>60&&x.l-t>60?t:0};
 function kvHuskSted(){
-  const v=oqV()||kvEl?.querySelector('#oqv'),x=oqX;if(!v||!x||x.type!=='okt'||x.u||kvKutt||v.readyState<1)return;const t=Math.floor(v.currentTime),L=kvLen(x),{[x.id]:_,...r}=kvSted,ny=t>60&&L-t>60;if(!ny&&_===undefined)return;
-  kvSted=ny?{...r,[x.id]:t}:r;const N=Object.keys(kvSted);for(const n of N.slice(0,Math.max(0,N.length-300)))delete kvSted[n];try{localStorage.setItem('altmulig-klippsted',JSON.stringify(kvSted))}catch{}
+  const v=oqV()||kvEl?.querySelector('#oqv'),x=oqX;if(!v||!x||x.type!=='okt'||x.u||kvKutt||v.readyState<1)return;const t=Math.floor(v.currentTime),L=kvLen(x),{[kvStedN(x)]:_,...r}=kvSted,ny=t>60&&L-t>60;if(!ny&&_===undefined)return;
+  kvSted=ny?{...r,[kvStedN(x)]:t}:r;const N=Object.keys(kvSted);for(const n of N.slice(0,Math.max(0,N.length-300)))delete kvSted[n];try{localStorage.setItem('altmulig-klippsted',JSON.stringify(kvSted))}catch{}
 }
 // Før Clips tegnes, så linjen er der med en gang.
 for(const h of['pagehide','hashchange'])addEventListener(h,()=>{if(kvEl)kvHuskSted()});
@@ -97,9 +97,9 @@ document.addEventListener('keydown',e=>{if(!$('klvdel')||$('dlg').open)return;co
 const kvDelLag=(x,kam,hva)=>{const v=KVDELMB[hva]&&!kvDelPlan(KVDELMB[hva],x.l)||hva==='m'&&!x.spor?.length?'f':hva;say(v==='m'?'Copying the sound…':'Making the copy. A long one takes a while…');return oqGjor('opptakdel:',`${x.id}|${x.k&&kam?1:''}${v==='f'?'':'|'+v}`,'Couldn’t make the copy').then(r=>say(r==='utklipp'?'The copy is in Downloads, and ready to paste.':'The copy is in Downloads.')).catch(()=>{})};
 /* ---------- Økta et klipp kom fra ---------- */
 // Samme spill, og hele klippet ligger inni økta. Økta må ligge på PC-en.
-const kvMor=x=>x.type!=='klipp'||x.u?null:(OQL||[]).find(y=>y.type==='okt'&&clNavn(y.n)===clNavn(x.n)&&y.s<=x.s+1500&&y.s+y.l*1e3>=x.s+x.l*1e3-2500)||null;
+const kvMor=x=>x.type!=='klipp'||x.u?null:(OQL||[]).find(y=>y.type==='okt'&&clNavn(y.n)===clNavn(x.n)&&y.s<=x.s+1500&&y.s+oqHel(y)*1e3>=x.s+x.l*1e3-2500)||null;
 // Rett over til økta klippet er fra (valgt av Mathias 2.1.2027, kl-rettfra): bildet av den, en linje med alle klippene derfra, og «Watch from here» på samme sekund. Er økta borte, står ingenting.
-const kvOkt=x=>{const o=x.fra&&!x.u&&(OQL||[]).find(y=>y.id===x.fra[0]&&!y.u);return o?[o,x.fra[1]]:(o=>o&&[o,Math.max(0,(x.s-o.s)/1e3)])(kvMor(x))};
+const kvOkt=x=>{const o=x.fra&&!x.u&&(OQL||[]).find(y=>y.id===x.fra[0]&&!y.u);const i=(o,t)=>{const a=oqTil(o,t),b=oqTil(o,Math.min(oqHel(o),t+x.l));return a===null||b===null?null:[o,a]};return o?i(o,x.fra[1]):(o=>o&&i(o,Math.max(0,(x.s-o.s)/1e3)))(kvMor(x))};
 function kvFraOkt(x){
   const o=!kvKutt&&x.type==='klipp'&&kvOkt(x);if(!o)return'';const[m,d]=o,K=(OQL||[]).filter(y=>y.type==='klipp'&&!y.u&&clNavn(y.n)===clNavn(m.n)).map(y=>[y,y.id===x.id?o:kvOkt(y)]).filter(([,q])=>q?.[0]===m).map(([y,q])=>({y,p:Math.min(100,(q[1]+y.l/2)/m.l*100)})).sort((a,b)=>a.p-b.p);
   // Klipp tett ved siden av hverandre får hver sin plass på linjen.
@@ -107,7 +107,7 @@ function kvFraOkt(x){
   return`<section class="klvfo" aria-label="From this session">${oqBilde(m)}<div><p><b>From this session</b><span class="m">${oqTid(m)}, ${m.l>59?dur(m.l/60):oqLen(m.l)}</span></p><div class="klvfl">${K.map(({y,p})=>y.id===x.id?`<span style="left:${p.toFixed(2)}%" aria-current="true" role="img" aria-label="This clip">${ic('scissors')}</span>`:`<button data-do="oqvis" data-id="${y.id}" style="left:${p.toFixed(2)}%" aria-label="${esc(kvNavn(y))}" title="${esc(kvNavn(y))}">${ic('scissors')}</button>`).join('')}</div></div><button class="bt" data-do="klvfraher" data-id="${m.id}|${d}">${ic('play')}Watch from here</button></section>`}
 const kvKilde=()=>kvKutt?.mor||oqX,kvDagtid=t=>new Date(t).toLocaleTimeString('en-GB');
 // Kampene i det du ser i stripen, med to sekunder ekstra på hver side.
-const kvKampene=x=>x.type!=='okt'?[]:[...(SVSPILL.test(x.n)?svData(x.n)?.K||[]:[]).filter(k=>k.id===x.id&&Number.isFinite(k.t)&&k.sekunder>=5).map(k=>({a:k.t,b:k.t+k.sekunder,n:k.hva})),...gkL.filter(e=>e.type==='kamp'&&e.id===x.id&&Number.isFinite(e.t)&&e.d?.sek>=5).map(e=>({a:Math.max(0,e.t-e.d.sek),b:e.t,n:e.d.hva||'Fight'}))].filter(k=>k.a<x.l).sort((a,b)=>a.a-b.a);
+const kvKampene=x=>x.type!=='okt'?[]:[...(SVSPILL.test(x.n)?svData(x.n)?.K||[]:[]).filter(k=>k.id===x.id&&Number.isFinite(k.t)&&k.sekunder>=5).map(k=>({a:k.t,b:k.t+k.sekunder,n:k.hva})),...gkL.filter(e=>e.type==='kamp'&&e.id===x.id&&Number.isFinite(e.t)&&e.d?.sek>=5).map(e=>({a:Math.max(0,e.t-e.d.sek),b:e.t,n:e.d.hva||'Fight'}))].flatMap(k=>{const d=oqDel2(x,k.a,k.b);return d&&(!x.ku||d[1]-d[0]>=3)?[{...k,a:d[0],b:d[1]}]:[]}).filter(k=>k.a<x.l).sort((a,b)=>a.a-b.a);
 function kvRad(){const K=kvKutt,x=oqX,p=s=>(s-K.r0)/(K.r1-K.r0)*100;if(K.mor)return`<div class="klvra"><span class="m">From the session</span><i style="left:${p(K.d).toFixed(2)}%;width:${(x.l/(K.r1-K.r0)*100).toFixed(2)}%">Your clip</i></div>`;
   const L=kvKampene(x).filter(k=>k.a<K.r1-3&&k.b>K.r0+3);return L.length?`<div class="klvra">${L.map(k=>{const a=Math.max(0,p(k.a)),b=Math.min(100,p(k.b));return`<button data-do="klvkamp" data-id="${k.a}|${k.b}" aria-pressed="${kvErKamp(k)}" style="left:${a.toFixed(2)}%;width:${(b-a).toFixed(2)}%" title="${esc(k.n)}, ${oqLen(k.b-k.a)}">${ic('swords')}<b class="el">${esc(k.n)}</b><span>${oqLen(k.b-k.a)}</span></button>`}).join('')}</div>`:''}
 const kvKampUt=k=>[Math.max(0,k.a-2),Math.min(kvLen(oqX),k.b+2)],kvErKamp=k=>{const[a,b]=kvKampUt(k);return Math.abs(kvKutt.a-a)<.6&&Math.abs(kvKutt.b-b)<.6};
@@ -244,7 +244,7 @@ let kvT=null;const kvtPaa=()=>kvHer()==='to',kvtAdr=P=>'klippvis/to/'+P.map(([id
 // Kampen som begynner der, eller den første som ligger inni et klipp. {t: sekundet i videoen, l: varigheten, n: navnet, p: poengene, k: kampen i Star Rail}.
 function kvtKamp(x,t){
   const fra=x.fra?.[1]??0,ids=[x.id,...(x.fra?[x.fra[0]]:[])],F=[...(SVSPILL.test(x.n)?svData(x.n)?.K||[]:[]).filter(k=>Number.isFinite(k.t)&&k.sekunder>=5).map(k=>({id:k.id,t:k.t,s:k.s,l:k.sekunder,n:k.hva,p:k.poeng??k.sum,k})),...gkL.filter(e=>e.type==='kamp'&&e.d?.sek>=5&&clNavn(e.spill)===clNavn(x.n)&&Number.isFinite(e.t)).map(e=>({id:e.id,t:Math.max(0,e.t-e.d.sek),s:e.kl-e.d.sek*1e3,l:e.d.sek,n:e.d.hva||'Fight',p:null}))]
-    .map(f=>({...f,t:f.id===x.id?f.t:f.id===ids[1]?f.t-fra:(f.s-x.s)/1e3})).filter(f=>f.t>-3&&f.t<x.l-1).sort((a,b)=>a.t-b.t);
+    .map(f=>({...f,t:f.id===x.id?oqTil(x,f.t)??-99:f.id===ids[1]?f.t-fra:(f.s-x.s)/1e3})).filter(f=>f.t>-3&&f.t<x.l-1).sort((a,b)=>a.t-b.t);
   const f=t===undefined?F[0]:F.find(f=>Math.abs(f.t-t)<1.5);return f&&{...f,t:Math.max(0,f.t)}}
 const kvtStart=x=>x.type==='okt'?null:[x.id,kvtKamp(x)?.t||0],kvtValgt=V=>V.length===2&&V.every(x=>x.type==='klipp'&&!x.u);
 function kvtDeler(){return(location.hash.split('/')[2]||'').split('~').slice(0,2).map(s=>{const[id,t]=s.split(','),x=oqFinn(id),s0=Math.max(0,+t||0);if(!x||x.u||s0>=x.l)return null;const k=kvtKamp(x,s0);return{x,s:s0,k,l:Math.max(1,Math.min(x.l-s0,k?k.l+2:1/0)),kl:x.s+s0*1e3}})}
@@ -293,7 +293,7 @@ document.addEventListener('pointermove',()=>{const m=$('kvtm');if(!m)return;m.cl
 const KVTDO={kvtspill:()=>kvtGaa(!kvT.gaar),kvtlyd:()=>{kvLyd=kvLyd.m||!kvLyd.v?{v:kvLyd.v||1,m:false}:{...kvLyd,m:true};if($('kvtvol'))$('kvtvol').value=kvLyd.v;kvtHusk()},kvtfart:()=>{const L=[1,1.5,2,.25,.5];kvFart=L[(L.indexOf(kvFart)+1)%L.length];kvtFart();$('kvtfa').textContent=kvFart+'x'},
   kvtfull:()=>document.fullscreenElement?document.exitFullscreen():$('kvtm').requestFullscreen().catch(()=>{}),
   kvtbytt:i=>{const r=trykket.getBoundingClientRect();meny(kvtAndre(+i).map(([n,P,na])=>[na?'check':'',n,()=>{if(!na)kvtVis(P)}]),r.left,r.bottom+6)},
-  kvtmer:()=>{const r=trykket.getBoundingClientRect(),A=kvT.A;meny(A.map((a,i)=>['play',`Open the ${i?'right':'left'} one alone`,()=>OQDO.oqfra(a.x.id+'|'+(a.s+(kvT?.t||0)+3))]),r.left,r.top-90)},
+  kvtmer:()=>{const r=trykket.getBoundingClientRect(),A=kvT.A;meny(A.map((a,i)=>['play',`Open the ${i?'right':'left'} one alone`,()=>OQDO.oqfra(a.x.id+'|'+oqFra(a.x,a.s+(kvT?.t||0)+3))]),r.left,r.top-90)},
   kvtto:id=>{const P=id.split('~').map(p=>p.split(','));kvtVis(P.map(([i,t])=>[i,+t]))},kvtvalgte:()=>{const V=oqValgte();if(!kvtValgt(V))return;const P=V.map(kvtStart);oqValgt.clear();kvtVis(P)}};
 // Knappen fra forsøkene i Endgame og fra to kamper mot hverandre. Tom når en av dem ikke kan ses.
 const kvtKnapp=(a,b)=>{const P=[a,b].map(k=>k&&oqStedI(k.id,k.t));return OQL&&P.every(Boolean)&&P.every(([id])=>!oqFinn(id)?.u)?`<button class="bt" data-do="kvtto" data-id="${esc(P.map(p=>p[0]+','+Math.round(p[1]*10)/10).join('~'))}">${ic('play')}Watch side by side</button>`:''};
@@ -311,7 +311,7 @@ const KVDO={...KVTDO,skyhent:()=>{const b=document.querySelector('#klvhent butto
   klvkamp:k=>{const[a,b]=k.split('|').map(Number),K=kvKutt,[fra,til]=kvKampUt({a,b});K.a=Math.max(0,fra);K.b=til;if(K.a<K.r0||K.b>K.r1){K.r0=Math.min(K.r0,K.a);K.r1=Math.max(K.r1,K.b);K.film=null;K.henter=false;draw()}kvHopp(K.a);oqV()?.play().catch(()=>{})},
   klvborte:a=>{const v=oqV();if(!v)return;kvBoSe=oqX.id+a;$('klvbb')?.remove();kvHopp(+a+.05);v.play().catch(()=>{})},
   klvfraher:id=>{const[i,d]=id.split('|'),t=Number(d)+(oqV()?.currentTime||0);kvFra=Math.max(.01,t);oqVis(i)},
-  klvkutt:()=>{const x=oqX,mor=kvMor(x);if(mor){const d=Math.max(0,(x.s-mor.s)/1e3),e=Math.min(mor.l,d+x.l),g=Math.max(30,Math.min(300,x.l));kvBytt({mor,d,r0:Math.max(0,d-g),r1:Math.min(mor.l,e+g),a:d,b:e});return}const L=kvLen(x),t=oqV()?.currentTime||0,r0=L<=600?0:Math.max(0,Math.min(L-600,t-300)),r1=Math.min(L,r0+600),b=Math.min(r1,Math.max(t+Math.min(15,L/4),r0+Math.min(30,L/2)));kvKutt={r0,r1,a:Math.max(r0,b-Math.min(30,L/2)),b};draw();kvHopp(kvKutt.a)},
+  klvkutt:()=>{const x=oqX,mor=(m=>m?.ku?null:m)(kvMor(x));if(mor){const d=Math.max(0,(x.s-mor.s)/1e3),e=Math.min(mor.l,d+x.l),g=Math.max(30,Math.min(300,x.l));kvBytt({mor,d,r0:Math.max(0,d-g),r1:Math.min(mor.l,e+g),a:d,b:e});return}const L=kvLen(x),t=oqV()?.currentTime||0,r0=L<=600?0:Math.max(0,Math.min(L-600,t-300)),r1=Math.min(L,r0+600),b=Math.min(r1,Math.max(t+Math.min(15,L/4),r0+Math.min(30,L/2)));kvKutt={r0,r1,a:Math.max(r0,b-Math.min(30,L/2)),b};draw();kvHopp(kvKutt.a)},
   klvavbryt:()=>{if(kvKutt?.mor)return kvBytt(null);kvKutt=null;draw()},
   oqlag:()=>{const x=oqX,K=kvKutt;if(K.mor)return kvForleng(x,K);kvKutt=null;draw();say('Saving the clip…');oqGjor('opptaksnitt:',JSON.stringify({id:x.id,a:Math.round(K.a*100)/100,b:Math.round(K.b*100)/100}),'Couldn’t save the clip').then(()=>{oqNr=-1;oqVent=0;say('The clip is saved.')}).catch(()=>{})},
   klvnavn:()=>{const x=oqX,h=document.querySelector('#head h1'),k=h.querySelector('.klvnavn');const i=document.createElement('input');i.className='in klvinn';i.id='oqnavn';i.maxLength=80;i.placeholder=oqAuto(x)||vis(x.n);i.setAttribute('aria-label','Name');i.autocomplete='off';i.value=x.navn||'';k.replaceWith(i);i.focus();i.select();let av=false;i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur();else if(e.key==='Escape'){av=true;i.blur()}});i.addEventListener('blur',()=>{const n=i.value.trim().replace(/\s+/g,' ');if(!av&&n!==(x.navn||'')){const før=x.navn;x.navn=n;oqGjor('opptaknavn:',x.id+'|'+n,'Couldn’t save the name').catch(()=>{x.navn=før;if(page==='klippvis')draw()})}if(page==='klippvis')draw()},{once:true})},

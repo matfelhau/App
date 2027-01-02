@@ -35,7 +35,7 @@ module.exports=d=>{
   };
   // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
   const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
-  const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
+  const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&!x.ku&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
 
   const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const innen=(p,ms=d.stille||6e4)=>{let k;return Promise.race([p,new Promise((_,j)=>k=setTimeout(()=>j(Error('NETT stopped')),ms))]).finally(()=>clearTimeout(k))};
@@ -110,7 +110,7 @@ module.exports=d=>{
     const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null){x.e=x.e.filter(y=>y!==e);x.bort=[...(x.bort||[]),{felt:e.felt,t:e.t,til:e.til,v:e.v}]}else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{...(o.v!==(e.lest??e.v)?{lest:e.lest??e.v}:{}),v:o.v,sikker:true,rettet:1})}
     skriv(fil(o.id),x);d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
-    const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
+    const rad=opptak.liste().find(y=>y.id===o.id),f=rad?.f,tf=rad&&(opptak.naa?opptak.naa(rad,e.t):e.t);if(o.v!==null&&f&&tf!==null)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,tf,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
   // Er filen låst, kastes feilen, ellers ville en tom liste blitt skrevet over den. Er den ødelagt, brukes kopien.
   const hentNokler=()=>{if(!nokler){let o=[];for(const f of[NOKLER,NOKLER+'.kopi']){let t;try{t=iro(()=>fs.readFileSync(f,'utf8'))}catch(e){if(e.code==='ENOENT')continue;throw e}try{const L=JSON.parse(t);if(Array.isArray(L)){o=L;break}}catch{}fs.copyFileSync(f,f+'.skadet');logg(`${path.basename(f)} is damaged`)}nokler=o.filter(x=>typeof x?.k==='string'&&Number.isFinite(x.fra)&&Number.isFinite(x.til))}return nokler};
@@ -159,7 +159,11 @@ module.exports=d=>{
     // Skal økten holdes unna plassgrensen? Ja, til alt er lest. Er den gitt opp etter tre forsøk, kan den bare slettes når en eldre utgave har lest den. Ellers ble det som står i den, borte for godt. Er lesingen slått av, gjelder grensen som vanlig, og er selve disken full, stopper opptaket. Kampene og sidene leses ikke når den første lesingen er gitt opp.
     venter:x=>paa&&[[()=>ugjort().some(y=>y.id===x.id),()=>funn().get(x.id)?.v>0],[()=>KJ?.ugjort(x.id),()=>KJ.har(x.id)],[()=>KS?.ugjort(x.id),()=>KS.har(x.id)]].some(([u,har])=>u()&&!(har()&&feilet(x.id))),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
-    ferdig:id=>(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
+    ferdig:id=>!!opptak.liste().find(x=>x.id===id)?.ku||(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
+    // Det ryddlest.js trenger å vite om en økt: om MAYA leser spillet, om lesingen feilet, hvor mange tall som venter på svar, og hvor i videoen kampene, trekkene og dagens oppgaver er (sekunder i den opprinnelige videoen).
+    // En økt ryddes tidligst et døgn etter at den er over. Da er et usikkert tall for dagen eller energien for gammelt til å spørre om, som på kontrollsiden.
+    rydding:{lesbar:x=>paa&&!!(O.finnSpill(x.n)||KS&&d.sider.finnSpill(x.n))&&!funn().get(x.id)?.slettet,feilet,usikre:x=>KO?KO.kort(x.id).filter(k=>!k.sikker&&!/^(energi|daglig|eksp|dag)$/.test(k.felt)).length:1,bildetider:id=>KO?.bildetider(id)||[],
+      deler:L=>{const M=merker(),K=KJ?.kamper()||[];return new Map(L.map(x=>{const o=M[x.id]?.o||[],P=o.filter(m=>m[0]==='p'),D=o.filter(m=>m[0]==='d');return[x.id,{k:[...K.filter(k=>k.id===x.id&&k.e-k.s>=5e3).map(k=>[k.t-2,k.t+(k.e-k.s)/1e3+2]),...(KS?.ett(x.id)||[]).filter(e=>e.type==='kamp'&&e.d.sek>=5).map(e=>[e.t-e.d.sek-2,e.t+2])],p:P.map(m=>[m[1]-20,m[1]+20]),pn:P.reduce((n,m)=>n+m[2],0),d:D.map(m=>[m[1]-60,m[1]+60]),dag:D.map(m=>new Date(x.s+m[1]*1e3).toDateString())}]}))}},
     // Midt i hver kamp som er lest i opptaket, i sekunder, de lengste først.
     kamptider:id=>[...(KJ?.kamper()||[]).filter(k=>k.id===id).map(k=>[k.t+(k.e-k.s)/2e3,k.e-k.s]),...(KS?.ett(id)||[]).filter(e=>e.type==='kamp').map(e=>[e.t-(e.d.sek||0)/2,(e.d.sek||0)*1e3])].filter(x=>x.every(Number.isFinite)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),
     // Slettes et opptak, blir tallene stående, men aldri bildene. Tallene går når tallene til spillet slettes.
