@@ -65,6 +65,12 @@ test('En kamp som er med i to klipp, telles én gang',t=>{
   K('klippa',T0,120,[kamp(60,100,{sek:40,fiender:4,hvem:[[42,7777],[42,8888]]})]);K('klippb',T0+80e3,120,[kamp(1,20.6,{fiender:4,hvem:[[42,8888]]}),kamp(60,100,{sek:40,fiender:4,hvem:[[42,7777],[42,8888]]})]);
   const F=jobber(R,[{id:'klippb',n:NTE,type:'klipp',s:T0+80e3,l:120,f:v}]).side.funn().filter(e=>e.type==='kamp');a.equal(F.length,2);a.equal(F[0].d.sek,40);a.equal(F[0].d.hvem.length,2);a.deepEqual([F[0].id,F[0].t],['klippb',1]);
 });
+test('Det ryddingen beholder: kampen fra starten, og trekket fra forrige gang telleren ble lest',t=>{
+  const R=mappe(t),G=(t,til,v)=>({type:'garanti',k:'Limited Board',t,til,sikker:true,d:{v,tak:90}}),E=[{type:'kamp',t:1000,til:1151,sikker:true,d:{sek:151}},{type:'kamp',t:2000,til:2090,sikker:true,d:{}},G(100,110,10),G(150,200,20),G(290,300,30),G(900,910,1),G(3000,3001,1)];
+  const ut=require('./src/leseopptak.js')({fs,path,DIR:R,spawn(){},crypto:require('node:crypto'),kode:{},oppskrifter:require('./src/oppskrifter.js')({battlepass:()=>null}),opptak:{liste:()=>[],logg(){}},gittOpp:()=>false,sider:SD,kampjobb:f=>({...require('./src/kampjobb.js')({...f,KM:require('./src/kamper.js')}),kamper:()=>[]}),sidejobb:()=>({ett:()=>E,daglig:()=>[]})}).rydding;
+  const d=ut.deler([{id:'okt',n:NTE,s:T0,l:4000}]).get('okt');a.deepEqual(d.k,[[998,1153],[1998,2092]]);a.deepEqual(d.p,[[105,170],[195,310],[600,920]]);a.equal(d.pn,20);
+  for(const[n,v]of[[NTE,'kpd'],['Honkai: Star Rail','kd'],['Genshin Impact','d'],['Brown Dust 2','pd'],['Silver Palace','pd'],['Wuthering Waves','d'],['Stella Sora',''],['Hades II','']])a.equal(ut.kan({n}),v,n);
+});
 test('To like kamper etter hverandre i samme opptak er to',t=>{
   const R=mappe(t);skriv(path.join(R,'sider','klippa.json'),{v:SD.VERSJON,n:NTE,type:'okt',s:T0,l:120,e:[kamp(10,14,{hvem:[[1,100]]}),kamp(15,18,{hvem:[[1,100]]})]});a.equal(jobber(R,[]).side.funn().length,2);
 });

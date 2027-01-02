@@ -28,7 +28,7 @@ let clAK=[],clAM=new Map;const oqAuto=x=>{
 let clFK=[],clFM=new Map;function clFolk(){
   if(clFK[0]===svK&&clFK[1]===gkL&&clFK[2]===svF)return clFM;clFK=[svK,gkL,svF];clFM=new Map;const legg=(id,navn,t)=>{if(typeof navn!=='string'||!navn||!Number.isFinite(t))return;const M=clFM.get(id)||clFM.set(id,new Map).get(id);(M.get(navn)||M.set(navn,[]).get(navn)).push(Math.max(0,t))};
   for(const k of svK)for(const i of new Set([...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)]))if(i)legg(k.id,svFolk(i),k.t);
-  for(const e of gkL)if(e.type==='kamp'){for(const n of Array.isArray(e.d.lag)?e.d.lag:[])legg(e.id,n,e.t-(e.d.sek||0))}else if(/^(karakter|vaapen|talenter|constellation|affinitiv|artifakter|relikk|stats)$/.test(e.type))legg(e.id,e.d.hvem||e.k.split(' | ')[0],e.t);
+  for(const e of gkL)if(e.type==='kamp'){for(const n of Array.isArray(e.d.lag)?e.d.lag:[])legg(e.id,n,e.t)}else if(/^(karakter|vaapen|talenter|constellation|affinitiv|artifakter|relikk|stats)$/.test(e.type))legg(e.id,e.d.hvem||e.k.split(' | ')[0],e.t);
   for(const M of clFM.values())for(const[n,T]of M)M.set(n,T.sort((a,b)=>a-b).filter((t,i,A)=>!i||t-A[i-1]>60));return clFM}
 // Det du søker etter, som navnet på en karakter i denne økten. Hvert ord må begynne et ord i navnet.
 function clSett(x){const o=likt2(oqSok);if(!o.length||o.join('').length<2)return null;let b=null;for(const[n,T]of clFolk().get(x.id)||[]){const N=likt2(n);if(o.every(w=>N.some(v=>v.startsWith(w)))&&(!b||T.length>b.T.length))b={n,T}}return b}

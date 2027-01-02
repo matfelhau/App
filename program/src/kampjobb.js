@@ -31,7 +31,7 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
   const lagAv=(k,x)=>{const L=(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null}));return k.side&&L.every(l=>l.id)&&x.angrep.some(a=>a.hvem&&!L.some(l=>l.id===a.hvem))?[]:L};
   const kamper=()=>{const L=laerte(),finn=NV&&(L.size?t=>NV.angrep(t)||L.get(nok(t))||null:NV.angrep);return KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),finn||undefined).map(x=>rettet(o,x)).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:lagAv(k,x),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).map(r=>rettPoeng(o,r)).at(-1)||null,...x})))))};
   const kopi=(id,felt,t)=>{const o=alle().get(id);if(!o)return null;const s=JSON.stringify((o.rett||[]).filter(r=>r.felt===felt&&Math.abs(r.t-t)<.05));return()=>{const o=alle().get(id);if(!o)throw Error('ENOENT: no such reading');o.rett=[...(o.rett||[]).filter(r=>!(r.felt===felt&&Math.abs(r.t-t)<.05)),...JSON.parse(s)];skriv(fil(id),o)}};
-  return{jobb,VERSJON,kamper,
+  return{jobb,VERSJON,kamper,leser:n=>SPILL.test(n),
     // Slagene til dem som var med i kamper med et slag uten navn, til knappene på siden.
     slagene:K=>{const S={};if(SR)for(const k of K)if(k.angrep.some(a=>!a.hvem))for(const id of[...k.lag.map(x=>x.id),...k.angrep.map(a=>a.hvem)])if(id&&!S[id]&&Object.hasOwn(SR,id))S[id]=Object.entries(SR[id][4]||{}).flatMap(([type,L])=>L.map(n=>[n,type]));return S},rett,kopi,har:id=>alle().get(id)?.v>0,ferdig:x=>!SPILL.test(x.n)||!!x.ku||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries(alle()),

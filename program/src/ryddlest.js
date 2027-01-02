@@ -26,17 +26,19 @@ module.exports=o=>{
     const S=husk().slett;if(S.length){const igjen=[];for(const f of S)if(!delt({id:''},f)&&!await slettFil({f},f))igjen.push(f);if(igjen.length!==S.length)lagre({slett:igjen})}};
   /* ---------- Hva som kan ryddes ---------- */
   // Tom tekst når økta kan ryddes, ellers hvorfor ikke. Det samme spørres det om igjen rett før noe slettes.
-  const sperret=x=>x.type!=='okt'?'type':x.hold?'stjerne':!lest.lesbar?.(x)?'spill':!(Date.now()-x.s-(x.l0||x.l)*1e3>=DOGN)?'ny':!lest.ferdig?.(x.id)||lest.venter?.(x)||lest.feilet?.(x.id)?'ulest':o.apen(x.id)?'apen':skyHar(x.id)?'sky':lest.usikre(x)?'usikker':'',
+  const sperret=x=>x.type!=='okt'?'type':x.hold?'stjerne':x.navn?'navn':!lest.lesbar?.(x)?'spill':!(Date.now()-x.s-(x.l0||x.l)*1e3>=DOGN)?'ny':!lest.ferdig?.(x.id)||lest.venter?.(x)||lest.feilet?.(x.id)?'ulest':o.apen(x.id)?'apen':skyHar(x.id)?'sky':lest.usikre(x)?'usikker':'',
     // Hva som blir igjen i den opprinnelige tiden, med valgene K (bokstavene k, p og d). null når det ikke er noe å hente.
-    plan=(x,D,K)=>{if(K.includes('r')||x.kv!==undefined&&[...x.kv].every(c=>K.includes(c)))return null;const l0=x.l0||x.l,har=x.ku||[[0,x.l]],igjen=felles(samle([...K].flatMap(c=>D[c]||[]),l0),har).filter(([a,b])=>b-a>=1);return lengde(har)-lengde(igjen)<10?null:igjen},
+    // mangler: det du vil beholde, men som MAYA ikke kan finne i dette spillet. Da blir hele økta stående.
+    mangler=(x,K)=>[...K].filter(c=>c!=='r'&&!lest.kan(x).includes(c)).join(''),
+    plan=(x,D,K)=>{if(K.includes('r')||mangler(x,K)||x.kv!==undefined&&[...x.kv].every(c=>K.includes(c)))return null;const l0=x.l0||x.l,har=x.ku||[[0,x.l]],igjen=felles(samle([...K].flatMap(c=>D[c]||[]),l0),har).filter(([a,b])=>b-a>=1);return lengde(har)-lengde(igjen)<10?null:igjen},
     // Byte per del i filen slik den er nå.
     deler=(x,D)=>{const har=x.ku||[[0,x.l]],l0=x.l0||x.l,per=x.b/Math.max(1,x.l),n=L=>lengde(felles(samle(L,l0),har)),alle=n([...D.k,...D.p,...D.d]);return{k:n(D.k)*per,p:n(D.p)*per,d:n(D.d)*per,r:Math.max(0,lengde(har)-alle)*per}};
   const kandidater=K=>{const L=liste().filter(x=>!sperret(x)&&!(x.kv!==undefined&&[...x.kv].every(c=>K.includes(c)))),D=L.length?lest.deler(L):new Map;return L.flatMap(x=>{const d=D.get(x.id),I=d&&plan(x,d,K);return I?[{x,d,I,b:x.b*lengde(I)/Math.max(1,x.l)}]:[]}).sort((a,b)=>a.b-b.b||a.x.s-b.x.s)};
   // Det siden i Settings viser. K er valgene den spør for, så vinduet kan si hva som slettes før noe er slått på.
   const info=K=>{K=/^[kpdr]{0,4}$/.test(K)?K:'';const s=husk(),L=liste().filter(x=>x.type==='okt'&&!x.hold&&lest.lesbar?.(x)&&lest.ferdig?.(x.id)),D=L.length?lest.deler(L):new Map,sum=(A,f)=>A.reduce((n,x)=>n+f(x),0),ut={k:{n:0,b:s.borte.k},p:{n:0,b:s.borte.p},d:{n:0,b:s.borte.d},r:{b:s.borte.r}},dager=new Set;
     for(const x of L){const d=D.get(x.id);if(!d)continue;const b=deler(x,d);for(const k in b)ut[k].b+=b[k];ut.k.n+=d.k.length;ut.p.n+=d.pn||0;for(const t of d.dag||[])dager.add(t)}ut.d.n=dager.size;
-    const A=liste(),kl=A.filter(x=>x.type==='klipp'),st=A.filter(x=>x.type==='okt'&&x.hold),N=K.includes('r')?[]:kandidater(K),V=K.includes('r')?[]:L.filter(x=>sperret(x)==='usikker'&&plan(x,D.get(x.id)||{},K));
-    return{...ut,klipp:{n:kl.length,b:sum(kl,x=>x.b)},stjerne:{n:st.length,b:sum(st,x=>x.b)},kan:{n:N.length,b:sum(N,q=>q.x.b-q.b)},venter:{n:V.length,svar:sum(V,x=>lest.usikre(x))},fritt:s.fritt,antall:s.antall,lest:L.length}};
+    const A=liste(),kl=A.filter(x=>x.type==='klipp'),st=A.filter(x=>x.type==='okt'&&x.hold),N=K.includes('r')?[]:kandidater(K),H=K.includes('r')?[]:L.filter(x=>mangler(x,K)&&/^(usikker)?$/.test(sperret(x))),V=K.includes('r')?[]:L.filter(x=>sperret(x)==='usikker'&&plan(x,D.get(x.id)||{},K));
+    return{...ut,klipp:{n:kl.length,b:sum(kl,x=>x.b)},stjerne:{n:st.length,b:sum(st,x=>x.b)},kan:{n:N.length,b:sum(N,q=>q.x.b-q.b)},venter:{n:V.length,svar:sum(V,x=>lest.usikre(x))},hele:{n:H.length,f:[...'kpd'].filter(c=>H.some(x=>mangler(x,K).includes(c))).join('')},fritt:s.fritt,antall:s.antall,lest:L.length}};
   /* ---------- Den nye filen ---------- */
   const graa=async(f,t,tmp,stopp)=>{try{await kjor(exe,['-hide_banner','-y','-v','error','-threads','2','-ss',Math.max(0,t).toFixed(3),'-i',f,'-map','0:v:0','-frames:v','1','-vf','scale=64:36,format=gray','-f','rawvideo',tmp],6e4,{stopp});const b=await P.readFile(tmp);return b.length===2304?b:null}catch(e){if(stopp.aborted)throw e;return null}finally{await P.rm(tmp,{force:true})}},
     likt=(a,b)=>{let n=0;for(let i=0;i<a.length;i++)n+=Math.abs(a[i]-b[i]);return n/a.length<14},

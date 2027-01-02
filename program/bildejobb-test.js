@@ -19,7 +19,7 @@ const les=()=>JSON.parse(fs.readFileSync(LISTE,'utf8')),kjor=(o,id,stopp=new Abo
   // En kamp som er lest, går foran et like godt bilde.
   // Tidene kommer fra det som er lest, lengst kamp først: én fra Star Rail-leseren, to fra sidene, og en uten tid, som skal falle bort.
   const ekte=require('./src/leseopptak.js')({fs,path,DIR:path.join(H,'les'),spawn,crypto,kode:{},oppskrifter:{VERSJON:1,finnSpill:navn=>({navn}),enige:E=>E},opptak:{liste:()=>[],logg(){}},gittOpp:()=>false,sider:{finnSpill:()=>null},kampjobb:()=>({kamper:()=>[{id:'eeeeee',t:5,s:0,e:1e4},{id:'andre1',t:1,s:0,e:9e4}]}),sidejobb:()=>({ett:id=>id==='eeeeee'?[{type:'kamp',t:99,d:{sek:4}},{type:'kamp',t:NaN,d:{}},{type:'figur',t:2,d:{}},{type:'kamp',t:-4,d:{}}]:[]})}).kamptider;
-  ok('kamptidene leses fra kampene som finnes',ekte('eeeeee').join()==='10,97,-4'&&!ekte('ffffff').length,ekte('eeeeee'));
+  ok('kamptidene leses fra kampene som finnes',ekte('eeeeee').join()==='10,101,-4'&&!ekte('ffffff').length,ekte('eeeeee'));
   const b=video('b',[[spill,9],['testsrc2=s=320x180:r=10,hue=h=180',2],[spill,9]]);o=lag([rad('eeeeee',b)],{kamptider:ekte});await kjor(o,'eeeeee');const e1=farge(B+'/eeeeee.jpg'),fasit=t=>execFileSync('ffmpeg',['-v','error','-ss',String(t),'-i',b,'-frames:v','1','-vf','scale=160:90','-f','rawvideo','-pix_fmt','rgb24','-'],{maxBuffer:1e7}),ulik=(x,y)=>x.reduce((s,v,i)=>s+Math.abs(v-y[i]),0)/x.length;
   ok('bildet er fra kampen',ulik(e1,fasit(10))<12&&ulik(e1,fasit(3))>25,[ulik(e1,fasit(10)),ulik(e1,fasit(3))]);
   // Stoppes den midt i, blir det gamle bildet stående, og den tas igjen.
