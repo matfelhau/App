@@ -27,10 +27,27 @@ let kabgApen=false;const kabgDel=()=>{kabgApen=!kabgApen;if(typeof alsM==='objec
 // En egenskap på en relic: [navn, tall], der % bak navnet eller som et eget felt sier at tallet er i prosent.
 const kabgEgen=([navn,v,x])=>{const p=x==='%'||/ %$/.test(navn);return[String(navn).replace(/ %$/,''),nf(v,p?1:0)+(p?'%':'')]};
 const kabgSett=(S,s)=>S.length?`<p class="kabgs">${S.map(([n,a])=>`<span>${kabgIkon(`${s}|sett|${kabgBokst(n)}`)}${esc(n)} <b>${a} pieces</b></span>`).join('')}</p>`:'';
+// Hovedegenskapen følger nivået helt fast, og en relic med fire stjerner gir 80 % av en med fem. Bare en med fem går til 15, så de andre er ikke med i det som gjenstår. [navn, i prosent, fra start, for hvert nivå].
+const KABGHOVED=[['HP',0,112.896,39.5136],['ATK',0,56.448,19.7568],['HP',1,6.912,2.4192],['ATK',1,6.912,2.4192],['DEF',1,8.64,3.024],['SPD',0,4.032,1.4],['CRIT Rate',1,5.184,1.8144],['CRIT DMG',1,10.368,3.6288],['Outgoing Healing Boost',1,5.5296,1.9354],['Effect Hit Rate',1,6.912,2.4192],['Break Effect',1,10.368,3.6288],['Energy Regeneration Rate',1,3.1104,1.0886],['DMG Boost',1,6.2208,2.1773]];
+const kabgPst=([n,,x])=>x==='%'||/ %$/.test(n),kabgFem=r=>{const n=String(r.hoved[0]).replace(/ %$/,''),p=kabgPst(r.hoved),S=KABGHOVED.find(x=>!!x[1]===p&&(x[0]===n||x[0]==='DMG Boost'&&/ DMG Boost$/.test(n)));return!!S&&Math.abs(r.hoved[1]-S[2]-S[3]*r.niva)<(p?.15:1.1)};
+// Det som ikke er på det høyeste ennå. Det som ikke er lest, er ikke med, og er alt på det høyeste, er det ingen liste.
+function kabgIgjen(x){
+  const b=x.bygg,t=b.talenter,R=[],rad=(navn,v,maks,bilde)=>{if(Number.isInteger(v)&&v<maks)R.push([navn,v,maks,bilde])};
+  rad('Level',b.karakter?.niva,80,()=>svBilde(x.id,SVRAD));if(b.vaapen?.navn)rad('Light cone',b.vaapen.niva,80,()=>kabgIkon('sr|lys|'+kabgBokst(b.vaapen.navn)));
+  if(Array.isArray(t?.nivaer))t.nivaer.slice(0,4).forEach((n,i)=>rad(KABGTREKK[i][0],n,Math.max(i?10:6,t.tak?.[i]||0),()=>kabgIkon(`sr|trekk|${x.id} ${KABGTREKK[i][1]}`)));
+  for(const p of KABGPLASS){const r=b.relics?.[p];if(r&&kabgFem(r))rad(p+' relic',r.niva,15,()=>kabgIkon('sr|relikk|'+kabgBokst(r.navn)))}
+  return R.length?[{id:'igjen',navn:'Not maxed yet',rader:[],eget:()=>`<div class="kabgi">${R.map(([n,v,m,b])=>`<div><span>${b()}</span><span>${esc(n)}</span><u class="svm"><i style="width:${v/m*100}%"></i></u><span><b>${v}</b> of ${m}</span><span class="m">${m-v} left</span></div>`).join('')}</div>`}]:[];
+}
+// Alt de seks relics gir til sammen. Mangler en av dem, ville summen vært feil, og da står bare hvor mange som er lest.
+const KABGSUM=['CRIT Rate %','CRIT DMG %','SPD','ATK %','HP %','DEF %','Break Effect %','Effect Hit Rate %','Energy Regeneration Rate %','Outgoing Healing Boost %'];
+function kabgSum(L){
+  const H=L.filter(([,r])=>r.del.length);if(H.length<KABGPLASS.length)return`<p class="kabgu tom">${H.length} of ${KABGPLASS.length} read</p>`;const M=new Map;for(const[,r]of H)for(const d of[r.hoved,...r.del]){const k=String(d[0]).replace(/ %$/,'')+(kabgPst(d)?' %':'');M.set(k,(M.get(k)||0)+d[1])}
+  const plass=k=>{const i=KABGSUM.indexOf(k);return i<0?/DMG Boost/.test(k)?5.5:99:i};
+  return`<dl class="kabgu">${[...M].sort(([a,x],[b,y])=>plass(a)-plass(b)||y-x).map(([k,v])=>{const[n,t]=kabgEgen([k,v]);return`<div><dt>${esc(/^(HP|ATK|DEF) %$/.test(k)?k:n)}</dt><dd>+${t}</dd></div>`}).join('')}</dl>`}
 function kabgRelics(R){
   const L=KABGPLASS.filter(p=>R[p]).map(p=>[p,R[p]]);if(!L.length)return[];const S=new Map;for(const[,r]of L)if(Array.isArray(r.sett))S.set(r.sett[0],(S.get(r.sett[0])||0)+1);
   const sett=[...S].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]),del=L.some(([,r])=>r.del.length);
-  return[{id:'relics',navn:'Relics',rader:[],mer:del?`<button class="lnk" data-do="kabgdel" aria-expanded="${kabgApen}">${kabgApen?'Hide':'Show'} substats</button>`:'',eget:()=>`${kabgSett(sett,'sr')}<div class="kabgr">${L.map(([p,r])=>{const[n,v]=kabgEgen(r.hoved);
+  return[{id:'relics',navn:'Relics',rader:[],mer:del?`<button class="lnk" data-do="kabgdel" aria-expanded="${kabgApen}">${kabgApen?'Hide':'Show'} substats</button>`:'',eget:()=>`${kabgSett(sett,'sr')}${kabgSum(L)}<div class="kabgr">${L.map(([p,r])=>{const[n,v]=kabgEgen(r.hoved);
     return`<div>${kabgIkon('sr|relikk|'+kabgBokst(r.navn))}<div><span class="m">${p} +${nf(r.niva)}</span><b>${v}</b><span>${esc(n)}</span></div>${kabgApen&&r.del.length?`<dl>${r.del.map(d=>{const[n,v]=kabgEgen(d);return`<div><dt>${esc(n)}</dt><dd>${v}</dd></div>`}).join('')}</dl>`:''}</div>`}).join('')}</div>`}];
 }
 // Artifacts i Genshin: settene, og det alle fem gir til sammen.
@@ -42,7 +59,7 @@ function kabgArt(a){
 function kabgGrupper(x){
   const b=x.bygg,G=[];if(!b)return G;const k=b.karakter,v=b.vaapen,t=b.talenter,c=b.constellation?.v,T=[...(Number.isFinite(k?.niva)?[['niva','Level',k.niva,'tall']]:[]),...(Number.isInteger(c)?[['stjerner','Eidolon',c,'tall']]:[]),...(b.affinitiv?.v===1?[['affinitiv','Affinitive Eidolon','Active','tall']]:[]),...KABGTALL.filter(([f])=>Number.isFinite(k?.[f])).map(([f,n,s='tall'])=>[f,n,k[f],s])];
   if(T.length)G.push(kabgVekst({...b,navn:svFolk(x.id)},'Honkai: Star Rail',{id:'naa',navn:'Stats',stor:true,kilde:svFra(k),rader:T.map(([id,navn,v,f])=>({id,navn,v,f,felt:id==='stjerner'?'v':id,rett:id==='stjerner'?kabgRett(b.constellation,'v',v):id==='affinitiv'?null:kabgRett(k,id,v)}))}));
-  if(v?.navn)G.push(kabgTing('Light cone',v.navn,[kabgNiva(v,'Light cone level'),`Superimposition ${v.rang}`],'sr|lys|'+kabgBokst(v.navn)));
+  G.push(...kabgIgjen(x));if(v?.navn)G.push(kabgTing('Light cone',v.navn,[kabgNiva(v,'Light cone level'),`Superimposition ${v.rang}`],'sr|lys|'+kabgBokst(v.navn)));
   if(Array.isArray(t?.nivaer))G.push(kabgTrekk('Traces',t.nivaer.slice(0,4).map((n,i)=>[KABGTREKK[i][0],n,`sr|trekk|${x.id} ${KABGTREKK[i][1]}`,kabgRett(t,'nivaer',t.nivaer,i)])));
   return[...G,...kabgRelics(b.relics)];
 }
