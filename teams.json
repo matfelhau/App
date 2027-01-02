@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:42:09Z",
+ "updated": "2027-01-02T10:44:34Z",
  "teams": [
   {
    "id": "development",
@@ -428,10 +428,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Testing clips by week and boss fights in search",
-   "updated": "2027-01-02T10:42:08Z",
+   "status": "waiting",
+   "doing": "Clips by week and boss fights in search are with Test",
+   "updated": "2027-01-02T10:44:34Z",
    "log": [
+    [
+     "working",
+     "Testing clips by week and boss fights in search",
+     "2027-01-02T10:42:08Z"
+    ],
     [
      "working",
      "Building Clips sessions grouped week by week",
@@ -476,11 +481,6 @@
      "working",
      "Building the second round of chosen improvements",
      "2027-01-02T04:47:48Z"
-    ],
-    [
-     "waiting",
-     "The last batch of night improvements is with the test team",
-     "2027-01-02T04:16:21Z"
     ]
    ]
   },
