@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:10:02Z",
+ "updated": "2027-01-02T13:16:17Z",
  "teams": [
   {
    "id": "development",
@@ -127,12 +127,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Trying the first parts of 0.219.0 together",
-   "updated": "2027-01-02T13:01:05Z",
-   "next": "0.218.0 on Windows when it is packed",
-   "version": "0.219.0",
+   "status": "waiting",
+   "doing": "Every part of 0.219.0 handed in so far is tried. Waiting for 0.218.0 to be packed",
+   "updated": "2027-01-02T13:16:16Z",
+   "next": "0.218.0 on Windows",
+   "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Trying the first parts of 0.219.0 together",
+     "2027-01-02T13:01:05Z"
+    ],
     [
      "working",
      "Looking through every page of 0.218.0 in four widths",
@@ -177,11 +182,6 @@
      "working",
      "Testing the gacha carousel, yearly compare and clips made of several parts",
      "2027-01-02T10:47:06Z"
-    ],
-    [
-     "working",
-     "Testing PC time, a weekly game plan and clip cleanup",
-     "2027-01-02T09:43:38Z"
     ]
    ]
   },
