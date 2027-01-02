@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:28:18Z",
+ "updated": "2027-01-02T12:29:27Z",
  "teams": [
   {
    "id": "development",
@@ -733,12 +733,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "waiting",
-   "doing": "Purchases read for certain, and the card you win in Boss, are with Test",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Calm on every page",
-   "version": "0.219.0",
+   "status": "working",
+   "doing": "Checked that nothing moves with Calm on, on all 82 pages",
+   "updated": "2027-01-02T12:29:26Z",
    "log": [
+    [
+     "waiting",
+     "Purchases read for certain, and the card you win in Boss, are with Test",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Spending adds purchases that are read for certain",
@@ -783,14 +786,9 @@
      "working",
      "Checking 34 new motions on Windows",
      "2027-01-02T07:05:48Z"
-    ],
-    [
-     "working",
-     "Measuring all 34 approved motions in the real app on Windows",
-     "2027-01-02T06:51:41Z"
     ]
    ],
-   "helped": "2027-01-02T11:25:09Z"
+   "helped": "2027-01-02T12:29:26Z"
   }
  ],
  "jobs": [
