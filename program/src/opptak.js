@@ -119,7 +119,7 @@ module.exports=d=>{
   const hortBort=[],slettNaa=A=>hortBort.push([Date.now(),A,S,S?klokka(S):0]),slettetSang=(s,til,v)=>hortBort.some(([t,A,q,tq])=>til<=(q===s?tq:t+(s.bak||0))&&(!A||A.includes(v[2]||'Spotify'))),utenSlettet=s=>(s.hort||[]).filter(h=>!slettetSang(s,h[1],h.slice(2)));
   const skrivOkt=s=>{const{n,exe,deler,lyd,okt,vent,merker,koder,ferdig,storr}=s,hort=utenSlettet(s),klipp=s.klipp.map(({sang,...k})=>sang&&!slettetSang(s,k.til,sang)?{...k,sang}:k);try{skrivTrygt(path.join(s.m,'okt.json'),JSON.stringify({n,exe,deler:deler.map(({p,i,t0})=>({p,i,t0})),lyd,okt,vent,klipp,merker,koder,ferdig,storr,hort}))}catch(e){logg('okt.json: '+e.message)}};
   // Bitene som er skrevet ferdig, slik FFmpeg fører dem i listen sin.
-  const lesBiter=(s,D)=>{let t='';try{t=fs.readFileSync(path.join(s.m,`${D.p}${D.i}.csv`),'utf8')}catch(e){/* En låst liste er ikke en tom liste. */if(e.code!=='ENOENT')return}D.seg=t.split('\n').slice(0,-1).map(l=>l.trim().split(',')).filter(x=>x.length===3&&!D.bort?.has(x[0])).map(x=>[x[0],+x[1],+x[2]])};
+  const lesBiter=(s,D)=>{let t='';try{t=fs.readFileSync(path.join(s.m,`${D.p}${D.i}.csv`),'utf8')}catch(e){/* En låst liste er ikke en tom liste. */if(e.code!=='ENOENT'){D.ulest=true;return}}D.ulest=false;D.seg=t.split('\n').slice(0,-1).map(l=>l.trim().split(',')).filter(x=>x.length===3&&!D.bort?.has(x[0])).map(x=>[x[0],+x[1],+x[2]])};
   const ffstart=(s,p,i,args,ferdig)=>{const D={p,i,t0:0,seg:[]},c=spawn(exe,['-hide_banner','-y','-v','info','-stats_period','5',...args,...biter(p,i)],{cwd:s.m,windowsHide:true,stdio:['pipe','ignore','pipe']});let hale='',fart='';D.c=c;D.start=performance.now();s.deler.push(D);c.stdin.on('error',()=>{});
     if(c.pid)s.hj?.si('vakt',c.pid);
     c.stderr.on('data',b=>{hale=(hale+b).slice(-6000);if(!D.t0){const m=/(?:^|[\r\n]|\])\s*(\d{16}\.\d{6})\s/.exec(hale);if(m){/* Klokka kan være stilt tilbake etter forrige hjerteslag. */klokka(s);D.t0=Math.round(+m[1]/1e3)+(s.bak||0);if(p==='bilde'&&!s.t0){s.t0=D.t0;s.klar()}skrivOkt(s);status()}}const f=[...hale.matchAll(/frame=\s*(\d+) fps=\s*([\d.]+)/g)].at(-1);if(f)fart=`${f[1]} bilder, ${f[2]}/s`});
@@ -244,7 +244,8 @@ module.exports=d=>{
     if(sett.size!==video.length||!s.deler.some(D=>D.p==='bilde'&&!D.tom))throw Error('Incomplete recording')
   }
   // Lot listen seg ikke lese, ligger det flere biter der enn MAYA vet om. Da måles de, så økten ikke slettes som om den var tom. Den siste biten kan mangle når FFmpeg ble drept.
-  const ulest=async s=>{const F=await P.readdir(s.m).catch(()=>[]);return s.deler.some(D=>{const K=new Set(D.seg.map(g=>g[0]));return F.filter(f=>f.startsWith(D.p+D.i+'-')&&f.endsWith('.mkv')&&!K.has(f)).length>1})};
+  // Var listen låst sist, kan også én bit være nok: da ble den ferdig etter at listen ble lest.
+  const ulest=async s=>{if(s.deler.some(D=>D.ulest))return true;const F=await P.readdir(s.m).catch(()=>[]);return s.deler.some(D=>{const K=new Set(D.seg.map(g=>g[0]));return F.filter(f=>f.startsWith(D.p+D.i+'-')&&f.endsWith('.mkv')&&!K.has(f)).length>1})};
   // Øktene lages ferdig etter at spillet er lukket, én om gangen.
   const lagOkter=s=>ibygg(async()=>{while(s.laas)await vent(300);if(await utenDisk(s.m))return savn(s.m);let feil='';
     if(s.redning||(s.vent.length||s.klipp.length)&&await ulest(s))try{await finnBiter(s)}catch(e){await rest(s.m);brudd('LAGRE',e.message);return}
