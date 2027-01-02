@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:23:14Z",
+ "updated": "2027-01-02T11:23:34Z",
  "teams": [
   {
    "id": "development",
@@ -128,10 +128,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing four small layout fixes on the page for a game",
-   "updated": "2027-01-02T11:19:48Z",
-   "version": "0.217.0",
+   "doing": "Checking five differences found in tonight's gacha delivery",
+   "updated": "2027-01-02T11:23:33Z",
+   "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Testing four small layout fixes on the page for a game",
+     "2027-01-02T11:19:48Z"
+    ],
     [
      "waiting",
      "Checked tonight's deliveries. Waiting for the last Windows runs and two small fixes",
@@ -176,11 +181,6 @@
      "working",
      "Trying the new market map, project cards and Progress pages",
      "2027-01-02T06:50:54Z"
-    ],
-    [
-     "working",
-     "Reading new game page, search and screenshot tools",
-     "2027-01-02T06:36:48Z"
     ]
    ]
   },
