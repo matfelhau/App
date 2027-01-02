@@ -133,3 +133,13 @@ function coinside(K,niv){
 const CNDO={cndel:k=>{cnDel=k;bsHusk('coinsdel',k);draw()},cnalle:()=>{cnAlle=!cnAlle;draw()},cnmot:k=>{cnMot=k;draw()},
   cnslutt:()=>{const m=store.maya;if(!m)return;delete store.maya;if(loaded)save();draw();undone=tilFør({maya:m});say('Match ended. It doesn’t count.',true)}};
 const cnAapne=d=>{fane='market';mvis='c';cnDel=d;if(page==='challenges')draw();else location.hash='challenges'};
+/* Kjøper eller selger du, ruller sifrene i To spend til det nye tallet: på knappen øverst og på Your coins. */
+// Bare når det var du som gjorde det. Kursen går av seg selv hele dagen, og da byttes tallene stille. De andre boksene på Your coins følger To spend, for de rører seg ellers med kursen.
+const cnKnapp=()=>{const e=document.querySelector('#main .gmsv');return e&&{e,b:e.querySelector('b'),w:e.getBoundingClientRect().width}},cnEgen=()=>page==='challenges'&&fane==='market'&&mvis==='c',
+  cnFor=()=>{const k=cnKnapp();return k&&{t:k.b.textContent,w:k.w}};
+// Svarer om boksene på Your coins skal rulle.
+function cnRull(f){
+  const k=f&&glFersk()&&cnKnapp();if(!k||k.b.textContent===f.t)return false;const w=k.w;
+  // Blir tallet kortere eller lengre, glir bredden på knappen like lenge som sifrene ruller, så den ikke hopper.
+  if(glRull(k.b,f.t,k.b.textContent)&&Math.abs(w-f.w)>=.5)glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});return true;
+}

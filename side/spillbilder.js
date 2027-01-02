@@ -34,7 +34,7 @@ let sgPaa='',skGang=0; // går bare mens siden for et spill er åpen
 // Var linjen øverst framme før tegningen (sgPaa), står den der med en gang. Ellers var den borte til observatøren svarte, og blinket hver gang.
 function settSkift(){
   sgFolger?.disconnect();clearInterval(skGang);if(page!=='spill'||!sideNavn){while(SKB.size>3)SKB.delete(SKB.keys().next().value);skNaa=null;sgPaa='';return}
-  sgMndSynlig();const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&sgPaa===location.hash){fl.firstElementChild.style.transition='none';fl.classList.add('paa');fl.inert=false}if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute;fl.firstElementChild.style.transition='';sgPaa=ute?location.hash:''},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
+  const he=document.querySelector('#view .hs>.he'),fl=$('sgfl'),maal=he||document.querySelector('.sgfa');if(fl&&sgPaa===location.hash){fl.firstElementChild.style.transition='none';fl.classList.add('paa');fl.inert=false}if(fl&&maal){sgFolger=new IntersectionObserver(([o])=>{const ute=!o.isIntersecting&&o.boundingClientRect.top<200;fl.classList.toggle('paa',ute);fl.inert=!ute;fl.firstElementChild.style.transition='';sgPaa=ute?location.hash:''},{root:document.body.classList.contains('own')?$('main'):null});sgFolger.observe(maal)}
   if(he&&skStart(medNavn(sideNavn))){skVis(false);skGang=setInterval(skNeste,1e3)}
 }
 // Hvor mange bilder toppbildet bytter mellom nå.

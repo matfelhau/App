@@ -635,5 +635,7 @@ function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return savin
     try{await desk.fs.mkdir(DIR,{recursive:true})}finally{if(kø&&startKø===kø)startKø=null}
     if(kø&&kø.s!==store)return false;
     if(angreVenter)await prøvAngre(store);
-    await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{dirty=lagreFeil=true;say('Couldn’t save: '+grunn(e));varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying',k:['Try again','lagre']});return false})}
+    await litenSkriv(slag==='minutt');lagreFeil=false;varselBorte(id=>id==='lagre');return true}).catch(e=>{
+    // Det som lagres av seg selv, sier det i hjørnet bare første gang. Varselet står til det går igjen.
+    const g=grunn(e);if(!lagreFeil||slag!=='minutt'&&slag!=='kopi')say('Couldn’t save: '+g);dirty=lagreFeil=true;varsle('feil',{id:'lagre',T:'Your numbers weren’t saved',s:'The file is locked or the disk is full. MAYA keeps trying',k:['Try again','lagre']});return false})}
 
