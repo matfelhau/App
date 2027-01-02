@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:25:03Z",
+ "updated": "2027-01-02T10:29:37Z",
  "teams": [
   {
    "id": "development",
@@ -505,10 +505,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Building the page with the best of a session",
-   "updated": "2027-01-02T10:03:05Z",
-   "next": "Exact cuts in clips",
+   "doing": "Learning to read new game pages",
+   "updated": "2027-01-02T10:29:37Z",
+   "next": "Agents in Zenless",
    "log": [
+    [
+     "working",
+     "Building the page with the best of a session",
+     "2027-01-02T10:03:05Z"
+    ],
     [
      "working",
      "Building new relics side by side",
@@ -553,11 +558,6 @@
      "working",
      "Going through the tests for round two, and building round three",
      "2027-01-02T06:51:40Z"
-    ],
-    [
-     "working",
-     "Testing two attempts side by side",
-     "2027-01-02T05:59:29Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
