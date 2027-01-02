@@ -24,7 +24,7 @@ function ksSju(){
   const D=Array.from({length:7},(_,i)=>key(dayAt(-i-1))),H=kalHendelser(D[0],D[6]),S=nSkjult(),E=evlAlle().filter(x=>!S(x.g)),sp=(n,t,nevnt)=>({n,t,nevnt}),kort=x=>visX(x).replace(/^Honkai: /,''),
     // Ikonet sier hvilket spill det er, og navnet er med for skjermleseren. To ting fra samme spill samme dag deler ikonet.
     rad=(r,i,L)=>{if('string'===typeof r)return r;const x=medNavn(r.n),igjen=L[i-1]?.n===r.n;VIST.set(x.id,x);return`<div class="sjr" title="${esc(visX(x))}">${igjen?'':spillIko(x)}<span>${r.nevnt?'':`<span class="skjul">${esc(visX(x))}, </span>`}${esc(r.t)}</span></div>`};
-  const Dg=D.map(k=>{const A=(H.get(k)||[]).toSorted((a,b)=>AVREKKE(a)-AVREKKE(b)),d=A.filter(e=>'ja'.includes(e.k)).map(e=>`<div class="sjs kh-${e.k}"><b class="el">${esc(e.t)}</b>${e.u?`<span>${e.u}</span>`:''}</div>`),
+  const Dg=D.map(k=>{const A=avRad(H.get(k)||[]),d=A.filter(e=>'ja'.includes(e.k)).map(e=>`<div class="sjs kh-${e.k}"><b class="el">${esc(e.t)}</b>${e.u?`<span>${e.u}</span>`:''}</div>`),
       s=[...A.filter(e=>e.k==='p').map(e=>{const t=planKl(k,e.n);return sp(e.n,t===null?`${kort(medNavn(e.n))} planned`:`${kort(medNavn(e.n))}, ${skvTid(t)}`,1)}),...E.flatMap(x=>key(x.a)===k&&x.y!=='o'?[sp(x.g,x.y==='b'?'New banner':x.y==='v'?'New version':`${x.n} starts`)]:x.y!=='v'&&x.b&&ksSlutt(x)===k?[sp(x.g,`${ksNavn(x)} ${/banners$/.test(ksNavn(x))?'end':'ends'}`)]:[]),...A.filter(e=>'gsk'.includes(e.k)&&e.n).map(e=>e.k==='k'?sp(e.n,'Battle pass ends'):sp(e.n,`${kort(medNavn(e.n))}${e.k==='g'?', last day for free':' comes out'}`,1))];
     // Spillene står i den rekkefølgen de kommer, og det samme spillet samlet.
     const R=[...new Map(s.map(r=>[r.n,0])).keys()].flatMap(n=>s.filter(r=>r.n===n));return[k,[...d,...R]]});

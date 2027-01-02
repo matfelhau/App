@@ -27,7 +27,7 @@ function kalUkeSide(){
   // Timene før åtte vises bare når det er noe der.
   const t0=Math.min(8,...K.flatMap(d=>d.T.map(x=>new Date(x.a).getHours()))),fra=t0<8?t0-t0%2:8,N=24-fra,y=(d,t)=>(new Date(t).getHours()+new Date(t).getMinutes()/60-fra)*KUT;
   const tegn=(d,x)=>{
-    const top=y(d,x.a),h=Math.max(21,(x.b>=d.b?N*KUT:y(d,x.b))-top-1),st=`top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(x.sp/x.av*100).toFixed(2)}%;width:${(100/x.av).toFixed(2)}%`,c=h<38?' lav':h<64?' mid':'',kl=x.eb>x.ea?`${klok(x.ea)}–${klok(x.eb)}`:klok(x.ea),km=kl.replace('–','–<wbr>');
+    const top=y(d,x.a),h=Math.max(21,(x.b>=d.b?N*KUT:y(d,x.b))-top-1),st=`top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;left:${(x.sp/x.av*100).toFixed(2)}%;width:${(100/x.av).toFixed(2)}%`,c=h<38?' lav':h<64?' mid':'',kl=x.eb>x.ea?`${klok(x.ea)}–${klok(x.eb)}`:klok(x.ea),km=c===' mid'?kl.replace(/–.*/,'<wbr><i>$&</i>'):kl.replace('–','–<wbr>');
     if(x.y==='j'||x.y==='a')return`<button class="kuxb kh-${x.y}${c}" style="${st}" data-do="kaldag" data-id="${d.k}" data-tip="${esc(avNavn(x.v))}\t${kl}"><span><b>${esc(avNavn(x.v))}</b><small>${km}</small>${ME.get(d.k)?.get(x.v)?`<small class="avgl">${ME.get(d.k).get(x.v).h}</small>`:''}</span></button>`;
     const g=medNavn(x.n);VIST.set(g.id,g);
     return x.y==='t'?`<button class="kuxb kuxo${c}" style="${st};--t:${spillfarge(x.n)}" data-do="eogaa" data-id="${x.id}" data-tip="${esc(vis(x.n))}\t${kl}">${spillIko(g)}<span><b>${esc(vis(x.n))}</b><small>${km}</small></span></button>`
