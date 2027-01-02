@@ -48,7 +48,7 @@ function vanligTitt(u){
   const V=vanligUke(u,UKA);if(!V)return'';const B=[...V.W].reverse().concat([[u,V.m]]),top=Math.max(1,...B.map(b=>b[1]));
   return`<div class="okw">${B.map(([k,m])=>`<i class="${k===u?'ja':''}" style="height:${Math.max(3,m/top*100).toFixed(0)}%"></i>`).join('')}</div><p>A usual week${V.nå?' by now':''} is <b>${dur(V.v)}</b>.</p><p class="m">That is the last ${V.W.length} weeks.</p>`;
 }
-TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf .ust u',0,e=>{const x=ukeStrekOkt(e);return x?oktTitt(oktId(x),fmt(x.s,{weekday:'short',...SH})+', '):''},e=>'ust'+e.closest('[data-id]').dataset.id+e.style.left],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
+TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf [data-ukd]',0,e=>ukeDagTitt(e),e=>'ukd'+e.closest('[data-id]').dataset.id+e.dataset.ukd],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
 /* ---------- Streken gjennom uka, og tidsrommet ---------- */
 // Kvarteret under musa på klokka over uka.
 const oktKvarter=(l,X)=>{const r=l.getBoundingClientRect(),h=+l.dataset.h;return Math.max(h*60,Math.min(1440,Math.round(ukeMin((X-r.left)/r.width,h)/15)*15))};

@@ -5,17 +5,24 @@ function hodeSpill(){
   if(G){const x=ok(G.n);if(x)return{x,G}}
   const i=key(Date.now()),o=gameSess().findLast(o=>key(o.e)===i&&o.m>=1&&ok(o.n));return o?{x:ok(o.n),o}:null;
 }
+// Opptaket av selve økten, bare når fila er på PC-en. Dekker flere den, gjelder det som dekker mest. Play står ytterst, så den aldri flytter seg når lista over opptak er lest.
+const hodeOpptak=(x,o)=>{let b=null,v=0;if(own)for(const r of OQL||[]){if(r.type!=='okt'||r.n!==x.n&&r.n!==x.m)continue;const d=Math.min(o.e,r.s+r.l*1e3)-Math.max(o.s,r.s);if(d>v){v=d;b=r}}return b},
+  hodeKnapper=(x,o)=>{const r=hodeOpptak(x,o),n=esc(visX(x)),p=x.v&&x.s==='ok';return r||p?`<div class="hkda">${r?`<button class="bt" data-do="oqvis" data-id="${esc(r.id)}" data-nk="hk-se" aria-label="Watch the recording of ${n}">${ic('video')}Watch</button>`:''}${p?`<button class="bt" data-do="hodeplay" data-id="${esc(x.id)}" data-nk="hk-play" aria-label="Play ${n}">${ic('play')}Play</button>`:''}</div>`:''};
 // Er brikken øverst slått av, står klokka og veien tilbake til spillet her.
-function hodeLinje({x,G,o}){
+function hodeLinje(H){
+  const{x,G,o}=H;if(!x)return hdMest(H);
   const navn=tekst=>`<div class="hbl2">${spillIko(x)}<div><p>${tekst}</p><b class="el">${tilSpill(sideFor(x),esc(vis(x.n)))}</b></div></div>`;
-  if(!G)return navn(`${pagar(o)?'Just played':'Finished at '+klok(o.e)}, ${dur(o.m)}`);
+  if(!G)return navn(`${pagar(o)?'Just played':'Finished at '+klok(o.e)}, ${dur(o.m)}`)+hodeKnapper(x,o);
   const m=naaMaal(G.n,G.m).trim(),p=pleier(G.n),av=store.brikke===false;
   return`${navn(`<i class="gaar"></i>Playing now${av?` ${naaTid(G)}`:''}${m&&!av?`<span>${esc(m)}</span>`:p?`<span>Usually ${dur(p)}</span>`:''}`)}<div class="hk">${av?`<button class="bt hvit" data-do="tilspillet" data-id="${esc(G.n)}">Back to the game</button>`:''}${naaMerker(G)}<button class="bt ikon gl2" data-do="naabilde" data-id="${esc(G.n)}" aria-label="Choose a picture for ${esc(visX(x))}" title="Choose a picture">${ic('image')}</button></div>`;
 }
 // Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){
-  const e=$('head'),H=page==='oversikt'?hodeSpill():null;e.classList.toggle('hbi',!!H);e.classList.toggle('hbs',!!H?.G);
+  const e=$('head'),H=page==='oversikt'?hodeVis():null;e.classList.toggle('hbi',!!H);e.classList.toggle('hbs',!!H?.G);
   if(!H){e.style.removeProperty('--t');return bliTilbake()}
+  if(!H.x){e.style.setProperty('--t',H.n?pkFarge(H.n):'var(--ga)');e.querySelector('h1').parentElement.classList.add('hbt');e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);return bliTilbake()}
+  // Kommer det et nytt opptak mens siden står, leses lista på nytt.
+  if(!H.G&&own&&OQ&&OQ.nr!==oqNr)oqLes();
   VIST.set(H.x.id,H.x);e.style.setProperty('--t',spillTone(H.x));
   e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);bliTilbake();
 }

@@ -58,7 +58,7 @@ function drnSlett(s,S){
 const drnTell=(n,g)=>{let m=0;for(let k=0;k<3;k++){const d=key(dayAt(k));if(d<key(n.t))break;m+=store.days[d]?.a?.[g]||0}return m};
 const drnTid=(n,g)=>Math.max(1,Math.round(100*(drnTell(n,g)-(n.b?.[g]??0)))/100);
 // Spillene MAYA leser dailies i. Opptakene leses når alle spill er lukket, så haken kommer etter runden.
-const DRNLES=/genshin|star ?rail|^hsr$|neverness|^nte$|silver ?palace|wuthering|brown ?dust|zenless|(?:^|\W)nikke(?:\W|$)/i,drnLeses=g=>!!store.opptak?.paa&&store.opptak.les!==false&&DRNLES.test(g);
+const DRNLES=/genshin|star ?rail|^hsr$|neverness|^nte$|silver ?palace|wuthering|brown ?dust|zenless|(?:^|\W)nikke(?:\W|$)/i,drnLeses=g=>!!store.opptak?.paa&&store.opptak.les!==false&&evgLesPaa(g)&&DRNLES.test(g);
 function drnSett(st,o={}){const n=drnNaa();if(!n)return;if(['open','launch','play'].includes(st)){const g=n.L[n.i][0];n.b=erObj(n.b)?n.b:{};if(!has(n.b,g))n.b[g]=drnTell(n,g)}Object.assign(n,{st,s:Date.now(),h:''},st==='play'?{m:0}:{},o);save();soft();drnSi()}
 // Er et annet spill åpent, venter runden til det er lukket.
 const drnOpptatt=x=>{const p=playing();if(p&&p.n!==x.m)return p.n;return synlige().find(y=>y.id!==x.id&&spillApent(y))?.n||''};
@@ -149,7 +149,7 @@ let drnLoggPaa=false,drnLoggN=7;
 const drnLogg=()=>{const s=nSkjult();return(store.dagrunde?.h||[]).map(([a,b,L])=>[a,L.filter(r=>r[1]>=1&&!s(r[0]))]).filter(r=>r[1].length).reverse()};
 function drnLoggH(H){
   const V=H.slice(0,drnLoggN),sum=L=>add(L.map(r=>r[1])),topp=Math.max(...V.map(r=>sum(r[1]))),dag=a=>{const d=until(key(a));return d===0?'Today':d===-1?'Yesterday':d>-7?fmt(a,{weekday:'long'}):fmt(a,{day:'numeric',month:'long',...(new Date(a).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})};
-  return`<ol class="drnlo">${V.map(([a,L])=>`<li><div><b>${dag(a)}</b><span class="m">${klok(a)}</span></div><div class="drnba">${L.map(([g,m])=>`<span tabindex="0" style="--t:${spillTone(medNavn(g))};width:${m/topp*100}%" data-tip="${esc(`${vis(g)}\t${dur(m)}`)}" aria-label="${esc(vis(g))}, ${dur(m)}">${ico(g)}<i>${m/topp>.11?dur(m):nf(Math.round(m))}</i></span>`).join('')}</div><b>${dur(sum(L))}</b></li>`).join('')}</ol>${H.length>V.length?'<button class="bt drnmer" data-do="drnflere">Show more</button>':''}`;
+  return`<ol class="drnlo">${V.map(([a,L])=>`<li><div><b>${dag(a)}</b><span class="m">${klok(a)}</span></div><div class="drnba">${L.map(([g,m])=>`<span tabindex="0" style="--t:${spillTone(medNavn(g))};width:${m/topp*100}%" data-tip="${esc(`${vis(g)}\t${dur(m)}`)}" aria-label="${esc(vis(g))}, ${dur(m)}">${ico(g)}<i>${m/topp>.11?dur(m):nf(Math.round(m))}</i></span>`).join('')}</div><b>${dur(sum(L)</p></div><div class="drnkn">${kn}</div></header>${/* I et smalt vindu har kortene under det samme (gachasmal.js). */gsmPaa()?'':`<ul>${(n?L:A.map(g=>L.find(r=>r[0]===g)||[g,null]))}</b></li>`).join('')}</ol>${H.length>V.length?'<button class="bt drnmer" data-do="drnflere">Show more</button>':''}`;</ul>`}</section>`;
 }
 function drnDel(){
   const KD=new Map(kdrAlle().map(([g,K])=>[likt(g),kdrIgjen(K).length])),kod=g=>{const a=KD.get(likt(g));return a?`<button class="bt drnko" data-do="drnkoder" data-id="${esc(g)}" aria-haspopup="dialog" aria-label="${fl(a,'code')} for ${esc(vis(g))}">${ic('ticket')}${fl(a,'code')}</button>`:''};

@@ -498,7 +498,7 @@ module.exports=d=>{
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
   return{LES,SKRIV,fil,status,bildejobb,nyttVerktoy,liste:lesListe,glemVekk:()=>{fs.rmSync(BORTE,{force:true,maxRetries:3});vekk=[]},kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.kamptider=l.kamptider;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=klokka(S)},opptatt:()=>!!S||bygger+slutter>0,
     // Tastene gjelder bare mens noe tas opp. Tasten for skjermbilder gjelder når et spill er foran. Windows sier bare fra om akkurat disse.
-    taster:reg=>{tastFeil=false;if(kanBilde(sisteSpill)&&!reg(V.bildetast,bilde))tastFeil=true;if(!S?.t0)return status();if(!reg(V.tast,klipp))tastFeil=true;if(V.okttast&&!reg(V.okttast,()=>okt(!S?.okt)))tastFeil=true;status()},
+    taster:reg=>{const F=[],ferdig=()=>{tastFeil=F.length?F:false;status()};if(kanBilde(sisteSpill)&&!reg(V.bildetast,bilde))F.push('bildetast');if(!S?.t0)return ferdig();if(!reg(V.tast,klipp))F.push('tast');if(V.okttast&&!reg(V.okttast,()=>okt(!S?.okt)))F.push('okttast');ferdig()},
     // Når MAYA avslutter: stopp pent, og la det som ikke er lagret ferdig, vente til neste gang.
     slutt:async()=>{
       avslutter=true;for(const c of barn)c.kill();
