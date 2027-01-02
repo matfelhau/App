@@ -13,7 +13,7 @@ const S=[
  ['Spending, aar','spending',"","DO.pzaar(String(new Date().getFullYear()-1))"],
  ['Music, periode','musikk',"MSDO.msper('alt')","MSDO.msper('aar')"],
  ['Ny side','oversikt',"","location.hash='spill'"],
- ['PC time, hjulet','pc-tid',"","(document.querySelector('[data-do=perv]')||[...document.querySelectorAll('#view .ss button:not([aria-pressed=true])')][0]).click()"],
+ ['PC time, hjulet','pc-tid',"","document.querySelector('[data-do=ringtype]').click()"],
  ['Road','veien',"","{const e=document.getElementById('veidr');e.value=300;e.dispatchEvent(new Event('input',{bubbles:true}))}"],
  ['Coming up','snart',"document.querySelector('[data-do=milv][data-id=\"5\"]').click()","document.querySelector('[data-do=milv][data-id=a]').click()"],
  ['Cards, Show all','samlekort',"","document.querySelector('[data-do=serie]').click()"],
@@ -21,6 +21,7 @@ const S=[
  ['Game Market, fire','challenges',"velgFane('market');DO.gmsfire('')","DO.gmsfire('1')"],
  ['League, pallen','challenges',"velgFane('league')","DO.lgdag('1')"],
  ['Compare','to',"DO.tog('12')","[...document.querySelectorAll('[data-do=tog]:not([aria-pressed=true])')][0].click()"],
+ ['Daily run, neste','gacha',"drnTikk=()=>{};store.gacha=['Valheim','Hades II','Celeste'].map(n=>({n}));store.dagrunde={n:{t:Date.now()-3e6,o:DRNO,i:0,st:'play',s:Date.now()-2e3,h:'',m:33,b:{},L:[['Valheim',null],['Hades II',null],['Celeste',null]]}};draw()","Object.assign(store.dagrunde.n,{i:1,st:'next'});store.dagrunde.n.L[0][1]=-2;draw()"],
  ['Soeket','oversikt',"","sokStort(true)"],
  ['Panelet til hoeyre','oversikt',"","document.querySelector('[data-do=mute],#bell,[aria-label*=otif]').click()"],
 ];

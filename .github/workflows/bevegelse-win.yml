@@ -3,7 +3,7 @@ name: bevegelse på Windows
 on:
   push:
     branches: ['claude/project-thread-7v6krx']
-    paths: ['.github/workflows/bevegelse-win.yml']
+    paths: ['.github/workflows/bevegelse-win.yml', 'side/**', 'program/jevnhet-app.js']
 permissions:
   contents: read
 jobs:
