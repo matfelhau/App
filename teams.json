@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:01:16Z",
+ "updated": "2027-01-02T04:10:12Z",
  "teams": [
   {
    "id": "development",
@@ -686,9 +686,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Building playlists that fill themselves",
-   "updated": "2027-01-02T03:49:32Z",
+   "doing": "Building new releases from your artists and the boss fight day by day",
+   "updated": "2027-01-02T04:10:11Z",
    "log": [
+    [
+     "working",
+     "Building playlists that fill themselves",
+     "2027-01-02T03:49:32Z"
+    ],
     [
      "waiting",
      "The song queue button waits for testing",
@@ -733,11 +738,6 @@
      "working",
      "Merging the music pages with the new Overview",
      "2027-01-01T21:51:28Z"
-    ],
-    [
-     "waiting",
-     "Achievements, Cards and Music fixes are with the test team",
-     "2027-01-01T21:34:28Z"
     ]
    ]
   },
