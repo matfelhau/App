@@ -6,19 +6,23 @@ let FME=null,fmeTar=false,fmeDrar=null;const FMEGRAA=[142,142,153],FMEF='fmet',F
 /* ---------- Det som dekkes ---------- */
 // Feltene dekkes alltid når det står noe i dem, og passordfelt også når de er tomme. Samtaler, sangtekster, svarene i søket og varslene dekkes hele.
 const FMEFELT='input:not([type=checkbox],[type=radio],[type=range],[type=button],[type=submit],[type=color]),textarea,[contenteditable=true]',FMEALT='.lyl,.snlt',FMETEKST='#aich,#nyo,#hits,#sokt,#vp,#itk,#tlk,a[href^="#ai/"]';
+// Avtaler og vakter skal aldri ut, heller ikke at de finnes. Et dekke som bare ligger over vakten, viser når den er, så hele uka, måneden eller linjen rundt dekkes. Skyggen bak Events og Sessions er bare pynt, og skjules mens bildet tas.
+const FMEAVT='.avl,.avb,.avsk,.avfri,.avgl,.avant,.avpr,.avkv,.amfr,.kh-j,.kh-a,.kh-f,.upft,.spl,[data-do=avtbort]',FMEAVALLTID='.kru,.kuxk,.kad,.sjg,.upd',FMEAVB='.kru,.kuxk,.kad,.amfr,.avkv,.sjg,.evl,.dgn,.upft,.row,#sokt',FMEAVS=/^\s*(?:Work|Day off)(?![\p{L}\p{N}’'])|\bYou work\b|\bshifts?\b|\baround your (?:work|plans)\b|\bYou(?: are|’re) (?:free|busy)\b|\bFree (?:all day|until|from|\d\d:)|\bfree evenings?\b|\bNo free evenings\b/u;
 const FMEBOKS='button,a,li,tr,article,section,dialog,.kort,.meny,#tip,#titt,#msg,#slin,#head,#view',FMENOKKEL=/(?=[\w-]*\d)(?=[\w-]*[a-z])[\w-]{16,}|\d{9,}/i;
 const fmeRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function fmeRegler(){
   const egen=store.penger?.val,penger=new RegExp(`[$€£¥₩₽]|(?<![\\p{L}])(?:kr|nok|sek|dkk|isk|usd|eur|gbp|coins?${typeof egen==='string'&&egen.trim()?'|'+fmeRe(egen.trim()):''})(?![\\p{L}])`,'iu');
   const S=new Set(store.skjulte||[]);for(const n in store.apps)if(catOf(n)===HIDE||skjultSpill(n))S.add(n).add(navnEkte(n)).add(store.apps[n]?.navn||'');for(const n of store.skjulte||[])S.add(navnEkte(n));
   const N=[...S].filter(n=>typeof n==='string'&&n.trim()).sort((a,b)=>b.length-a.length),skjult=N.length?new RegExp(`(?<![\\p{L}\\p{N}])(?:${N.map(fmeRe).join('|')})(?![\\p{L}\\p{N}])`,'iu'):null;
+  // Navnene på avtalene, kodene på vaktene og navnene på kalenderne.
+  const T=[...new Set([...(AV.E||[]).map(x=>x.t),...(AV.K||[]).map(x=>x.n)])].filter(t=>typeof t==='string'&&t.trim().length>1).map(t=>t.replace(/\s+/g,' ').trim()).sort((a,b)=>b.length-a.length),navn=T.length?new RegExp(`(?<![\\p{L}\\p{N}])(?:${T.map(t=>fmeRe(t).replace(/ /g,'\\s+')).join('|')})(?![\\p{L}\\p{N}])`,'iu'):null,har=!!(demo||AV.K?.length||AV.E?.length);
   const ai=[...new Set((AINAA?.L||[]).flatMap(r=>[r.tit,typeof r.sp==='string'?r.sp:r.sp?.t,r.siste]).filter(t=>typeof t==='string'&&t.trim().length>5).map(t=>t.replace(/\s+/g,' ').trim().toLowerCase()))];
-  return{penger,skjult,ai:t=>{t=t.replace(/\s+/g,' ').replace(/…$/,'').trim().toLowerCase();return t.length>5&&ai.some(a=>a.includes(t)||t.includes(a))}};
+  return{penger,skjult,har,avtale:t=>har&&(FMEAVS.test(t)||!!navn?.test(t)),ai:t=>{t=t.replace(/\s+/g,' ').replace(/…$/,'').trim().toLowerCase();return t.length>5&&ai.some(a=>a.includes(t)||t.includes(a))}};
 }
 const fmePengeside=()=>['spending','torn','wishlist'].includes(page)||page==='challenges'&&fane==='market',fmeSkjultside=()=>page==='spill'&&!sideNavn&&bvalg==='skjult';
 // Alle feltene som skal dekkes, i hele punkter på skjermen. Hellere for mye enn for lite.
 function fmeFelt(){
-  const{penger,skjult,ai}=fmeRegler(),UT=new Map,W=innerWidth,H=innerHeight,dlg=[...document.querySelectorAll('dialog[open]')].at(-1),bak=dlg?.matches(':modal')?dlg.getBoundingClientRect():null,RAMME=new Map,PB=new Map,AIDOS=new Set([AISDO,AYDO,ACDO,RSDO,SKSDO,APRDO,PJSDO,IDEDO,FRDO,BEDO].flatMap(Object.keys));
+  const{penger,skjult,ai,avtale,har}=fmeRegler(),UT=new Map,W=innerWidth,H=innerHeight,dlg=[...document.querySelectorAll('dialog[open]')].at(-1),bak=dlg?.matches(':modal')?dlg.getBoundingClientRect():null,RAMME=new Map,PB=new Map,AIDOS=new Set([AISDO,AYDO,ACDO,RSDO,SKSDO,APRDO,PJSDO,IDEDO,FRDO,BEDO].flatMap(Object.keys));
   // Det et element får vise: det som er igjen når alle som klipper rundt det, har klippet.
   const ramme=e=>{if(!e||e===document.documentElement||e===document.body)return[0,0,W,H];let r=RAMME.get(e);if(!r){r=ramme(e.parentElement);const s=getComputedStyle(e);if(s.overflowX!=='visible'||s.overflowY!=='visible'){const q=e.getBoundingClientRect();r=[Math.max(r[0],q.left),Math.max(r[1],q.top),Math.min(r[2],q.right),Math.min(r[3],q.bottom)]}RAMME.set(e,r)}return r};
   const biter=([a,b,c,d])=>{if(!bak||c<=bak.left||a>=bak.right||d<=bak.top||b>=bak.bottom)return[[a,b,c,d]];return[[a,b,c,bak.top],[a,bak.bottom,c,d],[a,Math.max(b,bak.top),bak.left,Math.min(d,bak.bottom)],[bak.right,Math.max(b,bak.top),c,Math.min(d,bak.bottom)]]};
@@ -29,11 +33,13 @@ function fmeFelt(){
   const rad=e=>{const r=e.closest('button,a,li,tr,[data-do],[data-msp]'),h=r?.getBoundingClientRect().height;return r&&h<260?r:e},pengeside=fmePengeside(),skjultside=fmeSkjultside();
   const prov=(t,e,f)=>{
     if(!t.trim()||e.closest('script,style,noscript,#fmed')||!synes(e))return;const inne=e.closest('#view');
-    if(skjult?.test(t))return hele(rad(e));
+    if(skjult?.test(t)||avtale(t))return hele(rad(e));
     if(e.closest(FMETEKST)||AIDOS.has(e.closest('[data-do]')?.dataset.do)||page==='ai'&&e.closest('#view,#head,#tip,#titt,#smeny,dialog')&&!e.closest('#view .ss,#head h1,#head nav')||skjultside&&inne||FMENOKKEL.test(t)||ai(t)||/\d/.test(t)&&(pengeside&&e.closest('#view,#head,#tip,#titt,#smeny,dialog')||iPenger(e)))f();
   };
   for(const e of document.querySelectorAll(FMEFELT))if(synes(e)&&(e.type==='password'||(e.value??e.textContent).trim()))hele(e);
   for(const e of document.querySelectorAll(FMEALT))if(synes(e))hele(e);
+  // Har du en kalender, dekkes dagene også når de er tomme. Ellers ville en åpen dag sagt at du har fri.
+  for(const e of document.querySelectorAll(har?FMEAVT+','+FMEAVALLTID:FMEAVT))if(synes(e))hele(e.closest('.upd')?.parentElement||e.closest(FMEAVB)||e);
   for(const e of document.querySelectorAll('select'))prov(e.selectedOptions[0]?.text||'',e,()=>hele(e));
   for(const e of document.querySelectorAll('[data-fra],[data-til],[data-l],[data-hint],[data-slipp]'))prov([e.dataset.fra,e.dataset.til,e.dataset.l,e.dataset.hint,e.dataset.slipp].filter(Boolean).join(' '),e,()=>hele(e));
   // Bilder i samtalene og på listen over skjulte spill, bilder som er merket med navnet på et skjult spill, og tall tegnet på et lerret der det er beløp.
@@ -52,7 +58,7 @@ function fmeSjekk(i,F){
   return c;
 }
 async function fmeTa(){
-  const A=document.getAnimations().filter(a=>a.playState==='running');for(const a of A)a.pause();const l=document.createElement('div');l.id='fmed';l.popover='manual';l.setAttribute('aria-hidden','true');document.body.append(l);
+  const A=document.getAnimations().filter(a=>a.playState==='running');for(const a of A)a.pause();const l=document.createElement('div');l.id='fmed';l.popover='manual';l.setAttribute('aria-hidden','true');document.body.append(l);document.body.classList.add('fmeav');
   try{
     for(let n=0;n<4;n++){
       const F=fmeFelt();l.innerHTML=F.map(([x,y,b,h])=>`<i style="left:${x}px;top:${y}px;width:${b}px;height:${h}px"></i>`).join('');if(l.matches(':popover-open'))l.hidePopover();l.showPopover();await fmeRute();
@@ -60,7 +66,7 @@ async function fmeTa(){
       const i=new Image;i.src=u;await i.decode();const c=fmeSjekk(i,F);if(c)return c;
     }
     return null;
-  }finally{l.remove();for(const a of A)try{a.play()}catch{}}
+  }finally{l.remove();document.body.classList.remove('fmeav');for(const a of A)try{a.play()}catch{}}
 }
 async function fmeStart(){
   if(FME||fmeTar)return;if(!own||demo)return say('Works in the app on your PC.');if(!loaded)return;fmeTar=true;let B=null;const e=document.createElement('textarea');
