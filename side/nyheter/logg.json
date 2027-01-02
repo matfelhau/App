@@ -1,5 +1,39 @@
 [
  {
+  "v": "0.216.0",
+  "d": "2027-01-02T09:35Z",
+  "n": [
+   "Calendar and Your week can show your Google Calendar and your work shifts. Add them in Settings",
+   "Songs has its own search, genres, sorting, Play and a top 20 for every week. Genres can be played too",
+   "The music queue opens from the music line, and you can drag songs to move them",
+   "Overview: Most used has the time for the last seven days, and the game’s picture fills the bar in Your week",
+   "Gacha has one Add button for Battle Pass, monthly cards, events and purchases. Write your energy right in the ring",
+   "Events: faces on the banners, and a ring to tick off an event you’re done with",
+   "AI: the result is on the row, Yes and No are buttons, and you see if your limit will last",
+   "Stats: pick Star Rail fights by character and element, and see all your teams on one screen",
+   "Clips: a mark on clips that are in the cloud, and Free up space in Settings",
+   "Game Market: the whole market as a map, the hours you played under the chart, and everything you own in one table",
+   "AI: each project has Progress, the card says what the AI is doing now, and Fix it on an issue opens a new chat with it",
+   "Is everything read right: the numbers MAYA is sure about are in groups, and it asks about one at a time",
+   "Up next: Coming soon has big pictures, and the Steam search has price and wishlist",
+   "Screenshots has Watch, and your sessions have pictures",
+   "The pages in a part show when you point at it in the side menu",
+   "Spending: Add again puts one of your usual purchases on today",
+   "Torn: what you have trained"
+  ],
+  "r": [
+   "MAYA reads your recordings faster when you’re away from the PC, and stops right away when you press Pause",
+   "A newer FFmpeg for recordings. MAYA goes back to the old one if the new one can’t record on your PC",
+   "The copy of your data gives up when a disk stops answering, and tries again later",
+   "New recordings get pictures also when the disk is full",
+   "A Star Rail hit is only counted once",
+   "Breaks across the end of a month aren’t counted as played",
+   "Wishlist says when a price is the lowest yet, and the rows in Library are even",
+   "The chat on the AI page stands still while it loads",
+   "Game Market: the day you point at in the chart is the one under the mouse"
+  ]
+ },
+ {
   "v": "0.215.1",
   "d": "2027-01-02T07:30Z",
   "n": [],
