@@ -50,7 +50,7 @@ function acEtterSvar(){
 const acLik=(a,b)=>{const r=x=>x.replace(/\s+/g,' ').trim().slice(0,7900);return r(a)===r(b)};
 const ACNEI={stoppet:'You stopped it, so nothing was sent.',full:'Ten messages are waiting already. Take one back, or wait for the answer.',opptatt:'It is still working on your last message.',jobber:'It started working again, so nothing was sent.',vindu:'It was opened somewhere else just now, so nothing was sent.',skriv:'It is free again, so you can send it straight to the chat.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the chat is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code wasn’t found on this PC.',flyttet:'The folder of this chat has been moved.',borte:'The log of this chat is gone.',annet:'This chat belongs to another app. Write there instead.'};
 async function acSendt(trass){
-  const id=acId,rent=(acUtk.get(id)||'').trim(),t=svdMed(id,rent),b=cblIds(id),tatt=(n=id)=>{acTom(id,rent);acSit.delete(id);cblTatt(id,n,t)};if(!id||!t||cblVent(id)||acSend||rsSender===id||!acD)return;const F=acFot(null,acSpor(id).length?'vent':acG.has(id)?'jobb':aiKolId(id));if(F.av||document.querySelector('#aich .tak[aria-pressed=true]'))return;if(F.spor&&trass!==true)return acSporr();sfLukk(trass===true);acSend=true;acFeil='';if(acFunn)csSiste();acTegn();let s='feil';
+  const id=acId,rent=(acUtk.get(id)||'').trim(),t=svdMed(id,rent),b=cblIds(id),tatt=(n=id)=>{acTom(id,rent);acSit.delete(id);cblTatt(id,n,t)};if(!id||!t||cblVent(id)||acSend||rsSender===id||!acD)return;const F=acFot(null,acSpor(id).length?'vent':acG.has(id)?'jobb':aiKolId(id));if(F.av||document.querySelector('#aich .tak[aria-pressed=true]'))return;if(F.spor&&trass!==true)return acSporr();const spurt=['tur','vent'].includes(aiKolId(id));sfLukk(trass===true);acSend=true;acFeil='';if(acFunn)csSiste();acTegn();let s='feil';
   try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t,...(b.length?{b}:{}),...(F.kopi?{kopi:true}:{}),...(F.kopi&&trass===true?{trass:true}:{})}))}catch{}acSend=false;if(s==='sender'||s.startsWith('kopi:'))localStorage.setItem('maya-acsendt',1);
   // En lesing startet før sendingen kjenner verken meldingen, køen eller den nye kopien.
   const kopi=/^kopi:[cx][0-9a-f]{12}$/.test(s);
@@ -59,13 +59,14 @@ async function acSendt(trass){
   // Tilstanden har skiftet siden knappen ble tegnet. Da er ingenting sendt, og knappen sier med en gang hva den gjør nå.
   if(id===acId&&acD&&['vindu','annet','jobber','skriv','bak','felles'].includes(s)){if(s==='jobber'&&F.kopi){acD.iGang=true;acTegn();return acSporr()}acD.kan=s}
   if(s==='koe'){tatt();if(id===acId&&acD)acD.koe=[...(acD.koe||[]),{nr:0,tekst:t,st:'venter'}]}else if(s==='sender'){rsBesvart(id);acFor.set(id,t);tatt();if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=s==='uten'&&id[0]==='x'?'Codex wasn’t found on this PC.':ACNEI[{bak:'skriv',felles:'skriv',annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.';
+  if((s==='koe'||s==='sender')&&spurt&&id===acId)nwtEtter(id);
   // Det du nettopp sendte, står nederst. Hadde du rullet opp for å lese, så du det ikke.
   if((s==='koe'||s==='sender')&&id===acId){const R=document.querySelector('#aich .acr');if(R)R.scrollTop=R.scrollHeight}acTegn();setTimeout(acHent,300);
 }
 async function acSvar(v,ja,alltid=false){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
   const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;if(ja&&spm?.V&&!aspKlar(spm))return;const valgt=ja&&spm?.V?{v:aspSvarene(spm)}:{};acSvarT=nå;const rad=RS,videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja,...valgt,...(alltid?{alltid:true}:{})}))}catch{}
-  const al=/^ok:([0-9a-f]{12})$/.exec(s)?.[1];if(al)s='ok';if(s==='ok'){laSvar(spm,ja);hkgSvart(spm,ja)}acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);if(al)altSagt(al,spm);acHent();
+  const al=/^ok:([0-9a-f]{12})$/.exec(s)?.[1];if(al)s='ok';if(s==='ok'){laSvar(spm,ja);hkgSvart(spm,ja);if(spm&&spm.id===acId&&acSpor(acId).length<2)nwtEtter(acId)}acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);if(al)altSagt(al,spm);acHent();
 }
 // Husker når hver svarknapp kom på skjermen. At panelet glir inn, teller ikke. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
 function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei],[data-do=acalltid]')],med=new Set;for(const b of L){const P=b.closest('#aich'),q=b.getBoundingClientRect(),r={x:q.x-sipX(P),y:q.y},k=(P?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k);aspMerk()}
@@ -138,7 +139,7 @@ function acTegn(){
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
   // Feltet tar av plassen til samtalen, så det rulles ned først når det står der. Ellers lå slutten av svaret bak feltet, og svaret ble aldri regnet som lest.
   if(!acFunn){if(nede&&(ny||R.clientHeight!==hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}
-  acMerk();acSiSvar(e,S,k,Q);
+  nwtTegn(e);acMerk();acSiSvar(e,S,k,Q);
 }
 // En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.
 function acSiSvar(e,S,k,Q){
