@@ -1,6 +1,6 @@
 /* Spørsmålet på raden under AI, Now, og svaret rett der (Mathias valgte A 1.1.2027 kl. 18.44 UTC, skisser/forbedringer-1). Settes inn foran start.js av build.py.
    r.sp er {q: spørsmålet, V: valgene når svaret har en nummerert liste, l: svaret er langt} fra core.js. Det ligger bare i minnet, og vises bare når setningen har spørsmålstegn. */
-// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet}. Listen står stille så lenge den er åpen.
+// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet, pan: den står i panelet i Team (laget.js), ikke på en rad}. Listen står stille så lenge den er åpen.
 let RS=null,rsSender='';
 // Spørsmålet kjennes på teksten og når det kom. Et som er besvart, kommer ikke tilbake før AI-en har svart på nytt.
 const RSB=new Map,rsNr=r=>r?.sp?r.sp.q+'\n'+r.svart:'',rsBesvart=id=>{const n=rsNr(AINAA?.L.find(r=>r.id===id));if(n)RSB.set(id,n)};
@@ -11,13 +11,14 @@ const rsVent=r=>!rsAlle(r)&&aiKol(r)==='vent';
 const rsKort=r=>{const q=rsQ(r);if(rsVent(r))return{q:aiStatT(r,'vent'),n:0};if(!q)return{q:r.sp.q,n:(r.sp.V||[]).length};if(!q.V)return{q:acTit(q),n:0,html:true};return{q:q.b?.T?`${q.b.T.replace(/[.!]$/,'')}. ${q.V[0].q}`:q.V.length>1?`${q.V.length} questions for you`:aspKort(q.V[0].q,240),n:q.V.length>1?0:q.V[0].o.length}};
 // De som spør, står først, og de nyeste øverst. Er en rad åpen, holder alle plassen sin, og nye kommer nederst.
 function rsRekke(L){
-  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;const aa=S.find(r=>r.id===RS.id),nr=rsQ(aa)?'':rsNr(aa);if(nr){if(RS.nr&&RS.nr!==nr)rsNytt(aa);RS.nr=nr;RS.V=aa.sp.V||[]}
+  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;rsNyttNr(S.find(r=>r.id===RS.id));
   const n=id=>{const i=RS.R.indexOf(id);return i<0?1e6:i};return S.sort((a,b)=>n(a.id)-n(b.id));
 }
+const rsNyttNr=aa=>{const nr=rsQ(aa)?'':rsNr(aa);if(nr){if(RS.nr&&RS.nr!==nr)rsNytt(aa);RS.nr=nr;RS.V=aa.sp.V||[]}};
 const rsKan=()=>['skriv','bak','felles'].includes(RS?.d?.kan);
 // Chatten spør om noe nytt mens raden er åpen: det du valgte, gjaldt det forrige. Har du skrevet selv, står teksten, men den sendes ikke før du har rørt den igjen.
 function rsNytt(){
-  const m=RS,t=(acUtk.get(m.id)||'').trim();m.d=null;m.fokus=false;if(t&&m.V?.includes(t)){acUtk.delete(m.id);utkSend()}else m.sperr=!!t;setTimeout(()=>{if(RS===m){say('The chat asked something new.');rsLes()}});
+  const m=RS,t=(acUtk.get(m.id)||'').trim();m.d=null;m.fokus=false;m.nyT=Date.now();if(t&&(m.V?.includes(t)||RSJN.includes(t))){acUtk.delete(m.id);utkSend()}else m.sperr=!!t;setTimeout(()=>{if(RS===m){say('The chat asked something new.');rsLes()}});
 }
 const rsSiste=d=>JSON.stringify(d.S.at(-1)??null),rsRen=s=>s.replace(/\[([^\]\n]*)\]\([^)\n]*\)/g,'$1').replace(/\*\*|__|`/g,'').replace(/\s+/g,' ').trim();
 // Det siste svaret, uten valgene og spørsmålet, for de står som knapper og på raden.
@@ -30,8 +31,34 @@ function rsInni(r){
   const q=rsQ(r),apne=`<button class="rsap" data-do="acapne" data-id="${r.id}">Open the chat</button>`;
   if(q)return`${acFelt(q)}${acHvor(q)}${acKnapper(q)}${apne}`;if(!RS.d)return'<p class="m" role="status">Reading the answer…</p>';
   const t=(acUtk.get(r.id)||''),V=r.sp.V||[],x=rsTekst(r),kan=rsKan(),vent=!RS.d.kan||RS.d.kan==='ser';
-  return`${x?`<div class="rstx">${acTekst(skIChat(x,r.id))}</div>`:''}${kan||vent?`${V.length?`<div class="rsvg" role="group" aria-label="Choices">${V.map((v,i)=>`<button data-do="rsvalg" data-id="${i}" aria-pressed="${t.trim()===v}"><i>${i+1}</i><span>${esc(v)}</span></button>`).join('')}</div>`:''}<div class="rsin"><input type="text" class="in" id="rsf" maxlength="8000" autocomplete="off" placeholder="Write to ${aiProg(r.id)}" aria-label="Your answer"><button class="bt bk" id="rss" data-do="rssend" data-id="${r.id}" disabled>${ic('arrow-up')}Send</button></div>${apne}`
+  return`${x?`<div class="rstx">${acTekst(skIChat(x,r.id))}</div>`:''}${kan||vent?`${V.length?`<div class="rsvg" role="group" aria-label="Choices">${V.map((v,i)=>`<button data-do="rsvalg" data-id="${i}" aria-pressed="${t.trim()===v}"><i>${i+1}</i><span>${esc(v)}</span></button>`).join('')}</div>`:''}${rsJaNei(r)?`<div class="rsjn" role="group" aria-label="Quick answers">${RSJN.map((v,i)=>`<button class="bt${i?'':' bk'}" data-do="rsja" data-id="${i}"${t.trim()?' disabled':''}>${v}</button>`).join('')}</div>`:''}<div class="rsin"><input type="text" class="in" id="rsf" maxlength="8000" autocomplete="off" placeholder="Write to ${aiProg(r.id)}" aria-label="Your answer"><button class="bt bk" id="rss" data-do="rssend" data-id="${r.id}" disabled>${ic('arrow-up')}Send</button></div>${apne}`
     :`<div class="aqk rsut">${RS.d.kan==='vindu'?`<button class="bt" data-do="aivindu" data-id="${r.id}">Go to the window</button>`:`<button class="bt" data-do="acapne" data-id="${r.id}">Open the chat</button>`}</div>`}`;
+}
+// Et spørsmål som kan svares med ja eller nei, får tre ferdige svar. Har det flere valg i seg («this or that»), eller gjelder det sletting, penger eller noe som sendes ut, skriver du svaret selv.
+const RSJN=['Yes','No','You choose'],RSJNQ=/^(?:(?:and|so|also|ok|okay|then|og|så)[,\s]+)?(?:should|shall|do|does|did|is|are|was|were|can|could|would|will|may|have|has|want|ready|skal|vil|kan|bør|er|har|må|ønsker|trenger)(?!\p{L})/iu,
+  RSJNN=/(?<!\p{L})(?:or|eller|which|what|how|when|where|who|hvilken|hvilket|hvilke|hva|hvordan|når|hvor|delet\p{L}*|remov\p{L}*|eras\p{L}*|wip\p{L}*|overwrit\p{L}*|reset\p{L}*|drop|discard\p{L}*|force|slett\p{L}*|fjern\p{L}*|overskriv\p{L}*|pay\p{L}*|buy\p{L}*|purchas\p{L}*|order\p{L}*|betal\p{L}*|kjøp\p{L}*|bestill\p{L}*|push\p{L}*|publish\p{L}*|deploy\p{L}*|merg\p{L}*|send\p{L}*|post|upload\p{L}*|releas\p{L}*|publiser\p{L}*|last(?:e)? opp)(?!\p{L})/iu;
+// En liste over det farlige blir aldri hel. Derfor må spørsmålet også handle om å bygge, lese eller gå videre (RSJNT), og u fra core.js må være false: svaret er kort, og ingenting i det handler om sletting, penger eller noe som sendes ut. Ellers skriver du svaret selv.
+const RSJNT=new RegExp(String.raw`^(?:(?:and|so|also|ok|okay|then|og|så)[,\s]+)?(?:(?:(?:should|shall|can|may|could) i|(?:do|would) you (?:want|like) me to|want me to|skal jeg|kan jeg|bør jeg|vil du(?: ha)? at jeg(?: skal)?)\s+(?:(?:also|now|just|then|også|nå|bare|da)\s+)?(?:add|build|fix|continue|go on|keep|proceed|start (?:on|with)|write|show|check|test|look|explain|run (?:the |all )?(?:\p{L}+ )?tests?|make|draw|legge til|lage|bygge|rette|fikse|fortsette|gå videre|beholde|skrive(?! over)|vise|sjekke|teste|prøve|tegne|se på|forklare|ta det samme|gjøre det samme|kjøre (?:\p{L}+ )?prøven?e?)|(?:do|would) you (?:want|like) the same|vil du ha det samme|(?:should|skal) (?:the |den |det )?\p{L}+ (?:\p{L}+ )?(?:change|have|look|stay|keep|endre|ha|bli|se)|(?:is|er) (?:this|that|it|dette|det) (?:ok|okay|right|fine|good|greit|riktig|bra))(?!\p{L})`,'iu');
+const rsJaNei=r=>!!r?.sp&&r.sp.u===false&&!(r.sp.V||[]).length&&RSJNQ.test(r.sp.q)&&RSJNT.test(r.sp.q)&&!RSJNN.test(r.sp.q);
+// Et trykk sender med en gang. Det samme vernet som Send, og litt lenger når raden eller spørsmålet nettopp er byttet under musa.
+function rsHurtig(i){
+  const m=RS,v=RSJN[+i],n=Date.now();if(!m||!v||!m.d||rsSender||acSend||acKlikk>1||n-m.t<900||n-(m.nyT||0)<1500||(acUtk.get(m.id)||'').trim()||!rsKan())return;if(playing())return void say(ACNEI.spill);
+  m.sperr=false;acUtk.set(m.id,v);$('rsf').value=v;rsSend(m.id);
+}
+/* ---------- En samtale som står stille ---------- */
+// r.rolig er minuttene uten noe nytt i loggen (core.js), fra en halvtime og opp. Tid med et spill åpent eller PC-en i dvale teller ikke. Knappene står bare på dem MAYA kjører selv, for de andre kan ikke stoppes herfra.
+const rsStaar=r=>r?.rolig>=30&&aiKol(r)==='jobb'?r.rolig:0,rsStaarT=r=>`Nothing new for ${dur(rsStaar(r))}`,rsStaarK=r=>acG.has(r.id)?`<div class="rsst"><button class="bt" data-do="rsvid" data-id="${r.id}"${rsVid===r.id?' disabled':''}>Continue</button><button class="bt" data-do="rsstopp" data-id="${r.id}"${rsVid===r.id?' disabled':''}>Stop</button></div>`:'';
+let rsVid='';
+async function rsStopp(id,videre){
+  if(rsVid||acKlikk>1||!acG.has(id))return;if(playing())return void say(ACNEI.spill);rsVid=id;if(page==='ai')draw();let s='';const les=async()=>{try{return(await acLes('aichat',id)).kan}catch{return'sender'}};
+  try{s=await desk.fs.writeFile('aistoppsend:',id)}catch{}
+  if(s!=='ok'&&s!=='borte')say('Couldn’t stop it. Try again.');
+  else if(videre){
+    // Den må være helt ute før den får en ny melding. Ellers legger meldingen seg i kø bak den som står stille.
+    let kan='sender';for(let i=0;i<20&&(kan=await les(),['sender','ser','ko'].includes(kan));i++)await new Promise(r=>setTimeout(r,500));s='opptatt';if(!['sender','ser','ko'].includes(kan)&&!playing())try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:'Continue'}))}catch{s='feil'}
+    if(s==='sender'||s==='koe'){acSporK=++acKall;acSvarK.set(id,acKall);acG.add(id);say('Told it to continue.')}else{acG.delete(id);say('It stopped, but “Continue” didn’t get through. Open the chat to send it.')}
+  }else say('Stopped.');
+  rsVid='';if(page==='ai')draw();acHenter=false;acHent();
 }
 function rsRad(r){
   const k=rsKort(r),ap=RS?.id===r.id,lang=rsVent(r)||!rsQ(r)&&r.sp.l||rsQ(r)?.lang,ms=ap?Math.min(400,Date.now()-RS.t):0;
@@ -39,12 +66,12 @@ function rsRad(r){
 }
 // Etter hver tegning: teksten din og knappen, og fokus første gang raden åpnes.
 function rsEtter(){
-  if(RS&&!document.querySelector('.rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
+  if(RS&&!document.querySelector(RS.pan?'.lt-rsqp':'.rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
   if(RS&&!RS.fokus&&(RS.d||acSpor(RS.id).length)){RS.fokus=true;const m=RS;
     // Tegningen setter fokus tilbake der det var, så dette må komme etterpå.
     queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector('.rsvg button,.rsi .aqf input')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
 }
-const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll('.rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t)};
+const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll('.rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t);for(const b of document.querySelectorAll('.rsjn button'))b.disabled=!!t||rsSender===RS.id||!rsKan()};
 const rsSyn=()=>{const e=document.querySelector('.rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),n=Math.min(r.bottom-h.bottom+16,r.top-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function rsLes(){
   const m=RS;if(!m||playing()||acSpor(m.id).length)return;let d=null;try{d=await acLes('aichat',m.id)}catch{}if(RS!==m)return;
@@ -76,9 +103,9 @@ async function rsFolg(id,t,n=0){
 }
 document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.set(RS.id,e.target.value);RS.sperr=false;utkSend();rsKnapp()});
 document.addEventListener('keydown',e=>{
-  if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut')))return;
-  if(e.key==='Escape'&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
+  if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut,.lt-rsqp')))return;
+  if(e.key==='Escape'&&!RS.pan&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
   else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll('.rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
 },true);
 addEventListener('hashchange',()=>{if(RS&&location.hash!=='#ai')RS=null});
-const RSDO={rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};
+const RSDO={rsja:i=>rsHurtig(i),rsvid:id=>rsStopp(id,true),rsstopp:id=>rsStopp(id),rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};

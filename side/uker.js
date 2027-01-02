@@ -42,7 +42,9 @@ const ukeStart=()=>{const F=()=>{const g=+from(pluss(mandag(Date.now()),-77)),S=
 // Starten for dagene K, som er sortert etter hverandre eller ikke. Har en av dem en økt før den, også resten av en som begynte kvelden før, vises hele døgnet for dem alle.
 function ukeAkse(K){
   const h=ukeStart();if(!h||!K.length)return 0;const R=[...K].sort(),A=+from(R[0]),B=+from(pluss(R.at(-1),1)),I=gameSess().filter(x=>x.e>A&&x.s<B);
-  return I.length&&R.some(k=>{const a=+from(k),t=+dagPunkt(from(k),h);return I.some(x=>x.s<t&&x.e-a>=6e4)})?0:h;
+  if(I.length&&R.some(k=>{const a=+from(k),t=+dagPunkt(from(k),h);return I.some(x=>x.s<t&&x.e-a>=6e4)}))return 0;
+  // En vakt eller avtale om dagen flytter starten for sin egen uke, så den synes. Den som begynte kvelden før, klippes i kanten.
+  return kalVises('avtale')&&(AV.E.length||demo)?R.reduce((m,k)=>avRorer(k).reduce((m,x)=>x.b>x.a&&x.a>=+from(k)?Math.min(m,Math.floor(new Date(x.a).getHours()/3)*3):m,m),h):h;
 }
 // Omregningen alle bruker: timen til plassen på linjen i prosent, og plassen (0 til 1) til minuttet. h er timen linjen begynner.
 const ukeP=(t,h)=>Math.max(0,(t-h)/(24-h)*100),ukeMin=(p,h)=>(h+Math.max(0,Math.min(1,p))*(24-h))*60;
@@ -69,7 +71,7 @@ const maaltDag=k=>!!store.days[k]&&add(Object.values(store.days[k].a))>=1,harMaa
 function ukeRad(k,S,L,D,na,rek,pg,ramR,h=0){
   const a=+from(k),b=+from(pluss(k,1)),P=t=>ukeP(t>=b?24:dagTime(from(k),Math.max(a,t)),h),q=dagerSiden(k),op=k===apen,I=L.filter(x=>x.e>a&&x.s<b).sort((x,y)=>(y.e-y.s)-(x.e-x.s)),sum=delSum(S),v=delTid(),h0=h?+dagPunkt(from(k),h):a;
   const blokk=(x,s,e,svak)=>e>Math.max(s,h0)?`<i data-do="oktmrk" data-id="${mid(x)}" data-okt="${mid(x)}" data-n="${esc(x.n)}" class="${svak?'svak ':''}${na(x)&&!svak?'okn ':''}${oktMrk===JSON.stringify([x.s,x.n])?'okm':''}" style="left:${P(s)}%;width:${P(e)>P(s)?P(e)-P(s):(Math.min(b,e)-Math.max(a,s))/36e3/(24-h)}%;--t:${spillfarge(x.n)}">${svak?'':`<span class="okin" aria-hidden="true">${ico(x.n)}${s>x.s||x.s<a?'':`<span>${klok(x.s)}</span>`}</span>`}${svak||x.s<a?'':eoMerke(x,ramR)}</i>`:'',A=new Date(a),t=m=>+new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,m),F=v&&t(v[0]),T=v&&t(v[1]);
-  const linje=`<div class="dgn">${oktPc(k,a,b,h)}${pbStrek(L,h)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
+  const linje=`<div class="dgn">${oktPc(k,a,b,h)}${avBak(k,a,b,P,I)}${pbStrek(L,h)}${pauser(I,P)}${I.map(x=>v?blokk(x,x.s,Math.min(x.e,F),1)+blokk(x,Math.max(x.s,F),Math.min(x.e,T))+blokk(x,Math.max(x.s,T),x.e,1):blokk(x,x.s,x.e)).join('')}</div>`,dagn=q<2&&ukedagV===null?near(q):fmt(a,{weekday:'long'}),
   // Knappen for én ukedag ligger ved siden av raden, rett oppå navnet. En knapp inni en annen leses som én.
   urn=`<div class="urn"><button data-do="ukedag" data-id="${(A.getDay()+6)%7}" aria-label="${dagn}, ${ukedagV===null?`only ${fmt(a,{weekday:'long'})}s`:'every day'}">${dagn}</button></div>`,navn=`<b><span>${dagn}</span><small>${fmt(a,{...SH,...medAar(a)})}</small></b>`;
   if(!S.length&&slettet?.k!==k)return`<div class="urw" data-k="${k}"><div class="ur tomd" data-k="${k}">${navn}${linje}<b>${I.length?`Until ${klok(Math.max(...I.map(x=>x.e)))}`:'No games'}</b></div>${urn}</div>`;

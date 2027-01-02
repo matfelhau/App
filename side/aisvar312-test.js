@@ -11,7 +11,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT|
         Object.defineProperty(window,'localStorage',{value:{setItem:tom}});
         Object.assign(window,{own:true,demo:false,page:'ai',aiFane:'ainaa',playing:()=>false,roNaar:tom,roBorte:()=>false,esc:String,
           $:id=>document.getElementById(id),desk:{fs:{}},soft:tom,draw:tom,say:tom,sfLukk:tom,utkSend:tom,
-          nyW:new Map,aiW2:tom,aspMerk:tom,aspKlar:()=>true,beT:()=>0,beTa:tom,beP:[],beTegn:tom,nyLukk:tom,npLukk:tom,skLukkAlt:tom,rsSender:'',rsBesvart:tom,ayPanel:false,LT:{lukk:tom},pjsI:tom,AINAA:null,
+          nyW:new Map,aiW2:tom,aspMerk:tom,aspKlar:()=>true,beT:()=>0,beTa:tom,beP:[],beTegn:tom,nyLukk:tom,npLukk:tom,skLukkAlt:tom,rsSender:'',svdMed:(i,t)=>t,svdUt:(i,t)=>t,svdTegn:tom,acSit:new Map,rsBesvart:tom,ayPanel:false,LT:{lukk:tom},pjsI:tom,AINAA:null,
           setInterval:tom,setTimeout:tom,vent:()=>new Promise(r=>window.slipp=r)});
       });
       await p.evaluate(()=>{window.acFunn=null;window.kryss='';window.plEl=id=>document.getElementById(id);window.plApent=s=>document.querySelector(s);window.sipX=()=>0;window.ayzGli=f=>f();window.has=(o,k)=>Object.hasOwn(o,k);window.aiW2r=()=>''});await p.addScriptTag({path:__dirname+'/aichat.js'});await p.addScriptTag({path:__dirname+'/nychat.js'});
