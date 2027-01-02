@@ -7,11 +7,11 @@ function sokDeler(q){
   if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(sokVed.alt?sosOrd(q)(sosTekst(h[1]+' '+h[4]?.to)):h[1].toLowerCase().includes(q)))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
   const K=skkTreff(q);if(K)return{G:[K,...nettOgSpor($('q').value.trim(),[])]};
-  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
-  const S=askSok($('q').value.trim(),T);if(S)return S;return{G:nettOgSpor($('q').value.trim(),T)};
+  const KO=smkKoder(q),DG=!KO&&smkDaglig(q);if(DG)return{G:[DG,...nettOgSpor($('q').value.trim(),treff(q).map(([t,H])=>[t,t==='Songs'?H.slice(0,2):H]))]};const T=treff(q),A=KO||sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
+  const S=askSok($('q').value.trim(),T);if(S)return S;const V=smkTyper(q,T);return{valg:V.valg,G:V.G||nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
-  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.mono?'mono':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${o.ekstra||''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 // Listene er de samme gjennom hele tegningen (bibBuf i ko.js).
 function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';
@@ -29,7 +29,7 @@ function finnNaa(){
   sokI=Math.min(sokI,hits.length-1);let i=0;
   const del=([t,H,f])=>H.length?(t?`<h6>${t}</h6>`:'')+(f?`<div class="${f}">`:'')+H.map(h=>sokRad(h,i++,q)).join('')+(f?'</div>':''):'',A=D.A;sokEnter=A?.enter&&!D.F?.length?A.enter:'';
   const ask=A?.ask;$('sf').classList.toggle('spm',!!ask);$('hits').hidden=!q&&document.activeElement!==$('q')&&!sokVed;$('hits').setAttribute('role','listbox');
-  sokTegn((D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||(!q||!sokVed?.H.length)&&sokVed?.tom||'No matches'}</p>`))+sokTaster(),q);
+  sokTegn((D.valg||'')+(D.kort||'')+(D.F||[]).map(del).join('')+(ask?askHtml(ask,del(D.G.shift())):A&&A.stor?`<div class="svar"><p class="m">${A.h}</p><p><b>${A.stor}</b><span class="m">${A.ved||''}</span></p>${A.fig}</div>`:'')+(D.G.map(del).join('')||(A?.stor?'':`<p class="m empty">${A?.tom||(!q||!sokVed?.H.length)&&sokVed?.tom||'No matches'}</p>`))+sokTaster(),q);
   askInn(ask);$('sfv').innerHTML=sokVed?`${sokVed.ikon}<b class="el">${esc(vis(sokVed.navn))}</b>`:'';$('sfv').hidden=!sokVed;sqvHent();soktVis();$('q').placeholder=sokVed?sokVed.sp||'What do you want to do?':'Search, or ask Maya';sokMerk();
 }
 // Bytter bare det som er nytt. En rad som sto der fra før, beholder ikonet sitt, så ingenting blinker mellom to bokstaver.
@@ -48,10 +48,10 @@ function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();
 let sokVarmT=0;const SOKVARM=[()=>sosAlle(),()=>artTreff(()=>false),()=>SOKSIDER(),()=>sokInnst()],sokVarm=(i=0)=>{clearTimeout(sokVarmT);if(i<SOKVARM.length&&!playing())sokVarmT=setTimeout(()=>{if(!$('sf').classList.contains('stor'))return;medBuf(SOKVARM[i]);sokVarm(i+1)},i?15:60)};
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
 // Teksten i feltet er kort når feltet er smalt, så den aldri klippes.
-const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
+const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;smkType='';sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
 $('q').oninput=askSkriv;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(askNaa())return;if(q0()||sokVed||sokI>=0)pick(sokI)};
-$('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
+$('hits').onclick=e=>{if(sqbTrykk(e)||smkTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};
 addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.activeElement?.matches('input,textarea,select')&&!$('dlg').open){e.preventDefault();return $('q').focus()}
   if(!$('sf').contains(document.activeElement)||!$('sf').classList.contains('stor'))return;const iFelt=document.activeElement===$('q');

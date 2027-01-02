@@ -283,7 +283,7 @@ function sbMeny(e){
 const sbValg=(row,sw)=>row('Screenshots outside games','Include pictures from Windows that were taken when no game was running. They may be private',sw('vanlige',!!store.vanlige),'vanlige')+(sbSkjulte()?row('Hidden pictures',`${fl(sbSkjulte(),'picture')} you have hidden from Screenshots`,'<button class="bt" data-do="sbskjulte">Show them</button>'):''),harSkjult=()=>Object.values(store.bild||{}).some(o=>o.h&&!o.s),sbSkjulte=()=>{if(!harSkjult())return 0;hentSkjerm(3e5);return sbListe().H.length};
 document.addEventListener('change',e=>{if(e.target.id!=='vanlige')return;if(venterPåFil())return draw();store.vanlige=e.target.checked;save()});
 // Bilder med navn i søket, bare de som også vises på siden. Et navn på et privat bilde eller et skjult spill kommer aldri fram her.
-const sbTreff=m=>{if(!Object.values(store.bild||{}).some(o=>o.n&&!o.h&&!o.s&&m(o.n)))return[];if(!SB)hentSkjerm().then(()=>SB&&q0()&&find());const T=new Map;for(const x of sbListe().L)if(x.navn&&m(x.navn)&&!T.has(SBR.get(x.id)))T.set(SBR.get(x.id),x);return[...T.values()].slice(0,3).map(x=>[ic('image'),x.navn,'Screenshot',()=>sbAapne(x.id)])};
+const sbTreff=m=>{if(!Object.values(store.bild||{}).some(o=>o.n&&!o.h&&!o.s&&m(o.n)))return[];if(!SB)hentSkjerm().then(()=>SB&&q0()&&find());const T=new Map;for(const x of sbListe().L)if(x.navn&&m(x.navn)&&!T.has(SBR.get(x.id)))T.set(SBR.get(x.id),x);return[...T.values()].slice(0,sokN(3)).map(x=>[ic('image'),x.navn,'Screenshot',()=>sbAapne(x.id)])};
 async function sbAapne(id){
   clGaa('bilde','');for(let i=0;i<50&&!(clBilder()&&document.querySelector('.sbw')&&sbFinn(id));i++)await new Promise(r=>setTimeout(r,100));
   if(!clBilder())return;sbFinn(id)?GDO.sbapne(id):sbUkjent();
