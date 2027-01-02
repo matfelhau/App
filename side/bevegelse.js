@@ -31,7 +31,9 @@ const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib
   // Lister som bare glir når du har trykket, ikke når tiden løper og to rader bytter plass. ms er hvor lenge.
   ['#pgl tr[data-prog]','prog',{ms:360}],
   // Den som går opp, ligger øverst.
-  ['.rl[data-do=ringtype]','id',{ms:400,stil:y=>({position:'relative',zIndex:y>0?2:1})}]];
+  ['.rl[data-do=ringtype]','id',{ms:400,stil:y=>({position:'relative',zIndex:y>0?2:1})}],
+  // Kampene i Stats, når du sorterer fra overskriften (Mathias valgte A 2.1.2027, an-kamp).
+  ['.stttb tr[data-kid]','kid',{ms:380,stil:y=>({position:'relative',zIndex:y>0?2:1})}]];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
 const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
