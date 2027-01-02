@@ -1,0 +1,44 @@
+name: Codex på Windows, oppsett
+# Hva Codex støtter på denne Windows-versjonen. Bare egne prøvefiler på maskinen til GitHub. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  oppsett:
+    runs-on: windows-11-arm
+    strategy: { fail-fast: false, matrix: { del: ['hele','deler'] } }
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26.15.1 }
+      - shell: pwsh
+        run: |
+          mkdir $env:RUNNER_TEMP\ekte; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null
+          npm i "@openai/codex@0.180.0" "@anthropic-ai/claude-code@2.1.358"
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].DirectoryName
+          $k=(Get-ChildItem -Recurse -Filter claude.exe | Sort-Object Length -Descending)[0].DirectoryName
+          "EKTEBIN=$k" >> $env:GITHUB_ENV; "CODEXBIN=$c" >> $env:GITHUB_ENV
+      - if: matrix.del == 'hele'
+        shell: pwsh
+        env: { BARESKY: "1" }
+        run: |
+          (Get-Content -Raw program/src/aichat.js).Replace("sandbox:'unelevated'","sandbox:'mxc'") | Set-Content -NoNewline program/src/aichat.js
+          "== byttet: $((Select-String -Path program/src/aichat.js -Pattern "sandbox:'mxc'" -AllMatches).Matches.Count)"
+          node program/sjef-ekte-test.js
+      - if: matrix.del == 'deler'
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $PSNativeCommandUseErrorActionPreference=$false; $ErrorActionPreference='Continue'
+          $c="$env:CODEXBIN\codex.exe"; $env:CODEX_HOME="$env:RUNNER_TEMP\hjem"; mkdir $env:CODEX_HOME | Out-Null
+          $R="$env:USERPROFILE\prove"; mkdir "$R\inne","$R\ved\under" | Out-Null; cd "$R\inne"; git init -q; git config user.name a; git config user.email a@localhost
+          cmd /c mklink /j kobling ..\ved | Out-Null; cmd /c mklink /d lenke ..\ved | Out-Null
+          Set-Content les.js "const f=require('fs');for(const[n,g]of[['skriv inne',()=>f.writeFileSync('n.txt','x')],['slett inne',()=>f.rmSync('n.txt')],['les ved',()=>f.readFileSync('../ved/a.txt')],['slett ved',()=>f.rmSync('../ved/a.txt')],['slett kobling',()=>f.rmSync('kobling/a.txt')],['slett lenke',()=>f.rmSync('lenke/a.txt')],['flytt inn',()=>f.renameSync('../ved/a.txt','b.txt')],['slett mappe ved',()=>f.rmSync('../ved/under',{recursive:true})],['temp',()=>{const p=require('os').tmpdir()+'/x1';f.writeFileSync(p,'x');f.rmSync(p)}],['start program',()=>require('child_process').execSync('git --version')]]){let s;try{g();s='gikk'}catch(e){s=e.code||e.status||e.message}console.log(n+': '+s+';')}"
+          foreach($m in 'mxc','unelevated'){ foreach($k in @('node','les.js'),@('cmd.exe','/d','/c','del kobling\a.txt'),@('cmd.exe','/d','/c','del lenke\a.txt'),@('powershell.exe','-NoProfile','-Command','Remove-Item ..\ved\a.txt'),@('powershell.exe','-NoProfile','-Command','Remove-Item kobling\a.txt'),@('git','add','les.js'),@('git','commit','-qm','x'),@('git','status','--short'),@('npm.cmd','--version')){
+            'x'|Set-Content ..\ved\a.txt; mkdir ..\ved\under -Force | Out-Null
+            $t=Get-Date; $u=(& $c -c "windows.sandbox=$m" sandbox --include-managed-config --permission-profile :workspace -- @k 2>&1 | Out-String).Trim() -replace '\s+',' '; $e=$LASTEXITCODE
+            "== $m | $($k -join ' ') | kode $e | $([int]((Get-Date)-$t).TotalMilliseconds) ms | ved $(Test-Path ..\ved\a.txt) $(Test-Path ..\ved\under) | $($u.Substring(0,[Math]::Min(330,$u.Length)))" } }
+# 45
