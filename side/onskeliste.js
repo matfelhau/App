@@ -129,9 +129,13 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='olnsok'||e.isComposing
 document.addEventListener('pointerdown',e=>{if((olnTid||olnTreff!==null)&&!e.target.closest?.('.olnsok')){olnStopp();olnTegn()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===null&&olnQ.trim().length>1)olnFinn()});
 const olnX=s=>olnL().find(x=>x.s===s);
+// Legger spillet på ønskelisten og henter prisen. Brukes også av Add a game på Up next (kodel.js).
+function olnTa(r){
+  let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
+  save();olnHent(new Set([r.s]));return x;
+}
 function olnLegg(r){
-  if(!r)return;olnTom();let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
-  const f=$('olnsok');if(f)f.value='';save();glBort();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);olnHent(new Set([r.s]));
+  if(!r)return;olnTom();const f=$('olnsok');if(f)f.value='';const x=olnTa(r);glBort();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);
 }
 function olnUnder(s){
   const x=olnX(s);if(!x)return;const p=olnPris(x),maks=Math.floor((x.f||p)/100),V=[...new Set([.7,.5,.3].map(k=>Math.max(1,Math.round((x.f||p)*k/1000)*10)))].filter(v=>v<maks&&v*100<p),n=esc(visX(x));
