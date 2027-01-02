@@ -218,7 +218,7 @@ const msSider=(P=msAlle())=>P.length?Object.keys(MUFANER).filter(k=>k!=='musjang
 // Er perioden tom, sier siden når du sist hørte på noe. Ser du bakover, går knappen tilbake til nå.
 const msTom=(p,P)=>tomSide('music',`No music ${msIPer(p)}`,`You last listened ${muSist(P.at(-1).k)}.`,msBak?`<button class="bt bk" data-do="msper" data-id="${msPer}">Go to this ${MSPER[msPer].toLowerCase()}</button>`:'');
 function musikkside(){
-  const q=muAdr(),l=lstHer();if(l)return listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),idag=MSDEL.get(P)?.[1]||[],f=P[0]?.k;
+  const q=muAdr(),l=lstSide();if(l)return l.auto?alSide(l):listeside(l);if(q.a)return q.hva==='album'?albumside(q.a,q.n):q.hva==='song'?sangside(q.a,q.n):artistside(q.a);const P=msAlle(),idag=MSDEL.get(P)?.[1]||[],f=P[0]?.k;
   const under=idag.length?`${msTid(add(idag.map(x=>x.m)))} today, ${fl(idag.filter(x=>x.m>=MSFULL).length,'song')}`:'No music today yet';
   if(!f&&!store.lister?.length)return['Music','What you listen to on this PC',msValg(),`<section>${lyPaa()?tomSide('music','No music yet','Play a song in Spotify, Apple Music, TIDAL or YouTube Music, and it shows up here. Everything stays on this PC.'):tomSide('music','Music is turned off','MAYA doesn’t remember what you listen to.','<button class="bt bk" data-do="lypaa">Turn on</button>')}</section>`];
   abPeriode();const første=!!f&&-until(f)<7,av=lyPaa()?'':'<section class="mqa"><span>MAYA isn’t counting your music right now.</span><button class="bt" data-do="lypaa">Turn on</button></section>',N=msSider(P);if(f&&!N.includes(muFane))muFane='muover';if(!f)muFane='mulister';if(muFane==='mulister')return['Music',under,msValg(),av+msFaner(N)+lstFane()];
@@ -227,5 +227,5 @@ function musikkside(){
   const inn=muFane==='muhist'?msHistorie():!I.length?`<section>${msTom(p,P)}</section>`:muFane==='muart'?msArtister(p,I,F):muFane==='musang'?msSanger(p,I):muFane==='musjang'?msSjangrer(p,I):msOversikt(p,I,F);
   return['Music',under,muFane==='muhist'?hiValg():velg,av+msFaner(N)+inn];
 }
-const MSDO={msfane:k=>{muFane=k;msAntall=1;abVis=ABMER;if(page==='musikk'&&!msArtist()&&!lstHer())draw();else location.hash='musikk'},msper:k=>{msPer=k;msBak=0;msAntall=1;draw()},msbla:d=>{msBak=Math.max(0,msBak+ +d);msAntall=1;draw()},msflere:()=>{msAntall++;draw()},msinnst:()=>tilInnst('Music history','Menu and bars')(),
+const MSDO={msfane:k=>{muFane=k;msAntall=1;abVis=ABMER;if(page==='musikk'&&!msArtist()&&!lstSide())draw();else location.hash='musikk'},msper:k=>{msPer=k;msBak=0;msAntall=1;draw()},msbla:d=>{msBak=Math.max(0,msBak+ +d);msAntall=1;draw()},msflere:()=>{msAntall++;draw()},msinnst:()=>tilInnst('Music history','Menu and bars')(),
   msvelg:()=>{const r=$('msvelg')?.getBoundingClientRect(),f=msAlle()[0]?.k;if(!r||!f)return;const L=[];for(let i=0;i<24;i++){const p=msPeriode(msPer,i);if(p.b<f)break;L.push(['calendar',p.n,()=>{msBak=i;msAntall=1;draw()},{valgt:msBak===i}])}meny(L,r.left,r.bottom+6)}};

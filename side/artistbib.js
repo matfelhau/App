@@ -48,7 +48,7 @@ function abPanel(liste){
   const T=msSum(msAlle().filter(x=>x.ar===abPan)),x=T.A[0],g=sjFor(abPan);
   return ABPAN.skall(liste,{id:abPan,navn:x.n,tilbake:'Artists',hva:'artist',attr:'data-artistpan',bilde:artBolge(abPan,'abst'),under:'',innhold:`${g.length?`<div class="arg">${g.map(q=>sjKnapp(q)).join('')}</div>`:''}<div class="bpk">${abSpill({...x,k:abPan},true)}<a class="bt" href="${artAdr(x.n)}">Open</a></div><div class="bpt"><div><b data-siltall="alle|${x.m/60}|tid">${msTid(x.m)}</b><span class="m">in all</span></div><div><b data-siltall="plays|${x.c}">${nf(x.c)}</b><span class="m">${x.c===1?'play':'plays'}</span></div></div>${T.S.length?`<div class="abs"><h3>Your top songs</h3>${msListe(T.S.slice(0,5).map((s,i)=>`<li>${lstNr(s,i+1)}<div>${sangL(s,true)}</div><span class="m mqgn">${fl(s.c,'time')}</span></li>`))}</div>`:''}`});
 }
-const abHer=()=>page==='musikk'&&muFane==='muart'&&!muAdr().a&&!lstHer(),abVelger=id=>`.abv [data-abap="${CSS.escape(id)}"]`;
+const abHer=()=>page==='musikk'&&muFane==='muart'&&!muAdr().a&&!lstSide(),abVelger=id=>`.abv [data-abap="${CSS.escape(id)}"]`;
 const ABPAN=sipLag({valgt:()=>abPan,sett:id=>{abPan=id},rekke:()=>abRekke,aapen:abHer,rad:id=>`.abv [data-sipd="${CSS.escape(id)}"]`,fokus:abVelger,deler:'.abv [data-sipd]',sperret:e=>e.key==='Escape'&&e.target.id==='absok'&&abQ,
   trykk:{rad:'.abv [data-abap]',id:s=>s.dataset.abap,unntatt:()=>false,dobbel:id=>{location.hash=artAdr(artNavnet(id)).slice(1)}}});
 /* ---------- Søk, sjanger og sortering ---------- */

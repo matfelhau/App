@@ -41,7 +41,7 @@ const muSpor=new Map;let muFra=location.hash;
 const muDel=h=>{try{const L=/^#musikk\/\/([a-z0-9]{1,20})$/.exec(h),[m,a,hva='',n='']=h.slice(1).split('/').map(decodeURIComponent);return m!=='musikk'?null:L?{liste:L[1],niv:1}:!a?{niv:0}:{a:a.trim(),hva,n,niv:!hva?2:hva==='album'?3:4}}catch{return null}};
 const muHode=['Music','#musikk','muover'],muKey=h=>{const d=muDel(h);return!d?'':d.liste||[d.a||'',d.hva||'',d.n||''].map(likN).join('\n')},muSamme=(x,y)=>x[1]==='#musikk'||y[1]==='#musikk'?x[1]===y[1]&&x[2]===y[2]:muKey(x[1])===muKey(y[1]);
 // Leddene for siden selv, uten det som står foran.
-const muLedd=(h,d=muDel(h))=>d.liste?[(store.lister||[]).find(l=>l.id===d.liste)?.n||'Playlist',h]:[d.n||artNavnet(d.a),h];
+const muLedd=(h,d=muDel(h))=>d.liste?[lstMed(d.liste)?.n||'Playlist',h]:[d.n||artNavnet(d.a),h];
 function muStandard(h,d=muDel(h)){
   if(d.liste)return[muHode,[MUFANER.mulister,'#musikk','mulister']];if(d.niv===2)return[muHode];const ar=[artNavnet(d.a),artAdr(artNavnet(d.a))],al=d.niv===4&&(msAlle().findLast(x=>x.ar===sjNokkel(d.a)&&likN(x.t)===likN(d.n)&&x.al)?.al||albMed(sjNokkel(d.a),likN(d.n)));
   return[muHode,ar,...(al?[[al,albAdr(ar[0],al)]]:[])];

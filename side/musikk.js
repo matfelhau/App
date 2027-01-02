@@ -2,7 +2,7 @@
 // Den hentes bare mens et felt med data-musikk står på siden, MAYA er synlig, også mens du spiller. Ingenting lagres.
 // Feltet er hele bunnlinjen (tegnStatus i ramme.js). Spiller ingenting, står den siste sangen der. MUS er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re: 'None'|'List'|'Track', bilde: Image eller null}, eller null når ingenting spilles.
 let MUS=null,musGang=false,musN='',musVil={},musByttT=0,musSett=false;try{musSett=localStorage.getItem('altmulig-mussett')==='1'}catch{}
-const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks()};
+const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstSide()&&lstKo())soft();omsStraks()};
 const musTid=()=>MUS?Math.max(0,Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0))):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
 const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null,Math.round(m.d)].join('\n');
 // Det Windows sa sist, før noe ble rettet her: {t, a, p, d, s, at}. musTomT er når navnet ble borte, musVent når lesingen sist ikke var i gang, og musBak er hvor lenge plassen kan være den forrige sangens.
@@ -33,8 +33,8 @@ async function musHent(){
 // Ett trykk er ett trykk hos Spotify. Hva som skjedde, leses tilbake derfra.
 // Går til sangen i listen som spiller. Kom den ikke fra en liste i MAYA, åpnes siden for sangen.
 function musTilSang(){
-  if(!MUS?.a)return;const a=lyRen(MUS.a),t=lyRen(MUS.t),l=LSTS.paa&&store.lister?.find(l=>l.id===LSTS.id),i=l?l.s.findIndex(x=>x[0]&&sangNaa(x[1],x[0])):-1;if(i<0)return void(location.hash=sangAdr(a,t));
-  const ny=location.hash!==lstAdr(l);if(ny)location.hash=lstAdr(l);setTimeout(()=>{if(lstHer()!==l)return;if(i>=LSTVIS*msAntall){msAntall=Math.ceil((i+1)/LSTVIS);draw()}document.querySelector(`[data-lst="${i}"]`)?.scrollIntoView({block:'center'})},ny?60:0);
+  if(!MUS?.a)return;const a=lyRen(MUS.a),t=lyRen(MUS.t),l=LSTS.paa&&lstMed(LSTS.id),i=l?l.s.findIndex(x=>x[0]&&sangNaa(x[1],x[0])):-1;if(i<0)return void(location.hash=sangAdr(a,t));
+  const ny=location.hash!==lstAdr(l);if(ny)location.hash=lstAdr(l);lvQ='';setTimeout(()=>{if(lstSide()!==l)return;if(i>=LSTVIS*msAntall){msAntall=Math.ceil((i+1)/LSTVIS);draw()}document.querySelector(`[data-lst="${i}"]`)?.scrollIntoView({block:'center'})},ny?60:0);
 }
 // Ctrl og mellomrom, og Ctrl og pil til siden, virker på hele siden, men aldri der du skriver.
 addEventListener('keydown',e=>{
