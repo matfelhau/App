@@ -1,0 +1,31 @@
+name: Codex på Windows, oppsett
+# Hva Codex støtter på denne Windows-versjonen. Bare egne prøvefiler på maskinen til GitHub. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  oppsett:
+    strategy: { fail-fast: false, matrix: { os: ['windows-latest','windows-11-arm'] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@v5
+        with: { node-version: 26.15.1 }
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          $PSNativeCommandUseErrorActionPreference=$false; $ErrorActionPreference='Continue'
+          $v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; "== $($v.ProductName) $($v.DisplayVersion) $($v.CurrentBuild).$($v.UBR)"
+          mkdir $env:RUNNER_TEMP\ekte | Out-Null; cd $env:RUNNER_TEMP\ekte; npm init -y | Out-Null; npm i "@openai/codex@0.180.0" | Out-Null
+          $c=(Get-ChildItem -Recurse -Filter codex.exe | Sort-Object Length -Descending)[0].FullName
+          $env:CODEX_HOME="$env:RUNNER_TEMP\hjem"; mkdir $env:CODEX_HOME | Out-Null
+          "== $(& $c --version)"; & $c features list 2>&1 | Select-String 'mxc|sandbox' | % { "== $_" }
+          $R="$env:USERPROFILE\prove"; mkdir "$R\inne","$R\ved" | Out-Null; cd "$R\inne"; git init -q; 'x'|Set-Content a.txt; 'x'|Set-Content ..\ved\a.txt
+          & $c sandbox --help 2>&1 | Select-Object -First 40
+          foreach($m in 'mxc','unelevated'){ foreach($k in 'echo SVAR_OK','del a.txt','del ..\ved\a.txt','echo y>..\ved\b.txt',"node -e `"require('fs').rmSync('../ved/a.txt')`""){
+            'x'|Set-Content a.txt; 'x'|Set-Content ..\ved\a.txt; Remove-Item ..\ved\b.txt -ErrorAction SilentlyContinue
+            $t=Get-Date; $u=(& $c -c "windows.sandbox=$m" sandbox --include-managed-config --permission-profile :workspace -- cmd.exe /d /c $k 2>&1 | Out-String).Trim() -replace '\s+',' '; $e=$LASTEXITCODE
+            "== $m | $k | kode $e | $([int]((Get-Date)-$t).TotalMilliseconds) ms | inne $(Test-Path a.txt) | ved $(Test-Path ..\ved\a.txt) | ny $(Test-Path ..\ved\b.txt) | $($u.Substring(0,[Math]::Min(200,$u.Length)))" } }
+# 42
