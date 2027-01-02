@@ -41,7 +41,7 @@ function krSjekk(nå=Date.now()){
   for(const[g,o]of R){
     if(o.naar==='tid'){krTidSjekk(g,o,nå,før,K);continue}
     if(o.naar==='ferdig'){
-      const x=krSisteOkt(g,nå);if(o.sist>nå)o.sist=0;if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
+      const x=krSisteOkt(g,nå);if(o.sist>nå)o.sist=0;const siste=x&&osmSiste(x);if(!x||siste===o.sist||siste<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=siste;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
     }
     const t=krMin(o,g),y=key(dayAt(1));let d=0;if(o.d===i)d=gjelder(o,i)?Math.max(0,t-o.s):0;else if(o.d)d=(gjelder(o,i)?t:0)+(o.d===y&&gjelder(o,y)?Math.max(0,krMin(o,g,1)-o.s):0);if(o.d!==i||t!==o.s){o.d=i;o.s=t;o.m=(o.m||0)+d;dirty=true}
     if(o.m>=o.h-1e-6){[,o.m]=krHele(o.m,o.h);krKjop(g,o,(o.naar==='maya'?'m':'s')+o.h,nå,K())}
@@ -51,7 +51,7 @@ function krSjekk(nå=Date.now()){
 // Hele ganger h går opp i m, og resten. Målingene er brøker, så litt under en hel gang teller som en hel, og resten blir aldri nesten en gang til.
 const krHele=(m,h)=>{const n=Math.floor((m+1e-6)/h),r=m-n*h;return[n,r>1e-6?r:0]};
 // Begynner å telle fra nå. Klokkeslett som alt er gått i dag, tas ikke.
-const krStart=(g,o)=>{const nå=Date.now(),x=krSisteOkt(g,nå);Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
+const krStart=(g,o)=>{const nå=Date.now(),x=krSisteOkt(g,nå);Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?osmSiste(x):x?osmSiste(x)-1:0,td:key(nå),tk:klok(nå)})};
 function renskRegel(s){
   const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),i=(v,L)=>L.includes(v)?v:L[0],dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),i0=key(Date.now()),R={};
   const en=(g,o,gammel)=>{
@@ -82,7 +82,7 @@ function krNeste(o,nå=Date.now()){
 // Hva regelen ville kjøpt de sju siste hele dagene, med timene dine og prisen hver dag. Coins du ikke hadde, regnes ikke med.
 function krUke(g,o,K){
   const D=[],P=K.get(g);let m=0;for(let k=Math.min(7,age());k>=1;k--){
-    const med=o.dg.includes(krUkedag(key(dayAt(k)))),t=!med?0:o.naar==='tid'?mins(k,'')>=1?o.kl.length:0:o.naar==='ferdig'?gameSess().filter(x=>(g==='*'||x.n===g)&&key(x.e)===key(dayAt(k))).length:krMin(o,g,k),p=P?.at(-1-k)??0;let n=t;
+    const med=o.dg.includes(krUkedag(key(dayAt(k)))),t=!med?0:o.naar==='tid'?mins(k,'')>=1?o.kl.length:0:o.naar==='ferdig'?gameSess().filter(x=>g==='*'||x.n===g).flatMap(osmDeler).filter(p=>key(p[1])===key(dayAt(k))).length:krMin(o,g,k),p=P?.at(-1-k)??0;let n=t;
     if(o.naar!=='tid'){if(o.naar!=='ferdig')[n,m]=krHele(m+t,o.h);n=Math.min(n,o.maks)}if(g!=='*'&&(!p||o.p&&p>=o.p))n=0;D.push({k,t,n,p})}
   return{D,n:add(D.map(d=>d.n)),a:add(D.map(d=>d.n*(o.e==='a'?o.n:d.p?o.n/d.p:0))),c:add(D.map(d=>d.n*(o.e==='c'?o.n:d.p*o.n)))};
 }

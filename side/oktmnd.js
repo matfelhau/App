@@ -4,14 +4,14 @@ let langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==
 // Visningene ligger i sidehodet. Tiden på døgnet ligger i menyen med spillene. Linjen under har bare valgene som gjelder visningen du er i, og vises ikke uten.
 const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,UNDER.okter.L());
 const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
-const verktoy=(L=[])=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger(L)+ofLinje(L):'';return v&&`<section class="okv2">${v}</section>`};
+const verktoy=(L=[])=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?osmLinje(L,oaVelger(L)+ofLinje(L)):'';return v&&`<section class="okv2${oktV==='alle'&&osmValgt.size?' osmp':''}">${v}</section>`};
 // Timene i hver måned, for linjen som viser måneden du ser på når du har rullet ned.
 const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=tidDato(x.s).slice(0,7);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
 // En økt over et månedsskifte blir ett stykke i hver måned, så timene havner i måneden de ble spilt. x.hele er hele økta.
 const mndDelt=L=>{let a=1,b=0;return L.flatMap(x=>{
   // De fleste øktene ligger i samme måned som den før. Da holder det å se på grensene.
   if(x.s>=a&&x.e<=b)return[x];const g=tidDato(x.s).slice(0,7);a=+from(g+'-01');b=+from(mndFlytt(g,1)+'-01');if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
-  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:delAv(x,s,e),hele:x};if(delMin(b)>=.5)B.unshift(b)}
+  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:delAv(x,s,e),j:undefined,hele:x};if(delMin(b)>=.5)B.unshift(b)}
   return B.length?B:[x];
 })};
 const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
