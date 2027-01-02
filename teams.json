@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:08:24Z",
+ "updated": "2027-01-02T03:11:51Z",
  "teams": [
   {
    "id": "development",
@@ -503,11 +503,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Building the next ten chosen ideas for Clips and Stats",
-   "updated": "2027-01-02T02:50:32Z",
+   "status": "idle",
+   "doing": "Ten new things for Clips and Stats are ready for testing",
+   "updated": "2027-01-02T03:11:50Z",
    "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Building the next ten chosen ideas for Clips and Stats",
+     "2027-01-02T02:50:32Z"
+    ],
     [
      "idle",
      "The first nine chosen ideas are ready for testing",
@@ -552,11 +557,6 @@
      "working",
      "Teaching MAYA to read three more games",
      "2027-01-01T18:51:10Z"
-    ],
-    [
-     "working",
-     "Improving Stats and Characters while the Clips and reading fixes are tested",
-     "2027-01-01T17:51:22Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
