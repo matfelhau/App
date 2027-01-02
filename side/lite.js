@@ -17,14 +17,32 @@ function liteSpill(x){
     (x.v&&x.s==='ok'?liteRad(ic('play'),x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play','',()=>startSpill(x),false,'Enter'):'')+(x.m||x.min>=1?liteRad(ic('chart-line'),'See its stats',uke>=1?`${dur(uke)} this week`:'',gå(sideAdr(n).slice(1)),true):'')+
     (k?liteRad(ic('layers'),'Open its card',rang(k.m)[0],()=>{motN='';VDO.tilkort(k.n);draw()},true):'')+(ø?liteRad(ic('history'),'See its sessions',`${ø} this week`,gå('okter'),true):'');
 }
+/* ---------- Spørsmål ---------- */
+// De samme svarene som i søket (askmaya.js). En rad som er et nytt spørsmål, svarer i det lille vinduet og lar det stå åpent (bli).
+const liteSpm=(n,q,b=litIko('message-circle'),x='')=>{lite.push([()=>liteVis(q,q),false]);return`<button data-hit="${lite.length-1}" data-bli="1">${b}<b class="el">${esc(n)}</b>${x?`<span class="m">${esc(x)}</span>`:''}</button>`};
+// Det du ofte spør om etterpå: den samme tiden før, og alle spillene. Bare det MAYA har tall for.
+function liteMer({k,n,t}){
+  const L=[],før=t.slag==='alt'?null:{dag:()=>['day',pluss(t.a,-1),pluss(t.a,-1)],kuke:()=>t.b>=key(Date.now())?['week',pluss(t.a,-7),pluss(t.a,-1)]:null,mnd:()=>{const m=mndFlytt(t.m,-1);return['month',m+'-01',pluss(t.a,-1)]},aar:()=>['year',+t.a.slice(0,4)-1+'-01-01',pluss(t.a,-1)]}[t.slag]?.();
+  if(før&&dagerSiden(før[2])<=age()){const d=from(før[1]),naar={day:()=>'on '+fmt(d,{day:'numeric',month:'long',year:'numeric'}),week:()=>'last week',month:()=>'in '+fmt(d,{month:'long',year:'numeric'}),year:()=>'in '+d.getFullYear()}[før[0]]();L.push([`The ${før[0]} before`,askSpm(k,n,naar)])}
+  if(n&&k==='spilt'&&t.slag!=='alt'){const naar=askNaar(t).replace(/^on \w+ /,'on ');L.push([`All games ${naar}`,askSpm(k,'',naar)])}
+  return L;
+}
+function liteSvar(a){
+  const hode=`<header class="lsv">${a.bilde?ico(a.bilde):''}<div><b class="${/\d/.test(a.stor)?'':'lsvt'}">${esc(a.stor)}</b>${a.p?`<p>${esc(a.p)}</p>`:''}</div></header>`;
+  if(a.valg)return`<section>${hode}</section><section>${a.valg.map(([n,v,s,x])=>liteSpm(v,s,n?ico(n):litIko('calendar-days'),x)).join('')}</section>`;
+  const R=(a.knapp?liteRad(litIko('chart-line'),a.knapp[0],'',a.knapp[1],true,'Enter'):'')+(a.om?liteMer(a.om).map(x=>liteSpm(...x)).join(''):'');
+  return`<section>${hode}${a.side||a.fig?`<div class="lsg">${a.side||''}${a.fig||''}</div>`:''}</section>${R?`<section>${R}</section>`:''}`;
+}
 function liteTegn(q){
-  lite=[];liteNr++;q=q.trim().toLowerCase();if(!q)return liteTom();
-  const G=treff(q),spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
+  lite=[];liteNr++;const ord=q.trim();q=ord.toLowerCase();if(!q)return liteTom();
+  const G=treff(q),svar=askGjelder(ord,G)?.a;if(svar)return liteSvar(svar);
+  const spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
   const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
-const liteVis=q=>{const h=loaded?liteTegn(q):'<p class="m">Loading your numbers</p>';return skall('panel',JSON.stringify([TASTER.find(t=>t[0]===tasten())?.[1]||'',h,liteNr]))};
+// sok er teksten i feltet når det er MAYA som spør, som etter et trykk på «The month before».
+const liteVis=(q,sok=null)=>{const h=loaded?liteTegn(q):'<p class="m">Loading your numbers</p>';return skall('panel',JSON.stringify([TASTER.find(t=>t[0]===tasten())?.[1]||'',h,liteNr,'',sok]))};
 function liteKall(v){let o;try{o=JSON.parse(v)}catch{return}if(typeof o.q==='string')return liteVis(o.q);const h=o.g===liteNr&&lite[o.i];if(!h)return;if(h[1]&&$('dlg').open)$('dlg').close();liteTil=Date.now()+1e4;h[0]();if(h[1])desk.window.show()}
 /* Tasten som åpner vinduet fra hvor som helst. Den er borte mens et spill er foran, med mindre du har slått det på. */
 let tastFeil=false;

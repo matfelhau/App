@@ -264,7 +264,7 @@ function askSvar(tekst){
   if(S.k==='sist')return askSist(n);if(S.k==='lengst'){if(L.t&&L.t.slag!=='alt')return null;const x=gameSess().filter(x=>askMed(x.n)&&(!n||x.n===n)).sort((a,b)=>b.m-a.m||a.s-b.s)[0];return x?{stor:dur(x.m),h:'Longest session',bilde:x.n,p:`${vis(x.n)}, ${askDato(key(x.s))}, ${klok(x.s)} to ${klokE(x)}.`,side:askLinje(x),knapp:['Open Sessions',()=>svDagen(key(x.s))]}:{stor:'No sessions yet',p:'MAYA hasn’t seen you play a game.',knapp:null}}
   if(L.t?.velg)return askValg('Which one?','',[[fmt(from(L.t.a),{month:'long'}),'last month'],['Last 30 days','in the last 30 days']].map(([v,q])=>['',v,askSpm(S.k,n,q),'']));
   const hele={slag:'alt'},t=L.t||(['sang','artist','mest'].includes(S.k)||n?hele:null);if(!t)return askValg('When?','',ASKPER.map(([v,q])=>['',v,askSpm(S.k,'',q),'']));
-  return askEtter(t)||(S.k==='mest'?askMest(t):S.k==='pc'?askPc(t,''):S.k==='ai'?askPc(t,'c:AI'):S.k==='spilt'?askSpilt(t,n):askMusikk(t,S.k));
+  const ut=askEtter(t)||(S.k==='mest'?askMest(t):S.k==='pc'?askPc(t,''):S.k==='ai'?askPc(t,'c:AI'):S.k==='spilt'?askSpilt(t,n):askMusikk(t,S.k));if(ut&&!ut.valg)ut.om={k:S.k,n,t};return ut;
 }
 /* ---------- I søket ---------- */
 // Spørsmålene MAYA foreslår. Uten tall eller spill foreslås ingenting.
@@ -283,11 +283,15 @@ function askSkriv(e){
 }
 // Viser svaret nå. Sann når det kom et nytt svar, så Enter viser det først og åpner siden neste gang.
 function askNaa(){if(!askUr)return false;askStopp();const før=askVist;find();return!!askVist&&askVist!==før}
-// Det søket viser for et spørsmål, eller null når det er et vanlig søk. T er de vanlige treffene.
-function askSok(q,T){
+// Er q et spørsmål til MAYA? Da er svaret {a: svaret fra mayaSvar, eller null når MAYA ikke forstår det}. Navnet på noe du har, går foran. Også for det lille vinduet (lite.js).
+function askGjelder(q,T){
   // «Time played today» er også et spørsmål, men uten spørreord må MAYA kjenne hele svaret.
   const spm=erAsk(q);if(!spm&&askRen(q).split(' ').length<3)return null;const a=mayaSvar(q);if(!spm&&!a?.h)return null;
-  const navn=T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])))||sosPasser(q,T);if(navn)return null;
+  return T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])))||sosPasser(q,T)?null:{a};
+}
+// Det søket viser for et spørsmål, eller null når det er et vanlig søk. T er de vanlige treffene.
+function askSok(q,T){
+  const R=askGjelder(q,T);if(!R)return null;const a=R.a;
   if(askUr&&(a||erSporsmaal(q)))return{G:[...askRader(q),...nettOgSpor(q,T).filter(g=>g[0]!=='Ask')]};
   if(a?.valg)return{A:{ask:a,stor:a.stor},G:[['',[]],['',a.valg.map(([n,v,s,x])=>[n?ico(n):sokSy('calendar-days'),v,x,()=>sqbSok(s),{bli:true}])]]};
   if(a)return{A:{ask:a,stor:a.stor},G:[['',a.knapp?[[ic('arrow-right'),a.knapp[0],'',a.knapp[1]]]:[],'amk'],...askRader(q)]};if(!erSporsmaal(q))return null;
