@@ -16,7 +16,7 @@ try{
  const total='[data-hva=peri][data-id=alt]';
  {const p=await side({'2026-12-01':{Alfa:60,Beta:120},'2026-12-26':{Alfa:15,Beta:15}},{foer:{Alfa:180}});
   await p.tast(total);const h=await p.t('.cmh'),t=await p.t('.cduv'),k=await p.t('.tok'),l=await p.hint();
-  ok('tid fra før teller både i Total og i overskriften',h.includes('Alfa is 2 h ahead')&&t.includes('Alfa is 2 h ahead'),[h,t]);
+  ok('tid fra før teller i Total, og det står bare én gang',!h.includes('ahead')&&t.includes('Alfa is 2 h ahead'),[h,t]);
   ok('samme total i kort og graf',k.includes('4 h 15 min2 h 15 min')&&l.includes('Alfa\t4 h 15 min')&&l.includes('Beta\t2 h 15 min'),[k,l]);
   await p.fill('#q','alfa vs beta');await p.clock.runFor(200);const s=await p.t('.tsk');
   ok('samme total i søket',s.includes('4 h 15 minIn total2 h 15 min'),s);await p.close()}
