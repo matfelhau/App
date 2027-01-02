@@ -25,7 +25,7 @@ function ukoDag(k,L){
 function ukoDel(o,y,k){
   if(o.rest)return`<button class="ukodl ukorst" style="height:${y}px" data-do="ukdag" data-id="${k}" aria-label="${fl(o.rest,'more session')}">${y>=18?`+${nf(o.rest)}`:''}</button>`;
   const g=medNavn(o.n),kl=o.x?klok(o.fra):'',navn=esc(vis(o.n));VIST.set(g.id,g);
-  return`<button class="ukodl ${!kl||o.m>=UKOKORT?'':'ukokort'} ${y<64?'ukolav':''}" style="height:${y}px" ${o.x?`data-do="eogaa" data-id="${mid(o.x)}"`:`data-do="ukdag" data-id="${k}"`} ${skjultX(g)?'':`data-spill="${esc(g.id)}"`} data-tip="${navn}\t${dur(o.m)}${o.x?`\n${klok(o.x.s)}–${klokE(o.x)}`:''}" aria-label="${navn}, ${kl?kl+', ':''}${dur(o.m)}">${y>=24?upBilde(g):`<span class="bi uten" style="--t:${spillTone(g)};--u:${Math.floor(y-4)}px">${y>=16?ico(o.n):''}</span>`}${kl&&y>=24?`<small>${kl}</small>`:''}</button>`;
+  return`<button class="ukodl ${!kl||o.m>=UKOKORT?'':'ukokort'} ${y<80?'ukolav':''}" style="height:${y}px" ${o.x?`data-do="eogaa" data-id="${mid(o.x)}"`:`data-do="ukdag" data-id="${k}"`} ${skjultX(g)?'':`data-spill="${esc(g.id)}"`} data-tip="${navn}\t${dur(o.m)}${o.x?`\n${klok(o.x.s)}–${klokE(o.x)}`:''}" aria-label="${navn}, ${kl?kl+', ':''}${dur(o.m)}">${y>=24?upBilde(g):`<span class="bi uten" style="--t:${spillTone(g)};--u:${Math.floor(y-4)}px">${y>=16?ico(o.n):''}</span>`}${kl&&y>=24?`<small>${kl}</small>`:''}</button>`;
 }
 function ukeDager(k0,k1,før,nå){
   if(ukvNaa()!=='spill')return ukvDager(k0,k1,før);
