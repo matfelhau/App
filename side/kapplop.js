@@ -99,5 +99,5 @@ function kapplopside(){
   const D=lopData(p);return[...hode,pcFaner()+`<section>${D.N.length<2?`<div class="t"><div></div>${valg}</div><div class="lopf"><i>${ic('flag')}</i><div><b>No race here yet</b><span class="m">It takes at least two ${lopHva==='spill'?'games':'programs'}.</span></div></div>`:lopFelt('pctid',D,{valg})}</section>`+lopTyper(p)];
 }
 const LOPDO={lopspill:id=>{const S=LOP[id];if(!S)return;if(lopRolig()){S.p=S.p>0?Math.ceil(S.p-1e-6)-1:S.D.n-1;return lopTegn(id)}if(S.kj){S.kj=false;lopTegn(id)}else{lopStart(id);lopTegn(id)}},lopfart:k=>{lopFart=k;try{localStorage.setItem('maya-lopfart',k)}catch{}draw()},lophva:k=>{lopHva=k;draw()},loptype:c=>{lopType=lopType===c?'':c;glFold(draw,{sek:'#view>section',rad:':scope>:not(.lopp)',panel:'.lopp',hold:()=>document.querySelector(`.lopy [data-id="${c}"]`)})},
-  lopper:()=>{const r=$('lopper').getBoundingClientRect(),v=lopNaa()[0];meny(lopValg().map(p=>[p[0]===v?'check':'',p[1],()=>{lopPer=p[0];draw()}]),r.right-200,r.bottom+6)}};
+  lopper:()=>{const r=$('lopper').getBoundingClientRect(),v=lopNaa()[0];meny(lopValg().map(p=>['',p[1],()=>{lopPer=p[0];draw()},{valgt:p[0]===v}]),r.right-200,r.bottom+6)}};
 addEventListener('hashchange',e=>{if(pcNy(e))lopPer=lopHva=lopType=''});

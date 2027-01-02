@@ -32,6 +32,8 @@ async function prLes(){
   if(!gjelder())return;
   prLesefeil=false;PR={};for(const[id,o]of Object.entries(prObj(d?.spill)?d.spill:{}))if(/^\d+$/.test(id)&&prObj(o))PR[id]={...o,t:+o.t||0,p:prListe(o.p,2),s:prListe(o.s,5),n:prListe(o.n,2),tall:prListe(o.tall,2).filter(q=>Number.isFinite(q[1])),h:(Array.isArray(o.h)?o.h:[]).filter(q=>Array.isArray(q)&&prObj(q[1]))};
   prSumt=Object.fromEntries(Object.entries(prObj(d?.sum)?d.sum:{}).filter(([k,v])=>/^\d+$/.test(k)&&prPar(v)));prSumT=+d?.sumt||0;sjekkNokkel();prLeser=false;
+  // Veggen er siden etter omstart: ikonene øverst er lest før den tegnes.
+  if(own&&!demo){const v=prLager(prKlarte(),PRTAK);if(page==='prest'){await Promise.race([v,new Promise(r=>setTimeout(r,250))]);if(runde!==prRunde)return}}
   if(page!=='spill'||prPaa||Object.keys(PR).length||Object.keys(prSumt).length)soft();
 }
 // Svaret er feilen hvis filen ikke ble skrevet. Vanlig lagring prøver igjen neste gang, men sletting må vite det.
@@ -64,9 +66,11 @@ function prSe(x){
   if(!own||demo)return null;if(!PR){prLes();return null}const id=prId(x),g=id&&PR[id];if(!id)return null;const gammel=alderNaa(g?.t||0)>(g?.ingen?30:g?.nekt?7:1)*864e5;
   if(prPaa&&gammel&&!playing()&&alderNaa(PRTID.get(id)||0)>6e5){PRTID.set(id,Date.now());prHent(id)}return g||null;
 }
-// Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis ingenting var nytt.
+// Noen sekunder etter at spillet er lukket, så siden for det stemmer når du åpner den. Så en gang til etter trekvart minutt, for det siste du klarte kan komme litt sent fram til Steam, og etter fem minutter hvis ingenting var nytt.
+const PRETTER=[4e3,45e3,3e5];
 function prEtter(e,nå){
-  if(!prPaa||!PR)return;const n=nå-e.lukket,id=prId(medNavn(e.n));if(!id)return;if(!e.pr&&n>=3e4){e.pr=1;prHent(id).then(k=>{if(k)e.pr=2})}else if(e.pr===1&&n>=3e5){e.pr=2;prHent(id)}
+  if(!prPaa||!PR)return;const i=e.pr||0,id=prId(medNavn(e.n));if(!id||i>2||nå-e.lukket<PRETTER[i])return;
+  e.pr=i+1;if(i===2&&e.prNy)return;prHent(id).then(k=>{if(k)e.prNy=true});
 }
 const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).length},prKlar=g=>new Map(g.p);
 // Klart, det nyeste først. Uten dato sist.
@@ -133,8 +137,20 @@ function prTreff(m){
 // Ikonene hentes når de trengs, seks om gangen, og huskes av hovedprogrammet. PRI={adressen: ferdig Image}, og null når det er på vei eller ikke finnes.
 let prJobb=0,PRKO=[];const PRIKSAMT=6;
 function prIkoner(){
-  const E=[...document.querySelectorAll('.pri[data-pri]')];for(const e of E)if(PRI.get(e.dataset.pri))prFyll(e);prVarm(E.map(e=>e.dataset.pri),true);
+  const E=[...document.querySelectorAll('.pri[data-pri]')];for(const e of E)if(PRI.get(e.dataset.pri))prFyll(e);const U=E.map(e=>e.dataset.pri);if(U.some(prUlest))prLager(U).then(()=>prVarm(U,true));else prVarm(U,true);
 }
+// Alt som ligger på PC-en, leses i samme slengen, også mens et spill er foran. PRLEST er det som er spurt om, og prMinne hvor mye som holdes klart i minnet.
+const PRLEST=new Set,PRTAK=25e6,prHash=u=>/\/([0-9a-f]{40})\.jpg$/.exec(u||'')?.[1],prUlest=u=>!PRI.get(u)&&!PRLEST.has(u)&&!!prHash(u);let prMinne=0;
+async function prLager(U,tak=Infinity){
+  U=[...new Set(U)].filter(prUlest);
+  for(let i=0;i<U.length&&prMinne<tak;i+=250){
+    const D=U.slice(i,i+250).filter(prUlest);if(!D.length)continue;for(const u of D)PRLEST.add(u);let r;try{r=JSON.parse(await desk.fs.readFile('prlager:'+D.map(prHash).join(),'utf8'))}catch{return}
+    if(!prObj(r))return;for(const u of D){const src=r[prHash(u)];if(typeof src==='string'&&!PRI.get(u)){PRI.set(u,{src});prMinne+=src.length}}
+    for(const e of document.querySelectorAll('.pri[data-pri]'))if(PRI.get(e.dataset.pri))prFyll(e);
+  }
+}
+// Ikonene til det du har klart, spillet med den nyeste først.
+const prNyest=o=>o.p.reduce((a,q)=>Math.max(a,+q[1]||0),0),prKlarte=(P=Object.values(PR||{}))=>P.filter(o=>o.s?.length).sort((a,b)=>prNyest(b)-prNyest(a)).flatMap(o=>{const K=new Set(o.p.map(q=>q[0]));return o.s.filter(q=>K.has(q[0])).map(q=>q[4]).filter(Boolean)});
 // Det som er på skjermen, går foran det som bare gjøres klart.
 function prVarm(U,foran=false){U=[...new Set(U)].filter(u=>u&&!PRI.has(u));if(!U.length&&!PRKO.length)return;PRKO=foran?[...U,...PRKO.filter(u=>!U.includes(u))]:[...PRKO,...U.filter(u=>!PRKO.includes(u))];prIkonNeste()}
 function prIkonNeste(){

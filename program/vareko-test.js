@@ -1,6 +1,6 @@
 // Spill som begynner mens Steam-bildet venter i kø. Ingen nett eller ekte filer.
 const a=require('node:assert/strict'),kode=require('node:fs').readFileSync(__dirname+'/src/core.js','utf8');
-const lag=new Function('fs','nett','nativeImage','let spiller=false;'+kode.slice(kode.indexOf('let bkPaa='),kode.indexOf('const steamadresse='))+kode.slice(kode.indexOf('const vareSett='),kode.indexOf('const VAREB='))+';return{bildeko,vareNy,spill:x=>spiller=x,venter:()=>bkVent.length}');
+const lag=new Function('fs','nett','nativeImage','let spiller=false;const steamadresse=async()=>"";'+kode.slice(kode.indexOf('let bkPaa='),kode.indexOf('const steamadresse='))+kode.slice(kode.indexOf('const vareHent='),kode.indexOf('const VAREB='))+';return{bildeko,vareNy,spill:x=>spiller=x,venter:()=>bkVent.length}');
 (async()=>{
  for(const mangler of [false,true]){
   let avbryt=true,kall=0,byttet=0,merket=0,slipp;

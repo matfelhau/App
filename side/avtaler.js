@@ -10,7 +10,7 @@ function avSett(t){const x=JSON.parse(t);if(!Array.isArray(x.E)||!Array.isArray(
 const avLes=async()=>{avSett(await desk.fs.readFile('avtaler:','utf8'));avFeil=''};
 // Eksemplet i nettleseren. Oppdiktet.
 const avProve=()=>{const d=(n,h,m=0)=>{const x=dayAt(-n);return new Date(x.getFullYear(),x.getMonth(),x.getDate(),h,m).getTime()},V=(n,a,b,t)=>({a:d(n,a,a%1*60),b:d(n,b),t,k:'jobb',s:'jobb'}),F=n=>({a:key(dayAt(-n)),b:key(dayAt(-n-1)),t:'F1',k:'jobb',s:'fri',d:1}),G=(n,a,b,t,m=0)=>({a:d(n,a,m),b:d(n,b,m),t,k:'g1'});
-  return{K:[{id:'g1',n:'Personal',t:Date.now()-9e5},{id:'jobb',n:'Work',t:Date.now()-2*864e5,til:d(28,15)}],ned:true,E:[V(1,15,23,'A1'),V(2,8,15,'D3'),F(3),G(4,18,19,'Dentist',30),V(6,15,23,'A1'),V(7,15,23,'A1'),G(8,19,22,'Dinner with friends'),F(9),F(10),V(13,8,15,'D3'),V(14,8,15,'D3'),G(15,17,18,'Gym'),F(16),G(20,20,23,'Concert'),{a:key(dayAt(-22)),b:key(dayAt(-25)),t:'Trip to Bergen',k:'g1',d:1},V(27,15,23,'A1'),V(28,8,15,'D3')]}};
+  return{K:[{id:'g1',n:'Personal',t:Date.now()-9e5},{id:'jobb',n:'Work',t:Date.now()-2*864e5,til:d(28,15)}],ned:true,E:[V(-8,15,23,'A1'),V(-5,8,15,'D3'),V(-4,8,15,'D3'),G(-4,17,18,'Gym',30),V(-3,8,15,'D3'),G(-1,11,14,'Football'),V(1,15,23,'A1'),V(2,8,15,'D3'),F(3),G(4,18,19,'Dentist',30),V(6,15,23,'A1'),V(7,15,23,'A1'),G(8,19,22,'Dinner with friends'),F(9),F(10),V(13,8,15,'D3'),V(14,8,15,'D3'),G(15,17,18,'Gym'),F(16),G(20,20,23,'Concert'),{a:key(dayAt(-22)),b:key(dayAt(-25)),t:'Trip to Bergen',k:'g1',d:1},V(27,15,23,'A1'),V(28,8,15,'D3')]}};
 /* ---------- Dag for dag ---------- */
 // En vakt som går over midnatt, står bare på dagen den begynner. En avtale over flere dager står på alle.
 function avPaa(k){
@@ -25,8 +25,44 @@ const avNavn=x=>x.s==='jobb'?'Work':x.s==='fri'?'Day off':x.t,avTid=(x,mellom='�
 const avHendelser=(fra,til)=>{const H=[];if(AV.E.length||demo){avPaa(fra);for(const[k,L]of avDager)if(k>=fra&&k<=til)for(const x of L){const t=avTid(x,' to ');H.push([k,{k:x.s==='jobb'?'j':x.s==='fri'?'f':'a',t:avNavn(x),u:avTid(x).replace(/–.*/,'<span>$&</span>'),l:avNavn(x)+(t?' '+t:'')+(x.s==='jobb'&&x.t?`, ${x.t}`:'')}])}}return H};
 // Det du må rekke, står øverst på dagen, så slipp, så resten. Fri står sist.
 const AVREKKE=e=>({j:0,a:1,s:2,f:4}[e.k]??3),avHar=u=>kalVises('avtale')&&upDager(u).some(k=>avPaa(k).length);
-// Linjene over spillene på en dag i Your week.
-const avLinjer=k=>kalVises('avtale')?avPaa(k).map(x=>`<div class="avl av-${x.s==='jobb'?'j':x.s==='fri'?'f':'a'}"><b class="el">${esc(avNavn(x))}</b>${x.d?'':`<span>${avTid(x)}</span>`}</div>`).join(''):'';
+// Linjene over spillene på en dag i Your week, og når dagen er ledig. En dag som er vært, viser bare det som var.
+const avLinjer=(k,før)=>{if(!kalVises('avtale'))return'';const F=før?'':avLedig(k);return avPaa(k).filter(x=>x.s!=='fri'||!F).map(x=>`<div class="avl av-${x.s==='jobb'?'j':x.s==='fri'?'f':'a'}"><b class="el" title="${esc(avNavn(x))}">${esc(avNavn(x))}</b>${x.d?'':`<span>${avTid(x)}</span>`}</div>`).join('')+(F?`<p class="m avfri">${F}</p>`:'')};
+/* ---------- Ledig tid ---------- */
+const avT=(k,h)=>{const d=from(k);return+new Date(d.getFullYear(),d.getMonth(),d.getDate(),h)};
+// Det som har klokkeslett og rører dagen, også det som begynte kvelden før.
+const avRorer=(k,a=avT(k,0),b=avT(k,24))=>[...new Set([...avPaa(pluss(k,-1)),...avPaa(k)])].filter(x=>!x.d&&x.b>a&&x.a<b).sort((x,y)=>x.a-y.a);
+// Hullene mellom fra og til, som [start, slutt] i millisekunder.
+function avHull(k,fra,til){let p=avT(k,fra);const s=avT(k,til),H=[];for(const x of avRorer(k,p,s)){if(x.a>p)H.push([p,x.a]);p=Math.max(p,x.b)}if(p<s)H.push([p,s]);return H}
+// Vaktfilen sier bare noe om dagene den dekker. Uten en Google-kalender er dagene etter den ukjent, ikke ledige.
+const avKjent=k=>AV.K.some(x=>x.id!=='jobb')||AV.K.some(x=>x.til&&k<=key(x.til))||avPaa(k).length>0;
+const avBorte=k=>avPaa(k).some(x=>x.d&&x.s!=='fri'&&pluss(x.a,1)<x.b);
+// «Free until 15:00». Det lengste hullet på minst to timer, og ett til når det er minst tre, fra åtte om morgenen.
+function avLedig(k){
+  if(!AV.E.length||!avKjent(k)||avPaa(k).some(x=>x.d&&x.s!=='fri'))return'';const a=avT(k,8),b=avT(k,24),H=avHull(k,8,24);if(H.length===1&&H[0][0]===a&&H[0][1]===b)return'Free all day';
+  const L=H.filter(h=>h[1]-h[0]>=2*AVTIME).sort((x,y)=>y[1]-y[0]-x[1]+x[0]).filter((h,i)=>!i||i===1&&h[1]-h[0]>=3*AVTIME).sort((x,y)=>x[0]-y[0]).map(([s,e])=>s===a?`until ${avKl(e)}`:e===b?`from ${avKl(s)}`:`${avKl(s)}–${avKl(e)}`);return L.length?'Free '+L.join(' and '):'';
+}
+// En kveld er fri når ingen vakt går etter klokka 18.
+const avKveldFri=k=>!avRorer(k,avT(k,18)).some(x=>x.s==='jobb');
+// Så mange minutter det er plass til i ett strekk. Har du jobbet den dagen, telles det fra vakten er over.
+function avPlass(k){
+  if(avBorte(k)||!avKveldFri(k))return 0;const slutt=Math.max(0,...avRorer(k).filter(x=>x.s==='jobb').map(x=>x.b));
+  return Math.max(0,...avHull(k,10,24).map(([a,b])=>(b-Math.max(a,slutt))/6e4));
+}
+const avSpor=u=>avHar(u)?upDager(u).map(k=>avPlass(k)).join():'';
+// Forslaget til neste uke, lagt rundt jobb og avtaler. Det som har plass, blir der du pleier. Resten flyttes til den nærmeste dagen med plass, med samme lengde. Finnes ingen, kortes det ned.
+function upRundt(u,P){
+  const D=upDager(u),R=Object.fromEntries(D.map(k=>[k,[]])),V=D.map(k=>store.pausedag?.includes(k)||rpPaa(k)?0:avPlass(k)),brukt=i=>add(R[D[i]].map(x=>x[1])),igjen=[];
+  D.forEach((k,i)=>{for(const[n,m]of P[k])V[i]-brukt(i)>=m?R[k].push([n,m]):igjen.push([i,n,m])});
+  for(const[i,n,m]of igjen){
+    const N=D.map((_,j)=>j).filter(j=>j!==i).sort((a,b)=>Math.abs(a-i)-Math.abs(b-i)||b-a),rom=j=>Math.min(V[j],240)-brukt(j),har=j=>R[D[j]].find(x=>x[0]===n);
+    const j=N.find(j=>rom(j)>=m&&!har(j)&&R[D[j]].length<3)??N.find(j=>rom(j)>=m&&har(j)&&har(j)[1]+m<=180);if(j!==undefined){const h=har(j);if(h)h[1]+=m;else R[D[j]].push([n,m]);continue}
+    const kort=Math.floor((V[i]-brukt(i))/30)*30;if(kort>=Math.max(30,m/2))R[D[i]].push([n,kort]);
+  }
+  return R;
+}
+/* ---------- Sessions ---------- */
+// Bak øktene på linjen for dagen. P er den samme omregningen fra klokke til plass som øktene bruker, og I er øktene. Dekker en økt navnet, står det bare når du peker.
+const avBak=(k,a,b,P,I)=>!kalVises('avtale')||!AV.E.length&&!demo?'':avRorer(k,a,b).filter(x=>x.b>x.a).map(x=>{const s=P(x.a),w=P(x.b)-s;return w>0?`<span class="avb" style="left:${s}%;width:${w}%" data-tip="${esc(avNavn(x))}\t${avTid(x)}">${I.some(o=>P(o.s)<s+9&&P(o.e)>s)?'':`<span>${esc(avNavn(x))}</span>`}</span>`:''}).join('');
 /* ---------- Henting ---------- */
 // Hver time, aldri mens et spill er foran. Det som ble hentet sist, vises med en gang. Svikter det, prøves det igjen etter ti minutter.
 async function avHent(naa){
@@ -57,7 +93,7 @@ function avDel(row,sw,btn){
     row(G.length?'Another Google calendar':'Google Calendar',G.length?'':'Your appointments in Calendar and Your week. MAYA can only read them',btn('Add','avtny')),
     row('Work shifts',J?`Read ${naar(J.t)}${J.til?`, with shifts until ${fmt(J.til,{day:'numeric',month:'long'})}`:''}`:'From the calendar file you download in MinGat',btn(J?'Choose a newer file':'Choose the file','avtvelg')+(J?bort(J,'work shifts'):'')),
     row('Find new shift files by itself','When you download ShiftCalendar.ics, MAYA reads it from Downloads',sw('avtned',AV.ned),'avtned'),
-    AV.K.length?row('Show them in Calendar and Your week','',sw('avtvis',kalVises('avtale')),'avtvis'):''];
+    AV.K.length?row('Show them in Calendar, Your week and Sessions','',sw('avtvis',kalVises('avtale')),'avtvis'):''];
 }
 function avSkjema(){
   if(demo||!own)return say('Available in the app on your PC.');

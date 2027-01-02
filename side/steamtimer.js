@@ -8,7 +8,7 @@ async function steamLes(v){
 }
 const sjekkNokkel=()=>{if(own&&harNokkel===null){const runde=prRunde;harNokkel=false;desk.fs.readFile('steamnokkel:','utf8').then(v=>{if(runde!==prRunde)return;harNokkel=v==='1';if(page==='innstillinger'||page==='spill')soft()}).catch(()=>{})}return harNokkel};
 const STEAMFEIL={form:'That doesn’t look like a Steam key. It is 32 letters and numbers.',kryptering:'This PC can’t store the key safely, so it wasn’t saved.',nokkel:'Steam didn’t accept this key.',nett:'Couldn’t reach Steam. Try again.',privat:'Steam didn’t send any games for this account. Check that the key belongs to the same account.',lenke:'Couldn’t find that profile. Paste the whole link to your Steam profile.',svar:'Steam didn’t answer the way it should. Try again later.',mangler:'Paste your key first.'};
-const steamFeil=e=>STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
+const steamFeil=e=>/BUSY: game/.test(e.message)?'Steam can’t be asked while a game is in front.':STEAMFEIL[/STEAM: (\w+)/.exec(e.message)?.[1]]||'Something went wrong: '+grunn(e);
 // store.steamda={d: dagen timene ble hentet, m: {spill: det MAYA hadde målt før den dagen}}. Er det målte før den dagen siden blitt mer, fordi to spill er slått sammen, var det med i Steam-timene.
 const maaltTil=(n,d='~')=>{let m=0;for(const k in store.days)if(k<d)m+=store.days[k].a[n]||0;return m},steamGulv=n=>{const D=store.steamda;return store.steam?.includes(n)&&has(D?.m||{},n)?Math.max(0,foer(n)-haand(n)-Math.max(0,Math.round(maaltTil(n,D.d)-D.m[n]))):0},steamRens=o=>loggObj(o)&&dekDato(o.d)&&loggObj(o.m)?{d:o.d,m:Object.fromEntries(Object.entries(o.m).filter(([,v])=>Number.isFinite(v)&&v>=0))}:undefined;
 // Steam-tallet har også med tiden MAYA har målt. Bare resten legges til, og aldri dobbelt. Det som er lagt til før, går aldri ned: spiller du uten nett, måler MAYA mer enn Steam.
@@ -25,7 +25,7 @@ function steamRegn(spill){
 const haand=n=>has(store.haand||{},n)?store.haand[n]:0,utenSteam=()=>{const F={...store.foer};for(const n of store.steam||[])if(haand(n))F[n]=haand(n);else delete F[n];return F};
 const tt=m=>egenTid(Math.floor(m+.05))||(m<60?`${Math.floor(m+.05)} min`:heleTimer(m));
 function steamVis(spill){
-  const R=steamRegn(spill),sum=add(R.map(r=>r.pluss));if(!R.length){$('dlg').innerHTML='<div class="f"><h2>Nothing to add</h2><p class="m">MAYA already has all the hours Steam knows about.</p><div class="end"><button class="bt bk" data-do="close">Close</button></div></div>';return}
+  const R=steamRegn(spill),sum=add(R.map(r=>r.pluss));if(!R.length){$('dlg').innerHTML='<div class="f"><h2>Nothing to add</h2><p class="m">MAYA already has all the hours Steam knows about.</p>'+kryss+'</div>';return}
   $('dlg').innerHTML=`<div class="f"><h2>${tt(sum)} from before MAYA</h2><p class="m">Steam only gives a total, so these hours count in your totals and cards, not in your graphs.</p><div class="sc" tabindex="0">${R.map(r=>`<div class="hl">${spillIko(r.x)}<div><b class="el">${esc(r.navn)}</b><span class="m">${tt(r.min)} on Steam, ${r.maalt>=1?tt(r.maalt)+' in MAYA':'new to MAYA'}</span></div><b>+ ${tt(r.pluss)}</b></div>`).join('')}</div><div class="end"><button class="bt" data-do="close">Not now</button><button class="bt bk" id="sj">Add ${tt(sum)}</button></div></div>`;
   $('sj').onclick=()=>{const f=store.foer,s=store.steam,a=store.apps,da=store.steamda,h=store.haand,F={...f},d=key(Date.now()),S=new Set(s);store.apps={...a};
     for(const r of R){
@@ -46,7 +46,7 @@ function steamVakt(){
 }
 async function steamHent(v=''){
   const aktiv=steamVakt(),f=$('sfe'),b=$('sg');if(f)f.hidden=true;if(b){b.disabled=true;b.textContent='Asking Steam…'}
-  try{const S=await steamLes(v);if(!aktiv())return;if(S.velg){$('dlg').innerHTML=`<div class="f"><h2>Which account is yours?</h2><p class="m">Found on this PC.</p>${S.velg.map((n,i)=>`<button class="bt" data-do="steamkonto" data-id="${i}">${esc(n)}</button>`).join('')}<p class="fm" id="sfe" role="alert" hidden></p><div class="end"><button class="bt" data-do="close">Cancel</button></div></div>`;return}steamVis(S.spill)}
+  try{const S=await steamLes(v);if(!aktiv())return;if(S.velg){$('dlg').innerHTML=`<div class="f"><h2>Which account is yours?</h2><p class="m">Found on this PC.</p>${S.velg.map((n,i)=>`<button class="bt" data-do="steamkonto" data-id="${i}">${esc(n)}</button>`).join('')}<p class="fm" id="sfe" role="alert" hidden></p>${kryss}</div>`;return}steamVis(S.spill)}
   catch(e){if(!aktiv())return;if(/STEAM: konto/.test(e.message)&&$('sl'))$('sl').hidden=false;const t=/STEAM: konto/.test(e.message)?'Couldn’t find a Steam account on this PC. Paste the link to your profile.':steamFeil(e);if($('sfe')){$('sfe').hidden=false;$('sfe').textContent=t}else say(t);if(b){b.disabled=false;b.textContent='Show my hours'}}
 }
 function steamSkjema(){

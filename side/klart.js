@@ -12,7 +12,7 @@ function klarStart(){
   },3e3);
 }
 const klarSenere=()=>{klarT=setTimeout(klarStart,6e4)};
-const klarIkoner=()=>{if(loaded&&PR&&!playing())prVarm(medBuf(()=>pqData().L.slice(0,PVIVIS).map(q=>q.o.i)))};
+const klarIkoner=()=>{if(loaded&&PR&&!playing())prLager(prKlarte(),PRTAK).then(()=>prVarm(medBuf(()=>pqData().L.slice(0,PVIVIS).map(q=>q.o.i))))};
 async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner();await klarDisk();await klarOm()}
 async function klarSaker(){try{if(!SKR?.length)await skRep();for(const r of[...new Set([skVelg()?.r,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4))if(!SKD.has(r))await skLes(r,'')}catch{}}
 // Artistene og albumene du har hørt mest på, leses inn fra PC-en, så bildene står der når Music åpnes. Nye hentes ikke her.
@@ -27,14 +27,15 @@ async function klarMusikk(){
 // Det som er lagt på PC-en før, huskes, så det ikke leses en gang til ved hver start. sistTa('klart')={i: {Steam-id: antall ikoner}, o: [Steam-id]}.
 const klarHusk=()=>{const o=sistTa('klart');return{i:{...loggObj(o?.i)?o.i:{}},o:Array.isArray(o?.o)?o.o:[]}},klarRo=ms=>new Promise(r=>setTimeout(r,ms));
 let klarGaar=false;const KLARMAKS=800;
-// Ikonene til alle prestasjonene, det nyeste spillet først. Hvert ikon hentes én gang noensinne. Svarer ikke Steam, prøves resten ved neste start.
+// Ikonene til alle prestasjonene: først dem du har klart, for det er de som står på veggen. Så resten, det nyeste spillet først. Hvert ikon hentes én gang noensinne, og det som alt ligger på PC-en, teller ikke med i taket. Svarer ikke Steam, prøves resten ved neste start.
 async function klarDisk(){
-  if(klarGaar||!PR||!prPaa)return;klarGaar=true;const mine=PR,st=store;let n=0,feil=0;
-  try{const nyest=o=>o.p.reduce((a,q)=>Math.max(a,+q[1]||0),0);
-    for(const[id,o]of Object.entries(PR).filter(x=>x[1].s?.length).sort((a,b)=>nyest(b[1])-nyest(a[1]))){
-      const U=[...new Set(o.s.map(q=>q[4]).filter(Boolean))];if(klarHusk().i[id]===U.length)continue;let mangler=0;
-      for(const u of U){if(playing()||!loaded||PR!==mine||n>=KLARMAKS||feil>2)return;if(PRI.get(u))continue;n++;try{await desk.fs.readFile('prikon:'+u,'utf8');feil=0}catch{feil++;mangler++}await klarRo(60)}
-      if(mangler||PR!==mine||st!==store)continue;const H=klarHusk();H.i[id]=U.length;sistGjem('klart',H)}
+  if(klarGaar||!PR||!prPaa)return;klarGaar=true;const mine=PR,st=store,spurt=new Set;let n=0,feil=0;
+  const hel=o=>[...new Set(o.s.map(q=>q[4]).filter(Boolean))],utenfor=async U=>{U=[...new Set(U)];const D=new Set;try{for(let i=0;i<U.length;i+=1000)for(const h of JSON.parse(await desk.fs.readFile('prlager:?'+U.slice(i,i+1000).map(prHash).filter(Boolean).join(),'utf8')))D.add(h)}catch{}return U.filter(u=>!D.has(prHash(u)))};
+  try{const S=Object.entries(PR).filter(x=>x[1].s?.length&&klarHusk().i[x[0]]!==hel(x[1]).length).sort((a,b)=>prNyest(b[1])-prNyest(a[1]));
+    for(const[id,o]of[['',null],...S]){
+      const U=o?hel(o):prKlarte(S.map(x=>x[1]));let mangler=0;
+      for(const u of await utenfor(U)){if(playing()||!loaded||PR!==mine||n>=KLARMAKS||feil>2)return;if(PRI.get(u)||spurt.has(u))continue;n++;try{await desk.fs.readFile('prikon:'+u,'utf8');feil=0;spurt.add(u)}catch{feil++;mangler++}await klarRo(60)}
+      if(!id||mangler||PR!==mine||st!==store)continue;const H=klarHusk();H.i[id]=U.length;sistGjem('klart',H)}
   }catch(e){console.warn(e)}finally{klarGaar=false}
 }
 // About til de åtte spillene du spilte sist, og siden til dem du venter på: teksten og bildene fra Steam. Mangler et bilde hos Steam, hentes resten likevel, men etter tre feil på rad ventes det til neste start.

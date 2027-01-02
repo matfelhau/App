@@ -1,8 +1,16 @@
 /* Avtaler og vakter i kalenderen og i Your week */
 .kh-j{background:light-dark(#ece6fc,#33285c);color:light-dark(#5330b0,#cbb8ff)}.kh-a{background:light-dark(#dff1f4,#1b3a42);color:light-dark(#0f6070,#9bd8e4)}
-.kru em.kh-f{background:none;color:var(--mut);padding-inline:0;font-weight:400}
-/* Er det to på dagen, står bare når det begynner. Hele tida står i raden under. */
-@media(min-width:601px){.kru button:has(em~em) :is(.kh-j,.kh-a)>i:not(.app){display:inline;margin-left:6px}.kru button:has(em~em) :is(.kh-j,.kh-a) i>span{display:none}}
+.kru em.kh-f.kh-f{background:none;color:var(--mut);padding-inline:0;font-weight:400}
+/* Tida kuttes aldri. Er ruta smal, står bare når det begynner. Hele tida står i raden under. */
+.kru{container:kru/inline-size}.kru :is(.kh-j,.kh-a) b{display:block;font-weight:500}
+@media(min-width:601px){.kru button:has(em~em) :is(.kh-j,.kh-a){display:flex;gap:6px}.kru button:has(em~em) :is(.kh-j,.kh-a)>i:not(.app){display:block;flex:none}.kru button:has(em~em) :is(.kh-j,.kh-a) i>span{display:none}
+@container kru (max-width:860px){.kru :is(.kh-j,.kh-a) i>span{display:none}.kru button:has(em~em) :is(.kh-j,.kh-a){display:block}}}
+/* Spillene du spilte, ved siden av timene */
+.kru u{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}.kru u>span:last-child{margin-left:auto;white-space:nowrap}.kik{display:flex;gap:3px}.kik .app{width:20px;height:20px;flex:none}.kik .app svg.i{width:12px;height:12px}
+@media(min-width:601px){@container kru (max-width:600px){.kru>button{padding-inline:6px}.kru u{font-size:12px;letter-spacing:-.02em}.kik .app{width:17px;height:17px}}}@media(max-width:600px){.kik{gap:2px}.kik .app{width:14px;height:14px}.kik .app svg.i{width:9px;height:9px}.kik>:nth-child(n+3){display:none}.kru button:has(em~em) .kik{display:none}.kru u{letter-spacing:-.03em;gap:2px;margin-inline:-3px}.kru u>span:last-child{margin-left:0}}
 .avl{font-size:12.5px;line-height:17px;padding:5px 8px;border-radius:var(--d-hjorne);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;min-width:0}.avl b{font-weight:500;max-width:100%}.avl+.avl{margin-top:-6px}
 .av-j{background:light-dark(#ece6fc,#33285c);color:light-dark(#5330b0,#cbb8ff)}.av-a{background:light-dark(#dff1f4,#1b3a42);color:light-dark(#0f6070,#9bd8e4)}.av-f{color:var(--mut);padding-inline:0}.av-f b{font-weight:400}
-@media(max-width:600px){.kru em.kh-f{display:none}}
+@media(max-width:600px){.kru em.kh-f.kh-f{display:none}}
+.avfri{font-size:12.5px;line-height:17px;margin:0}.avl+.avfri{margin-top:-2px}
+/* Bak øktene i Sessions. Får ikke navnet plass, brytes det ned og ut av ruta, og står når du peker. */
+.avb{position:absolute;top:4px;bottom:4px;box-sizing:border-box;border:1px solid var(--edge);background:var(--fill);border-radius:var(--d-hjorne);overflow:hidden;display:flex;flex-wrap:wrap;color:var(--mid);font-size:12px}.avb::before{content:"";width:6px;height:100%}.avb>span{white-space:nowrap;height:100%;display:flex;align-items:center;padding-right:6px}

@@ -5,8 +5,8 @@ const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirnam
 (async()=>{
   for(const slett of [false,true]){
     let slipp;const desk={fs:{readFile:()=>new Promise(r=>slipp=()=>r('{"v":2,"n":"ArtistTest"}')),writeFile:async()=>{}}},M=()=>new Map;
-    const A=new Function('desk','settArtister','ARTB','ARTKO','ARTFEIL','ALBFEIL','OMSFEIL','ALBUM','ALBKO','FOTO','KOPI',
-      ta('let artRunde=')+'\n'+ta('async function artLes(','}')+'\n'+ta('const artFra=')+'\n'+ta('const artGlem=')+'\nreturn{artFra,artGlem,ARTB,ARTKO}')(desk,()=>{},M(),[],M(),M(),M(),M(),[],M(),M());
+    const A=new Function('desk','bildeSnart','artLeser','page','ARTB','ARTKO','ARTFEIL','ALBFEIL','OMSFEIL','ALBUM','ALBKO','FOTO','KOPI',
+      ta('let artRunde=')+'\n'+ta('async function artLes(','}')+'\n'+ta('const artFra=')+'\n'+ta('const artGlem=')+'\nreturn{artFra,artGlem,ARTB,ARTKO}')(desk,()=>{},new Set,'',M(),[],M(),M(),M(),M(),[],M(),M());
     const p=A.artFra('id1');if(slett)A.artGlem();slipp();await p;
     a.deepEqual([A.ARTB.size,A.ARTKO],slett?[0,[]]:[1,['id1']],'slettet '+slett)
   }
@@ -22,7 +22,7 @@ const lag=new Function('bytt',`
  let store=ny(),slippProvd=0,dirty=false,vareGaar=false,agHenter=false,agT=0,agTomt=0,mcLeser=false,mcFeil=false;
  const spill={s:'123',n:'Spill',d:'2030'},own=true,loaded=true,demo=false,DOGN=1,DATO=/^20/,mcPaa=true,MC={},AGN={c:1},agSt={},agH={};
  const desk={fs:{readFile:async k=>{if(bytt)store=ny();return JSON.stringify(k==='aigrense:'?{c:{st:'ut'}}:k.startsWith('steamvare:')?{gb:4}:k==='grokfunn:'?{F:[{slag:'event',i:'e-1'}]}:[spill])}}};
- const tom=()=>{},save=tom,soft=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
+ const tom=()=>{},save=tom,soft=tom,sistGjem=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
  const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[];
  ${/^async function gnInn.*$/m.exec(les('groknytt'))[0]}
  ${/^function gnForste.*$/m.exec(les('groknytt'))[0]}
@@ -107,7 +107,7 @@ function bilder(){
         await e('void mcLast()');await e('void gnLes()');await p.waitForTimeout(100);
         if(!mål){if(await e('testTegning'))feil.push(['#372','ekstra tegning']);return await e('[...kall]')}
         if(mål==='bilde')await e('holdBilde()');
-        else if(!await e('!!window.slipp'))throw Error('Kallet ble ikke gjentatt på '+side);
+        else if(!await p.waitForFunction(()=>window.slipp,null,{timeout:4000}).then(()=>1,()=>0))throw Error('Kallet ble ikke gjentatt på '+side);
         await e('saving');
         if(modus==='omvendt'){
           if(mål==='bilde'){await e('nyttBilde()');await p.waitForFunction(()=>E('BIL').get('steam:123567')?.width===5)}

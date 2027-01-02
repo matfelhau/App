@@ -54,7 +54,7 @@ const mStrek=a=>`<span class="mfr"><i style="width:${Math.max(0,Math.min(100,a*1
 // De tolv siste månedene som ruter, med hake på dem som teller.
 const mRuter=n=>{const T=new Set;for(const k of maalteDager())if(store.days[k].a[n]>=MIN15)T.add(k.slice(0,7));return`<div class="mrt">${kortMnd(n).map(q=>`<i class="${T.has(q.k)?'ja':''}" style="--q:${spillfarge(n)}">${mKort3(q.k)}</i>`).join('')}</div>`};
 function mBoks(n){const L=mesterDatoer(n),{fram:F,andel:A}=mesterRegn(n);return`<h6>${esc(vis(n))} <span class="m">${L.filter(Boolean).length} of 5</span></h6>${L.map((x,i)=>`<div class="mopb"><span>${mOpp(n,i)}</span><b class="${x?'opp':''}">${x?'Done':F[i]}</b>${x?'':mStrek(A[i])}</div>`).join('')}`}
-const mMndBoks=n=>{const d=mesterDatoer(n)[3];return`<div class="mopb"><span>Played in ${d?6:mesterRegn(n).mnd} months</span><b class="${d?'opp':'m'}">${d?'Done':'6 to finish'}</b></div>${mRuter(n)}`};
+const mMndBoks=n=>{const d=mesterDatoer(n)[3];return`<div class="mopb"><span>Played in ${fl(d?6:mesterRegn(n).mnd,'month')}</span><b class="${d?'opp':'m'}">${d?'Done':'6 to finish'}</b></div>${mRuter(n)}`};
 function mByttMeny(id){const b=trykket;
   const[n,i]=JSON.parse(id),R=mBytteRegn(n),r=b.getBoundingClientRect();
   meny([...Object.entries(MBYTTE).map(([k,[t,ikon]])=>[ikon,t,()=>{

@@ -2,10 +2,10 @@
 // lgBaade er Both. lgKamp er kampen som vises stort, som «dag|spill|spill», og tom er den som er mest spilt i dag.
 let lgBaade=false,lgKamp='';
 const lgProgIUka=()=>{const M=lgUkeSum(mandag(Date.now()),lgOk(true));return[...M.values()].some(m=>m>=1)};
-// Games, Apps og Both står alltid på samme sted. Det som ikke gjelder visningen, er slått av og sier hvorfor.
+// Games, Programs og Both står alltid på samme sted. Det som ikke gjelder visningen, er slått av og sier hvorfor.
 function lgHvem(){
   const bareSpill=lgSide==='d'||lgSide==='c',prog=lgProgIUka();if(lgBaade&&!prog)lgBaade=false;const valgt=lgBaade&&lgSide==='u'?'b':lgApp&&!bareSpill?'a':'s';
-  return`<div class="ss" role="group" aria-label="Who plays">${[['s','Games',''],['a','Apps',bareSpill?`${LGSIDER[lgSide]} is only for games`:''],['b','Both',lgSide!=='u'?'Only in This week':prog?'':'No programs this week']].map(([k,t,u])=>`<button data-do="lgapp" data-id="${k}" aria-pressed="${k===valgt}"${u?` aria-disabled="true" title="${u}"`:''}>${t}</button>`).join('')}</div>`;
+  return`<div class="ss" role="group" aria-label="Who plays">${[['s','Games',''],['a','Programs',bareSpill?`${LGSIDER[lgSide]} is only for games`:''],['b','Both',lgSide!=='u'?'Only in This week':prog?'':'No programs this week']].map(([k,t,u])=>`<button data-do="lgapp" data-id="${k}" aria-pressed="${k===valgt}"${u?` aria-disabled="true" title="${u}"`:''}>${t}</button>`).join('')}</div>`;
 }
 /* ---------- Both ---------- */
 function lgBaadeVis(){

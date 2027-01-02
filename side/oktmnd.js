@@ -6,13 +6,14 @@ const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,UNDER.okter.L());
 const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
 const verktoy=()=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():'';return v&&`<section class="okv2">${v}</section>`};
 // Timene i hver måned, for linjen som viser måneden du ser på når du har rullet ned.
-const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=mkey(x.s);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
+const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=tidDato(x.s).slice(0,7);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
 // En økt over et månedsskifte blir ett stykke i hver måned, så timene havner i måneden de ble spilt. x.hele er hele økta.
-const mndDelt=L=>L.flatMap(x=>{
-  const g=mkey(x.s);if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
+const mndDelt=L=>{let a=1,b=0;return L.flatMap(x=>{
+  // De fleste øktene ligger i samme måned som den før. Da holder det å se på grensene.
+  if(x.s>=a&&x.e<=b)return[x];const g=tidDato(x.s).slice(0,7);a=+from(g+'-01');b=+from(mndFlytt(g,1)+'-01');if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
   for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:(e-s)/(x.e-x.s)*x.m,hele:x};if(delMin(b)>=.5)B.unshift(b)}
   return B.length?B:[x];
-});
+})};
 const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
 // Den lengste blant dem som vises. En økt teller hel der den begynte, og bare resten i måneden etter.
 const lengstI=V=>{const m=x=>erRest(x)?x.m:heleOkt(x).m,l=V.reduce((a,x)=>!a||m(x)>m(a)?x:a,null);return l&&{...l,m:m(l),hele:heleOkt(l)}};
@@ -35,7 +36,7 @@ function rundtTall(){
 /* ---------- Month ---------- */
 function mndSide(S,L){
   const nå=key(Date.now()),først=mndForst(S);if(!mnd||mnd<først||mnd>nå.slice(0,7))mnd=nå.slice(0,7);
-  const V=L.filter(x=>mkey(x.s)===mnd),D=new Map;for(const x of V){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet?.k.startsWith(mnd)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
+  const V=L.filter(x=>tidDato(x.s).startsWith(mnd)),D=new Map;for(const x of V){const k=tidDato(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet?.k.startsWith(mnd)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
   const a=mandag(+from(mnd+'-01')),siste=pluss(mndFlytt(mnd,1)+'-01',-1),N=Math.ceil((until(siste)-until(a)+1)/7)*7,top=Math.max(1,...[...D.values()].map(delSum)),sum=delSum(V),G=perSpill(V),l=lengstI(V);
   // Øktene på klokka i hver dag, også den som begynte dagen før. Alle dagene har samme klokke.
   const mF=mnd+'-01',mB=dklStykker(L.filter(x=>x.e>+from(mF)&&x.s<+from(mndFlytt(mnd,1)+'-01')),mF,+siste.slice(8)),[t0,t1]=dklTimer(mB,delTid()),mK=new Map;for(const s of mB){const k=pluss(mF,s.i);mK.has(k)||mK.set(k,[]);mK.get(k).push(s)}
@@ -51,8 +52,10 @@ function mndSide(S,L){
 /* ---------- Longest ---------- */
 function lengsteSide(L){
   const G=new Map;for(const x of L){G.has(x.n)||G.set(x.n,[]);G.get(x.n).push(x)}const A=[...G].map(([n,Q])=>[n,Q,delSum(Q)]).sort((a,b)=>b[2]-a[2]),V=A.slice(0,langN);
-  return`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})})}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}${valgteS.length===1?foerNaa():''}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
+  return`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}).replace(',','')}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}${valgteS.length===1?foerNaa():''}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
 }
-const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
-  mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();document.querySelector('.mdd')?.scrollIntoView({block:'nearest'})},
+// Det du åpner, ruller fram, så du ser hvor på siden det ligger.
+const oktSyn=(e,block='nearest')=>e?.scrollIntoView({block,behavior:glRolig()?'instant':'smooth'});
+const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
+  mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();oktSyn(document.querySelector('.mdd'))},
   langmer:()=>{langN+=3;draw()},oktlang:id=>{const x=merkOkt(id);if(!x)return;const G=valgteS;UDO.ukokt(key(x.s));valgteS=G;oktMrk=id;draw()}};

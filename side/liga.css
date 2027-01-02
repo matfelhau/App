@@ -29,3 +29,8 @@
 .syvf select{height:auto;min-height:34px;padding-block:6px}.syvf select>button{text-align:left}.syvf selectedcontent{white-space:normal;overflow-wrap:anywhere;line-height:20px}
 /* Navnene på pallen går over to linjer før de kuttes. */
 .pll>div>:is(.lgn,b).el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:18px;text-align:center}
+/* Et langt spillnavn går over flere linjer. Tiden står igjen til høyre, innenfor kanten. */
+.lbg .hl>b.el,.lbg .hl .lgn.el,.lbg .hl .til,.lym td .el,.lym td .til{flex:0 1 auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;line-height:18px}.lbg .hl>b:last-child{flex:none}.lyk .hl>div{min-width:0;overflow-wrap:anywhere}.lyk .hl>b:last-child{flex:none}.lgt9 span{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1010px){.lgta.lgta{min-width:0}}
+/* Årene og Games/Programs hver på sin linje i smale vinduer, så ingen knapper brytes inni feltet */
+@media(max-width:600px){#view>.lgv .lgv2{flex-wrap:wrap}#view>.lgv .lgv2>.ss{flex-shrink:0}}

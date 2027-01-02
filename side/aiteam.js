@@ -8,11 +8,12 @@ const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 // Om et team venter på svaret ditt, og hva det spør om: det samme på For you, Team, Chats og prosjektkortet. Noe du kan prøve, stopper ikke teamet, så det teller ikke.
 const atVenter=(x,nå=Date.now())=>{const S=(x[4]?.sp||[]).filter(s=>s[3]>0&&nå-s[3]<FDGML&&s[3]-nå<36e5),s=S.filter(s=>s[0]!=='try').sort((a,b)=>b[3]-a[3])[0];return s?{t:s[1],naar:s[3]}:!S.length&&atFersk(nå,x[4]?.du,ATGML)?{t:x[2],naar:x[4].du}:null};
 async function atHent(){
-  if(atHenter||page!=='ai'||document.hidden||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
+  if(atHenter||page!=='ai'||roBorte()||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
   try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){atTa(o);sistGjem('teamene',{L:o.L,opp:o.opp,J:o.J,jopp:o.jopp})}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
 }
 function atTa(o){ATL=o.L.filter(x=>Array.isArray(x)&&has(ATST,x[1])&&x[3]>0);atOpp=o.opp||0;atJobb=(Array.isArray(o.J)?o.J:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string');atJobbT=+o.jopp||0}
 // Oppgavene som går av seg selv i skyen, under Scheduled. Neste gang regnes ut herfra når listen er fersk nok til at det stemmer.
+roNaar(atHent);
 const atJobber=()=>{if(!own||demo)return[];setTimeout(atHent);return atMed()?atJobb:[]},atOfte=m=>!m?'':m%10080===0?m===10080?'Every week':`Every ${m/10080} weeks`:m%1440===0?m===1440?'Every day':`Every ${m/1440} days`:m%60===0?m===60?'Every hour':`Every ${m/60} hours`:`Every ${m} min`;
 function atSkyliste(){
   const nå=Date.now(),J=atJobber();if(!J.length)return'';const fersk=atFersk(nå,atJobbT,108e5),neste=([,m,,n,paa])=>{if(!paa||!n||!fersk)return 0;while(m&&n<=nå)n+=m*6e4;return n>nå?n:0};

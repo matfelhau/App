@@ -27,7 +27,7 @@ function dagRekke(t,u,K,L,D,knapp,tomt=''){
 const kantBred=()=>$('main').clientWidth>1000;
 function mndKant(S,L){
   const nå=mkey(Date.now()),K=[];for(let k=nå;k>=mndForst(S);k=mndFlytt(k,-1))K.push(k);if(K.length<2||!kantBred()||ukedagV!==null)return'';
-  const T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}const top=Math.max(1,...T.values());
+  const T=new Map;for(const x of L){const k=tidDato(x.s).slice(0,7);T.set(k,(T.get(k)||0)+delMin(x))}const top=Math.max(1,...T.values());
   return`<nav class="okuk" aria-label="Go to a month"><div>${K.map(k=>{const m=T.get(k)||0;return`<button data-do="kantmnd" data-id="${k}" style="--s:${m<.5?0:(8+26*m/top).toFixed(0)}%" aria-label="Go to ${mnavn(k,{month:'long',year:'numeric'})}"><b>${mnavn(k,{month:'short'}).slice(0,3)}${k.endsWith('-01')?' '+k.slice(0,4):''}</b><span>${m>=60?nf(Math.floor(visMin(m)/60))+' h':m>=.5?dur(m):'–'}</span></button>`}).join('')}</div></nav>`;
 }
 // Måneden du ser på, er merket i kanten.
@@ -47,4 +47,4 @@ const UKVDO={ukevis:k=>{ukeVis=k;ukedagV=null;apen='';draw()},dagmer:()=>{dagN+=
   ukedag:i=>{const f=ukedagV;ukedagV=i===''||+i===ukedagV?null:+i;ukeVis='';dagN=12;apen='';oktMrk='';draw();if(f===null){const s=document.querySelector('.okud');if(s&&s.getBoundingClientRect().top<0)s.scrollIntoView({block:'start'});document.querySelector('.okud [data-do=ukedag]')?.focus({preventScroll:true})}},
   mndtil:k=>{if(k===mnd)return;oktV='mnd';mnd=k;apen='';oktMrk='';draw()},
   // Det lastes tolv uker til under måneden, ellers når den ikke opp til toppen av siden.
-  kantmnd:m=>{const slutt=m>=mkey(Date.now())?key(Date.now()):pluss(mndFlytt(m,1)+'-01',-1),n=Math.ceil((dagerSiden(mandag(+from(slutt)))+7)/7)+1;if(NUKER()<n+12){shown=Math.ceil((n+12)/6)*30;draw()}const e=[...document.querySelectorAll('.okul [data-k]')].find(x=>x.dataset.k.slice(0,7)<=m);e?.scrollIntoView({block:'start',behavior:'smooth'})}};
+  kantmnd:m=>{const slutt=m>=mkey(Date.now())?key(Date.now()):pluss(mndFlytt(m,1)+'-01',-1),n=Math.ceil((dagerSiden(mandag(+from(slutt)))+7)/7)+1;if(NUKER()<n+12){shown=Math.ceil((n+12)/6)*30;draw()}const e=[...document.querySelectorAll('.okul [data-k]')].find(x=>x.dataset.k.slice(0,7)<=m);oktSyn(e,'start')}};

@@ -40,7 +40,8 @@ async function olnHent(bare){
     }
     if(!i)return;
     for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));
-    if(!bare&&i>=L.length&&M.size)o.t=nå;save();
+    // Kom det nye spill mens prisene ble hentet, hentes de ved neste minutt, og ikke om seks timer.
+    if(!bare&&i>=L.length&&M.size){if(olnL().every(x=>!olnMed(x)||L.includes(x.s)))o.t=nå;else olnProvd=0}save();
     // Et raskt svar kan komme før Enter er sluppet. Vis den nye prisen uten å avbryte neste søk.
     if(bare&&page==='wishlist'&&!olnQ&&!$('dlg').open)draw();else soft()
   }
@@ -106,8 +107,9 @@ function onskeside(){
   return['Wishlist','',gkfKnapp(gkfPriser().filter(([x])=>!har(x)).length,'gkfpris')+(L.length?steam(''):''),olnGratis()+`<section class="olns">${felt}${L.length?`<ul${V.length>OLNVIS?` data-v="${olnMerk(V)}"`:''}>${V.map(fyll).join('')}</ul>${L.length>V.length?`<button class="bt olnm" data-do="olnalle">Show all ${nf(L.length)}</button>`:''}`:'</section><section>'+tomSide('heart','No games yet',steam(' bk')?'Add a game, or bring in the ones you have on Steam.':'Add a game to follow its price on Steam.',steam(' bk'))}</section>`];
 }
 function settOnsker(){setTimeout(gkfPaaSkjermen,300);olnBilder(document);olnSynlig()}
-// Bildet beholdes som element, så det ikke pakkes ut på nytt hver gang siden tegnes.
-const OLNB=new WeakMap;function olnBilder(rot){for(const e of rot.querySelectorAll('[data-olnb]')){const id=e.dataset.olnb,i=own&&bilde('vare:'+id,()=>desk.fs.readFile('varebilde:'+id),1);if(!i){if(!e.firstChild)e.innerHTML=ic('gamepad-2');continue}let k=OLNB.get(i);if(k&&k.parentElement===e)continue;if(!k||k.isConnected){k=new Image;k.src=i.src;k.alt='';OLNB.set(i,k)}e.replaceChildren(k)}}
+// Bildet beholdes som element, så det ikke pakkes ut på nytt hver gang siden tegnes. Brukes også av gratisspillene (slipp.js).
+const OLNB=new WeakMap;function olnBildeI(e,i){if(!i){if(!e.firstChild)e.innerHTML=ic('gamepad-2');return}let k=OLNB.get(i);if(k&&k.parentElement===e)return;if(!k||k.isConnected){k=new Image;k.src=i.src;k.alt='';OLNB.set(i,k)}e.replaceChildren(k)}
+function olnBilder(rot){for(const e of rot.querySelectorAll('[data-olnb]')){const id=e.dataset.olnb;olnBildeI(e,own&&bilde('vare:'+id,()=>desk.fs.readFile('varebilde:'+id),1))}}
 const OLNPROVE=()=>[['Ember Crown',22900,59900,'8',[[300,59900],[210,41900],[196,59900],[90,29900],[76,59900],[3,22900]]],['Tidewatch',35900,59900,'8',[[300,59900],[180,44900],[170,59900],[3,35900]]],['Orbit League',31900,31900,'',[[300,31900],[120,28700],[108,31900]]],['Northlight',null,null,'',[]]].map(([n,p,f,t,h],i)=>({s:String(i+1),n,p,f,til:t?+dayAt(-t):0,d:p===null?key(dayAt(-56)):'',k:p===null?1:0,h:h.map(([d,v])=>[key(dayAt(d)),v]),...(i?{}:{u:250})}));
 /* ---------- Søket og knappene ---------- */
 // Bare det du skriver, sendes til Steam, og først når du har stoppet et øyeblikk.
@@ -126,14 +128,14 @@ document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===nu
 const olnX=s=>olnL().find(x=>x.s===s);
 function olnLegg(r){
   if(!r)return;olnTom();let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
-  const f=$('olnsok');if(f)f.value='';save();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);olnHent(new Set([r.s]));
+  const f=$('olnsok');if(f)f.value='';save();glBort();draw();$('olnsok')?.focus({preventScroll:true});say(`Added ${visX(x)}.`);olnHent(new Set([r.s]));
 }
 function olnUnder(s){
   const x=olnX(s);if(!x)return;const p=olnPris(x),maks=Math.floor((x.f||p)/100),V=[...new Set([.7,.5,.3].map(k=>Math.max(1,Math.round((x.f||p)*k/1000)*10)))].filter(v=>v<maks&&v*100<p),n=esc(visX(x));
   skjema(`Tell me when ${n} is cheaper`,`<label>This many kr or less<input class="in" id="olnu" type="number" inputmode="numeric" min="1" max="${Math.max(1,maks)}" step="1" required value="${x.u||V[0]||Math.max(1,Math.floor(p/100)-1)}"></label>${V.length>1?`<div class="olnv">${V.map(v=>`<button type="button" class="bt" data-olnv="${v}">${nf(v)} kr</button>`).join('')}</div>`:''}<p class="m">The price is ${olnKr(p)} now.</p>${x.u>0?'<button type="button" class="bt red" id="olnav">Turn off</button>':''}`,x.u>0?'Save':'Tell me',()=>{const v=Math.round(+$('olnu').value);if(!(v>0))return;$('dlg').close();x.u=v;if(p<=v*100)x.sa=p;else delete x.sa;varselBorte(i=>i==='onske'+s);save();draw();say(p<=v*100?`${visX(x)} is already ${nf(v)} kr or less.`:`MAYA tells you when ${visX(x)} is ${nf(v)} kr or less.`)});
   for(const b of $('dlg').querySelectorAll('[data-olnv]'))b.onclick=()=>{$('olnu').value=b.dataset.olnv;$('dlg').querySelector('form').requestSubmit()};if($('olnav'))$('olnav').onclick=()=>{$('dlg').close();delete x.u;delete x.sa;varselBorte(i=>i==='onske'+s);save();draw()};
 }
-const OLNDO={olnsort:k=>{olnSort=k;try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>demo?say('Works in the app on your PC.'):olnUnder(s),
+const OLNDO={olnsort:k=>{olnSort=k;glBort();try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>demo?say('Works in the app on your PC.'):olnUnder(s),
   olnute:s=>{const x=olnX(s);if(!x)return;if(x.u===0)delete x.u;else x.u=0;save();draw()},olnapne:s=>{const x=(demo?OLNPROVE():olnL()).find(x=>x.s===s);if(x)launch({n:visX(x),u:'https://store.steampowered.com/app/'+s})},
-  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1};const K=()=>[...document.querySelectorAll('.oln')],a=document.activeElement,i=a?.matches('.olnx')?K().indexOf(a.closest('.oln')):-1;save();draw();if(i>=0){const r=K()[Math.min(i,K().length-1)];olnFyll(r);(r?.querySelector('.olnx')||$('olnsok'))?.focus()}say(`Removed ${visX(x)}.`,true)},
+  olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1;glBort()};const K=()=>[...document.querySelectorAll('.oln')],a=document.activeElement,i=a?.matches('.olnx')?K().indexOf(a.closest('.oln')):-1;save();glBort();draw();if(i>=0){const r=K()[Math.min(i,K().length-1)];olnFyll(r);(r?.querySelector('.olnx')||$('olnsok'))?.focus()}say(`Removed ${visX(x)}.`,true)},
   olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}slBytt('o',true)}};

@@ -109,4 +109,6 @@ function spillLenke(x){
   const u='spill:'+(x.m||x.n);if(festede().some(l=>erSpill(l)&&navnene(x).includes(likt(l.u.slice(6)))))return say(`${visX(x)} is already pinned.`);
   festNy({n:navnEkte(x.m||x.n),u},7);say(`${visX(x)} is pinned to the menu.`,true);
 }
-const startLenke=l=>{const x=medNavn(l.u.slice(6));x.v&&x.s==='ok'?startSpill(x):(say(x.v?ikkeSi(x):`${l.n} isn’t installed.`),false)};
+// Spillene er ikke funnet ennå, eller målingen er av. Da vet ikke MAYA om spillet er der.
+const spillVenter=()=>child?'MAYA is still looking for your games. Try again in a moment.':'Turn on tracking first, so MAYA can find your games.';
+const startLenke=(l,nei)=>{const x=medNavn(l.u.slice(6));return x.v&&x.s==='ok'?startSpill(x,x.v,nei):(say(!bibKlar?spillVenter():x.v?ikkeSi(x):`${snNavn(l)} isn’t installed.`),false)};

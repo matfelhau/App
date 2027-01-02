@@ -1,0 +1,22 @@
+name: MAYA med 1000 spill på Windows
+# Hele appen med 1000 Steam-spill, tre år med dager og 8000 ikoner: Library, omstart, dvale og en skjerm som kobles fra. Kjøres bare fra grenen til Spillbilder.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-9cgcj6']
+    paths: ['.github/workflows/storbib.yml', 'program/storbib-app-test.js']
+permissions:
+  contents: read
+concurrency: { group: "storbib-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: program, shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node storbib-app-test.js

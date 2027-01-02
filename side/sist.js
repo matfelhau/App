@@ -21,9 +21,10 @@ function sistInn(){
     faste:v=>liste(v.L,x=>loggObj(x)&&tekst(x.id)&&x.id&&(x.k==='c'||x.k==='x'))&&loggObj(v.R)&&(v.feil===undefined||liste(v.feil,k=>k==='c'||k==='x')),
     utenmappe:v=>liste(v.w,tekst),
     gratis:v=>liste(v,x=>loggObj(x)&&tekst(x.n)&&tekst(x.id)&&tekst(x.u)&&tall(x.d)),
+    grok:v=>liste(v.F,gnEr),
     torn:v=>tall(v.t)&&v.t>0&&loggObj(v.b)&&Object.values(v.b).every(b=>b===null||liste(b,tall)&&b.length===5)&&[v.c,v.r,v.f,v.p].every(o=>o==null||loggObj(o))&&(!v.o||loggObj(v.o)&&liste(v.o.p,loggObj))
   };
   const inn=(k,mangler,f,maks)=>{if(!mangler)return;const v=sistTa(k,maks);if(v)try{if(!gyldig[k](v))return sistGlem(k);f(v)}catch{sistGlem(k)}};
-  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('utenmappe',!IDEMAPPE.size,v=>{for(const w of v.w)IDEMAPPE.set(w,'')});inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});
+  inn('teamene',!ATL,atTa);inn('lagrene',!SKR,skTa);inn('faste',!ayJobbLest,ayTa);inn('utenmappe',!IDEMAPPE.size,v=>{for(const w of v.w)IDEMAPPE.set(w,'')});inn('gratis',!GRATIS,v=>{GRATIS=gratisRens(v)});inn('grok',!GN.length,v=>{GN=v.F});
   inn('torn',!tnD&&tnHar!==false&&tnVent(),v=>{tnEst(v);tnD=v;tnSist=v.t;tnGml=true},1728e5);
 }

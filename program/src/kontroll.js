@@ -1,5 +1,5 @@
 // Kontrollsiden: hva MAYA leste i hvert opptak, og et lite utsnitt av bildet der hvert tall sto, så du kan se at det stemmer.
-// Utsnittene lages av opptaket når du åpner raden, bare når ingen spill er åpne. De ligger i minnet, aldri i en fil, og sendes aldri ut.
+// Utsnittene lages av opptaket når det er lest, bare når ingen spill er åpne. De ligger på denne PC-en og sendes aldri ut.
 const tall=Number.isFinite,ID=/^[0-9a-z]{6,24}$/;
 // Feltet med tallet, for sidene i spillet. Alle andre har det i v. Det som bare er navn eller tid, er ikke med.
 const FELT={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'},MED=new Set(['karakter','vaapen','talenter','constellation','affinitiv','kort','utforsk','valuta','dag','uke','oppdrag','lager','rang','garanti','pass','kafe','samling']);
@@ -8,7 +8,7 @@ const verdi=e=>e.d[FELT[e.type]||'v'],gyldig=v=>tall(v)&&v>=0||Array.isArray(v)&
 const nyest=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
 // Det andre tallet på samme sted, når lesingen ikke ble enig med seg selv: den andre måten å lese på, eller bildene rett før og etter.
 const andre=(e,L,v)=>{const U=[];for(const a of[e.alt,...L.filter(x=>x!==e&&x.til>=e.t-30&&x.t<=e.til+30).map(v)])if(gyldig(a)&&Array.isArray(a)===Array.isArray(v(e))&&![v(e),...U].some(b=>String(b)===String(a)))U.push(a);return U.length?{andre:U.slice(0,2)}:{}};
-module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,logg})=>{
+module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
   const finn=id=>{const x=ID.test(id)&&opptak.liste().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Tallene i ett opptak: {nr, slag, felt, k, v, tak, t, sikker, rettet}. nr er det siden viser til når noe rettes, og endres ikke når opptaket er lest.
   function kort(id){
@@ -16,22 +16,58 @@ module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,log
     for(const e of nyest(F,e=>e.felt))ut.push({nr:`f|${e.felt}|${e.t}`,felt:e.felt,v:e.v,...(e.tak?{tak:e.tak}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,F.filter(x=>x.felt===e.felt),x=>x.v)),...(e.rettet?{rettet:1}:{})});
     // Sidene: et tall som bare ble sett én gang, er bare med når det samme ikke er lest sikkert noe sted i opptaket.
     const N=S.filter(e=>MED.has(e.type)&&gyldig(verdi(e))),sikre=new Set(N.filter(e=>e.sikker).map(e=>e.type+'|'+e.k));
-    for(const e of nyest(N.filter(e=>e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet?{rettet:1}:{})});
+    for(const e of nyest(N.filter(e=>e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet&&!(e.rf&&e.feil===undefined)?{rettet:1}:{})});
     for(const k of kamper(id)){const s=k.angrep.reduce((a,b)=>b.v>(a?.v||0)?b:a,null);if(s)ut.push({nr:`k|skade|${s.t}`,felt:'skade',v:s.v,t:s.t,til:s.til,sikker:true,...(s.rettet?{rettet:1}:{})});if(tall(k.res?.poeng))ut.push({nr:`k|poeng|${k.res.t}`,felt:'poeng',k:[k.res.modus,k.res.runde].filter(Boolean).join(': '),v:k.res.poeng,t:k.res.t,til:k.res.t+2,sikker:true,...(k.res.rettet?{rettet:1}:{})})}
     return ut.sort((a,b)=>(a.sikker?1:0)-(b.sikker?1:0)||a.t-b.t)}
   const liste=()=>opptak.liste().map(x=>{const K=kort(x.id);return{id:x.id,n:x.n,s:x.s,l:x.l,type:x.type,st:feilet(x.id)?'stopp':ugjort(x)?'venter':K.some(k=>!k.sikker)?'sjekk':K.length?'ferdig':'tomt',K}}).sort((a,b)=>b.s-a.s);
   /* ---------- Utsnittene ---------- */
   // Slik tallet kan ha stått på skjermen: med og uten skille mellom tusenene, og med taket bak.
   const skrevet=k=>{const s=v=>[...new Set([String(v),v.toLocaleString('en-US')])];if(Array.isArray(k.v))return k.v.flatMap(s);return[...(k.tak?s(k.v).flatMap(a=>s(k.tak).map(b=>a+'/'+b)):[]),...s(k.v)]};
+  // Utsnittene lages når opptaket er lest, og ligger på denne PC-en, én fil per opptak (Mathias, 2.1.2027). De er ikke med i sikkerhetskopien eller skyen. Er det fullt, går de eldste først, og de går sammen med opptaket og tallene.
+  // liste.json sier hvor store filene er og hvilke tall de har, så køen slipper å lese dem.
+  const MAPPE=path.join(ROT,'utsnitt'),LISTE=path.join(MAPPE,'liste.json'),filen=id=>path.join(MAPPE,id+'.json'),P=fs.promises,merke=K=>K.map(k=>k.nr).sort().join('\n'),sum=t=>{let h=5381;for(let i=0;i<t.length;i++)h=h*33+t.charCodeAt(i)|0;return t.length+'.'+(h>>>0)};
+  let I=null;const indeks=()=>{if(!I){I={};try{const o=JSON.parse(fs.readFileSync(LISTE,'utf8'));for(const[id,x]of Object.entries(o||{}))if(ID.test(id)&&Number.isFinite(x?.b)&&typeof x.k==='string')I[id]={b:x.b,k:x.k}}catch{}try{for(const n of fs.readdirSync(MAPPE))if(n!=='liste.json'&&!I[n.replace(/\.json$/,'')])fs.rmSync(path.join(MAPPE,n),{force:true})}catch{}}return I};
+  const lagreI=()=>{try{fs.mkdirSync(MAPPE,{recursive:true});fs.writeFileSync(LISTE+'.tmp',JSON.stringify(I));fs.renameSync(LISTE+'.tmp',LISTE)}catch(e){logg('pictures of the numbers: '+e.message)}};
+  const bort=L=>{let n=0;for(const id of L)if(indeks()[id]){try{fs.rmSync(filen(id),{force:true});delete I[id];n++}catch(e){logg('pictures of the numbers: '+e.message)}}if(n)lagreI()};
+  const plass=()=>Object.values(indeks()).reduce((a,x)=>a+x.b,0);
+  async function legg(id,U,K){const t=JSON.stringify(U);indeks();await P.mkdir(MAPPE,{recursive:true});await P.writeFile(filen(id)+'.tmp',t);await P.rename(filen(id)+'.tmp',filen(id));I[id]={b:Buffer.byteLength(t),k:sum(merke(K))};
+    const naar=new Map(opptak.liste().map(x=>[x.id,x.s])),E=Object.keys(I).sort((a,b)=>(naar.get(a)||0)-(naar.get(b)||0)),ut=[];for(let n=plass();n>TAK&&E.length;){const e=E.shift();n-=I[e].b;ut.push(e)}lagreI();bort(ut)}
+  let ser='';const gar=new Map;
+  // flere: du venter på dem, så flere letes fram samtidig på en PC med mange kjerner.
+  async function hent(id,{stopp,pst,flere}={}){
+    const x=finn(id);let K=kort(id),F={};if(indeks()[id])try{F=JSON.parse(await P.readFile(filen(id),'utf8'))||{}}catch{}
+    const U={};for(const k of K)if(Object.hasOwn(F,k.nr))U[k.nr]=F[k.nr];const si=b=>{if(ser===id)vis?.(JSON.stringify({id,b}))};if(Object.keys(U).length)si(U);
+    const M=K.filter(k=>!(k.nr in U));if(!M.length){if(indeks()[id]&&I[id].k!==sum(merke(K)))await legg(id,U,K).catch(e=>logg('pictures of the numbers: '+e.message));return U}
+    if(!stopp&&!await ledig())throw Error('EBUSY: a game is open');
+    await klar(stopp||new AbortController().signal);await opptak.klar();const A=new AbortController,av=()=>A.abort(),vakt=stopp?0:setInterval(()=>ledig().then(l=>{if(!l)av()}),3e3);if(stopp?.aborted)av();stopp?.addEventListener('abort',av);
+    // Tall fra samme side står i samme bilde, og leses av den samme leseren.
+    const G=[];for(const k of M){const g=G.at(-1);g&&Math.abs(g.at(-1).t-k.t)<3?g.push(k):G.push([k])}const n=flere?Math.max(1,Math.min(3,G.length,Math.floor(require('os').cpus().length/8))):1,D=Array.from({length:n},()=>[]);G.forEach((g,i)=>D[i%n].push(...g));let har=0,sett=0;
+    try{const R=await Promise.allSettled(D.map(d=>kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:d.map(k=>({nr:k.nr,...(SD.KARAKTER?.test(k.felt)&&k.nr[0]==='s'?{V:k.k,...(k.rettet?{}:{laan:1})}:{}),F:[k.t,k.til],T:[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)],S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;if(m.laan){const k=M.find(k=>k.nr===m.nr);laan?.(id,k.k,k.t);sett++}U[m.nr]=m.b||null;har++;if(m.b)sett++;pst?.(har/M.length*100);si({[m.nr]:U[m.nr]})}))),f=R.find(r=>r.status==='rejected');if(f)throw f.reason;
+      // Finnes ikke ett eneste tall igjen, er det noe med videoen, og da huskes det ikke.
+      if(M.length>3&&!sett)throw Error('none of the numbers were found again')}
+    catch(e){if(!A.signal.aborted)logg('pictures of the numbers: '+e.message);throw e}
+    finally{clearInterval(vakt);stopp?.removeEventListener('abort',av);K=kort(id);if(sett&&opptak.liste().some(x=>x.id===id))await legg(id,U,K.filter(k=>k.nr in U)).catch(e=>logg('pictures of the numbers: '+e.message))}
+    return U}
+  // Ett opptak lages bare ett sted om gangen. Åpner du det mens køen holder på med det, følger du med på det samme.
+  const ett=(id,o)=>{if(gar.has(id))return gar.get(id);const p=hent(id,o).finally(()=>gar.delete(id));gar.set(id,p);return p};
+  const jobb={navn:'utsnitt',etter:['les','kamp','side'],stille:true,finn(){if(!paa())return[];const L=opptak.liste(),finnes=new Set(L.map(x=>x.id));if(L.length)bort(Object.keys(indeks()).filter(id=>!finnes.has(id)));if(plass()>TAK*.9)return[];
+      return L.filter(x=>!ugjort(x)&&!feilet(x.id)&&!gar.has(x.id)).filter(x=>{const K=kort(x.id);return K.length&&indeks()[x.id]?.k!==sum(merke(K))&&fs.existsSync(x.f)}).sort((a,b)=>b.s-a.s).map(x=>({for:x.id,v:1,...(Date.now()-x.s-x.l*1e3>7*864e5?{omigjen:1.5}:{}),vis:{n:x.n,s:x.s}}))},
+    kjor:(j,{stopp,pst})=>ett(j.for,{stopp,pst})};
   let nå=null;const HUSK=new Map;
-  async function hent(id){
-    const x=finn(id),K=kort(id),mangler=K.filter(k=>!HUSK.has(id+'|'+k.nr));if(!mangler.length)return;if(!await ledig())throw Error('EBUSY: a game is open');
-    await klar(new AbortController().signal);await opptak.klar();const A=new AbortController,vakt=setInterval(()=>ledig().then(l=>{if(!l)A.abort()}),3e3);
-    try{await kjor({gjor:'utklipp',ff:opptak.exe,fil:x.f,P:mangler.map(k=>({nr:k.nr,T:[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)],S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;HUSK.set(id+'|'+m.nr,m.b||null);if(HUSK.size>400)HUSK.delete(HUSK.keys().next().value)})}
-    catch(e){logg('pictures of the numbers: '+e.message);throw e}finally{clearInterval(vakt)}}
-  // Ett opptak om gangen. Et nytt som åpnes, venter på det forrige.
-  const utsnitt=id=>{const p=(nå||Promise.resolve()).catch(()=>{}).then(()=>hent(id));nå=p;return p.finally(()=>{if(nå===p)nå=null})};
-  return{kort,liste,
-    LES:{'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{await utsnitt(id);const ut={};for(const k of kort(id))ut[k.nr]=HUSK.get(id+'|'+k.nr)||null;return JSON.stringify(ut)}},
-    glem:id=>{for(const k of HUSK.keys())if(k.startsWith(id+'|'))HUSK.delete(k)}};
+  // Ett tall på siden til en karakter: det samme utsnittet, men bare for det ene. Er tallet rettet, letes det etter det som ble lest. Tallet skal stå på linjen med navnet sitt, så det ikke merkes et annet sted der det samme tallet står.
+  // Constellation leses av ikonene, ikke av et tall, så den har ikke noe utsnitt.
+  const NAVNET={hp:'\\bhp\\b',atk:'\\batk\\b',def:'\\bdef\\b',em:'elemental\\s*mastery',spd:'\\bspd\\b|speed',krit:'crit\\s*rate',kritskade:'crit\\s*dmg',dmg:'dmg\\s*bonus',vennskap:'friendship'};
+  async function etTall(q){
+    const{id,type,k,t,felt,i}=q,x=finn(id),e=(sider(id)||[]).find(e=>e.type===type&&e.k===k&&e.t===t);if(!e)throw Error('ENOENT: no such reading');const nr=`t|${type}|${k}|${t}|${felt}|${i??''}`,husk=HUSK.get(id+'|'+nr);if(husk!==undefined)return husk;
+    const hoved=felt===(FELT[type]||'v'),lest=hoved?e.feil??verdi(e):e.rf?.[felt]??e.d[felt],v=Array.isArray(lest)?lest[i]:lest;if(type==='constellation'||!tall(v))return null;if(!await ledig())throw Error('EBUSY: a game is open');
+    const s=[...new Set([String(v),v.toLocaleString('en-US'),v.toFixed(1)])],S=type==='talenter'?[`Lv.${v}`,`Lv. ${v}`,`Level ${v}`]:hoved?[...(e.d.maks?[`Level ${v}/${e.d.maks}`,`Lv.${v}/${e.d.maks}`,`${v}/${e.d.maks}`]:[]),`Level ${v}`,`Lv.${v}`,String(v)]:/^(krit|kritskade|dmg)$/.test(felt)?[...s.map(a=>a+'%'),...s]:s;
+    await klar(new AbortController().signal);await opptak.klar();const A=new AbortController,vakt=setInterval(()=>ledig().then(l=>{if(!l)A.abort()}),3e3);let b=null;
+    try{await kjor({gjor:'utklipp',ff:opptak.exe,fil:x.f,P:[{nr,T:[(e.t+e.til)/2,e.til,e.t],S,...(NAVNET[felt]?{N:NAVNET[felt]}:{}),en:type==='talenter'?1:0}]},A.signal,m=>{if(m.nr!==undefined)b=m.b||null})}finally{clearInterval(vakt)}
+    HUSK.set(id+'|'+nr,b);return b}
+  // Ett opptak om gangen. Et nytt som åpnes, venter på det forrige. Ble køen stoppet midt i, og ingen spill er åpne, lages resten her.
+  const utsnitt=id=>{ser=id;const p=(nå||Promise.resolve()).catch(()=>{}).then(async()=>{try{return await ett(id,{flere:true})}catch(e){if(/^E/.test(e.message))throw e;if(!await ledig())throw Error('EBUSY: a game is open');if(e.message!=='AVBRUTT')throw e;return ett(id,{flere:true})}});nå=p;return p.finally(()=>{if(nå===p)nå=null})};
+  const ettTall=t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>etTall(q));nå=p;return p.finally(()=>{if(nå===p)nå=null})};
+  return{kort,liste,jobb,
+    LES:{'lesttall:':async t=>JSON.stringify(await ettTall(t)),'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{const U=await utsnitt(id),ut={};for(const k of kort(id))ut[k.nr]=U[k.nr]||null;return JSON.stringify(ut)}},
+    glem:id=>{bort([id]);for(const k of HUSK.keys())if(k.startsWith(id+'|'))HUSK.delete(k)}};
 };

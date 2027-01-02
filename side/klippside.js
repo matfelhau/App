@@ -86,6 +86,8 @@ document.addEventListener('pointermove',e=>{const t=e.pointerType==='mouse'&&e.t
   if(oqBla?.e!==k){oqBlaSlutt();const x=oqFinn(id);if(!x?.bv)return;oqBla={e:k,id,l:x.l,p:0};if(!OQF.has(id)){OQF.set(id,'');desk.fs.readFile('opptakstripe:'+id).then(u=>{if(!/^data:image\/jpeg;base64,/.test(u))return;if(OQF.size>60)OQF.delete(OQF.keys().next().value);const i=new Image;i.src=u;return i.decode().then(()=>{OQF.set(id,u);if(oqBla?.id===id)oqBlaVis()})}).catch(()=>OQF.delete(id))}}
   oqBla.p=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width));oqBlaVis()});
 document.documentElement.addEventListener('pointerleave',oqBlaSlutt);
+// Et klipp som er hentet tilbake fra papirkurven, eller flyttet i mappen, skal stå her når du kommer tilbake til MAYA eller til Clips, ikke først etter et minutt.
+const oqFrisk=()=>setTimeout(()=>{if(OQL&&oqPaaSiden()&&Date.now()-oqVent>3e3){oqVent=0;oqLes()}});addEventListener('focus',oqFrisk);addEventListener('hashchange',oqFrisk);
 document.addEventListener('pointerdown',()=>oqStopp());document.addEventListener('visibilitychange',()=>document.hidden&&oqStopp());document.documentElement.addEventListener('pointerleave',()=>oqStopp());
 // Går du fra listen til et klipp, kommer du tilbake der du var, også når du har sett på flere klipp imens.
 let clRull=null;addEventListener('hashchange',e=>{
@@ -121,6 +123,7 @@ function oqKryss(id){
 // Stjernen på ett eller flere. Bare de som ble lagret, endres.
 async function oqHold(L,v){
   let feil=null;for(const x of L)if(!!x.hold!==!!v)try{await desk.fs.writeFile('opptakhold:',`${x.id}|${v?1:0}`);x.hold=v?1:0}catch(e){feil=e}
+  kvSkyNy();
   oqVent=Date.now();if(feil)say('Couldn’t change it: '+grunn(feil));if(!oqPaaSiden()||oqType==='beholdt')return draw();
   for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }

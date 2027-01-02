@@ -82,7 +82,7 @@ let ayPanel=false,ayJobber={L:[],R:{},feil:[]},ayJobbN='',ayJobbH=false,ayJobbT=
 const ayJobbTil=r=>ayJobber.L.some(j=>j.paa&&j.til&&j.til===r.id),ayFast=r=>!!r.fast&&aiKol(r)!=='vent'&&!ayJobbTil(r);
 function ayTa(o){const S=x=>typeof x==='string'?x:'';ayJobber={L:(Array.isArray(o.L)?o.L:[]).filter(x=>x&&S(x.id)&&/^[cx]$/.test(x.k)).map(x=>({k:x.k,id:x.id,n:S(x.n),w:S(x.w),ofte:S(x.ofte),paa:x.paa!==false,neste:+x.neste||0,til:S(x.til)})),R:o.R&&typeof o.R==='object'?o.R:{},feil:Array.isArray(o.feil)?o.feil.filter(k=>k==='c'||k==='x'):[]};ayJobbLest=true}
 async function ayHentJobber(tving){
-  const n=(AINAA?.L||[]).filter(r=>r.fast).map(r=>r.id).sort().join()||'0';if(ayJobbH||!own||demo||document.hidden||playing()||!tving&&n===ayJobbN&&Date.now()-ayJobbT<3e5)return;ayJobbH=true;ayJobbN=n;ayJobbT=Date.now();
+  const n=(AINAA?.L||[]).filter(r=>r.fast).map(r=>r.id).sort().join()||'0';if(ayJobbH||!own||demo||roBorte()||playing()||!tving&&n===ayJobbN&&Date.now()-ayJobbT<3e5)return;ayJobbH=true;ayJobbN=n;ayJobbT=Date.now();
   try{const o=JSON.parse(await desk.fs.readFile('aifaste:'));ayTa(o);if(!ayJobber.feil.length)sistGjem('faste',o)}catch{if(!playing())ayJobber.feil=['c','x']}finally{ayJobbH=false}if(page==='ai'&&aiFane==='ainaa')soft();
 }
 // Codex på Windows lager noen ganger økta uten å starte den. Da har loggen bare den første linjen.
@@ -95,6 +95,18 @@ const aySiden=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'just now':m
 const ayFastPanel=G=>`<aside class="ayz" aria-label="Scheduled jobs"><header><h2>Scheduled</h2><button class="bt ikon" data-do="ayfast" aria-label="Close" title="Close">${ic('x')}</button></header>${ayJobber.feil.map(k=>`<p class="ayzf" role="status">${ic('triangle-alert')}<span>MAYA couldn’t read the schedule from ${k==='c'?'the Claude app':'Codex'}.</span></p>`).join('')}${G.length||ayJobber.feil.length||atJobber().length?'':own&&!demo&&!ayJobbLest?'<p class="m empty" role="status">Reading the schedule…</p>':tomSide('clock','Nothing is scheduled','')}<ul>${G.map(g=>{const r=g.R[0],k=r&&aiKol(r),w=esc(aiS(g.j?.w)||'')||(r?aiNavn(aiW2(r.id)):''),nst=g.j?.paa&&g.j.neste>Date.now()?`<span>Next ${dag2(g.j.neste)}${klok(g.j.neste)}</span>`:'',for_=g.R.slice(1,5);
   return`<li>${ayLogo(r?r.id:g.j.k)}<div>${r?`<a class="el" href="#ai/${r.id}">${esc(g.n)}</a>`:`<b class="el">${esc(g.n)}</b>`}<small class="el">${[w,esc(g.j?.ofte||'')].filter(Boolean).join(', ')}</small></div><time>${r?aySiden(r.e):g.j?.paa===false?'':'Not run today'}</time>${g.j?.paa===false?ayPil('lagt','Off'):!r?'':k==='jobb'?ayPil('jobb','Running'):ayGikkGalt(r)?ayPil('stopp','Failed'):r.ferdig?ayPil('ok'):''}${nst||for_.length?`<p>${nst}${for_.length?`<span>Before that ${for_.map(x=>`<a href="#ai/${x.id}">${klok(x.s||x.e)}</a>`).join(', ')}</span>`:''}</p>`:''}</li>`}).join('')}</ul>${atSkyliste()}<p class="m">${atJobber().length?`Jobs on this PC${atJobbT?`, and the ones for MAYA in the cloud as of ${dag2(atJobbT)}${klok(atJobbT)}`:' and the ones for MAYA in the cloud'}. Other jobs in the cloud can’t be read.`:'Jobs that run on this PC. Jobs in the cloud can’t be read.'}</p></aside>`;
 const dag2=t=>{const d=new Date(t),n=key(d);return n===key(new Date)?'':fmt(d,{weekday:'long'})+' '};
+// Listen over faste jobber glir som panelene (panellukk.js). Den er en del av siden, så en kopi glir ut, og tegnes siden på nytt imens, går den nye videre der den gamle var.
+let ayzA=null,ayzUt=null;
+const ayzKant=e=>$('main').getBoundingClientRect().right-e.getBoundingClientRect().left+sipX(e);
+function ayzGli(tegn){
+  const e=document.querySelector('#view .ayz'),stille=plStille();let k=null,x=ayzUt?.isConnected?sipX(ayzUt):null;
+  if(e&&!stille){const X=sipX(e),r=e.getBoundingClientRect(),s=getComputedStyle(e);k=e.cloneNode(true);k.classList.add('plut');k.inert=true;k.setAttribute('aria-hidden','true');for(const v of['--ayb','--ayg','--ays'])k.style.setProperty(v,s.getPropertyValue(v));Object.assign(k.style,{position:'fixed',left:r.left-X+'px',top:r.top+'px',right:'auto',width:r.width+'px'});k.plX=X;k.plTil=ayzKant(e)}
+  ayzA=null;tegn();const n=document.querySelector('#view .ayz');ayzUt?.remove();ayzUt=null;if(stille||!!n===!!e)return;
+  if(!n){ayzUt=k;plHylle.prepend(k);return plGli(k,k.plX,k.plTil,SIPUT,()=>k.remove())}
+  const til=ayzKant(n);ayzA={x:x??til,t:performance.now()};ayzVidere();
+}
+function ayzVidere(){const n=ayzA&&document.querySelector('#view .ayz');if(!n||n.getAnimations().length)return;const t=performance.now()-ayzA.t;if(t>=SIPINN)return void(ayzA=null);// Siden skal ikke få rullefelt bortover av det som ennå er utenfor.
+  const m=$('main').style,a=glSpill(n,[{transform:`translateX(${ayzA.x}px)`},{transform:'none'}],{duration:SIPINN,easing:SIPGLID});m.overflowX='hidden';a.currentTime=t;a.finished.then(()=>m.overflowX='',()=>{})}
 /* ---------- Fanen ---------- */
 function ayNaa(){
   ayLes();ayHentJobber();const G=ayFaste(AINAA.L),L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)),K={vent:[],jobb:[],tur:[],stopp:[],selv:[],lest:[],lagt:[]};for(const r of L)K[aiKol(r)].push(r);for(const k in K)K[k].sort((a,b)=>b.e-a.e);const v=ayVis(),rolig=!L.length&&!beP.length,deg=v==='deg';
@@ -108,11 +120,11 @@ const ayRot=()=>document.querySelector('.ay,.aprch'),ayRader=R=>[...R.querySelec
 // Rett før en ny tegning: er noe på vei et sted, begynner den neste bevegelsen der det er nå.
 function ayLes(){const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R))if(ayFor.has(k)&&e.getAnimations().some(a=>a.id==='ayflytt'&&a.playState==='running')){const r=e.getBoundingClientRect();ayFor.set(k,[r.left-o.left,r.top-o.top])}}
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
-function ayEtter(){acMerk();ideEtter();rsEtter();
+function ayEtter(){ayzVidere();acMerk();ideEtter();rsEtter();
   const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
   for(const[k,e]of ayRader(R)){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(k);N.set(k,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
     if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{id:'ayflytt',duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
   ayFor=N;ayForVis=vis;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});
-const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{if(k)store.aisyn=k;else delete store.aisyn;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);draw()}};
+const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{if(k)store.aisyn=k;else delete store.aisyn;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);ayzGli(draw)}};

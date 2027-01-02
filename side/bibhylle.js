@@ -6,7 +6,7 @@ function hsMnd(L,y){const N=new Set(L.map(x=>x.m).filter(Boolean)),D=Array(12).f
 const hsSpill=h=>synlige().filter(x=>hyPaa(h,x)).sort((a,b)=>b.min-a.min||a.n.localeCompare(b.n,'en')),hsT=m=>m<600?dur(m):heleTimer(m);
 const hsBilde=(L,linjer,til='')=>`<${til?`a href="${til}"`:'div'} class="hsb"><span class="hsk">${L.slice(0,4).map(x=>spillBilde(x)?`<span class="bi" data-pic="${esc(x.id)}"></span>`:`<span class="bi uten" style="--t:${spillTone(x)}">${storIko(x)}</span>`).join('')||'<span class="bi"></span>'}</span><span class="hst">${linjer}</span></${til?'a':'div'}>`;
 function hylleside(){
-  const h=hsHer(),mot=hsMot();VIST=new Map;if(!h)return['Shelf','','',`<section>${tomSide('layers','This shelf is gone','It was deleted.','<a class="bt bk" href="#spill">Back to Games</a>')}</section>`];
+  const h=hsHer(),mot=hsMot();VIST=new Map;if(!h)return['Shelf','','',`<section>${tomSide('layers','This shelf is gone','It was deleted.','<a class="bt bk" href="#spill">Back to Library</a>')}</section>`];
   const H=mot?[h,mot]:[h],G=H.map(hsSpill),Y=[...new Set([...maalteDager().map(k=>k.slice(0,4)),iAar()])].sort();for(const x of G.flat())VIST.set(x.id,x);if(!Y.includes(hsAar))hsAar=iAar();
   const y=hsAar,D=G.map(L=>hsMnd(L,y)),sum=D.map(d=>add(d.map(v=>v||0))),F=G.map(L=>L[0]?spillfarge(sideFor(L[0])):'#5d6470');if(mot&&F[0]===F[1])F[1]=['#c9731f','#3f7df6'].find(f=>f!==F[0]);
   const alt=G.map(L=>add(L.map(x=>x.min))),andre=hyller().filter(g=>g!==h),aar=Y.length>1?`<div class="ss" role="group" aria-label="Year">${Y.slice(-3).map(k=>`<button data-do="hsaar" data-id="${k}" aria-pressed="${k===y}">${k}</button>`).join('')}</div>`:'',felles=mot?G[0].filter(x=>G[1].some(z=>z.id===x.id)):[],
@@ -53,7 +53,7 @@ document.addEventListener('keydown',e=>{
   if(bdDrag&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return bdSlutt(false)}const g=e.target.closest?.('[data-bdg]');if(!g||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();
   const k=g.dataset.bdg,[q,r,flytt,tegn]=BDLIST[bdHvor(g)],S=[...document.querySelectorAll(q)].map(bdNavn),i=S.indexOf(k),j=i+(e.key==='ArrowDown'?1:-1);if(i<0||j<0||j>=S.length)return;flytt(k,j>i?S[j+1]||r()[r().indexOf(S[j])+1]:S[j]);tegn(k)},true);
 /* Edit menu: radene i høyreklikkmenyen på spill. store.bibmeny={r: rekkefølgen, b: tatt bort}. Uninstall står alltid. Åpnes fra Settings, Pages. */
-const BMRAD={spill:['play','Play'],fest:['pin','Pin it first in Library'],ferdig:['trophy','Mark as finished'],plan:['list','Plan'],aapne:['arrow-right','Open'],steam:['globe','On Steam'],bilde:['image','Picture and colour'],skjul:['eye-off','Hide from Games']},BMK=Object.keys(BMRAD);
+const BMRAD={spill:['play','Play'],fest:['pin','Pin it first in Library'],ferdig:['trophy','Mark as finished'],plan:['list','Plan'],aapne:['arrow-right','Open'],steam:['globe','On Steam'],bilde:['image','Picture and colour'],skjul:['eye-off','Hide from Library']},BMK=Object.keys(BMRAD);
 const renskMeny=d=>{const L=v=>Array.isArray(v)?[...new Set(v.filter(k=>BMK.includes(k)))]:[];return d&&typeof d==='object'&&!Array.isArray(d)?{r:L(d.r),b:L(d.b)}:undefined};
 const bmSett=()=>{const d=renskMeny(store.bibmeny)||{r:[],b:[]};return{...d,r:[...d.r,...BMK.filter(k=>!d.r.includes(k))]}},bmLagre=d=>{store.bibmeny=d;save()},bmFlytt=(k,til)=>{const d=bmSett(),r=d.r.filter(v=>v!==k),i=til?r.indexOf(til):-1;r.splice(i<0?r.length:i,0,k);bmLagre({...d,r})};
 let bmPlass={x:200,y:200};

@@ -1,5 +1,21 @@
 [
  {
+  "v": "0.214.6",
+  "d": "2027-01-02T03:03Z",
+  "n": [],
+  "r": [
+   "Codex can make and change files in its own copy of the project when it works for Claude in the cloud, and no longer asks you about its own notes"
+  ]
+ },
+ {
+  "v": "0.214.5",
+  "d": "2027-01-02T00:17Z",
+  "n": [],
+  "r": [
+   "Codex asks you less often when it works in its own copy of the project. When something important needs your OK, MAYA tells you what it recommends"
+  ]
+ },
+ {
   "v": "0.214.4",
   "d": "2027-01-01T19:54Z",
   "n": [],
