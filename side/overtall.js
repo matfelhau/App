@@ -1,7 +1,7 @@
 /* Overview: rekorden bak hvert tall, uka når du peker, ferdige tall til boksene, det du pleier på denne ukedagen, mest på lenge, og året ditt i romjula. Settes inn foran start.js av build.py. */
 const otDag=k=>fmt(dayAt(k),{day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
-// En lang dato skrives med kort måned i boksene øverst, så hele linjen får plass.
-const otKort=k=>{const t=otDag(k);return t.length>14?fmt(dayAt(k),{day:'numeric',month:'short',year:'numeric'}):t};
+// En dato med år skrives med kort måned i boksene øverst, så hele linjen får plass.
+const otKort=k=>{const t=otDag(k);return/ \d{4}$/.test(t)?fmt(dayAt(k),{day:'numeric',month:'short',year:'numeric'}):t};
 /* ---------- Mot rekorddagen ---------- */
 // Trenger seks tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
 // Bare de tre tallene i denne tegningen, med samme rekkefølge på tilleggene som i mins.
