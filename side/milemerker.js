@@ -69,12 +69,23 @@ function mileside(){
   const skjult=H.length?`<section>${hdr('Not discovered yet','')}<div class="mmg mmh">${H.map(x=>`<div><i>${ic('lock')}</i><span><span><b>Hidden</b><span class="m">${Math.floor(x.naer*100)}%</span></span>${bar(x.naer*100)}</span></div>`).join('')}</div></section>`:'';
   return[...topp,nær+tall+igjen+skjult];
 }
+// Spillene bak en uke, en måned eller en dag, mest først: [navnet, minuttene]. De skjulte slås sammen uten navn og står sist.
+function mmBak(x,t,skj){
+  const D=x.id==='uke'?Array.from({length:7},(_,i)=>pluss(t[3],i)):x.id==='mnd'?Array.from({length:31},(_,i)=>t[3]+'-'+p2(i+1)):[t[0]],S=new Map;let borte=0;
+  for(const k of D)for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>=1&&catOf(n)==='Spill'){if(skj.has(likt(n)))borte+=m;else S.set(n,(S.get(n)||0)+m)}
+  return[...[...S].sort((a,b)=>b[1]-a[1]),...(borte?[[SKJULTNAVN,borte]]:[])];
+}
+// Linjen er delt på spillene. Er en del for smal til ikonet, står navnet når du peker på den.
+function mmDelt(L,mest){
+  const sum=add(L.map(x=>x[1])),T=L.map(([n,m])=>`${n===SKJULTNAVN?n:vis(n)}, ${dur(m)}`);
+  return`<span class="mmbak"><span role="img" aria-label="${esc(T.join('; '))}" style="width:${Math.min(100,sum/mest*100)}%">${L.map(([n,m],i)=>`<i data-tip="${esc(T[i])}" style="flex:${Math.round(m)} 1 0;${n===SKJULTNAVN?'':`background:${spillfarge(n)}`}">${n===SKJULTNAVN?skjultIko():ico(n)}</i>`).join('')}</span></span>`;
+}
 // Én milepæl: nivåene på en strek, og alle gangene med den nyeste først.
 function mmEn(x){
   const n=x.treff.length,l=mmNivaa(n),neste=MMTRAPP[l],V=[...x.treff].map((t,i)=>[...t,MMTRAPP.includes(i+1),i]).reverse(),mest=Math.max(1,...x.treff.map(t=>t[2])),maal=MMTRAPP.slice(Math.max(0,l-3),l+1),m1=maal.at(-1),tid=['uke','dag','mnd','okt','natt'].includes(x.id),
-    tekst=t=>x.id==='uke'?`${kvDag(t[3])} to ${kvDag(pluss(t[3],6))}`:x.id==='mnd'?mNavn(t[3],true):jDag(t[0]),sg=x.id==='sang',tall=t=>tid?dur(t[2]):sg?fl(t[2],'play'):x.id==='igjen'?`${fl(t[2],'day')} away`:'',vist=V.slice(0,mmAlle?1e4:40);
+    tekst=t=>x.id==='uke'?`${kvDag(t[3])} to ${kvDag(pluss(t[3],6))}`:x.id==='mnd'?mNavn(t[3],true):jDag(t[0]),sg=x.id==='sang',tall=t=>tid?dur(t[2]):sg?fl(t[2],'play'):x.id==='igjen'?`${fl(t[2],'day')} away`:'',vist=V.slice(0,mmAlle?1e4:40),skj=skjulteNavn(),delt=['uke','dag','mnd','tre','jul'].includes(x.id),Bak=new Map(delt?vist.map(t=>[t,mmBak(x,t,skj)]):[]),lengst=Math.max(1,mest,...[...Bak.values()].map(L=>add(L.map(q=>q[1]))));
   return[x.navn,x.tekst,'<a class="bt" href="#milepaeler">All milestones</a>',`<section class="mme">${mmMerke(x,l)}<div><h2>Level ${l}</h2><p class="m">${mmGanger(n)}, the first ${until(x.treff[0][0])>=-1?'':'on '}${mmNaar(x.treff[0][0])}</p><div class="mmst" role="img" aria-label="${n} of ${m1}"><u style="width:${Math.min(100,n/m1*100)}%"></u>${maal.map((t,i)=>`<i class="${n>=t?'ja':''}" style="left:${t/m1*100}%"></i>${i&&(t-maal[i-1])/m1<.09&&i<maal.length-1?'':`<span class="m" style="left:${t/m1*100}%">${t}</span>`}`).join('')}</div></div>${neste?`<div class="mmnl"><b>${nf(neste-n)} more to level ${l+1}</b><span class="m">Level ${l+1} is ${nf(neste)} times</span></div>`:''}</section>
-  <section>${hdr('Every time','')}<div class="mmo">${vist.map(t=>`<button data-do="ukokt" data-id="${t[0]}">${sg?omsl(t[3].x.a,t[3].x.al||t[3].x.t,'app'):t[1]?ico(t[1]):`<i class="mmi">${ic(x.ikon)}</i>`}<span><b class="el">${sg?esc(t[3].x.t):t[1]?esc(vis(t[1])):tekst(t)}</b>${sg||t[1]?`<span class="m">${tekst(t)}</span>`:''}</span>${tid?bar(t[2]/mest*100):'<span></span>'}<b>${tall(t)}</b><span class="mmp">${t.at(-2)?`<i title="This one gave a new level" role="img" aria-label="New level">${ic('arrow-up')}</i>`:''}</span></button>`).join('')}</div>${V.length>vist.length?`<button class="bt" data-do="mmalle">Show all ${nf(V.length)}</button>`:''}</section>`];
+  <section>${hdr('Every time','')}<div class="mmo ${delt?'mmod':''}">${vist.map(t=>`<button data-do="ukokt" data-id="${t[0]}">${sg?omsl(t[3].x.a,t[3].x.al||t[3].x.t,'app'):t[1]?ico(t[1]):Bak.get(t)?.length?Bak.get(t)[0][0]===SKJULTNAVN?skjultIko():ico(Bak.get(t)[0][0]):`<i class="mmi">${ic(x.ikon)}</i>`}<span><b class="el">${sg?esc(t[3].x.t):t[1]?esc(vis(t[1])):tekst(t)}</b>${sg||t[1]?`<span class="m">${tekst(t)}</span>`:''}</span>${Bak.get(t)?.length?mmDelt(Bak.get(t),lengst):tid?bar(t[2]/mest*100):'<span></span>'}<b>${tall(t)}</b><span class="mmp">${t.at(-2)?`<i title="This one gave a new level" role="img" aria-label="New level">${ic('arrow-up')}</i>`:''}</span></button>`).join('')}</div>${V.length>vist.length?`<button class="bt" data-do="mmalle">Show all ${nf(V.length)}</button>`:''}</section>`];
 }
 let mmAlle=false;addEventListener('hashchange',()=>{mmAlle=false});
 const MMDO={mmapne:k=>{location.hash='milepaeler/'+k},mmalle:()=>{mmAlle=true;draw()}};

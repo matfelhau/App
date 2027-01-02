@@ -2,7 +2,9 @@
    fra er mandagen i siste aktive uke, igjen er livet ved inngangen til den uka.
    Treffene denne uka regnes ut på nytt. En seier står når den først er vunnet, og livet går aldri opp:
    naa er livet ved forrige regning, og gitt er skaden som ble borte da et spill eller en økt ble slettet, skjult eller fikk en annen type.
-   Kommer den tilbake, går gitt ned igjen, så den samme skaden ikke teller to ganger. */
+   Kommer den tilbake, går gitt ned igjen, så den samme skaden ikke teller to ganger.
+   Er bossen slått, kommer den neste med en gang. Da er start tidspunktet for det siste slaget, og bare det du gjør etterpå, treffer den nye.
+   dager er dagene før uka i fra. Begynte kampen midt i en uke, regnes de fra start. */
 const BOSSER=[['lag','Lag'],['bug','The Bug'],['queue','The Queue'],['loop','The Loop'],['patch','The Patch'],['heat','Overheat'],
   ['idle','The Idle One'],['cool','Cooldown'],['static','Static'],['spam','Pop-up'],['grind','The Grind'],['black','Blackout']];
 const BOSSSV=['kode','musikk','favoritt','ny','kveld'];
@@ -12,8 +14,8 @@ function renskBoss(s){
   const b=s.boss,id=n=>BOSSER.some(x=>x[0]===n),uke=u=>typeof u==='string'&&/^\d{4}-\d\d-\d\d$/.test(u)&&mandag(+from(u))===u;
   const sett=new Set,hist=[];
   for(const x of Array.isArray(b?.hist)?b.hist:[]){
-    if(!id(x?.id)||!uke(x.u)||sett.has(x.u)||!Number.isSafeInteger(x.dager)||x.dager<1||x.slag!==null&&(!Array.isArray(x.slag)||!bossNavn(x.slag[0])||!Number.isFinite(x.slag[1])))continue;
-    sett.add(x.u);hist.push({id:x.id,u:x.u,dager:x.dager,slag:x.slag?.slice(0,2)??null,sjelden:x.sjelden===true});
+    if(!id(x?.id)||!uke(x.u)||sett.has(x.u+x.id)||!Number.isSafeInteger(x.dager)||x.dager<1||x.slag!==null&&(!Array.isArray(x.slag)||!bossNavn(x.slag[0])||!Number.isFinite(x.slag[1])))continue;
+    sett.add(x.u+x.id);hist.push({id:x.id,u:x.u,dager:x.dager,slag:x.slag?.slice(0,2)??null,sjelden:x.sjelden===true});
   }
   hist.sort((a,b)=>a.u.localeCompare(b.u));
   if(!id(b?.id)||!uke(b.fra)||!Number.isFinite(b.liv)||b.liv<240||!Number.isFinite(b.igjen)||b.igjen<=0||b.igjen>b.liv){
@@ -21,6 +23,7 @@ function renskBoss(s){
   }
   b.hist=hist;b.nr=Number.isSafeInteger(b.nr)&&b.nr>0?b.nr:hist.length+1;b.valgt=b.valgt===true;
   b.fro=Number.isSafeInteger(b.fro)?b.fro:1;b.dager=Number.isSafeInteger(b.dager)&&b.dager>=0?b.dager:0;
+  if(!(Number.isFinite(b.start)&&mandag(b.start)===b.fra))delete b.start;
   for(const k of['naa','gitt'])if(!(Number.isFinite(b[k])&&b[k]>=0))delete b[k];
   b.sv=[0,1].map(i=>BOSSSV.includes(b.sv?.[i])?b.sv[i]:'');b.lag=bossLag(b.lag);b.topp=bossLag(b.topp);
   b.bytter=(Array.isArray(b.bytter)?b.bytter:[]).filter(x=>Number.isFinite(x?.t)&&mandag(x.t)===b.fra&&Array.isArray(x.lag))
@@ -165,12 +168,15 @@ function bossKamp(b,L){
 }
 // Frøet følger uka. Omstart eller ny beregning gir ikke et nytt kast på kortet.
 const bossFro=f=>(Math.imul(f,1664525)+1013904223)>>>0;
+// Hele dager fra kampen begynte til mandagen i fra. Negativt når den begynte senere i den uka.
+const bossDager=b=>b.start?-((new Date(b.start).getDay()+6)%7):b.dager;
 function bossSeier(b,slag){
-  const hist=b.hist.filter(x=>x.u!==b.fra),sjelden=bossFro(b.fro)%5===0||hist.length>=4&&!hist.slice(-4).some(x=>x.sjelden);
+  const hist=b.hist,sjelden=bossFro(b.fro)%5===0||hist.length>=4&&!hist.slice(-4).some(x=>x.sjelden);
   let dager=1;while(dager<7&&+from(pluss(b.fra,dager))<slag[1])dager++;
-  return{id:b.id,u:b.fra,dager:b.dager+dager,slag,sjelden};
+  return{id:b.id,u:b.fra,dager:Math.max(1,bossDager(b)+dager),slag,sjelden};
 }
 // Spilltiden fram til forrige regning. Er den større nå enn da, er noe slettet kommet tilbake.
+const bossEtter=(L,ms)=>{const t=ms/1000;return L.filter(x=>x.e>t).map(x=>x.s<t?{...x,s:t}:x)};
 const bossFram=(L,t)=>L.filter(x=>x.s<t).map(x=>x.e>t?{...x,e:t}:x),bossSpilt=L=>L.reduce((s,x)=>x.type==='spill'?s+x.e-x.s:s,0);
 // sist er forrige regning i samme lagring. Etter en omstart finnes den ikke, og da står tallene som er lagret.
 function bossRegn(naa,sist=null,skjult=''){
@@ -185,48 +191,65 @@ function bossRegn(naa,sist=null,skjult=''){
   for(const k of Object.keys(store.days))if(k<=idag)uker.add(mandag(+from(k)));
   const alle=[...uker].sort(),X=maAktive(store.sess.filter(x=>synlig(x.n))),cache=new Map;
   const uke=k=>{if(!cache.has(k))cache.set(k,bossUke(k,X,skj,naa));return cache.get(k)};
+  // Det du vanligvis har gjort de siste fire aktive ukene, og det som avgjør svakhetene. fraT er tiden inne i uka.
+  const vanlig=(k,fraT=0)=>{
+    const norm=[],siste=[],grense=pluss(k,-28);
+    for(let i=alle.indexOf(k)-1;i>=0&&(norm.length<4||alle[i]>=grense);i--){
+      const U=uke(alle[i]),T=bossTall(U.L);if(U.pc>=60&&norm.length<4)norm.unshift(fraT?bossTall(bossEtter(U.L,+from(alle[i])+fraT)).sum:T.sum);
+      if(U.u>=grense)siste.push(T);
+    }
+    const spill=new Map,neste=pluss(k,7);
+    for(const[d,x]of Object.entries(store.days))if(d<=idag&&d<neste)for(const[n,m]of Object.entries(x.a||{}))
+      if(m>0&&synlig(n))spill.set(n,(spill.get(n)||0)+m);
+    return{norm,siste,topp:[...spill].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
+  };
+  // Den neste bossen, fra det siste slaget. Livet følger det du pleier å gjøre i den delen av uka som er igjen.
+  const nesteBoss=(b,t,hist)=>{
+    t=Math.min(t,+from(pluss(b.fra,7))-1);
+    const{norm,siste,topp}=vanlig(b.fra,t-from(b.fra)),nr=b.nr+1,fro=bossFro(b.fro),igjen=(+from(pluss(b.fra,7))-t)/6048e5;
+    const liv=norm.length?Math.max(240,Math.round(norm.reduce((a,b)=>a+b,0)/norm.length)):Math.max(240,Math.round(600*igjen)),sist=b.bytter.filter(x=>x.t<=t).at(-1);
+    return{nr,id:BOSSER[(nr-1)%BOSSER.length][0],fro,liv,igjen:liv,fra:b.fra,start:t,sv:bossSvak(siste,topp,b.sv[1],fro),
+      lag:b.valgt?bossLag([...(sist?.lag||b.lag).filter(synlig),...topp]):topp,valgt:b.valgt,topp,bytter:b.bytter.filter(x=>x.t>t),dager:0,hist};
+  };
   let svar=null,lagres=b;
   for(const k of alle){
     if(k<fra||k>u)continue;
     const D=uke(k);if(D.pc<60&&k!==b?.fra)continue;
     if(k!==b?.fra){
-      const norm=[],siste=[],grense=pluss(k,-28),neste=pluss(k,7);
-      for(let i=alle.indexOf(k)-1;i>=0&&(norm.length<4||alle[i]>=grense);i--){
-        const U=uke(alle[i]),T=bossTall(U.L);if(U.pc>=60&&norm.length<4)norm.unshift(T.sum);
-        if(U.u>=grense)siste.push(T);
-      }
-      const spill=new Map;
-      for(const[d,x]of Object.entries(store.days))if(d<=idag&&d<neste)for(const[n,m]of Object.entries(x.a||{}))
-        if(m>0&&synlig(n))spill.set(n,(spill.get(n)||0)+m);
-      const topp=[...spill].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+      const{norm,siste,topp}=vanlig(k);
       const ny=!b?.id||!b.igjen,nr=ny?(b?.nr??b?.hist.length??0)+1:b.nr,fro=bossFro(b?.fro??naa);
       const liv=ny?bossLiv(norm,b?.liv):b.liv,lag=b?.bytter?.at(-1)?.lag||b?.lag,valgt=!!b?.valgt;
       const sv=bossSvak(siste,topp,b?.sv?.[b.igjen>b.liv/2?0:1],fro);
       b={nr,id:ny?BOSSER[(nr-1)%BOSSER.length][0]:b.id,fro,liv,igjen:ny?liv:b.igjen,fra:k,sv:!ny&&b.igjen<=liv/2?[sv[1],sv[0]]:sv,
-        lag:valgt?bossLag([...lag.filter(synlig),...topp]):topp,valgt,topp,bytter:[],dager:ny?0:b.dager+7,hist:b?.hist||[]};
+        lag:valgt?bossLag([...lag.filter(synlig),...topp]):topp,valgt,topp,bytter:[],dager:ny?0:bossDager(b)+7,hist:b?.hist||[]};
     }
-    if(!b.valgt&&b.lag.length<3){
-      const neste=bossLag([...b.lag,...[...bossTall(D.L).G].sort((a,b)=>b[1]-a[1]).map(x=>x[0])]);
-      if(neste.length>b.lag.length)b={...b,lag:neste};
+    // En seier fra før den neste bossen kom med en gang.
+    const vant=b.naa===0&&b.hist.find(x=>x.u===k&&x.id===b.id);
+    if(vant)b=nesteBoss(b,vant.slag?.[1]??naa,b.hist);
+    let r,L;
+    for(;;){
+      L=b.start?bossEtter(D.L,b.start):D.L;
+      if(!b.valgt&&b.lag.length<3){
+        const neste=bossLag([...b.lag,...[...bossTall(L).G].sort((a,b)=>b[1]-a[1]).map(x=>x[0])]);
+        if(neste.length>b.lag.length)b={...b,lag:neste};
+      }
+      const kamp=(M=L)=>bossKamp({...b,igjen:Math.max(.01,b.igjen-(b.gitt||0))},M);r=kamp();
+      // Flere runder, for svakheten byttes ved halvt liv.
+      const jevn=M=>{for(let i=0;i<4;i++)b={...b,gitt:Math.max(0,Math.round(((b.gitt||0)+kamp(M).igjen-b.naa)*100)/100)};r=kamp()};
+      if(b.naa>0&&r.igjen>b.naa+.01)jevn(L);
+      // Bare skaden fra før forrige regning kan være kommet tilbake. Det du har gjort siden, teller som vanlig.
+      else if(b.naa>0&&b.gitt>0&&sist?.u===k&&sist.nr===b.nr){
+        const F=bossFram(L,sist.t/1000);if((sist.skjult!==skjult||bossSpilt(F)>sist.spilt+1)&&kamp(F).igjen<b.naa-.01)jevn(F);
+      }
+      if(b.naa>0&&r.igjen>b.naa)r.igjen=b.naa;
+      if(r.igjen||!r.slag)break;
+      b=nesteBoss(b,r.slag[1],[...b.hist,bossSeier(b,r.slag)]);
     }
-    const kamp=(L=D.L)=>bossKamp({...b,igjen:Math.max(.01,b.igjen-(b.gitt||0))},L);let r=kamp();
-    // Flere runder, for svakheten byttes ved halvt liv.
-    const jevn=L=>{for(let i=0;i<4;i++)b={...b,gitt:Math.max(0,Math.round(((b.gitt||0)+kamp(L).igjen-b.naa)*100)/100)};r=kamp()};
-    if(b.naa>0&&r.igjen>b.naa+.01)jevn(D.L);
-    // Bare skaden fra før forrige regning kan være kommet tilbake. Det du har gjort siden, teller som vanlig.
-    else if(b.naa>0&&b.gitt>0&&sist?.u===k){
-      const F=bossFram(D.L,sist.t/1000);if((sist.skjult!==skjult||bossSpilt(F)>sist.spilt+1)&&kamp(F).igjen<b.naa-.01)jevn(F);
-    }
-    if(b.naa>0&&r.igjen>b.naa)r.igjen=b.naa;
-    const hist=b.hist.filter(x=>x.u!==k);
-    const vunnet=b.hist.find(x=>x.u===k);
-    if(vunnet){r.igjen=0;r.slag=vunnet.slag;hist.push(vunnet)}
-    else if(!r.igjen&&r.slag)hist.push(bossSeier(b,r.slag));
     // Ingen aktiv uke etter denne? Behold utgangspunktet, så samme skade ikke trekkes fra igjen.
-    lagres=b={...b,hist,naa:r.igjen&&Math.ceil(r.igjen*100-1e-6)/100};
-    if(k!==u){b={...b,igjen:r.igjen?Math.max(.01,Math.round(r.igjen*100)/100):0};continue}
+    lagres=b={...b,naa:Math.ceil(r.igjen*100-1e-6)/100};
+    if(k!==u){b={...b,igjen:Math.max(.01,Math.round(r.igjen*100)/100)};continue}
     const lag=(b.bytter.at(-1)?.lag||b.lag).filter(synlig);
-    svar={...r,spilt:bossSpilt(D.L),id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Hidden game',x.slag[1]]}:x)};
+    svar={...r,nr:b.nr,start:b.start,dager:bossDager(b),spilt:bossSpilt(L),id:b.id,liv:b.liv,sv:b.sv[r.igjen>b.liv/2?0:1],lag,hist:b.hist.map(x=>x.slag&&skj.has(likt(x.slag[0]))?{...x,slag:['Hidden game',x.slag[1]]}:x)};
   }
   if(lagres&&JSON.stringify(store.boss)!==JSON.stringify(lagres)){store.boss=lagres;dirty=true}
   return svar;
@@ -242,7 +265,7 @@ function bossSjekk(naa=Date.now()){
   }
   const skjult=bossSkjult();
   if(bossSist?.s===store&&!bossSist.pause&&bossSist.skjult===skjult&&naa>=bossSist.t&&naa-bossSist.t<3e5&&mandag(naa)===bossSist.u)return bossSist.r;
-  const r=bossRegn(naa,bossSist?.s===store?bossSist:null,skjult);bossSist={s:store,skjult,t:naa,u:mandag(naa),r,spilt:r?.spilt||0};return r;
+  const r=bossRegn(naa,bossSist?.s===store?bossSist:null,skjult);bossSist={s:store,skjult,t:naa,u:mandag(naa),r,nr:r?.nr,spilt:r?.spilt||0};return r;
 }
 function bossBytt(lag,naa=Date.now()){
   if(playing())return false;
