@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:44:46Z",
+ "updated": "2027-01-02T11:52:49Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Getting 0.217.0 ready",
-   "updated": "2027-01-02T11:17:41Z",
+   "status": "waiting",
+   "doing": "0.216.0 is out. 0.217.0 is packed and waiting for its Windows tests",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Rehearsing a newer engine for MAYA",
+   "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Getting 0.217.0 ready",
+     "2027-01-02T11:17:41Z"
+    ],
     [
      "idle",
      "0.216.0 is out",
@@ -53,11 +60,6 @@
      "idle",
      "0.215.0 is out",
      "2027-01-02T06:53:51Z"
-    ],
-    [
-     "waiting",
-     "0.215.0 is approved and goes out this afternoon",
-     "2027-01-02T06:51:40Z"
     ]
    ]
   },
@@ -65,11 +67,16 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Fixing what broke when the last ideas were joined together",
-   "updated": "2027-01-02T10:52:44Z",
-   "next": "A new round on Windows",
-   "version": "0.218.0",
+   "doing": "Making Compare name the leader once, and The evening fit narrow windows",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "A full round on Windows",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Fixing what broke when the last ideas were joined together",
+     "2027-01-02T10:52:44Z"
+    ],
     [
      "working",
      "Joining short sessions, and looking over the new Your week",
@@ -114,11 +121,6 @@
      "working",
      "Checking that the tests catch mistakes, and removing code nobody uses",
      "2027-01-02T02:13:32Z"
-    ],
-    [
-     "working",
-     "Checking odd clocks and making averages match on Stats and Time and stats",
-     "2027-01-02T01:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -248,9 +250,15 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Looking for what slows down every page",
-   "updated": "2027-01-02T10:16:43Z",
+   "doing": "Testing simpler style rules that make every page draw faster",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "AI, Torn and Codes with a lot in them",
    "log": [
+    [
+     "working",
+     "Looking for what slows down every page",
+     "2027-01-02T10:16:43Z"
+    ],
     [
      "waiting",
      "Speed check of the next version is finished",
@@ -295,11 +303,6 @@
      "working",
      "Testing web lookups against the real sources",
      "2027-01-02T08:08:54Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the next research answers to check",
-     "2027-01-02T08:08:41Z"
     ]
    ]
   },
@@ -366,11 +369,16 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Joining the new World and Build all with the newest version",
-   "updated": "2027-01-02T10:52:44Z",
-   "next": "Checking the Windows tests",
+   "doing": "Running the new World, with your last session on Arcade, on Windows",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Linking an issue to the chat that fixes it",
    "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Joining the new World and Build all with the newest version",
+     "2027-01-02T10:52:44Z"
+    ],
     [
      "working",
      "New world in kilometres and Build all are with the testers",
@@ -415,11 +423,6 @@
      "working",
      "Checking the new Team page and merging it",
      "2027-01-02T03:05:41Z"
-    ],
-    [
-     "working",
-     "Building the new Team page with helpers inside each team",
-     "2027-01-01T23:51:37Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -428,10 +431,16 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Gacha inventory and pull history are being tested",
-   "updated": "2027-01-02T11:36:49Z",
+   "status": "working",
+   "doing": "Making search in Library faster with a thousand games",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Keyboard and screen reader on every page",
    "log": [
+    [
+     "waiting",
+     "Gacha inventory and pull history are being tested",
+     "2027-01-02T11:36:49Z"
+    ],
     [
      "working",
      "Building two Gacha features for the next release",
@@ -476,11 +485,6 @@
      "working",
      "Starting the third round for games, Gacha and search",
      "2027-01-02T06:34:21Z"
-    ],
-    [
-     "working",
-     "Testing a mature mark and filter for Library",
-     "2027-01-02T06:08:45Z"
     ]
    ]
   },
@@ -488,9 +492,16 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "0.218.0 parts approved by Test, Windows runs still going",
-   "updated": "2027-01-02T11:23:13Z",
+   "doing": "A fix for getting clips back from the cloud is being tried on Windows",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "New names in Zenless",
+   "version": "0.218.0",
    "log": [
+    [
+     "waiting",
+     "0.218.0 parts approved by Test, Windows runs still going",
+     "2027-01-02T11:23:13Z"
+    ],
     [
      "working",
      "Merged with 0.217 and the tighter Clips view, sent to Test",
@@ -535,11 +546,6 @@
      "working",
      "Testing the clean-up of recordings that are already read",
      "2027-01-02T08:51:38Z"
-    ],
-    [
-     "working",
-     "Building Moments in Clips: every fight and pull in one place",
-     "2027-01-02T08:28:17Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -547,11 +553,17 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Last tests of AI work in the cloud",
-   "updated": "2027-01-02T10:52:44Z",
-   "next": "Handing it over for testing",
+   "status": "waiting",
+   "doing": "AI work in the cloud is built, and its code is being read",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Testing it with the rest",
+   "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Last tests of AI work in the cloud",
+     "2027-01-02T10:52:44Z"
+    ],
     [
      "working",
      "Fixing three things in sharing a big task between AIs",
@@ -596,11 +608,6 @@
      "waiting",
      "Seven new AI and Torn features are with Test",
      "2027-01-02T04:27:21Z"
-    ],
-    [
-     "working",
-     "Building seven chosen ideas for the AI page and Torn",
-     "2027-01-02T03:23:54Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -609,11 +616,16 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Putting 0.218.0 together from all the teams, three tests left",
-   "updated": "2027-01-02T10:52:45Z",
+   "doing": "Putting 0.218.0 together, two tests left of 582",
+   "updated": "2027-01-02T11:52:45Z",
    "next": "Reading the code for AI work in the cloud",
    "version": "0.218.0",
    "log": [
+    [
+     "working",
+     "Putting 0.218.0 together from all the teams, three tests left",
+     "2027-01-02T10:52:45Z"
+    ],
     [
      "waiting",
      "Checked the longer day on Overview and how trips pause your streak",
@@ -658,11 +670,6 @@
      "waiting",
      "Read the picture cover and the bell answers, both are approved",
      "2027-01-02T07:04:49Z"
-    ],
-    [
-     "waiting",
-     "Nine reports from Codex are out in 0.215.0, tested again and closed",
-     "2027-01-02T06:56:18Z"
     ]
    ]
   },
@@ -670,9 +677,16 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Checking the calmer pages on Windows",
-   "updated": "2027-01-02T11:31:01Z",
+   "doing": "Keeping Music open for eight hours to see that nothing grows",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Music, Gacha and Events in three widths",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Checking the calmer pages on Windows",
+     "2027-01-02T11:31:01Z"
+    ],
     [
      "working",
      "Finishing a calmer Music page, and music that keeps playing",
@@ -717,21 +731,23 @@
      "working",
      "Building the next round of music improvements",
      "2027-01-02T05:02:59Z"
-    ],
-    [
-     "working",
-     "Adding the last twelve months to Achievements",
-     "2027-01-02T04:40:04Z"
     ]
    ]
   },
   {
    "id": "animation",
    "name": "Animation",
-   "status": "working",
-   "doing": "Spending adds purchases that are read for certain",
-   "updated": "2027-01-02T11:25:09Z",
+   "status": "waiting",
+   "doing": "Purchases read for certain, and the card you win in Boss, are with Test",
+   "updated": "2027-01-02T11:52:45Z",
+   "next": "Calm on every page",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Spending adds purchases that are read for certain",
+     "2027-01-02T11:25:09Z"
+    ],
     [
      "working",
      "Testing PC time, Month and Daily run on Windows",
@@ -776,11 +792,6 @@
      "working",
      "Measuring all 34 approved motions in the real app on Windows",
      "2027-01-02T06:51:41Z"
-    ],
-    [
-     "working",
-     "Testing the approved motions together, and building sixteen more",
-     "2027-01-02T05:52:18Z"
     ]
    ],
    "helped": "2027-01-02T11:25:09Z"
