@@ -5,7 +5,7 @@ for(const ny of [false,true])for(const blandet of [false,true])for(const samme o
   const før={days:{},sanger:[['Før','A',180,'','Spotify']],sess:[{n:'Spill',s,e:s+120000,m:2,mu:[0,s/1000]}]};
   if(blandet){før.sanger.push(['Før','A',180,'','TIDAL']);før.sess[0].mu.push(1,s/1000+60)}
   const store=structuredClone(før),h={store,cur:{n:'Spill'},playing:()=>true,pauset:false,catOf:()=>'',HIDE:'skjul',sjNokkel:String};
-  const f=new Function(...Object.keys(h),'let dirty=false;const setInterval=()=>0;'+les('lagrealt')+les('lytt')+M.slice(0,M.indexOf('/* ----------'))+
+  const f=new Function(...Object.keys(h),'let dirty=false;const setInterval=()=>0,endrUtenMus=()=>{};'+les('lagrealt')+les('lytt')+M.slice(0,M.indexOf('/* ----------'))+
     I.slice(I.indexOf('function tilMed('),I.indexOf('const heleEl='))+';return {musSlett,moSett,medNytt,renskMusokt}')(...Object.values(h));
   f.musSlett(store,['Spotify']);const etter=structuredClone(store);
   a.deepEqual(f.medNytt(før,etter,store),før);
