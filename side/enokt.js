@@ -2,7 +2,7 @@
 // eoMot er økta du sammenligner med: '' (ingen), 'før', 'lengst' eller id-en til en annen. eoRad er 'siste' eller 'mnd', og eoDagen dagen der alt annet på PC-en er foldet ut.
 let eoMot='',eoRad='siste',eoDagen='';
 const eoAdr=x=>`okt/${x.s}/${encodeURIComponent(x.n)}`,eoGaa=x=>{if(x)location.hash=eoAdr(x)};
-function eoHer(){const[,s,...R]=location.hash.slice(1).split('/');let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return store.sess.findLast(x=>x.s===+s&&x.n===n&&catOf(n)==='Spill')}
+function eoHer(){const[,s,...R]=location.hash.slice(1).split('/');let n='';try{n=decodeURIComponent(R.join('/'))}catch{}return catOf(n)==='Spill'?osmFinn(+s,n):undefined}
 const eoDagNavn=x=>fmt(x.s,{weekday:'long',day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}),eoKl=x=>`${klok(x.s)}–${pagar(x)?'now':klokE(x)}`;
 /* ---------- Det som hører til økta ---------- */
 // Prestasjonene følger klokkeslettet sitt. De sorteres én gang per henting.
@@ -64,24 +64,14 @@ function eoSammen(x,t){
 }
 /* ---------- Del en økt i to ---------- */
 // Dagene er de samme etterpå, for ingen minutter flyttes. d:1 på den siste delen sier at den er delt for hånd.
-const eoNabo=x=>{const L=store.sess.filter(y=>y.n===x.n);return x.d&&L.findLast(y=>y!==x&&Math.abs(y.e-x.s)<1e3)||L.find(y=>y.d&&y!==x&&Math.abs(x.e-y.s)<1e3)||null};
-const eoDeler=(x,t)=>{const a=x.m*aktiv(x,x.s,t)/Math.max(1,aktiv(x,x.s,x.e));return[a,x.m-a]};
+const eoNabo=x=>{const L=store.sess.filter(y=>y.n===x.n),i=L.indexOf(x),naer=(a,b)=>b?.d&&a&&b.s-a.e<=36e5&&!osmHvorfor([a,b]);return naer(L[i-1],x)?L[i-1]:naer(x,L[i+1])?L[i+1]:null};
+const eoDeler=(x,t)=>{const a=delAv(x,x.s,t);return[a,x.m-a]};
 function eoDelOkt(x,t){
-  if(!store.sess.includes(x)||pagar(x))return;const[a,b]=eoDeler(x,t);if(a<1||b<1)return say('Each part must be at least one minute.');const e=x.e,m=x.m,q=b/m,B=Array.isArray(x.b)?x.b:null,ny={n:x.n,s:t,e,m:b,d:1};
-  if(B){ny.b=B.filter(p=>p[1]>t).map(([p,r])=>[Math.max(p,t),r]);x.b=B.filter(p=>p[0]<t).map(([p,r])=>[p,Math.min(r,t)])}if(x.k)ny.k=x.k;if(x.mu){const P=moRaa(x);ny.mu=P.filter(p=>p[1]*1e3>=t).flat();x.mu=P.filter(p=>p[1]*1e3<t).flat();for(const y of[x,ny])if(!y.mu.length)delete y.mu}if(x.ap){ny.ap={};for(const n in x.ap){ny.ap[n]=x.ap[n]*q;x.ap[n]-=ny.ap[n]}}
-  x.e=t;x.m=a;store.sess.push(ny);store.sess.sort((p,r)=>p.s-r.s);undone=()=>{const l=page==='okt'&&eoHer()===ny;eoSlaaSammen(ny,true);if(l)eoGaa(x)};save();draw();say(`Split into ${dur(a)} and ${dur(b)}.`,true);
+  if(!store.sess.includes(x)||pagar(x))return;const[a,b]=eoDeler(x,t);if(a<1||b<1)return say('Each part must be at least one minute.');
+  osmGjor([x],osmDelVed(x,t),`Split into ${dur(a)} and ${dur(b)}.`);
 }
-function eoSlaaSammen(x,stille){
-  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x],fra=structuredClone(a);store.sess.splice(store.sess.indexOf(b),1);a.e=Math.max(a.e,b.e);a.m+=b.m;if(Array.isArray(a.b)||Array.isArray(b.b))a.b=[...(a.b||[]),...(b.b||[])].reduce((L,p)=>{const s=L.at(-1);if(s&&p[0]-s[1]<1)s[1]=p[1];else L.push([...p]);return L},[]);if(!a.k&&b.k)a.k=b.k;if(b.mu)a.mu=[...(a.mu||[]),...b.mu];
-  if(b.ap)for(const n in b.ap)(a.ap||={})[n]=(a.ap[n]||0)+b.ap[n];if(stille)return;const til=structuredClone(a);undone=()=>eoSkill(a,b,fra,til);save();if(page==='okt'&&!eoHer())eoGaa(a);else draw();say('The two parts are one session again.',true);
-}
-// Undo etter at to deler ble én: begge blir slik de var. Er spillet spilt videre imens, hører det til den siste delen.
-function eoSkill(a,b,fra,til){
-  if(!store.sess.includes(a))return;const nyM=a.m-til.m,nyB=(a.b||[]).slice((til.b||[]).length),nyMu=(a.mu||[]).slice((til.mu||[]).length);
-  if(nyM>1e-9||a.e>til.e){b.e=Math.max(b.e,a.e);b.m+=nyM;if(nyB.length)b.b=[...(b.b||[]),...nyB]}if(nyMu.length)b.mu=[...(b.mu||[]),...nyMu];
-  for(const n in a.ap||{}){const d=a.ap[n]-(til.ap?.[n]||0);if(d>1e-9)(b.ap||={})[n]=(b.ap[n]||0)+d}
-  for(const k of['e','m','b','mu','ap','k'])if(fra[k]===undefined)delete a[k];else a[k]=fra[k];
-  store.sess.push(b);store.sess.sort((p,r)=>p.s-r.s);
+function eoSlaaSammen(x){
+  const y=eoNabo(x);if(!y)return;const[a,b]=x.s<y.s?[x,y]:[y,x];osmGjor([a,b],[osmInn(structuredClone(a),b,1,b.s-a.e>=1e3)],'The two parts are one session again.');
 }
 // Merket begynner der du kom tilbake etter den lengste pausen. Uten en pause som deler økta i to, står det midt i. Svaret er minutter fra starten.
 function eoDelStart(x,T){

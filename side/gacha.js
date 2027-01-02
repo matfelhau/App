@@ -67,7 +67,7 @@ function gqPauseSett(n,på){if(!!gqPause(n)===på||!gqEndre(n,x=>{if(på)x.ps=ke
 /* Alt som gjenstår, for den som viser det andre steder (Next): én rad per spill du har åpnet de siste 14 dagene.
    {n, dag: {ferdig, slutt}, uke: {ferdig, slutt} eller null, energi: {navn, naa, tak, full, sikker} eller null, spilt: minutter siden ny dag}. Hak av med gqHak(n,'d') eller gqHak(n,'u'). */
 const gqOppgaver=()=>gqSpill().filter(n=>!gqPause(n)&&Date.now()-gqSist(n)<14*GQDAG).map(n=>{const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),e=gqEnergi(n,x,I),ny=gqNyDag(I.nt),fra=ny-GQDAG;
-  return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,ca:e.ca,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>Math.min(s.m,(s.e-Math.max(s.s,fra))/6e4)))}});
+  return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,ca:e.ca,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>delAv(s,fra,1/0)))}});
 // Et pass uten kjent fart er nytt, og da vet ingen om det rekkes før den siste dagen.
 const gqPassSen=(p,t=passTall(p))=>!t.klarer&&(t.fart!==null||!until(p.slutt)),gqSnart=e=>!e.gammel&&e.full-Date.now()<144e5;
 // Haster, i denne rekkefølgen: energien er full innen fire timer, passet rekkes ikke, noe slutter innen tre dager. Gir [hvor mye, når]. Dailies alene haster ikke, ellers hastet alle hver morgen.

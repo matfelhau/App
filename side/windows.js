@@ -33,9 +33,9 @@ function pauseBeskjed(){
 // Tar bort alt som er målt på et spill siden et tidspunkt. før er økten som var der fra før: ble den fortsatt, er det bare det nye som tas bort.
 function fjernTid(n,s,før){
   for(const x of store.sess.filter(x=>x.n===n&&x.e>s)){
-    if(før&&x.s===før.s){const m=Math.max(0,x.m-før.m);trekk(n,Math.max(før.e,s-12e3),x.e,m,x.b);x.m=før.m;x.e=før.e;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<før.e);continue}
+    if(før&&x.s===før.s){const m=Math.max(0,x.m-før.m);trekk(n,Math.max(før.e,s-12e3),x.e,m,x.b);x.m=før.m;x.e=før.e;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<før.e);osmKutt(x);continue}
     if(x.s>=s-12e4){trekk(n,x.s,Math.max(x.e,x.s+1),x.m,x.b);store.sess.splice(store.sess.indexOf(x),1);continue}
-    const m=x.m*aktiv(x,s,x.e)/Math.max(1,aktiv(x,x.s,x.e));trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);
+    const m=delAv(x,s,x.e);trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);osmKutt(x);
   }cur=null}
 const startetHer=x=>{sistStartet={id:x.id,t:Date.now()};medStart(x.m||x.n)};
 // 1 er foran, 2 er de ti minuttene etterpå. 3 holder bare motoren igjen.

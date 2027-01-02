@@ -25,7 +25,8 @@ function merkdel(){
 }
 function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn tar merkelappen bort.
   const M=new Map(nye.map(([a,b])=>[a,b.trim().replace(/\s+/g,' ').slice(0,MLANG).trim()])),L=[];for(const b of M.values())if(b&&!L.some(x=>x.toLowerCase()===b.toLowerCase()))L.push(b);
-  const til=b=>L.find(x=>x.toLowerCase()===b.toLowerCase());for(const x of store.sess)if(x.n===n&&x.k!==undefined&&M.has(x.k)){const b=M.get(x.k);if(b!==x.k)smkRettet(x);if(b)x.k=til(b);else delete x.k}
+  const til=b=>L.find(x=>x.toLowerCase()===b.toLowerCase());const nytt=k=>M.get(k)?til(M.get(k)):'';
+  for(const x of store.sess)if(x.n===n){if(x.j)x.j=x.j.map(([s,e,m,k,h])=>[s,e,m,M.has(k)?nytt(k):k,h]);if(x.k!==undefined&&M.has(x.k)){const b=nytt(x.k);if(b!==x.k)smkRettet(x);if(b)x.k=b;else delete x.k}}
   if(L.length)(store.merker||={})[n]=L;else if(store.merker)delete store.merker[n]; // er alle tatt bort, kommer forslagene tilbake
   save();$('dlg').close();draw();
 }

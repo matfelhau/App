@@ -4,7 +4,7 @@
 const AABMIN=20*6e4,AABSLUTT=2*6e4; // Du kommer tilbake og lukker spillet: høyst to minutter etter at det var stille, regnes som slutten.
 function aabMaal(m,nå=Date.now()){
   if(!cur||nettSp(cur.n)||catOf(cur.n)!=='Spill')return;const x=store.sess.findLast(x=>x.n===cur.n&&x.s<=nå);if(!x||Math.abs(nå-x.e)>1e3)return;
-  const vet=Number.isFinite(m.h)&&m.h>=0&&Number.isFinite(m.i)&&m.i>=0,fra=vet?Math.round(Math.max(x.s,nå-Math.min(m.i,m.h)*1e3)):nå;
+  const vet=Number.isFinite(m.h)&&m.h>=0&&Number.isFinite(m.i)&&m.i>=0,fra=vet?Math.round(Math.max(osmSiste(x),nå-Math.min(m.i,m.h)*1e3)):nå;
   if(nå-fra>=AABMIN){x.ro=[Array.isArray(x.ro)&&Math.abs(x.ro[0]-fra)<5e3?x.ro[0]:fra,nå];dirty=true}
   else if(x.ro&&(!vet||!(nå-x.ro[1]<=AABSLUTT))){delete x.ro;dirty=true}
 }

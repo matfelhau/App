@@ -4,7 +4,7 @@
 // Et merke er sikkert når alt av økta som ble tatt opp, er lest ferdig, opptaket dekker minst halve økta, og det ikke ble lest et annet like viktig merke. Et sted må være lest i minst to kamper, for en kamp underveis sier ikke hva økta gikk til.
 const SMKPAUSE=6e4;let smkFerdig=new Map,smkHenter=false,smkSist=0;
 const smkOpptak=x=>{const k=khlSpill(x.n);return(OQL||[]).filter(o=>o.type==='okt'&&o.s<x.e&&o.s+o.l*1e3>x.s&&khlSpill(o.n)===k)};
-const smkDekket=(x,O)=>{let sum=0,til=x.s;for(const o of[...O].sort((a,b)=>a.s-b.s)){const a=Math.max(til,o.s),b=Math.min(x.e,o.s+o.l*1e3);if(b>a){sum+=b-a;til=b}}return sum>=(x.e-x.s)/2};
+const smkDekket=(x,O)=>{let sum=0,til=x.s;for(const o of[...O].sort((a,b)=>a.s-b.s)){const a=Math.max(til,o.s),b=Math.min(x.e,o.s+o.l*1e3);if(b>a){sum+=b-a;til=b}}return sum>=(x.e-x.s-add((x.b||[]).map(([a,b])=>b-a)))/2};
 // Det sikre merket til en økt, eller ''. Merket er det første forslaget etter regelen i oktforslag.js.
 function smkLest(x){
   const T=oforM.T?.get(x);if(!T)return'';const L=[...T].sort((a,b)=>a[1].r-b[1].r||b[1].ant-a[1].ant),[t,q]=L[0];
