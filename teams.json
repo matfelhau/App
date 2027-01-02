@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:12:47Z",
+ "updated": "2027-01-02T02:13:33Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Checking odd clocks and making averages match on Stats and Time and stats",
-   "updated": "2027-01-02T01:51:24Z",
+   "doing": "Checking that the tests catch mistakes, and removing code nobody uses",
+   "updated": "2027-01-02T02:13:32Z",
    "log": [
+    [
+     "working",
+     "Checking odd clocks and making averages match on Stats and Time and stats",
+     "2027-01-02T01:51:24Z"
+    ],
     [
      "working",
      "Even Gacha cards are with Test. Writing ideas for the night list",
@@ -112,11 +117,6 @@
      "working",
      "Improving Overview, Gacha, Sessions, Stats, Spending and Settings",
      "2027-01-01T17:51:21Z"
-    ],
-    [
-     "idle",
-     "The page fixes are out in 0.214.0",
-     "2027-01-01T15:51:12Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
