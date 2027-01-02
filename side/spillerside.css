@@ -23,3 +23,5 @@
 .gsok{position:relative;flex:1;min-width:0;max-width:130px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:3px}.gsok>i{display:block;flex:none;border-radius:3px}.gsok>b{align-self:center;padding:0 5px;margin-bottom:3px;background:var(--card);font-size:13px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums}.gsok>s{position:absolute;top:calc(100% + 9px);left:50%;translate:-50% 0;font-size:12.5px;line-height:18px;color:var(--mut);text-decoration:none;white-space:nowrap}.gsok[data-tip]:hover>i{filter:brightness(1.08)}
 .gsol{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 20px;min-width:0;font-size:13.5px}.gsol span{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.gsol i{flex:none;width:10px;height:10px;border-radius:50%}
 .gsoy.gsot{gap:.6%}.gsot>.gsok:last-child>s{left:auto;right:0;translate:none}.fzuk h2{white-space:nowrap}
+/* War: hvem ruta ble tatt fra. */
+.twb:has(.twfra){width:max-content;min-width:236px;max-width:252px}.twb .twfra{align-items:center;gap:8px}.twfra .app{flex:none;width:22px;height:22px;border-radius:5px}.twfra span{flex:1;text-align:right}
