@@ -26,6 +26,8 @@ function laLest(H){
     const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||laVenter(h.spill)||laVenter(gsNavn(h.spill))||catOf(gsNavn(h.spill))===HIDE)continue;
     const n=gsNavn(h.spill);let x=gqL().find(x=>likt(x.n)===likt(n));if(x?.nei?.includes(h.nokkel))continue;const I=gqValg(n,x);if(k==='hu'&&I.uk===null)continue;
     const d=k==='hd'?gqDag(I.nt,h.kl):gqUke(I.nt,I.uk,h.kl);if(x?.[k]?.[d])continue;
+    // Har spillet en liste for uken, er uken gjort først når alt på den er det.
+    if(k==='hu'&&gqUkeTing(n,x).length&&!(d===gqUke(I.nt,I.uk)&&gqFerdig(n,x,I).u))continue;
     if(!x)(store.gacha||=[]).push(x={n});(x[k]||={})[d]=2;dirty=true}
 }
 // Én gang i døgnet, når du ikke spiller, også om du aldri åpner Gacha.
@@ -41,7 +43,7 @@ function laGachaFlytt(x,y){
 }
 /* ---------- Sletting og rens ---------- */
 function laSlett(s,N){
-  const L=new Set(N.map(likt));if(Array.isArray(s.gacha))for(const x of s.gacha)if(x&&L.has(likt(x.n||'')))for(const k of['hd','hu','he','e','d','u'])delete x[k];
+  const L=new Set(N.map(likt));if(Array.isArray(s.gacha))for(const x of s.gacha)if(x&&L.has(likt(x.n||'')))for(const k of['hd','hu','he','e','d','u','ul'])delete x[k];
   for(const[n,a]of[['Claude','c|'],['ChatGPT','x|']])if(N.includes(n))for(const d of Object.values(s.days||{}))if(d?.sv){for(const k in d.sv)if(k.startsWith(a))delete d.sv[k];if(!Object.keys(d.sv).length)delete d.sv}
 }
 // Sangene som er borte, sier bort(i).
