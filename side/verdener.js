@@ -126,7 +126,7 @@ function mcServere(){if(!MC?.t0||mcVerden||!/^javaw?$/.test(exe(mcMitt()))||mcMi
 function mcKurve(x){
   const R=mcRaderne(),[navn,,,,ord]=MCTALL[mcGraf],vis=mcGraf==='r'?v=>mcKm(v*1e5):v=>nf(v),start=mandag(MC.t0),U=[];for(let u=start;u<=mandag(Date.now());u=pluss(u,7))U.push(u);const D=U.map(u=>add(R.filter(r=>mandag(r[0])===u).map(r=>r[3][mcGraf]||0))/(mcGraf==='r'?1e5:1)).slice(-26),V=U.slice(-26);
   const topp=`<div class="ss" role="group" aria-label="What the graph shows">${[['b','Blocks'],['m','Mobs'],['r','Distance'],['d','Deaths']].map(([k,n])=>`<button data-do="mcgraf" data-id="${k}" aria-pressed="${mcGraf===k}">${n}</button>`).join('')}</div>`;
-  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,naa:true,ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
+  const inni=V.length>1?linjer([{n:navn,f:spillfarge(sideFor(x)),D}],V.map(k=>({l:fmt(from(k),SH),full:`Week from ${fmt(from(k),{day:'numeric',month:'long'})}`})),{tid:false,flate:true,naa:periodeGaatt('u'),ord:navn,vis}):`<p class="m mcv">${vis(D[0])}${mcGraf==='r'?'':' '+ord[D[0]===1?0:1]} this week. The graph starts when next week does.</p>`;
   return`<section>${hdr(navn,`Each week since you turned this on, ${fmt(MC.t0,{day:'numeric',month:'long'})}`,topp)}${inni}</section>`;
 }
 function mcTabell(){
@@ -166,7 +166,7 @@ async function mcFinn(hva){
 async function mcBruk(){
   const V=mcVelg;try{await desk.fs.writeFile('minecraft:',JSON.stringify([...V.paa]),'utf8')}catch(e){return say('Couldn’t save the folders: '+grunn(e))}if(!mcPaa&&MC.t0)MC.pause=true;mcPaa=true;MC.mapper=Object.fromEntries(V.L.filter(k=>V.paa.has(k.id)).map(k=>[k.id,k.n]));MC.borte=[];mcVelg=null;mcSkriv();draw();mcLes();
 }
-const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
+const mcStoppe=()=>{$('dlg').innerHTML='<div class="f"><h2>Stop reading your worlds?</h2><p class="m">What is saved stays here until you delete it. Your worlds are not touched.</p><div class="end"><button class="bt ven" data-do="mcslett">Delete the numbers too</button><button class="bt" data-do="close">Cancel</button><button class="bt bk" data-do="mcstopp">Stop reading</button></div></div>';if(!$('dlg').open)$('dlg').showModal()};
 async function mcAv(slett){
   const st=store;
   $('dlg').open&&$('dlg').close();try{await desk.fs.writeFile('minecraft:','','utf8')}catch(e){return say('Couldn’t turn it off: '+grunn(e))}mcPaa=false;mcVelg=null;

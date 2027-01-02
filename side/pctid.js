@@ -3,6 +3,8 @@
 const TOPP=['Spill','Video','AI'],TIKON={Spill:'gamepad-2',Video:'video',AI:'sparkles',Nett:'globe',Prat:'message-circle',Musikk:'music'};
 const topptyper=()=>{const A=alleTyper(),L=(Array.isArray(store.topp)?store.topp:[]).filter((c,i,T)=>A.includes(c)&&T.indexOf(c)===i);for(const c of [...TOPP,...A])if(L.length<3&&!L.includes(c))L.push(c);return L.slice(0,3)};
 let toppApen=0;
+// Målte MAYA alt før perioden begynte, er den tom fordi PC-en ikke ble brukt, og ikke fordi MAYA er ny.
+const pcTomTid=()=>age()>=pB()+len()?'The PC wasn’t used in this period.':'';
 // Overskriften på kortet er en knapp. Menyen viser alle typene, og hvor lenge du har brukt hver av dem.
 const toppHode=(i,c)=>`<span class="kalw tph"><button data-do="toppapne" data-id="${i}" id="tpk${i}" aria-expanded="${toppApen===i}" aria-label="${esc(visT(c))}, choose another type">${esc(visT(c))}${ic('chevron-down')}</button>${toppApen===i?toppMeny(i,c):''}</span>`;
 function toppMeny(i,c){const e=pB(),a=e+len()-1;return`<div class="meny tpm" role="group" aria-label="Type on this card">${alleTyper().map(t=>[t,span(a,e,'c:'+t)]).sort((x,y)=>y[1]-x[1]).map(([t,m])=>`<button data-do="toppvelg" data-id="${esc(i+t)}" aria-pressed="${t===c}"><i class="${hueC(t)}"></i>${esc(visT(t))}<span class="m">${m>=1?dur(m):'–'}</span></button>`).join('')}</div>`}

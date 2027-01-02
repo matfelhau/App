@@ -64,7 +64,7 @@ function prøve(){
    await q.evaluate(()=>{for(let i=0;i<2;i++)document.querySelector('.twr').click()});a.equal(await q.getAttribute('.twr','aria-expanded'),'false');
    await q.locator('.twr').press('Enter');a.equal(await q.locator('.twr:focus').count(),1);
    const rader=await q.locator('.twt>div').evaluateAll(E=>E.map(e=>[e.querySelector('small').textContent,+e.querySelector('b').textContent])),etikett=await q.getAttribute('#twoy','aria-label');
-   a.equal(rader.length,navn.length);a.equal(rader.reduce((s,r)=>s+r[1],0),navn.length*17);a.equal(rad.merke,rader[0][1]+' of '+navn.length*17+' land');
+   a.equal(rader.length,navn.length);a.equal(rader.reduce((s,r)=>s+r[1],0),navn.length*17);a.equal(rad.merke,rader[0][1]+' of '+navn.length*17+' tiles');
    for(const [n,t]of rader){a.ok(navn.includes(n));a.ok(etikett.includes(n+': '+t))}
    await q.hover('#twoy');const h=await q.textContent('.twb');a.ok(rader.some(([n,t])=>h.startsWith(n+'Land '+t+'Last played')),h);
    if(dato==='31 December'){
@@ -72,7 +72,7 @@ function prøve(){
     await q.locator('.twg input').press('End');await q.locator('#twspill').press('Enter');await q.clock.runFor(700);a.equal(await q.textContent('.tws h2'),'2 December');a.equal(await q.locator('#twspill:focus').count(),1);
     await q.locator('#twspill').press('Enter');await q.locator('.twg input').press('End');
     a.ok(await q.evaluate(()=>gjenopprett()))
-   }else a.ok((await q.textContent('.twv')).includes(await q.textContent('.twland').then(t=>t.replace(' land',' of '+navn.length*17+' land'))));
+   }else a.ok((await q.textContent('.twv')).includes(await q.textContent('.twland').then(t=>t.replace(/ tiles?$/,' of '+navn.length*17+' tiles'))));
    a.ok(await q.evaluate(()=>stille()));await q.close()
   }
   a.deepEqual(feil,[]);

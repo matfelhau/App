@@ -15,7 +15,7 @@ function sideHode(){
   const h=$('head'),c=h.lastElementChild;if(undMeny())undHode(h,c);let f=c.querySelector(':scope>[data-sidefaner]');if(!f){const v=$('view').firstElementChild;if(v?.matches('.fnr,.ufr')&&!v.matches('.snf'))f=v}
   h.classList.toggle('medf',!!f);if(!f)return;
   // Kommer du fra Overview, ligger klassene for bildet i toppen der ennå. Da måles bredden feil.
-  h.classList.remove('hbi','hbk','hbs');h.insertBefore(f,c);
+  h.classList.remove('hbi','hbs');h.insertBefore(f,c);
   const r=f.matches('.fnr')?f:f.querySelector('.fnr');hodePlass();const b=r?.querySelector('[aria-pressed=true]');if(!b||f.matches('.ufr')||r.scrollWidth<=r.clientWidth)return;
   const v=b.offsetLeft-r.offsetLeft;let s=shX[page]??Math.max(0,v-40);if(v<s||v+b.offsetWidth>s+r.clientWidth)s=Math.max(0,v-40);r.scrollLeft=s;const p=page;r.onscroll=()=>{shX[p]=r.scrollLeft};
 }

@@ -54,7 +54,7 @@ async()=>{ // Mens du spiller
     ok('PC-en ligger øverst',await p.evaluate(()=>{const e=document.querySelector('#view');return e.firstElementChild.outerHTML.slice(0,900)}).then(h=>/PC/.test(h)),await p.evaluate(()=>document.querySelector('#view').innerText.slice(0,200)));await bilde(p,'spiller'+av,null);
     if(!av){await p.click('#head h1');await p.clock.runFor(200);ok('trykk på bildet åpner økta',/okt/.test(await p.evaluate(()=>location.hash)))}await p.context().close()}},
 async()=>{ // Your 2026 uten et bilde til
-  const d=D2(V);for(let i=1;i<40;i++)d.days[dag(i)]={...dagAv([[V,s(18),s(20)]])};const p=await apne(d,'oversikt',{ekstra:B.ekstra,ls:{'altmulig-spill':B.ls['altmulig-spill']}});await ro(p);const n=await p.locator('.otaa').count();ok('aldri to store bilder',await p.locator('#head .bi').count()===1&&await p.locator('#view .otaa .bi').count()===0,n);await bilde(p,'aaret',null);await p.context().close()},
+  const d=D2(V);for(let i=1;i<40;i++)d.days[dag(i)]={...dagAv([[V,s(18),s(20)]])};const p=await apne(d,'oversikt',{ekstra:B.ekstra,ls:{'altmulig-spill':B.ls['altmulig-spill']}});await ro(p);ok('aldri to store bilder',await p.locator('#head .bi').count()===1&&!await p.locator('#view .he .bi').count());await bilde(p,'aaret',null);await p.context().close()},
 async()=>{ // Codex 34: Delete all tar også det MAYA ga tilbake av coins
   const p=await apne(DD(5,{mkvitt:500}),'innstillinger',LS);await p.evaluate(()=>{const b=document.createElement('button');b.dataset.do='wipeyes';document.body.append(b);b.click();b.remove()});for(let i=0;i<6;i++)await ro(p);ok('Delete all nullstiller coins helt',!JSON.parse(await p.F(O)).mkvitt);await p.context().close();
   // Codex 36: natten klokka stilles tilbake

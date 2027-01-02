@@ -27,6 +27,13 @@ async function aiHent(meny){
   catch{if(aiHenter!==merke)return;if((!stille||page==='ai')&&!AINAA&&!aiFeil){aiFeil=true;if(page==='ai')soft()}}finally{if(aiHenter===merke)aiHenter=false}
 }
 setInterval(aiHent,6e3);
+// Er musa på vei over et kort, skal du snart trykke. Da venter kortene med å bytte plass til den står stille eller er borte, men aldri mer enn tre sekunder (ideRolig i ideer.js spør).
+let aiMusT=0,aiMusF=0,aiMusV=0;
+addEventListener('pointermove',e=>{if(page==='ai'&&e.pointerType!=='touch')aiMusT=e.target.closest?.('#view [data-ay],.aprk,.aprr')?Date.now():0},{passive:true});
+function aiMusa(){
+  const n=Date.now(),paa=page==='ai'&&aiMusT&&n-aiMusT>=0&&n-aiMusT<600;if(!paa||aiMusF&&n-aiMusF>3e3){aiMusF=0;return false}
+  aiMusF||=n;clearTimeout(aiMusV);aiMusV=setTimeout(soft,300);return true;
+}
 // Tallet i menyen, «1 waits», trenger statusen også når en annen side vises. Den hentes bare når noe er skrevet i en logg den siste timen, MAYA er synlig og ingen spill er foran.
 setInterval(()=>{if(page==='ai')return;if(ais.some(x=>x.a==='c'&&Date.now()-x.t<36e5))aiHent(true);else if(!document.hidden||Date.now()-aiSpurt>3e5)aiHent('stille')},6e4);setTimeout(()=>{if(!AINAA)aiHent('stille')},3e3);addEventListener('hashchange',()=>{if(/^#ai(\/|$)/.test(location.hash))setTimeout(aiHent);else{aiFlere.clear();aiSok='';ayPanel=false}});
 /* ---------- Hvor økta hører hjemme ---------- */
@@ -83,14 +90,14 @@ function aiOkDag(id,d,L){
   return`<div class="aiogr"><button class="aiog" data-do="aiflere" data-id="${k}" data-okn="${d}" aria-expanded="${ut}"><i class="${s===L.length?'stoppet':'ferdig'}">${ic(s===L.length?'circle-x':'check')}</i><b>${nearT(L[0].e)}</b><span class="el"><s>${fl(L.length,'agent')}</s>${s?`, ${s} stopped`:''}</span><u>${aiTid(t)}</u>${ic('chevron-down')}</button>${ut?`<div class="aiof" data-fold="${k}">${(aiFlere.has(m)?L:L.slice(0,8)).map(aiOkFerdig).join('')}${aiVisFlere(m,L,8)}</div>`:''}</div>`;
 }
 function aiOktSide(id){
-  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);const borte=AINAA&&aiSlaatt===id;if(!r)return[w||'No folder',borte?'The log of this chat is gone':'','',`<section>${borte?tomSide('terminal','Can’t show this chat','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The chat"></div>'}</section>`];
+  const w=aiW2(id),r=AINAA?.L.find(x=>x.id===id);const borte=AINAA&&aiSlaatt===id;if(!r)return[w||(borte?'No folder':'Chat'),borte?'The log of this chat is gone':'','',`<section>${borte?tomSide('terminal','Can’t show this chat','The logs are deleted after about a month.'):'<div class="empty" aria-busy="true" aria-label="The chat"></div>'}</section>`];
   const k=aiKol(r),m=aiJobbet(id),J=r.A.filter(a=>a.st==='jobber').sort((a,b)=>a.s-b.s),D=r.A.filter(a=>a.st!=='jobber').sort((a,b)=>b.e-a.e),still=m===null?null:Math.max(0,(r.e-r.s)/6e4-m),f=D.filter(a=>a.st==='ferdig').length;
   const dager=new Map;for(const a of D){const d=key(a.e);dager.get(d)?.push(a)||dager.set(d,[a])}
   const jobb=k==='jobb',status=jobb&&J.length&&(!r.naa||r.naa[0]==='agent')?`Waits for ${fl(J.length,'agent')}`:aiStatT(r,k),F=r.F||[],kf=`okf-${id}`;
   return[aiTitR(r),`${aiNavn(w)}, ${aiProg(id)}, started ${aiNaarT(r.s)}`,`<button class="bt" data-do="aiapne" data-id="${id}">${ic('folder-open')}Open folder</button>${aiKanPause(r,k)?`<button class="bt" data-do="aipause" data-id="${id}">${ic('pause')}Pause</button>`:''}${aiKnapp2(r,k).replace(' liten','').replace('class="bt"','class="bt bk"')}`,
   aiMangler([{id,e:r.e}])+kpi([['radio','bl',jobb?'Working for':'Worked',m===null?'–':aiTid(m),'',status],['bot','li','Agents',nf(r.A.length),'',r.A.length?[J.length&&`${J.length} working`,f&&`${f} done`,D.length-f&&`${D.length-f} stopped`].filter(Boolean).join(', '):''],['file-text','or','Files changed',!r.filer&&id[0]==='x'?`<span data-tip="Codex hasn’t told which files it changed">–</span>`:nf(r.filer||0),'',r.siste?`The last one ${esc(r.siste)}`:''],['pause','gr','Stood still',still===null?'–':aiTid(still),'','']])+
   `<div class="r"><section class="aiov">${hdr(jobb||J.length?'Working now':'Who did what','')}<div class="aior" data-okn="hoved">${aiMerke(w)}<div><b>Main chat</b><small class="el">${status}</small></div><span>${m===null?'':aiTid(m)}</span></div>${J.map(aiOkNaa).join('')}${D.length?`<h2 class="ait2" data-okn="ferdig">Done</h2>${[...dager].map(([d,L])=>aiOkDag(id,d,L)).join('')}`:''}</section>
-  <section>${hdr(jobb?'Just now':'Last steps','')}<ul class="aihd">${aiSamleSteg(r.hend||(r.steg||[]).slice().reverse(),5).map(([t,i,n])=>`<li><s>${t?klok(t):''}</s>${ic(i)}<span class="el">${n}</span></li>`).join('')||`<li class="m">Nothing yet</li>`}</ul>${F.length?`<h2 class="ait2">Files</h2><ul class="aitk">${(aiFlere.has(kf)?F:F.slice(0,3)).map(([n,c])=>`<li><b class="el">${esc(n)}</b><span>${fl(c,'change')}</span></li>`).join('')}</ul>${aiVisFlere(kf,F,3,r.filer>F.length?'':`Show all ${F.length}`)}`:''}
+  <section>${hdr(jobb?'Just now':'Last steps','')}<ul class="aihd">${aiSamleSteg(r.hend||(r.steg||[]).slice().reverse(),5).map(([t,i,n])=>`<li><s>${t?klok(t):''}</s>${ic(i)}<span class="el">${n}</span></li>`).join('')||(r.hend||aiSlaatt===id?'<li class="m">Nothing yet</li>':'<li>&nbsp;</li>')}</ul>${F.length?`<h2 class="ait2">Files</h2><ul class="aitk">${(aiFlere.has(kf)?F:F.slice(0,3)).map(([n,c])=>`<li><b class="el">${esc(n)}</b><span>${fl(c,'change')}</span></li>`).join('')}</ul>${aiVisFlere(kf,F,3,r.filer>F.length?'':`Show all ${F.length}`)}`:''}
   <h2 class="ait2">Tokens</h2><ul class="aitk"><li>Written<span>${aiMill(r.tok[0])}</span></li><li>Read for the first time<span>${aiMill(r.tok[1])}</span></li><li>Read again<span>${aiMill(r.tok[2])}</span></li></ul>${r.kuttet?'<p class="m">The log is very long, so only the last part is counted.</p>':''}</section></div>`];
 }
 /* ---------- Prosjektene ---------- */

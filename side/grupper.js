@@ -17,28 +17,29 @@ const SNSIDER=()=>[...PAGES.filter(p=>!['snarveier','innstillinger'].includes(p[
 // Det Open åpner. Et spill startes bare med Play.
 const aapnes=g=>store.links.filter(l=>l.g===g&&!erSide(l)&&!erSpill(l)),settSpill=g=>store.links.find(l=>l.g===g&&erSpill(l));
 /* ---------- Å åpne et sett ---------- */
-// aapner er {g, L, i, t: da siste ble startet, borte: navnene som ikke finnes}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
+// aapner er {g, L, i, t: da siste ble startet, borte: de som ikke finnes, feil: {snarvei: hvorfor den ikke lot seg åpne}}. snAapnet er settene du har åpnet siden du kom til siden. Lukkes et program i settet, er det ikke åpent lenger.
 let aapner=null,aapT=0;const snAapnet=new Set;
-const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>/^app:/.test(l.u)&&!!filnavn(snProg(l));
+const erBorte=l=>/^app:/.test(l.u)&&start.length>0&&!snStart(l),kanSes=l=>!!child&&/^app:/.test(l.u)&&!!filnavn(snProg(l));
+// Er målingen av, ser ikke MAYA vinduene, og venter ikke på dem. Svaret er false når ingenting åpnes.
 function openAll(g,L=aapnes(g)){
-  if(aapner)return;const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${L[0].n} is`} already open.`:'There is nothing to open in this set.');
-  kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],n:N.length};aapSteg();
+  if(aapner){if(aapner.g===g)return true;say(`Still opening ${navnEkte(aapner.g)}.`);return false}const N=L.filter(l=>!erApen(l));if(!N.length)return say(L.length?`${L.length>1?`All ${L.length} are`:`${snNavn(L[0])} is`} already open.`:'There is nothing to open in this set.'),false;
+  kveldStart(N.filter(l=>!erSide(l)));aapner={g,L:N,i:0,t:0,borte:[],feil:new Map};aapSteg();return true;
 }
-const aapInne=l=>aapner.L.indexOf(l)<aapner.i&&(aapner.borte.includes(l.n)||!kanSes(l)||demo||erApen(l)),aapFerdig=()=>aapner.L.filter(aapInne).length;
+const aapIkke=(a,l)=>a.borte.includes(l)||a.feil.has(l),aapInne=l=>aapner.L.indexOf(l)<aapner.i&&(aapIkke(aapner,l)||!kanSes(l)||demo||erApen(l)),aapFerdig=()=>aapner.L.filter(aapInne).length;
 function aapSteg(){
   clearTimeout(aapT);const a=aapner;if(!a)return;
-  if(a.i<a.L.length){const l=a.L[a.i++];a.t=Date.now();if(erBorte(l))a.borte.push(l.n);else launch(l,true);aapVis();aapT=setTimeout(aapSteg,500);return}
+  if(a.i<a.L.length){const l=a.L[a.i++];a.t=Date.now();if(erBorte(l))a.borte.push(l);else if(!launch(l,true,t=>{a.feil.set(l,t);if(aapner!==a){snAapnet.delete(a.g);aapVis(a.g)}}))a.feil.set(l,'');aapVis();aapT=setTimeout(aapSteg,500);return}
   if(aapFerdig()<a.L.length&&Date.now()-a.t<15e3){aapVis();aapT=setTimeout(aapSteg,500);return}
-  const sene=a.L.filter(l=>!a.borte.includes(l.n)&&kanSes(l)&&!demo&&!erApen(l)).map(l=>l.n);aapner=null;if(!a.borte.length&&!sene.length)snAapnet.add(a.g);aapVis(a.g);
-  if(a.borte.length)say(`${ramse(a.borte)} ${a.borte.length>1?'aren’t':'isn’t'} on this PC any more.${a.borte.length<a.L.length?' The rest opened.':''}`);else if(sene.length)say(`${ramse(sene)} ${sene.length>1?'haven’t':'hasn’t'} shown a window yet.`);else if(demo)say(`In the app on your PC, ${fl(a.L.length,'shortcut')} would open now.`);
+  const sene=a.L.filter(l=>!aapIkke(a,l)&&kanSes(l)&&!demo&&!erApen(l)).map(snNavn),B=a.borte.map(snNavn),F=[...a.feil.keys()].map(snNavn),nei=B.length+F.length;aapner=null;if(!nei&&!sene.length)snAapnet.add(a.g);aapVis(a.g);
+  const S=[B.length&&`${ramse(B)} ${B.length>1?'aren’t':'isn’t'} on this PC any more.`,F.length&&(F.length<2&&[...a.feil.values()][0]||`Couldn’t open ${ramse(F)}.`),sene.length?`${ramse(sene)} ${sene.length>1?'haven’t':'hasn’t'} shown a window yet.`:nei&&nei<a.L.length&&'The rest opened.'].filter(Boolean);if(S.length)say(S.join(' '));else if(demo)say(`In the app on your PC, ${fl(a.L.length,'shortcut')} would open now.`);
 }
 // Bare kortet tegnes om, så siden ikke hopper mens programmene åpner.
 function aapVis(g=aapner?.g){for(const e of document.querySelectorAll('.snst'))if(e.dataset.g===g){const ny=document.createElement('template');ny.innerHTML=settKort(g);const f=e.contains(document.activeElement);e.replaceWith(ny.content);if(f)[...document.querySelectorAll('.snst')].find(x=>x.dataset.g===g)?.querySelector('button')?.focus({preventScroll:true})}}
 // Er alt åpent fra før, står spillet klart med en gang.
 const settKlar=g=>{const L=aapnes(g);return L.length>0&&(snAapnet.has(g)&&(demo||L.every(l=>!kanSes(l)||erApen(l)))||!demo&&L.every(l=>kanSes(l)&&erApen(l)))};
 function settKort(g){
-  const L=aapnes(g),s=settSpill(g),a=aapner?.g===g&&aapner,klar=!a&&settKlar(g),plass=s?4:5,V=L.length>plass?L.slice(0,plass-1):L,x=s&&medNavn(s.u.slice(6)),inne=l=>!a.L.includes(l)||aapInne(l),n=esc(navnEkte(g)),sn=s&&esc(visX(x)),inni=[...L.map(snNavn),...(s?[visX(x)]:[])].join(', '),venter=a&&(a.L.find(l=>!inne(l))||a.L.at(-1));
-  return`<article class="snst${a||klar?' paa':''}" data-g="${esc(g)}"><header><b class="el"${snTip(navnEkte(g),16)}>${n}</b>${a||klar?'':`<button class="bt" data-do="group" data-id="${esc(g)}" aria-label="Open ${n}">Open</button>`}<button class="bt ikon" data-do="grendre" data-id="${esc(g)}" aria-label="Edit ${n}" ${a?'disabled':''}>${ic('pencil')}</button></header><div class="snsi">${V.map(l=>`<span class="${a&&!inne(l)?'':'er'}">${lenkeIko(l)}${klar||a&&inne(l)?`<i class="snhk">${ic('check')}</i>`:''}</span>`).join('')}${L.length>V.length?`<span class="er snmer">+${L.length-V.length}</span>`:''}${s?`<span class="er snsp">${spillIko(x)}</span>`:''}</div><footer>${a?`<span class="el" role="status">Opening ${esc(snNavn(venter))}</span>`:klar?s?kjorer(x)?`<span class="el">${sn} is running</span>`:`<span class="el">${sn} is ready</span><button class="bt bk" data-do="open" data-id="${s.id}">${ic('play')}Play</button>`:'<span>All open</span>':`<span class="el"${snTip(inni,32)}>${esc(inni)}</span>`}</footer></article>`;
+  const L=aapnes(g),s=settSpill(g),a=aapner?.g===g&&aapner,klar=!a&&settKlar(g),plass=s?4:5,V=L.length>plass?L.slice(0,plass-1):L,x=s&&medNavn(s.u.slice(6)),inne=l=>!a.L.includes(l)||aapInne(l),her=l=>!a||inne(l)&&!aapIkke(a,l),n=esc(navnEkte(g)),sn=s&&esc(visX(x)),inni=[...L.map(snNavn),...(s?[visX(x)]:[])].join(', '),venter=a&&(a.L.find(l=>!inne(l))||a.L.at(-1));
+  return`<article class="snst${a||klar?' paa':''}" data-g="${esc(g)}"><header><b class="el"${snTip(navnEkte(g),16)}>${n}</b>${a||klar?'':`<button class="bt" data-do="group" data-id="${esc(g)}" aria-label="Open ${n}" aria-description="${esc(inni)}">Open</button>`}<button class="bt ikon" data-do="grendre" data-id="${esc(g)}" aria-label="Edit ${n}" ${a?'disabled':''}>${ic('pencil')}</button></header><div class="snsi">${V.map(l=>`<span class="${her(l)?'er':''}">${lenkeIko(l)}${klar||a&&her(l)?`<i class="snhk">${ic('check')}</i>`:''}</span>`).join('')}${L.length>V.length?`<span class="er snmer">+${L.length-V.length}</span>`:''}${s?`<span class="er snsp">${spillIko(x)}</span>`:''}</div><footer>${a?`<span class="el" role="status">Opening ${esc(snNavn(venter))}</span>`:klar?s?kjorer(x)?`<span class="el">${sn} is running</span>`:`<span class="el">${sn} is ready</span><button class="bt bk" data-do="open" data-id="${s.id}">${ic('play')}Play</button>`:'<span>All open</span>':`<span class="el">${esc(inni)}</span>`}</footer></article>`;
 }
 const TRYGT=/^(discord\w*|slack|ms-teams|teams|telegram|whatsapp(\.root)?|signal|messenger|skype|element|spotify|deezer|tidal\w*|itunes|applemusic|amazon music|vlc|notion|notion calendar|obsidian|todoist|trello|calculatorapp|weather)$/i;
 /* ---------- Siden ---------- */
@@ -56,6 +57,8 @@ function snHake(l){
   const x=erSpill(l)&&medNavn(l.u.slice(6));if(erSide(l)||erBorte(l)||x&&!(x.v&&x.s==='ok'))return;
   for(const e of document.querySelectorAll(`:is(.snfi,.hjpn button,.hjls button)[data-id="${CSS.escape(l.id)}"]`)){const p=e.matches('.snfi')&&e.querySelector('span')||e,m=document.createElement('i');p.querySelector('.snhk')?.remove();m.className='snhk';m.innerHTML=ic('check');p.append(m);setTimeout(()=>m.remove(),1600)}
 }
+// Lot det seg ikke åpne likevel, går merket bort med en gang.
+const snHakeBort=l=>document.querySelectorAll(`[data-id="${CSS.escape(l.id)}"] .snhk`).forEach(e=>e.remove());
 /* ---------- Feltet på Home: det du holdt på med sist, og de seks første festede (Mathias valgte B 30.12.2026) ---------- */
 // Den siste økta huskes, så feltet ikke flytter seg når listen over øktene kommer noen sekunder etter starten.
 let hjAi=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsett'));if(o&&/^[cx][0-9a-f]{12}$/.test(o.id)&&typeof o.t==='string'&&typeof o.p==='string')hjAi=o}catch{}
@@ -157,4 +160,4 @@ document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)retur
 addEventListener('hashchange',()=>snAapnet.clear());
 const GRDO={group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
   geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
-  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},hjai:id=>{location.hash='ai/'+id}};
+  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Venter den på deg, åpnes spørsmålet, og ikke bare siden. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id&&aiVenter(r)))acApne(id);else location.hash='ai/'+id}};

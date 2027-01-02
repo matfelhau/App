@@ -46,7 +46,7 @@ async menyene(){
   await p.context().close()},
 /* ---------- Varslene som er lagret, også fra eldre utgaver ---------- */
 async varslene(){
-  const K=['utbvis','fivis','aivis','maal','lagre','spillene','kopi','rekord','liga','aaret','upnext','marked','ldrvis','cnmaya','cnniva','knvis','gratis','opptak','strom','#ai','#torn','#samlekort','#okter','#spill','#innstillinger'],MAAL={spillene:'spill',kopi:'innstillinger',rekord:'okter',liga:'challenges',upnext:'spill',marked:'challenges',knvis:'challenges',gratis:'spill',opptak:'clips',strom:'spill'};
+  const K=['utbvis','fivis','aivis','maal','lagre','spillene','kopi','rekord','liga','aaret','upnext','marked','ldrvis','cnmaya','cnniva','knvis','gratis','opptak','strom','evlvis','#ai','#torn','#samlekort','#okter','#spill','#innstillinger'],MAAL={spillene:'spill',kopi:'innstillinger',rekord:'okter',liga:'challenges',upnext:'spill',marked:'challenges',knvis:'challenges',gratis:'spill',opptak:'clips',strom:'spill',evlvis:'events'};
   const p=await apne(data({varsler:K.map((k,i)=>({id:'v'+i,t:'kort',T:'Prøve',s:'',k:['Show',k],tid:NÅ-i*1000}))}));const U=await p.e('Object.keys(VGJOR)');ok('alle varslene er med i prøven',U.every(k=>K.includes(k)||['aifort','update','itspill','aisporvis','sjefvis'].includes(k)),U.filter(k=>!K.includes(k)));
   for(const[i,k]of K.entries()){await hjem(p);await p.e(`(store.varsler=[{id:'v${i}',t:'kort',T:'x',s:'',k:['Show',${JSON.stringify(k)}],tid:Date.now()}],DO.vgjor('v${i}'),1)`);await p.vent(350);const s=await naa(p);if(s.dlg)ok('varsel: '+k,!p.feil.length,p.feil);else await se(p,'varsel: '+k,k[0]==='#'?k.slice(1):MAAL[k])}
   await p.context().close()},

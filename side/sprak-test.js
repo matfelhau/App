@@ -48,8 +48,8 @@ const les=()=>{const r=new Set,synlig=e=>e.checkVisibility?e.checkVisibility():t
  // Det du kan si til MAYA (talekom.js) er på norsk også. Hjelpen viser det med vilje, for det er ordene som skal sies.
  const utenTale=utenOrd.replace(/^const TLK(?:SIDE|FAST|KLIPP|LISTE|LOSE)=[\s\S]*?;$/gm,'').replace(/^  return f\(\['Pause musikken'.*$/m,'');if(utenOrd.length-utenTale.length<2000)throw Error('listene i talekom er flyttet');
  // Ordene søket etter innstillinger kjenner igjen (IDORD i innstdel.js), er på norsk også, og vises aldri.
- const utenSok=utenTale.replace(/^const IDORD=\{[\s\S]*?\n.*?\};$/m,'');if(utenTale.length-utenSok.length<2000)throw Error('IDORD er flyttet');
- ta('koden',[...utenSok.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...utenSok.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*[);]/.test(t)&&!['Ikke mål','Alt mulig','a tall tower'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
+ const utenSok=utenTale.replace(/^const IDORD=\{[\s\S]*?\n.*?\};$/m,'').replace(/^const SVNO=\{.*\};$/m,'');/* SVNO i soksvar.js er norske ord for tid du kan søke med */if(utenTale.length-utenSok.length<2000)throw Error('IDORD er flyttet');
+ ta('koden',[...utenSok.matchAll(/say\(\s*(['`])((?:(?!\1).)+)\1/g),...utenSok.matchAll(/'([^'\n<>{}=]*[a-zæøå] [a-zæøå][^'\n<>{}=]*)'/gi)].map(x=>x[2]||x[1]).map(t=>t.replace(/\$\{.*?\}+/g,'…')).filter(t=>!/^\s*(?:[);]|:\w+\()/.test(t)&&!['Ikke mål','Alt mulig','a tall tower'].includes(t)&&!t.startsWith('Dette gjelder fra første melding'))); // nøkler i data.json, oversettes av visT og vis
  if(process.argv.includes('--alt'))console.log('IKKE REGNET SOM NORSK:\n'+[...rene].filter(t=>/[a-zæøå]{2}/i.test(t)).sort().join('\n')+'\n');
  for(const[t,[h,f]]of funnet)console.log(`NORSK [${h}] ${t.slice(0,140)}  (${f.slice(0,4).join(', ')})`);console.log(`${funnet.size} norske tekster av ${funnet.size+rene.size} ulike, ${sett} lest`);process.exit(funnet.size||process.exitCode?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

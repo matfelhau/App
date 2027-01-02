@@ -16,3 +16,5 @@ dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{dis
 .pzv .el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:17px}
 .pzg u>b{align-self:center;white-space:nowrap}
 @media(min-width:1181px){.kp.pzk3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1180px){.kp.pzk3>div:nth-child(3){grid-column:1/-1}}
+/* Et år uten kjøp: teksten står midt i feltet til grafen, uten akser. Like høyt som med. */
+.pzgu{display:grid;place-items:center;margin-left:0}.pzgu>.pztom{margin:0;padding:0}

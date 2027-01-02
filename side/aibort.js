@@ -14,7 +14,7 @@ function apbGit(g){
 }
 let apbNr=0;
 async function apbSlett(p){
-  const nr=++apbNr,id=aiProOkt(p),D=$('dlg'),vis=(h,knapp='')=>{D.innerHTML=`<div class="f apb"><h2>Delete ${esc(p.w)}?</h2>${h}<div class="end"><button type="button" class="bt" data-do="close" autofocus>${knapp?'Cancel':'Close'}</button>${knapp}</div></div>`;if(!D.open)D.showModal();D.querySelector('[data-do=close]').focus()},her=()=>nr===apbNr&&D.open&&D.querySelector('.apb');
+  const nr=++apbNr,id=aiProOkt(p),D=$('dlg'),vis=(h,knapp='')=>{D.innerHTML=`<div class="f apb"><h2>Delete ${esc(p.w)}?</h2>${h}${knapp?`<div class="end"><button type="button" class="bt" data-do="close" autofocus>Cancel</button>${knapp}</div>`:''}${kryss}</div>`;if(!D.open)D.showModal();D.querySelector('[data-do=close]').focus()},her=()=>nr===apbNr&&D.open&&D.querySelector('.apb');
   const nei=(k,sti)=>{vis(`${sti?`<p class="apbs">${esc(sti)}</p>`:''}<p role="alert">${APBNEI[has(APBNEI,k)?k:'feil']}</p>`,k==='borte'?`<button type="button" class="bt bk" id="apbf">Hide it</button>`:'');if($('apbf'))$('apbf').onclick=()=>{D.close();apbFjern(p.w)}};
   vis('<p class="m" role="status">Looking through the folder…</p>');let r;try{r=JSON.parse(await desk.fs.readFile('prosjektslett:'+id))}catch{r={nei:'feil'}}if(!her())return;if(r.nei)return nei(r.nei,r.sti);
   const[i,g]=apbGit(r.git);vis(`<p class="apbs">${esc(r.sti)}</p><p><b>${r.mer?'More than ':''}${fl(r.n,'file')}</b>, ${apbStr(r.b)}</p><p class="apbg ${i==='triangle-alert'?'obs':''}">${ic(i)}<span>${g}</span></p><p class="m">It goes to the Recycle Bin in Windows. The logs of Claude Code and Codex${r.git?.ute?', the project on GitHub':''} and your hours stay.</p>`,`<button type="button" class="bt red" id="apbs">${ic('trash-2')}Move to Recycle Bin</button>`);

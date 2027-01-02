@@ -1,0 +1,38 @@
+// Time and stats og Compare i januar, med data fra hele året før: tall som står to steder er like, datoene er korte, og Tilbake går ett steg om gangen. Pluss plassen til kalenderne (plasserKal). Kjør etter build.py: node side/statnyttaar-test.js
+const kilde=require('fs').readFileSync(__dirname+'/veiene-test.js','utf8').replace("new Date('2026-12-28T21:00:00+01:00')","new Date('2027-01-05T21:00:00+01:00')"),slutt=kilde.indexOf('\n',kilde.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const kode=kilde.slice(0,slutt)+`
+const N=['Alfa','Beta','Gamma','Delta'];
+const D=n=>{const days={},sess=[];for(let k=n-1;k>=0;k--){const a={Code:30};N.forEach((g,i)=>{if((k+i)%(i+1))return;const m=90-i*15+k%7,s=kl(k,(12+i*2)+':00');a[g]=m;sess.push({n:g,s,e:s+m*6e4,m})});days[dag(k)]={a,h:Array(24).fill(0),ai:[]}}
+  return data({days,sess,ko:[],fullfort:[],gacha:[],pass:[],slipp:[],foer:{},serier:{},apps:{Code:{c:'Lage'},...Object.fromEntries(N.map(g=>[g,{c:'Spill',p:'C:\\\\'+g+'.exe'}]))}})};
+const tid=async(w=1400)=>{const p=await apne(D(500),{w,hash:'oversikt',ls:{'altmulig-spillfane':'tid','altmulig-periode':'0'}});await p.evaluate(()=>{location.hash='spill'});await p.vent(300);return p};
+const per=p=>p.locator('#per').innerText().then(t=>t.trim()),kp=(p,i=0)=>p.locator('.kp>div').nth(i).innerText().then(t=>t.replace(/\\s+/g,' ')),gaa=async(p,n)=>{await p.evaluate(n=>history.go(n),n);await new Promise(r=>setTimeout(r,120));await p.vent(300)},tips=p=>p.evaluate(()=>[...document.querySelectorAll('#plot>.col')].map(c=>c.dataset.tip)),kol=async(p,i)=>{await p.click('#plot>.col >> nth='+i);await p.vent(300)};
+b=await chromium.launch();
+await Promise.all([
+async()=>{ // Tilbake
+  const p=await tid();await kol(p,12);ok('en måned fra grafen heter det samme som i menyen',await per(p)==='August 2026',await per(p));await kol(p,3);const punkt=await per(p),tall=await kp(p);ok('et punkt i måneden åpner dagene',/Aug/.test(punkt)&&punkt!=='August 2026',punkt);
+  await kol(p,1);ok('en dag åpner Sessions',await p.e('page')==='okter');await gaa(p,-1);ok('Tilbake går til dagene du så på',await p.e('page')==='spill'&&await per(p)===punkt&&await kp(p)===tall&&await p.e('!!zoom'),await per(p));
+  await gaa(p,-1);ok('og så til måneden',await per(p)==='August 2026',await per(p));await gaa(p,-1);ok('og så til der du begynte',await per(p)==='Since you started'&&await p.e('!zoom'),await per(p));await gaa(p,1);ok('fram igjen til måneden',await per(p)==='August 2026'&&await p.e('!!zoom'),await per(p));
+  await kol(p,3);await p.click('[data-do=zoomut]');await new Promise(r=>setTimeout(r,120));await p.vent(300);ok('Zoom out går helt ut',await per(p)==='Since you started'&&await p.e('!zoom'),await per(p));await gaa(p,-1);ok('og da er siden før ett trykk unna',await p.e('page')==='oversikt',await p.e('page'));
+  await gaa(p,1);await p.e('PERDO.permnd("2026-11"),1');await p.vent(200);await p.click('[data-do=harekorder]');await p.vent(300);ok('rekorden åpner året',await p.e('haAar')==='2026');await gaa(p,-1);ok('Tilbake fra året går til november',await per(p)==='November 2026'&&await p.e('page+haAar')==='spill',await p.e('page+haAar'));
+  ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
+async()=>{ // Tallene og datoene
+  const p=await tid(),sum=async v=>{await p.e(v+',1');await p.vent(200);return[(await kp(p)).replace(/^Played ([+−]?\\d+%|Same)? ?/,''),await p.e('dur(GRAF.reduce((s,b)=>s+b.m,0))')]};
+  for(const[n,v]of[['This week','PERDO.perfast("uke")'],['Last week','PERDO.perfast("forrige")'],['This month','PERDO.perfast("mnd")'],['Since 1 January','PERDO.perfast("aar")'],['30 dager','velgPeri(null,30)'],['12 måneder','velgPeri(null,365)'],['Since you started','velgPeri(null,0)'],['desember','PERDO.permnd("2026-12")']]){const[a,g]=await sum(v);ok(n+': grafen har det samme som tallet øverst',a.startsWith(g),[a,g])}
+  await sum('PERDO.perfast("uke")');ok('mot de samme dagene forrige uke',/the same days last week$/.test(await kp(p)),await kp(p));
+  await sum('PERDO.perfast("kort")');await sum('velgPeri(null,30)');const T=await tips(p);ok('året står ikke på ferske datoer',!T.some(t=>/20\\d\\d/.test(t.split('\\n').slice(0,2).join(' '))),T.slice(-2));
+  await sum('velgPeri({fra:"2026-01-01",til:"2026-06-30"})');const E=await tips(p);ok('og bare én gang på eldre',E.every(t=>(t.split('\\n')[0].match(/2026/g)||[]).length===1),E.slice(0,2));
+  ok('365 dager heter ikke Last year',await p.e('(velgPeri(null,365),plab())')==='Last 12 months');const aar=await p.e('dur(span(until("2026-01-01")*-1,until("2026-12-31")*-1,"c:Spill"))');await p.e('HADO.haaar("2026"),1');await p.vent(200);ok('2026 har summen av hele året',(await p.locator('#view').innerText()).replace(/\\s+/g,' ').includes(aar),aar);
+  await p.e('(velgPeri(null,0),1)');await p.vent(150);const alt=(await kp(p)).replace('Played ','');await p.evaluate(()=>{location.hash='stats/games'});await p.vent(500);const s=await p.evaluate(()=>document.querySelector('[data-alsr$="/timer"] b').textContent);ok('Stats har det samme i alt',alt.startsWith(s),[alt,s]);ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
+async()=>{ // Mandag er det bare én dag
+  const p=await tid();await p.clock.fastForward(6*864e5);await p.vent(300);const t=await p.e('(velgPeri(null,7),PERDO.perfast("uke"),[len(),førT()])');ok('én dag er «day»',t[0]===1&&t[1]==='the same day last week',t);await p.context().close()},
+async()=>{ // plasserKal
+  for(const w of[1400,760,420]){const p=await tid(w);await p.evaluate(()=>{location.hash='to'});await p.vent(200);await p.e('(cmVis="dato",dpVis="to",draw(),1)');await p.vent(200);await p.click('[data-do=dpkal][data-id="1"]');await p.vent(200);
+    const r=await p.evaluate(()=>{const k=document.querySelector('#main .dpkl'),h=document.createElement('div'),L=()=>{const a=k.getBoundingClientRect();return[a.left,a.right]},f=L();h.className='kal ksl';h.hidden=true;document.querySelector('#view').prepend(h);INNE('plasserKal()');const e=L(),M=document.querySelector('#main').getBoundingClientRect();return{f,e,t:h.style.translate,inne:e[0]>=M.left&&e[1]<=M.right}});
+    ok(w+': en skjult liste flyttes ikke, og kalenderen står riktig',r.t===''&&r.inne&&r.f.join()===r.e.join(),r);await p.context().close()}
+  const p=await apne(D(40),{w:1400,hash:'oversikt'});await p.click('[data-do=oppred]');await p.vent(200);const o=await p.locator('.opt').boundingBox(),x=()=>p.evaluate(()=>{const r=document.querySelector('.opl').getBoundingClientRect();return[Math.round(r.left),Math.round(r.top)]}),a=await x();await p.mouse.move(o.x+60,o.y+15);await p.mouse.down();await p.mouse.move(o.x-240,o.y+75,{steps:4});await p.mouse.up();const c=await x();await p.e('(draw(),1)');await p.vent(200);const d=await x();ok('listen på Overview blir der du dro den',c[0]<a[0]-200&&d.join()===c.join(),[a,c,d]);await p.context().close()},
+async()=>{ // Year
+  for(const w of[1000,1150]){const p=await tid(w);await p.e('HADO.haaar("2026"),1');await p.vent(200);const r=await p.evaluate(()=>{const s=document.querySelector('.ham').closest('.scroll'),t=document.querySelector('#harek').innerText;return[s.scrollWidth-s.clientWidth,/Longest day\\s+\\w+,? \\d+ \\w+ 20\\d\\d/.test(t),t.slice(0,200)]});ok(w+': hele året får plass uten å rulle',r[0]<=0,r);ok('en gammel rekord har året sitt',r[1],r);await p.context().close()}}
+].map(f=>f().catch(e=>ok('stoppet: '+e.message.slice(0,300),false))));
+await b.close();fs.unlinkSync(HTML);console.log(pass+' ok, '+feil+' feil');process.exit(feil?1:0);
+`;
+new AsyncF('require','__dirname','process','globalThis',kode)(require,__dirname,process,globalThis).catch(e=>{console.error(e);process.exit(1)});
