@@ -2,8 +2,8 @@
 // Hva som er nytt (n) og rettet (r), står øverst i side/nyheter/logg.json, på enkelt engelsk. Uten det blir det ingen utgave. What's new får de samme linjene.
 const fs=require('fs'),crypto=require('crypto'),v=process.argv[2],LF=__dirname+'/../side/nyheter/logg.json',LOGG=JSON.parse(fs.readFileSync(LF,'utf8')),NY=LOGG[0];
 if(NY.v!==v||!Array.isArray(NY.n)||!Array.isArray(NY.r)||!(NY.n.length+NY.r.length)){console.error(`Skriv ${v} øverst i side/nyheter/logg.json først: {"v":"${v}","n":["nytt"],"r":["rettet"]}`);process.exit(1)}
-// En linje kan også være {"t":"teksten","s":"side/underside/overskrift"}. Da får den Show me (side/visfram.js). Pakken har bare tekstene, så eldre utgaver leser dem som før.
-if([...NY.n,...NY.r].some(x=>typeof x!=='string'&&!(typeof x?.t==='string'&&x.t&&(x.s===undefined||typeof x.s==='string')))){console.error('En linje i logg.json er verken en tekst eller {"t":"...","s":"..."}');process.exit(1)}
+// En linje kan også være {"t":"teksten","s":"side/underside/overskrift","id":"ho-natten"}. Med s får den Show me (side/visfram.js). id er forslaget Mathias sa ja til, og gir et kort med bilde i What's new (side/dineja.js). Flere står med komma: "ho-a,ho-b". Pakken har bare tekstene, så eldre utgaver leser dem som før.
+if([...NY.n,...NY.r].some(x=>typeof x!=='string'&&!(typeof x?.t==='string'&&x.t&&(x.s===undefined||typeof x.s==='string')&&(x.id===undefined||/^[a-z]{1,4}-[a-z\d]+(,[a-z]{1,4}-[a-z\d]+)*$/.test(x.id))))){console.error('En linje i logg.json er verken en tekst eller {"t":"...","s":"...","id":"ho-navn"}');process.exit(1)}
 // Klokka settes når det pakkes. Den siste pakkingen er den som sendes ut.
 NY.d=new Date().toISOString().slice(0,16)+'Z';fs.writeFileSync(LF,JSON.stringify(LOGG,null,1)+'\n');const news=[...NY.n,...NY.r].map(x=>x.t||x),A=__dirname+'/../side/',K=process.env.ALTMULIG_NOKKEL+'/';
 // Siden ligger ikke i git. Den bygges alltid her, så en gammel side fra en annen gren aldri kan bli med ut.

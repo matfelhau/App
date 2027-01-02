@@ -47,6 +47,11 @@ module.exports=d=>{
   const liste=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const o=await les(path.join(M,'todo.json')),sett=new Set,T=[],nei=await neiene();
     for(const x of(Array.isArray(o?.items)?o.items:[]).slice(0,2000)){const id=String(x?.id||''),n=ren(x?.n,200);if(!ID.test(id)||!n||sett.has(id))continue;sett.add(id);T.push({id,n,a:ren(x.area,40),st:STEG.includes(x.st)?x.st:'planned',q:ren(x.q,300),fra:ID.test(x.from||'')?x.from:'',b:ren(x.b,600),url:nett(x.url),steg:['building','testing'].includes(x.step)?x.step:x.step?'building':'',hva:ren(x.what,600),hvorfor:ren(x.why,600),gjor:ren(x.do,600),slag:['optional','pick'].includes(x.kind)?x.kind:'',nei:nei.has(id)})}
     return JSON.stringify({st:'ok',T,E:await egne(),usendt:await usendt(),ring:await ring(),sist,feil})};
+  // Det du har sagt ja til, med navn, sted og bilde (dine-ja/ i lageret, skrevet av andre). Bildene har spillbilder i seg, så de ligger bare der og på PC-en, aldri i utgaven.
+  const jaene=async()=>{if(d.spiller())throw Error('EBUSY');if(!await koblet())return'{"st":"uten"}';const m=path.join(M,'dine-ja'),o=await mappe(m)?await les(path.join(m,'list.json')):null,I=o?.items&&typeof o.items==='object'&&!Array.isArray(o.items)?o.items:{};
+    return JSON.stringify({st:'ok',L:Object.entries(I).slice(0,5000).flatMap(([id,x])=>{const n=ID.test(id)&&ren(x?.name,120);return n?[{id,n,side:ren(x.side,80),til:ren(x.to,200),v:/^\d+\.\d+\.\d+$/.test(x.version)?x.version:'',ute:x.out===true,b:x.pic===true}]:[]})})};
+  const jaBilde=async id=>{if(!ID.test(id))throw Error('EINVAL: image');if(d.spiller())throw Error('EBUSY');const m=path.join(M,'dine-ja'),f=path.join(m,id+'.webp');if(!await koblet()||!await mappe(m))return'';const s=await P.lstat(f).catch(()=>null);if(!s?.isFile()||s.size>4e5)return'';
+    const b=await P.readFile(f).catch(()=>null);return b&&b.length>12&&b.toString('latin1',0,4)==='RIFF'&&b.toString('latin1',8,12)==='WEBP'?'data:image/webp;base64,'+b.toString('base64'):''};
   // «No thanks» til noe i listen. Det ligger i answers/ som de andre svarene, merket todo. Er det samme id som en idé du har svart på, tas det gamle svaret vare på, så Undo setter det tilbake.
   const svarFil=async id=>{const m=path.join(M,'answers');return await mappe(m)?path.join(m,id+'.json'):''};
   const neiene=async()=>{const m=path.join(M,'answers'),S=new Set;if(await mappe(m))for(const f of(await P.readdir(m)).filter(f=>/\.json$/.test(f)).slice(0,2000)){const o=await les(path.join(m,f));if(o?.todo===true&&o.answer==='no')S.add(f.slice(0,-5))}return S};
@@ -78,5 +83,5 @@ module.exports=d=>{
     if(o.b.length<24||o.b.readUInt32BE(0)!==0x89504e47)throw Error('EINVAL: report');if(d.spiller())return'spill';
     // Et trykk til mens den samme meldingen sendes, får det samme svaret.
     if(!meldt.has(o.id))meldt.set(o.id,etterTur(()=>meld(o)).catch(()=>'feil').finally(()=>meldt.delete(o.id)));return meldt.get(o.id)};
-  return{LES:{'minliste:':liste,'feilbilde:':async()=>d.spiller()?'':await d.bilde?.()||''},SKRIV:{'feilsend:':melding,'minkoble:':koble,'minhent:':hent,'minegen:':egen,'minsvar:':svar},FRA,mappe:async()=>await koblet()?ROT:'',hent,klar:async()=>{if(await koblet())await klargjor(M)}};
+  return{LES:{'minliste:':liste,'dineja:':jaene,'dinejabilde:':jaBilde,'feilbilde:':async()=>d.spiller()?'':await d.bilde?.()||''},SKRIV:{'feilsend:':melding,'minkoble:':koble,'minhent:':hent,'minegen:':egen,'minsvar:':svar},FRA,mappe:async()=>await koblet()?ROT:'',hent,klar:async()=>{if(await koblet())await klargjor(M)}};
 };
