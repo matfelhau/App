@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:57:56Z",
+ "updated": "2027-01-02T02:03:25Z",
  "teams": [
   {
    "id": "development",
@@ -565,9 +565,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Testing safety checks for cloud tasks on Windows",
-   "updated": "2027-01-02T01:13:38Z",
+   "doing": "Checking that AI data survives a power cut",
+   "updated": "2027-01-02T02:03:24Z",
    "log": [
+    [
+     "working",
+     "Testing safety checks for cloud tasks on Windows",
+     "2027-01-02T01:13:38Z"
+    ],
     [
      "working",
      "Making tasks from the cloud handle a lost connection",
@@ -612,11 +617,6 @@
      "working",
      "Removing a repeated question before Codex tasks from the cloud",
      "2027-01-01T19:51:25Z"
-    ],
-    [
-     "working",
-     "AI, Torn and PC time changes are with Test",
-     "2027-01-01T19:49:16Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
