@@ -63,6 +63,8 @@ async 2(){
    if(fs.existsSync(s.m)){bytt(f,d);await M.o.SKRIV['opptakrester:']('igjen');await til(()=>M.liste().length&&!M.st.lagrer);ok('og Try again lagrer alt når den kan leses',M.liste()[0]?.l===60&&!M.st.feil&&!M.biter().length,[M.liste(),M.st])}}
   // En lyd som er ødelagt for godt, hindrer ikke at økten lagres
   {const[M,s]=await opp();bytt(path.join(s.m,'lyd-spill-00006.wav'),'ødelagt'.repeat(20));await M.stopp();ok('en ødelagt lyd stopper ikke økten, og det står i loggen',M.liste()[0]?.l===60&&/a part could not be read/.test(await M.logg())&&!M.biter().length,[M.liste(),M.st,await M.logg()])}
+  // Listen ble lest da et klipp ble lagret, og er låst når opptaket slutter. Da mangler bare den siste biten.
+  {const[M,s]=await opp(),les=M.fs.readFileSync;s.deler[0].seg=s.deler[0].seg.slice(0,11);M.fs.readFileSync=(f,...a)=>{if(/\.csv$/.test(f))throw Object.assign(Error('EBUSY'),{code:'EBUSY'});return les(f,...a)};await M.stopp();ok('bare den siste biten mangler i en låst liste: den er med',M.liste()[0]?.l>=59&&M.liste()[0].l<61||M.biter().length===1&&M.st.rester.n===1,[M.liste(),M.st,M.biter()])}
   // Listen over bitene er låst når opptaket slutter
   {const[M,s]=await opp(),les=M.fs.readFileSync;s.deler[0].seg=[];M.fs.readFileSync=(f,...a)=>{if(/\.csv$/.test(f))throw Object.assign(Error('EBUSY'),{code:'EBUSY'});return les(f,...a)};await M.stopp();ok('listen over bitene er låst: økten kastes ikke',M.liste()[0]?.l>=59&&M.liste()[0].l<61||M.biter().length===1&&M.st.rester.n===1,[M.liste(),M.st,M.biter()])}
 },
