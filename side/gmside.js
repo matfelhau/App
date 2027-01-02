@@ -156,3 +156,34 @@ const GMSDO={mxart:g=>mxArt(g),ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gm
   gmsny:()=>NTDO.ntapne(),
   gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
+/* Velger du et annet spill, former grafen seg om til den nye kursen, prisen følger enden av linjen, og det valgte feltet glir til raden (an-aksje). Mathias valgte A 2.1.2027. */
+// k er alt som bestemmer hva grafen viser, lest av det som står på siden, for valget er alt byttet når siden tegnes. a er spillet. Er k likt, er siden bare tegnet på nytt, og da går det videre derfra. E er det som kan være i bevegelse, alltid i den samme rekkefølgen.
+function gmsgDel(){
+  const n=page==='challenges'&&$('gmsi');if(!n)return null;const s=n.closest('.gms'),g=s.querySelector('#bsfelt>.bsg'),j=g?.matches('.blj')?g:null,l=j?.querySelector('.bsl'),c=j?.querySelector('path.c'),f=j?.querySelector('.blf'),h=s.querySelector('.gmsh:not(.glut,.gmsvs)'),b=l?.querySelector('b'),i=l?.querySelector('i'),V=glAlle('.gmsf>.gmsg',s);
+  return{n,g,l,c,f,h,b,i,V,a:s.querySelector('.gmsh h2,.gmsg[aria-current] .el')?.textContent,v:n.querySelector('.gmsr[aria-current]'),k:glAlle('.gmsh:not(.glut) h2,.gmsg .el,.gmst [aria-pressed=true]',s).map(e=>e.ariaLabel||e.textContent).join('|'),T:j?glAlle('.gl em,:scope>:is(.hpk,.lvans,.cnpr)',j):[],get E(){return[c,f,l,b,i,h,...V,...V.map(e=>e.firstElementChild),...this.T]}};
+}
+const gmsgFor=()=>{
+  const x=gmsgDel();if(!x)return null;const p=x.n.querySelector(':scope>.glplate'),r=x.g?.getBoundingClientRect(),S=(e,n)=>e&&getComputedStyle(e)[n],{E}=x;
+  return{...x,E,r,p:(p||x.v)?.getBoundingClientRect(),pG:p?glGaar(p):[],y:x.l&&(x.l.getBoundingClientRect().top-r.top)/r.height,d:x.c&&cmkuNaa(x.c),hr:x.h?.getBoundingClientRect(),o:S(x.h,'opacity'),farge:[S(x.c,'stroke'),S(x.f,'fill'),S(x.b,'backgroundColor'),S(x.i,'backgroundColor')],G:E.map(e=>e?glGaar(e):[])};
+};
+// Fargen på flaten er låst i stil.css. Mens den går fra grønn til rød, tas den fra --glf.
+const gmsgFlate=(e,spill)=>{e.classList.add('glflate');spill(e);const ut=()=>e.classList.remove('glflate');Promise.all(e.getAnimations().map(a=>a.finished)).then(ut,()=>{})};
+function gmsgGli(F){
+  const N=F&&gmsgDel();if(!N||N.n===F.n)return;const R=e=>e.getBoundingClientRect(),v=N.v,rv=v&&R(v),o=R(N.n);
+  if(N.k===F.k){
+    if(v&&F.pG.length)sttPlate(N.n,v,rv,o,p=>glVidere(p,F.pG));
+    N.E.forEach((e,i)=>{const G=e&&F.G[i]||[];if(!G.length)return;if(e===N.f&&G.some(g=>g[0].some(k=>'--glf'in k)))gmsgFlate(e,e=>glVidere(e,G));else glVidere(e,G)});return}
+  if(!glFersk())return;
+  // Alt måles før noe flyttes.
+  const T={duration:420,easing:GLSTOR},S=(e,n)=>getComputedStyle(e)[n],bytt=N.a!==F.a,y=rv&&F.p?F.p.top-rv.top:0,ned=y>0?-1:1,m=innerHeight/2,r=N.g&&R(N.g),Q=N.V.map(R);
+  const d=bytt&&N.c&&F.c&&N.c.getAttribute('d'),[a,b]=d?[F.d,d].map(x=>cmkuFin(x)):[],form=a&&b,til=form&&[S(N.c,'stroke'),S(N.f,'fill'),S(N.b,'backgroundColor'),S(N.i,'backgroundColor')],yl=form&&(F.y-(R(N.l).top-r.top)/r.height)*r.height,O=form?N.T.map(e=>S(e,'opacity')):[];
+  if(bytt&&rv?.width&&F.p?.width&&Math.abs(y)>1)sttPlate(N.n,v,rv,o,p=>glSpill(p,[{translate:`0 ${Math.max(-m,Math.min(m,y))}px`},{translate:'0 0'}],{duration:320,easing:GLSTOR}));
+  // Navnet og prisen byttes i den retningen du flyttet deg i listen.
+  if(bytt&&N.h&&F.h){const k=F.h;for(const e of glAlle('[data-pris]',k))e.removeAttribute('data-pris');k.style.cssText=`position:fixed;margin:0;box-sizing:border-box;left:${F.hr.left}px;top:${F.hr.top}px;width:${F.hr.width}px;height:${F.hr.height}px`;
+    glUt(k,N.h.parentElement,{k:[{opacity:F.o,transform:'none'},{opacity:0,transform:`translateY(${-10*ned}px)`}],tid:110});glSpill(N.h,[{opacity:0,transform:`translateY(${10*ned}px)`},{opacity:1,transform:'none'}],{duration:260,delay:110,fill:'backwards'})}
+  if(form){
+    glSpill(N.c,[{d:a,stroke:F.farge[0]},{d:b,stroke:til[0]}],T);gmsgFlate(N.f,e=>glSpill(e,[{d:cmkuFin(F.d,true),'--glf':F.farge[1]},{d:cmkuFin(d,true),'--glf':til[1]}],T));
+    glSpill(N.l,[{translate:`0 ${yl}px`},{translate:'0 0'}],T);[N.b,N.i].forEach((e,i)=>glSpill(e,[{backgroundColor:F.farge[i+2]},{backgroundColor:til[i+2]}],T));
+    N.T.forEach((e,i)=>glSpill(e,[{opacity:0},{opacity:0,offset:.5},{opacity:O[i]}],{duration:420,easing:'linear'}));
+  }
+}

@@ -33,3 +33,5 @@ dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv
   .bt{transition:scale .12s}.bt:active:not(:disabled,[aria-disabled=true]){scale:.96}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 }
+/* Game Market: feltet i listen ligger bak radene mens det glir, og flaten under grafen går fra én farge til en annen. */
+.gmsi:has(>.glplate){position:relative;isolation:isolate}@property --glf{syntax:"<color>";inherits:false;initial-value:#0000}.bsg.blj .blf.glflate{fill:var(--glf)!important}
