@@ -33,9 +33,9 @@ module.exports=d=>{
     // Andre prosjekter inni mappen: en mappe du har brukt AI i, når den har sitt eget git-lager, eller denne ikke har noe.
     const eget=x=>{try{return fs.lstatSync(path.join(x,'.git')).isDirectory()}catch{return false}};if(d.mapper().some(x=>under(x,p)&&d.erMappe(x)&&(!g||eget(x))))return{nei:'flere',sti:p};return{p,s,git:!!g}};
   const vist=new Map;
-  const info=async id=>{const f=await finn(id);if(f.nei)return JSON.stringify(f);const{nei,t,g}=await se(f,true);if(nei)return JSON.stringify({nei,sti:f.p});const nr=crypto.randomBytes(8).toString('hex');vist.clear();vist.set(nr,{id,p:f.p,ino:f.s.ino,t:Date.now(),g});return JSON.stringify({nr,sti:f.p,navn:path.basename(f.p),n:t.n,b:t.b,mer:t.mer,git:g})};
+  const info=async id=>{const f=await finn(id);if(f.nei)return JSON.stringify(f);const{nei,t,g}=await se(f,true);if(nei)return JSON.stringify({nei,sti:f.p});const nr=crypto.randomBytes(8).toString('hex');vist.clear();vist.set(nr,{id,p:f.p,ino:f.s.ino,t:Date.now(),g,n:t.n});return JSON.stringify({nr,sti:f.p,navn:path.basename(f.p),n:t.n,b:t.b,mer:t.mer,git:g})};
   // Alt sjekkes på nytt rett før. Er mappen byttet ut, har en økt startet der, eller finnes det mer bare her enn det som ble vist, skjer ingenting.
   const mer=(a,b)=>!a!==!b||!!b&&['upushet','endret','lagt','nsett'].some(k=>a[k]!==null&&(b[k]===null||b[k]>a[k]));
-  const slett=async nr=>{const v=vist.get(nr);vist.delete(nr);const alder=Date.now()-v?.t;if(!(alder>=0&&alder<=6e5))return'gammel';const f=await finn(v.id);if(f.nei)return f.nei;if(!samme(f.p,v.p)||f.s.ino!==v.ino)return'gammel';const{nei,g}=await se(f,false);if(nei)return nei;if(mer(v.g,g))return'gammel';if(await d.iBruk(f.p,under,samme))return'bruk';try{await d.papirkurv(f.p)}catch{return'kurv'}return await P.lstat(f.p).then(()=>'kurv',()=>'ok')};
+  const slett=async nr=>{const v=vist.get(nr);vist.delete(nr);const alder=Date.now()-v?.t;if(!(alder>=0&&alder<=6e5))return'gammel';const f=await finn(v.id);if(f.nei)return f.nei;if(!samme(f.p,v.p)||f.s.ino!==v.ino)return'gammel';const{nei,t,g}=await se(f,false);if(nei)return nei;if(mer(v.g,g)||!f.git&&t.n!==v.n)return'gammel';if(await d.iBruk(f.p,under,samme))return'bruk';try{await d.papirkurv(f.p)}catch{return'kurv'}return await P.lstat(f.p).then(()=>'kurv',()=>'ok')};
   return{LES:{'prosjektslett:':info},SKRIV:{'prosjektslett:':slett}};
 };
