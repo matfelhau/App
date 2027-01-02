@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 concurrency: { group: "sidetid-${{ github.ref }}", cancel-in-progress: true }
-# 0.214.4
-env: { FOER: 35ae0e7ef }
+# 0.216.0
+env: { FOER: 24c2c9c35 }
 jobs:
   maal:
     runs-on: windows-latest
@@ -29,7 +29,7 @@ jobs:
           cp sidetid-app-test.js winhjelp.js ytelse-data.js ../../foer/program/; cp -r node_modules ../../foer/program/
           F="$(cygpath -m "$RUNNER_TEMP")/maal.txt"
           for r in 1 2; do
-            (cd ../../foer/program && SIDETID=0.214.4 node sidetid-app-test.js maal "$F")
+            (cd ../../foer/program && SIDETID=0.216.0 node sidetid-app-test.js maal "$F")
             SIDETID=nå node sidetid-app-test.js maal "$F"
           done
           node sidetid-app-test.js vis "$F"; echo '---'; cat "$F"
