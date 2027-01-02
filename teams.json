@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:17:43Z",
+ "updated": "2027-01-02T14:20:38Z",
  "teams": [
   {
    "id": "development",
@@ -67,9 +67,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "waiting",
-   "doing": "Merged the next release, waiting for the check by Test",
-   "updated": "2027-01-02T14:09:49Z",
+   "doing": "Our part of 0.219.0 is approved, waiting for the other teams",
+   "updated": "2027-01-02T14:20:37Z",
    "log": [
+    [
+     "waiting",
+     "Merged the next release, waiting for the check by Test",
+     "2027-01-02T14:09:49Z"
+    ],
     [
      "working",
      "Joining the tidier pages with the work of four other teams",
@@ -114,11 +119,6 @@
      "working",
      "Joining short sessions, and looking over the new Your week",
      "2027-01-02T09:52:49Z"
-    ],
-    [
-     "working",
-     "Joining short sessions, and four more suggestions for the next update",
-     "2027-01-02T08:46:34Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
