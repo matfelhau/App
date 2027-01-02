@@ -7,7 +7,7 @@ let eg=null,egMeny=null;
 const EORD={v:EV,p:EP,l:EL,mk:[['','Game'],['1','Tag']],de:[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']]},ESPOR={v:'Show',p:'Per',l:'Last',mk:'One line per',de:'Split by'};
 // Det valgfrie, uten det som ikke gir mening.
 function eEkstra(g){
-  const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
+  const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))],F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
   return{...r,...(st==='m'||st==='l'?{st}:{}),...(se==='n'||se==='0'?{se}:{}),...(has(GFV,String(kl))?{kl}:{}),...(mk?{mk:1}:{}),...(['g','u','m'].includes(de)?{de}:{}),...(A.length?{an:A}:{}),...(Object.keys(F).length?{f:F}:{})};
 }
 const eNavn=hvNavn,eIko=hvIko;
@@ -82,7 +82,7 @@ const EGDO={
   egord:k=>{const b=document.querySelector(`.ego[data-id="${k}"]`),r=b?.getBoundingClientRect();if(r&&egMeny)meny(egMeny(k),r.left,r.bottom+6)},
   gegen:id=>{const[k,v]=id.split(':');eg[k]=v;draw()},gbort:n=>{if(n===EREST)delete eg.an;else eg.n=eg.n.filter(x=>x!==n);draw()},glagre:lagreGraf,
   gny:()=>{location.hash='graf/ny'},
-  gapnel:id=>{const g=(store.grafer||[]).find(x=>x.id===id);if(!g)return;if(g.kl){gfValgt='';location.hash='graf/'+g.kl;return}eg={...g,n:[...g.n]};if(page==='graf'&&!gfHer()){draw();$('main').scrollTo({top:0,behavior:'smooth'})}else location.hash='graf'},
+  gapnel:id=>{const g=(store.grafer||[]).find(x=>x.id===id);if(!g)return;if(g.kl){gfValgt='';location.hash='graf/'+g.kl;return}eg={...g,n:[...g.n]};if(page==='graf'&&!gfHer()){draw();$('main').scrollTo({top:0,behavior:glRolig()?'auto':'smooth'})}else location.hash='graf'},
   gslett:id=>{const L=store.grafer||[],i=L.findIndex(g=>g.id===id);if(i<0)return;const g=L[i];store.grafer=L.filter(x=>x!==g);const åpen=eg?.id===id;if(åpen)eg={...eg,id:undefined};save();draw();undone=()=>{const N=[...(store.grafer||[])];N.splice(i,0,g);store.grafer=N;if(åpen&&eg&&!eg.id)eg={...eg,id}};say(`${g.navn} is deleted.`,true)}
 };
 document.addEventListener('change',e=>{if(e.target.id==='gadd'&&e.target.value&&eg){eg.n=[...eg.n,e.target.value];draw()}});

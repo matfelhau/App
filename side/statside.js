@@ -97,8 +97,8 @@ function sttGruppe(v,g){
   if(g.tabell)return`<section ${a}>${hode()}${sttValg(v,g,g.valg||'')}${g.filtre&&!g.tabell.rader.length?'<p class="m sttig">Nothing matches these filters</p>':sttTabell(g)}</section>`;
   return kilde&&!g.rader.length?alsGruppe('games',v,g).replace('</h2>','</h2>'+kilde):alsGruppe('games',v,g);
 }
-// Et felt i hodet er tekst, eller {navn, naa, ned} når det kan sorteres på det. En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
-const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>typeof h==='object'?`<th scope="col" aria-sort="${h.naa?h.ned?'descending':'ascending':'none'}"><button data-do="svsorter" data-id="${esc(h.navn)}">${esc(h.navn)}${h.naa?ic(h.ned?'arrow-down':'arrow-up'):''}</button></th>`:`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`${R.over?`<tr class="stttg"><th scope="rowgroup" colspan="${g.tabell.hode.length}">${R.over}</th></tr>`:''}<tr${R.rad?` class="sttar${R.rad.under||R.rad.paa?' paa':''}" data-do="${R.rad.gjor}" data-id="${esc(R.rad.id)}"`:''}>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>${R.rad?.under?`<tr class="sttau"><td colspan="${g.tabell.hode.length}">${R.rad.under}</td></tr>`:''}`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
+// Et felt i hodet er tekst, eller {navn, naa, ned} når det kan sorteres på det. En rad med id kjennes igjen når listen sorteres, og glir til den nye plassen. En celle er tekst, {html}, eller {andel} fra 0 til 1 for en søyle. null er noe opptaket ikke viste.
+const sttTabell=g=>g.tabell?`<div class="stttb"><table><thead><tr>${g.tabell.hode.map(h=>typeof h==='object'?`<th scope="col" aria-sort="${h.naa?h.ned?'descending':'ascending':'none'}"><button data-do="svsorter" data-id="${esc(h.navn)}">${esc(h.navn)}${h.naa?ic(h.ned?'arrow-down':'arrow-up'):''}</button></th>`:`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${g.tabell.rader.map(R=>`${R.over?`<tr class="stttg"><th scope="rowgroup" colspan="${g.tabell.hode.length}">${R.over}</th></tr>`:''}<tr${R.id?` data-kid="${esc(R.id)}"`:''}${R.rad?` class="sttar${R.rad.under||R.rad.paa?' paa':''}" data-do="${R.rad.gjor}" data-id="${esc(R.rad.id)}"`:''}>${R.map(c=>`<td>${c===null||c===undefined?'<span class="m">Not recorded</span>':typeof c==='object'?c.andel!==undefined?`<u class="sttan"><i style="width:${Math.max(0,Math.min(1,c.andel||0))*100}%"></i></u>`:c.html:esc(String(c))}</td>`).join('')}</tr>${R.rad?.under?`<tr class="sttau"><td colspan="${g.tabell.hode.length}">${R.rad.under}</td></tr>`:''}`).join('')}</tbody></table></div>${g.tabell.under||''}`:'';
 // To og to lister ved siden av hverandre, resten i full bredde.
 function sttInnhold(v,G){
   G=G.filter(g=>!g.vis||g.vis());let H='';for(let i=0;i<G.length;i++){const smal=g=>g&&!g.rader.length&&(g.soyler||g.side)&&!g.tabell;if(smal(G[i])&&smal(G[i+1])){H+=`<div class="stto">${sttGruppe(v,G[i])}${sttGruppe(v,G[i+1])}</div>`;i++}else H+=sttGruppe(v,G[i])}return H;
@@ -146,6 +146,38 @@ function sttAlle(){
 function sttListe(H,v,u=[]){
   const under=()=>{const S=sttSider(v,alsRegn('games',v)),her=sttHer(S,u);return S.length<2?'':`<div class="sttun">${S.map((s,i)=>`${s.fast&&!S[i-1].fast&&i>1?'<hr>':''}<a href="${sttAdr(v,s.id)}" ${s===her?'aria-current="page"':''}><span class="el">${esc(s.navn)}</span>${s.antall?`<span class="m">${esc(String(s.antall))}</span>`:''}</a>`).join('')}</div>`};
   return`<nav class="alsv sttli" aria-label="Games">${H.L.length>8?alsFelt('alsfi',alsFq,'Find a game')+'<p class="m alsing" hidden>No matches</p>':''}<a class="sttal" href="${alsAdr('games')}" ${v||v===STTALLE?'':'aria-current="page"'}>${ic('layers')}<span class="el">All games</span></a>${alsRegn('games',STTALLE).length?`<a class="sttal" href="${alsAdr('games',STTALLE)}" ${v===STTALLE?'aria-current="page"':''}>${ic('users')}<span class="el">All characters</span></a>`:''}<hr>${H.L.map(x=>`<a class="alsj" data-spill="${esc(x.n)}" href="${alsAdr('games',x.id)}" ${x.id===v?'aria-current="true"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span><span class="m">${sttTimer(x.m)}</span></a>${x.id===v?under():''}`).join('')}</nav>`;
+}
+/* Velger du et spill i listen, blir den stående: det blå feltet glir dit, undersidene folder seg ut, og bare høyre side er ny (Mathias valgte A 2.1.2027, an-velgspill). */
+// Radene følger adressen sin. Feltet er et eget lag bak teksten mens det glir (glplate i bevegelse.css).
+let sttTil=0;const sttListen=()=>page==='stats'?document.querySelector('#view .sttli'):null,sttRader=n=>[...n.children].filter(e=>e.tagName==='A'),sttValgt=n=>sttRader(n).find(e=>e.ariaCurrent);
+function sttFor(){
+  const n=sttListen();if(!n)return null;const gaar=glNaa()<sttTil,G=e=>gaar&&e?glGaar(e):[],p=n.querySelector(':scope>.glplate'),v=sttValgt(n);
+  return{n,gaar,v:v?.hash,p:(p||v)?.getBoundingClientRect(),pG:G(p),uG:G(n.querySelector('.sttun')),hG:G(n.nextElementSibling),nG:G(n),M:new Map(sttRader(n).map(e=>[e.hash,{r:e.getBoundingClientRect(),G:G(e)}]))};
+}
+// Feltet der det skal ende. spill starter bevegelsen, og når den er ferdig, har raden fargen sin selv igjen.
+function sttPlate(n,v,r,o,spill){
+  const c=getComputedStyle(v),p=document.createElement('i');p.className='glplate';p.setAttribute('aria-hidden','true');p.style.cssText=`left:${r.left-o.left-n.clientLeft+n.scrollLeft}px;top:${r.top-o.top-n.clientTop+n.scrollTop}px;width:${r.width}px;height:${r.height}px;border-radius:${c.borderRadius};background:${c.backgroundColor}`;
+  n.append(p);v.classList.add('glvalgt');spill(p);const ut=()=>{p.remove();v.classList.remove('glvalgt')},a=p.getAnimations()[0];a?a.finished.then(ut,()=>{}):ut();
+}
+// Svaret er true når listen står der både før og etter. Da toner ikke hele siden inn.
+function sttGli(F){
+  const n=sttListen();if(!F||!n)return false;
+  // Alt måles før noe flyttes.
+  const o=n.getBoundingClientRect(),v=sttValgt(n),rv=v?.getBoundingClientRect(),un=n.querySelector('.sttun'),m=innerHeight/2,T={duration:340,easing:GLSTOR},rommer=n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1;
+  const L=sttRader(n).map(e=>{const f=F.M.get(e.hash)?.r,r=e.getBoundingClientRect();return f?.width&&r.width&&(glSynlig(f)||glSynlig(r))?[e,f.left-r.left,Math.max(-m,Math.min(m,f.top-r.top))]:null}).filter(x=>x&&Math.abs(x[1])+Math.abs(x[2])>1);
+  sttTil=glNaa()+T.duration;glSpill(n.nextElementSibling,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280});
+  if(rv?.width&&F.p?.width&&Math.abs(F.p.left-rv.left)+Math.abs(F.p.top-rv.top)>1){const x=F.p.left-rv.left,y=Math.max(-m,Math.min(m,F.p.top-rv.top)),W=Math.abs(F.p.width-rv.width)>1;
+    sttPlate(n,v,rv,o,p=>glSpill(p,[{transform:`translate(${x}px,${y}px)`,...W?{width:F.p.width+'px'}:{}},{transform:'none',...W?{width:rv.width+'px'}:{}}],T))}
+  for(const[e,x,y]of L)glSpill(e,[{transform:`translate(${x}px,${y}px)`},{transform:'none'}],T);
+  // Rader på vei opp stikker ut under listen. Er det plass til alle, skal den ikke få et rullefelt av det.
+  if(rommer&&L.length)glSpill(n,[{overflow:'clip'},{overflow:'clip'}],T);
+  if(un)if(F.v!==v?.hash)glSpill(un,[{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0 0 0 0)',opacity:1}],T);else glVidere(un,F.uG);
+  return true;
+}
+// Tegnes siden på nytt imens, går det videre derfra.
+function sttVidere(F){
+  const n=F?.gaar&&sttListen();if(!n||n===F.n)return;const v=sttValgt(n),un=n.querySelector('.sttun');
+  if(v&&F.pG.length)sttPlate(n,v,v.getBoundingClientRect(),n.getBoundingClientRect(),p=>glVidere(p,F.pG));for(const e of sttRader(n))glVidere(e,F.M.get(e.hash)?.G||[]);if(un)glVidere(un,F.uG);glVidere(n,F.nG);glVidere(n.nextElementSibling,F.hG);
 }
 const STTDO={...SVKDO,sttvelg:id=>{
     const[gr,f]=id.split('/'),v=alsHer().v,g=alsRegn('games',v).find(g=>g.id===gr);if(!g)return;const V=sttVis(v,gr),r=trykket.getBoundingClientRect(),sett=k=>()=>{alsM.t=0;if(!f)V.s=k;else if(k===undefined)delete V.f[f];else V.f[f]=k;draw();document.querySelector(`[data-do=sttvelg][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})};

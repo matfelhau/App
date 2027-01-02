@@ -9,7 +9,7 @@ function lagKlode(){
   const G=KLODELIB(),D=JSON.parse(KLODEDATA),c=document.createElement('canvas'),x=c.getContext('2d'),lag=k=>G.feature(D[k],D[k].objects.l),N=k=>{const F=lag(k);return{ute:{type:'FeatureCollection',features:F.features.filter(f=>!f.properties.n)},no:F.features.find(f=>f.properties.n)}};
   const V=lag('v'),gr=N('g');let fi=null,sj=null,W=0,H=0,s={lon:14,lat:58,z:2.4},mål=null,rq=0,sist=0,fin=0,F={},rolig=true;
   c.tabIndex=0;c.setAttribute('role','application');
-  const css=(f,def)=>{c.style.color='';c.style.color=f;return getComputedStyle(c).color||def},farger=()=>{const m=matchMedia('(prefers-color-scheme:dark)').matches;F={kort:css('var(--card)'),blekk:css('var(--ink)'),svak:css('var(--mut)'),blaa:css('var(--acc)'),hav1:css('light-dark(#f1f7ff,#26344d)'),hav2:css('light-dark(#d5e4fb,#1b273d)'),hav3:css('light-dark(#a9c4ee,#111a2b)'),hav:css('light-dark(#dfeafb,#1a2539)'),land:css('light-dark(#fbfcfe,#3b3f49)'),ute:css('light-dark(#f0f3f8,#31353e)'),kant:css('light-dark(#b9c6da,#565e6e)'),norge:css('light-dark(#fff,#4a5061)'),norgel:css('light-dark(#cfe0ff,#3f5b96)'),nkant:css('light-dark(#7ea6f2,#7ea6f2)'),nett:css('light-dark(rgb(255 255 255/.6),rgb(255 255 255/.07))'),vei:css('light-dark(#6f7a92,#a9b1c4)')};c.style.color=''};
+  const css=(f,def)=>{c.style.color='';c.style.color=f;return getComputedStyle(c).color||def},farger=()=>{F={kort:css('var(--card)'),blekk:css('var(--ink)'),svak:css('var(--mut)'),blaa:css('var(--acc)'),hav1:css('light-dark(#f1f7ff,#26344d)'),hav2:css('light-dark(#d5e4fb,#1b273d)'),hav3:css('light-dark(#a9c4ee,#111a2b)'),hav:css('light-dark(#dfeafb,#1a2539)'),land:css('light-dark(#fbfcfe,#3b3f49)'),ute:css('light-dark(#f0f3f8,#31353e)'),kant:css('light-dark(#b9c6da,#565e6e)'),norge:css('light-dark(#fff,#4a5061)'),norgel:css('light-dark(#cfe0ff,#3f5b96)'),nkant:css('light-dark(#7ea6f2,#7ea6f2)'),nett:css('light-dark(rgb(255 255 255/.6),rgb(255 255 255/.07))'),vei:css('light-dark(#6f7a92,#a9b1c4)')};c.style.color=''};
   const base=()=>Math.min(W,H)*.46,klem=()=>{s.z=Math.max(.9,Math.min(KLMAX,s.z));s.lat=Math.max(-85,Math.min(85,s.lat));s.lon=((s.lon+540)%360)-180};
   const pr=()=>{const p=G.geoOrthographic().rotate([-s.lon,-s.lat]).scale(base()*s.z).clipAngle(90).translate([W/2,H/2]).precision(.4);if(s.z>1.4)p.clipExtent([[-20,-20],[W+20,H+20]]);return p};
   const sol=()=>{const d=new Date(),h=d.getUTCHours()+d.getUTCMinutes()/60,n=(d-new Date(d.getUTCFullYear(),0,0))/864e5;return[-(h-12)*15,-23.44*Math.cos((n+10)/365.25*2*Math.PI)]};
@@ -41,7 +41,7 @@ function lagKlode(){
   c.addEventListener('wheel',e=>{if(!nKartPaa)return;e.preventDefault();zoom(Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode?30:1)))*.0022),e.offsetX,e.offsetY)},{passive:false});c.ondblclick=e=>zoom(2,e.offsetX,e.offsetY);
   c.onkeydown=e=>{const k={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(k)flytt(...k);else if('+='.includes(e.key))til({z:s.z*1.6});else if(e.key==='-')til({z:s.z/1.6});else return;e.preventDefault();e.stopPropagation()};
   const maal=()=>{const h=c.parentElement;if(!h)return;const w=h.clientWidth,q=h.clientHeight,r=devicePixelRatio||1;if(w!==W||q!==H||c.width!==Math.round(w*r)){W=w;H=q;c.width=Math.round(W*r);c.height=Math.round(H*r)}be()},ro=new ResizeObserver(maal);
-  document.addEventListener('visibilitychange',be);addEventListener('resize',maal);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{farger();be()});
+  document.addEventListener('visibilitychange',be);addEventListener('resize',maal); // lyst og mørkt: glTema i bevegelse.js
   return{c,drar:()=>FN.size>0,zoom:f=>til({z:(mål||s).z*f}),her:()=>til({lon:her[0],lat:her[1],z:12}),
     sett(t){const{s:q}=t,pos=q.nord?q.km:REISE-q.km,rek=(a,b)=>({type:'LineString',coordinates:[klSted(a),...KART.T.filter(p=>KLT[p.n]&&p.km>a&&p.km<b).map(p=>KLT[p.n]),klSted(b)]}),fra=q.nord?0:pos,to=q.nord?pos:REISE;farger();her=klSted(pos);km=q.km;merke=ned0(km)+' km';vei=rek(0,REISE);
       const U=nUker&&km?nUkene(t):null;gaatt=!km?[]:U?U.map((o,i)=>{const a=q.nord?o.fra:REISE-o.til,b=q.nord?o.til:REISE-o.fra;return[rek(a,b),css(NUF[Math.min(i,NUF.length-1)])]}):[[rek(fra,to),F.blaa]];c.style.color='';
@@ -58,10 +58,16 @@ function veGlobus(c,t,pass){
   if(!c.isConnected||veSpiller())return;
   if(!veKart){const G=KLODELIB(),d=JSON.parse(KLODEDATA).v;veKart={G,land:G.feature(d,d.objects.l)}}
   const {G,land}=veKart,x=c.getContext('2d'),r=t.r,sted=verdenEtappe(t),her=sted?G.geoInterpolate(sted.fra,sted.til)(sted.andel):r.km<=REISE?klSted(r.km):KLT.Oslo;
-  const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s=veUtsnitt||start(),h=c.parentElement.querySelector('.vewp');
-  let linje=[],rammer=[],venter=false;
+  const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s={...veUtsnitt||start()},h=c.parentElement.querySelector('.vewp');
+  // Knappene glir til målet, som på globusen i Norge. veUtsnitt er alltid målet, så en ny tegning imens ender på samme sted.
+  let linje=[],rammer=[],venter=false,mål=null;
   const tegn=()=>{
     venter=false;if(!c.isConnected||document.hidden||veSpiller())return;
+    if(mål){
+      const d=[mål.l-s.l,mål.b-s.b,Math.log(mål.z/s.z)];
+      if(glRolig()||Math.abs(d[0])+Math.abs(d[1])<.05&&Math.abs(d[2])<.004){Object.assign(s,mål);mål=null}
+      else{s.l+=d[0]*.16;s.b+=d[1]*.16;s.z*=Math.exp(d[2]*.16);be()}
+    }
     const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio,2),smal=W<=690;
     if(!W||!H)return;
     c.width=W*d;c.height=H*d;x.scale(d,d);
@@ -112,14 +118,14 @@ function veGlobus(c,t,pass){
   };
   const be=()=>{if(!venter){venter=true;requestAnimationFrame(tegn)}};c.nytt=be;
   let fra;
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
+  c.onpointerdown=e=>{if(mål){mål=null;veUtsnitt=s}c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
   c.onpointermove=e=>{if(!fra||veSpiller())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
   c.onlostpointercapture=()=>fra=null;
-  c.zoom=f=>{if(veSpiller())return;if(f)s.z=Math.max(1,Math.min(4,s.z*f));else Object.assign(s,start());veUtsnitt=f?s:null;be()};
+  c.zoom=f=>{if(veSpiller())return;const m=mål||s;mål=f?{...m,z:Math.max(1,Math.min(4,m.z*f))}:start();mål.l=s.l+((mål.l-s.l+540)%360+360)%360-180;veUtsnitt=f?mål:null;be()};
   c.onkeydown=e=>{
     if(veSpiller())return;
     const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-    if(k){s.l+=k[0]*12/s.z;s.b+=k[1]*12/s.z;veUtsnitt=s;be()}
+    if(k){mål=null;s.l+=k[0]*12/s.z;s.b+=k[1]*12/s.z;veUtsnitt=s;be()}
     else if(['+','-','Home'].includes(e.key))c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0);
     else return;
     e.preventDefault();e.stopPropagation()

@@ -6,7 +6,7 @@ const fyll=(n,f)=>Object.fromEntries(Array.from({length:n},(_,k)=>[dag(k),typeof
 await Promise.all([
 async()=>{ // Tilpass grafen: utseende, valgene lagres, og Reset
   const p=await apne(data(fyll(100,k=>({Alfa:k===3?300:60})),{apps:sp('Alfa')}),'spill');await tid(p);
-  await trykk(p,'[data-do=gapne]');ok('vinduet er åpent',await p.locator('.gva [role=checkbox]').count()===16);await trykk(p,'[data-do=gvis][data-id=s]');ok('søyler',await p.locator('#plot .gsl:not(.f)').count()===7,await p.locator('#plot .gsl').count());
+  await trykk(p,'[data-do=gapne]');ok('vinduet er åpent',await p.locator('.gva [role=checkbox]').count()===17);await trykk(p,'[data-do=gvis][data-id=s]');ok('søyler',await p.locator('#plot .gsl:not(.f)').count()===7,await p.locator('#plot .gsl').count());
   await trykk(p,'[data-do=gtil][data-id=u]');ok('linjen for det vanlige',/1 h [23] minUsual day/.test(await p.t('.gvn')),await p.t('.gvn'));ok('hvor mange dager over',/1 of 7 days above your usual/.test(await p.t('#view')));
   await trykk(p,'[data-do=gvis][data-id=l]');ok('listen har sju rader med endring',await p.locator('.gli tbody tr').count()===7&&/5 h/.test(await p.t('.gli')));ok('valget er lagret',(await les(p)).graf.v==='l'&&(await les(p)).graf.til.join()==='u');await rent(p,'liste');
   await trykk(p,'[data-do=gnull]');ok('Reset',(await les(p)).graf===undefined&&await p.locator('#plot').count()===1);await p.keyboard.press('Escape');await p.clock.runFor(100);ok('Escape lukker vinduet',!await p.locator('.gpk').count());

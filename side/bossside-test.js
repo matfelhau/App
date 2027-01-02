@@ -30,13 +30,19 @@ function eksempel(tilstand){
   if(tilstand==='ny'){delete store.boss;store.days[key(Date.now())]={a:{'Game one':75}};bossSist=null}
   draw();
 }
+// testhjelp.js gjør bevegelsene ferdige med en gang. Her skal de gå.
+const bossFold=async()=>{
+  Animation.prototype.finish=()=>{};
+  const u=store.boss.fra;store.boss.hist=Array.from({length:20},(_,i)=>({id:BOSSER[i%12][0],u:pluss(u,-7*(20-i)),dager:4,slag:null,sjelden:false}));draw();
+  const m=faRuller(),h=()=>document.querySelector('.ukbosssr').offsetHeight,trykk=()=>document.querySelector('[data-do=bossalle]').click(),ferdig=()=>Promise.allSettled(document.getAnimations().map(a=>a.finished)),a=h();
+  trykk();const b=h();await ferdig();const c=h();m.scrollTop=1e6;const y=m.scrollTop;trykk();const d=[h(),m.scrollTop];await ferdig();return[b-a,c-a>100,d[0]-c,d[1]-y,h()-a]};
 (async()=>{
   const b=await chromium.launch(),feil=[];
   try{
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1440,height:1330}});
       p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});p.setDefaultTimeout(8000);p.setDefaultNavigationTimeout(9e4);
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.rad=()=>bossRad();window.siste=()=>{for(const x of bossSist.r.treff)x.slag[1]-=2*864e5;draw()};window.eksempel='+eksempel+';</script></body>')}));
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.rad=()=>bossRad();window.siste=()=>{for(const x of bossSist.r.treff)x.slag[1]-=2*864e5;draw()};window.eksempel='+eksempel+';'+';window.bossFold='+bossFold+';</script></body>')}));
       require('./testhjelp.js').rolig(p);await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       await p.locator('#nav [data-id=boss]').first().click();
@@ -102,6 +108,10 @@ function eksempel(tilstand){
         }
         console.log(tema,w,'ok');
       }
+      // Samlingen folder seg fra høyden den hadde, og siden hopper ikke når du lukker nederst
+      await p.emulateMedia({reducedMotion:'no-preference'});await p.setViewportSize({width:1000,height:700});await p.evaluate(()=>window.eksempel('vanlig'));
+      const fold=await p.evaluate(()=>window.bossFold());
+      a.ok(fold[1]&&[0,2,3,4].every(i=>Math.abs(fold[i])<3),String(fold));
       await p.close();
     }
     a.deepEqual(feil,[]);

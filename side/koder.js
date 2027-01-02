@@ -59,8 +59,25 @@ const kdrKopi=async(k,t)=>{try{await navigator.clipboard.writeText(k);say(t)}cat
 function kdrPaaSkjermen(){if(page!=='koder'||document.hidden||!document.hasFocus())return;for(const e of document.querySelectorAll('.kdrr[data-ny]')){const r=e.getBoundingClientRect();if(r.height&&r.top>=0&&r.bottom<=innerHeight)kdrSyn.add(e.dataset.kdr)}}
 document.addEventListener('scroll',kdrPaaSkjermen,{capture:true,passive:true});
 addEventListener('hashchange',()=>{if(location.hash!=='#koder')kdrLop=null;if(location.hash!=='#koder'&&kdrSyn.size){for(const i of kdrSyn)gnSett(i);kdrSyn.clear()}});
+/* Velger du et spill, toner de andre ut der de sto, og kodene dine glir til plassen sin (Mathias valgte A 2.1.2027, an-kodebytte). */
+const kdrDeler=()=>glAlle('#view .kdrspill').map(e=>{const r=e.getBoundingClientRect();return{e,k:e.querySelector('[data-kdrg]').dataset.kdrg,r}}),kdrValgt=()=>document.querySelector('#view .kdrf [aria-pressed=true]')?.dataset.id;
+const kdrFor=()=>page!=='koder'||!document.querySelector('#view .kdrf')?null:{valgt:kdrValgt(),M:new Map(kdrDeler().filter(x=>!x.e.matches('.glut')).map(x=>[x.k,{...x,o:+getComputedStyle(x.e).opacity,G:glGaar(x.e)}]))};
+function kdrGli(f){
+  if(!f)return;const N=kdrDeler(),H=new Set(N.map(x=>x.k));
+  // Gjør radene plass etter et annet trykk (glBort), tar glFlytt resten av veien.
+  if(f.valgt===kdrValgt()){if(glNaa()>=glBortTil)for(const x of N){const g=f.M.get(x.k);if(g&&g.e!==x.e)glVidere(x.e,g.G)}return}if(!glFersk())return;
+  const m=$('main').getBoundingClientRect(),topp=Math.max(0,m.top),bunn=Math.min(innerHeight,m.bottom);
+  for(const{e,k,r}of N){
+    const g=f.M.get(k);if(!g){if(r.top<bunn)glSpill(e,[{opacity:0,transform:'translateY(8px)'},{opacity:0,transform:'translateY(8px)',offset:.25},{opacity:1,transform:'none'}],{duration:340});continue}
+    // Sto det under det du så, kommer det inn fra kanten, ikke gjennom hele siden.
+    const y=Math.min(g.r.top,Math.max(bunn,r.top))-r.top,z={background:'var(--card)',zIndex:2,position:'relative'};if(Math.abs(y)>1&&(g.r.top<bunn||r.top<bunn))glSpill(e,[{transform:`translateY(${y}px)`,...z},{transform:'none',...z}],{duration:360,easing:GLSTOR});
+    if(g.o<1)glSpill(e,[{opacity:g.o},{opacity:1}],{duration:200});
+  }
+  // Kopiene ligger fast og tar ingen plass. De klippes der siden slutter, så de ikke legger seg over det som står under den.
+  for(const[k,{e,r,o}]of f.M)if(!H.has(k)&&r.top<bunn&&r.bottom>topp){e.style.cssText=`position:fixed;box-sizing:border-box;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${Math.max(0,topp-r.top)}px 0 ${Math.max(0,r.bottom-bunn)}px)`;glUt(e,$('view'),{k:[{opacity:o},{opacity:0}],tid:120,easing:'ease-out'})}
+}
 const KDRDO={
-  kdrfilt:n=>{kdrFilt=n||'';draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;glBort();draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;glBort();draw()},
+  kdrfilt:n=>{kdrFilt=n||'';glBortTil=0;draw()},kdrmer:n=>{kdrMer.add(n);const e=document.querySelector(`[data-do=kdrmer][data-id="${CSS.escape(n)}"]`)?.closest('section');const i=e?.querySelectorAll('.kdrr').length;glBort();draw();[...document.querySelectorAll('.kdrspill')].find(s=>s.querySelector(`[data-do=kdralle][data-id="${CSS.escape(n)}"]`))?.querySelectorAll('.kdrk')[i]?.focus({preventScroll:true})},kdrbunn:()=>{kdrBunn=!kdrBunn;glBort();draw()},
   kdralle:n=>{if(dobbelt())return;const K=kdrAlle().find(a=>a[0]===n)?.[1],L=K&&kdrIgjen(K);if(!L?.length||venterPåFil())return;kdrMerk(L,`${fl(L.length,'code')} marked as used.`);glBort();draw()},
   kdrbrukt:i=>{
     // Det andre trykket i et dobbelttrykk, og et trykk mens raden er på vei bort, gjelder ikke.
