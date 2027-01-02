@@ -25,7 +25,7 @@ module.exports=d=>{
   // Bare MINE legges til, og lagringen tar det som er lagt til. Mappene nevnes ikke der, for git feiler når en av dem er tom.
   // Først lagres det du har svart, så hentes det nye, så sendes ditt. Ingenting av ditt blir borte om nettet er nede: det sendes neste gang.
   const kjor=async spor=>{if(!await koblet())return'uten';await klargjor(M);const G=(a,o)=>git(M,a,o);await P.rm(path.join(M,'.git','index.lock'),{force:true}).catch(()=>{});
-    await G(['reset','-q']);let r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);if((await G(['diff','--cached','--quiet'])).k===1){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
+    await G(['reset','-q']);let r,nytt=false;/* Byttes en fil akkurat mens git leser den, kan den bli kuttet i lageret. Da leses den på nytt. */for(let n=0;n<5;n++){r=await G(['add','-A','--',...MINE]);if(r.k!==0)return hvorfor(r);nytt=(await G(['diff','--cached','--quiet'])).k===1;if(!nytt||(await G(['diff','--quiet','--',...MINE])).k===0)break}if(nytt){r=await G(['commit','-q','-m','Answers from MAYA']);if(r.k!==0)return'feil'}
     // Ble en henting avbrutt, kan filer som andre skriver, stå halvferdige og stoppe alt. De settes tilbake. Det du har skrevet, røres aldri.
     const ANDRE=['--','.',...MINE.map(m=>':(exclude)'+m)];if((await G(['status','--porcelain',...ANDRE])).t.trim()){await G(['merge','--abort']);await G(['checkout','-q','HEAD',...ANDRE]);await G(['clean','-fq',...ANDRE])}
     for(let n=0;n<3;n++){r=await G(['fetch','-q','--no-recurse-submodules','origin','HEAD'],{spor});if(r.k!==0)return hvorfor(r);if(d.spiller())return'spill';
