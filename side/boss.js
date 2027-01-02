@@ -203,11 +203,12 @@ function bossRegn(naa,sist=null,skjult=''){
       if(m>0&&synlig(n))spill.set(n,(spill.get(n)||0)+m);
     return{norm,siste,topp:[...spill].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])};
   };
-  // Den neste bossen, fra det siste slaget. Livet følger det du pleier å gjøre i den delen av uka som er igjen.
+  // Den neste bossen, fra det siste slaget. Livet følger det du pleier å gjøre i den delen av uka som er igjen. Laget og svakheten gir mer skade enn minuttene,
+  // så livet økes like mye. Uten det ga to timer om dagen tre kort i uka. Nå er det ett i en vanlig uke, og flere i en god.
   const nesteBoss=(b,t,hist)=>{
     t=Math.min(t,+from(pluss(b.fra,7))-1);
     const{norm,siste,topp}=vanlig(b.fra,t-from(b.fra)),nr=b.nr+1,fro=bossFro(b.fro),igjen=(+from(pluss(b.fra,7))-t)/6048e5;
-    const liv=norm.length?Math.max(240,Math.round(norm.reduce((a,b)=>a+b,0)/norm.length)):Math.max(240,Math.round(600*igjen)),sist=b.bytter.filter(x=>x.t<=t).at(-1);
+    const liv=norm.length?Math.max(240,Math.round(1.6*norm.reduce((a,b)=>a+b,0)/norm.length)):Math.max(240,Math.round(600*igjen)),sist=b.bytter.filter(x=>x.t<=t).at(-1);
     return{nr,id:BOSSER[(nr-1)%BOSSER.length][0],fro,liv,igjen:liv,fra:b.fra,start:t,sv:bossSvak(siste,topp,b.sv[1],fro),
       lag:b.valgt?bossLag([...(sist?.lag||b.lag).filter(synlig),...topp]):topp,valgt:b.valgt,topp,bytter:b.bytter.filter(x=>x.t>t),dager:0,hist};
   };

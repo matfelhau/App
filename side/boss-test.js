@@ -137,7 +137,7 @@ for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
   const {store,spill,bossSjekk,renskBoss,bossBytt}=lag();
   for(let w=-4;w<0;w++){spill(pluss(uke(w),1),100);spill(pluss(uke(w),5),300,'B');} // 400 i uka, 300 av dem på lørdag
   const fre=pluss(u,4),lør=pluss(u,5);spill(fre,400);const r=bossSjekk(tid(fre,18));
-  assert.equal(r.hist.length,1);assert.equal(r.hist[0].id,'lag');assert.equal(r.id,'bug');assert.equal(r.liv,300);assert.equal(r.start,r.hist[0].slag[1]);
+  assert.equal(r.hist.length,1);assert.equal(r.hist[0].id,'lag');assert.equal(r.id,'bug');assert.equal(r.liv,480);assert.equal(r.start,r.hist[0].slag[1]);
   assert.equal(r.dager+1+4,1); // første dag for den nye
   const før=r.igjen;spill(lør,30,'B');const t=bossSjekk(tid(lør,12));assert(t.igjen<før);
   const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);nær(bossSjekk(tid(lør,13)).igjen,t.igjen);
@@ -145,6 +145,10 @@ for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
   store.sess=store.sess.filter(x=>x.s!==tid(fre,8));delete store.days[fre];nær(bossSjekk(tid(lør,14)).igjen,t.igjen);assert.equal(store.boss.hist.length,1);
   spill(uke(1),60);const m=bossSjekk(tid(uke(1),12));assert.equal(m.id,'bug');assert.equal(m.start,undefined);assert.equal(m.dager,3);assert(m.igjen<t.igjen);
   renskBoss(store);assert.equal(store.boss.id,'bug');
+}
+{ // Spiller du jevnt, er det omtrent ett kort i uka. Flere kommer bare i en god uke.
+  const {store,spill,bossSjekk}=lag();for(let d=0;d<140;d++){const k=pluss(u,d);spill(k,70,'ABCD'[d%4],18);spill(k,50,'ABCD'[d%3],20);bossSjekk(tid(k,23,50))}
+  const n=store.boss.hist.length;assert(n>=18&&n<=26,n+' kort på 20 uker');
 }
 { // To seire i samme uke gir to kort, også etter en omstart
   const {store,spill,bossSjekk,renskBoss}=lag();for(let d=0;d<4;d++)spill(pluss(u,d),600,'A',8);
