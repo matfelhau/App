@@ -20,7 +20,7 @@ try{
   ok('Enter på pakkepris fører bare den pakken',!await p.locator('#dlg[open]').count()&&await p.locator('[data-do=pzendre]').count()===1&&(await p.kpi(0)).includes('59.90 kr'));await p.close()}
  {const n='Alpha <& 🎲 '+'z'.repeat(100),days={'2026-12-26':{a:{[n]:120},h:Array(24).fill(0),ai:[]}};
   const p=await side([rad('a',n,125.25),rad('b','Beta',20),rad('c','Gamma',40,'2025-12-01')],[],{days,apps:{[n]:{c:'Spill'},Beta:{c:'Spill'}},skjulte:['Beta']});
-  const g='.pzg u[data-tip]',h=await p.getAttribute(g,'data-tip'),v=await p.kpi(0),t=await p.kpi(2),r=await p.t('.pzl1 li');
+  const g='.pzg button[data-tip]',h=await p.getAttribute(g,'data-tip'),v=await p.kpi(0),t=await p.kpi(2),r=await p.t('.pzl1 li');
   ok('måned, år og grafhint stemmer til øret',h.includes('December\t145.25 kr')&&h.includes('Games\t145.25 kr')&&v.includes('145.25 kr')&&(await p.kpi(1)).includes('145.25 kr'),[h,v]);
   ok('navn og pris per time',r.includes(n)&&r.includes('125.25 kr')&&r.includes('62.63 kr per hour')&&t.includes('62.63 kr'),[r,t]);
   await p.focus(g);ok('grafhint med tastatur',await p.isVisible('#tip')&&(await p.t('#tip')).includes('145.25 kr'));
@@ -45,7 +45,7 @@ try{
   const p=await side([rad('a','Alpha',11,'2027-01-01')],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-01',30],['2027-01-01',60]]}],{},sone,'2026-12-31T23:30Z');
   const t=await p.kpi(0),h=await p.getAttribute('.pzg .na','data-tip');ok('midnatt, nyttår og endret pris i '+sone,t.includes(navn+beløp)&&h.includes(navn+'\t'+beløp),[t,h]);await p.close()}
  {const p=await side([],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-31',150]]}],{},'Europe/Oslo','2027-02-28T11:00Z');
-  const v=await p.kpi(0),h=await p.kpi(1);ok('31. og kort februar',v.includes('February150 kr')&&v.includes('The same as Jan by now')&&h.includes('2027300 kr'),[v,h]);
+  const v=await p.kpi(0),h=await p.kpi(1);ok('31. og kort februar',v.includes('February150 kr')&&v.includes('The same as Jan by now')&&h.includes('12 months450 kr'),[v,h]);
   await p.tast('[data-do=pzabo]');const s=await p.t('#dlg');ok('neste fornyelse og beløp i dialog og på siden',s.includes('31 Mar')&&s.includes('150 kr')&&(await p.t('.pzl')).includes('31 Mar'),s);await p.close()}
  {const p=await side([rad('a','Alfa',60)],[],{apps:{Alfa:{c:'Spill'}},days:{'2026-12-26':{a:{Alfa:60},h:Array(24).fill(0),ai:[]}}});
   for(let i=0;i<5;i++){await p.evaluate(()=>__send({k:'t',n:'alfa',p:'',d:'Alfa',t:'',i:0}));await p.clock.runFor(5000)}

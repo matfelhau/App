@@ -9,6 +9,9 @@ const full=()=>{const D={};for(let u=1;u<=5;u++)D[dag(u*7)]={Alfa:60,Nett:20};D[
  d.days[dag(1)].h=T({18:45,19:30});d.days[dag(1)].t={Alfa:T({19:30}),Nett:T({18:45})};d.days[dag(3)].h=T({12:50,13:40});
  d.days[dag(0)].h=T({18:60,19:15,20:60,21:30});d.days[dag(0)].t={Alfa:T({20:50,21:30}),Nett:T({18:60}),Claude:T({19:15,20:10})};return d};
 await Promise.all([
+async()=>{ // Natten klokka stilles tilbake, 25. oktober 2026: timen 02 varer i to timer, og 03 i én
+ const d=full();d.days['2026-10-25']={a:{Alfa:180,Nett:30},h:T({2:120,3:90}),t:{Alfa:T({2:120,3:60}),Nett:T({3:30})},ai:[]};const p=await apne(d,'oversikt');await trykk(p,'[data-do=kalapne]');for(let i=0;i<2;i++)await trykk(p,'.kal .kpl >> nth=0');await trykk(p,'[data-do=dagv][data-id="2026-10-25"]');
+ const tip=h=>p.getAttribute('.col[data-t="'+h+'"]','data-tip').then(x=>x.replace(/\\u00a0/g,' '));ok('25 timer: alt viser to timer kl. 02',/Used\\t2 h/.test(await tip(2)),await tip(2));await trykk(p,'.kf[data-id=Spill]');ok('og Games viser de samme to timene',/Used\\t2 h/.test(await tip(2))&&/Used\\t1 h/.test(await tip(3)),[await tip(2),await tip(3)]);await p.context().close()},
 async()=>{const p=await apne(full(),'oversikt'),tips=()=>p.locator('#plot .col').evaluateAll(E=>E.map(e=>e.dataset.tip.replace(/\\u00a0/g,' ')));
  ok('tittelen er dagen',/^Saturday 26 December$/.test(await p.t('h1'))&&/Your longest Saturday of games in 5 weeks/.test(await p.t('.hd p')),await p.t('.hd'));ok('én søyle for hver time, delt etter typen',await p.locator('.dsy .col p').count()===4&&/Games1 h 20 minAI25 minWeb1 h/.test(await p.t('.lg2'))&&!await p.locator('#plot svg.strk,#plot .us').count(),await p.t('.dgr'));
  ok('timen sier hva som er vanlig',(await tips()).some(t=>/^20:00.*Used\\t1 h\\nA usual Saturday\\t1 h/s.test(t)),await tips());ok('ingen felt for øktene over søylene',!await p.locator('.spf,.hnd').count()&&(await p.locator('.col[data-t="20"] p i').count())===2);

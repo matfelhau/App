@@ -71,7 +71,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='ylform')return;e.preven
   if(i<0)L.push(l);else L[i]=l;store.looks=L;if(kveld&&!store.morkt?.paa)store.morkt={...store.morkt,fra:morktFra(),til:morktSlutt(),paa:true};$('dlg').close();look();if(loaded)save();draw();say(i<0||ny?`${navn} is saved`:'Changed')});
 const YLDO={ylapne:()=>{ylRull=faRuller().scrollTop;ylV={...ylNaa(),...ylPc()};draw();$('main').scrollTo(0,0)},ylut:()=>{ylV=null;if(!idSokt())velgDel('Look');draw();faRuller().scrollTop=ylRull;document.querySelector('.idd [data-do=ylapne]')?.focus({preventScroll:true})},
   ylsett:x=>{const[k,v]=x.split('|');if(k==='farge'&&ylV.ramme===ylRamme(ylV.farge))ylV.ramme=ylRamme(v);ylV[k]=v;draw()},ylnull:()=>{ylV={...ylVanlig(),...ylPcVanlig};draw()},
-  ylbruk:()=>{const f={...ylNaa(),...ylPc()};ylBruk(ylV);draw();undone=()=>{ylBruk(f);ylV=ylV&&f;draw()};say('Your new look is on',true)},
+  ylbruk:()=>{const f={...ylNaa(),...ylPc()};const v=ylV;glTema(()=>{ylBruk(v);draw()});undone=()=>{glTema(()=>{ylBruk(f);ylV=ylV&&f;draw()})};say('Your new look is on',true)},
   yltaibruk:i=>{const{tekst,bilder}=ylV;ylV={...(i===''?ylVanlig():ylRens(store.looks[+i])),tekst,bilder};draw()},yllagre:()=>ylSkjema(-1),ylendre:i=>ylSkjema(+i),
   ylover:i=>{const l=store.looks[+i];$('dlg').close();ylNavnBoks(+i,l.navn,!!l.kveld);$('ylform').dataset.ny=''},
   ylslett:i=>{const f=store.looks;store.looks=f.filter((_,j)=>j!==+i);if(!store.looks.length)delete store.looks;$('dlg').close();look();if(loaded)save();draw();undone=tilFør({looks:f},()=>{look();if(loaded)save();draw()});say(`${f[+i].navn} is deleted`,true)}};

@@ -1,13 +1,13 @@
 /* Spill du legger til selv, og spill i nettleseren. Settes inn foran start.js av build.py. */
 // store.egne=[navn]. Spillet står i Library og kan velges alle steder et installert spill kan. Bildet ligger i store.bilder og ikonet i store.spillik, som for andre spill.
 // EGNEKJENT er navnene Windows bruker på kjente spill med egen installasjon → navnet MAYA viser. Alt i GAMES er med fra før.
-const EGNEKJENT=new Map([...Object.values(GAMES),'Petit Planet','Ananta','Honor of Kings','Tower of Fantasy','Duet Night Abyss','Strinova','Snowbreak: Containment Zone','Blue Protocol: Star Resonance','Azur Promilia','Chaos Zero Nightmare','Star Savior','Epic Seven','Etheria: Restart','Infinity Nikki','Ark ReCode','MONGIL: STAR DIVE','Girls’ Frontline 2: Exilium','PokeMMO','Aion 2','Lost Sword','Path to Nowhere','Once Human','Where Winds Meet'].map(n=>[likt(n),n]));for(const[a,n]of[['Overwatch','Overwatch 2'],['BrownDust2','Brown Dust 2'],['Brown Dust II','Brown Dust 2']])EGNEKJENT.set(likt(a),n);
+const EGNEKJENT=new Map([...Object.values(GAMES),'Petit Planet','Ananta','Honor of Kings','Tower of Fantasy','Duet Night Abyss','Strinova','Snowbreak: Containment Zone','Blue Protocol: Star Resonance','Azur Promilia','Chaos Zero Nightmare','Star Savior','Epic Seven','Etheria: Restart','Infinity Nikki','Ark ReCode','MONGIL: STAR DIVE','Girls’ Frontline 2: Exilium','PokeMMO','Aion 2','Lost Sword','Path to Nowhere','Once Human','Where Winds Meet','Legends of Runeterra','Teamfight Tactics'].map(n=>[likt(n),n]));for(const[a,n]of[['Overwatch','Overwatch 2'],['BrownDust2','Brown Dust 2'],['Brown Dust II','Brown Dust 2']])EGNEKJENT.set(likt(a),n);
 const egneAlle=()=>Array.isArray(store.egne)?store.egne:[],egneFinn=x=>{const N=navnene(x);return egneAlle().filter(n=>N.includes(likt(n)))},egneHar=x=>egneFinn(x).length>0;
 // Torn er med når det er koblet til. Skjuler du det i Library, står det skjult.
 const nettMed=()=>Object.keys(NETTSPILL).filter(n=>n!=='Torn'||store.torn);
-const egneMaal=(n,S,l=likt(n))=>store.samme?.[n]||S.find(k=>likt(k)===l)||'';
+const egneMaal=(n,S,l=likt(n))=>store.samme?.[n]||S.find(k=>likt(k)===l)||S.find(k=>spsNok(k)===l)||'';
 function egneLag(G,S){
-  const inn=(n,u)=>{const l=likt(n),o=egneMaal(n,S,l);if(o&&catOf(o)!=='Spill'&&has(store.apps,o))return;const X=[...G].find(([,x])=>x.m&&x.m===o||likt(x.n)===l||x.k.some(e=>likt(e.n)===l))?.[1],k={b:'',n,d:'',id:'',p:'',gb:0,s:'ok',...(u?{u}:{})};
+  const inn=(n,u)=>{const e0=n;if(!u)n=spsFelles(n);const l=likt(n),o=egneMaal(n,S,l);if(o&&catOf(o)!=='Spill'&&has(store.apps,o))return;const X=[...G].find(([,x])=>x.m&&x.m===o||likt(x.n)===l||x.k.some(e=>likt(e.n)===l))?.[1],k={b:'',n:e0,d:'',id:'',p:'',gb:0,s:'ok',...(u?{u}:{})};
     if(X){if(!X.k.length)X.k.push(k);else if(u)X.k[0]={...X.k[0],u};return}G.set(o?'m:'+o:'l:'+l,{n:o?navnEkte(o):n,m:o,k:[k]})};
   for(const n of nettMed())inn(n,NETTSPILL[n]);for(const n of egneAlle()){if(nettSp(n)){inn(nettNavn(n),NETTSPILL[nettNavn(n)]);continue}const a=fraStart(n);inn(n);if(a){const x=[...G.values()].find(x=>x.k.some(e=>e.n===n&&!e.b&&!e.id&&!e.p&&!e.u));if(x)x.k[0]={...x.k[0],id:a.id}}}
 }

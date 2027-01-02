@@ -35,7 +35,7 @@ async()=>{ // Klokka stilles tilbake: 02:40 kommer to ganger
 async()=>{ // Linjen for dagen følger klokka over, også når dagen har 23 eller 25 timer
   for(const[k,z,nå]of[['2026-10-25','+01:00','2026-10-25T23:30:00+01:00'],['2026-03-29','+02:00','2026-03-29T23:30:00+02:00']]){
     const L=[E('Alfa',k+'T18:00'+z,k+'T21:00'+z,180)],p=await apne({...data({[k]:{Alfa:180}},{apps:sp('Alfa'),sess:L,pc:[[L[0].s,L[0].e]],pcti:'2026-01-01'}),__nu:nå},'okter');await vent(p);
-    const r=await plass(p,'.dgn i[data-okt]'),q=await plass(p,'.dgn .opc');ok(k+': 18 til 21 står på 18 til 21',r&&Math.abs(r[0]-75)<.1&&Math.abs(r[1]-12.5)<.1,r);ok(k+': PC-en på samme sted',q&&Math.abs(q[0]-75)<.1&&Math.abs(q[1]-12.5)<.1,q);
+    const r=await plass(p,'.dgn i[data-okt]'),q=await plass(p,'.dgn .opc');/* Linjen begynner når den første økta gjør det, her 18. */ok(k+': 18 til 21 står på 18 til 21',r&&Math.abs(r[0])<.1&&Math.abs(r[1]-50)<.1&&await p.getAttribute('.akl','data-h')==='18',r);ok(k+': PC-en på samme sted',q&&Math.abs(q[0])<.1&&Math.abs(q[1]-50)<.1,q);
     const m=await inne(p,k=>{const a=+from(k),b=+from(pluss(k,1)),S=oktPc.length;return[a,b]&&document.querySelectorAll('.dgn i[data-okt]').length},k);ok(k+': én blokk',m===1,m);await p.context().close()}
   // En kort økt som begynner før klokka stilles og slutter etterpå
   const L=[E('Alfa','2026-10-25T02:50+02:00','2026-10-25T02:20+01:00',30)],p=await apne({...data({'2026-10-25':{Alfa:30}},{apps:sp('Alfa'),sess:L}),__nu:'2026-10-25T23:30:00+01:00'},'okter');await vent(p);

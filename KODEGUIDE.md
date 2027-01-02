@@ -39,7 +39,7 @@ Oppdater `store` og kall `save()`, eller sett `dirty = true` hvis skrivingen kan
 
 ## Vanlige fallgruver
 
-- Alle sidefilene deler navn i én JavaScript-modul. Søk i hele `side/` før du velger funksjonsnavn og CSS-klasser. Legg nye JavaScript-filer inn før `start` i `FILER`.
+- Alle sidefilene deler navn i én JavaScript-modul. Søk i hele `side/` før du velger funksjonsnavn og CSS-klasser. `node side/navn-test.js` finner like navn, og `program/pakk.js` stopper på dem. `node side/navn-test.js <gren> <gren>` sier fra om navn og klasser som vil kollidere når grenene flettes. Legg nye JavaScript-filer inn før `start` i `FILER`.
 - Bruk datohjelperne i `side/start.js` og `side/dager.js`. Lokale døgn kan ha 23 eller 25 timer. Test midnatt, begge klokkeomstillingene og nyttår.
 - Behold lagrede typer som `Spill` på norsk. Oversett til engelsk ved visning.
 - Unngå å gå gjennom hele historikken ved hver opptegning. Vent med å tegne og hente innhold mens et spill er i forgrunnen.

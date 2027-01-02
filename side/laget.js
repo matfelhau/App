@@ -120,7 +120,7 @@ const LT=(()=>{
   const ferdige=x=>{const L=x.H.filter(h=>h.s==='ok');return L.length?`<p class="hf">${hake}<span><b>${L.length} done</b>${esc(L.map(h=>h.n.replace(/,/g,'')).join(', '))}</span></p>`:''};
   const hjListe=(x,fra=0)=>{if(!mange(x))return`<ul class="hl2">${x.H.map(h=>hjLi(h)).join('')}</ul>`;const L=iArb(x).slice(fra);return(L.length?`<ul class="hl2">${L.map(h=>hjLi(h)).join('')}</ul>`:'')+ferdige(x)};
   const hjOver=x=>{const w=iArb(x).length;return mange(x)&&w?`${w} helper${w>1?'s':''} working`:'Helpers'},hjDel=x=>x.H.length?`<h3>${hjOver(x)}</h3>${hjListe(x)}`:'';
-  const iDag=x=>{const L=x.L.filter(l=>l[1]!==x.nå);return L.length?`<h3>Today</h3>${L.sort((a,b)=>a[0]-b[0]).slice(-10).map(l=>`<div class="td" data-key="${l[0]}"><time>${klok(l[0])}</time><span>${l[1]}</span></div>`).join('')}`:''};
+  const iDag=x=>{const L=x.L.filter(l=>l[1]!==x.nå);return L.length?`<h3>Today</h3>${L.sort((a,b)=>b[0]-a[0]).slice(0,10).map(l=>`<div class="td" data-key="${l[0]}"><time>${klok(l[0])}</time><span>${l[1]}</span></div>`).join('')}`:''};
   // Det som står om teamet når du er inne i det. I Circle står hjelperne alt i ringen, så der er det bare resten.
   const om=(x,ring)=>`<div class="om"><h3 class="omn">${esc(x.n)}<small>${x.g?AVD[x.g][0]:x.id?'Chat':''}</small></h3>${x.h?`<p>${esc(x.h)}</p>`:''}<h3>${x.st==='deg'?'Waiting for you':x.st==='work'?'Right now':'Last'}</h3><p${x.st==='deg'?' class="sp"':''}>${x.st==='deg'?x.s:x.nå||x.s}</p>${x.st==='deg'?`<button class="~bt ~bk aap" data-do="lagsvar" data-id="${esc(x.k)}">Answer</button>`:''}${!ring?hjDel(x):mange(x)?`<h3>${iArb(x).length>6?'Also working':'Helpers'}</h3>${hjListe(x,6)}`:''}${iDag(x)}${apne(x)}</div>`;
   const alle=()=>`<button class="~bt alle" data-do="lagut">${ic('arrow-left')}Everyone</button>`;
@@ -345,5 +345,7 @@ const LT=(()=>{
     lagta:k=>{const x=D&&T(k);if(!x)return;if(x.start){const v=pro();nyApne(v?.O.length?aiProOkt(v):'');if(NY){NY.k=x.start;nyTegn()}return}if(D.ro)return DO.acapne(x.id);if(x.st==='deg')return svar(x);const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'){const g=vH;vH=vH===k?'':k;tegn();if(vH){voks();q('[data-do=lagut]')?.focus({preventScroll:true})}else fokus(g)}else{vT=vT===k?'':k;tegn();if(vT)voks();fokus(k)}},
     lagsvar:k=>{const x=D&&T(k);if(x)svar(x)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
-  return{panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
+  // Det sjefene gjorde i et tidsrom, til «While you were away».
+  const gjorde=(f,t)=>S.flatMap(p=>p.H.filter(h=>h.t>f&&h.t<=t&&h.id&&['oppgave','ferdig'].includes(h.s)).map(h=>({t:h.t,s:h.s,id:h.id,T:`${h.s==='oppgave'?'New task for':p.k==='s'?'Got the answer from':'Checked'} ${esc(navn(h.id))}`}))).sort((a,b)=>b.t-a.t);
+  return{gjorde,navnet:id=>esc(navn(id)),panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
 })();

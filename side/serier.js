@@ -24,7 +24,7 @@ function serieBytt(s,y,L,g,n){
 const kv0=y=>y==='alle'?'':y+':';
 function serieValg(Y=serieAar()){const år=iAar(),v=valgtSerie(Y);if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // De første dagene i januar: fjorårets kort er låst.
-const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:''};
+const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return !!før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)};
 // De seks beste kortene fra året før, like lenge som beskjeden over. Et trykk åpner kortet i serien sin.
 function kortFjor(y){
   const f=serieNytt(y)&&serieAar().find(a=>a<y);if(!f)return'';const K=krKort(f).filter(x=>rang(x.m)!==TOM);
@@ -36,4 +36,24 @@ function sammenlign(a){
   box(`${a} and ${b}`,`<p class="m" style="margin:2px 0 14px">Both years, from 1 January to ${fmt(Date.now(),{day:'numeric',month:'long'})}</p>`+(N.length?`<div class="sml">${table(['Game',a,b],N.map(n=>[name(n),d(A.get(n)||0),`<b>${d(C.get(n)||0)}</b>`]),'')}</div>`:empty(`No games in this part of ${a} or ${b} yet.`)));
 }
 // Et kort fra i fjor som ble åpnet nederst på siden for i år, gir deg i år igjen når det lukkes.
+/* Show all: kortene du alt så, glir opp til plassen sin, og resten toner inn under dem (Mathias valgte A 2.1.2027, an-kortserie). */
+// I serien har kortet med nummer et annet navn i KORT («nr:»). Det er det samme kortet.
+let kserTil=0;const kserKort=()=>['samlekort','progkort'].includes(page)?glAlle('#view .kort[data-kort]'):[],kserNavn=e=>e.dataset.kort.replace(':nr:',':');
+function kserFor(){
+  const E=kserKort(),t=trykket,alle=glFersk()&&t?.isConnected&&t.dataset.do==='serie'&&t.dataset.id===serie&&t.closest('.kfj');
+  return{E,G:glNaa()<kserTil?E.map(glGaar):[],M:alle&&glKart(E.map(e=>[kserNavn(e),e.getBoundingClientRect()]))};
+}
+function kserGli(F){
+  const K=F.kser,E=kserKort();if(!K||!E.length||E[0]===K.E[0])return;if(!K.M){if(K.G.length===E.length)E.forEach((e,i)=>glVidere(e,K.G[i]));return}
+  // Knappen for serien får fokus etterpå, og det ruller siden. Gjøres det før kortene måles, begynner de der du så dem.
+  vmKnapp('serie')?.focus();
+  // Knappene rundt kortene skal ikke gli i tillegg (GLRAD). Det samme spillet kan stå i to serier.
+  for(const e of glAlle('#view .ks>[data-id]'))F.rad.set('.ks>[data-id]'+e.dataset.id,null);
+  kserTil=glNaa()+440;const L=E.map(e=>[e,K.M.get(kserNavn(e)),e.getBoundingClientRect()]).filter(([,f,r])=>glSynlig(r)||f&&glSynlig(f));
+  for(const[e,f,r]of L){
+    if(!f){glSpill(e,[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:400});continue}
+    const x=f.left-r.left,y=f.top-r.top,s=f.width/r.width,z={position:'relative',zIndex:y>0?3:1,transformOrigin:'0 0'};if(Math.abs(x)+Math.abs(y)<1&&Math.abs(s-1)<.02)continue;
+    // Laget for seg, så nettleseren kan flytte kortene i egen tråd mens bildene på dem tegnes.
+    glSpill(e,[z,z],{duration:440});glSpill(e,[{transform:`translate(${x}px,${y}px) scale(${s})`},{transform:'none'}],{duration:440,easing:GLSTOR})}
+}
 const SDO={albumfjor:id=>{const s=serie;SDO.album(id);serieFra=s},serie:k=>{serieFra=null;serie=k;valgt='';motN='';vmApen='';draw();vmKnapp('serie')?.focus()},album:id=>{serieFra=null;const i=id.indexOf('|');serie=id.slice(0,i);valgt=id.slice(i+1);draw();$('main').scrollTo(0,0)},sammenlign};

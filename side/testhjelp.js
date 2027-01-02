@@ -100,3 +100,14 @@ const setning=(s,start)=>{s=s.replace(/\r/g,'');const navn=start.match(/^(?:(?:a
   if(i<0)throw Error('Fant ikke «'+start+'» i koden');if(!navn)return L[i];for(let j=i+1;j<=L.length;j++){const k=L.slice(i,j).join('\n');try{new Function(k);return k}catch{}}throw Error('Fant ikke slutten på «'+start+'»')};
 const utsnitt=(s,fra,til)=>{const i=s.indexOf(fra),j=i<0?-1:s.indexOf(til,i+fra.length);if(j<0)throw Error('Fant ikke «'+(i<0?fra:til)+'» i koden');return s.slice(i,j)};
 Object.assign(module.exports,{setning,utsnitt});
+// Setter bevegelsene i bevegelse.js på vent, så en prøve kan måle dem uten at farten på maskinen teller. De går bare når prøven flytter dem. Alt kjøres inne på siden:
+// __G(velger) er bevegelsene på det som passer, __til(ms) flytter alle dit, __gaa() lar dem gå, men så sakte at de nesten står, __tegn() tegner siden på nytt, og __slutt() gjør alle ferdige.
+const paaVent=p=>p.evaluate(()=>{
+  const A=Element.prototype.animate,fin=Animation.prototype.finish,S=Object.getOwnPropertyDescriptor(Animation.prototype,'startTime');Animation.prototype.finish=function(){};
+  // glVidere setter starttiden. Da ville den nye gått i vanlig fart, så her blir det plassen den skal stå på.
+  Element.prototype.animate=function(...x){const r=A.apply(this,x);if(r.id==='glid'){r.pause();Object.defineProperty(r,'startTime',{configurable:true,get(){return S.get.call(this)},set(v){this.currentTime=document.timeline.currentTime-v}})}return r};
+  window.__G=(s='*')=>document.getAnimations().filter(a=>a.id==='glid'&&a.effect.target.matches(s));window.__til=ms=>{for(const a of __G()){a.pause();a.currentTime=ms}};
+  window.__gaa=()=>{for(const a of __G()){const t=a.currentTime;S.set.call(a,document.timeline.currentTime-t);a.playbackRate=1e-4}};window.__tegn=()=>document.getElementById('undo').onclick();
+  window.__slutt=async()=>{for(const a of __G())fin.call(a);await new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=r;c.port2.postMessage(0)})};
+});
+Object.assign(module.exports,{paaVent});

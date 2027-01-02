@@ -26,6 +26,8 @@ function laLest(H){
     const k=h.type==='dailies'?'hd':h.type==='ukesboss'&&h.igjen===0?'hu':'';if(!k||!h.bevis||typeof h.spill!=='string'||laVenter(h.spill)||laVenter(gsNavn(h.spill))||catOf(gsNavn(h.spill))===HIDE)continue;
     const n=gsNavn(h.spill);let x=gqL().find(x=>likt(x.n)===likt(n));if(x?.nei?.includes(h.nokkel))continue;const I=gqValg(n,x);if(k==='hu'&&I.uk===null)continue;
     const d=k==='hd'?gqDag(I.nt,h.kl):gqUke(I.nt,I.uk,h.kl);if(x?.[k]?.[d])continue;
+    // Har spillet en liste for uken, er uken gjort først når alt på den er det.
+    if(k==='hu'&&gqUkeTing(n,x).length&&!(d===gqUke(I.nt,I.uk)&&gqFerdig(n,x,I).u))continue;
     if(!x)(store.gacha||=[]).push(x={n});(x[k]||={})[d]=2;dirty=true}
 }
 // Én gang i døgnet, når du ikke spiller, også om du aldri åpner Gacha.
@@ -41,7 +43,7 @@ function laGachaFlytt(x,y){
 }
 /* ---------- Sletting og rens ---------- */
 function laSlett(s,N){
-  const L=new Set(N.map(likt));if(Array.isArray(s.gacha))for(const x of s.gacha)if(x&&L.has(likt(x.n||'')))for(const k of['hd','hu','he','e','d','u'])delete x[k];
+  const L=new Set(N.map(likt));if(Array.isArray(s.gacha))for(const x of s.gacha)if(x&&L.has(likt(x.n||'')))for(const k of['hd','hu','he','e','d','u','ul'])delete x[k];
   for(const[n,a]of[['Claude','c|'],['ChatGPT','x|']])if(N.includes(n))for(const d of Object.values(s.days||{}))if(d?.sv){for(const k in d.sv)if(k.startsWith(a))delete d.sv[k];if(!Object.keys(d.sv).length)delete d.sv}
 }
 // Sangene som er borte, sier bort(i).
@@ -62,7 +64,7 @@ function laRens(s){
 }
 /* ---------- Valgene ---------- */
 // Lagre og lister som hentes på nytt, og det som bare gjelder akkurat nå på denne PC-en, er ikke valg. En ny nøkkel blir med av seg selv.
-const LAIKKE=/^(altmulig-(sist|spill|egne|eide|logg|versjon|okt|side|faner|pause|pausespill|steamikoner|hoyobilde|bilde.*|ikon.*|nyikon.*)|maya-(acsendt|ikon.*|steam.*|bilde.*))$/;
+const LAIKKE=/^(altmulig-(sist|spill|egne|eide|logg|versjon|okt|side|faner|pause|pausespill|steamikoner|hoyobilde|bilde.*|ikon.*|nyikon.*)|maya-(acsendt|mensborte|ikon.*|steam.*|bilde.*))$/;
 const laValgOk=(k,v)=>/^(altmulig|maya)-[\w-]{1,60}$/.test(k)&&!LAIKKE.test(k)&&k!==IKL&&k!==IKDAG&&k!==BILN&&typeof v==='string'&&v.length<=4e3;
 function laValg(){
   if(!own||!loaded||demo)return;const V={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(laValgOk(k,v))V[k]=v}}catch{return}

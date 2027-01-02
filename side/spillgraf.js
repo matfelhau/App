@@ -39,7 +39,7 @@ function sgGraf(n,B){
   else if(B[bi].m>=1&&g===7){const X=x(bi),h=Math.max(...[bi-1,bi,bi+1].map(i=>B[i]?alt?B[i].u:B[i].m:0)),t=Math.max(0,y(h)-9);pynt=`<div class="sgb ${X<18?'v':X>82?'h':''}" style="left:${X}%;top:${t}%;height:${y(B[bi].m)-t}%"><span>${B[bi].m>=rekord-.5?'Best week ever':'Best of these weeks'}, ${dur(B[bi].m)}</span></div><i class="pk" style="left:${X}%;top:${y(B[bi].m)}%"></i>`}
   else if(B[bi].m>=1)pynt=`<span class="tp ${bi===N-1?'h':bi?'':'v'}" style="left:${bi===N-1?100:bi?x(bi):0}%;top:${y(B[bi].m)}%">${dur(B[bi].m)}</span>`;
   const linjer=Array.from({length:Math.round(Y/st)+1},(_,i)=>`<div class="gl" style="bottom:${i*st/Y*100}%"><em>${Y<=60?i*st+' min':nf(i*st/60,1)+' h'}</em></div>`).join('');
-  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x):''}</div>`,alt,vanlig,over:synlig.filter(([,o])=>o.m>vanlig).length,uker:synlig.length};
+  return{html:`<div id="plot" class="sgg">${linjer}${tegning}${vanlig?`<div class="sgl" style="top:${y(vanlig)}%"></div>`:''}${mnd}${koll}${pynt}${g===7?prMerker(B,y,x)+(r?'':ssbGraf(B,y,x,bi,alt)):''}</div>`,alt,vanlig,over:synlig.filter(([,o])=>o.m>vanlig).length,uker:synlig.length};
 }
 // Hele tiden du har hatt spillet, med en ramme rundt det grafen viser. Rammen flyttes og strekkes med musen eller piltastene.
 const sgForst=n=>{const f=maalteDager().filter(k=>has(store.days[k].a,n)&&store.days[k].a[n]>=1).sort()[0];return f?-until(f):0};
@@ -60,6 +60,7 @@ document.addEventListener('pointermove',e=>{if(!sgDrag)return;if(!(e.buttons&1))
 addEventListener('pointerup',()=>sgDrag=null);addEventListener('pointercancel',()=>sgDrag=null);
 const sgHvem=()=>sideFor(medNavn(sideNavn));
 
+
 /* Ruta til venstre: kortet eller det nyeste bildet. Trykker du på en uke, tar øktene plassen. */
 const sgSider=n=>[...(catOf(n)==='Spill'&&!sgInfo(n).ikkekort?['kort']:[]),...(SBV.length?['bilder']:[])];
 const sgKryss=()=>`<button class="bt uten ikon liten" data-do="sglukk" aria-label="Close" title="Close">${ic('x')}</button>`;
@@ -71,7 +72,7 @@ function sgRute(x,S,g){
   const n=sideFor(x);if(sgListe)return`<div class="sgx">${sgOkter(x,S)}</div>`;const A=sgSider(n);if(!A.length)return'';const v=A.includes(sgInfo(n).rute)?sgInfo(n).rute:A[0],pil=(d,t,i)=>`<button class="bt uten ikon liten" data-do="sgbla" data-id="${d}" aria-label="${t}">${ic(i)}</button>`;
   const ak=aaretsKort(n)||g,tekst=v==='bilder'?'Your latest picture':ak.serie&&ak.serie<iAar()?`Your ${ak.serie} card. The ${iAar()} card starts when you play again`:over(ak.m)?`${kvIgjen(ak)} to ${over(ak.m)[0].toLowerCase()}`:'Holo, the highest there is';
   const h=v==='bilder'?sgAlbum():`<button class="kk" data-do="tilkort" data-id="${esc(n)}" aria-label="Open the card for ${esc(vis(n))}">${kort(ak,false,ak.serie?ak.serie+':':'')}</button>`;
-  return h+(A.length>1?`<div class="sgv">${pil(-1,'Show the previous one','chevron-left')}<span class="m">${tekst}</span>${pil(1,'Show the next one','chevron-right')}</div>`:v==='kort'?`<p class="m">${tekst}</p>`:'');
+  return h+(A.length>1?`<div class="sgv">${pil(-1,'Show the previous one','chevron-left')}<span class="m">${tekst}</span>${pil(1,'Show the next one','chevron-right')}</div>`:v==='kort'?`<p class="m">${tekst}</p>`:'')+ssbSist(n,S);
 }
 function sgDel(x,S,g){
   const n=sideFor(x),B=sgUker(n),u=sgEnhet()===7,tom=!B.some(b=>b.m>=1),G=tom?null:sgGraf(n,B),kan=!sgDato&&sgKanBla(n),snitt=!!sgInfo(n).snitt;if(!kan)sgHist=false;
@@ -94,7 +95,7 @@ function sgHode(){
   const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}
 }
 // Perioden de fire tallene gjelder. Den står i raden med fanene, til venstre for Against.
-const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Choose which months the numbers are for">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
+const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk${T==='All time'?'':' sgper'}" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Numbers for: ${T}">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
 const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)meny(V,r.left,r.bottom+6)},sgMenySok=(id,V,hale=[])=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)menySok(V,hale,r.left,r.bottom+6)};
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];

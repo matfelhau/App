@@ -2,7 +2,9 @@
 // store.evdato={t: {gi: sist hentet}, l: [{i: id, k: kilden, y: 'b' banner, 'e' hendelse eller 'v' versjon, n: navnet, a, b: fra og til, b er '' når slutten ikke er kjent, u: nyheten det står i}], f: {id: 'a' eller 'b'}, det du vil ha beskjed om dagen før, h: {id: [dagen som kjenner igjen perioden, siste dag eller '']}, det du har haket av}.
 // Datoene leses bare fra spillets egne nyheter, og bare når de står der. Et klokkeslett er '2027-01-12T14:59' og så '8' for UTC+8 eller 's' for tiden på serveren din. Ingenting gjettes.
 const EVLK={'Genshin Impact':'gi','Honkai: Star Rail':'sr','Zenless Zone Zero':'zz','Neverness to Everness':'nte','StarSavior':'ss'},EVLNYTT={gi:'https://genshin.hoyoverse.com/en/news/detail/',sr:'https://hsr.hoyoverse.com/en-us/news/',zz:'https://zenless.hoyoverse.com/en-us/news/',nte:'https://store.steampowered.com/news/app/4508340/view/',ss:'https://store.steampowered.com/news/app/3609080/view/'};
-const EVLDAG=30,EVLFOR=10,EVLTID=/^20\d\d-\d\d-\d\dT\d\d:\d\d[8s]$/,EVLHENT=12*36e5;let evlRull=null,evlValgt='',evlAlt=new Set,evlGang=false,evlProvd={},evlDrar=null,evlDro=false;
+// Versjoner og event huskes i litt over et år, for de står under grafen på Time and stats (grafhend.js). Bannere gjør ikke det.
+const EVLGJEM=400;
+const EVLDAG=30,EVLFOR=10,EVLTID=/^20\d\d-\d\d-\d\dT\d\d:\d\d[8s]$/,EVLHENT=12*36e5;let evlRull=null,evlValgt='',evlAlt=new Set,evlGang=false,evlProvd={},evlDrar=null,evlDro=false,evlVist='';
 // Kom datoene ikke sist, står det med en gang du åpner siden, også etter omstart, mens MAYA prøver igjen. Et spill som hentes for første gang, holder av tre linjer til svaret er her. Er det færre, folder det seg sammen.
 const evlFeil=(k,ja)=>{const F={...sistTa('evlfeil')};if(ja===undefined)return!!F[k];if(!!F[k]===ja)return;if(ja)F[k]=1;else delete F[k];if(Object.keys(F).length)sistGjem('evlfeil',F);else sistGlem('evlfeil')};
 // Et program som er eldre enn siden, kjenner ikke alle kildene. Da er spillet som et uten datoer.
@@ -83,7 +85,7 @@ function evlFlyttVarsel(o,k,ny,har,f=o.f,som=v=>v){
     f[L[0].i]=som(f[x.i],L[0]);delete f[x.i]
   }
 }
-// To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over.
+// To ganger i døgnet, aldri mens du spiller, og bare for spillene på siden Gacha. Det som ikke lenger står i nyhetene, blir stående til det er over. Versjonene blir i tre år, til kurven i Performance (ytmer.js) og Version by version på siden for spillet (bibmer.js).
 async function evlHent(){
   const st=store,nå=Date.now();if(!own||demo||!loaded||evlGang||playing())return;const K=[...new Set(gqSpill().map(evlKilde).filter(Boolean))].filter(k=>alderNaa(store.evdato?.t?.[k]||0,nå)>=EVLHENT&&alderNaa(evlProvd[k]||0,nå)>=18e5);if(!K.length)return;evlGang=true;let opptatt=false;
   try{for(const k of K){
@@ -91,7 +93,7 @@ async function evlHent(){
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length){evlFeil(k,true);continue}evlFeil(k,false);N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
     const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));
     evlFlyttVarsel(o,k,ny,har);if(o.h)evlFlyttVarsel(o,k,ny,har,o.h,(_,y)=>[y.a.slice(0,10),y.b.slice(0,10)]);
-    o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n===EVLNESTE&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-15*864e5);o.t[k]=nå;evlHakRydd();save();soft()}}
+    o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n===EVLNESTE&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-(x.y==='b'?15:x.y==='v'&&x.n!==EVLNESTE?1100:EVLGJEM)*864e5);o.t[k]=nå;evlHakRydd();save();soft()}}
   // Er et spill foran, spørres det igjen om et minutt. Tegnes siden på nytt her, spør den seg selv uten stans.
   finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(evlGammel))soft()}
 }
@@ -99,10 +101,11 @@ addEventListener('online',()=>{evlProvd={};if(page==='events')evlHent()});
 /* ---------- Det som vises ---------- */
 // En ny dag begynner kl. 04 på serveren, og kl. 05 i Neverness to Everness.
 const evlServer=n=>{const m=(evlKilde(n)==='nte'?300:240)-gqValg(n).nt;return m<-720?m+1440:m},evlMs=(t,n)=>t?evlUtc(t)-(t[16]==='8'?480:evlServer(n))*6e4:null,evlMidt=t=>+from(key(t));
+// evlVist er det du trykket på under grafen på Time and stats. Det er med også når det er over.
 // Alt for ett spill, i millisekunder. Egne events har bare en siste dag, og vises fra i dag.
 function evlFor(n){
   const nå=Date.now(),k=evlKilde(n),L=demo?EVLPROVE(n):evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),i0=evlMidt(nå);
-  return[...L.filter(x=>x.y==='v'?x.a>=i0:x.b>(x.y==='b'?i0-EVLFOR*864e5:nå)),...gqEvs(gqX(n),true).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:i0,b:+from(pluss(e[2],1))-6e4,id:e[0]})),...gkfFor(n)].map(x=>({...x,g:n}));
+  return[...L.filter(x=>x.i===evlVist||(x.y==='v'?x.a>=i0:x.b>(x.y==='b'?i0-EVLFOR*864e5:nå))),...gqEvs(gqX(n),true).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:i0,b:+from(pluss(e[2],1))-6e4,id:e[0]})),...gkfFor(n)].map(x=>({...x,g:n}));
 }
 const evlAlle=()=>gqOrden().flatMap(evlFor),evlD=t=>fmt(t,{day:'numeric',month:'long'});
 // Slutter noe om natten, er kvelden før den siste. Da står klokkeslettet også. Egne events og funn med bare en dag har ikke noe.
@@ -134,7 +137,7 @@ function evlKar(n,navn){
 }
 // Plassen bestemmes første gang banneret tegnes etter at du kom til siden, så navnet aldri flytter seg når et ikon kommer. Ikonene fra sist huskes, så plassen er der fra start også etter omstart. Et ikon som er nytt mens du ser på, er med neste gang.
 const evlFPlass=new Map,evlFHusk=(n,navn,ja)=>{const k=likt(n)+'|'+gkLik(navn),F=sistTa('evlansikt')||{};if(ja===undefined)return has(F,k);if(has(F,k)===ja)return;const N={...F};if(ja)N[k]=1;else delete N[k];if(Object.keys(N).length)sistGjem('evlansikt',N);else sistGlem('evlansikt')};
-addEventListener('hashchange',()=>{if(location.hash!=='#events')evlFPlass.clear()});
+addEventListener('hashchange',()=>{if(location.hash!=='#events'){evlFPlass.clear();evlVist=''}});
 function evlAnsikt(x){
   if(x.y!=='b'||!own||demo)return[];let P=evlFPlass.get(x.i);const N=evlKar(x.g,x.n)||evlFHusk(x.g,x.n)?[x.n]:x.n.split(/, | and /).map(t=>t.trim()).filter(Boolean);if(!P)evlFPlass.set(x.i,P=new Map);
   return N.flatMap(navn=>{const id=evlKar(x.g,navn),b=!!id&&!!svB[id];if(!P.has(navn))P.set(navn,b||evlFHusk(x.g,navn));if(b||svTekst&&(!id||svBProvd.get(id)===0))evlFHusk(x.g,navn,b);return P.get(navn)?[{navn,id:b?id:''}]:[]});
@@ -170,13 +173,13 @@ const EVLSLAG={b:'Banner',v:'New version',e:'Event',o:'Your own'};let evlRekke=[
 const EVPAN=sipLag({valgt:()=>evlValgt,sett:i=>{evlValgt=i;gkfSe(i)},rekke:()=>evlRekke,aapen:()=>page==='events',deler:'.evlt',rad:i=>`.evlb[data-id="${CSS.escape(i)}"]`,fokus:i=>`.evlb[data-id="${CSS.escape(i)}"]`});
 function evlPanel(x,A,q,liste){
   const nå=Date.now(),t=x.a>nå?x.a:x.b,kan=t&&t-nå>864e5&&!evlGjort(x),An=evlAnsikt(x),på=!!store.evdato?.f?.[x.i],y=medNavn(x.g),kl=x.y==='o'||x.dag?'':x.a>nå?`Starts ${gqNaar(x.a)}`:x.b>nå?`Ends ${gqNaar(x.b)}`:'',mer=A.filter(y=>y.g===x.g&&y.i!==x.i);VIST.set(y.id,y);
-  return EVPAN.skall(liste,{id:x.i,navn:x.n,tilbake:'Events',hva:'event',attr:'data-evp',bilde:spillPynt(y),under:`<span class="evlg">${ico(x.g)}${esc(vis(x.g))}</span>`,innhold:`<div class="evld" style="--q:${q}">${An.length?`<div class="evlpa">${An.map(a=>`<span>${evlFj(a,SVLAG)}<b>${esc(a.navn)}</b></span>`).join('')}</div>`:''}<p class="evln2"${kl?` tabindex="0" data-tip="${esc(kl)}"`:''}><b>${evlIgjen(x)}</b><span class="m">${EVLSLAG[x.y]}</span></p>${x.y!=='o'&&x.b?`<u class="evll"><i style="width:${Math.max(0,Math.min(100,(nå-x.a)/(x.b-x.a)*100)).toFixed(1)}%"></i></u><p class="evlft m"><span>${evlD(x.a)}</span><span>${evlSlutt(x)}</span></p>`:`<p class="m">${evlNaar(x)}</p>`}<div class="evlk">${kan?`<button class="bt evls${på?' paa':''}" data-do="evlsi" data-id="${esc(x.i)}" aria-pressed="${på}">${ic(på?'check':'bell')}${på?`You get a message ${evlD(+from(pluss(key(t),-1)))}`:'Tell me the day before'}</button>`:''}${x.y==='o'?`<button class="bt" data-do="gqev" data-id="${x.id}|${esc(x.g)}">Edit</button>`:x.u?`<button class="bt" data-do="evlles" data-id="${esc(x.i)}"${x.gf?` data-tip="${esc(gkfVert(x.u))}"`:''}>${ic('arrow-up-right')}Read the news</button>`:''}</div>${mer.length?`<h3>More in ${esc(vis(x.g))}</h3><div class="evlme">${mer.map(y=>`<button data-do="evlmer" data-id="${esc(y.i)}"><i></i><span><b>${esc(y.n)}</b><small>${evlIgjen(y)}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`:''}</div>`});
+  return EVPAN.skall(liste,{id:x.i,navn:x.n,tilbake:'Events',hva:'event',attr:'data-evp',bilde:spillPynt(y),under:`<span class="evlg">${ico(x.g)}${esc(vis(x.g))}</span>`,innhold:`<div class="evld" style="--q:${q}">${An.length?`<div class="evlpa">${An.map(a=>`<span>${evlFj(a,SVLAG)}<b>${esc(a.navn)}</b></span>`).join('')}</div>`:''}<p class="evln2"${kl?` tabindex="0" data-tip="${esc(kl)}"`:''}><b>${evlIgjen(x)}</b><span class="m">${EVLSLAG[x.y]}</span></p>${x.y!=='o'&&x.b?`<u class="evll"><i style="width:${Math.max(0,Math.min(100,(nå-x.a)/(x.b-x.a)*100)).toFixed(1)}%"></i></u><p class="evlft m"><span>${evlD(x.a)}</span><span>${evlSlutt(x)}</span></p>`:`<p class="m">${evlNaar(x)}</p>`}${avKvelder(x)}<div class="evlk">${kan?`<button class="bt evls${på?' paa':''}" data-do="evlsi" data-id="${esc(x.i)}" aria-pressed="${på}">${ic(på?'check':'bell')}${på?`You get a message ${evlD(+from(pluss(key(t),-1)))}`:'Tell me the day before'}</button>`:''}${x.y==='o'?`<button class="bt" data-do="gqev" data-id="${x.id}|${esc(x.g)}">Edit</button>`:x.u?`<button class="bt" data-do="evlles" data-id="${esc(x.i)}"${x.gf?` data-tip="${esc(gkfVert(x.u))}"`:''}>${ic('arrow-up-right')}Read the news</button>`:''}</div>${mer.length?`<h3>More in ${esc(vis(x.g))}</h3><div class="evlme">${mer.map(y=>`<button data-do="evlmer" data-id="${esc(y.i)}"><i></i><span><b>${esc(y.n)}</b><small>${evlIgjen(y)}</small></span>${ic('chevron-right')}</button>`).join('')}</div>`:''}</div>`});
 }
 function eventside(){
   const N=gqOrden(),nå=Date.now();if(!N.length)return['Events','','',`<section>${tomSide('calendar-days','No gacha games yet','Play one MAYA knows, like Genshin Impact, and its events show up here.')}</section>`];
   setTimeout(evlHent,50);const A=N.flatMap(n=>evlFor(n).sort((p,q)=>p.a-q.a||(p.b||1e15)-(q.b||1e15))),x=A.find(x=>x.i===evlValgt),F=evlFarger(N);evlValgt=x?.i||'';evlRekke=A.map(x=>x.i);
   const slutt=Math.min(75,Math.max(49,...A.map(x=>Math.ceil(((x.b||x.a+14*864e5)-nå)/864e5)+2))),U=Array.from({length:Math.floor((slutt+EVLFOR)/7)+1},(_,i)=>i*7-7).filter(d=>d<slutt-1);
-  const liste=`<section class="evls0"><div class="evlt" id="evlt"><div class="evli" style="width:${(slutt+EVLFOR)*EVLDAG}px">${U.map(d=>`<span class="evlu" style="left:${(d+EVLFOR)*EVLDAG}px">${d?fmt(dayAt(-d),SH):''}</span>`).join('')}<i class="evln" style="left:${EVLFOR*EVLDAG}px"></i>${N.map(n=>evlRad(n,F.get(n))).join('')}</div></div></section>`;
+  const liste=`<section class="evls0"><div class="evlt" id="evlt"><div class="evli" style="width:${(slutt+EVLFOR)*EVLDAG}px">${U.map(d=>`<span class="evlu" style="left:${(d+EVLFOR)*EVLDAG}px">${d?fmt(dayAt(-d),SH):''}</span>`).join('')}<i class="evln" style="left:${EVLFOR*EVLDAG}px"></i>${avSkygge(slutt)}${N.map(n=>evlRad(n,F.get(n))).join('')}</div></div></section>`;
   return['Events','',`${gkfKnapp(A.filter(x=>x.ny).length,'gkfevent')}<button class="bt" data-do="gqev" data-id="|${x?esc(x.g):''}">${ic('plus')}Add event</button><button class="bt" data-do="evlidag">Today</button>`,x?evlPanel(x,A,F.get(x.g),liste):liste];
 }
 // Tidslinjen står der du dro den, også når siden tegnes på nytt.

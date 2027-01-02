@@ -10,9 +10,9 @@ function sgLinjeTip(x){
   const naar=s=>`${klok(s.s)} to ${pagar(s)?'now':klokE(s)}`;return` role="button" tabindex="0" data-do="sgdag" data-id="${k}" data-tip="${esc([fmt(from(k),{weekday:'short',day:'numeric',month:'short'}),...L.slice(-8).map(s=>`${naar(s)}\t${dur(s.m)}`)].join('\n'))}"`;
 }
 // Spilles det nå, står Play ikke her.
-function sgTopp(x){
+function sgTopp(x,T=[]){
   const b=spillBilde(x),knapp=sgPlay(x);
-  return`<section class="hs"><div class="he hxf${b?'':' ik'}${b&&!egetBilde(x)&&hoyoId(x)?' hxh':''}${butikkBilde(x)&&!egetBilde(x)?' hxtopp':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${b?`<span class="bi" data-pic="${esc(x.id)}"></span>`:ikonBak(x)+storIko(x)}<i class="hxl"></i><div class="hxr">${knapp}${sgDato?'':sttKnapp(x,'gl2 stor')+`<button class="bt gl2 ikon stor hxm" data-do="sgmer" id="sgmer" aria-haspopup="menu" aria-label="More" title="More">${ic('ellipsis')}</button>`}<p class="el"${sgLinjeTip(x)}>${sgLinje(x)}</p></div></div></section>`;
+  return`<section class="hs"><div class="he hxf${b?'':' ik'}${butikkBilde(x)&&!egetBilde(x)?' hxtopp':''}" data-spill="${esc(x.id)}" style="--t:${spillTone(x)}">${b?`<span class="bi" data-pic="${esc(x.id)}"></span>`:ikonBak(x)+storIko(x)}<i class="hxl"></i><div class="hxr">${knapp}${sgDato?'':sttKnapp(x,'gl2 stor')+`<button class="bt gl2 ikon stor hxm" data-do="sgmer" id="sgmer" aria-haspopup="menu" aria-label="More" title="More">${ic('ellipsis')}</button>`}${T.length?sgtRad(T):`<p class="el"${sgLinjeTip(x)}>${sgLinje(x)}</p>`}</div></div>${sgtBoks(T)}</section>`;
 }
 // Alt annet du kan gjøre med spillet.
 function sgMerMeny(){

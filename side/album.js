@@ -36,7 +36,7 @@ function omsRad(t,a,al){
 let omsH=[];const omsHort=x=>{const S=store.lytt||[];if(omsH[0]!==S||omsH[1]>S.length)omsH=[S,0,new Map];for(;omsH[1]<S.length;omsH[1]++){const s=S[omsH[1]];if(!s?.[0])continue;const k=lstNk(s),L=omsH[2].get(k);if(L)L.push(omsH[1]);else omsH[2].set(k,[omsH[1]])}return(omsH[2].get(lstNk(x))||[]).map(i=>S[i])};
 const omsLett=new Set,OMSFEIL=new Map;let omsGang=false,omsVent=0,omsPause=0;
 async function omsLet(){
-  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||roBorte()||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):lstRekke().slice(0,lstFVis).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||roBorte()||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstSide(),S=l?l.s.slice(0,LSTVIS*msAntall):[...alLister(),...lfAlle.slice(0,lstFVis)].flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
   try{for(const x of S){
     if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al)||koVenter(OMSFEIL,k))continue;nå=k;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
     const h=omsHort(x).find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
@@ -48,7 +48,7 @@ setInterval(omsLet,1500);
 // Med en gang en ny sang er her, så raden i listen får coveret samtidig med linjen nederst, og ellers av og til, for det som blir kjent senere.
 const omsStraks=()=>{if(lstFyll()&&lstHer())soft();if(!roBorte()&&!playing())kopiTa()};setInterval(omsStraks,15e3);
 const albFra=(a,al,k)=>{ALBUM.set(k,null);return albLes(a,al,true).catch(()=>null).then(x=>{if(x)albNy();if(x&&!x.u)return;albVekk();ALBKO.some(q=>albKey(...q)===k)||ALBKO.push([a,al])}).catch(()=>{})};
-function settAlbum(sent=false){const N=[];
+function settAlbum(sent=false){const N=[];lbSett();
   for(const e of document.querySelectorAll('[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg!==undefined){if(eg){mbInn(e,eg);delete e.dataset.omsl}continue}if(!own||demo)continue;const b=KOPI.get(k);if(b){N.push(omsSett(e,b));continue}if(b===undefined)kopiLes(a,al).catch(()=>{});if(!artId(sjNokkel(a)))continue;
     if(!ALBUM.has(k)){albFra(a,al,k);continue}
     const x=ALBUM.get(k);if(x?.i)N.push(omsSett(e,x.i))}
@@ -92,7 +92,7 @@ function sangTekst(a,t,d,nå){
   if(!own||demo)return lyrTom('mic-vocal','Lyrics','The words show up here in the app.');if(SANGX?.k!==t+'\n'+a){if(playing())return lyrTom('gamepad-2','Lyrics wait until you are done playing','MAYA fetches nothing while a game is open.');sangHent(a,t,d)}
   const x=SANGX;if(x.h==='henter')return lyrVent(x.fra);if(x.h==='feil')return lyrTom('wifi-off','No contact right now','','<button class="bt" data-do="sangigjen">Try again</button>');
   if(x.h==='ingen')return lyrTom('search','No lyrics for this song','They may show up later.');if(x.instr&&!x.L.length&&!x.R.length)return lyrTom('music','Just music','This one has no words.');
-  const med=nå&&x.L.length>0,kilde=`<p class="m snk"><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB. Nothing is saved.</span></p>`;
+  const med=nå&&x.L.length>0,kilde=`<p class="m snk"><span data-tip="MAYA sends the song and the artist to lrclib.net\nThe lyrics are never saved, only which words are in the songs you play, so you can search for a line">Lyrics from LRCLIB. They are never saved.</span></p>`;
   return`<div class="snlt ${med?'med':''}" ${med?'tabindex="0" role="region" aria-label="Lyrics"':''}>${(x.L.length?x.L.map(q=>q[1]):x.R).map(l=>`<p>${l?esc(l):med?LYRPAUSE:'&nbsp;'}</p>`).join('')}</div>${med?'<button class="bt bk snfo" data-do="sangfolg" hidden>Back to the song</button>':''}${kilde}`;
 }
 // Neste linje venter akkurat så lenge som den skal, men aldri over et halvt sekund, som i lyrics.js.
@@ -105,7 +105,7 @@ function sangTakt(straks=false){
 function sangEtter(){const e=document.querySelector('.snlt.med');if(!e){clearTimeout(sangT);return}const y=sangY;sangI=-2;if(sangFri)e.scrollTop=y;sangTakt()}
 // Begynner eller stopper sangen på siden, tegnes toppen på nytt.
 let sangListe='';
-const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&(lstHer()?!lstKo():['musang','muart','muhist'].includes(muFane))&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
+const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&(lstSide()?!lstKo():sgHer()||['musang','muart','mualb','muhist','muover'].includes(muFane))&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
 for(const t of['wheel','touchmove'])document.addEventListener(t,e=>{const s=e.target.closest?.('.snlt.med');if(s&&!sangFri){sangFri=true;s.scrollTo({top:s.scrollTop,behavior:'instant'});sangTakt()}},{passive:true});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('.snlt.med')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!sangFri){sangFri=true;sangTakt()}});
 document.addEventListener('scroll',e=>{if(sangFri&&e.target.matches?.('.snlt.med'))sangY=e.target.scrollTop},true);

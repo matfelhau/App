@@ -36,7 +36,7 @@ function sgDatoFast(){
   const M=Math.max(1,...B.map(q=>q[1])),P=B.map(([p,m])=>[p,96-m/M*88]);P[0][0]=0;P.at(-1)[0]=100;const L=[];let sist=-9;for(let k=fra.slice(0,7);k<=key(dayAt(1)).slice(0,7);k=mndFlytt(k,1)){const p=Math.max(0,until(k+'-01')+A)/N*100;if(p-sist<8||p>95)continue;sist=p;L.push(`<span style="left:${p.toFixed(2)}%">${fmt(from(k+'-01'),{month:'short'})}${k.endsWith('-01')?' '+k.slice(0,4):''}</span>`)}
   sgDatoK={n,F,fra,N,foer:foer(n),kurve:`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${curve(P)}L100 100L0 100Z"/><path class="c" d="${curve(P)}"/></svg>`,mnd:L.join('')};if(sgDato<fra)sgDato=fra;
 }
-const sgDatoNr=()=>until(sgDato)-until(sgDatoK.fra),sgDatoKnapp=n=>!sgDato&&sgForst(n)>=SGDATOMIN?`<span class="sgmv sgdtk"><button class="bt" data-do="sgdato" id="sgdatok">${ic('history')}See the page as it was</button></span>`:'';
+const sgDatoNr=()=>until(sgDato)-until(sgDatoK.fra),sgDatoKnapp=n=>!sgDato&&sgForst(n)>=SGDATOMIN?`<span class="sgmv sgdtk"><button class="bt" data-do="sgdato" id="sgdatok" aria-label="See the page as it was" title="See the page as it was">${ic('history')}See the page as it was</button></span>`:'';
 const sgDatoLinje=()=>sgDato?`<section class="sgdl"><div role="status">${ic('history')}<b id="sgdtn">${sgDatoNavn()}</b></div><button class="bt" data-do="sgdatoslutt" id="sgdatos">${ic('rotate-ccw')}Back to today</button></section>`:'';
 /* ---------- Tallene, kortet og øktene den dagen ---------- */
 function sgDatoTall(x,S){
@@ -57,7 +57,7 @@ document.addEventListener('input',e=>{if(e.target.id==='sgdatod'&&sgDatoK)sgDato
 document.addEventListener('change',e=>{if(e.target.id==='sgdatod'&&sgDato){sgDatoRen();draw()}});
 /* ---------- Ingenting kan endres ---------- */
 // Det som bare viser noe, eller går til en annen side, virker. Alt annet er sperret til du er tilbake i dag.
-const SGDATOJA=new Set('sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
+const SGDATOJA=new Set('sgtall sgliga sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
 function sgDatoHode(){
   medDato(sgHode);if(!sgDato||page!=='spill'||!sideNavn)return;
   document.querySelectorAll('#head [data-do],#view [data-do]').forEach(b=>{if(!SGDATOJA.has(b.dataset.do))b.setAttribute('aria-disabled','true')});
