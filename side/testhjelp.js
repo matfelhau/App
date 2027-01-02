@@ -100,6 +100,9 @@ const setning=(s,start)=>{s=s.replace(/\r/g,'');const navn=start.match(/^(?:(?:a
   if(i<0)throw Error('Fant ikke «'+start+'» i koden');if(!navn)return L[i];for(let j=i+1;j<=L.length;j++){const k=L.slice(i,j).join('\n');try{new Function(k);return k}catch{}}throw Error('Fant ikke slutten på «'+start+'»')};
 const utsnitt=(s,fra,til)=>{const i=s.indexOf(fra),j=i<0?-1:s.indexOf(til,i+fra.length);if(j<0)throw Error('Fant ikke «'+(i<0?fra:til)+'» i koden');return s.slice(i,j)};
 Object.assign(module.exports,{setning,utsnitt});
+// Your graphs: bytter et ord i setningen, slik et trykk gjør. v er «v:t», som i DO.gegen.
+const egValg=async(p,v)=>{const[k,id]=v.split(':');await p.click('.ego[data-id="'+k+'"]');const i={v:['t','o','s'],p:['d','u','m'],l:['4','12','aar'],mk:['','1'],de:['','g','u','m']}[k].indexOf(id);await p.locator('#smeny>button').nth(i).click()};
+Object.assign(module.exports,{egValg});
 // Setter bevegelsene i bevegelse.js på vent, så en prøve kan måle dem uten at farten på maskinen teller. De går bare når prøven flytter dem. Alt kjøres inne på siden:
 // __G(velger) er bevegelsene på det som passer, __til(ms) flytter alle dit, __gaa() lar dem gå, men så sakte at de nesten står, __tegn() tegner siden på nytt, og __slutt() gjør alle ferdige.
 const paaVent=p=>p.evaluate(()=>{
