@@ -19,6 +19,7 @@ function koSammen(s,G,n){
   if(L.length){const b=L.reduce((a,x)=>plass(x)<plass(a)?x:a),o=s.koi?.[likt(b)];s.ko=s.ko.filter(x=>x===b||!er(x)).map(x=>x===b?nytt:x);if(s.koi){s.koi={...s.koi};for(const x of L)delete s.koi[likt(x)];if(o){s.koi[likt(nytt)]=o;const p=o.par&&s.koi[o.par];if(p)s.koi[o.par]={...p,par:likt(nytt)}}}}
   if(s.alltid)s.alltid=bytt(s.alltid);
   for(const k in s.spilldag||{})s.spilldag={...s.spilldag,[k]:bytt(s.spilldag[k])};
+  if(s.fastuke)s.fastuke=Object.fromEntries(Object.values(s.fastuke).map(r=>{const n=er(r.n)?nytt:r.n;return[`${r.d}|${likt(n)}`,{...r,n}]}));
   for(const y in s.plan||{}){let sett=false;s.plan[y]=Object.fromEntries(Object.entries(s.plan[y]).map(([m,x])=>[m,er(x)?nytt:x]).filter(([,x])=>x!==nytt||!sett&&(sett=true)))}for(const y in s.plannei||{})s.plannei[y]=bytt(s.plannei[y]);
 }
 const koLagre=()=>{koTid();save();draw()};

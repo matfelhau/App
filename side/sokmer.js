@@ -52,7 +52,7 @@ let sokTak=0,smkType='';const sokN=n=>sokTak||n,SMKNAVN={'Your word':'Shortcuts'
 // Får treffene som vises, og svarer med valgene over dem og radene i det valget som er trykket.
 function smkTyper(q,T){
   if(q.length<2){smkType='';return{valg:'',G:null}}let A;sokTak=SMKMAKS;try{A=treff(q)}finally{sokTak=0}
-  A=A.filter(g=>T.some(t=>t[0]===g[0]));if(A.length<2){smkType='';return{valg:'',G:null}}if(!A.some(g=>g[0]===smkType))smkType='';
+  A=A.filter(g=>g[0]!=='Go to'&&T.some(t=>t[0]===g[0]));if(A.length<2){smkType='';return{valg:'',G:null}}if(!A.some(g=>g[0]===smkType))smkType='';
   const V=[['','All'],...A.map(([t,H])=>[t,SMKNAVN[t]||t,H.length>=SMKMAKS?SMKMAKS+'+':nf(H.length)])];
   return{valg:`<div class="smkt" role="group" aria-label="Show">${V.map(([t,n,a],i)=>`<button type="button" data-smkt="${esc(t)}" aria-pressed="${t===smkType}"${i<9?` title="Ctrl ${i+1}"`:''}>${n}${a?`<span>${a}</span>`:''}</button>`).join('')}</div>`,G:smkType?[['',A.find(g=>g[0]===smkType)[1]]]:null};
 }

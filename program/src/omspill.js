@@ -2,7 +2,7 @@
 // Hentes bare når fanen About åpnes, aldri mens et spill er åpent. Alt lagres på PC-en, så fanen virker uten nett.
 const fs=require('fs'),path=require('path'),UKE=6048e5,SPERRE='NETT: spill';
 module.exports=d=>{
-  const{nettJson,nett,steamvarer,tekst,spiller,mappe}=d;
+  const{nettJson,nett,steamvarer,tekst,spiller,mappe,brukt}=d;
   const TEGN={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',reg:'®',trade:'™',copy:'©',hellip:'…',ndash:'–',mdash:'—',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”'};
   const ren=t=>String(t||'').replace(/<[^>]*>/g,' ').replace(/&(?:#(\d{1,6})|#x([\da-f]{1,5})|(\w{2,6}));/gi,(m,n,h,o)=>{const k=n?+n:h?parseInt(h,16):0;return k?k>31&&k<0x110000?String.fromCodePoint(k):' ':TEGN[o]??m}).replace(/\s+/g,' ').trim();
   const L=x=>Array.isArray(x)?x:[],navn=(x,n)=>L(x).filter(y=>typeof y==='string'&&y.trim()).slice(0,n).map(y=>tekst(ren(y),80));
@@ -26,7 +26,7 @@ module.exports=d=>{
     return JSON.stringify(ut)};
   const bilde=async v=>{
     const m=BILDE.exec(v);if(!m)throw Error('EINVAL: bilde');const f=`${m[1]}-${m[2]}.jpg`,svar=b=>'data:image/jpeg;base64,'+b.toString('base64');// Går strømmen mens bildet lagres, kan filen bli tom eller ende med nuller. Da hentes det på nytt.
-    try{const b=await fs.promises.readFile(path.join(mappe,f));if(b[0]===255&&b[1]===216&&b.readUInt16BE(b.length-2))return svar(b)}catch{}
+    try{const b=await fs.promises.readFile(path.join(mappe,f));if(b[0]===255&&b[1]===216&&b.readUInt16BE(b.length-2)){brukt?.(path.join(mappe,f));return svar(b)}}catch{}
     if(spiller())throw Error(SPERRE);const b=Buffer.from(await(await nett('shared.fastly.steamstatic.com','/store_item_assets/'+v)).arrayBuffer());if(b.length>6e6||b[0]!==255||b[1]!==216)return'';await lagre(f,b);return svar(b)};
   // Hvem som laget spillene dine, og hvilken type de er: {id: [utvikleren, [typene], [kategoriene], [tallene Steam bruker om voksent innhold]]}. Typene er merkene flest har satt, og bare de som også er sjangre i butikken.
   // Kategoriene er sjangrene slik de står på About når den er åpnet før, ellers alle merkene som svarer til en sjanger.

@@ -26,7 +26,7 @@ const add=L=>L.reduce((s,x)=>s+x,0),timer=(x=0)=>[x,...Array(23).fill(0)];
   a.deepEqual(s.days,{});a.deepEqual(s.sess,[]);a.equal(s.nytt,undefined);a.equal(s.tilbakeNr,7)
 }
 {
-  const who=new Function('has','VERKTOY','likt',del('program','const GAMES=','const catOf=')+';return who')(Object.hasOwn,new Set,x=>x.toLowerCase());
+  const who=new Function('has','VERKTOY','likt','spsSti','spsMaalt','spsSkjul',del('program','const GAMES=','const catOf=')+';return who')(Object.hasOwn,new Set,x=>x.toLowerCase(),n=>n,n=>n,()=>{});
   const spill={cs2:'Counter-Strike 2',rocketleague:'Rocket League',gta5:'Grand Theft Auto V',gta5_enhanced:'Grand Theft Auto V',r5apex:'Apex Legends',overwatch:'Overwatch 2',wow:'World of Warcraft',cod:'Call of Duty',dota2:'Dota 2',genshinimpact:'Genshin Impact',starrail:'Honkai: Star Rail',zenlesszonezero:'Zenless Zone Zero',bh3:'Honkai Impact 3rd',yuanshen:'Genshin Impact',hearthstone:'Hearthstone',sc2:'StarCraft II',wowclassic:'World of Warcraft',rdr2:'Red Dead Redemption 2',nikke:'NIKKE',pgr:'Punishing: Gray Raven'};
   for(const [n,navn] of Object.entries(spill))a.deepEqual(who({n:n.toUpperCase()}),[navn,'Spill'])
 }

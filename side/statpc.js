@@ -1,6 +1,6 @@
 /* All stats: områdene The PC og MAYA. Eies av Team Klipp. Bare regning, rammen i allstat.js tegner. Settes inn foran start.js av build.py.
    Formatet for grupper og rader står i samordning/stats-bygging.md. Det som ikke er målt, gir null, og da vises ikke raden.
-   Reglene er de samme som på siden for emnet: pcSpenn for når du satte deg og ga deg, store.pc med ti minutters pause, samling for kortene, veVei for World. */
+   Reglene er de samme som på siden for emnet: pcSpenn for når du satte deg og ga deg, store.pc med ti minutters pause, samling for kortene, verdenReise for World. */
 const spIDag=()=>key(Date.now()),spStart=()=>mandag(Date.now()),spMnd=k=>k.slice(0,7),spKm=m=>m>=1e3?`${nf(m/1e3,1)} km`:`${nf(m)} m`,spEn=v=>nf(v,1);
 // D er alltid [[dato, tall, spill], …] med den eldste først, bare for dager der tallet er målt.
 const spSum=D=>add(D.map(x=>x[1])),spSnitt=D=>D.length?spSum(D)/D.length:null,spUka=D=>{const m=spStart();return D.filter(x=>x[0]>=m)};
@@ -134,10 +134,10 @@ function spMarked(){
     spRad('niva','Level','tall',CNIVA[cnNiva(K)][0],F),spTall('spilt','Coins from playing','coins',spilt,{sok:'earned'}),spTall('utbytte','Dividends','coins',utb,{teller:true}),spTall('handler','Trades','tall',handel,{teller:true,sok:'bought sold shares'})]};
 }
 function spArcade(){
-  const B=(store.boss?.hist||[]).map(x=>[Number.isFinite(x.slag?.[1])?key(x.slag[1]):x.u,1,x]),fra=B[0]?.[2].u,V=veVei().V,E=V.map((x,j)=>[x.k,(x.m-(V[j-1]?.m||0))/10]).filter(x=>x[1]>0),t=verdenTall(veHent()),U=(!demo&&store.league?.hist||[]).filter(h=>h.m),M=new Map,skj=nSkjult();
+  const B=(store.boss?.hist||[]).map(x=>[Number.isFinite(x.slag?.[1])?key(x.slag[1]):x.u,1,x]),fra=B[0]?.[2].u,VR=verdenReise(),E=VR.V.map(x=>[x.k,verdenKm(x.d)]),U=(!demo&&store.league?.hist||[]).filter(h=>h.m),M=new Map,skj=nSkjult();
   for(const h of U)if(!skj(h.m))M.set(h.m,(M.get(h.m)||0)+1);const b=rank(M)[0],s=b&&U.findLast(h=>h.m===b[0]).u,Bd=B.map(x=>[x[0],1]),sj=B.filter(x=>x[2].sjelden).map(x=>[x[0],1]),L=U.map(h=>[h.u,1]);
   return{id:'arcade',navn:'Arcade',rader:[{...spTall('boss','Bosses beaten','tall',Bd,{teller:true}),siden:fra,naar:B.length?{k:B.at(-1)[0]}:undefined},{...spTall('sjelden','Rare bosses','tall',sj,{teller:true}),siden:fra},
-    {...spTall('verden','Travelled in World',v=>`${nf(Math.floor(v))} km`,E),...(t?{v:t.m?t.r.km:null}:{})},spRad('steder','Places in World','tall',t&&t.m?verdenPass(veHent(),t).length:null,E,{sok:'countries passport stamps'}),spTall('liga','Weeks in League','tall',L,{uke:undefined}),spRad('mester','Most weeks won in League','tall',b?.[1],L,{naar:b&&{k:s,n:b[0]},sok:'champion'})]};
+    {...spTall('verden','Travelled in World',v=>`${nf(v)} km`,E),v:VR.m>0?verdenKm(VR.m):null},spRad('steder','Distances passed in World','tall',VR.m>0?vePassert(verdenKm(VR.m)):null,E,{sok:'moon sun planets'}),spTall('liga','Weeks in League','tall',L,{uke:undefined}),spRad('mester','Most weeks won in League','tall',b?.[1],L,{naar:b&&{k:s,n:b[0]},sok:'champion'})]};
 }
 function spKlipp(){
   const uten=!OQL;oqLes()?.then(()=>uten&&OQL&&spNytt());const A=(OQL||[]).filter(oqSkjult()).filter(x=>x.s<=Date.now()).sort((a,b)=>a.s-b.s),D=(f,v)=>A.filter(f).map(x=>[key(x.s),v(x)]),ett=()=>1,alle=()=>true;
@@ -167,7 +167,7 @@ STATOMR.pc={
 STATOMR.maya={
   regn(){return spHver(spKort,spMarked,spArcade,spKlipp,spLest,spBruk)},
   forside(){
-    const R=Object.fromEntries(spHver(spKort,spMarked,spArcade).flatMap(g=>g.rader).map(r=>[r.id,r.v])),tall=[];if(R.kort)tall.push([nf(R.kort),R.kort===1?'card':'cards']);if(R.coins!==undefined)tall.push([mtal(R.coins),'coins']);if(R.verden>=1)tall.push([`${nf(Math.floor(R.verden))} km`,'travelled in World']);
+    const R=Object.fromEntries(spHver(spKort,spMarked,spArcade).flatMap(g=>g.rader).map(r=>[r.id,r.v])),tall=[];if(R.kort)tall.push([nf(R.kort),R.kort===1?'card':'cards']);if(R.coins!==undefined)tall.push([mtal(R.coins),'coins']);if(R.verden>=1)tall.push([`${nf(R.verden)} km`,'travelled in World']);
     if(R.boss)tall.push([nf(R.boss),R.boss===1?'boss beaten':'bosses beaten']);if(R.liga)tall.push([nf(R.liga),R.liga===1?'week in League':'weeks in League']);return tall.length?{tall}:null;
   },
 };

@@ -446,6 +446,7 @@ Copyright (c) 2021 RapidOCR Authors. All rights reserved.
 
 ==== StarRailRes (Honkai: Star Rail names and pictures) ====
 Names of characters and moves come from https://github.com/Mar-7th/StarRailRes.
+The list of achievements is fetched from there to your PC.
 Pictures of characters, and the icons for elements and Paths, are fetched from
 there to your PC when you open their stats. They are not part of MAYA. Honkai: Star Rail and its characters belong
 to HoYoverse (COGNOSPHERE).
@@ -462,11 +463,40 @@ https://github.com/bruhnn/BD2ModManager to your PC. They are not part of MAYA.
 Brown Dust 2 and its characters belong to NEOWIZ and GAMFS N.
 
 ==== Genshin Impact names and pictures ====
+The list of achievements is fetched to your PC from genshin-db-dist
+(https://github.com/theBowja/genshin-db-dist, MIT).
 Names of characters come from genshin-db (https://github.com/theBowja/genshin-db)
 and genshin-optimizer (https://github.com/frzyc/genshin-optimizer). Pictures of
 characters are fetched from genshin-optimizer to your PC when you open their
 stats. They are not part of MAYA. Genshin Impact and its characters belong
 to HoYoverse (COGNOSPHERE).
+
+==== Which stats are good for a character ====
+Fetched to your PC once a week, and not part of MAYA. Honkai: Star Rail:
+https://github.com/Mar-7th/StarRailScore. Genshin Impact:
+https://github.com/yoimiya-kokomi/miao-plugin, under this licence:
+
+MIT License
+
+Copyright (c) 2023 Yoimiya
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 frzyc/genshin-optimizer
 MIT License

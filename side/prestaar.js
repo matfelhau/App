@@ -2,7 +2,7 @@
 // pqAar er året som vises, eller PQ12: de siste tolv månedene, med den som går til slutt ('' er den vanlige siden). pqAuto er det MAYA valgte selv, og det følger med når flere år kommer fra Steam. pqM er måneden som er åpen, pqSp spillet, og pqDu de to spillene nederst. pqGang er hentingen som pågår.
 const PQ12='12';let pqAar='',pqAuto='',pqM='',pqSp='',pqDu=['',''],pqGang=null,pqUte=[],pqStopp='';
 // Er hentingen slått av, står det som alt er lagret.
-const pqKan=()=>!!PR&&(prPaa||Object.values(PR).some(prHar)),pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="">${ic('trophy')}Achievements</button>`:''};
+const pqKan=()=>!!PR&&(prPaa||pgHar()||Object.values(PR).some(prHar)),pqKnapp=()=>{if(own&&!demo&&!PR)prLes();return pqKan()&&bibliotek().some(x=>x.min>=1&&prId(x))?`<button class="bt" data-do="pqaar" data-id="">${ic('trophy')}Achievements</button>`:''};
 // Alle spillene med prestasjoner, og alle prestasjonene som har en dato, de nyeste først. Skjulte spill er ikke med.
 function pqData(){
   const S=nSkjult(),B=prSpill(bibliotek()),G=[],L=[];for(const id in PR){const g=PR[id];if(!prHar(g))continue;const x=B.get(id);if(!x||S(x.n)||S(x.m||x.n))continue;const F=prFaatt(g);G.push({x,g,id,n:F.length,av:g.s.length});for(const o of F)if(o.t)L.push({x,o,id,k:key(o.t)})}
@@ -38,7 +38,7 @@ function pqEtter(x,o){const m=pqTimer(x)?.da(o.t);return m>=60?`, after ${nf(Mat
 function pqDager(L,m){const D=L.filter(q=>q.k.startsWith(m)).reverse();let sist='';return`<div class="pqd">${D.map(q=>{const ny=q.k!==sist;sist=q.k;return`<button data-do="pqboks" data-id="${esc(q.id+'|'+q.o.id)}"><span class="m">${ny?fmt(from(q.k),{weekday:'short',day:'numeric'}):''}</span>${prIkon(q.o)}<span><b class="el">${esc(q.o.n)}</b><span class="m el">${esc(q.x.n)}${pqEtter(q.x,q.o)}</span></span><span class="m">${klok(q.o.t)}</span></button>`}).join('')}</div>`}
 const pqTolv=y=>y===PQ12?Array.from({length:12},(_,i)=>mndFlytt(key(Date.now()).slice(0,7),i-11)):YMND(y);
 function pqSide(){
-  const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(Q);if(pqVis==='vegg')return topp+pqVegg(Q);if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
+  const Q=pqData(),topp=pqStatus();if(pqVis==='siste')return topp+pviSide(pgMed(Q));if(pqVis==='vegg')return topp+pqVegg(Q,pgData());if(pqVis==='dag')return topp+pqBeste(Q);if(pqVis==='to')return topp+pqDuell(Q);
   const{G,L:alle}=Q,L0=pqSp&&G.some(g=>g.id===pqSp)?alle.filter(q=>q.id===pqSp):(pqSp='',alle),Å=[...new Set([iAar(),...alle.map(q=>q.k.slice(0,4))])].sort().reverse(),nå=key(Date.now()),gyldig=pqAar===PQ12?Å.length>1:Å.includes(pqAar),y=gyldig&&pqAar!==pqAuto?pqAar:pqAar=pqAuto=Å.length>1?PQ12:iAar(),tolv=y===PQ12,MND=pqTolv(y),L=L0.filter(q=>MND.includes(q.k.slice(0,7))),per=tolv?'the last 12 months':y,x=pqSp&&G.find(g=>g.id===pqSp).x;
   const tell=f=>{const M=new Map;for(const q of L)M.set(f(q),(M.get(f(q))||0)+1);return[...M].sort((a,b)=>b[1]-a[1])},S=tell(q=>q.x.n),M=tell(q=>q.k.slice(0,7)),D=tell(q=>q.k),mn=m=>fmt(from(m+'-01'),{month:'long'});
   const velg=`<div class="ctl">${G.length>1?sel('pqspill',pqSp,[['','All games'],...G.map(g=>[g.id,g.x.n])],'Game'):''}${Å.length>4?sel('pqaarv',y,[[PQ12,'12 months'],...Å.map(q=>[q,q])],'Period'):Å.length>1?`<div class="ss" role="group" aria-label="Period">${[[PQ12,'12 months'],...Å.map(q=>[q,q])].map(([q,t])=>`<button data-do="pqaar" data-id="${q}" aria-pressed="${q===y}">${t}</button>`).join('')}</div>`:''}</div>`;
@@ -59,4 +59,4 @@ function pqHele(){
 }
 addEventListener('hashchange',()=>{if(location.hash==='#prest')return;pqAar='';pqM='';pqInne=false;pqNullV()});
 const PQDO={pqaar:y=>{pqAar=y;pqAuto='';pqM='';pqVis='mnd';if(page!=='prest')return void(location.hash='prest');draw();pqHent()},pqmnd:m=>{pqM=pqM===m?'':m;draw();document.querySelector(`[data-do=pqmnd][data-id="${m}"]`)?.focus({preventScroll:true})},pqigjen:()=>{pqHent(true);draw()},
-  pqvis:id=>{const q=pqData().L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;$('dlg').close();prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
+  pqvis:id=>{const q=pgMed(pqData()).L.find(q=>q.id+'|'+q.o.id===id);if(!q)return;$('dlg').close();if(!q.gacha)prGaa=q.o;location.hash=sideAdr(sideFor(q.x))}};
