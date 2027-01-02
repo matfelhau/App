@@ -52,7 +52,7 @@ const ogSt=x=>{const r=AINAA?.L.find(r=>r.id===x.til),k=r&&aiKol0(r);return!r?'b
 async function ogSe(){
   if(!OGV.length||ogGaar||!own||demo||!loaded||ncSpill())return;ogGaar=true;
   try{await aiHent('stille');if(!AINAA)return;
-    for(const x of[...OGV]){const s=ogSt(x);if(s!=='ferdig'){ogRo.delete(x.nr);continue}const n=(ogRo.get(x.nr)||0)+1;ogRo.set(x.nr,n);if(n<2||nyTom(x.k)||ncSpill())continue;await ogSend(x);break}
+    for(const x of[...OGV]){/* Gikk det galt sist, venter den på Start now. */if(x.feil)continue;const s=ogSt(x);if(s!=='ferdig'){ogRo.delete(x.nr);continue}const n=(ogRo.get(x.nr)||0)+1;ogRo.set(x.nr,n);if(n<2||nyTom(x.k)||ncSpill())continue;await ogSend(x);break}
   }catch{}finally{ogGaar=false}
 }
 // Tas ut av listen før den sendes, så den aldri kan starte to ganger. Går det galt, ligger teksten i New chat.
