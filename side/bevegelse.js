@@ -14,7 +14,8 @@ for(const t of['click','keydown','change','drop'])addEventListener(t,e=>{glTid=g
   const b=e.target.closest?.('button,a'),s=e.target.closest?.('[data-spill]');glPil=b&&glRetning(b);glKilde=s?.dataset.spill||e.target.closest?.('.bpn')?.dataset.spill||''},true);
 addEventListener('popstate',()=>{glTid=glNaa();glPil=null});
 // Pilene som blar i dager, uker, måneder og år.
-const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
+// Neste og forrige sang blar ikke i siden.
+const glRetning=b=>{if(/^mus(neste|forrige)$/.test(b.dataset.do))return null;const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
 /* ---------- Det som leses før tegningen ---------- */
 // Den valgte i en gruppe: plata i menyen og valgknappene, og streken under fanene.
 const GLGR='#nav,.ss,.fnr',GLPAA='[aria-pressed=true],[aria-current=page],[aria-current=true],[aria-selected=true]';
@@ -24,7 +25,7 @@ function glGrupper(){
   return M;
 }
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
-const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger']];
+const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq']];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
 const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
@@ -42,7 +43,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -53,6 +54,7 @@ function glFor(){
   F.kort=glBildeFra(glKilde);F.he=glVar.h.startsWith('spill|')&&document.querySelector('.he[data-spill]');if(F.he)F.he={id:F.he.dataset.spill,r:F.he.getBoundingClientRect(),i:F.he.querySelector('.bi img')};
   return F;
 }
+const glForm=()=>menyForm()+undMeny();
 // Hvor du er: siden, spillet og fanen.
 const glHer=()=>[page,sideNavn,page==='okter'?'':faHer(),faSubNaa(),document.querySelector('#head .fnr '+GLPAA)?.dataset.id||''].join('|');
 const glBildeFra=id=>{if(!id)return null;const e=glAlle(`#view [data-spill="${CSS.escape(id)}"]`).map(e=>e.querySelector('.bi img')).find(i=>i&&glSynlig(i.getBoundingClientRect()));return e?{id,i:e,r:e.parentElement.getBoundingClientRect()}:null};
@@ -169,7 +171,10 @@ function glUt(e,inni,o={}){
 const glInn=(e,x=null)=>{const r=e.getBoundingClientRect();e.style.transformOrigin=x===null?'100% 0':`${Math.max(0,Math.min(r.width,x-r.left))}px 0`;glSpill(e,[{opacity:0,transform:'translateY(-5px) scale(.95)'},{opacity:1,transform:'none'}],{duration:170})};
 function glInnSide(){glSpill($('view'),[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:190});const m=document.querySelector('#view .tms>i');if(m)glSpill(m,[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,.8,.24,1)'})}
 function glEtter(F){
-  glPlater(F.gr);glMinutt();const h=glHer();
+  const h=glHer();
+  // Menyen byttet form fordi vinduet ble smalere eller bredere. Da er fanene øverst nye, men siden er den samme, og skal ikke tone inn på nytt.
+  if(F.form&&F.form!==glForm()&&F.side.split('|',2).join()===h.split('|',2).join()){glMinutt();glPil=null;return}
+  glPlater(F.gr);glMinutt();
   if(h!==F.side){
     glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
     if(he&&F.kort?.id===he.dataset.spill)glReise(F.kort.i,F.kort.r,he.getBoundingClientRect());else if(F.he?.i&&!he){const k=glBildeFra(F.he.id);if(k)glReise(F.he.i,F.he.r,k.r)}
@@ -229,8 +234,8 @@ const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.d
 // Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
 let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;if(tgMaal!==null)return tgNed();scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
-const glSlutt=r=>{glVar={h:glHer(),b:bpan};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{hbStopp();glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
+const glSlutt=r=>{glVar={h:glHer(),b:bpan,f:glForm()};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
   if(glRolig()){const r=glTegn(tegn);return glSlutt(r)}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=glKnapp(k.parentElement)}catch{F=null}
@@ -247,6 +252,11 @@ let glVp=false;new MutationObserver(M=>{
   const v=$('vp'),sto=glVp;glVp=!v.hidden;if(glVp===sto||glRolig())return;if(glVp)return void glInn(v);
   const k=v.cloneNode();k.hidden=false;for(const m of M)for(const e of m.removedNodes)k.append(e.cloneNode(true));glUt(k,v.parentElement);
 }).observe($('vp'),{childList:true,attributes:true,attributeFilter:['hidden']});
+// Menyen bak navnet på siden i et smalt vindu. Den er display:none når den er lukket, så den holdes framme til den har tonet ut, uten å ta trykk.
+let glSm=false;new MutationObserver(()=>{
+  const s=$('side'),sto=glSm,paa={display:'flex',pointerEvents:'none'};glSm=s.classList.contains('aapen');if(glSm===sto||glRolig()||menyForm()!=='mob')return;for(const a of s.getAnimations())if(a.id==='glid')a.cancel();
+  if(glSm)glInn(s,($('mobk')?.getBoundingClientRect().left||0)+20);else glSpill(s,[{...paa,opacity:1},{...paa,opacity:0,scale:.97}],{duration:130,easing:'ease-in'});
+}).observe($('side'),{attributes:true,attributeFilter:['class']});
 // Beskjeden nederst glir inn fra høyre, og en kopi av den glir ut igjen.
 let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],easing='cubic-bezier(.32,.72,0,1)';if(glMsg)return void glSpill(m,K,{duration:340,easing});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:240})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
 // Bjella nikker én gang når det kommer noe nytt.

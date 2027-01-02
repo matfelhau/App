@@ -37,13 +37,17 @@ function vePrøve(n){
   const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);
   return [t.r.P[t.r.i][0],p.length,document.querySelectorAll('.vews figure').length,Math.abs(KLODELIB().geoInterpolate([141,43],[-150,61])(.5)[0])];
 }
+const veFold=async()=>{
+  const m=faRuller(),h=e=>document.querySelector(e).offsetHeight,ferdig=()=>Promise.allSettled(document.getAnimations().map(a=>a.finished)),trykk=k=>document.querySelector('[data-do='+k+']').click(),ut=[];
+  for(let i=0;i<2;i++){const f=h('.vews');trykk('vepass');ut.push(Math.abs(h('.vews')-f));await ferdig();ut.push(h('.vews')!==f)}
+  trykk('venorge');m.scrollTop=1e6;const y=m.scrollTop;trykk('venorge');ut.push(Math.abs(m.scrollTop-y));await ferdig();ut.push(m.scrollTop<y,!document.querySelector('.veien'));return ut};
 (async()=>{
   const b=await chromium.launch(),feil=[];
   try{
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1400,height:1410}});
       p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.vePrøve='+vePrøve+';window.veIgjen=()=>{veLukk();store=structuredClone(store);renskNorge(store);draw();return store.norge.verden.vist};</script></body>')}));
+      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.vePrøve='+vePrøve+';window.veIgjen=()=>{veLukk();store=structuredClone(store);renskNorge(store);draw();return store.norge.verden.vist};'+';window.veFold='+veFold+';</script></body>')}));
       await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       p.setDefaultTimeout(90000);await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       const vis=n=>p.evaluate(n=>window.vePrøve(n),n);
@@ -60,6 +64,12 @@ function vePrøve(n){
       await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
       await p.setViewportSize({width:1400,height:1450});
       const bilde=async n=>{if(!mappe)return;await p.clock.runFor(250);await p.screenshot({path:mappe+'/'+tema+'-'+n+'.jpg',quality:89})};
+      // Passet og Norway folder seg fra høyden de hadde, siden hopper ikke når du lukker nederst, og zoom glir til målet
+      await p.setViewportSize({width:1000,height:700});await vis('Luxor');
+      const fold=await p.evaluate(()=>window.veFold());
+      a.ok(fold[0]<3&&fold[2]<3&&fold[4]<3,String(fold));a.deepEqual([fold[1],fold[3],fold[5],fold[6]],[true,true,true,true]);
+      await p.click('[data-do=vezoom]');const Z=new Set;for(let i=0;i<8;i++){await p.clock.runFor(20);Z.add(await p.evaluate(()=>document.getElementById('vekart').toDataURL()))}a.ok(Z.size>4,'zoom '+Z.size);await p.clock.runFor(1500);
+      await p.setViewportSize({width:1400,height:1450});
       await vis('Luxor');await p.click('[data-do=vezoom]');await bilde('zoom');
       await vis('start');await bilde('start');
       for(const [n,fil] of [['start','nord'],['Luxor','norge']]){
@@ -84,21 +94,21 @@ function vePrøve(n){
         a.equal(await p.locator('#vehei').textContent(),'Welcome to Egypt');
         await bilde('hei'+w);await p.click('[data-do=vehele]');
         a.equal(await p.locator('.vews .tom').count(),36);
-        a.equal(await p.locator('.vebrev').count(),0);
+        a.equal(await p.locator('.vebrev:not([inert])').count(),0);
         if(mappe){
           const høyde=await p.locator('.vewpas').evaluate(e=>e.offsetHeight+240);
           await p.setViewportSize({width:w,height:høyde});await p.clock.runFor(250);
           await p.locator('.vewpas').screenshot({path:mappe+'/'+tema+'-hele'+w+'.jpg'});
           await p.setViewportSize({width:w,height:1410});
         }
-        a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev').count(),0);
+        a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev:not([inert])').count(),0);
         await opp();await vis('velkommen');await p.click('#vehei');a.equal(await p.locator('.vebrev').count(),1);
         // Esc virker også når fanen har fokus, og ✕ lukker
-        await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Escape');a.equal(await p.locator('.vebrev').count(),0);
-        await opp();await vis('velkommen');await p.click('.vebrev .lx');a.equal(await p.locator('.vebrev').count(),0);await opp();await vis('velkommen');
-        await p.locator('.vebrev').click({position:{x:4,y:4}});a.equal(await p.locator('.vebrev').count(),0);
+        await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Escape');a.equal(await p.locator('.vebrev:not([inert])').count(),0);
+        await opp();await vis('velkommen');await p.click('.vebrev .lx');a.equal(await p.locator('.vebrev:not([inert])').count(),0);await opp();await vis('velkommen');
+        await p.locator('.vebrev').click({position:{x:4,y:4}});a.equal(await p.locator('.vebrev:not([inert])').count(),0);
         a.equal(await p.locator('.vews.alle').count(),0);a.equal(await p.evaluate(()=>window.veIgjen()),23);
-        a.equal(await p.locator('.vebrev').count(),0);
+        a.equal(await p.locator('.vebrev:not([inert])').count(),0);
         await opp();await vis('start');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),58);
         await opp();await vis('tom');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),59);
       }

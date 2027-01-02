@@ -71,11 +71,11 @@ async function tnHent(){
 function tnTikk(){
   if(!TNKLAR||demo||!own||!loaded)return;if(Math.abs(tnNeste-Date.now())>37e5)tnNeste=0;if(tnHar===null){if(tnLeser||Date.now()<tnNeste)return;tnLeser=true;desk.fs.readFile('torninfo:','utf8').then(v=>{if(tnHar!==null)return;const I=v?JSON.parse(v):{};tnHar=!!v;if(!v)tnBort();tnFeil='';tnTry=0;tnInfo=I;if(tnHar)tnHent()}).catch(e=>{if(tnHar!==null)return;tnFeil=tnKode(e);if(tnFeil==='laast'){tnTry++;tnNeste=Date.now()+tnPause('nett')}else tnHar=false}).finally(()=>{tnLeser=false;if(page==='torn'||page==='innstillinger'||tnHar)draw()});return}
   if(!tnHar)return;if(page==='torn'&&tnD)tnGraf();const nå=Date.now(),alder=tnD&&!tnGml?Math.abs(nå-tnSist):Infinity;if(playing()){if(tnD&&!tnGml)tnSjekk(tnEst(tnD));return}
-  if(nå>=tnNeste&&(alder>=(page==='torn'?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else tnTegn();
+  if(nå>=tnNeste&&(alder>=(page==='torn'&&!roBorte()?6e4:3e5)||alder>=3e4&&tnSjekk(tnEst(tnD),nå,true)))tnHent();else tnTegn();
 }
 // Mens du skriver i søket, tegnes siden ikke på nytt, for da lukkes forslagene. Står markøren der mens du er i et annet vindu, som etter et søk med Enter, skal tallene likevel følge med.
-const tnTegn=()=>{if(page!=='torn')return;if(document.activeElement?.id==='tnsok'&&!document.hasFocus())medBuf(()=>tegnAlt(true));else soft()};
-setInterval(tnTikk,1e4);
+const tnTegn=()=>{if(page!=='torn'||roBorte())return;if(document.activeElement?.id==='tnsok'&&!document.hasFocus())medBuf(()=>tegnAlt(true));else soft()};
+setInterval(tnTikk,1e4);roNaar(tnTikk);
 const tnGlem=async()=>{await desk.fs.writeFile('tornnokkel:','','utf8');tnHar=false;tnInfo={};tnBort();tnG={};tnVarer=null;tnFeil='';tnNeste=tnTry=0;if(store.torn)delete store.torn.m;tnVirker();varselBorte(i=>i.startsWith('torn-'))};
 /* ---------- Koble til ---------- */
 function tnSkjema(){

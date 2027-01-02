@@ -48,7 +48,7 @@ function norgeside(){
     <div class="vewb"><p><b>${ned0(r.km)}</b> of ${nf(T)} km<em>${ant}</em></p><i><u style="width:${100*r.km/T}%"></u></i></div></div>
     <div class="vewh"><h3>${r.igjen?'Next stop':'Journey complete'}</h3><div class="vewx"><span>${ic(r.igjen?fly?'plane':'footprints':'flag')}</span><div><b>${esc(r.neste)}</b>${r.igjen>0?`<small>${opp0(r.igjen)} km left</small>`:''}</div></div>
     ${kort?'<h3>Arrivals</h3>'+kort:''}</div></div>
-    <div class="vewpas"><header><h2>Passport</h2><span>${ant}</span><button class="bt" data-do="vepass" aria-expanded="${valgt}">${valgt?'Show less':'See all'}</button></header>
+    <div class="vewpas"><header><h2>Passport</h2><span>${ant}</span><button class="bt" data-do="vepass" aria-expanded="${valgt}">${valgt?'Show fewer':'See all'}</button></header>
     ${valgt||pass.length?`<div class="vews ${valgt?'alle':''}">${pass.slice().reverse().slice(0,valgt?59:12).map(veStempel).join('')}${valgt?veSteder.slice(pass.length).map(veOmriss).join(''):''}</div>`:empty('Move the mouse or play a game to get your first stamp.')}
     <div class="velinje">${V.length>1?`<label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1,0,V.length-1)}" min="0" max="${V.length-1}" value="${veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1}" aria-valuetext="${nLang(t.til)}"></label><span>${veTil(t.til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button>`:''}<button class="bt" data-do="venorge" aria-expanded="${norsk}">Norway</button></div></div></div>${norsk?norgedel()[1]:''}`;
   veSide={s:store,h,t,pass,V};return['',h];
@@ -70,9 +70,16 @@ function veVelkomst(c,pass){
   // Etter at siden er ferdig tegnet, ellers tar fanen du trykket på, fokus tilbake. Er du alt et annet sted på siden, blir du der.
   const h=veHilsen;queueMicrotask(()=>{const a=document.activeElement;if(brev.isConnected&&!brev.contains(a)&&(!h.sett||a===document.body||topp.contains(a))){h.sett=true;brev.querySelector('.bt').focus({preventScroll:true})}});
 }
-const veFarvel=()=>{veHilsen=null;draw();$('vekart')?.focus({preventScroll:true})};
+// Brevet toner ut over kartet som alt er tegnet under.
+function veBort(tegn){
+  const brev=document.querySelector('.vebrev');veHilsen=null;tegn();
+  const topp=document.querySelector('.vetopp');if(!brev||!topp||glRolig())return;
+  brev.inert=true;brev.setAttribute('aria-hidden','true');topp.append(brev);
+  const bort=()=>brev.remove();glSpill(brev,[{opacity:1},{opacity:0}]).finished.then(bort,bort);
+}
+const veFarvel=()=>{veBort(draw);$('vekart')?.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||$('dlg').open||!document.querySelector('.vebrev'))return;
+  if(e.key!=='Escape'||$('dlg').open||!document.querySelector('.vebrev:not([inert])'))return;
   // Er du i noe annet lenger nede på siden, gjelder Esc det.
   const a=document.activeElement;if(a&&a!==document.body&&!a.closest('.vebrev,#head,#nav'))return;
   e.preventDefault();veFarvel();
@@ -87,4 +94,7 @@ function veEtter(){
   if(veSpiller()){if(veSide.kart)c.parentElement.replaceWith(veSide.kart);return}
   veSide.kart=c.parentElement;veGlobus(c,t,pass);veVelkomst(c,pass);
 }
-const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veHilsen=null;veValg='pass';draw();const h=document.querySelector('.vewpas');h?.scrollIntoView({block:'start'});h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()},veidag:()=>{veDag='';veUtsnitt=null;draw();$('velinje')?.focus({preventScroll:true})},venorge:()=>{veValg=veValg==='norge'?'':'norge';draw();document.querySelector('.veien')?.scrollIntoView({block:'center'})}};
+const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veBort(()=>{veValg='pass';draw()});const h=document.querySelector('.vewpas');oktSyn(h,'start');h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>ufFold('.vews',12,()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()}),veidag:()=>{veDag='';veUtsnitt=null;draw();$('velinje')?.focus({preventScroll:true})},venorge:()=>{
+  if(veValg!=='norge'){veValg='norge';draw();return oktSyn(document.querySelector('.veien'),'center')}
+  const V=[...$('view').children],B=V.slice(V.findIndex(e=>e.matches('.vefelt'))+1);ufFold('#view',0,()=>{veValg='';draw()},()=>B);
+}};

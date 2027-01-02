@@ -160,4 +160,4 @@ document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)retur
 addEventListener('hashchange',()=>snAapnet.clear());
 const GRDO={group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
   geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
-  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},hjai:id=>{location.hash='ai/'+id}};
+  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Venter den på deg, åpnes spørsmålet, og ikke bare siden. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id&&aiVenter(r)))acApne(id);else location.hash='ai/'+id}};

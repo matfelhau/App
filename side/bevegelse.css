@@ -1,7 +1,7 @@
 /* Bevegelse, se bevegelse.js. */
 /* Lukket eller minimert står alt. Bak et spill står bare det som går i ring, for MAYA kan synes på en annen skjerm: klokka og det som toner inn, må gå. Se rotegn.js. Ny bevegelse med infinite: legg den til her, borte-test.js sier fra. */
 [data-stille=borte] *,[data-stille=borte] ::before,[data-stille=borte] ::after,
-[data-stille=spill] :is(.aprk .tkpj,.oyn u,.graa,.lvp,.lgt s,.stg .stn i,.snnaa i,.aysp,.ayl,.ayf.paa g,.ayf.paa .e,.ayr .gaar){animation-play-state:paused!important}
+[data-stille=spill] :is(.aprk .tkpj,.knsu.ven,.oyn u,.graa,.lvp,.lgt s,.stg .stn i,.snnaa i,.aysp,.ayl,.ayf.paa g,.ayf.paa .e,.ayr .gaar){animation-play-state:paused!important}
 #nav,#skinne,.ss,.fnr{position:relative}
 :is(#nav,#skinne,.ss,.fnr):has(>.glplate){isolation:isolate}
 .glplate{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box}
@@ -18,6 +18,8 @@ dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv
 /* Uten kerning er tallet like bredt mens det ruller og etterpå, så det ikke rykker til. */
 #view :is(.kp .v b,.hlv>div>b,.aiog s),.gmsv b{font-kerning:none}
 .lvt.glteller{position:relative}.lvt.glteller::before{color:#0000}.gllive{position:absolute;left:0;top:0}
+/* Lista bak et sidepanel som glir inn i et smalt vindu, se sipBak i sidepanel.js. */
+.sipbak{position:relative;overflow:clip}.sipbak>.bpi{display:block;position:absolute;left:0;right:0;border:0}.sipbak>.bpn{position:relative;z-index:1}
 @media(prefers-reduced-motion:no-preference){
   dialog:has(#sbv){transition:opacity .16s,overlay .28s allow-discrete,display .28s allow-discrete}dialog:has(#sbv):not([open]){translate:none}dialog::backdrop{transition:background-color .28s,opacity .28s}dialog:has(#sbv):not([open])::backdrop{opacity:0}
   @starting-style{dialog[open]:has(#sbv){opacity:0;translate:none}dialog[open]:has(#sbv)::backdrop{opacity:0}}

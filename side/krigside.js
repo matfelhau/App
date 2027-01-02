@@ -31,7 +31,7 @@ function krigRad(){
   const r=krigNaa();
   if(!r?.navn)return{tt:krigTittel(r),tom:krigTom(r)};
   const K=r.land.filter((v,j)=>v&&r.navn[j]).length,n=r.navn[r.vinner];
-  return{stort:krigNavn(n),under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:r.dager.length===lengdeAv(r.m)?'Last day of the war':'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' land'};
+  return{stort:krigNavn(n),under:fl(K,'game')+' left',graf:ufStreng(krig.visDager(r).map(d=>krig.tell(d.E,r.navn.length)[r.vinner]),''),neste:r.dager.length===lengdeAv(r.m)?'Last day of the war':'End of the month',merke:r.land[r.vinner]+' of '+r.kart.L.length+' tiles'};
 }
 const lengdeAv=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const krigMnd=m=>fmt(from(m+'-01'),{month:'long'}),krigDag=(m,i)=>m+'-'+String(i).padStart(2,'0'),krigNavn=n=>n?esc(vis(n)):'Hidden game';
@@ -89,11 +89,11 @@ function krigInnhold(){
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span data-tip="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');
   // De tre siste vises først, og alle krigene ligger bak knappen. Året står når det er så lenge siden at navnet på måneden kan bety to.
-  const hist=r.hist.slice(krigAlle?0:-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}${j>10?' '+x.m.slice(0,4):''}<span class="twland">${x.land[x.vinner]} land</span></small></span></div></article>`).join('');
+  const hist=r.hist.slice(krigAlle?0:-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}${j>10?' '+x.m.slice(0,4):''}<span class="twland">${fl(x.land[x.vinner],'tile')}</span></small></span></div></article>`).join('');
   const dato=i+' '+M,vinner=seier&&medNavn(seier),bilde=vinner&&staaBilde(vinner);if(vinner)VIST.set(vinner.id,vinner);
-  return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${A.length} games left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
+  return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${fl(A.length,'game')} left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2 class="bto">${M} war</h2>${B}
-    ${seier?`<div class="twv" style="background-color:${krigPalett[vant.vinner%12]}">${bilde?osBilde(vinner):ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${krigMnd(vant.m)}</b><span>${vant.land[vant.vinner]} of ${add(vant.land)} land</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left${i===maks?', last day':''}</span></div>`}
+    ${seier?`<div class="twv" style="background-color:${krigPalett[vant.vinner%12]}">${bilde?osBilde(vinner):ico(seier)}<div>${krigKrone}<b>${krigNavn(seier)} won ${krigMnd(vant.m)}</b><span>${vant.land[vant.vinner]} of ${fl(add(vant.land),'tile')}</span></div></div>`:`<div class="twn"><b>${A.length}</b><span>of ${N} left${i===maks?', last day':''}</span></div>`}
     <div class="bzo twz"><button class="bt ikon" aria-label="Zoom in" data-zoom="1.35">${ic('plus')}</button><button class="bt ikon" aria-label="Zoom out" data-zoom="0.74074">${ic('minus')}</button></div>
     <div class="twb" hidden></div></div>
     <div class="twt">${A.slice(0,alle?N:5).map(rad).join('')}<button class="bt uten twr" aria-expanded="${alle}">${alle?'Show less':A.length>5?`+${A.length-5} ${A.length===6?'game':'games'}`:'See all'}</button></div>
@@ -102,6 +102,8 @@ function krigInnhold(){
     <div class="twd"><span>1</span><span>8</span><span>16</span><span>24</span><span>${maks}</span></div></div>
     <div class="twh"><section><h2>Eaten</h2><div class="twk">${spist||'<span class="m">No games eaten yet.</span>'}</div></section><section><h2>Past wars</h2>${hist?`<div class="twf">${hist}</div>${r.hist.length>3?`<button class="bt" id="twalle" aria-expanded="${krigAlle}">${krigAlle?'Show fewer':`Show all ${r.hist.length}`}</button>`:''}`:'<span class="m">Your first winner will appear here next month.</span>'}</section></div>`;
 }
+// Kartene fra tidligere kriger endrer seg ikke, og hvert tar rundt 15 ms. De ferdige settes inn igjen når siden tegnes på nytt.
+const krigGamle=new Map;
 // Øya tegnes bare når dagen, størrelsen eller skjermen er en annen enn den som står der.
 const krigBilde=c=>[krigVis.d,c.clientWidth,c.clientHeight,devicePixelRatio];
 function krigTegn(){
@@ -110,24 +112,44 @@ function krigTegn(){
   krigKart(c,r,d,d.F);c.vist=krigBilde(c);
   for(const e of document.querySelectorAll('.twf canvas')){
     if(e.dataset.bredde==e.parentElement.clientWidth)continue;
-    const x=r.hist.at(-1-e.dataset.tidligere),K=x.navn.length;
+    const x=r.hist.at(-1-e.dataset.tidligere),K=x.navn.length,nk=[x.fro,x.kart,x.navn.map(n=>n?1:0).join(''),e.parentElement.clientWidth].join('|'),g=krigGamle.get(x.m);
+    if(g?.nk===nk){g.c.dataset.tidligere=e.dataset.tidligere;if(g.c!==e)e.replaceWith(g.c);continue}
     krigKart(e,{kart:krig.oy(x.fro,K)},krig.les(x.kart,K),x.navn.map((n,j)=>n?krigPalett[j%12]:'#989da7'),true);
-    e.dataset.bredde=e.parentElement.clientWidth;
+    e.dataset.bredde=e.parentElement.clientWidth;krigGamle.set(x.m,{nk,c:e});
   }
+}
+// Radene under kartet er én eller to linjer høye etter hvor lange navnene er. Mens du blar i dagene, har de høyden til dagen som trenger mest, så linjen du drar i ikke flytter seg.
+function krigHold(el,ny){
+  const v=krigVis,t=el.querySelector('.twt'),h=el.querySelector('.twh'),id=el.clientWidth+'|'+v.alle+'|'+krigAlle;
+  const y=ny&&el.querySelector('.tws').getBoundingClientRect().top;
+  if(v.hold?.id!==id){
+    v.hold=null;t.style.minHeight=h.style.minHeight='';if(!ny)return;
+    // Alle dagene legges usynlig oppå siden og måles én gang.
+    const m=document.createElement('div'),i=v.i;m.inert=true;m.style.cssText='position:absolute;visibility:hidden;inset:0 0 auto;height:0;overflow:hidden';
+    let s='';for(v.i=1;v.i<v.L.length;v.i++){const q=krigInnhold(),a=q.indexOf('<div class="twt">');s+=q.slice(a,q.indexOf('<div class="tws">',a));if(v.i===v.L.length-1)s+=q.slice(q.indexOf('<div class="twh">'))}m.innerHTML=s;
+    v.i=i;v.d=v.L[i];el.append(m);const maks=s=>Math.max(...glAlle(':scope>'+s,m).map(e=>e.offsetHeight));v.hold={id,t:maks('.twt'),h:h.offsetHeight+Math.max(0,m.querySelector('.twk').offsetHeight-h.querySelector('.twk').offsetHeight)};m.remove();
+  }
+  t.style.minHeight=v.hold.t+'px';h.style.minHeight=v.hold.h+'px';
+  if(ny){const d=el.querySelector('.tws').getBoundingClientRect().top-y;if(Math.abs(d)>=1)faRuller().scrollBy({top:d,behavior:'instant'})}
+}
+// Bare delen som endrer seg byttes, så øya står i ro.
+function krigDel(s){
+  const ny=document.createElement('template'),el=$('twside');ny.innerHTML=krigInnhold();
+  el.querySelector(s).replaceWith(ny.content.querySelector(s));settBilder(el);krigKnapper(el);krigHold(el);krigTegn();
 }
 function krigOppdater(fokus){
   const el=$('twside');if(!el||!krigFri()||!krigVis)return krigStopp();
   // Behold skyveknappen mens den dras, og behold de ferdige kartene.
-  const ny=document.createElement('template');ny.innerHTML=krigInnhold();
+  krigHold(el,true);const ny=document.createElement('template');ny.innerHTML=krigInnhold();
   for(const s of ['.twkart','.twt','.tws header','.twg i','.twk'])el.querySelector(s).replaceWith(ny.content.querySelector(s));
   const input=el.querySelector('input');input.value=krigVis.i;input.setAttribute('aria-valuetext',el.querySelector('header h2').textContent);
-  settBilder(el);krigKnapper(el);krigTegn();if(fokus)el.querySelector(fokus)?.focus({preventScroll:true});
+  krigHold(el,true);settBilder(el);krigKnapper(el);krigTegn();if(fokus)el.querySelector(fokus)?.focus({preventScroll:true});
 }
 function krigKnapper(el){
   const v=krigVis;
-  el.querySelector('.twr').onclick=()=>{v.alle=!v.alle;krigOppdater('.twr')};
+  el.querySelector('.twr').onclick=()=>{if(!krigFri())return;ufFold('.twt',0,()=>{v.alle=!v.alle;krigDel('.twt')},g=>[...g.children].slice(6,-1));el.querySelector('.twr').focus({preventScroll:true})};
   el.querySelector('input').oninput=e=>{krigStopp();v.i=Math.min(+e.target.value,v.L.length-1);krigOppdater()};
-  const alle=$('twalle');if(alle)alle.onclick=()=>{if(krigLaast())return;krigAlle=!krigAlle;draw();$('twalle')?.focus({preventScroll:true})};
+  const alle=$('twalle');if(alle)alle.onclick=()=>{if(krigLaast())return;ufFold('.twf',3,()=>{krigAlle=!krigAlle;krigDel('.twh>section+section')});$('twalle')?.focus({preventScroll:true})};
   $('twspill').onclick=()=>{
     if(v.L.length<3)return;
     if(krigFilm)krigStopp();
@@ -145,12 +167,12 @@ function krigKnapper(el){
 function krigEtter(){
   const el=$('twside');
   krigBredde?.disconnect();
-  if(!el||!krigVis){krigStopp();krigLag=null;return}
+  if(!el||!krigVis){krigStopp();krigLag=null;if(krigVis)krigVis.hold=null;return}
   // Siden slik den sto, med kartene, til spillet er lukket.
   if(krigLaast()){krigStopp();if(krigVis.el&&krigVis.el!==el)el.replaceWith(krigVis.el);return}
-  krigVis.el=el;krigKnapper(el);
+  krigVis.el=el;krigKnapper(el);krigHold(el);
   let w;krigBredde=new ResizeObserver(()=>{
-    if(w===el.clientWidth)return;w=el.clientWidth;
+    if(w===el.clientWidth)return;w=el.clientWidth;krigHold(el);
     const c=$('twoy');if(!c?.vist||krigBilde(c).some((x,i)=>x!==c.vist[i]))krigTegn();
   });krigBredde.observe(el);
 }

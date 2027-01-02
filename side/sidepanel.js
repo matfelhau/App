@@ -9,8 +9,8 @@ const SIPAN=[];let sipTrykk=null,sipBeveger=0;
 // det i lista gir plass i samme takt, og tallene teller og kurven tegnes. Merk tall med data-siltall="navn|verdi|form" (SIPFORM) og boksen rundt en spark() med data-silkurve="1,2,3".
 const SIPINN=420,SIPUT=340,SIPTELL=700,SIPVENT=200,SIPBYTT=600,SIPGLID='cubic-bezier(.32,.72,0,1)',SIPFORM={tid:m=>m<600?dur(m):heleTimer(m),tall:v=>nf(Math.round(v))};
 const sipRamme=()=>document.querySelector('.bpv>.bpn'),sipX=e=>e?new DOMMatrix(getComputedStyle(e).transform).m41:0;
-// Hvor radene og kortene er på skjermen nå. Det samme kan stå flere steder, så nummer to av det samme får sin egen plass.
-function sipPlasser(P){const M=new Map,N={},H=innerHeight;for(const e of document.querySelectorAll(P.o.deler||P.o.trykk?.rad||'.bpi [data-sipd]')){const id=e.dataset.spill||e.dataset.sipd||e.dataset.id||'',k=id+'#'+(N[id]=(N[id]||0)+1),q=e.getBoundingClientRect();if(q.bottom>-80&&q.top<H+80&&q.width)M.set(k,{e,id,q,B:e.matches('.blr,.mql>li')?[...e.children].map(c=>c.getBoundingClientRect()):null})}return M}
+// Hvor radene og kortene er på skjermen nå. Det samme kan stå flere steder, så nummer to av det samme får sin egen plass. alle: også det utenfor skjermen.
+function sipPlasser(P,alle){const M=new Map,N={},H=innerHeight;for(const e of document.querySelectorAll(P.o.deler||P.o.trykk?.rad||'.bpi [data-sipd]')){const id=e.dataset.spill||e.dataset.sipd||e.dataset.id||'',k=id+'#'+(N[id]=(N[id]||0)+1),q=e.getBoundingClientRect();if((alle||q.bottom>-80&&q.top<H+80)&&q.width)M.set(k,{e,id,q,B:e.matches('.blr,.mql>li')?[...e.children].map(c=>c.getBoundingClientRect()):null})}return M}
 function sipGi(P,id,F,ms){
   const T=sipPlasser(P),o={duration:ms,easing:SIPGLID},glid=(e,f,n)=>{const x=f.left-n.left,y=f.top-n.top,s=n.width&&f.width/n.width;if(Math.abs(x)+Math.abs(y)<.5)return;e.animate({transform:[`translate(${x}px,${y}px)`+(s>.6&&s<1.6&&Math.abs(s-1)>.01&&e.matches('.spk,.abk')?` scale(${s})`:''),'none'],transformOrigin:['0 0','0 0']},o)},ref=[...T].find(([k,t])=>t.id===id&&F.has(k)),dy=ref?F.get(ref[0]).q.top-ref[1].q.top:0;
   for(const[k,t]of T){const f=F.get(k);
@@ -28,9 +28,15 @@ function sipTell(e,fra,ms,vent=0){
     steg=()=>{if(!e.isConnected)return;const x=Math.min(1,Math.max(0,performance.now()-t0-vent)/ms);if(x)sett(1-(1-x)**3);if(x<1)requestAnimationFrame(steg)};
   if(b.length||V.length){sett(0);requestAnimationFrame(steg)}
 }
+// På smale skjermer er lista borte mens panelet er åpent. Den blir liggende der den sto, bak panelet, til det er framme. Ellers ble siden hvit med en gang, og panelet gled inn over ingenting.
+function sipBak(P,F,e){
+  const v=e.parentElement,l=v.querySelector(':scope>.bpi');if(!l||l.getClientRects().length)return;v.classList.add('sipbak');l.inert=true;
+  const bort=()=>{v.classList.remove('sipbak');l.inert=false;l.style.top=''},T=sipPlasser(P,1),k=[...F.keys()].find(k=>T.has(k));if(!k)return bort();
+  l.style.top=F.get(k).q.top-T.get(k).q.top+'px';const a=e.getAnimations().at(-1);a?a.finished.then(bort,bort):bort();
+}
 const sipBort=()=>document.querySelector('.sipg')?.remove();
 const SIPBEV={
-  apne:{for:P=>{const g=document.querySelector('.sipg>.sipk'),x=g?sipX(g):null;return{F:sipPlasser(P),x}},etter(P,id,m){sipBort();const e=sipRamme();if(!e)return 0;e.animate({transform:[`translateX(${m.x??e.offsetWidth}px)`,'none']},{duration:SIPINN,easing:SIPGLID});sipGi(P,id,m.F,SIPINN);sipTell(e,{T:{}},SIPTELL,SIPVENT);return SIPTELL+SIPVENT}},
+  apne:{for:P=>{const g=document.querySelector('.sipg>.sipk'),x=g?sipX(g):null;return{F:sipPlasser(P),x}},etter(P,id,m){sipBort();const e=sipRamme();if(!e)return 0;e.animate({transform:[`translateX(${m.x??e.offsetWidth}px)`,'none']},{duration:SIPINN,easing:SIPGLID});sipGi(P,id,m.F,SIPINN);sipBak(P,m.F,e);sipTell(e,{T:{}},SIPTELL,SIPVENT);return SIPTELL+SIPVENT}},
   bytt:{for:()=>{const e=sipRamme(),g=e?.querySelector('.bpb')?.cloneNode(true);return{v:sipVerdier(e),g,x:sipX(e)}},etter(P,id,m){const e=sipRamme();if(!e)return 0;const o={duration:260,easing:'ease-out',fill:'both'};
     if(m.x>1)e.animate({transform:[`translateX(${m.x}px)`,'none']},{duration:SIPINN,easing:SIPGLID});
     if(m.g){m.g.className='bpb sipb';m.g.setAttribute('aria-hidden','true');const b=e.querySelector('.bpb');b.append(m.g);m.g.animate({opacity:[1,0]},o).finished.then(()=>m.g.remove(),()=>{})}
@@ -54,6 +60,8 @@ function sipLag(o){
   let hjem=null;const P={o,
     apne(id){if(id===o.valgt())return;const nytt=!o.valgt();if(nytt)hjem=faRuller().scrollTop;sipFlytt(nytt?'apne':'bytt',P,id,()=>sipHold(o.rad(id),()=>{o.sett(id);draw()}));if(fmTast)sipFokus()},
     lukk(){const id=o.valgt();if(!id)return;sipFlytt('lukk',P,id,()=>sipHold(o.rad(id),()=>{o.sett('');draw()},hjem));document.querySelector(o.fokus(id))?.focus({preventScroll:true})},
+    // Vinduet ble smalt eller bredt med panelet åpent. Smalt viser panelet fra toppen, og bredt viser lista der den sto.
+    form(smal){if(smal){hjem=sipY;sipTopp(faRuller())}else if(hjem!==null)faRuller().scrollTo({top:hjem,behavior:'instant'})},
     veksle(id){o.valgt()===id?P.lukk():P.apne(id)},
     bla(d){const R=o.rekke(),n=R.length;if(n<2)return;const id=R[(Math.max(0,R.indexOf(o.valgt()))+ +d+n)%n];sipFlytt('bytt',P,id,()=>{o.sett(id);draw()},+d)},
     // Lista til venstre og panelet til høyre. x: id, navn, tilbake (navnet på siden, for smale vinduer), hva (det pilene bytter, som «game»), bilde, under og innhold (HTML), attr (til aside), adr (siden navnet åpner).
@@ -62,7 +70,7 @@ function sipLag(o){
   SIPAN.push(P);return P;
 }
 // Er lista borte bak panelet, som på smale skjermer, går fokus til den første knappen i panelet i stedet for noe du ikke ser.
-function sipFokus(){const a=document.activeElement,n=document.querySelector('.bpn');if(n&&!n.contains(a)&&!document.querySelector('.bpi')?.getClientRects().length)[...n.querySelectorAll('button:not(:disabled)')].find(e=>e.getClientRects().length)?.focus({preventScroll:true})}
+function sipFokus(){const a=document.activeElement,n=document.querySelector('.bpn');if(n&&!n.contains(a)&&(!document.querySelector('.bpi')?.getClientRects().length||document.querySelector('.sipbak')))[...n.querySelectorAll('button:not(:disabled)')].find(e=>e.getClientRects().length)?.focus({preventScroll:true})}
 const sipNaa=()=>SIPAN.find(P=>P.o.valgt()&&P.o.aapen());
 // Siden flytter seg når panelet åpnes. Det andre trykket i et dobbelttrykk gjelder derfor det du traff først, og kan aldri starte noe annet.
 document.addEventListener('click',e=>{
@@ -72,6 +80,10 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{const P=sipNaa();if(!P||$('smeny')||$('dlg').open||vApen||e.target.closest?.('#top')||P.o.sperret?.(e))return;
   if(e.key==='Escape'){e.preventDefault();P.lukk()}else if(e.target.closest?.('.bpn')&&!e.target.matches('input,textarea,select')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();P.bla(e.key==='ArrowLeft'?-1:1)}});
+// sipY er hvor lista sto mens vinduet var bredt. sipSmal byttes først når formen er byttet, så rullingen nettleseren gjør selv når siden blir kortere, ikke teller.
+const sipMq=matchMedia('(max-width:760px)');let sipY=0,sipSmal=sipMq.matches;
+document.addEventListener('scroll',e=>{const m=faRuller();if(!sipSmal&&!sipMq.matches&&(e.target===m||e.target===document))sipY=m.scrollTop},true);
+sipMq.addEventListener('change',()=>{sipSmal=sipMq.matches;sipNaa()?.form(sipSmal)});
 // Panelet ruller for seg selv, er aldri høyere enn siden, og står der du rullet når siden tegnes på nytt.
 // Streken til venstre for det går helt ned til bunnen av siden, også når lista er kort. --bpm er høyden som er igjen, og --bpp lufta nederst på siden.
 function sipBunn(){const v=document.querySelector('.bpv');if(!v)return;const m=document.getElementById('main'),S=document.documentElement.style,r=faRuller();let luft=0;for(let e=v.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);luft+=parseFloat(c.paddingBottom)-(e.id==='view'?ssLuft:0);if(e===m)break}

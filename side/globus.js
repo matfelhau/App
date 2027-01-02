@@ -58,10 +58,16 @@ function veGlobus(c,t,pass){
   if(!c.isConnected||veSpiller())return;
   if(!veKart){const G=KLODELIB(),d=JSON.parse(KLODEDATA).v;veKart={G,land:G.feature(d,d.objects.l)}}
   const {G,land}=veKart,x=c.getContext('2d'),r=t.r,sted=verdenEtappe(t),her=sted?G.geoInterpolate(sted.fra,sted.til)(sted.andel):r.km<=REISE?klSted(r.km):KLT.Oslo;
-  const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s=veUtsnitt||start(),h=c.parentElement.querySelector('.vewp');
-  let linje=[],rammer=[],venter=false;
+  const start=()=>({l:her[0]-6,b:her[1]+4,z:r.km<REISE?2.25:1}),s={...veUtsnitt||start()},h=c.parentElement.querySelector('.vewp');
+  // Knappene glir til målet, som på globusen i Norge. veUtsnitt er alltid målet, så en ny tegning imens ender på samme sted.
+  let linje=[],rammer=[],venter=false,mål=null;
   const tegn=()=>{
     venter=false;if(!c.isConnected||document.hidden||veSpiller())return;
+    if(mål){
+      const d=[mål.l-s.l,mål.b-s.b,Math.log(mål.z/s.z)];
+      if(glRolig()||Math.abs(d[0])+Math.abs(d[1])<.05&&Math.abs(d[2])<.004){Object.assign(s,mål);mål=null}
+      else{s.l+=d[0]*.16;s.b+=d[1]*.16;s.z*=Math.exp(d[2]*.16);be()}
+    }
     const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio,2),smal=W<=690;
     if(!W||!H)return;
     c.width=W*d;c.height=H*d;x.scale(d,d);
@@ -112,14 +118,14 @@ function veGlobus(c,t,pass){
   };
   const be=()=>{if(!venter){venter=true;requestAnimationFrame(tegn)}};c.nytt=be;
   let fra;
-  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
+  c.onpointerdown=e=>{if(mål){mål=null;veUtsnitt=s}c.setPointerCapture(e.pointerId);fra=[e.clientX,e.clientY,s.l,s.b]};
   c.onpointermove=e=>{if(!fra||veSpiller())return;s.l=fra[2]-(e.clientX-fra[0])*.22/s.z;s.b=fra[3]+(e.clientY-fra[1])*.22/s.z;veUtsnitt=s;be()};
   c.onlostpointercapture=()=>fra=null;
-  c.zoom=f=>{if(veSpiller())return;if(f)s.z=Math.max(1,Math.min(4,s.z*f));else Object.assign(s,start());veUtsnitt=f?s:null;be()};
+  c.zoom=f=>{if(veSpiller())return;const m=mål||s;mål=f?{...m,z:Math.max(1,Math.min(4,m.z*f))}:start();mål.l=s.l+((mål.l-s.l+540)%360+360)%360-180;veUtsnitt=f?mål:null;be()};
   c.onkeydown=e=>{
     if(veSpiller())return;
     const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-    if(k){s.l+=k[0]*12/s.z;s.b+=k[1]*12/s.z;veUtsnitt=s;be()}
+    if(k){mål=null;s.l+=k[0]*12/s.z;s.b+=k[1]*12/s.z;veUtsnitt=s;be()}
     else if(['+','-','Home'].includes(e.key))c.zoom(e.key==='+'?1.3:e.key==='-'?1/1.3:0);
     else return;
     e.preventDefault();e.stopPropagation()

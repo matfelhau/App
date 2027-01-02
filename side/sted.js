@@ -2,7 +2,7 @@
 // En side du åpner fra menyen, søket eller en lenke, begynner øverst. Veien opp (ordet foran navnet, i vei.js) går dit du var når du kom derfra.
 // Det som skal huskes for hver side: [les, sett]. Fanene som har sin egen plass i historikken (huskFane), og valg som er lagret, skal ikke stå her. Ny side eller nytt søk: legg navnet inn begge steder.
 const TGVAR={
-  spill:[()=>[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV],v=>{[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV]=v}],
+  spill:[()=>[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom],v=>{[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom]=v}],
   spillside:[()=>[sgFane,sgAlleOkter,sgListe,sgVindu,sgHist,sgRekke,sgTid,sgMnd,sgKart,sgTrykt,sgAarV,sgRingM,sgAndV,sgKartV,sgMndV,sgUtvalg,sgSeireAlle,sgDato,sgDatoK,prVis,prSok,prAlle,ptValgt,ptAlle,mcVerden],v=>{[sgFane,sgAlleOkter,sgListe,sgVindu,sgHist,sgRekke,sgTid,sgMnd,sgKart,sgTrykt,sgAarV,sgRingM,sgAndV,sgKartV,sgMndV,sgUtvalg,sgSeireAlle,sgDato,sgDatoK,prVis,prSok,prAlle,ptValgt,ptAlle,mcVerden]=v}],
   hylle:[()=>[hsAar],v=>{[hsAar]=v}],
   wishlist:[()=>[olnAlle],v=>{[olnAlle]=v}],
@@ -22,12 +22,12 @@ const TGVAR={
   to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM]=v}],
   graf:[()=>[eg,gfPer,gfValgt,gfT,gfMer],v=>{[eg,gfPer,gfValgt,gfT,gfMer]=v}],
   utenom:[()=>[utPer,utNavn,utAlle],v=>{[utPer,utNavn,utAlle]=v}],
-  'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkV,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkV,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
-  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arFane,saFane],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arFane,saFane]=v}],
+  'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
+  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane]=v}],
   ai:[()=>[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer],v=>{[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer]=v}],
   events:[()=>[evlRull,evlValgt,evlAlt],v=>{[evlRull,evlValgt,evlAlt]=v}],
   clips:[()=>[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok],v=>{[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok]=v}],
-  spending:[()=>[pzAar,pzValgt,pzAlle,pzHvorAlle],v=>{[pzAar,pzValgt,pzAlle,pzHvorAlle]=v}],
+  spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle]=v}],
   challenges:[()=>[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg],v=>{[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg]=v}],
   ytelse:[()=>[ytDag,ytAlle],v=>{[ytDag,ytAlle]=v}],
   versjoner:[()=>[vlVis,vlSok,vlAlle],v=>{[vlVis,vlSok,vlAlle]=v}],

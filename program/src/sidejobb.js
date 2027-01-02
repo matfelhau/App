@@ -8,7 +8,12 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
   // Steder, oppdrag, bannere og våpen har ingen liste. Der bestemmer alle opptakene av spillet sammen hvordan navnet skrives. Filene røres ikke, og det du har rettet, står.
   const STED=new Set(['utforsk','domene','kamp']),FRI=new Set([...STED,'oppdrag','banner','event']),friNavn=M=>{if(!SD.likeNavn)return;const G=new Map,gj=f=>{for(const o of M.values())if(!o.slettet){const s=SD.finnSpill(o.n)?.navn;for(const x of o.e){const v=x.type==='vaapen';if(v?typeof x.d.navn==='string':FRI.has(x.type)&&x.k)f(s+'|'+(STED.has(x.type)?'sted':x.type),x,v)}}};
     gj((g,x,v)=>{const n=v?x.d.navn:x.k,T=G.get(g)||G.set(g,new Map).get(g);T.set(n,(T.get(n)||0)+1)});const B=new Map([...G].map(([g,T])=>[g,SD.likeNavn(T,g.endsWith('|sted'))]));
-    gj((g,x,v)=>{const n=B.get(g).get(v?x.d.navn:x.k);if(n)v?x.d.navn=n:x.k=n})};
+    gj((g,x,v)=>{const n=B.get(g).get(v?x.d.navn:x.k);if(n)v?x.d.navn=n:x.k=n});
+    // Traveler i Genshin har navnet du selv har valgt, og det står ikke i noen liste. «Ema» er det samme som «Emma» når det siste er lest minst tre ganger så ofte.
+    const E=[],C=new Map;if(GI)for(const o of M.values())if(!o.slettet&&SD.finnSpill(o.n)?.navn==='Genshin Impact')for(const x of o.e)if(SD.KARAKTER?.test(x.type)&&!navnene('Genshin Impact').has(SD.fold(x.k))){E.push(x);C.set(x.k,(C.get(x.k)||0)+1)}
+    for(const x of E){const R=[...C].filter(([n,c])=>c>=C.get(x.k)*3&&SD.ett(SD.fold(x.k),SD.fold(n)));if(R.length===1)x.k=R[0][0]}};
+  // En karakter på lån ble lagret som din før MAYA så etter merket. Det som er lest om den rett rundt stedet, går. Det du selv har rettet, står.
+  const laan=(id,k,t)=>{const o=alle().get(id);if(!o||o.slettet)return;const e=o.e.filter(e=>e.rettet||!SD.KARAKTER.test(e.type)||(e.d.hvem||e.k.split(' | ')[0])!==k||e.t>t+60||e.til<t-60);if(e.length===o.e.length)return;o.e=e;skriv(fil(id),o);avvist=null;maler=null;logg(`reading: a character on trial in ${id} is no longer counted as yours`);si?.()};
   // Et tall som ikke kan stemme, er ikke sikkert. Filen røres ikke, og det Mathias har rettet, står. Se umulig og motsagt i sider.js.
   const NAVN=new Map,navnene=s=>{if(!NAVN.has(s))NAVN.set(s,new Set((s==='Genshin Impact'?Object.keys(GI||{}):s==='Honkai: Star Rail'?Object.values(SN||{}).map(x=>x[0]):Object.keys(SD.SPILL.find(x=>x.navn===s)?.folk||{})).map(SD.fold)));return NAVN.get(s)};
   const sikre=o=>{const s=SD.finnSpill(o.n)?.navn;return o.e.map(e=>e.sikker&&!e.rettet&&SD.umulig(s,e,o.s+e.til*1e3,navnene(s))?{...e,sikker:false}:e)},klasse=(s,k)=>s==='Genshin Impact'&&GI&&Object.hasOwn(GI,k)?GI[k][2]:null;
@@ -64,7 +69,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
     if(!E)throw Error('ENOENT: no picture');if(ledig&&!await ledig())throw Error('EBUSY: a game is open');await opptak.klar();const[b,h,x,y]=stor==='stor'?[1000,562,290,90]:[560,560,620,90];
     const d=await new Promise((r,j)=>{const D=[],c=spawn(opptak.exe,['-v','error','-ss',E.t.toFixed(2),'-i',E.f,'-an','-frames:v','1','-vf',`crop=iw*${b}/1920:ih*${h}/1080:iw*${x}/1920:ih*${y}/1080`,'-c:v','png','-f','image2pipe','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']}),s=setTimeout(()=>c.kill(),2e4);c.stdout.on('data',b=>D.push(b));c.on('error',e=>{clearTimeout(s);j(e)});c.on('close',()=>{clearTimeout(s);r(Buffer.concat(D))})});
     return d.length>99&&d.length<12e6&&d.readUInt32BE(0)===0x89504e47?'data:image/png;base64,'+d.toString('base64'):''};
-  return{jobb,VERSJON:V,versjon:vn,har:id=>alle().get(id)?.v>0,bilde,rett,ett:id=>{const o=alle().get(id);if(!o||o.slettet)return[];if(!avvist)sikkert();return sikre(o).filter(e=>e.type!=='merke').map(e=>uten(e.sikker&&avvist.has(merket(e,id))?{...e,sikker:false}:e))},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=vn(x.n),ugjort:id=>ugjort().some(x=>x.id===id),
+  return{jobb,VERSJON:V,versjon:vn,laan,har:id=>alle().get(id)?.v>0,bilde,rett,ett:id=>{const o=alle().get(id);if(!o||o.slettet)return[];if(!avvist)sikkert();return sikre(o).filter(e=>e.type!=='merke').map(e=>uten(e.sikker&&avvist.has(merket(e,id))?{...e,sikker:false}:e))},funn,daglig,ferdig:x=>!SD.finnSpill(x.n)||(alle().get(x.id)?.v||0)>=vn(x.n),ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries([...alle()].filter(([,o])=>!o.slettet)),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går disse også. Et opptak som fortsatt finnes, får et tomt funn, så det ikke leses på nytt.
