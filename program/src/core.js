@@ -354,7 +354,8 @@ q.oninput=()=>send({q:q.value});H.onclick=e=>{const b=e.target.closest('[data-hi
   const steamtype=async t=>{const I=t.split(',');if(!I.every(x=>/^\d{1,10}$/.test(x))||I.length>200)throw Error('EINVAL: games');ikkeSpill();const ut={};for(let i=0;i<I.length;i+=50)for(const x of await steamvarer(I.slice(i,i+50),{include_tag_count:20})){const T=(Array.isArray(x.tags)?x.tags:[]).filter(y=>y?.weight>0),m=Math.max(1,...T.map(y=>y.weight)),v=(...id)=>Math.round(Math.max(0,...T.filter(y=>id.includes(y.tagid)).map(y=>y.weight))/m*100);if(T.length)ut[x.appid]=[v(19),v(1662,1100689)]}return JSON.stringify(ut)};
   // uk: Steam sa ingenting om datoen, så den du har, skal stå.
   const steamslipp=async ids=>new Map((await steamvarer(ids,{include_release:true})).map(x=>[String(x.appid),{n:tekst(x.name),d:steamdato(x),uk:!x.release}]));
-  const wiki=async(q,ua)=>nettJson('www.wikidata.org','/w/api.php?'+new URLSearchParams({format:'json',...q}),ua),wikihent=async(ids,props)=>(await wiki({action:'wbgetentities',ids:ids.join('|'),props,languages:'en'})).entities||{},steamid=e=>e?.claims?.P1733?.map(x=>String(x.mainsnak?.datavalue?.value||'')).find(x=>/^\d{1,10}$/.test(x))||'';
+  // Adressen til lageret følger med, så MAYA får 200 kall i minuttet og ikke 10. Ja fra Mathias 2.1.2027.
+  const wiki=async(q,ua=ADRESSE)=>nettJson('www.wikidata.org','/w/api.php?'+new URLSearchParams({format:'json',...q}),ua),wikihent=async(ids,props)=>(await wiki({action:'wbgetentities',ids:ids.join('|'),props,languages:'en'})).entities||{},steamid=e=>e?.claims?.P1733?.map(x=>String(x.mainsnak?.datavalue?.value||'')).find(x=>/^\d{1,10}$/.test(x))||'';
   const likn=n=>String(n).toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
   // Søket på navn: Steam vet mest om et spill, og Wikidata har dem som ikke er på Steam. Begge spørres samtidig, og svarer bare den ene, vises det.
   const varene=j=>{if(!Array.isArray(j.items))throw Error('NETT: svar');return j.items};
