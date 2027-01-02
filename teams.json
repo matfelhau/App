@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:49:38Z",
+ "updated": "2027-01-02T04:51:32Z",
  "teams": [
   {
    "id": "development",
@@ -325,9 +325,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Sharing out the approved ideas between the teams",
-   "updated": "2027-01-02T02:51:24Z",
+   "doing": "Putting every approved idea on the Progress board and planning its version",
+   "updated": "2027-01-02T04:51:26Z",
    "log": [
+    [
+     "working",
+     "Sharing out the approved ideas between the teams",
+     "2027-01-02T02:51:24Z"
+    ],
     [
      "working",
      "Running the night plan: releases first, then fixes, then suggestions",
@@ -372,11 +377,6 @@
      "working",
      "Handing out tasks and keeping the overview up to date",
      "2027-01-01T14:51:30Z"
-    ],
-    [
-     "working",
-     "Giving Grok research tasks and keeping the overview up to date",
-     "2027-01-01T07:51:18Z"
     ]
    ]
   },
@@ -384,11 +384,15 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Running every test on Windows for the new Team page and Game Market",
-   "updated": "2027-01-02T03:51:26Z",
-   "next": "The approved ideas for Projects",
-   "version": "0.215.0",
+   "doing": "Sorting the Progress board by page, so the many approved ideas are easy to find",
+   "updated": "2027-01-02T04:51:26Z",
+   "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Running every test on Windows for the new Team page and Game Market",
+     "2027-01-02T03:51:26Z"
+    ],
     [
      "working",
      "Checking the new Team page and merging it",
@@ -433,11 +437,6 @@
      "waiting",
      "Game Market opens faster, approved for 0.214.0",
      "2027-01-01T14:51:29Z"
-    ],
-    [
-     "waiting",
-     "Prices stay right when an old day is removed, now with the testers",
-     "2027-01-01T13:51:09Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -625,11 +624,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Codex has three new tasks running, answers get checked here",
-   "updated": "2027-01-02T04:40:19Z",
-   "next": "Check what Codex sends back",
+   "status": "working",
+   "doing": "Reading more code for the coming update, looking for lost data and wrong numbers",
+   "updated": "2027-01-02T04:51:26Z",
+   "next": "Send findings to the owners",
    "log": [
+    [
+     "waiting",
+     "Codex has three new tasks running, answers get checked here",
+     "2027-01-02T04:40:19Z"
+    ],
     [
      "waiting",
      "Checked the code for tomorrow's update, two small things to fix",
@@ -674,11 +678,6 @@
      "waiting",
      "Waiting for the next answers from Codex",
      "2027-01-02T01:49:25Z"
-    ],
-    [
-     "working",
-     "Checking that our tests catch mistakes in the safety rules",
-     "2027-01-02T01:21:15Z"
     ]
    ]
   },
@@ -745,9 +744,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Building the rest of the approved motion",
-   "updated": "2027-01-02T03:44:51Z",
+   "doing": "Testing fifteen approved motions together",
+   "updated": "2027-01-02T04:51:26Z",
    "log": [
+    [
+     "working",
+     "Building the rest of the approved motion",
+     "2027-01-02T03:44:51Z"
+    ],
     [
      "working",
      "Building the motion that got a yes",
@@ -792,11 +796,6 @@
      "working",
      "Fixing the last test failures in smoother AI, Music and Overview pages",
      "2027-01-01T20:51:17Z"
-    ],
-    [
-     "working",
-     "Removing jumps and blinks on AI and Music",
-     "2027-01-01T19:51:25Z"
     ]
    ],
    "helpers": [
