@@ -22,7 +22,7 @@ const ukeSpenn=u=>{const m=from(u),s=from(pluss(u,6));return`${fmt(m,m.getMonth(
 const ukeTittel=u=>{const d=dagerSiden(u);return d<7?'This week':d<14?'Last week':ukeSpenn(u)};
 // Den vanlige uka: snittet av de åtte ukene før, når minst fire av dem er målt. Den aller første teller bare hvis den er hel. Uka som pågår, måles mot like mange dager og timer. A er alle øktene for de valgte spillene.
 function vanligUke(u,A){
-  const F=forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
+  const F=bibBuf?bibBuf.FU??=forsteUke():forsteUke(),f=Object.keys(store.days).sort()[0],hel=F===f?F:pluss(F,7),U=[1,2,3,4,5,6,7,8].map(i=>pluss(u,-7*i)).filter(k=>F&&k>=hel&&harMaalt(k));if(U.length<4)return null;
   const nå=dagerSiden(u)<7,lengde=Date.now()-+from(u),sum=k=>{const a=+from(k),b=nå?a+lengde:+from(pluss(k,7));return add(A.filter(x=>x.s>=a&&x.s<b).map(x=>delMin(x,b)))},W=U.map(k=>[k,sum(k)]),v=add(W.map(w=>w[1]))/U.length,m=sum(u);return{W,v,m,nå,d:visMin(m)-visMin(v)};
 }
 let UKA=[];
@@ -39,8 +39,8 @@ const okLive=(pg,sum)=>{if(!pg||delV||!playing())return'';const s=Math.max(0,Mat
 const NUKER=()=>Math.max(6,Math.ceil(shown/30*6));
 // L er øktene som vises, nyest først. A er de samme uten valget av måned.
 function uker(L,A=L){
-  if(!L.length&&!slettet)return'';const D=new Map,nå=key(Date.now());for(const x of L){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet&&!D.has(slettet.k))D.set(slettet.k,[]);
-  const uM=new Map;for(const x of L){const u=mandag(x.s);uM.has(u)||uM.set(u,[]);uM.get(u).push(x)}
+  if(!L.length&&!slettet)return'';const D=new Map,nå=key(Date.now());for(const x of L){const k=tidDato(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet&&!D.has(slettet.k))D.set(slettet.k,[]);
+  const uM=new Map,uF=new Map;for(const x of L){const k=tidDato(x.s);let u=uF.get(k);if(!u)uF.set(k,u=mandag(x.s));uM.has(u)||uM.set(u,[]);uM.get(u).push(x)}
   // Dagen står åpen fra start bare når det er den første dagen med spill.
   if(apen===null)apen=D.size===1&&A.length===L.length?[...D.keys()][0]:'';else if(apen&&!D.get(apen)?.length&&slettet?.k!==apen)apen='';
   const første=[mandag(+from([...D.keys()].sort()[0])),...(ukeKun?[ukeKun]:[])].sort()[0],denne=mandag(Date.now()),U=[];for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);while(U.length>1&&!uM.has(U[0])&&!(slettet&&mandag(+from(slettet.k))===U[0])&&!harMaalt(U[0]))U.shift();

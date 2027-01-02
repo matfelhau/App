@@ -3,13 +3,13 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT|
 (async()=>{
   const b=await chromium.launch(),feil=[];let ant=0;
   async function prøve(n,f){
-    const p=await b.newPage();
+    const p=await b.newPage();p.on('pageerror',e=>{console.error('FAIL siden lastes ikke: '+e.message);process.exit(1)});
     try{
       await p.setContent('<dialog id="dlg"></dialog><textarea id="acf"></textarea>');
       await p.evaluate(()=>{
         const tom=()=>{};
         Object.defineProperty(window,'localStorage',{value:{setItem:tom}});
-        Object.assign(window,{own:true,demo:false,page:'ai',aiFane:'ainaa',playing:()=>false,esc:String,
+        Object.assign(window,{own:true,demo:false,page:'ai',aiFane:'ainaa',playing:()=>false,roNaar:tom,roBorte:()=>false,esc:String,
           $:id=>document.getElementById(id),desk:{fs:{}},soft:tom,draw:tom,say:tom,sfLukk:tom,utkSend:tom,
           nyW:new Map,aiW2:tom,aspMerk:tom,aspKlar:()=>true,beT:()=>0,beTa:tom,beP:[],beTegn:tom,nyLukk:tom,npLukk:tom,skLukkAlt:tom,rsSender:'',rsBesvart:tom,ayPanel:false,LT:{lukk:tom},pjsI:tom,AINAA:null,
           setInterval:tom,setTimeout:tom,vent:()=>new Promise(r=>window.slipp=r)});
