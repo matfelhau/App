@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:18:23Z",
+ "updated": "2027-01-02T07:23:15Z",
  "teams": [
   {
    "id": "development",
@@ -512,10 +512,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Going through the tests for round two, and building round three",
-   "updated": "2027-01-02T06:51:40Z",
-   "next": "Testing it on Windows",
+   "doing": "Testing round two on Windows, building pauses in recordings",
+   "updated": "2027-01-02T07:23:14Z",
+   "next": "Sessions that belong together as one",
    "log": [
+    [
+     "working",
+     "Going through the tests for round two, and building round three",
+     "2027-01-02T06:51:40Z"
+    ],
     [
      "working",
      "Testing two attempts side by side",
@@ -560,11 +565,6 @@
      "working",
      "Building the first nine chosen ideas for Clips, Stats and the check page",
      "2027-01-02T02:34:07Z"
-    ],
-    [
-     "working",
-     "Testing faster reading of recordings on Windows",
-     "2027-01-02T00:51:18Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
