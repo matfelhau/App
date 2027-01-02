@@ -45,5 +45,5 @@ function spPass(){
   if(!x.byttet&&nå-x.t>(['finner','aapnet'].includes(LSTS.s)?8e3:3e3)){for(const y of spOppe){const d=()=>y.b.remove();glSpill(y.b,[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).finished.then(d,d)}spOppe=[];return}
   requestAnimationFrame(spPass);
 }
-const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id;if(!id)spLyr=false;spFulgt=spNk()},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muAdr().a,rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
+const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id;if(!id)spLyr=false;spFulgt=spNk()},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muDyp(),rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
 Object.assign(ARDO,{spapne:SANGPAN.veksle,splyr:()=>{spLyr=!spLyr;draw()}});

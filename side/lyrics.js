@@ -38,17 +38,17 @@ function lyrInnhold(){
   if(tekstTom())return[lyrVent(Date.now()),''];
   if(teksth==='ingen')return[lyrTom('search','No lyrics for this song','They may show up later.',`<button class="bt" data-do="musapne">${ico('Spotify')}Open Spotify</button>`),''];
   if(teksth!=='klar'||!SANGT)return[lyrVent(tekstT),''];
-  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" aria-description="Go to ${musKlokke(s)}"><span>${t?esc(t):LYRPAUSE}</span></button>`:`<p>${t?esc(t):LYRPAUSE}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
-  if(SANGT.R.length)return[`<div class="lyl fri" tabindex="0">${SANGT.R.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`,'Scroll to read. This song has no timing'];
+  if(SANGT.L.length){const k=lyrKan();return[`<div class="lyl" tabindex="-1">${SANGT.L.map(([s,t],i)=>k?`<button data-do="lyrgaa" data-id="${i}" tabindex="-1" aria-description="Go to ${musKlokke(s)}"><span>${t?esc(t)+lysUnder(i):LYRPAUSE}</span></button>`:`<p>${t?`<span>${esc(t)}${lysUnder(i)}</span>`:LYRPAUSE}</p>`).join('')}</div><button class="bt bk lyb2" data-do="lyrfolg" hidden>Back to the song</button>`,k?'Press a line to go there':'']}
+  if(SANGT.R.length)return[`<div class="lyl fri" tabindex="0">${SANGT.R.map((t,i)=>`<p>${esc(t)}${lysUnder(i)}</p>`).join('')}</div>`,'Scroll to read. This song has no timing'];
   return[lyrTom('music','Just music','This one has no words.'),''];
 }
 function lyrTegn(){
   const e=$('lyrics'),vis=lyrApen&&!!MUS;if(!vis){if(!e.hidden){e.hidden=true;e.replaceChildren();lyrVist=''}clearTimeout(lyrT);lyrT=0;if(lyrBredde(false))draw();return}
-  const side=lyrSide(),nk=[MUS.t,MUS.a,MUS.nr,!!MUS.bilde?.naturalWidth,lyrKan(),teksth,tekstT,tekstTom(),side,!!store.lyrside,lyrPlass()].join('\n');e.className=side?'side':'';e.hidden=false;if(lyrBredde(side))draw();
+  const side=lyrSide(),nk=[MUS.t,MUS.a,MUS.nr,!!MUS.bilde?.naturalWidth,lyrKan(),teksth,tekstT,tekstTom(),side,!!store.lyrside,lyrPlass(),lysSe()].join('\n');e.className=side?'side':'';e.hidden=false;if(lyrBredde(side))draw();
   if(nk!==lyrVist){
-    const f=e.contains(document.activeElement)&&(document.activeElement.dataset.do||'e');lyrVist=nk;lyrNaa=-2;lyrFri=false;const[h,u]=lyrInnhold();
-    e.innerHTML=`<header><span class="lyo">${MUS.bilde?.naturalWidth?'':ico('Spotify')}</span><div><b class="el" title="${esc(MUS.t)}">${esc(MUS.t)}</b>${MUS.a?`<button class="el mza" data-do="musartist" title="Open ${esc(MUS.a)}">${esc(MUS.a)}</button>`:''}</div>${lyrKnapper()}</header>${h}<footer><span>${u}</span><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB</span></footer>`;
-    if(MUS.bilde?.naturalWidth){const i=new Image;i.src=MUS.bilde.src;i.alt='';e.querySelector('.lyo').append(i)}if(f)(f!=='e'&&e.querySelector(`[data-do="${f}"]:not([tabindex="-1"])`)||e).focus({preventScroll:true});
+    const f=e.contains(document.activeElement)&&(document.activeElement.dataset.do||'e'),fid=f==='lysvis'&&document.activeElement.dataset.id;lyrVist=nk;lyrNaa=-2;lyrFri=false;const[h,u]=lyrInnhold();
+    e.innerHTML=`<header><span class="lyo">${MUS.bilde?.naturalWidth?'':ico('Spotify')}</span><div><b class="el" title="${esc(MUS.t)}">${esc(MUS.t)}</b>${MUS.a?`<button class="el mza" data-do="musartist" title="Open ${esc(MUS.a)}">${esc(MUS.a)}</button>`:''}</div>${lyrKnapper()}</header>${lysValg()}${h}<footer><span>${u}</span><span data-tip="MAYA sends the song and the artist to lrclib.net\nOnly while this is open. Nothing is saved">Lyrics from LRCLIB</span></footer>`;
+    if(MUS.bilde?.naturalWidth){const i=new Image;i.src=MUS.bilde.src;i.alt='';e.querySelector('.lyo').append(i)}if(f)(f!=='e'&&e.querySelector(`[data-do="${f}"]${fid?`[data-id="${fid}"]`:''}:not([tabindex="-1"])`)||e).focus({preventScroll:true});
   }
   lyrTikk();
 }
@@ -70,7 +70,7 @@ function lyrSjekk(vis){
 }
 // draw() kaller bunnlinjen, så visningen tegnes rett etterpå og ikke midt i.
 const lyrUtsatt=()=>{if(lyrKo)return;lyrKo=true;queueMicrotask(()=>{lyrKo=false;lyrTegn()})};
-function lyrLukk(){const inne=$('lyrics').contains(document.activeElement);lyrApen=false;tegnStatus();lyrTegn();if(inne||document.activeElement===document.body)$('lyrk')?.focus({preventScroll:true})}
+function lyrLukk(){lysStopp();const inne=$('lyrics').contains(document.activeElement);lyrApen=false;tegnStatus();lyrTegn();if(inne||document.activeElement===document.body)$('lyrk')?.focus({preventScroll:true})}
 const lyrSett=side=>{if(side)store.lyrside=1;else delete store.lyrside;if(loaded)save()};
 const LYRDO={lyr:()=>{if(lyrApen)return lyrLukk();if(!MUS)return;lyrApen=true;if(teksth==='feil')tekstFor='';tegnStatus();lyrTegn();$('lyrics').focus({preventScroll:true})},lyrlukk:lyrLukk,lyrfolg:lyrFolg,lyrbytt:()=>{lyrSett(!store.lyrside);lyrTegn()},lyrvalg:k=>{lyrSett(k==='side');draw()},
   lyrigjen:()=>{lyrHent();lyrTegn()},lyrgaa:i=>{const r=SANGT?.L[i];if(!r||!lyrKan())return;musSpol(r[0]);lyrFolg();lyrTikk()}};

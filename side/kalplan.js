@@ -61,7 +61,7 @@ function kalSpilt(q){
   if(!kalVises('tid'))return[];const M=new Map,S=nSkjult(),idag=key(Date.now());for(const k in store.days)if(k<=idag)for(const n in store.days[k].a)if(store.days[k].a[n]>=1&&!(M.get(n)>=k))M.set(n,k);
   const L=[...M].filter(([n])=>catOf(n)==='Spill'&&!S(n)).map(([n,k])=>({k,e:{k:'t',t:vis(n),n}})),T=L.filter(x=>[x.e.t,x.e.n].some(t=>t.toLowerCase().includes(q))||q.length>1&&forbokst(x.e.t)===q.replace(/ /g,''));return T.length?T:L.filter(x=>nesten(q,x.e.t));
 }
-const kalHva={t:'Last played',s:'Comes out',g:'Free until then',k:'',p:'Planned'};
+const kalHva={t:'Last played',s:'Comes out',g:'Free until then',k:'',p:'Planned',j:'',f:'',a:''};
 function kalTreffListe(){
   const T=kalTreff();if(!kalSokt())return'';if(!T.length)return'<p class="m">Nothing in the calendar with that name.</p>';
   return T.slice(0,8).map(({k,e})=>{const x=e.n&&medNavn(e.n);return`<button data-do="kaltreff" data-id="${esc(k||'side:'+e.x.id)}">${x?spillIko(x):`<i class="app">${ic('layers')}</i>`}<span><b class="el">${esc(e.k==='t'?e.t:e.n||e.t)}</b><span class="m el">${k?[e.k==='s'&&erUte(e.x)?'Came out':e.k==='k'&&e.n?'Battle pass ends':kalHva[e.k],fmt(from(k),{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(', '):e.x.d?`No day yet, ${esc(slippTekst(e.x.d,true))}`:'No day yet'}</span></span></button>`}).join('')+(T.length>8?`<p class="m">And ${T.length-8} more. Write more of the name.</p>`:'');
@@ -80,9 +80,10 @@ document.addEventListener('keydown',e=>{
 
 /* Dra et spill fra raden til en dag, eller fra en dag til en annen. */
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-kpl]');if(!k)return;kalTatt=k.dataset.kpl;kalFlytt=k.dataset.fra||'';drar='plan';e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
-const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id]');
-document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&b.dataset.id>=key(Date.now());for(const o of document.querySelectorAll('.kru .kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
-document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(b.dataset.id,n,f)});
+const kalDagen=b=>b.dataset.id||b.dataset.kuxd;
+const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id],.kuxd');
+document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&kalDagen(b)>=key(Date.now());for(const o of document.querySelectorAll('.kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
+document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(kalDagen(b),n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
 const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
 const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';kalGli();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},

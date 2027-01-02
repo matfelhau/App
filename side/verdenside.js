@@ -49,12 +49,13 @@ function norgeside(){
     <div class="vewh"><h3>${r.igjen?'Next stop':'Journey complete'}</h3><div class="vewx"><span>${ic(r.igjen?fly?'plane':'footprints':'flag')}</span><div><b>${esc(r.neste)}</b>${r.igjen>0?`<small>${opp0(r.igjen)} km left</small>`:''}</div></div>
     ${kort?'<h3>Arrivals</h3>'+kort:''}</div></div>
     <div class="vewpas"><header><h2>Passport</h2><span>${ant}</span><button class="bt" data-do="vepass" aria-expanded="${valgt}">${valgt?'Show fewer':'See all'}</button></header>
-    ${valgt||pass.length?`<div class="vews ${valgt?'alle':''}">${pass.slice().reverse().slice(0,valgt?59:12).map(veStempel).join('')}${valgt?veSteder.slice(pass.length).map(veOmriss).join(''):''}</div>`:empty('Move the mouse or play a game to get your first stamp.')}
+    ${valgt||pass.length?`<div class="vews ${valgt?'alle':''}">${pass.slice().reverse().slice(0,valgt?59:11).map(veStempel).join('')}${veSteder.slice(pass.length,valgt?59:Math.max(pass.length+3,pass.length<5?7:14)).map(l=>veOmriss(l,P[j+VERDENBYER.findIndex(b=>b.land===l)][1]-r.km)).join('')}</div>`:empty('Move the mouse or play a game to get your first stamp.')}
     <div class="velinje">${V.length>1?`<label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1,0,V.length-1)}" min="0" max="${V.length-1}" value="${veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1}" aria-valuetext="${nLang(t.til)}"></label><span>${veTil(t.til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button>`:''}<button class="bt" data-do="venorge" aria-expanded="${norsk}">Norway</button></div></div></div>${norsk?norgedel()[1]:''}`;
   veSide={s:store,h,t,pass,V};return['',h];
 }
-function veOmriss(land){
-  return `<figure class="tom" role="img" aria-label="${esc(land)}, not reached"><svg viewBox="0 0 160 160"><path transform="translate(40 40) scale(.8)" d="${VERDENKART[land][1]}" fill="none" stroke="currentColor" stroke-width="2"/></svg></figure>`;
+// Landene som kommer, med hvor langt det er igjen. Uten «See all» vises de siste stemplene og de neste landene, på én rad med sju eller to.
+function veOmriss(land,km){
+  return `<figure class="tom"><svg viewBox="0 0 160 160"><path transform="translate(40 40) scale(.8)" d="${VERDENKART[land][1]}" fill="none" stroke="currentColor" stroke-width="2"/></svg><b class="el">${esc(land)}</b><span>${opp0(km)} km left</span></figure>`;
 }
 // Bare dagens faktiske reise gir en melding. Rekkefølgen er fast, også etter spoling og omstart.
 function veVelkomst(c,pass){

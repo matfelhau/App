@@ -50,6 +50,15 @@ function bossGli(f){
 // De åtte siste vises først, og alle seirene ligger bak knappen.
 let bossAlle=false;
 function bossSamling(){const H=(store.boss?.hist||[]).toReversed(),kort=bossAlle?H:H.slice(0,8);return `${kort.length?`<section class="ukbosssam"><h2>Bosses</h2><div class="ukbosssr">${kort.map(x=>bossKort(x)).join('')}${('<div class="ukbosslaas">'+ic('lock')+'</div>').repeat(Math.max(0,8-kort.length))}</div>${H.length>8?`<button class="bt" data-do="bossalle">${bossAlle?'Show fewer':`Show all ${H.length}`}</button>`:''}</section>`:''}`}
+// Livet gjennom uka, fra mandag til nå eller til det siste slaget. Det regnes bakover fra livet nå, så linjen alltid ender der stolpen over står. Treff som ville ligget oppå hverandre, deler ikonet til det største.
+function bossLinje(r){
+  if(!r.treff.length)return'';const u=mandag(Date.now()),a=+from(u),b=+from(pluss(u,7)),nå=Math.min(b,Date.now()),T=r.treff.filter(x=>x.slag).toSorted((x,y)=>x.slag[1]-y.slag[1]),X=t=>Math.min(1,Math.max(0,(t-a)/(b-a))),Y=v=>1-v/r.liv,pst=v=>+(100*v).toFixed(2),bred=Math.max(200,($('view')?.clientWidth||1000)-90);
+  let v=Math.min(r.liv,r.igjen+add(T.map(x=>x.skade))),d=`M0 ${pst(Y(v))}`;const P=[];
+  T.forEach((x,i)=>{v=Math.max(r.igjen,Math.min(r.liv,r.igjen+add(T.slice(i+1).map(q=>q.skade))));const q={x:X(x.slag[1]),y:Y(v),L:[x]},l=P.at(-1);d+=`H${pst(q.x)}V${pst(q.y)}`;if(l&&(q.x-l.x)*bred<34&&Math.abs(q.y-l.y)*190<34)P[P.length-1]={...q,L:[...l.L,x]};else P.push(q)});
+  const slutt=pst(r.igjen?X(nå):P.at(-1).x);d+=`H${slutt}`;
+  const tip=q=>[...q.L.slice(-4).map(x=>`${vis(x.slag[0])}, ${nf(Math.round(x.skade))} damage, ${fmt(x.slag[1],{weekday:'short'})} ${bossKl(x.slag[1])}`),...(q.L.length>4?[`and ${q.L.length-4} more`]:[])].join('\n');
+  return`<section class="bokamp"><div class="ukbosst"><h2>The battle so far</h2></div><div class="bokg" role="group" aria-label="Health through the week, ${nf(Math.ceil(r.igjen))} of ${nf(Math.round(r.liv))} left">${[1,.5,0].map(k=>`<div class="bokl" style="top:${100-k*100}%"><em>${nf(Math.round(r.liv*k))}</em></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${d}V100H0Z"/><path d="${d}"/></svg>${P.map(q=>{const t=esc(tip(q));return`<span class="boki" role="img" style="left:${pst(q.x)}%;top:${pst(q.y)}%" data-tip="${t}" aria-label="${t}">${bossIkon(q.L.reduce((m,x)=>x.skade>=m.skade?x:m).slag[0])}</span>`}).join('')}${Array.from({length:7},(_,i)=>`<s style="left:${pst(i/7)}%">${fmt(from(pluss(u,i)),{weekday:'short'})}</s>`).join('')}</div></section>`;
+}
 function bossSide(r=bossSjekk()||bossStaar()){
   if(!r)return '<section>'+tomSide('swords','No boss yet',playing()?bossLukk:bossVenter)+'</section>'+bossSamling();
   const [ikon,sv]=bossSvakhet[r.sv]||[],liv=100*r.igjen/r.liv,siste=100*(r.treff[0]?.skade||0)/r.liv;
@@ -72,7 +81,7 @@ function bossSide(r=bossSjekk()||bossStaar()){
     <div class="ukbossliv"><p><b>${nf(Math.ceil(r.igjen))}</b> of ${nf(Math.round(r.liv))} left<em>Day ${dag}</em></p><div class="ukbossba"><i style="width:${liv}%"></i><u style="left:${liv}%;width:${siste}%"></u><s></s></div></div>`}
     </div><div class="ukbossh"><section><div class="ukbosst"><h2>Your team</h2>${r.lag.length?`<button class="bt" data-do="bosslag" ${playing()?sperret('Change','Close the game to change your team.'):r.venter?sperret('Change',bossVenter):''}>Change</button>`:''}</div>
     ${r.lag.length?`<div class="ukbossk">${r.lag.map(lag).join('')}</div>`:'<p class="m">Play a game to add it to your team.</p>'}</section>
-    <section><div class="ukbosst"><h2>Damage this week</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:`<p class="m">${!r.venter?'Play a game, code or listen to music to deal damage.':playing()?bossLukk:bossVenter}</p>`}</section></div>
+    <section><div class="ukbosst"><h2>Damage this week</h2></div>${L.length?`<div class="ukbossr">${R.map(rad).join('')}</div>`:`<p class="m">${!r.venter?'Play a game, code or listen to music to deal damage.':playing()?bossLukk:bossVenter}</p>`}</section></div>${bossLinje(r)}
     ${bossSamling()}`;
 }
 function bossLagvalg(){

@@ -1,7 +1,7 @@
 /* Siden for et spill: månedene over øktene, de tre øktene som skilte seg ut, dagen som en stripe ved peking, og prestasjonene måned for måned. Settes inn foran start.js av build.py. */
 // sgMndV er '' (søyler øverst) eller 'liste' (til høyre). Valget huskes. sgMndN er måneden det ble hoppet til.
 let sgMndV='',sgMndN='';try{if(localStorage.getItem('altmulig-sgmnd')==='liste')sgMndV='liste'}catch{}
-const SGOKT=40,sgMndTittel=(k,m='long')=>fmt(from(k+'-01'),{month:m,...(k.startsWith(iAar())?{}:{year:'numeric'})}),sgSynlige=S=>[...S].reverse().slice(0,SGOKT*(sgAlleOkter+1));
+const SGOKT=40,SGRADB=4,sgMndTittel=(k,m='long')=>fmt(from(k+'-01'),{month:m,...(k.startsWith(iAar())?{}:{year:'numeric'})}),sgSynlige=S=>[...S].reverse().slice(0,SGOKT*(sgAlleOkter+1));
 // Månedene fra den første økta til den siste, også dem uten spilling.
 function sgMnder(S){const M=new Map;if(!S.length)return M;const F=S.map(o=>key(o.s).slice(0,7)).sort();for(let k=F[0];k<=F.at(-1);k=mndFlytt(k,1))M.set(k,{n:0,m:0,L:[]});for(const o of S){const m=M.get(key(o.s).slice(0,7));m.n++;m.m+=o.m;m.L.push(o)}return M}
 /* ---------- Øktene som skilte seg ut ---------- */
@@ -14,16 +14,25 @@ function sgMerkede(L,S){
 }
 /* ---------- Fanen ---------- */
 const sgMndKnapp=S=>sgMnder(S).size>1?`<span class="sgmv">${ssg('sgmndv',sgMndV,[['','Bars'],['liste','List']],'Where the months are')}</span>`:'';
+// Skjermbildene og klippene fra hver økt, det eldste først. Et klipp hører til der det sluttet, som på siden for kvelden.
+function sgOktBilder(x,S){
+  if(!own||demo)return new Map;if(!SB)hentSkjerm();if(!OQL)oqLes();const N=new Set(navnene(x)),E=[...S].sort((a,b)=>a.s-b.s),M=new Map,inn=(t,q)=>{const o=sbOkt(E,t);if(o)M.has(o)?M.get(o).push([t,q]):M.set(o,[[t,q]])},A=SB?.length?bibBuf?bibBuf.SS||=sbListe():sbListe():{L:[]};
+  for(const b of A.L)if(N.has(likt(b.n)))inn(b.t,`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="${esc(sbNavn(b))}"><i>${ic(b.sky?'globe':'image')}</i></button>`);
+  for(const k of(OQL||[]).filter(oqSkjult()))if(k.type==='klipp'&&N.has(likt(k.n)))inn(k.s+k.l*1e3,`<button class="oqb" data-do="oqvis" data-id="${k.id}" data-oq="${k.id}" aria-label="Watch ${esc(k.navn||k.n)}, ${oqTid(k)}"><i></i><em>${ic('play')}</em></button>`);
+  for(const L of M.values())L.sort((a,b)=>a[0]-b[0]);return M;
+}
 // S er øktene som vises, og H er alle, så pausene og merkene er de samme i et utvalg.
 function sgOktfane(x,S,H=S){
-  const vis=new Set(sgSynlige(S)),M=sgMnder(S),maks=Math.max(1,...S.map(o=>o.m)),K=[...M],topp=Math.max(1,...K.map(([,m])=>m.m)),E=[...H].sort((a,b)=>a.s-b.s),valgt=M.has(sgMndN)?sgMndN:K.at(-1)?.[0];
+  const vis=new Set(sgSynlige(S)),M=sgMnder(S),maks=Math.max(1,...S.map(o=>o.m)),K=[...M],topp=Math.max(1,...K.map(([,m])=>m.m)),E=[...H].sort((a,b)=>a.s-b.s),valgt=M.has(sgMndN)?sgMndN:K.at(-1)?.[0],BK=sgOktBilder(x,H);
   // Med mer enn et år blir månedene smale, så to år får plass uten å rulle. Da står året under, og timene når du peker.
   const tett=K.length>12,knapp=(k,m,inn,tip='')=>`<button data-do="sgmndhopp" ${tip?`data-tip="${tip}" `:''}data-id="${k}" ${k===valgt?'aria-current="true"':''} ${m.n?'':'disabled'} aria-label="${sgMndTittel(k)}, ${m.n?dur(m.m):'not played'}">${inn}</button>`;
   const soyler=K.length<2?'':`<section class="sgms${tett?' sgmtett':''}"><nav aria-label="Months">${K.map(([k,m])=>knapp(k,m,`<i><s style="height:${m.n?Math.max(4,m.m/topp*100).toFixed(1):0}%"></s></i><b>${fmt(from(k+'-01'),{month:'short',...(!tett&&K[0][0].slice(0,4)!==K.at(-1)[0].slice(0,4)&&(k===K[0][0]||k.endsWith('-01'))?{year:'numeric'}:{})})}</b><span>${tett?k===K[0][0]&&+k.slice(5)<12||k.endsWith('-01')?k.slice(0,4):'':m.n?tt(m.m):''}</span>`,tett&&m.n?`${sgMndTittel(k)}, ${dur(m.m)}`:'')).join('')}</nav></section>`;
   const liste=K.length<2?'':`<nav class="sgml" aria-label="Months in a list">${[...K].reverse().filter(([,m])=>m.n).map(([k,m])=>knapp(k,m,`<b>${sgMndTittel(k)}</b><span>${tt(m.m)}</span>`)).join('')}</nav>`;
-  const rad=o=>`<button data-do="eogaa" data-id="${mid(o)}" data-sgo="${mid(o)}"><b>${fmt(o.s,{weekday:'short',...SH}).replace(',','')}</b><span class="m">${klok(o.s)} to ${pagar(o)?'now':klokE(o)}</span><span class="m el">${esc(o.k||'')}</span><span class="bar"><i style="width:${o.m/maks*100}%"></i></span><b>${dur(o.m)}</b></button>`;
+  // En rad med bilder er en boks med raden og bildene, for en knapp kan ikke ligge i en knapp.
+  const rad=o=>{const B=BK.get(o);return B?`<div class="sgor">${rad1(o,true)}<span class="sgob">${B.slice(0,SGRADB).map(b=>b[1]).join('')}${B.length>SGRADB?`<button class="sgop" data-do="eogaa" data-id="${mid(o)}" aria-label="${nf(B.length-SGRADB)} more from this session">+${nf(B.length-SGRADB)}</button>`:''}${o.k?`<span class="m el">${esc(o.k)}</span>`:''}</span></div>`:rad1(o)},med=[...vis].some(o=>BK.has(o));
+  const rad1=(o,b)=>`<button data-do="eogaa" data-id="${mid(o)}" data-sgo="${mid(o)}"><b>${fmt(o.s,{weekday:'short',...SH}).replace(',','')}</b><span class="m">${klok(o.s)} to ${pagar(o)?'now':klokE(o)}</span><span class="m el">${b?'':esc(o.k||'')}</span><span class="bar"><i style="width:${o.m/maks*100}%"></i></span><b>${dur(o.m)}</b></button>`;
   const del=[...K].reverse().map(([k,m])=>[k,m,m.L.filter(o=>vis.has(o)).reverse()]).filter(q=>q[2].length).map(([k,m,L])=>{const R=H===S?sgMerkede(m.L,E):[];return`<section data-sgmnd="${k}">${hdr(sgMndTittel(k),`${dur(m.m)} in ${fl(m.n,'session')}`)}${R.length?`<div class="sgmk3">${R.map(([o,i,t,v])=>`<button data-do="eogaa" data-id="${mid(o)}" data-sgo="${mid(o)}"><span>${ic(i)}${t}</span><strong>${v}</strong><span>${fmt(o.s,{weekday:'long',...SH}).replace(',','')}</span></button>`).join('')}</div>`:''}<div class="sgol">${L.map(rad).join('')}</div></section>`}).join('');
-  return`<div class="sgomr${sgMndV&&liste?' liste':''}">${soyler}<div>${del}<section class="sgmer">${vis.size<S.length?`<button class="bt" data-do="sgflere">Show more</button>`:''}<button class="bt" data-do="spillokt" data-id="${esc(x.id)}">Open in Sessions</button></section></div>${liste}</div>`;
+  return`<div class="sgomr${sgMndV&&liste?' liste':''}${med?' sgmb':''}">${soyler}<div>${del}<section class="sgmer">${vis.size<S.length?`<button class="bt" data-do="sgflere">Show more</button>`:''}<button class="bt" data-do="spillokt" data-id="${esc(x.id)}">Open in Sessions</button></section></div>${liste}</div>`;
 }
 // Etter hver tegning: den valgte fanen er synlig når det er smalt, og den valgte måneden er synlig i søylene.
 // Raden ruller bare når fanen du valgte, ikke er helt synlig. Ellers står knappene der de var.
