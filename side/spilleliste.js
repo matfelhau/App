@@ -169,9 +169,9 @@ async function lstIKo(S,r,i){
 // Det som kommer, i panelet til sangen som spiller.
 const lstKoRad=([t,a,al],k,q,bak='')=>`<li data-kq="${esc(k)}">${omsl(a,al||t)}<div>${t?sangL({t,a,al},true):'<b class="el">Song from Spotify</b>'}<small class="el">${artLenke(a)}</small></div>${q?`<button class="bt ikon" data-do="lstkobort" data-id="${q}" aria-label="Remove ${esc(t||'the song')} from the queue" title="Remove">${ic('x')}</button>`:''}${bak}</li>`;
 function lstNeste(){
-  if(!lstKo())return'';const ko=LSTS.ko||[],nx=(LSTS.nx||[]).slice(0,Math.max(1,4-ko.length)),l=lstMed(LSTS.liste),rad=lstKoRad;
+  if(!lstKo())return'';const ko=LSTS.ko||[],N=LSTS.nx||[],e=N[0]?.[3]?1:0,nx=N.filter(x=>!!x[3]===!!e).slice(0,Math.max(1,4-ko.length)),l=lstMed(LSTS.liste),rad=lstKoRad;
   if(!ko.length&&!nx.length)return'';
-  return`<div class="spnx"><h3>Next</h3>${ko.length?`<ul>${ko.map(([q,...x])=>rad(x,q,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map(x=>rad(x,'n'+lstNk(x))).join('')}</ul>`:''}</div>`;
+  return`<div class="spnx"><h3>Next</h3>${ko.length?`<ul>${ko.map(([q,...x])=>rad(x,q,q)).join('')}</ul>`:''}${nx.length&&(ko.length||e)?`<h4 class="el">${e?'Keep playing':l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map(x=>rad(x,'n'+lstNk(x))).join('')}</ul>`:''}</div>`;
 }
 // Når lista er slutt og repeat er av, fortsetter det med sanger du liker: tilfeldig valgt, der de du hører mest på nå, kommer oftest. Ikke noe fra lista, og ikke det du nettopp hørte.
 function lstLiker(S,n=60){
@@ -180,9 +180,14 @@ function lstLiker(S,n=60){
   const N=[];let dag='',vekt=0;for(const x of P){if(x.m<MSFULL||!x.t||!x.a||(N[x.i]??=nei.has(x.ar+'\n'+likN(x.t))))continue;if(x.k!==dag){dag=x.k;vekt=.15+Math.exp((new Date(x.k)-nå)/864e5/45)}const v=V.get(x.i)||V.set(x.i,{x,v:0,c:0}).get(x.i);v.x=x;v.c++;v.v+=vekt}
   let L=[...V.values()];if(L.filter(q=>q.c>1).length>=20)L=L.filter(q=>q.c>1);return L.map(q=>[q,Math.random()**(1/q.v)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([q])=>[q.x.t,q.x.a,q.x.al||'']);
 }
+// «Keep playing»: sangene du pleier å høre i samme stund som dem i lista, mest det du hører oftest sammen med dem. Aldri en du nesten alltid hopper over, og ikke det du nettopp hørte. Er det få av dem, fylles det på med sanger du liker (Mathias valgte A 2.1.2027, mu-videre).
+function lstEtter(S){
+  if(store.lstetter===false)return[];const H=lvHopp(),nei=new Set(msAlle().slice(-15).map(x=>x.ar+'\n'+likN(x.t))),gml=psH,V=psRegn({id:'etter',s:S}).filter(c=>c.n&&!H.has(c.k)&&!nei.has(c.k)).sort((a,b)=>b.n/Math.sqrt(b.c+3)-a.n/Math.sqrt(a.c+3)).slice(0,40);psH=gml;
+  const L=V.map((c,i)=>[c,Math.random()**(1+i/8)]).sort((a,b)=>b[1]-a[1]).map(([c])=>[c.x.t,c.x.a,c.x.al||'']);if(L.length>=40)return L;const T=new Set(L.map(lstNk));return[...L,...lstLiker(S).filter(x=>!T.has(lstNk(x))&&!H.has(lstNk(x)))].slice(0,60);
+}
 // fritt: er shuffle på, kan den begynne hvor som helst i lista. Da vet ikke siden hvilken sang det blir før sangko.js svarer.
 async function lstSpill(S,i=0,id='',fritt=false){
-  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());lstSendt=id?{id,s:S}:null;const egen=id&&store.lister?.find(l=>l.id===id);if(egen){egen.hoert=Date.now();dirty=true}const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{lstNr0++;clearTimeout(lstT);const hvor=fritt&&sh&&S.length>1;LSTS={s:'finner',i:hvor?-1:i,n:S.length,id,t:hvor?'':x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstLiker(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
+  if(!lstKan())return;if(lstForan())return say(LSTORD.spill());lstSendt=id?{id,s:S}:null;const egen=id&&store.lister?.find(l=>l.id===id);if(egen){egen.hoert=Date.now();dirty=true}const x=S[i],sh=!!MUS?.sh,re=MUS?.re||'None';try{lstNr0++;clearTimeout(lstT);const hvor=fritt&&sh&&S.length>1;LSTS={s:'finner',i:hvor?-1:i,n:S.length,id,t:hvor?'':x[0],a:x[1],al:x[2],sh,re};if(!fritt||!sh)lstBesk('Starting',{t:x[0],a:x[1],al:x[2]},1);soft();if(await desk.fs.writeFile('sangko:',JSON.stringify({L:S.map(x=>x.slice(0,5)),i,id,sh,re,fritt,etter:lstEtter(S)}),'utf8')===false){LSTS={s:'',i:-1};soft();say(LSTORD.spill())}else{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)}}catch(e){LSTS={s:'',i:-1};soft();say('Couldn’t start the song: '+grunn(e))}
 }
 const lstId=()=>{const b=trykket?.closest?.('[data-l]')?.dataset.l;return b&&lstMed(b)||lstSide()};
 /* ---------- Sidene ---------- */

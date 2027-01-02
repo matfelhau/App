@@ -285,6 +285,12 @@ const ID=c=>c.repeat(22);
     await paa({i:0});opp(1,0);q.styr('sh 1');q.styr('sh 0');t('shuffle av og på: ikke to ganger',kø()==='2'&&nx()==='1,3',q.st());
     await paa({i:2,re:'List'});t('repeat: neste runde vises',nx()==='3,0,1',nx());ned(2,0);r=await rest(5);t('og kan flyttes',r==='1,3,0,2,1',r);
     await paa({i:2,etter:[['Spor6','K',''],['Spor7','K','']]});ned(2,0);t('sangene etter lista også',nx()==='7,3,6',nx());r=await rest();t('og de spilles slik',r==='7,3,6,slutt',r);
+    {const e=()=>q.st().nx.map(x=>x[3]?1:0).join('');await paa({i:0,etter:[['Spor6','K',''],['Spor7','K','']]});t('de som kommer etter lista, er merket',nx()==='1,2,3,6,7'&&e()==='00011',q.st());
+     ned(3,0);t('dratt opp blant dem fra lista, hører den til der',nx()==='6,1,2,3,7'&&e()==='00001',[nx(),e()]);ned(1,4);t('og en fra lista kan dras ned',nx()==='6,2,3,7,1'&&e()==='00011',[nx(),e()]);
+     t('av: bare lista igjen',q.styr('etter []')&&nx()==='6,2,3',nx());t('på igjen med nye',q.styr('etter '+JSON.stringify([['Spor5','K',''],['Spor7','K','']]))&&nx()==='6,2,3,5,7',nx());r=await rest();t('og de spilles',r==='6,2,3,5,7,slutt',r);
+     await paa({i:2,etter:[['Spor6','K',''],['Spor7','K','']]});ned(2,1);q.styr('re List');t('aldri når gjenta er på',nx()==='3,0,1,2'||nx()==='3,0,1',nx());q.styr('re None');t('tilbake når gjenta er av',nx()==='3,7,6'||nx()==='3,6,7',nx());
+     await paa({i:0,etter:[['Spor6','K',''],['Spor7','K','']]});for(const c of['nei','etter','etter 5'])t('tull i kommandoen: '+c,(()=>{try{return q.styr(c)!==true}catch{return true}})()&&nx()==='1,2,3,6,7',nx());
+     await paa({i:0,etter:[['Spor6','K','']]},[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3].map(x=>x));const s1=q.st();t('lang liste: de tolv første, og så dem etter',s1.nx.length===13&&s1.gjemt===3&&s1.nx[12][3]===1&&s1.nx[12][0]==='Spor6',s1);}
     await paa({i:0});t('har lista gått videre, eller er plassen borte, skjer ingenting',!opp(0,0,'Spor3\nK')&&!fl({flytt:9,til:0,n:'Spor3\nK'})&&!fl({flytt:'nei',til:0})&&!fl({flytt:0,til:-1,n:'Spor1\nK'})&&!fl({flytt:0,til:0,ko:1,n:'Spor1\nK'})&&nx()==='1,2,3'&&kø()===''&&q.Å.length>f);
     // Tilfeldige flyttinger mot den enkle utregningen: to lister med navn
     let galt='';for(let g=0;g<60&&!galt;g++){await paa({i:g%4,re:g%3?'None':'List',sh:g%5===0&&g%3!==0,...(g%2?{etter:[['Spor6','K','']]}:{})});inn(4,5);let K=kø().split(',').filter(Boolean),N=nx().split(',').filter(Boolean);

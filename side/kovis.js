@@ -9,26 +9,38 @@ const kviSRad=x=>{const d=lstData(x),n=esc(x.t);return`<li>${omsl(x.a,x.al||x.t)
 const kviDager=S=>{const D=new Map;for(const x of S){const d=nearT(x.s*1e3);D.has(d)?D.get(d).push(x):D.set(d,[x])}return[...D].map(([d,L])=>`${d==='Today'?'':`<h4 class="el">${d}</h4>`}<ul>${L.map(kviSRad).join('')}</ul>`).join('')};
 const kviHode=(h,kn='')=>`<div class="kvih">${lstKo()?`<div class="ss" role="group" aria-label="Show">${[['','Next'],['1','Played']].map(([k,t])=>`<button data-do="kvivis" data-id="${k}" aria-pressed="${kviPlayed===!!k}">${t}</button>`).join('')}</div>`:h?`<h3>${h}</h3>`:''}${kn}</div>`;
 const kviKan=()=>lstKo()||!!kviSiste().length;
-const kviAlle=()=>[...(LSTS.ko||[]).map(([q,t,a,al,fra])=>({q,s:[t,a,al],fra})),...(LSTS.nx||[]).map(s=>({s}))];
+const kviAlle=()=>[...(LSTS.ko||[]).map(([q,t,a,al,fra])=>({q,s:[t,a,al],fra})),...(LSTS.nx||[]).map(s=>({s:s.slice(0,3),e:s[3]}))];
 function kviTegn(){
   let e=$('kobo');if(kviApen&&kviFraKo&&!lstKo()&&!kviPlayed)kviApen=false;kviFraKo=lstKo();const vis=kviApen&&kviKan();if(!vis){if(kviApen&&!lstGaar())kviApen=false;if(e&&!e.hidden){const f=e.contains(document.activeElement);e.hidden=true;e.replaceChildren();kviVist='';KVID=null;if(f)$('kok')?.focus({preventScroll:true})}return}
   if(KVID)return;if(!e){e=document.createElement('div');e.id='kobo';e.tabIndex=-1;e.setAttribute('role','dialog');e.hidden=true;document.body.append(e);toppSe.observe(e)}
-  const ko=LSTS.ko||[],nx=LSTS.nx||[],l=lstMed(LSTS.liste),sp=kviSpilt(),S=sp?kviSiste():[],nk=JSON.stringify(sp?[lstKo(),S.map(x=>[x.i,x.s,lstI([x.t,x.a]).length>0])]:[ko,nx,l?.n,LSTS.re==='Track']);kviPlass(e);e.setAttribute('aria-label',sp?'Just played':'Queue');if(nk===kviVist&&!e.hidden)return;kviVist=nk;
+  const ko=LSTS.ko||[],nx=LSTS.nx||[],l=lstMed(LSTS.liste),sp=kviSpilt(),S=sp?kviSiste():[],re=LSTS.re&&LSTS.re!=='None',et=re?-1:nx.findIndex(x=>x[3]),egne=et<0?nx:nx.slice(0,et),etter=et<0?[]:nx.slice(et),nk=JSON.stringify(sp?[lstKo(),S.map(x=>[x.i,x.s,lstI([x.t,x.a]).length>0])]:[ko,nx,l?.n,LSTS.re,LSTS.gjemt,store.lstetter]);kviPlass(e);e.setAttribute('aria-label',sp?'Just played':'Queue');if(nk===kviVist&&!e.hidden)return;kviVist=nk;
   const b=document.activeElement?.closest?.('#kobo [data-kvd]')?.dataset.kvd,i0=ko.length,rad=(x,i,q)=>lstKoRad(x,q||'n'+lstNk(x),q,`<button class="kvd" data-kvd="${i}" aria-label="Move ${esc(x[0]||'the song')}" title="Drag to move">${ic('grip-vertical')}</button>`),y=e.scrollTop;
-  e.innerHTML=sp?`<div class="spnx">${kviHode('Just played','<button class="bt" data-do="kvihist">Open History</button>')}${kviDager(S)}</div>`:`<div class="spnx">${kviHode('')}${ko.length||nx.length?`<h3>${ko.length||!l?'Next':'Next from '+esc(l.n)}</h3>`:''}${ko.length?`<ul>${ko.map(([q,...x],i)=>rad(x,i,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map((x,i)=>rad(x,i0+i)).join('')}</ul>`:''}${ko.length||nx.length?'':`<h3>${LSTS.re==='Track'?'This song plays again':'Nothing is next'}</h3>`}</div>`;
+  e.innerHTML=sp?`<div class="spnx">${kviHode('Just played','<button class="bt" data-do="kvihist">Open History</button>')}${kviDager(S)}</div>`:`<div class="spnx">${kviHode('')}${ko.length||egne.length?`<h3>${ko.length||!l?'Next':'From '+esc(l.n)}</h3>`:''}${ko.length?`<ul>${ko.map(([q,...x],i)=>rad(x,i,q)).join('')}</ul>`:''}${ko.length&&egne.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${egne.length?`<ul>${egne.map((x,i)=>rad(x,i0+i)).join('')}</ul>`:''}${LSTS.gjemt?`<p class="m kvgj">${nf(LSTS.gjemt)} more from the list</p>`:''}${ko.length||nx.length?'':`<h3>${LSTS.re==='Track'?'This song plays again':'Nothing is next'}</h3>`}${re?'':`<div class="kvet"><h3 id="kvett">Keep playing</h3>${kviBryter()}</div>${etter.length?`<ul>${etter.map((x,i)=>rad(x,i0+egne.length+i)).join('')}</ul>`:''}`}</div>`;
   e.hidden=false;e.scrollTop=y;settAlbum();if(b!==undefined)kviFokus(b);
 }
 // Boksen står over linjen, med høyre kant der knappene slutter.
 function kviPlass(e=$('kobo')){if(!e)return;const l=$('slin');e.style.bottom=(l.hidden?0:l.offsetHeight)+12+'px'}
 const kviFokus=i=>(document.querySelector(`#kobo [data-kvd="${i}"]`)||$('kobo'))?.focus({preventScroll:true});
 function kviLukk(){if(!kviApen)return;kviApen=false;tegnStatus();kviTegn()}
+// Er noen av sangene fra lista gjemt, er plassen til dem etter den en annen for sangko.js enn i boksen.
+const kviSanne=n=>{const N=LSTS.nx||[],e=N.findIndex(x=>x[3]);return e>=0&&n>=e?n+(LSTS.gjemt||0):n};
+const kviBryter=()=>`<input type="checkbox" class="sw" role="switch" id="kvetter" aria-labelledby="kvett" ${store.lstetter===false?'':'checked'}>`;
+// Bryteren er den samme som «Keep the music going» i Settings. Slås den på eller av mens noe spiller, følger køen med en gang.
+function kviEtter(){
+  if(!lstKo())return;const nx=(LSTS.nx||[]).filter(x=>!x[3]).map(x=>x.slice(0,3)),l=lstMed(LSTS.liste),S=lstEtter(l?.s?.length?l.s:[[LSTS.t,LSTS.a,LSTS.al||''],...nx].filter(x=>x[0]&&x[1]));
+  if(LSTS.re&&LSTS.re!=='None')return;lstNr0++;LSTS={...LSTS,nx:[...nx,...S.slice(0,Math.max(4,12-nx.length)).map(x=>[...x.slice(0,3),1])],gjemt:S.length?LSTS.gjemt||0:0};kviTegn();if(page==='musikk')draw();desk.fs.writeFile('sangkostyr:','etter '+JSON.stringify(S),'utf8').catch(()=>{}).then(()=>{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)});
+}
+document.addEventListener('change',e=>{
+  const i=e.target.id;if(i==='lstetter')return queueMicrotask(kviEtter);if(i!=='kvetter')return;if(venterPåFil()){kviVist='';return kviTegn()}
+  if(e.target.checked)delete store.lstetter;else store.lstetter=false;save();kviEtter();kviTegn();$('kvetter')?.focus({preventScroll:true});
+});
 // Flytter rad i til plass p, der p er mellomrommet du slipper i. Sanger du har lagt i køen, blir i køen. En sang fra lista kan legges opp i den, og med over blir den det når du slipper rett over overskriften.
 function kviFlytt(i,p,over){
   const A=kviAlle(),K=(LSTS.ko||[]).length,x=A[i];if(!x||p<0||p>A.length)return-1;if(lstForan()){say('The queue can’t be changed while a game is in front.');return-1}
   const ko=[...(LSTS.ko||[])],nx=[...(LSTS.nx||[])];
   if(i<K){const til=Math.min(p>i?p-1:p,K-1);if(til===i)return-1;ko.splice(til,0,...ko.splice(i,1));lstKoEndre({flytt:x.q,til},ko);return til}
-  const n=i-K,navn=(x.s[0]||'')+'\n'+(x.s[1]||'');if(K&&(p<K||p===K&&over)){const q='q'+Date.now().toString(36)+(lstQNr++).toString(36);nx.splice(n,1);ko.splice(p,0,[q,...x.s,1]);lstKoEndre({flytt:n,til:p,ko:1,q,n:navn},ko,nx);return p}
-  const m=Math.max(0,p-K),til=m>n?m-1:m;if(til===n)return-1;nx.splice(til,0,...nx.splice(n,1));lstKoEndre({flytt:n,til,n:navn},ko,nx);return K+til;
+  const n=i-K,navn=(x.s[0]||'')+'\n'+(x.s[1]||'');if(K&&(p<K||p===K&&over)){const q='q'+Date.now().toString(36)+(lstQNr++).toString(36);nx.splice(n,1);ko.splice(p,0,[q,...x.s,1]);lstKoEndre({flytt:kviSanne(n),til:p,ko:1,q,n:navn},ko,nx);return p}
+  const m=Math.max(0,p-K),til=m>n?m-1:m;if(til===n)return-1;const r=nx.splice(n,1)[0].slice(),før=nx[til-1],nest=nx[til];if(før?.[3])r[3]=1;else if(nest&&!nest[3])r.length=3;const S=kviSanne(n),T=kviSanne(til);nx.splice(til,0,r);lstKoEndre({flytt:S,til:T,n:navn},ko,nx);return K+til;
 }
 const kviMaal=y=>{const R=[...document.querySelectorAll('#kobo li')],h=document.querySelector('#kobo h4')?.getBoundingClientRect();let p=R.findIndex(r=>{const b=r.getBoundingClientRect();return y<b.y+b.height/2});if(p<0)p=R.length;return{R,p,over:!!h&&y<h.y+h.height/2}};
 // Radene slik de sto da du tok tak. Går musikken videre imens, er listen en annen når du slipper, så sangen og plassen finnes igjen på det de er, ikke på nummeret.
