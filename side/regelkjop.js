@@ -34,12 +34,14 @@ function krTidSjekk(g,o,nå,før,K){
   if(o.luk==='hopp'&&!(nå>=før&&nå-før<KRSENT)&&krMinutt(w)-krMinutt(T.at(-1))>KRSENT/6e4)return;krKjop(g,o,'t'+T.at(-1),nå,K());
 }
 // Tiden telles når PC-en er i bruk. Er MAYA lukket, telles ingenting, og det tas ikke igjen etterpå.
+// Økter fra da klokka på PC-en gikk for fort, ligger i framtiden og er ikke den siste.
+const krSisteOkt=(g,nå)=>(g==='*'?gameSess():store.sess).findLast(x=>x.s<=nå&&(g==='*'||x.n===g));
 function krSjekk(nå=Date.now()){
   if(demo||!loaded||nå-krSist<2e4&&nå>=krSist||klBak(nå))return;const før=krSist;krSist=nå;const R=krListe().filter(([,o])=>!o.av);if(!R.length)return;const i=key(nå);let _K=null;const K=()=>_K||=kurser(),gjelder=(o,k)=>o.dg.includes(krUkedag(k));krNy=false;
   for(const[g,o]of R){
     if(o.naar==='tid'){krTidSjekk(g,o,nå,før,K);continue}
     if(o.naar==='ferdig'){
-      const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g);if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
+      const x=krSisteOkt(g,nå);if(o.sist>nå)o.sist=0;if(!x||x.s===o.sist||x.s<(o.sist||0)||playing()?.n===x.n||nå-x.e<GAP)continue;o.sist=x.s;dirty=true;if(nå-x.e<GAP+18e5&&x.m>=1&&gjelder(o,key(x.e)))krKjop(g,o,'f'+Math.round(x.m),nå,K());continue;
     }
     const t=krMin(o,g),y=key(dayAt(1));let d=0;if(o.d===i)d=gjelder(o,i)?Math.max(0,t-o.s):0;else if(o.d)d=(gjelder(o,i)?t:0)+(o.d===y&&gjelder(o,y)?Math.max(0,krMin(o,g,1)-o.s):0);if(o.d!==i||t!==o.s){o.d=i;o.s=t;o.m=(o.m||0)+d;dirty=true}
     if(o.m>=o.h-1e-6){[,o.m]=krHele(o.m,o.h);krKjop(g,o,(o.naar==='maya'?'m':'s')+o.h,nå,K())}
@@ -49,7 +51,7 @@ function krSjekk(nå=Date.now()){
 // Hele ganger h går opp i m, og resten. Målingene er brøker, så litt under en hel gang teller som en hel, og resten blir aldri nesten en gang til.
 const krHele=(m,h)=>{const n=Math.floor((m+1e-6)/h),r=m-n*h;return[n,r>1e-6?r:0]};
 // Begynner å telle fra nå. Klokkeslett som alt er gått i dag, tas ikke.
-const krStart=(g,o)=>{const x=g==='*'?gameSess().at(-1):store.sess.findLast(x=>x.n===g),nå=Date.now();Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
+const krStart=(g,o)=>{const nå=Date.now(),x=krSisteOkt(g,nå);Object.assign(o,{m:0,d:key(nå),s:krMin(o,g),sist:x&&!pagar(x)?x.s:x?x.s-1:0,td:key(nå),tk:klok(nå)})};
 function renskRegel(s){
   const tall=Number.isFinite,obj=o=>o&&typeof o==='object'&&!Array.isArray(o),i=(v,L)=>L.includes(v)?v:L[0],dag=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),i0=key(Date.now()),R={};
   const en=(g,o,gammel)=>{

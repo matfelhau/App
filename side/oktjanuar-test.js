@@ -1,6 +1,6 @@
 // Sessions og Calendar i januar: året i All har plass, bordet er aldri bredere enn siden, «last saturday» i Go to date, og tiden i kalenderen dekkes ikke. Kjør etter build.py: node side/oktjanuar-test.js
 // Oppsettet er det samme som i oktliste-test.js. Bare delene er andre.
-const fs=require('fs'),f=fs.readFileSync(__dirname+'/oktliste-test.js','utf8'),i=f.indexOf('await Promise.all([\n'),j=f.lastIndexOf('].map(f=>f().catch('),AF=Object.getPrototypeOf(async()=>{}).constructor;
+const fs=require('fs'),f=fs.readFileSync(__dirname+'/oktliste-test.js','utf8').replace(/\r/g,''),i=f.indexOf('await Promise.all([\n'),j=f.lastIndexOf('].map(f=>f().catch('),AF=Object.getPrototypeOf(async()=>{}).constructor;
 const DELER=String.raw`const L=()=>[S('The Witcher 3: Wild Hunt Complete Edition','2025-09-24','10:00',142),S('Alfa','2025-09-27','20:00',90),S('Alfa','2026-12-31','20:00',60,{k:'Ranked'}),S('Beta','2027-01-02','13:00',100),S('Alfa','2027-01-04','20:00',75)],åpne=(w,side='okter')=>apne({...lag(L()),__nu:'2027-01-05T20:00:00+01:00'},side,w);
 await Promise.all([
 async()=>{for(const w of[1240,1000,760]){const p=await åpne(w);await vis(p,'alle');
