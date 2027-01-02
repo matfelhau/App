@@ -128,7 +128,7 @@ module.exports=d=>{
     if(!await laas.lagre(NOKKEL,JSON.stringify(n)))throw feil('nett');if(D.bid!==o.bid)Object.assign(D,{opp:{},halv:{},andre:0});Object.assign(D,{bok:b.bucketName,bid:o.bid,lest:0,feil:'',neste:0,forsok:0});lagre();
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
-  const slett=async t=>{lesValg();for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
+  const slett=async t=>{lesValg();for(const id of t.split(',')){for(const k of[id+'|k',id+'|f']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
   const valg=t=>{lesValg();const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
   return{LES:{'sky:':()=>{lesValg();return status()}},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',foran:true,finn,kjor:(...a)=>{lesValg();return kjor(...a)}}};
 };

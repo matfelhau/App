@@ -264,6 +264,10 @@
       "grunn": "samme luft over en del i Leaderboard og på siden for en spiller"
     },
     {
+      "id": "absk|artistbib.js|musang.js",
+      "grunn": "samme menyknapp for sjanger i Artists og Songs"
+    },
+    {
       "id": "fg",
       "grunn": "får lt- foran i X() i laget.js"
     },

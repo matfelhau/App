@@ -24,13 +24,13 @@ function gmkLegg(){
   const B=[...E.children],luft=B.length>60?2:4,R=gmkRuter(B.map(e=>[e,+e.dataset.p]),w+luft,h+luft);
   for(const[e,x,y,b,c]of R){
     const q=Math.max(2,b-luft),r=Math.max(2,c-luft),navn=e.firstChild;e.style.cssText+=`;left:${nf2(x)}px;top:${nf2(y)}px;width:${nf2(q)}px;height:${nf2(r)}px`;
-    e.className=q>=121&&r>=96?'':q>=60&&r>=56?'s':q>=54&&r>=24?'p':'t';navn.style.webkitLineClamp=Math.max(1,Math.floor((r-36)/15));
+    e.className=q>=121&&r>=96?'':q>=60&&r>=56?'s':q>=54&&r>=24?'gmkl':'t';navn.style.webkitLineClamp=Math.max(1,Math.floor((r-36)/15));
   }
   // Et navn som ikke får plass i sin helhet, vises ikke kuttet i en liten rute. Det kommer når du peker eller tabber, som i rutene uten tekst.
   // Er navnet for langt for en stor rute, skrives det mindre og over flere linjer.
   const trang=n=>n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+2;B.filter(e=>!e.className&&trang(e.firstChild)).forEach(e=>e.className='s');
   const kutt=B.map(e=>{return e.className==='s'&&trang(e.firstChild)});
-  B.forEach((e,i)=>{if(kutt[i])e.className='p';const k=e.className,a=e.getAttribute('aria-label'),j=a.lastIndexOf(', ');if(k==='t')e.dataset.tip=a.slice(0,j)+'\nChange\t'+a.slice(j+2);else if(k==='p')e.dataset.tip=a.slice(0,j);else delete e.dataset.tip});
+  B.forEach((e,i)=>{if(kutt[i])e.className='gmkl';const k=e.className,a=e.getAttribute('aria-label'),j=a.lastIndexOf(', ');if(k==='t')e.dataset.tip=a.slice(0,j)+'\nChange\t'+a.slice(j+2);else if(k==='p')e.dataset.tip=a.slice(0,j);else delete e.dataset.tip});
   if(nytt){gmkSer.disconnect();gmkSer.observe(E)}
 }
 // Bytter du periode, står rutene stille, fargene glir over i de nye og sifrene ruller.

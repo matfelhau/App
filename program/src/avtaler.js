@@ -81,10 +81,10 @@ function vakter(ut){
     if(s.dato)L.push({u,a:dag(s.w),b:dag(e.DTEND?.dato&&e.DTEND.w>s.w?e.DTEND.w:s.w+DOGN),t,d:1,...(fri?{s:'fri'}:{})});else{const b=e.DTEND&&!e.DTEND.dato?e.DTEND.t:s.t+lengde(e.DURATION);if(b>s.t)L.push({u,a:s.t,b,t,...(fri?{s:'fri'}:{})})}}
   return[...new Map(L.map(x=>[x.u,x])).values()];
 }
-const naar=x=>x.d?Date.parse(x.a):x.a,lik=(a,b)=>['a','b','t','s'].every(k=>a[k]===b[k]);
-// Den nye filen gjelder fra den første dagen i den. Det som var før, beholdes. Vakter etter den siste dagen i filen beholdes også, og telles i etter, for en fil kan være laget for en kort periode, og en vakt som mangler er verre enn en for mye.
+const midnatt=(t,n=0)=>new Date(typeof t==='string'?t+'T00:00':t).setHours(n*24,0,0,0),naar=x=>x.d?midnatt(x.a):x.a,lik=(a,b)=>['a','b','t','s'].every(k=>a[k]===b[k]);
+// Den nye filen gjelder fra starten av den første dagen i den til slutten av den siste, så en byttet vakt på en av de to dagene ikke blir stående. Det som var før, beholdes. Vakter etter den siste dagen i filen beholdes også, og telles i etter, for en fil kan være laget for en kort periode, og en vakt som mangler er verre enn en for mye.
 function flett(gml,ny){
-  const fra=Math.min(...ny.map(naar)),til=Math.max(...ny.map(naar)),N=new Map(ny.map(x=>[x.u,x])),G=new Map(gml.map(x=>[x.u,x])),før=gml.filter(x=>!N.has(x.u)&&naar(x)<fra),etter=gml.filter(x=>!N.has(x.u)&&naar(x)>til);
+  const fra=Math.min(...ny.map(x=>midnatt(x.a))),til=Math.max(...ny.map(x=>x.d?midnatt(x.b):midnatt(x.a,1)))-1,N=new Map(ny.map(x=>[x.u,x])),G=new Map(gml.map(x=>[x.u,x])),før=gml.filter(x=>!N.has(x.u)&&naar(x)<fra),etter=gml.filter(x=>!N.has(x.u)&&naar(x)>til);
   return{E:[...før,...ny,...etter].sort((a,b)=>naar(a)-naar(b)),nye:ny.filter(x=>!G.has(x.u)).length,endret:ny.filter(x=>G.has(x.u)&&!lik(x,G.get(x.u))).length,borte:gml.length-før.length-etter.length-gml.filter(x=>N.has(x.u)).length,etter:etter.length,til};
 }
 
