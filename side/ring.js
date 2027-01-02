@@ -12,7 +12,7 @@ function halvRing(D,tot,pr,under,F=null){
 // Alle radene holder av plass til den lengste forskjellen, så timene står rett under hverandre.
 const rdT=(m,w)=>{const d=visDiff(m,w);return d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'},ringDiff=(m,w,l)=>`<span class="rdf ${visDiff(m,w)>0?'up':''}" data-l="${l}">${rdT(m,w)}</span>`;
 // Endringen i alt, under tiden i hjulet. Hvor mye det var før, står når du peker.
-const ringMot=(m,w)=>{const p=Math.round((m/w-1)*100);return`<span data-tip="${esc(`${førT(1).replace(/^t/,'T')}\t${dur(w)}`)}">${p?`${nf(Math.abs(p))}% ${p>0?'more':'less'} than before`:'The same as before'}</span>`};
+const ringMot=(m,w)=>{const p=Math.round((m/w-1)*100);return`<span tabindex="0" data-tip="${esc(`${førT(1).replace(/^t/,'T')}\t${dur(w)}`)}">${p?`${nf(Math.abs(p))}% ${p>0?'more':'less'} than before`:'The same as before'}</span>`};
 // Har du trykket på en dag i grafen, viser ringen bare den dagen.
 function ringen(){
   const mk=pvMerket(),dag=mk?mk[1]:pcDagK(),e=dag<0?pB():dag,a=mk?mk[0]:dag<0?e+len()-1:dag,sk=dag<0?skift():0,C=pcSlaa(rank(group(a,e,'','c')).filter(x=>x[1]>0)),tot=add(C.map(x=>x[1])),inne=typeInne&&C.find(x=>pcMedl(typeInne).includes(x[0])),når=mk?pvDager(a,e).replace(/^t/,'T'):dag<0?plab():fmt(dayAt(dag),{weekday:'long',day:'numeric',month:'long'}),lukk=dag<0?'':`<button class="bt ikon" data-do="${mk?'pvmerkbort':'pcdagbort'}" aria-label="Show the whole period" title="Show the whole period">${ic('x')}</button>`;
