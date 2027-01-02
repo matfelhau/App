@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:59:20Z",
+ "updated": "2027-01-02T11:14:48Z",
  "teams": [
   {
    "id": "development",
@@ -129,12 +129,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Testing the gacha carousel, yearly compare and clips made of several parts",
-   "updated": "2027-01-02T10:47:06Z",
-   "next": "The next big update",
-   "version": "0.216.0",
+   "status": "waiting",
+   "doing": "Checked tonight's deliveries. Waiting for the last Windows runs and two small fixes",
+   "updated": "2027-01-02T11:14:48Z",
+   "next": "All tests on the next big update",
+   "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Testing the gacha carousel, yearly compare and clips made of several parts",
+     "2027-01-02T10:47:06Z"
+    ],
     [
      "working",
      "Testing PC time, a weekly game plan and clip cleanup",
@@ -179,11 +184,6 @@
      "working",
      "Testing the final package of the next big update on Windows",
      "2027-01-02T06:19:10Z"
-    ],
-    [
-     "working",
-     "Testing the alert levels, undo list and bug reports",
-     "2027-01-02T06:02:33Z"
     ]
    ]
   },
