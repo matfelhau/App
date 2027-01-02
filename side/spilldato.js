@@ -57,7 +57,7 @@ document.addEventListener('input',e=>{if(e.target.id==='sgdatod'&&sgDatoK)sgDato
 document.addEventListener('change',e=>{if(e.target.id==='sgdatod'&&sgDato){sgDatoRen();draw()}});
 /* ---------- Ingenting kan endres ---------- */
 // Det som bare viser noe, eller går til en annen side, virker. Alt annet er sperret til du er tilbake i dag.
-const SGDATOJA=new Set('sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
+const SGDATOJA=new Set('sgtall sgliga sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
 function sgDatoHode(){
   medDato(sgHode);if(!sgDato||page!=='spill'||!sideNavn)return;
   document.querySelectorAll('#head [data-do],#view [data-do]').forEach(b=>{if(!SGDATOJA.has(b.dataset.do))b.setAttribute('aria-disabled','true')});
