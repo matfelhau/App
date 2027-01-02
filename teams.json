@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:44:55Z",
+ "updated": "2027-01-02T07:47:38Z",
  "teams": [
   {
    "id": "development",
@@ -752,10 +752,15 @@
   {
    "id": "animation",
    "name": "Animation",
-   "status": "idle",
-   "doing": "34 motions are with testing, 15 measured on Windows at about 60 frames a second",
-   "updated": "2027-01-02T07:36:43Z",
+   "status": "working",
+   "doing": "Building eight new motions you said yes to",
+   "updated": "2027-01-02T07:47:38Z",
    "log": [
+    [
+     "idle",
+     "34 motions are with testing, 15 measured on Windows at about 60 frames a second",
+     "2027-01-02T07:36:43Z"
+    ],
     [
      "working",
      "34 motions are with testing. Next: dark theme, and the rest measured on Windows",
@@ -800,14 +805,9 @@
      "working",
      "Checking that motion is smooth on Windows",
      "2027-01-02T02:11:51Z"
-    ],
-    [
-     "working",
-     "Checking the new motion on Windows",
-     "2027-01-02T01:49:26Z"
     ]
    ],
-   "helped": "2027-01-02T07:36:43Z"
+   "helped": "2027-01-02T07:47:38Z"
   }
  ],
  "jobs": [
