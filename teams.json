@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:47:20Z",
+ "updated": "2027-01-02T12:52:23Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Getting 0.218.0 ready and testing an engine update",
-   "updated": "2027-01-02T12:47:19Z",
+   "doing": "Trying a newer engine in MAYA on Windows. 0.217.0 is planned for tomorrow morning",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "Packing 0.218.0",
+   "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Getting 0.218.0 ready and testing an engine update",
+     "2027-01-02T12:47:19Z"
+    ],
     [
      "waiting",
      "0.216.0 is out. 0.217.0 is packed and waiting for its Windows tests",
@@ -53,21 +60,23 @@
      "waiting",
      "A small fix so clips reach the cloud is being checked on Windows",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "waiting",
-     "Gathering the next update this afternoon",
-     "2027-01-02T07:29:46Z"
     ]
    ]
   },
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "waiting",
-   "doing": "Improvements are merged on top of 0.218.0, waiting for the Windows run",
-   "updated": "2027-01-02T12:45:10Z",
+   "status": "working",
+   "doing": "Running every Windows test on the joined sessions and Gacha inventory",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "Joining them with 0.219.0",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Improvements are merged on top of 0.218.0, waiting for the Windows run",
+     "2027-01-02T12:45:10Z"
+    ],
     [
      "working",
      "Full Windows run on the improvements for the release after 0.218.0",
@@ -112,11 +121,6 @@
      "working",
      "23 suggestions are being tested. Building the next 24 you said yes to",
      "2027-01-02T05:56:05Z"
-    ],
-    [
-     "working",
-     "Testing six more suggestions together, with alerts, undo and a clearer error page",
-     "2027-01-02T05:52:17Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -425,10 +429,17 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Library speed and keyboard fixes are being tested",
-   "updated": "2027-01-02T12:03:18Z",
+   "status": "working",
+   "doing": "Measuring every page with three years of data",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "The same buttons and hints on every game page",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "Library speed and keyboard fixes are being tested",
+     "2027-01-02T12:03:18Z"
+    ],
     [
      "working",
      "Making search in Library faster with a thousand games",
@@ -473,11 +484,6 @@
      "waiting",
      "Round 3 is built and with the test team",
      "2027-01-02T08:31:40Z"
-    ],
-    [
-     "working",
-     "Testing all 23 choices from round three together",
-     "2027-01-02T07:51:33Z"
     ]
    ]
   },
@@ -485,11 +491,16 @@
    "id": "clips",
    "name": "Clips",
    "status": "waiting",
-   "doing": "A fix for getting clips back from the cloud is being tried on Windows",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "New names in Zenless",
-   "version": "0.218.0",
+   "doing": "Clips and relics are in 0.219.0, and the Windows tests are running",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "From a recording to how good your team is, in fewer clicks",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "A fix for getting clips back from the cloud is being tried on Windows",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "waiting",
      "0.218.0 parts approved by Test, Windows runs still going",
@@ -534,11 +545,6 @@
      "idle",
      "Clean up after reading is ready to be checked",
      "2027-01-02T09:08:48Z"
-    ],
-    [
-     "working",
-     "Testing the clean-up of recordings that are already read",
-     "2027-01-02T08:51:38Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -547,11 +553,16 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "waiting",
-   "doing": "AI work in the cloud is built, and its code is being read",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Testing it with the rest",
-   "version": "0.218.0",
+   "doing": "AI work in the cloud is approved and waits for its turn in 0.219.0",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "AI pages with a year of chats",
+   "version": "0.219.0",
    "log": [
+    [
+     "waiting",
+     "AI work in the cloud is built, and its code is being read",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Last tests of AI work in the cloud",
@@ -596,11 +607,6 @@
      "working",
      "Building five more AI and PC time features",
      "2027-01-02T04:29:17Z"
-    ],
-    [
-     "waiting",
-     "Seven new AI and Torn features are with Test",
-     "2027-01-02T04:27:21Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -669,11 +675,16 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Keeping Music open for eight hours to see that nothing grows",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Music, Gacha and Events in three widths",
+   "doing": "Fixing the last tests after joining Music with 0.218.0",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "Its turn in 0.219.0",
    "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Keeping Music open for eight hours to see that nothing grows",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Checking the calmer pages on Windows",
@@ -718,11 +729,6 @@
      "working",
      "Checking the new lyrics view on Windows",
      "2027-01-02T05:44:33Z"
-    ],
-    [
-     "working",
-     "Building the next round of music improvements",
-     "2027-01-02T05:02:59Z"
     ]
    ]
   },
@@ -730,9 +736,16 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Checked that nothing moves with Calm on, on all 82 pages",
-   "updated": "2027-01-02T12:29:26Z",
+   "doing": "Joining the new movements with the rest of 0.219.0",
+   "updated": "2027-01-02T12:52:20Z",
+   "next": "Handing it on to Music",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Checked that nothing moves with Calm on, on all 82 pages",
+     "2027-01-02T12:29:26Z"
+    ],
     [
      "waiting",
      "Purchases read for certain, and the card you win in Boss, are with Test",
@@ -777,11 +790,6 @@
      "working",
      "34 motions are with testing. Next: dark theme, and the rest measured on Windows",
      "2027-01-02T07:15:59Z"
-    ],
-    [
-     "working",
-     "Checking 34 new motions on Windows",
-     "2027-01-02T07:05:48Z"
     ]
    ],
    "helped": "2027-01-02T12:29:26Z"
