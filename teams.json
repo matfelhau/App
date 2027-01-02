@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:21:15Z",
+ "updated": "2027-01-02T01:29:36Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing music changes for the next big update",
-   "updated": "2027-01-02T01:14:17Z",
-   "next": "Looking for bugs across all pages",
+   "doing": "Looking for bugs across all pages",
+   "updated": "2027-01-02T01:29:36Z",
+   "next": "Testing the next big update",
    "log": [
+    [
+     "working",
+     "Testing music changes for the next big update",
+     "2027-01-02T01:14:17Z"
+    ],
     [
      "working",
      "Testing cloud tasks when the internet drops out",
@@ -194,11 +199,6 @@
      "working",
      "Testing Codes, faster pages, Game Market and answers on the AI page",
      "2027-01-01T20:51:17Z"
-    ],
-    [
-     "working",
-     "Testing deliveries for the next big version",
-     "2027-01-01T19:51:25Z"
     ]
    ]
   },
@@ -797,20 +797,6 @@
      "Small windows say what a slow start waits for, now with the testers",
      "2027-01-01T13:51:09Z"
     ]
-   ],
-   "helpers": [
-    {
-     "n": "Smooth Arcade",
-     "s": "working",
-     "w": "Looking for jumps in the Arcade games",
-     "at": "2027-01-01T23:51:34Z"
-    },
-    {
-     "n": "Smooth narrow windows",
-     "s": "working",
-     "w": "Checking settings and panels in small windows",
-     "at": "2027-01-01T23:51:34Z"
-    }
    ],
    "helped": "2027-01-01T23:51:34Z"
   }
