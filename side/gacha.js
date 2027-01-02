@@ -198,7 +198,7 @@ function gqKort(n,M=gqSum(key(Date.now()).slice(0,7)),bred=false){
   const rest=E.slice(1),flere=rest.length?`<button class="gqfl" data-do="gqflere" data-id="${esc(n)}" aria-expanded="${åpne}" aria-label="${åpne?'Show fewer':`${nf(rest.length)} more`} in ${esc(vis(n))}">${åpne?'':`+${nf(rest.length)}`}${ic('chevron-down')}</button>`:'',hend=E.length?E[0]().replace('</li>',flere+'</li>'):gqTom('Event','gqnyev',n,'lav');
   return`<article class="gqk ${bred?'bred':''}" style="--t:${spillTone(y)}"><header>${spillPynt(y)}<div>${spillIko(y)}<div><h2 class="el">${tilSpill(sideFor(y),esc(visX(y)))}</h2><span>${playing()?.n===n?'Playing now':idag>=1?`Played ${dur(idag)} today`:'Not played today'}</span></div>${gqPlay(y)}</div><button class="gqmn" data-do="gqmeny" data-id="${esc(n)}" aria-haspopup="menu" aria-label="More for ${esc(vis(n))}">${ic('ellipsis')}</button></header>
   <div class="gqm">${gqEnergiH(n,x,I)}<div class="gqd" data-gqd="${esc(n)}">${gqHake(n,'d',F.d,[ld?`${nf(ld.v)} of ${nf(ld.tak)}`:'',gqDagT(I)].filter(Boolean).join(', ').replace(', U',', u'),false,x.d!==gqDag(I.nt))}${I.uk===null?'':UL.length?gqUkeH(n,F.u,UL):gqHake(n,'u',F.u,gqUkeT(I),false,x.u!==gqUke(I.nt,I.uk))}</div></div>
-  <ul class="gqi">${pass}${kort}${hend}${gqLinje(fmt(Date.now(),{month:'long'}),`${m.t>=1?dur(m.t):'0 min'} played`,pzKr(m.b),{x:'lav'})}${åpne?rest.map(f=>f()).join(''):''}</ul></article>`;
+  <ul class="gqi">${pass}${kort}${hend}${gqLinje(gmdKnapp(n),`${m.t>=1?dur(m.t):'0 min'} played`,pzKr(m.b),{x:'lav'})}${åpne?rest.map(f=>f()).join(''):''}</ul></article>`;
 }
 /* ---------- Raden, for alle spillene som ikke får plass øverst ---------- */
 function gqRadH(n,M){
@@ -207,7 +207,7 @@ function gqRadH(n,M){
 }
 /* ---------- Siden ---------- */
 function gachaside(){
-  if(gqUkN||gqbN||gqsN)queueMicrotask(gqEtter);
+  if(gqUkN||gqbN||gqsN||gmdN)queueMicrotask(gqEtter);
   const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha games">'+ic('settings')+'Choose games</a>',legg=`<button class="bt" data-do="gqlegg" aria-haspopup="menu">${ic('plus')}Add${ic('chevron-down')}</button>`;
   if(!N.length)return['Gacha','',legg,`<section>${tomSide('star','No gacha games yet','Play one MAYA knows, like Genshin Impact, or choose your own.','<button class="bt bk" data-do="gqvelg">Choose games</button>')}</section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7));
