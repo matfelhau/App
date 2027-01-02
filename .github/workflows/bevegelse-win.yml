@@ -24,7 +24,7 @@ jobs:
         env: { PYTHONUTF8: '1', DEL: '${{ matrix.del }}' }
         run: |
           export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
-          node side/alle.js --del "$DEL/4" rolig-test stille-test bevegelse-test pcmeny-test pcvalg-test pctimer-test pctype-test pcdag-test pcdogn-test pcai-test pcprog-test pckart-test pcliste-test typegraf-test graf-test daggraf-test tidsgraf-test periode-test nyperiode-test eldre-test nyere-test innst-test tallene-test tallbokser-test sidesjekk-test sporc-pc-test undosider-test veiene-test
+          node side/alle.js --del "$DEL/4" rolig-test stille-test bevegelse-test dagrunde-test oktfolk-test oktklokke-test oktliste-test oktsok-test sessions-test statside-test pcmeny-test pctimer-test typegraf-test tastatur-test tallene-test undosider-test veiene-test
   # Bilder i sekundet og prosessor i hele appen.
   jevnhet:
     strategy: { fail-fast: false, matrix: { maskin: [1, 2] } }
