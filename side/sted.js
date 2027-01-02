@@ -10,7 +10,7 @@ const TGVAR={
   okt:[()=>[eoMot,eoRad,eoDagen],v=>{[eoMot,eoRad,eoDagen]=v}],
   uka:[()=>[uke,ukdag],v=>{[uke,ukdag]=v}],
   oversikt:[()=>[heVis,dagV,dagForm,dagMot,dagTil,filt,zbV],v=>{[heVis,dagV,dagForm,dagMot,dagTil,filt,zbV]=v}],
-  samlekort:[()=>[serie,valgt,krVis,kvFane,motN,alleKort],v=>{[serie,valgt,krVis,kvFane,motN,alleKort]=v}],
+  samlekort:[()=>[serie,valgt,krVis,kvFane,motN,alleKort,kkAlle],v=>{[serie,valgt,krVis,kvFane,motN,alleKort,kkAlle]=v}],
   jakten:[()=>[kfVis,kfAar,kfMerk,kfRamme,jApen],v=>{[kfVis,kfAar,kfMerk,kfRamme,jApen]=v}],
   milepaeler:[()=>[mmAlle],v=>{[mmAlle]=v}],
   veien:[()=>[veiDag],v=>{[veiDag]=v}],
