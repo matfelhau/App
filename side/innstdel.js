@@ -58,6 +58,10 @@ function byttDel(n){
   const smal=idApen,idt=()=>document.querySelector('.idd .idt[data-do=idel]')?.dataset.id,y=faRuller()?.scrollTop||0,før=idt(),sted=før===n&&idSted?.[0]===n?idSted[1]:0;velgDel(n);draw();const over=idt();if(!over)idSted=null;else if(!før)idSted=[over,y];
   if(sted)faRuller().scrollTop=sted;else idTopp();(document.querySelector('.idd .idt')||(smal?$('idb'):document.querySelector('.idl [aria-current]')))?.focus({preventScroll:true});
 }
+// I et bredt vindu ruller bare delen, og i et smalt ruller hele siden. Byttes det mens du leser, står du på samme sted. idLest er hvor langt ned i delen du er.
+const idMq=matchMedia('(min-width:761px) and (min-height:521px)'),idRull=()=>{const d=document.querySelector('#view>.ids>.idd'),m=faRuller();return d&&m?[d,m]:null};let idLest=0,idBred=idMq.matches;
+document.addEventListener('scroll',()=>{if(page!=='innstillinger'||idBred!==idMq.matches)return;const R=idRull();if(!R)return;const[d,m]=R;idLest=d===m?d.scrollTop:Math.max(0,(m===document.scrollingElement?0:m.getBoundingClientRect().top)-d.getBoundingClientRect().top)},true);
+idMq.addEventListener('change',()=>{idBred=idMq.matches;const R=page==='innstillinger'&&idRull();if(!R)return;const[d,m]=R;if(d===m)d.scrollTop=idLest;else if(idLest)m.scrollTop+=d.getBoundingClientRect().top-(m===document.scrollingElement?0:m.getBoundingClientRect().top)+idLest});
 const lukkIdel=()=>{idApen=false;draw()};
 const IDELDO={idel:n=>{const q=idSokt()&&innstDeler().find(d=>d.n===n)?.u?idSok:'';if(!q)return byttDel(n);velgDel(n);idFra=q;draw();document.querySelector('.idd')?.scrollTo(0,0);document.querySelector('.idd .idt')?.focus({preventScroll:true})},
   idfra:()=>{const q=idFra;idFra='';idSok=q;draw();const e=$('idq');e?.focus();e?.setSelectionRange(q.length,q.length)},idapne:()=>{idApen=!idApen;draw();(idApen?document.querySelector('.idm [aria-current]'):$('idb'))?.focus()}};

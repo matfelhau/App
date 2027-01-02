@@ -103,3 +103,14 @@ Object.assign(module.exports,{setning,utsnitt});
 // Your graphs: bytter et ord i setningen, slik et trykk gjør. v er «v:t», som i DO.gegen.
 const egValg=async(p,v)=>{const[k,id]=v.split(':');await p.click('.ego[data-id="'+k+'"]');const i={v:['t','o','s'],p:['d','u','m'],l:['4','12','aar'],mk:['','1'],de:['','g','u','m']}[k].indexOf(id);await p.locator('#smeny>button').nth(i).click()};
 Object.assign(module.exports,{egValg});
+// Setter bevegelsene i bevegelse.js på vent, så en prøve kan måle dem uten at farten på maskinen teller. De går bare når prøven flytter dem. Alt kjøres inne på siden:
+// __G(velger) er bevegelsene på det som passer, __til(ms) flytter alle dit, __gaa() lar dem gå, men så sakte at de nesten står, __tegn() tegner siden på nytt, og __slutt() gjør alle ferdige.
+const paaVent=p=>p.evaluate(()=>{
+  const A=Element.prototype.animate,fin=Animation.prototype.finish,S=Object.getOwnPropertyDescriptor(Animation.prototype,'startTime');Animation.prototype.finish=function(){};
+  // glVidere setter starttiden. Da ville den nye gått i vanlig fart, så her blir det plassen den skal stå på.
+  Element.prototype.animate=function(...x){const r=A.apply(this,x);if(r.id==='glid'){r.pause();Object.defineProperty(r,'startTime',{configurable:true,get(){return S.get.call(this)},set(v){this.currentTime=document.timeline.currentTime-v}})}return r};
+  window.__G=(s='*')=>document.getAnimations().filter(a=>a.id==='glid'&&a.effect.target.matches(s));window.__til=ms=>{for(const a of __G()){a.pause();a.currentTime=ms}};
+  window.__gaa=()=>{for(const a of __G()){const t=a.currentTime;S.set.call(a,document.timeline.currentTime-t);a.playbackRate=1e-4}};window.__tegn=()=>document.getElementById('undo').onclick();
+  window.__slutt=async()=>{for(const a of __G())fin.call(a);await new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=r;c.port2.postMessage(0)})};
+});
+Object.assign(module.exports,{paaVent});

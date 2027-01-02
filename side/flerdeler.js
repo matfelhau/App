@@ -22,4 +22,4 @@ function passDel(){
   const p=passer().filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt))[0],k=delLenke('pass','Open');if(!p)return hdr('Battle pass','',k)+empty('Add a battle pass to see if you will make it.');
   const t=passTall(p),u=until(p.slutt);return hdr('Battle pass',u?`${fl(u,'day')} left`:'Ends today',k)+`<div class="nkd">${ico(p.n)}<div><b class="el">${esc(vis(p.n))}, level ${nf(t.naa)} of ${nf(p.max)}</b><span class="m">${t.tekst}</span></div></div>${bar(t.naa/p.max*100)}`;
 }
-const FLDO={seutf:k=>{if(k==='pass'){location.hash='gacha';return}fane=k;try{localStorage.setItem('altmulig-fane',k)}catch{}location.hash='challenges'}};
+const FLDO={seutf:k=>{if(k==='pass'){location.hash='gacha';return}DO.fane(k)}};
