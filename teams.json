@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:51:19Z",
+ "updated": "2027-01-02T02:51:28Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Next: checking new research answers in the morning, then a full speed test",
-   "updated": "2027-01-02T02:24:15Z",
+   "status": "working",
+   "doing": "Breaking a copy on purpose: play time, gacha, AI tokens, spending and music",
+   "updated": "2027-01-02T02:51:27Z",
    "log": [
+    [
+     "waiting",
+     "Next: checking new research answers in the morning, then a full speed test",
+     "2027-01-02T02:24:15Z"
+    ],
     [
      "working",
      "Testing odd dates and clock changes on a copy",
@@ -313,11 +318,6 @@
      "working",
      "Measuring the speed of every page in the next version",
      "2027-01-01T22:51:20Z"
-    ],
-    [
-     "waiting",
-     "Waiting to measure the speed of the next version",
-     "2027-01-01T22:10:11Z"
     ]
    ]
   },
@@ -325,9 +325,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Running the night plan: releases first, then fixes, then suggestions",
-   "updated": "2027-01-02T00:25:59Z",
+   "doing": "Sharing out the approved ideas between the teams",
+   "updated": "2027-01-02T02:51:24Z",
    "log": [
+    [
+     "working",
+     "Running the night plan: releases first, then fixes, then suggestions",
+     "2027-01-02T00:25:59Z"
+    ],
     [
      "working",
      "Handing out the next tasks and keeping the Progress board current",
@@ -372,11 +377,6 @@
      "working",
      "Giving Grok research tasks and keeping the overview up to date",
      "2027-01-01T07:51:18Z"
-    ],
-    [
-     "working",
-     "Handing out tasks and keeping the overview up to date",
-     "2027-01-01T06:51:14Z"
     ]
    ]
   },
@@ -565,9 +565,16 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Running all page tests after a small fix",
-   "updated": "2027-01-02T02:27:41Z",
+   "doing": "Fixing cloud tasks that could not create a new file",
+   "updated": "2027-01-02T02:51:24Z",
+   "next": "The approved ideas for AI",
+   "version": "0.214.6",
    "log": [
+    [
+     "working",
+     "Running all page tests after a small fix",
+     "2027-01-02T02:27:41Z"
+    ],
     [
      "working",
      "Checking that AI data survives a power cut",
@@ -612,11 +619,6 @@
      "working",
      "Looking for wrong numbers and extra clicks on the Torn page",
      "2027-01-01T20:51:17Z"
-    ],
-    [
-     "waiting",
-     "AI, Torn and PC time changes are with testing",
-     "2027-01-01T20:05:59Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -743,9 +745,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Checking that motion is smooth on Windows",
-   "updated": "2027-01-02T02:11:51Z",
+   "doing": "Starting on the approved motions, and drawing new ones",
+   "updated": "2027-01-02T02:51:24Z",
    "log": [
+    [
+     "working",
+     "Checking that motion is smooth on Windows",
+     "2027-01-02T02:11:51Z"
+    ],
     [
      "working",
      "Checking the new motion on Windows",
@@ -790,11 +797,6 @@
      "working",
      "Going through MAYA page by page to remove jumps and blinks",
      "2027-01-01T17:51:22Z"
-    ],
-    [
-     "idle",
-     "Small windows say what a slow start waits for, out in 0.214.0",
-     "2027-01-01T15:51:13Z"
     ]
    ],
    "helpers": [
