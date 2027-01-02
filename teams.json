@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:02:18Z",
+ "updated": "2027-01-02T01:10:09Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the new Gacha cards and darker menus",
-   "updated": "2027-01-02T00:47:12Z",
+   "doing": "Testing cloud tasks when the internet drops out",
+   "updated": "2027-01-02T01:10:07Z",
    "next": "Testing the next big update",
    "log": [
+    [
+     "working",
+     "Testing the new Gacha cards and darker menus",
+     "2027-01-02T00:47:12Z"
+    ],
     [
      "working",
      "Testing AI pages and less background work",
@@ -194,11 +199,6 @@
      "working",
      "Testing the music changes for the next version",
      "2027-01-01T18:51:10Z"
-    ],
-    [
-     "idle",
-     "Checked clips and character pages",
-     "2027-01-01T18:34:22Z"
     ]
    ]
   },
