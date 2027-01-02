@@ -88,7 +88,7 @@ function tilbakeLinje(){
   const m=r.dataset.k.slice(0,7);e.querySelector('b').textContent=mnavn(m,{month:'long',year:'numeric'});e.querySelector('.m').textContent=MSUM.has(m)?dur(MSUM.get(m)):'';
 }
 addEventListener('scroll',tilbakeLinje,{capture:true,passive:true});
-const tilTopp=()=>{scrollTo({top:0,behavior:'smooth'});$('main').scrollTo({top:0,behavior:'smooth'})};
+const tilTopp=()=>{scrollTo({top:0,behavior:glRolig()?'auto':'smooth'});$('main').scrollTo({top:0,behavior:glRolig()?'auto':'smooth'})};
 const velgSpill=n=>{valgteS=n?[n]:[];shown=30;gApen=false;ukeBare('')};
 const OKTDO={del:k=>{delV=k;shown=30;draw()},gvelg:()=>{gApen=!gApen;gvSok='';draw();if(gApen)$('gvsok')?.focus({preventScroll:true})},
   gta:n=>{const t=document.querySelector('.gvl')?.scrollTop;valgteS=!n?[]:valgteS.includes(n)?valgteS.filter(x=>x!==n):[...valgteS,n];shown=30;draw();gvFinn();const l=document.querySelector('.gvl');if(l)l.scrollTop=t},
