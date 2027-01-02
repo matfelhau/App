@@ -31,7 +31,7 @@ function liteSvar(a){
   const hode=`<header class="lsv">${a.bilde?ico(a.bilde):''}<div><b class="${/\d/.test(a.stor)?'':'lsvt'}">${esc(a.stor)}</b>${a.p?`<p>${esc(a.p)}</p>`:''}</div></header>`;
   if(a.valg)return`<section>${hode}</section><section>${a.valg.map(([n,v,s,x])=>liteSpm(v,s,n?ico(n):litIko('calendar-days'),x)).join('')}</section>`;
   const R=(a.knapp?liteRad(litIko('chart-line'),a.knapp[0],'',a.knapp[1],true,'Enter'):'')+(a.om?liteMer(a.om).map(x=>liteSpm(...x)).join(''):'');
-  return`<section>${hode}${a.side||a.fig?`<div class="lsg">${a.side||''}${a.fig||''}</div>`:''}</section>${R?`<section>${R}</section>`:''}`;
+  return`<section>${hode}${a.side||a.fig?`<div class="ltsg">${a.side||''}${a.fig||''}</div>`:''}</section>${R?`<section>${R}</section>`:''}`;
 }
 /* ---------- Sangen som spilles ---------- */
 // Raden nederst har de samme knappene som musikklinjen (MUSDO). Den vises når noe spiller, og blir stående hvis du setter den på pause her. Skallet sier fra så lenge vinduet er framme, og bare da hentes sangen uten at MAYA er åpen.
