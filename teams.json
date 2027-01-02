@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:22:43Z",
+ "updated": "2027-01-02T03:22:51Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.214.6 is out",
-   "updated": "2027-01-02T03:22:38Z",
+   "status": "working",
+   "doing": "Collecting the last fixes for 0.215.0, out this afternoon",
+   "updated": "2027-01-02T03:22:50Z",
    "log": [
+    [
+     "idle",
+     "0.214.6 is out",
+     "2027-01-02T03:22:38Z"
+    ],
     [
      "waiting",
      "0.214.6 is tested, waiting for the go-ahead to release it",
@@ -53,11 +58,6 @@
      "working",
      "Measuring how much memory MAYA uses after a whole day",
      "2027-01-01T23:51:28Z"
-    ],
-    [
-     "waiting",
-     "0.214.5 is next: fewer approval questions from Codex. Waiting for the fix, then it is tested and sent out",
-     "2027-01-01T22:14:14Z"
     ]
    ]
   },
