@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:52:48Z",
+ "updated": "2027-01-02T10:54:40Z",
  "teams": [
   {
    "id": "development",
@@ -310,9 +310,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Putting every approved idea on the Progress board and planning its version",
-   "updated": "2027-01-02T04:51:26Z",
+   "doing": "Handing out the next tasks and getting 0.216.0 ready to go out",
+   "updated": "2027-01-02T10:54:39Z",
    "log": [
+    [
+     "working",
+     "Putting every approved idea on the Progress board and planning its version",
+     "2027-01-02T04:51:26Z"
+    ],
     [
      "working",
      "Sharing out the approved ideas between the teams",
@@ -357,11 +362,6 @@
      "working",
      "Preparing the first task from Claude in the cloud",
      "2027-01-01T15:51:13Z"
-    ],
-    [
-     "working",
-     "Handing out tasks and keeping the overview up to date",
-     "2027-01-01T14:51:30Z"
     ]
    ]
   },
