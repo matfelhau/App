@@ -167,7 +167,7 @@ function krigKnapper(el){
 function krigEtter(){
   const el=$('twside');
   krigBredde?.disconnect();
-  if(!el||!krigVis){krigStopp();krigLag=null;if(krigVis)krigVis.hold=null;return}
+  if(!el||!krigVis){krigStopp();krigLag=krigStaar=null;if(krigVis)krigVis.hold=null;return}
   // Siden slik den sto, med kartene, til spillet er lukket.
   if(krigLaast()){krigStopp();if(krigVis.el&&krigVis.el!==el)el.replaceWith(krigVis.el);return}
   krigVis.el=el;krigKnapper(el);krigHold(el);
