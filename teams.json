@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:59:28Z",
+ "updated": "2027-01-02T14:03:59Z",
  "teams": [
   {
    "id": "development",
@@ -488,12 +488,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Clips shows years instead of repeated months, and small errors on Stats are fixed",
-   "updated": "2027-01-02T13:51:38Z",
-   "next": "Calmer Characters, Relics and Moments",
-   "version": "0.219.0",
+   "status": "waiting",
+   "doing": "Tidied Stats and Clips so they are calmer, all tests green",
+   "updated": "2027-01-02T14:03:58Z",
+   "next": "Readers for pulls, bag and receipts when the PC is on",
    "log": [
+    [
+     "idle",
+     "Clips shows years instead of repeated months, and small errors on Stats are fixed",
+     "2027-01-02T13:51:38Z"
+    ],
     [
      "waiting",
      "Clips and relics are in 0.219.0, and the Windows tests are running",
@@ -538,11 +542,6 @@
      "working",
      "Testing the clean-up of recordings, and the same hours everywhere on Stats",
      "2027-01-02T09:52:49Z"
-    ],
-    [
-     "working",
-     "Building the character page with big pictures",
-     "2027-01-02T09:08:51Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
