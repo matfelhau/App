@@ -27,7 +27,7 @@ function dagRekke(t,u,K,L,D,knapp,tomt=''){
 const kantBred=()=>$('main').clientWidth>1000;
 function mndKant(S,L){
   const nå=mkey(Date.now()),K=[];for(let k=nå;k>=mndForst(S);k=mndFlytt(k,-1))K.push(k);if(K.length<2||!kantBred()||ukedagV!==null)return'';
-  const T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}const top=Math.max(1,...T.values());
+  const T=new Map;for(const x of L){const k=tidDato(x.s).slice(0,7);T.set(k,(T.get(k)||0)+delMin(x))}const top=Math.max(1,...T.values());
   return`<nav class="okuk" aria-label="Go to a month"><div>${K.map(k=>{const m=T.get(k)||0;return`<button data-do="kantmnd" data-id="${k}" style="--s:${m<.5?0:(8+26*m/top).toFixed(0)}%" aria-label="Go to ${mnavn(k,{month:'long',year:'numeric'})}"><b>${mnavn(k,{month:'short'}).slice(0,3)}${k.endsWith('-01')?' '+k.slice(0,4):''}</b><span>${m>=60?nf(Math.floor(visMin(m)/60))+' h':m>=.5?dur(m):'–'}</span></button>`}).join('')}</div></nav>`;
 }
 // Måneden du ser på, er merket i kanten.

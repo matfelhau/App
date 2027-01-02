@@ -2,9 +2,11 @@
 // utPer er '' for dagen og 'uke' for uka. utNavn er programmet du har åpnet.
 let utPer='',utNavn='',utAlle=false;
 const utMin=30,utUke=k=>Math.floor((k+6-(dayAt(0).getDay()+6)%7)/7);
+// Dagene fra i dag og bakover til den første målte. De slås opp én gang per tegning, og ikke for hvert program.
+const utDager=()=>{const F=()=>Array.from({length:age()+1},(_,k)=>store.days[dagNk(k)]);return bibBuf?bibBuf.UD||=F():F()};
 // Tiden i ett program, dag for dag eller uke for uke, fra den første målte dagen. Plass 0 er i dag eller denne uka.
 function utSerie(n,uke=utPer==='uke'){
-  const S=[];for(let k=0;k<=age();k++){const m=store.days[dagNk(k)]?.a?.[n]||0,i=uke?utUke(k):k;S[i]=(S[i]||0)+m}return S;
+  const S=[],D=utDager(),d=(dayAt(0).getDay()+6)%7;for(let k=0;k<D.length;k++){const m=D[k]?.a?.[n]||0,i=uke?Math.floor((k+6-d)/7):k;S[i]=(S[i]||0)+m}return S;
 }
 function utStor(n,k,uke=utPer==='uke'){
   const S=utSerie(n,uke),fra=uke?0:k,m=S[fra]||0,D=S.slice(fra);if(m<10||D.slice(1).filter(x=>x>=1).length<(uke?2:5))return null; // et nytt program har ikke noe vanlig ennå

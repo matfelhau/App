@@ -9,7 +9,7 @@ function ukOkter(u,S){
 // Mandag til søndag. AI-siden viser de siste sju dagene, så datoene står her.
 function ukBygd(u,k0,k1){
   const O=aiOkter(Math.min(k0,Math.max(0,age())),k1),P=aiProsjekter(Math.min(k0,Math.max(0,age())),k1,O).filter(p=>p.m>=1);if(!P.length)return'';
-  return`<section>${hdr('Built this week',ukeSpenn(u))}<div class="uwb">${P.slice(0,6).map(p=>`<button data-do="ukpros" data-id="${esc(p.w)}" style="--f:${aiFarge(p.w)}">${ic(p.w?'folder':'terminal')}<strong>${dur(p.m)}</strong><b class="el">${aiNavn(p.w)}</b><span>${fl(p.O.length,'session')}</span></button>`).join('')}</div></section>`;
+  return`<section>${hdr('Built this week',ukeSpenn(u))}<div class="uwb">${P.slice(0,6).map(p=>`<button data-do="ukpros" data-id="${esc(p.w)}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(p.w?'folder':'terminal')}<strong>${dur(p.m)}</strong><b class="el">${aiNavn(p.w)}</b><span>${fl(p.O.length,'session')}</span></button>`).join('')}</div></section>`;
 }
 /* ---------- Det sjeldneste i uka ---------- */
 // Det som ikke har skjedd på minst fire uker, og det som slo flest andre ganger først. Dagene deles ved midnatt, som resten av siden. Har det aldri skjedd før, må det være mye å måle mot.
