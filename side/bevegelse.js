@@ -27,7 +27,9 @@ function glGrupper(){
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
 const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq'],
   // Lister som bare glir når du har trykket, ikke når tiden løper og to rader bytter plass. ms er hvor lenge.
-  ['#pgl tr[data-prog]','prog',{ms:360}]];
+  ['#pgl tr[data-prog]','prog',{ms:360}],
+  // Den som går opp, ligger øverst.
+  ['.rl[data-do=ringtype]','id',{ms:400,stil:y=>({position:'relative',zIndex:y>0?2:1})}]];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
 const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
