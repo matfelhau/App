@@ -1,0 +1,5 @@
+/* Ctrl + Shift + B: boksen der du viser en feil, og dekket over det private mens bildet tas. */
+#fmed{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}#fmed>i{position:absolute;background:#8e8e99}
+#fme{width:min(760px,94vw);max-height:96vh;overflow-y:auto}#fme .f{justify-items:stretch;gap:12px}#fme h2{padding-right:44px}#fmec{display:block;justify-self:center;max-width:100%;max-height:max(140px,calc(100vh - 340px));border:1px solid var(--edge);border-radius:var(--d-hjorne);cursor:crosshair;touch-action:none;user-select:none}#fmec:focus-visible{outline:2px solid var(--acc);outline-offset:2px}#fmen{margin:0;font-size:14px}
+.fmei{position:relative;display:flex;align-items:center}.fmei .in{width:100%;padding-right:46px}.fmei .tan{position:absolute;right:42px}.fmei:has(.tan:not([hidden])) .in{padding-right:120px}.fmei .tak{position:absolute;right:2px;width:34px;height:34px}#fme .er{margin:0}#fme .er:empty{display:none}
+.fmeav .avsk,.fmeav .avb{visibility:hidden!important;transition:none!important}

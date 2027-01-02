@@ -25,6 +25,29 @@ function bossNettopp(r){
   const x=r.start&&r.hist.at(-1);if(!x)return'';const t=x.slag?.[1];
   return`<button class="bsny" data-do="bosskort"><i style="background-image:var(--boss-${x.id}-kort)"></i><span><b>You beat ${bossNavnet(x.id)}</b>${t===undefined?'':`<small>${key(t)===key(Date.now())?'Today':fmt(t,{weekday:'long'})}, ${bossKl(t)}</small>`}</span></button>`;
 }
+/* Bevegelse, kalt fra bevegelse.js. Bossen mister liv: linjen går ned, det du slo bort, står igjen som et lyst spor og tømmes like etter, og tallet ruller. */
+let bossRull={t:-1e4};const bossTallet=()=>document.querySelector('#view .ukbossliv p b'),bossHits=()=>glAlle('#view .ukbosssl>div');
+function bossFor(){
+  const B=document.querySelector('#view .ukbossba');if(!B)return null;const i=B.querySelector('i'),o=B.getBoundingClientRect(),s=B.querySelector('.ukbossspor'),y0=document.querySelector('#view .ukbosssl')?.getBoundingClientRect().top,pst=e=>{const r=e.getBoundingClientRect();return r.width?100*(r.right-o.left)/o.width:0};
+  return{i,hvem:document.querySelector('#view .ukboss h2')?.textContent,ny:i.style.width,f:pst(i),h:Math.max(...glAlle('u',B).map(pst)),n:bossTallet().textContent,Gi:glGaar(i),s:s&&[s.style.left,glGaar(s)],L:bossHits().map(e=>({t:e.textContent,n:e.querySelector('.el').firstChild.textContent,y:e.getBoundingClientRect().top-y0,G:glGaar(e)}))};
+}
+function bossGli(f){
+  const B=document.querySelector('#view .ukbossba');if(!B||!f||f.hvem!==document.querySelector('#view .ukboss h2')?.textContent)return;
+  const i=B.querySelector('i'),u=B.querySelector('u'),ny=parseFloat(i.style.width),N=bossTallet(),L=bossHits(),lik=f.ny===i.style.width;if(f.i===i||!lik&&!(f.f-ny>.3))return;
+  const spor=(left,start)=>{const s=document.createElement('u');s.className='ukbossspor';s.style.left=left;u.style.visibility='hidden';i.before(s);start(s);const slutt=()=>{s.remove();u.style.visibility=''},a=s.getAnimations()[0];if(a)a.finished.then(slutt,()=>{});else slutt()};
+  // Tegnet på nytt midt i, uten nytt treff: alt går videre der det var.
+  if(lik){
+    glVidere(i,f.Gi);if(f.s)spor(f.s[0],s=>glVidere(s,f.s[1]));for(const e of L)glVidere(e,f.L.find(x=>x.t===e.textContent)?.G||[]);
+    const t=glNaa()-bossRull.t;if(t<420&&glRull(N,bossRull.fra,N.textContent))for(const a of N.getAnimations({subtree:true}))a.currentTime=t;return;
+  }
+  const y0=L[0]?.parentElement.getBoundingClientRect().top,Y=L.map(e=>e.getBoundingClientRect().top-y0),T=L.map(e=>e.textContent),w=parseFloat(u.style.width);
+  glSpill(i,[{width:f.f+'%'},{width:ny+'%'}],{duration:280});
+  spor(ny+'%',s=>glSpill(s,[{width:f.h-ny+'%',opacity:.9},{width:f.h-ny+'%',opacity:.9,offset:.5,easing:GLSTOR},{width:w+'%',opacity:.85}],{duration:500,easing:'linear'}));
+  // Et treff som bare er blitt større, er den samme raden. Den nederste kan like gjerne være skjøvet ut av et nytt treff.
+  L.forEach((e,j)=>{if(!e.offsetWidth)return;const g=f.L.find(x=>x.t===T[j])||f.L.find((x,k)=>k<3&&x.n===e.querySelector('.el').firstChild.textContent&&!T.includes(x.t));
+    if(!g)glSpill(e,[{opacity:0,transform:'translateY(-10px)'},{opacity:0,offset:.35},{opacity:1,transform:'none'}],{duration:320});else if(Math.abs(g.y-Y[j])>=1)glSpill(e,[{translate:`0 ${g.y-Y[j]}px`},{translate:'0 0'}],{duration:320,easing:GLSTOR})});
+  if(glRull(N,f.n,N.textContent))bossRull={t:glNaa(),fra:f.n};
+}
 // De åtte siste vises først, og alle seirene ligger bak knappen.
 let bossAlle=false;
 function bossSamling(){const H=(store.boss?.hist||[]).toReversed(),kort=bossAlle?H:H.slice(0,8);return `${kort.length?`<section class="ukbosssam"><h2>Bosses</h2><div class="ukbosssr">${kort.map(x=>bossKort(x)).join('')}${('<div class="ukbosslaas">'+ic('lock')+'</div>').repeat(Math.max(0,8-kort.length))}</div>${H.length>8?`<button class="bt" data-do="bossalle">${bossAlle?'Show fewer':`Show all ${H.length}`}</button>`:''}</section>`:''}`}

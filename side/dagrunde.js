@@ -121,3 +121,21 @@ document.addEventListener('keydown',e=>{if(e.repeat&&e.target.closest?.('.drnkn'
 const drnEn=f=>()=>{if(globalThis.event?.detail>1)return;f();draw();drnFokus()},DRNDO={drnkoder:drnKoder,drnstart:drnEn(drnStart),drnaapne:drnEn(drnAapne),drnhopp:drnEn(drnHopp),drnstopp:drnEn(()=>{if(drnNaa())drnBort()}),drnreset:drnEn(drnReset),
   // Knappen står på samme sted etterpå, så fokus blir der. Et dobbelttrykk teller som ett.
   ...Object.fromEntries([['drnut',true],['drninn',false]].map(([k,ut])=>[k,g=>{if(globalThis.event?.detail>1)return;drnBytt(g,ut);draw();document.querySelector(`.drnx[data-id="${CSS.escape(g)}"]`)?.focus({preventScroll:true});if(ut){undone=()=>drnBytt(g,false);say(`${vis(g)} is out of Daily run.`,true)}}]))};
+/* Rammen glir fra spillet du lukket, til det neste i runden (Mathias valgte A 2.1.2027, an-runde). Det gjelder også når spillet ble lukket uten et trykk i MAYA, for da gikk runden videre. */
+// i er plassen i runden til det spillet som er på tur. E er det som kan være i bevegelse, alltid i den samme rekkefølgen.
+function drnpDel(){
+  const s=page==='gacha'&&document.querySelector('#view>.drnrad');if(!s)return null;const u=s.querySelector('ul'),L=glAlle(':scope>li',u),i=L.findIndex(e=>e.matches('.na')),H=L.map(e=>e.querySelector('.drnok')),U=glAlle(':scope~*',s),t=s.querySelector('header>div'),k=s.querySelector('[data-do=drnaapne]');
+  return{s,u,L,i,H,U,t,k,E:[t,k,...H,...H.map(e=>e?.firstElementChild),...U]};
+}
+const drnpFor=()=>{const x=drnpDel(),e=x?.L[x.i];if(!e)return null;const p=x.u.querySelector(':scope>.glplate');return{...x,r:(p||e).getBoundingClientRect(),pG:p?glGaar(p):[],y:x.U[0]?.getBoundingClientRect().top,G:x.E.map(e=>e?glGaar(e):[])}};
+function drnpGli(F){
+  const N=F&&drnpDel(),e=N?.L[N.i];if(!e||N.s===F.s||N.L.length!==F.L.length)return;const r=e.getBoundingClientRect(),o=N.u.getBoundingClientRect(),c=getComputedStyle(e),kant=`1px solid ${c.borderTopColor}`;
+  // Rammen ligger over radene, ellers dekker kantene deres den. Raden får kanten sin tilbake uten å tone, ellers blinker den når rammen er framme.
+  const ramme=spill=>{e.style.transition='none';sttPlate(N.u,e,r,o,p=>{p.style.cssText+=`;border:${kant};z-index:1;background:color-mix(in srgb,var(--d-valgt) 6%,transparent)`;spill(p)})};
+  if(N.i===F.i){if(F.pG.length)ramme(p=>glVidere(p,F.pG));N.E.forEach((e,i)=>{if(e)glVidere(e,F.G[i]||[])});return}
+  const y=N.U[0]?F.y-N.U[0].getBoundingClientRect().top:0;
+  ramme(p=>glSpill(p,[{transform:`translate(${F.r.left-r.left}px,${F.r.top-r.top}px)`},{transform:'none'}],{duration:420,easing:GLSTOR,delay:60,fill:'backwards'}));
+  N.H.forEach((e,i)=>{if(!e||F.H[i])return;glSpill(e,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:220});glSpill(e.firstElementChild,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260,delay:60,fill:'backwards'})});
+  glSpill(N.t,[{opacity:.2},{opacity:1}],{duration:260});if(N.k&&!F.k)glSpill(N.k,[{opacity:0},{opacity:1}],{duration:240});
+  if(Math.abs(y)>1)for(const e of N.U)glSpill(e,[{transform:`translateY(${y}px)`},{transform:'none'}],{duration:300,easing:GLSTOR});
+}

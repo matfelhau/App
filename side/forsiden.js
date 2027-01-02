@@ -10,7 +10,8 @@ const progTimer=k=>Object.entries(store.days[key(dayAt(k))]?.t||{}).filter(([n])
 const kjentTime=k=>progTimer(k).length>0||mins(k)<1;
 function timerFor(k,c=''){
   if(!c)return hver(k);if(!kjentTime(k))return null;
-  const L=progTimer(k).filter(([n])=>catOf(n)===c).map(x=>x[1]);return Array.from({length:dgN(k)},(_,i)=>Math.min(60,add(L.map(o=>o[i]||0))));
+  const L=progTimer(k).filter(([n])=>catOf(n)===c).map(x=>x[1]);// Natten klokka stilles tilbake, er timen 02 på to timer.
+  const d=dayAt(k);return Array.from({length:dgN(k)},(_,i)=>{const m=add(L.map(o=>o[i]||0));return m>60?Math.min(m,Math.max(60,(dagPunkt(d,i+1)-dagPunkt(d,i))/6e4)):m});
 }
 function vanligDag(k,c=''){const L=like(k).map(d=>k?timerFor(d,c):ntTimer(d,c)).filter(Boolean);return L.length>=4?Array.from({length:dgN(k)},(_,i)=>add(L.map(o=>o[i]))/L.length):null}
 const sjuDager=()=>`<span class="prk" role="img" aria-label="Last 7 days, games on ${[6,5,4,3,2,1,0].filter(b=>mins(b,'c:Spill')>=1).length} of them">${[6,5,4,3,2,1,0].map(b=>`<i data-prikk="${b}" class="${mins(b,'c:Spill')>=1?'ja':b?'':'na'}">${WD[(dayAt(b).getDay()+6)%7][0]}</i>`).join('')}</span>`;

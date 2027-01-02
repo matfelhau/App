@@ -87,5 +87,18 @@ function mmEn(x){
   return[x.navn,x.tekst,'<a class="bt" href="#milepaeler">All milestones</a>',`<section class="mme">${mmMerke(x,l)}<div><h2>Level ${l}</h2><p class="m">${mmGanger(n)}, the first ${until(x.treff[0][0])>=-1?'':'on '}${mmNaar(x.treff[0][0])}</p><div class="mmst" role="img" aria-label="${n} of ${m1}"><u style="width:${Math.min(100,n/m1*100)}%"></u>${maal.map((t,i)=>`<i class="${n>=t?'ja':''}" style="left:${t/m1*100}%"></i>${i&&(t-maal[i-1])/m1<.09&&i<maal.length-1?'':`<span class="m" style="left:${t/m1*100}%">${t}</span>`}`).join('')}</div></div>${neste?`<div class="mmnl"><b>${nf(neste-n)} more to level ${l+1}</b><span class="m">Level ${l+1} is ${nf(neste)} times</span></div>`:''}</section>
   <section>${hdr('Every time','')}<div class="mmo ${delt?'mmod':''}">${vist.map(t=>`<button data-do="ukokt" data-id="${t[0]}">${sg?omsl(t[3].x.a,t[3].x.al||t[3].x.t,'app'):t[1]?ico(t[1]):Bak.get(t)?.length?Bak.get(t)[0][0]===SKJULTNAVN?skjultIko():ico(Bak.get(t)[0][0]):`<i class="mmi">${ic(x.ikon)}</i>`}<span><b class="el">${sg?esc(t[3].x.t):t[1]?esc(vis(t[1])):tekst(t)}</b>${sg||t[1]?`<span class="m">${tekst(t)}</span>`:''}</span>${Bak.get(t)?.length?mmDelt(Bak.get(t),lengst):tid?bar(t[2]/mest*100):'<span></span>'}<b>${tall(t)}</b><span class="mmp">${t.at(-2)?`<i title="This one gave a new level" role="img" aria-label="New level">${ic('arrow-up')}</i>`:''}</span></button>`).join('')}</div>${V.length>vist.length?`<button class="bt" data-do="mmalle">Show all ${nf(V.length)}</button>`:''}</section>`];
 }
+/* Åpner du en milepæl, vokser merket fra kortet til toppen av siden, og streken fylles (Mathias valgte A 2.1.2027, an-mile). */
+// Delene som beveger seg, merket først. Siden toner ikke inn som helhet, bare det rundt merket.
+const mmDeler=()=>{const m=page==='milepaeler'&&document.querySelector('.mme');return m?[m.querySelector('.mmr'),m.querySelector('.mmst>u'),...glAlle(':scope>:not(.mmr)',m),...glAlle('#view>section:not(.mme)')]:[]};
+function mmFor(){const E=mmDeler();return{E,G:E.map(glGaar),M:page==='milepaeler'?glKart(glAlle('[data-do=mmapne]').map(e=>[e.dataset.id,e.querySelector('.mmr').getBoundingClientRect()])):new Map}}
+// Svaret er true når merket kom fra et kort du så. Ellers toner siden inn som før.
+function mmGli(F){
+  const E=mmDeler(),f=E.length&&F?.M.get(location.hash.split('/')[1]);if(!f||!glSynlig(f))return false;for(const a of $('view').getAnimations())if(a.id==='glid')a.cancel();
+  const[e,u,...L]=E,r=e.getBoundingClientRect(),z={position:'relative',zIndex:5,transformOrigin:'0 0'},inne={opacity:0,transform:'translateY(8px)'},tom={clipPath:'inset(0 100% 0 0)'};
+  glSpill(e,[z,z],{duration:420});glSpill(e,[{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(${f.width/r.width})`},{transform:'none'}],{duration:420,easing:GLSTOR});
+  glSpill(u,[tom,{...tom,offset:.3},{clipPath:'inset(0 0 0 0)'}],{duration:480,easing:GLSTOR});for(const x of L)glSpill(x,[inne,{...inne,offset:.3},{opacity:1,transform:'none'}],{duration:420});return true;
+}
+// Tegnes siden på nytt imens, går det videre derfra.
+function mmVidere(F){const E=mmDeler();if(F&&E.length===F.E.length&&E[0]!==F.E[0])E.forEach((e,i)=>glVidere(e,F.G[i]))}
 let mmAlle=false;addEventListener('hashchange',()=>{mmAlle=false});
 const MMDO={mmapne:k=>{location.hash='milepaeler/'+k},mmalle:()=>{mmAlle=true;draw()}};

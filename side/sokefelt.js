@@ -17,10 +17,17 @@ function sokRad(h,i,q){
 function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';
 // Tastene nederst gjelder raden som er valgt.
 function sokTaster(){const v=hits[sokI];return v&&(q0()||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${v[4]?.enter||sokEnter||'Open'}</span>${v[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:''}
+// Det grå merket glir fra raden du var på til den du går til. Er det alt på vei, går det videre derfra. Plassen regnes i lista, så det følger med når den ruller.
+const sokMerket=()=>{const H=$('hits'),e=H.querySelector('.sokpl')||H.querySelector('[data-hit].on');if(!e||H.hidden)return null;const r=e.getBoundingClientRect(),h=H.getBoundingClientRect();return r.width?{x:r.left-h.left+H.scrollLeft-H.clientLeft,y:r.top-h.top+H.scrollTop-H.clientTop,w:r.width,h:r.height}:null};
+function sokGli(f){
+  const H=$('hits');H.querySelector('.sokpl')?.remove();const n=f&&sokMerket();if(!n||Math.abs(f.x-n.x)+Math.abs(f.y-n.y)<1)return;const i=document.createElement('i');i.className='sokpl';i.setAttribute('aria-hidden','true');
+  i.style.cssText=`left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;border-radius:${getComputedStyle(H.querySelector('[data-hit].on')).borderRadius}`;H.append(i);const bort=()=>i.remove();
+  glSpill(i,[{translate:`${f.x-n.x}px ${f.y-n.y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:n.w+'px',height:n.h+'px'}],{duration:150}).finished.then(bort,bort);
+}
 // Flytter merket uten å lete på nytt.
 function sokVelg(i){
-  sokI=i;sokHusket=sokNokkel(hits[i]);for(const e of $('hits').querySelectorAll('[data-hit]')){const p=+e.dataset.hit===i;e.classList.toggle('on',p);e.setAttribute('aria-selected',p)}
-  for(const e of $('hits').querySelectorAll('.amny'))e.classList.remove('amny');$('hits').querySelector('.svt')?.remove();$('hits').insertAdjacentHTML('beforeend',sokTaster());medBuf(soktVis);sokMerk();
+  const fra=glRolig()?null:sokMerket();sokI=i;sokHusket=sokNokkel(hits[i]);for(const e of $('hits').querySelectorAll('[data-hit]')){const p=+e.dataset.hit===i;e.classList.toggle('on',p);e.setAttribute('aria-selected',p)}
+  for(const e of $('hits').querySelectorAll('.amny'))e.classList.remove('amny');$('hits').querySelector('.svt')?.remove();$('hits').insertAdjacentHTML('beforeend',sokTaster());medBuf(soktVis);sokMerk();sokGli(fra);
 }
 function finnNaa(){
   if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokHusket='';sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}
@@ -46,9 +53,33 @@ function sokInn(v){sokVed={...v,før:sokVed?.før??$('q').value,i:sokVed?.i??sok
 function sokUt(){const{før,i}=sokVed;sokVed=null;$('q').value=før;sokGml=q0();sokI=i;sokHusket='';find();$('q').focus()}
 // Det som bare regnes én gang, gjøres klart rett etter at søket er åpnet, litt om gangen, så den første bokstaven ikke må vente på det.
 let sokVarmT=0;const SOKVARM=[()=>sosAlle(),()=>artTreff(()=>false),()=>SOKSIDER(),()=>sokInnst()],sokVarm=(i=0)=>{clearTimeout(sokVarmT);if(i<SOKVARM.length&&!playing())sokVarmT=setTimeout(()=>{if(!$('sf').classList.contains('stor'))return;medBuf(SOKVARM[i]);sokVarm(i+1)},i?15:60)};
+/* Søket vokser ut av feltet du trykket på, og forslagene åpner seg under det. Det lukkes samme vei (Mathias valgte A 2.1.2027, an-sokk). */
+// Når det lukkes, er feltet på plass i toppen med en gang, og en kopi av det store glir hjem dit. Kopien har de samme id-ene, for hele utseendet henger på dem, og den ligger etter det ekte feltet, så $ finner alltid det ekte.
+// Uskarpheten bak synes først når laget er helt tett, men kostet over 100 ms per bilde uten skjermkort. Derfor er den av mens det glir.
+let sogK=null;const SOGB={backdropFilter:'none'},SOGT={duration:340,easing:GLSTOR},sogStopp=()=>{for(const a of $('sf').getAnimations({subtree:true}))if(a.id==='glid')a.cancel()};
+// Der feltet er på skjermen nå. I et smalt vindu er det bare en knapp i toppen, og da er det fra den.
+const sogPlass=()=>{const s=$('sf'),kn=$('sokk'),e=sogK||s,l=e.querySelector('label'),q=e.querySelector('input'),knapp=!sogK&&!s.classList.contains('stor')&&kn?.offsetWidth?kn:null,r=(knapp||e).getBoundingClientRect(),h=knapp?r.height:l.getBoundingClientRect().height,P=sogK?[...sogK.children].slice(1).map(x=>getComputedStyle(x)).map(c=>({opacity:c.opacity,clipPath:c.clipPath})):null;return{x:r.left+r.width/2,y:r.top,w:r.width,h,s:getComputedStyle(q).fontSize,o:sogK?getComputedStyle(sogK).opacity:knapp?0:1,P,b:sogK?getComputedStyle(sogK,'::before').opacity:0}},sogRamme=r=>({left:r.x+'px',top:r.y+'px',width:r.w+'px'});
+function sogInn(f){
+  sogK?.remove();sogK=null;sogStopp();const s=$('sf'),l=s.querySelector('label'),q=$('q'),r=s.getBoundingClientRect(),til={x:r.left+r.width/2,y:r.top,w:r.width};
+  const h=l.getBoundingClientRect().height,fs=getComputedStyle(q).fontSize,U=[$('hits'),$('sokt')].filter(e=>!e.hidden);glSpill(s,[{...sogRamme(f),opacity:f.o},{opacity:1,offset:.3},{...sogRamme(til),opacity:1}],SOGT);glSpill(l,[{height:f.h+'px'},{height:h+'px'}],SOGT);glSpill(q,[{fontSize:f.s},{fontSize:fs}],SOGT);
+  glSpill(s,[{opacity:f.b,...SOGB},{opacity:1,...SOGB}],{duration:260,pseudoElement:'::before'});glSpill(s,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:340,pseudoElement:'::after'});
+  U.forEach((e,i)=>glSpill(e,[f.P?.[i]?.clipPath.startsWith('inset')?f.P[i]:{opacity:0,clipPath:'inset(0 0 92% 0)'},{opacity:1,offset:.4},{opacity:1,clipPath:'inset(0 0 0 0)'}],SOGT));
+}
+// Kopien tas før noe i søket endres, med alt der det er akkurat nå.
+function sogKopi(){
+  const s=$('sf');if(!s.classList.contains('stor')||$('hits').hidden||glRolig())return null;const E=[$('hits'),$('sokt')],P=E.map(e=>{const c=getComputedStyle(e);return{opacity:c.opacity,clipPath:c.clipPath==='none'?'inset(0 0 0 0)':c.clipPath}}),f={...sogPlass(),P,o:getComputedStyle(s).opacity,b:getComputedStyle(s,'::before').opacity},k=s.cloneNode(true);
+  k.inert=true;k.setAttribute('aria-hidden','true');k.classList.add('glut');for(const x of k.querySelectorAll('[data-do]'))x.removeAttribute('data-do');for(const x of k.querySelectorAll('.sokn'))x.style.animation='none';k.querySelector('input').value=$('q').value;return{k,f,rull:E.map(e=>e.scrollTop)};
+}
+function sogUt(K){
+  sogK?.remove();sogK=null;sogStopp();const{k,f,rull}=K,t=sogPlass(),s=$('sf'),knapp=t.o===0;s.parentElement.append(k);sogK=k;const[l,h,a]=k.children;h.scrollTop=rull[0];a.scrollTop=rull[1];
+  glSpill(l,[{height:f.h+'px'},{height:t.h+'px'}],{...SOGT,fill:'forwards'});glSpill(k.querySelector('input'),[{fontSize:f.s},{fontSize:t.s}],{...SOGT,fill:'forwards'});
+  [h,a].forEach((e,i)=>glSpill(e,[f.P[i],{opacity:1,offset:.6},{opacity:0,clipPath:'inset(0 0 92% 0)'}],{...SOGT,fill:'forwards'}));glSpill(k,[{opacity:f.b,...SOGB},{opacity:0,...SOGB}],{duration:260,fill:'forwards',pseudoElement:'::before'});glSpill(k,[{opacity:1},{opacity:0}],{duration:120,fill:'forwards',pseudoElement:'::after'});
+  if(!knapp)glSpill(s,[{opacity:0},{opacity:0}],{duration:340});
+  glSpill(k,[{...sogRamme(f),opacity:f.o},{opacity:1,offset:.7},{...sogRamme(t),opacity:knapp?0:1}],{...SOGT,fill:'forwards'}).finished.finally(()=>{k.remove();if(sogK===k)sogK=null});
+}
 // Søket ligger øverst, og åpner seg stort midt på siden når du bruker det.
 // Teksten i feltet er kort når feltet er smalt, så den aldri klippes.
-const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=p=>{$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}},sokLukk=()=>{sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false)},sokAlt=p=>$('sf').classList.toggle('alt',p);
+const sokTom=()=>$('sf').offsetWidth<340?'Search':'Search, or ask Maya',sokStort=(p,K=p?null:sogKopi())=>{const f=p&&!$('sf').classList.contains('stor')&&!glRolig()&&sogPlass();$('sf').classList.toggle('stor',p);$('itk').classList.toggle('itvent',p);if(p){if(!sokVed)$('q').placeholder=sokTom();find();sokVarm()}else{sqbHusk();sokVed=null;sokInnA=false;sokAlt(false);$('hits').hidden=true;soktVis();$('sfv').hidden=true;$('q').placeholder=sokTom()}if(f)sogInn(f);if(K)sogUt(K)},sokLukk=()=>{const K=sogKopi();sqbHusk();sokVed=null;sokGml='';sokI=-1;$('q').value='';$('q').blur();find();sokStort(false,K)},sokAlt=p=>$('sf').classList.toggle('alt',p);
 const pick=i=>{const h=hits[i];if(!h)return;if(h[4]?.bli)return h[3]();sokLukk();h[3]()};
 $('q').oninput=askSkriv;$('q').onfocus=()=>sokStort(true);$('sf').onsubmit=e=>{e.preventDefault();if(askNaa())return;if(q0()||sokVed||sokI>=0)pick(sokI)};
 $('hits').onclick=e=>{if(sqbTrykk(e))return;const p=e.target.closest('[data-pluss]'),b=e.target.closest('[data-hit]');if(p)festFra(hits[+p.dataset.pluss][4].pluss);else if(b&&e.target.closest('[data-apne]')){const f=hits[+b.dataset.hit]?.[4]?.apne;if(f){sokLukk();f()}}else if(b)pick(+b.dataset.hit)};

@@ -48,7 +48,7 @@ function prøve(){
   a.match((await p.evaluate(()=>øy(1))).tom,/You have 1 so far/);
   const v=await p.evaluate(()=>øy(7,true));console.log('Klar til neste måned:',v.tom);
   const r=await p.evaluate(()=>øy(9));const n=await p.textContent('.twn b');console.log('Oversikt og kart:',r.under,n);
-  await ro(p);await p.locator('[data-zoom]').first().press('Enter');
+  await ro(p);await p.locator('[data-zoom]').first().press('Enter');await p.clock.runFor(400);
   const pos=()=>p.locator('.twp').first().evaluate(e=>parseFloat(e.style.left)),før=await pos();
   await p.focus('#twoy');await p.keyboard.press('ArrowRight');const etter=await pos();
   console.log('Flytting med piltast:',før,etter);
