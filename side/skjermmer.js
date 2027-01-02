@@ -51,8 +51,10 @@ async function sblSe(L){
 }
 // Knappen står til høyre på linjen over bildene, og er borte når ingenting ligner.
 const sblKnapp=()=>{const n=sblG.length;return`<button class="bt" id="sblk" data-do="sbllik"${n?'':' hidden'}>${ic('layers')}${fl(n,'group')} of similar pictures</button>`};
-function sblKnappNy(){sblG=sblGrupper(SBV);const k=$('sblk');if(k)k.outerHTML=sblKnapp()}
-function sblRad(){sblG=sblGrupper(SBV);const L=SBV;setTimeout(()=>sblSe(L),400);return sblKnapp()}
+// Mens vinduet er åpent, står gruppene stille. Ellers kunne et bilde som ble ferdig lest i mellomtiden, bli slettet uten at du så det.
+const sblFinn=()=>{if(!($('dlg').open&&$('sblv')))sblG=sblGrupper(SBV)};document.addEventListener('close',e=>{if(e.target.id==='dlg'&&$('sblv')&&clBilder())sblKnappNy()},true);
+function sblKnappNy(){sblFinn();const k=$('sblk');if(k)k.outerHTML=sblKnapp()}
+function sblRad(){sblFinn();const L=SBV;setTimeout(()=>sblSe(L),400);return sblKnapp()}
 // Det skarpeste er stort, og de andre står ved siden av, det nyeste først.
 function sblTegn(){
   const g=sblG[sblAapen];if(!g){if($('sblv'))$('dlg').close();return}const n=g.L.length,A=[g.best,...[...g.L].reverse().filter(x=>x!==g.best)],ord=n===2?'Keep both':`Keep all ${n<11?['','','','three','four','five','six','seven','eight','nine','ten'][n]:nf(n)}`;

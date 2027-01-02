@@ -19,12 +19,13 @@ function smkKode(n,x){
 }
 /* ---------- Dailies: «dailies», «weeklies», «genshin done» ---------- */
 function smkDaglig(q){
-  const a=/^(?:(.+?)\s+)?(dailies|dailys?|daglige|weekl(?:y|ies)|ukentlige|done|ferdig)$/.exec(q);if(!a||!a[1]&&/^(done|ferdig)$/.test(a[2]))return null;const n=a[1]?smkSpill(a[1]):'',N=a[1]?n?[n]:[]:gqOrden(),uke=/^(week|uke)/.test(a[2]);return N.length?[uke?'Weeklies':'Dailies',N.map(n=>smkDag(n,uke))]:null;
+  const a=/^(?:(.+?)\s+)?(dailies|dailys?|daglige|weekl(?:y|ies)|ukentlige|done|ferdig)$/.exec(q);if(!a||!a[1]&&/^(done|ferdig)$/.test(a[2]))return null;const n=a[1]?smkSpill(a[1]):'',N=a[1]?n?[n]:[]:gqOrden(),uke=/^(week|uke)/.test(a[2]);return N.length?[uke?'Weeklies':'Dailies',N.map(n=>smkDag(n,uke,!a[1]))]:null;
 }
-function smkDag(n,uke){
+// Bare når du har skrevet hvilket spill det er, haker Enter av (alle=false). Ellers åpner Enter Gacha, og hakene på raden trykkes.
+function smkDag(n,uke,alle){
   const F=gqFerdig(n),e=gqEnergi(n),k=uke&&F.u!==null?'u':'d',hak=k=>()=>{if(!venterPåFil()){gqHak(n,k);smkNytt()}},T={d:'Dailies',u:'Weeklies'},over=e?e.v===null?`${e.navn} not added`:`${nf(e.naa)} of ${nf(e.tak)}${e.full>Date.now()?`, full ${gqNaar(e.full)}`:''}`:'',h=(k,f)=>f===null?'':`<span class="smkh" data-smkh="${k}" data-pa="${f}"><i>${ic('check')}</i>${T[k]}</span>`,snu=k=>`${F[k]?'Uncheck':'Check off'} ${T[k].toLowerCase()}`;
-  return[ico(n),vis(n),'',hak(k),{to:over,bli:true,enter:snu(k),ekstra:`<span class="smkhs">${h('d',F.d)}${h('u',F.u)}</span><span class="skjul">${['d','u'].filter(k=>F[k]!==null).map(k=>`${T[k]} ${F[k]?'done':'not done'}`).join(', ')}</span>`,hak:{d:hak('d'),u:hak('u')},
-    valg:()=>[...(F.u===null?[]:[[sokSy('check'),snu(k==='d'?'u':'d'),'',()=>{gqHak(n,k==='d'?'u':'d')}]]),[sokSy('star'),'Open Gacha','',gaaTil('gacha')]],titt:()=>{
+  return[ico(n),vis(n),'',alle?gaaTil('gacha'):hak(k),{to:over,bli:!alle,enter:alle?'Open Gacha':snu(k),ekstra:`<span class="smkhs">${h('d',F.d)}${h('u',F.u)}</span><span class="skjul">${['d','u'].filter(k=>F[k]!==null).map(k=>`${T[k]} ${F[k]?'done':'not done'}`).join(', ')}</span>`,hak:{d:hak('d'),u:hak('u')},
+    valg:()=>[...(alle?[[sokSy('check'),snu(k),'',()=>gqHak(n,k)]]:[]),...(F.u===null?[]:[[sokSy('check'),snu(k==='d'?'u':'d'),'',()=>{gqHak(n,k==='d'?'u':'d')}]]),[sokSy('star'),'Open Gacha','',gaaTil('gacha')]],titt:()=>{
       const x=medNavn(n),d=mins(0,'a:'+x.m);VIST.set(x.id,x);soktF=[...(x.v&&x.s==='ok'&&!kjorer(x)?[['play',x.v.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x)]]:[]),['star','Gacha',gaaTil('gacha')]];
       return`${spillPynt(x)}<div class="sktb"><b class="el">${esc(vis(n))}</b><p class="m">Dailies ${F.d?'done':'not done'}</p>${sktTall([...(e&&e.v!==null?[[nf(e.naa),`of ${nf(e.tak)}`]]:[]),[dur(d),'today']])}${sktKnapper()}</div>`}}];
 }

@@ -15,7 +15,7 @@ function bibSett(L){const gml=BIB;BIB=L.filter(x=>x&&has(BUTIKK,x.b)&&BUTIKK[x.b
 // De samme navnene spørres om mange tusen ganger for hver tegning, så svarene huskes.
 const liktM=new Map,likt=n=>{let l=liktM.get(n);if(l===undefined){l=n.toLowerCase().replace(/[™®©]/g,'').replace(/[^\p{L}\p{N}]+/gu,'');if(liktM.size>2e4)liktM.clear();liktM.set(n,l)}return l};
 // Det du har valgt for et spill (skjult, bilde, butikk) lagres på det målte navnet uten tegn, og finnes igjen på alle navnene spillet har. Da tåler det at en butikk slås av.
-const navnene=x=>[...new Set([x.m,x.n,...x.k.map(e=>e.n),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
+const navnene=x=>[...new Set([x.m,x.n,...x.k.flatMap(e=>e.g?[e.n,...e.g]:[e.n]),...Object.keys(store.samme||{}).filter(n=>store.samme[n]===(x.m||x.n))].filter(Boolean).map(likt))],fastNavn=x=>likt(x.m||x.n),valgtFor=(o,x)=>{const k=navnene(x).find(k=>has(o||{},k));return k?o[k]:''};
 function renskBibliotek(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),tekst=(o,re)=>obj(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>typeof v==='string'&&re.test(v))):{};
   // En dag uten innhold skal ikke stoppe resten.
@@ -88,7 +88,7 @@ function bibLag(){
   // Spill som ikke kom fra noen butikk, men som er installert.
   const AV=BIB.filter(e=>(store.butikkerAv||[]).includes(e.b));for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if(AV.some(k=>iMappen(d,k.d))||[...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
     const al=spsFelles(e.n),l=egetNavn(al),m=al!==e.n&&S.includes(al)?al:bibIMappe(S,n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||S.find(n=>spsNok(n)===likt(al))||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
-    const g=m?'m:'+m:'l:'+likt(al),a=fraStart(m||al,e)||fraStart(e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:e.v?'borte':'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k);else if(e.v&&x.k.every(q=>!q.b&&!q.d))x.k=[k]}else G.set(g,{n:navnEkte(m||al),m,k:[k]})}
+    const g=m?'m:'+m:'l:'+likt(al),a=fraStart(m||al,e)||fraStart(e.n,e),k={b:'',n:e.n,...(e.g?{g:e.g}:{}),d:e.d,id:a?a.id:'',p:e.p,gb:0,s:e.v?'borte':'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k);else if(e.v&&x.k.every(q=>!q.b&&!q.d))x.k=[k]}else G.set(g,{n:navnEkte(m||al),m,k:[k]})}
   egneLag(G,S);
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
 }
@@ -120,8 +120,9 @@ let stNavnM=null;const stOpp=()=>{if(stNavnM?.L===start&&stNavnM.n===start.lengt
 const fraStart=(n,e)=>{const l=egetNavn(n);return l&&((n==='Minecraft'?start.find(a=>egetNavn(a.n)===l||/^minecraft launcher$/i.test(a.n)):stOpp().get(l))||e?.d&&start.find(a=>a.id.toLowerCase().startsWith(e.d.toLowerCase()+'\\')&&!HJELP.test(a.n.toLowerCase())))};
 // Spill med egen installasjon, uten Steam, Epic, HoYoPlay eller Xbox: [{n: navn, d: mappen, p: programfilen, eller tom, v:1 når disken er koblet fra}]. Måleskriptet ser bare etter filene som viser at mappen er et spill laget med Unity eller Unreal, og åpner dem aldri.
 let EGNE=[];
+// Får spillet det kjente navnet, følger det gamle med (g). Det du har skjult, merket eller lagt på en hylle, kan ligge under det.
 function egneSett(L,R=[],I=[]){
-  const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(n,d,p,v)=>{n=spsNavn(n);const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l);if(!x||!x.p&&p)ut.set(l,{n,d,p,...(v?{v:1}:{})})};
+  const sti=/^[a-z]:\\[^"<>|?*]+$/i,ut=new Map,kjente=new Map(Object.values(GAMES).map(n=>[likt(n),n])),legg=(g0,d,p,v)=>{const n=spsNavn(g0);const l=egetNavn(n);if(!l||NOT.test(n)||erVerktoy({b:'',n})||/^(maya|altmulig)$/.test(l))return;const x=ut.get(l),g=[...new Set([...(x?.g||[]),...(g0===n?[]:[g0])])];if(!x||!x.p&&p)ut.set(l,{n,d,p,...(v?{v:1}:{}),...(g.length?{g}:{})});else if(g.length)x.g=g};
   for(const x of L){const p=String(x?.p||''),f=p.split('\\').pop().replace(/\.exe$/i,'');if(!sti.test(p)||HJELP.test(f.toLowerCase())||FORAN.test(f.toLowerCase()))continue;const w=who({n:f,p,d:String(x.n||'')});if(!w||!['Spill','Annet'].includes(w[1]))continue;
     KJENT.add(p.toLowerCase());legg(spsSti(w[0],p),p.slice(0,p.lastIndexOf('\\')),p)}
   for(const p of STIER){const f=p.split('\\').pop().replace(/\.exe$/i,'').toLowerCase();if(!sti.test(p)||HJELP.test(f)||FORAN.test(f)||/\\(steamapps|epic games|windowsapps|xboxgames)\\/i.test(p)||KJENT.has(p.toLowerCase())&&!has(GAMES,f)&&!FOLD.test(p))continue;const w=who({n:f,p});if(w?.[1]==='Spill')legg(w[0],p.slice(0,p.lastIndexOf('\\')),p)}
@@ -132,4 +133,4 @@ function egneSett(L,R=[],I=[]){
   try{localStorage.setItem('altmulig-egne',JSON.stringify(EGNE))}catch{}
 }
 // Siste kjente liste, så spillene er der med en gang appen åpnes og også når målingen er av.
-function bibHent(){BIB=[];EGNE=[];bibKlar=false;START.clear();try{const L=JSON.parse(localStorage.getItem('altmulig-egne'));if(Array.isArray(L))EGNE=L.filter(e=>e&&typeof e.n==='string'&&e.n&&typeof e.d==='string'&&typeof e.p==='string').map(e=>({...e,n:spsNavn(e.n)})).filter((e,i,A)=>!erVerktoy({b:'',n:e.n})&&A.findIndex(x=>likt(x.n)===likt(e.n))===i)}catch{}try{const L=JSON.parse(localStorage.getItem('altmulig-spill'));if(Array.isArray(L)&&L.length)bibSett(L)}catch{}}
+function bibHent(){BIB=[];EGNE=[];bibKlar=false;START.clear();try{const L=JSON.parse(localStorage.getItem('altmulig-egne'));if(Array.isArray(L))EGNE=L.filter(e=>e&&typeof e.n==='string'&&e.n&&typeof e.d==='string'&&typeof e.p==='string').map(e=>{const n=spsNavn(e.n),g=[...new Set([...(Array.isArray(e.g)?e.g.filter(x=>typeof x==='string'&&x):[]),...(n===e.n?[]:[e.n])])],u={...e,n};delete u.g;return g.length?{...u,g}:u}).filter((e,i,A)=>!erVerktoy({b:'',n:e.n})&&A.findIndex(x=>likt(x.n)===likt(e.n))===i)}catch{}try{const L=JSON.parse(localStorage.getItem('altmulig-spill'));if(Array.isArray(L)&&L.length)bibSett(L)}catch{}}

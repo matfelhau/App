@@ -2,10 +2,16 @@
 /* ---------- Kjøpt ---------- */
 // På raden i store.onsker: wb er dagen Steam tok spillet av ønskelisten, ny er linjen øverst, {k: id på kjøpet i Spending}, og bl er at du har angret, så det flyttes ikke igjen.
 const KSPDAG=60;
+// Installert er ikke det samme som kjøpt: på en gratishelg eller med familiedeling ligger spillet på PC-en uten å være ditt. Det er ditt når Steam selv tok det av ønskelisten, eller når det står blant spillene du eier. Steam spørres én gang i døgnet for hvert spill det gjelder, med nøkkelen som alt er lagret.
+let kspE=new Set,kspGang=false;const kspSpurt=new Map,kspMitt=x=>x.wb&&until(x.wb)>=-KSPDAG||kspE.has(x.s);
+async function kspEier(I){
+  if(kspGang||!I.some(i=>alderNaa(kspSpurt.get(i)||0)>=DOGN)||!sjekkNokkel())return;kspGang=true;for(const i of I)kspSpurt.set(i,Date.now());const st=store;
+  try{const R=JSON.parse(await desk.fs.readFile('steameide:','utf8')).spill;if(Array.isArray(R)&&st===store){kspE=new Set(R.filter(r=>typeof r?.[0]==='string'&&!r[4]).map(r=>r[0]));if(I.some(i=>kspE.has(i)))kspRydd()}}catch(e){console.warn(e);for(const i of I)kspSpurt.set(i,Date.now()-DOGN+36e5)}finally{kspGang=false}
+}
 // Prisen MAYA så den dagen spillet kom på PC-en, eller dagen det gikk av listen på Steam. Uten en slik dag eller pris føres ingenting.
 function kspPris(x,t){const d=x.wb||(t>0?key(t):''),h=d&&x.h.findLast(r=>r[0]<=d);return h&&h[1]>0&&(until(d)>=-KSPDAG)?[d,h[1]/100]:null}
 function kspRydd(){
-  if(!own||demo||!loaded||playing()||!SETT||!BIB.length||!store.onsker)return;const P=new Map(BIB.filter(b=>b.b==='Steam'&&b.s==='ok').map(b=>[b.id,b])),L=olnL().filter(x=>P.has(x.s)&&!x.bl&&(olnMed(x)||!x.x&&x.wb&&until(x.wb)>=-KSPDAG));if(!L.length)return;
+  if(!own||demo||!loaded||playing()||!SETT||!BIB.length||!store.onsker)return;const P=new Map(BIB.filter(b=>b.b==='Steam'&&b.s==='ok').map(b=>[b.id,b])),K=olnL().filter(x=>P.has(x.s)&&!x.bl&&(olnMed(x)||!x.x&&kspMitt(x))),L=K.filter(kspMitt),U=K.filter(x=>!kspMitt(x)).map(x=>x.s);if(U.length)kspEier(U);if(!L.length)return;
   for(const x of L){
     const r=kspPris(x,SETT['Steam:'+x.s]?.[0]),n=medNavn(P.get(x.s).n).n,N=likt(n),kr=r&&pzP().val==='kr'&&!pzP().kj.some(k=>likt(k.n)===N&&Math.abs(from(k.d)-from(r[0]))<30*864e5);
     x.x=1;x.ny={e:x.e?1:0,k:''};delete x.e;delete x.wb;varselBorte(i=>i==='onske'+x.s||i==='onskeute'+x.s);
@@ -14,13 +20,10 @@ function kspRydd(){
   save();if(page==='wishlist')soft();
 }
 setInterval(kspRydd,6e4);
-let kspSett=false;
+// Linjen med Undo står til du lukker den, for den kan ha ført penger.
 function kspLinjer(){
-  const L=demo?[]:olnL().filter(x=>x.ny&&!skjultNavnX(x));kspSett=L.length>0;
-  return L.map(x=>{const y=medNavn(x.n),k=x.ny.k&&store.penger?.kj.find(k=>k.id===x.ny.k),n=esc(visX(x));VIST.set(y.id,y);return`<div class="kspl"><span class="kspb" data-olnb="${x.s}"></span><div><b>${n} is in your library</b>${k?`<button class="m lnk" data-do="kspvis">${pzKr(k.b)} added to Spending</button>`:''}</div><button class="bt" data-do="kspangre" data-id="${x.s}" aria-label="Undo, put ${n} back on the wishlist">Undo</button>${koStart(y,true)}<button class="bt ikon" data-do="ksplukk" data-id="${x.s}" aria-label="Close" title="Close">${ic('x')}</button></div>`}).join('');
+  const L=demo?[]:olnL().filter(x=>x.ny&&!skjultNavnX(x));return L.map(x=>{const y=medNavn(x.n),k=x.ny.k&&store.penger?.kj.find(k=>k.id===x.ny.k),n=esc(visX(x));VIST.set(y.id,y);return`<div class="kspl"><span class="kspb" data-olnb="${x.s}"></span><div><b>${n} is in your library</b>${k?`<button class="m lnk" data-do="kspvis">${pzKr(k.b)} added to Spending</button>`:''}</div><button class="bt" data-do="kspangre" data-id="${x.s}" aria-label="Undo, put ${n} back on the wishlist">Undo</button>${koStart(y,true)}<button class="bt ikon" data-do="ksplukk" data-id="${x.s}" aria-label="Close" title="Close">${ic('x')}</button></div>`}).join('');
 }
-// Linjen står til du lukker den eller går ut av siden.
-addEventListener('hashchange',()=>{if(!kspSett||/^#wishlist/.test(location.hash))return;kspSett=false;let n=0;for(const x of olnL())if(x.ny){delete x.ny;n++}if(n)save()});
 /* ---------- Slutten ---------- */
 // Bare når teksten sier rett ut at selve spillet eller hovedhistorien er ferdig. Et kapittel, en omgang eller en del av historien er ikke slutten.
 const KSPHVA='(?:the |your |this )?(?:main |base |entire |whole )?(?:game|story|storyline|campaign|main quest|main questline)',KSPIKKE='(?! ?(?:mode|mission|chapter|level|act|quest|map|stage|of |with \\d|\\d))',
