@@ -39,4 +39,4 @@ dialog:has(.lsad){width:min(870px,94vw);padding:26px 28px}.lsad{outline:0}.lsal{
 @media(max-width:760px){.lsal>div{grid-template-columns:110px minmax(0,1fr) auto;gap:4px 14px}.lsal .knsu{width:110px;grid-row:1/4}.lsal>div>*{grid-column:2}.lsal>div>.knsu{grid-column:1}.lsal>div>.bt{grid-column:3;grid-row:1/4}.lsal .knsf{grid-column:2/-1}}
 .lsnaa>.knsk{grid-template-columns:154px minmax(0,1fr) auto}.lsnaa .knsu i{border-width:2px}.knsny{padding:3px 9px;border-radius:4px;background:color-mix(in srgb,var(--bl) 14%,transparent);color:var(--bl);font-size:13px;font-weight:500}.lsnaa>p{grid-column:1/-1;min-height:60px;margin:0}
 /* Fire knapper ved tittelen: de går under den når vinduet er smalt */
-@media(min-width:601px) and (max-width:1330px){#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x){flex-wrap:wrap;gap:0 28px;padding-bottom:14px}#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x)>.ctl{margin-left:0}}
+@media(min-width:601px) and (max-width:1330px){#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x){flex-wrap:wrap;gap:0 10px;padding-bottom:14px}#head:not(.hbi):has(>.ctl [data-do=lsasvar]):not(#x)>.ctl{margin-left:0}}

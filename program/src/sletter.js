@@ -66,7 +66,7 @@ module.exports=({fs,path})=>{
   /* ---------- Codex i sin egen kopi (oppgaver fra Claude i skyen) ---------- */
   // Her er det snudd: bare kjente, trygge former går av seg selv. Alt annet får et nei (aichat.js). Mathias vil ikke spørres om det som skjer i kopien (1.1.2027).
   // Kode Codex har skrevet, prøver vi ikke å lese oss til er trygg. Den får bare kjøre med «node --permission», der Node selv nekter å skrive, slette og starte noe utenfor mappen.
-  // Svarer null når det går. Ellers hvorfor ikke: ute (peker ut av kopien), uklart (MAYA kan ikke se hva det gjør), gammel (Node må oppdateres) eller annet (ikke filer i kopien).
+  // Svarer null når det går. Ellers hvorfor ikke: ute (peker ut av kopien), uklart (MAYA kan ikke se hva det gjør), gammel (Node må oppdateres) annet (ikke filer i kopien) eller borte (kjøres i en annen mappe).
   const WIN=path.sep==='\\',inni=(f,m)=>{const r=path.relative(m,f);return!r||r!=='..'&&!r.startsWith('..'+path.sep)&&!path.isAbsolute(r)},
     // Stien slik den egentlig er. En lenke som peker på noe som ikke finnes ennå, følges også.
     ekte=async(f,n=0)=>{for(let x=f,r='';;){try{return path.join(await P.realpath(x),r)}catch{const l=await P.readlink(x).catch(()=>null);if(l!==null)return n>20?path.parse(f).root:ekte(path.join(path.resolve(path.dirname(x),l),r),n+1);const o=path.dirname(x);if(o===x)return f;r=path.join(path.basename(x),r);x=o}}},
@@ -115,13 +115,24 @@ module.exports=({fs,path})=>{
   const GLANG=new Set('stat name-only name-status cached staged oneline graph all color no-color patch no-patch no-ext-diff no-textconv word-diff numstat shortstat summary pretty format date decorate follow porcelain short branch abbrev abbrev-commit abbrev-ref show-toplevel verify is-ancestor others modified deleted exclude-standard error-unmatch max-count skip since until after before author grep reverse hard soft mixed source worktree force quiet ignore-case line-number files-with-matches fixed-strings extended-regexp unified function-context ignore-all-space ignore-space-change ignore-blank-lines check diff-filter amend no-edit message show-current list full-name count contains points-at relative merge-base first-parent no-merges merges untracked-files ignored intent-to-add update tags not exit-code minimal histogram text cc raw full-index binary left-right cherry-pick topo-order date-order dry-run verbose'.split(' ')),
     GLES=new Set('status diff log show rev-parse ls-files ls-tree blame grep cat-file describe shortlog merge-base rev-list for-each-ref check-ignore'.split(' ')),GTRE=new Set('checkout restore reset clean rm mv'.split(' '));
   const FELT=new Set('command cmd input patch chars workdir cwd yield_time_ms max_output_tokens max_tokens timeout_ms timeout login shell tty justification description sandbox_permissions prefix_rule session_id'.split(' ')),STILLE=/^(?:update_plan|view_image|web_search|tool_search|list_dir|read_file|grep_files|request_user_input|list_mcp_resources|list_mcp_resource_templates|read_mcp_resource|spawn_agent|send_input|send_message|resume_agent|wait|wait_agent|close_agent|list_agents|followup_task|interrupt_agent|sleep|get_goal|create_goal|update_goal)$/;
+  // Ber Codex om lov til å endre filer, går det bare når hver eneste ligger i kopien. Det MAYA eller et annet program leser oppsettet sitt fra, og lenker, er alltid nei. Er noe uventet, er hele forespørselen nei.
+  const filer=async(C,mappe,egen=true)=>{if(!Array.isArray(C)||!C.length)return false;const M=await ekte(path.resolve(mappe)),en=async f=>{
+      if(typeof f!=='string'||!f||/[\u0000-\u001f\u007f-\u009f\u2028\u2029"<>|*?]/.test(f)||/^\s*~/.test(f)||/^[\\/]{2}/.test(f)||!WIN&&/\\/.test(f))return false;
+      const fast=WIN?/^[a-z]:[\\/]/i.test(f):f[0]==='/',uten=WIN?f.replace(/^[a-z]:(?=[\\/])/i,''):f;if(!fast&&(!egen||/^[\\/]/.test(f))||/:/.test(uten))return false;
+      const deler=uten.split(/[\\/]/).filter(Boolean);if(deler.some(k=>/^\.\.?$|[. ]$/.test(k)))return false;const F=path.resolve(mappe,f);
+      // Delene under kopien. Mappen til MAYA over den kan ha et kort navn eller et punktum.
+      for(const m of new Set([path.resolve(mappe),M])){const r=path.relative(m,F);if(!r||!inni(F,m))continue;if(r.split(path.sep).some(k=>/~\d/.test(k)||/^\.(?:git|codex|agents|claude)$/i.test(k.normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,''))))return false;
+        // Ingen del på veien kan være en lenke, heller ikke en som peker på noe som ikke finnes.
+        let x=m;for(const k of r.split(path.sep)){x=path.join(x,k);const s=await P.lstat(x).catch(e=>e.code==='ENOENT'?null:'feil');if(s==='feil'||s?.isSymbolicLink()||s?.isFile()&&s.nlink>1)return false;if(!s)break}
+        return inni(await ekte(F),M)}return false};
+    for(const c of C){if(!c||!['add','update','delete'].includes(c.kind?.type)||!await en(c.path))return false;const til=c.kind.move_path;if(til!==undefined&&til!==null&&!await en(til))return false}return true};
   const kopi=async(v,inn,cwd,mappe,main={})=>{
     if(/^mcp__/.test(v)){const n=v.split('__').slice(2).join('__').replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase();return/^(?:get|list|read|search|find|view|describe|show|lookup)(?:_|-|$)/.test(n)&&!/(?:^|[_-])(?:delete|remove|kill|reset|purge|clear|stop|close|drop|cancel|move|rename|publish|upload|replace|create|write|update|set|run|exec|execute|send|post|and|or)(?:[_-]|$)/.test(n)?null:'annet'}
     if(STILLE.test(v))return null;if(!/^(?:apply_patch|Bash|PowerShell|shell|shell_command|exec_command|local_shell|unified_exec|write_stdin)$/i.test(v))return'uklart';
     if(!inn||typeof inn!=='object'||Object.keys(inn).some(k=>!FELT.has(k)))return'uklart';const T=['command','cmd','input','patch','chars'].filter(k=>inn[k]!==undefined&&inn[k]!==null);if(T.length!==1)return'uklart';let t=inn[T[0]];
     if(inn.shell!==undefined&&inn.shell!==null&&!(typeof inn.shell==='string'&&/^(?:\/(?:usr\/)?bin\/)?(?:bash|sh|zsh|pwsh|powershell|cmd)(?:\.exe)?$/i.test(inn.shell)))return'uklart';
     if(/^write_stdin$/i.test(v))return typeof t==='string'&&/^[\x03\x04\r\n]*$/.test(t)?null:'uklart';
-    const M=await ekte(path.resolve(mappe));let C0=path.resolve(mappe,typeof cwd==='string'&&cwd?cwd:'.');for(const k of['cwd','workdir'])if(inn[k]!==undefined&&inn[k]!==null&&inn[k]!==''){if(typeof inn[k]!=='string')return'uklart';C0=path.resolve(C0,inn[k])}C0=await ekte(C0);if(!inni(C0,M))return'ute';
+    const M=await ekte(path.resolve(mappe));let C0=path.resolve(mappe,typeof cwd==='string'&&cwd?cwd:'.');for(const k of['cwd','workdir'])if(inn[k]!==undefined&&inn[k]!==null&&inn[k]!==''){if(typeof inn[k]!=='string')return'uklart';C0=path.resolve(C0,inn[k])}C0=await ekte(C0);if(!inni(C0,M))return'borte';
     if(Array.isArray(t)){if(!t.every(x=>typeof x==='string')||t.length!==3||!/^(?:\/(?:usr\/)?bin\/|C:\\Windows\\System32\\WindowsPowerShell\\v1\.0\\|C:\\Program Files\\PowerShell\\7\\)?(?:bash|sh|zsh|pwsh|powershell)(?:\.exe)?$/i.test(t[0])||!/^-(?:l?c|command)$/i.test(t[1]))return'uklart';t=t[2]}if(typeof t!=='string')return'uklart';
     const gitMappe=k=>/^(?:\.git|git~\d+)[. ]*$/i.test(k);
     // En sti som skal skrives, slettes eller kjøres, lest både som i Windows og i bash.
@@ -199,5 +210,5 @@ module.exports=({fs,path})=>{
     const D=patch(t);if(D.length)return[...D,['',t]];
     // Det som står i en endring av filer, er innhold. Endringen har sin egen sjekk.
     const s=barestekst(rens(t.replace(/^\*\*\* Begin Patch[\s\S]*?^\*\*\* End Patch.*$/gm,''))),MM=await mapper(s,[cwd,mappe]),FI=new Set;for(const o of ord(uten(s)).slice(0,80))if(await P.stat(path.resolve(cwd||mappe||'.',sti(o))).catch(()=>null)||(await finn(sti(o),MM)))FI.add(o);if(SKALL.test(s)||slem(s,x=>FI.has(x)||FI.has(uten(x))))return[['',t]];
-    const f=await skript(s,[cwd,mappe],0);return f?[['',t],['Can delete files',f]]:null};  return Object.assign(svar,{kopi});
+    const f=await skript(s,[cwd,mappe],0);return f?[['',t],['Can delete files',f]]:null};  return Object.assign(svar,{kopi,filer});
 };

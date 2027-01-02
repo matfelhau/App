@@ -1,7 +1,7 @@
 /* Velge flere sanger i listene under Music og legge dem i en spilleliste samlet. Settes inn foran start.js av build.py. */
 // Ctrl og trykk tar med én sang, Shift og trykk alle imellom, og Ctrl og A hele listen under pekeren. Når noe er valgt, velger et vanlig trykk på raden også, i stedet for å spille. Valget blir stående mens du blar i Music, og Esc fjerner det.
 const LVG=new Map;let lvgAnker=null,lvgPaaVei=null;
-const lvgRad=li=>{const k=li?.querySelector('.lspk');if(!k)return null;if(k.dataset.do==='lstfra')return lstHer()?.s[+k.dataset.id]||null;return lstLes(k.dataset.id)},lvgTom=()=>{LVG.clear();lvgAnker=null;lvgTegn()};
+const lvgRad=li=>{const k=li?.querySelector('.lspk');if(!k)return null;if(k.dataset.do==='lstfra')return lstSide()?.s[+k.dataset.id]||null;return lstLes(k.dataset.id)},lvgTom=()=>{LVG.clear();lvgAnker=null;lvgTegn()};
 // Den samme sangen kan stå flere ganger i History, så raden som ble trykket går foran den første med samme navn.
 const lvgStund=li=>li?.closest('.his')?.querySelector('[data-do=hiapne]')?.dataset.id;
 const lvgFra=R=>{if(!lvgAnker||lvgStund(R[0])!==lvgAnker.stund)return-1;const er=r=>{const q=lvgRad(r);return!!q&&lstNk(q)===lvgAnker.k};return er(R[lvgAnker.i])?lvgAnker.i:R.findIndex(er)};

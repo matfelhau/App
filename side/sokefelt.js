@@ -6,11 +6,12 @@ const q0=()=>$('q').value.trim().toLowerCase();
 function sokDeler(q){
   if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(sokVed.alt?sosOrd(q)(sosTekst(h[1]+' '+h[4]?.to)):h[1].toLowerCase().includes(q)))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
+  const K=skkTreff(q);if(K)return{G:[K,...nettOgSpor($('q').value.trim(),[])]};
   const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
   const S=askSok($('q').value.trim(),T);if(S)return S;return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
-  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''} ${o.svar?'svr':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 // Listene er de samme gjennom hele tegningen (bibBuf i ko.js).
 function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';

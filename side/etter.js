@@ -12,7 +12,7 @@ const spillApent=x=>kjorer(x)||/^javaw?$/.test(exe(x))&&VINDU.has(exe(x));
 function etterVakt(){
   if(!own||!loaded||pauset)return;const G=playing(),nå=Date.now();
   if(G){if(etter?.sagt&&etter.n===G.n)winBort('okt');winBort('lukk');if(etter?.n!==G.n||etter.lukket)etter={n:G.n,lukket:0,sagt:false};return}
-  if(!etter)return;if(spillApent(medNavn(etter.n))){etter.lukket=0;return}if(!etter.lukket){etter.lukket=nå;hentSkjerm(0)}
+  if(!etter)return;if(spillApent(medNavn(etter.n))){etter.lukket=0;return}if(!etter.lukket||etter.lukket>nå){etter.lukket=nå;hentSkjerm(0)}
   prEtter(etter,nå);mcEtter(etter,nå);if(!etter.sagt&&nå-etter.lukket>=6e4){etter.sagt=true;oktVarsel(etter.n)}
   // Har PC-en sovet imens, er kvelden over, og da spørres det ikke.
   if(nå-etter.lukket>=GAP){const sent=nå-etter.lukket>GAP*2;etter=null;if(!sent)lukkSpor()}

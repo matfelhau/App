@@ -54,7 +54,7 @@ function svIkoner(){
   for(const[n,D]of gkM)if(D)for(const x of D.P){for(const[f,v]of[['element',x.element],['vaapen',x.vtype],['arc',x.art]])if(v)tkVerdier(n,f,[v]);for(const g of[x.vaapen,x.talenter,x.artifakter].some(Boolean)?gkKarakter(x,n).grupper:[])if(g.eget)g.eget()}
   if(svM)for(const x of svM.P){const F=svF[x.id];if(F){tkVerdier(svM.n,'element',[F[1]].filter(Boolean));tkVerdier(svM.n,'path',[F[2]].filter(Boolean))}for(const g of kabgGrupper(x))if(g.eget)g.eget();kabgUtSr(x.bygg)?.lys()}
 }
-const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill')soft()};
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill'||page==='events')soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.

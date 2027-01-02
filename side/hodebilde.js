@@ -22,6 +22,8 @@ function hodeBilde(){
 /* Bildet åpner seg når et spill starter, og lukker seg når det er over. Høyden på toppen glir, så resten av siden følger med i samme takt av seg selv. */
 // Et spill starter ikke med et trykk, så bevegelsen hører til spillet: den går bare når det kom eller gikk, aldri fordi siden ble tegnet. Leses før og etter tegningen av bevegelse.js.
 const hbFor=()=>{const e=$('head');return page==='oversikt'?{bi:e.classList.contains('hbi'),paa:e.classList.contains('hbs'),h:e.getBoundingClientRect().height,rullet:faRuller()?.scrollTop>0,e:e.querySelector(':scope>.bi:not(.glbak)')}:null};
+// Bytter du side mens toppen glir, skal den nye siden ikke arve bevegelsen. Toppen er det samme elementet på alle sidene.
+const hbStopp=()=>{if(page!=='oversikt')for(const a of $('head').getAnimations())if(a.id==='hbgli')a.cancel()};
 function hbGli(f){
   const e=$('head'),bi=e.classList.contains('hbi');if(!f||page!=='oversikt'||f.bi===bi&&f.paa===e.classList.contains('hbs'))return;
   const gml=e.getAnimations().filter(a=>a.id==='hbgli');for(const a of gml)a.cancel(); // Kom det et nytt spill midt i, går den videre derfra til den nye høyden.

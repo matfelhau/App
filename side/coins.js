@@ -100,7 +100,7 @@ function cnAndeler(K){
   return hdr('What you own',cnHva(L.map(x=>x[0])))+L.map(([g,n])=>cnKort(K,g,n)).join('');
 }
 function cnHandler(K){
-  const H0=handler(),H=utbHandler(),R=[...new Set(H.map(h=>h[1]))].map(g=>{const h=H.filter(x=>x[1]===g),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=H0.filter(x=>x[1]===g&&utbRad(x)),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:sa.at(-1)?.[4]?.[0]==='x'&&!(e>1e-6)?'went bankrupt':e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
+  const R=[...new Set(utbHandler().map(h=>h[1]))].map(g=>{const h0=hrRad(g),h=h0.filter(x=>!utbRad(x)),kj=h.filter(x=>x[2]>0),sa=h.filter(x=>x[2]<0),ub=h0.filter(utbRad),nk=add(kj.map(x=>x[2])),ns=-add(sa.map(x=>x[2])),mer=add(ub.map(x=>x[2])),ut=add(kj.map(x=>x[2]*x[3])),inn=-add(sa.map(x=>x[2]*x[3])),e=nk+mer-ns;return{g,kj:ut/nk,hva:sa.at(-1)?.[4]?.[0]==='x'&&!(e>1e-6)?'went bankrupt':e>1e-6?`worth ${ett(naa(K,g))}`:`sold at ${ett(inn/ns)}`,r:inn+add(ub.map(x=>x[2]?0:x[3]))+e*naa(K,g)-ut}}).sort((a,b)=>b.r-a.r);
   return hdr('Your trades','Best first')+(R.slice(0,cnAlle?999:6).map(x=>`<div class="hl">${cnIko(x.g)}<div><b class="el">${esc(cnNavn(x.g))}</b><span class="m">Bought at ${ett(x.kj)}, ${x.hva}</span></div><b class="${fkl(x.r)}">${fmynt(x.r)}</b></div>`).join('')||empty('Your first trade shows up here.'))+(R.length>6?`<button class="lnk cnal" data-do="cnalle">${cnAlle?'Show fewer':`Show all ${R.length}`}</button>`:'');
 }
 let cnAlle=false;
@@ -139,7 +139,9 @@ const cnKnapp=()=>{const e=document.querySelector('#main .gmsv');return e&&{e,b:
   cnFor=()=>{const k=cnKnapp();return k&&{t:k.b.textContent,w:k.w}};
 // Svarer om boksene på Your coins skal rulle.
 function cnRull(f){
-  const k=f&&glFersk()&&cnKnapp();if(!k||k.b.textContent===f.t)return false;const w=k.w;
+  const k=f&&glFersk()&&cnKnapp();if(!k)return false;const w=k.w,bredde=()=>Math.abs(w-f.w)>=.5&&glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});
+  // Tegnes siden på nytt mens bredden glir, fortsetter den derfra.
+  if(k.b.textContent===f.t){bredde();return false}
   // Blir tallet kortere eller lengre, glir bredden på knappen like lenge som sifrene ruller, så den ikke hopper.
-  if(glRull(k.b,f.t,k.b.textContent)&&Math.abs(w-f.w)>=.5)glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});return true;
+  if(glRull(k.b,f.t,k.b.textContent))bredde();return true;
 }
