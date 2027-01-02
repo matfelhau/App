@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:17:28Z",
+ "updated": "2027-01-02T12:19:11Z",
  "teams": [
   {
    "id": "development",
@@ -613,10 +613,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Checked the fixes for the cloud chats",
-   "updated": "2027-01-02T12:17:27Z",
-   "next": "Read the last two fixes",
+   "doing": "Checked what goes into the next version",
+   "updated": "2027-01-02T12:19:10Z",
+   "next": "Read new work as it comes in",
    "log": [
+    [
+     "waiting",
+     "Checked the fixes for the cloud chats",
+     "2027-01-02T12:17:27Z"
+    ],
     [
      "waiting",
      "Put the next version together and read the cloud chats part",
@@ -661,11 +666,6 @@
      "waiting",
      "Read three fixes, all approved",
      "2027-01-02T08:16:06Z"
-    ],
-    [
-     "waiting",
-     "Read the code for the next two updates, and wrote four new tasks for Codex",
-     "2027-01-02T07:50:45Z"
     ]
    ]
   },
