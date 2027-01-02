@@ -49,7 +49,7 @@ function oarGli(F){
 }
 /* ---------- Søylene for alle øktene ---------- */
 // Alle øktene i ett spill, eldst først, og de som er med i utsnittet.
-const asListe=()=>gameSess().filter(x=>x.n===valgteS[0]&&(!delV||delMin(x)>=.5)).sort((a,b)=>a.s-b.s);
+const asListe=()=>ofTreff(gameSess().filter(x=>x.n===valgteS[0]&&(!delV||delMin(x)>=.5))).sort((a,b)=>a.s-b.s);
 const asValgt=Q=>asUt&&asN===valgteS[0]?Q.filter(x=>x.s>=asUt[0]&&x.s<=asUt[1]):[];
 // Søylene. Få økter blir knapper, mange blir én tegning som svarer på musa. V er utsnittet, og fra er nummeret på den første.
 function asGraf(Q,V,fra,merker){

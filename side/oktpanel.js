@@ -44,7 +44,7 @@ const OPNVIS=['','mnd','alle'],opnRader=()=>[...document.querySelectorAll('#view
 const opnSynes=()=>!!opnId&&opnV===oktV,opnApen=id=>opnId===id&&opnV===oktV;
 const OPAN=sipLag({valgt:()=>opnV===oktV?opnId:'',sett:id=>{if(rettV!==id)rettV='';opnId=id;opnV=oktV},rekke:()=>oktV==='alle'?opnRekke:opnRader().map(r=>r.dataset.okt),sperret:e=>e.target.id==='rett',aapen:()=>page==='okter'&&OPNVIS.includes(oktV),
   rad:opnVelger,fokus:id=>`${opnVelger(id)}:is(.okx),${opnVelger(id)} button`,
-  trykk:{rad:'#view .oat tr[data-okt]',id:s=>s.dataset.okt,unntatt:e=>!!e.target.closest('a'),dobbel:id=>eoGaa(merkOkt(id))}});
+  trykk:{rad:'#view .oat tr[data-okt]',id:s=>s.dataset.okt,unntatt:e=>!!e.target.closest('a,.ofor button'),dobbel:id=>eoGaa(merkOkt(id))}});
 // Slutten rettes i panelet når det er åpent, og i All åpnes det. Da står lista der den sto. I Weeks og Month uten panel rettes den på raden.
 function opnRett(x){
   const id=oktId(x);if(page!=='okter'||!opnApen(id)&&oktV!=='alle')return false;rettV=id;if(opnApen(id))draw();else OPAN.apne(id);$('rett')?.focus({preventScroll:true});$('rett')?.select();return true;
