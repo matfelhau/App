@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:17:26Z",
+ "updated": "2027-01-02T02:24:09Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Looking for bugs across all pages",
-   "updated": "2027-01-02T01:29:36Z",
+   "doing": "Testing speed with five years of data",
+   "updated": "2027-01-02T02:24:08Z",
    "next": "Testing the next big update",
    "log": [
+    [
+     "working",
+     "Looking for bugs across all pages",
+     "2027-01-02T01:29:36Z"
+    ],
     [
      "working",
      "Testing music changes for the next big update",
@@ -194,11 +199,6 @@
      "working",
      "Testing the new Overview, AI answers and Music for the next big version",
      "2027-01-01T21:51:27Z"
-    ],
-    [
-     "working",
-     "Testing Codes, faster pages, Game Market and answers on the AI page",
-     "2027-01-01T20:51:17Z"
     ]
    ]
   },
