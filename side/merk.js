@@ -13,7 +13,7 @@ function settSpor(n,ja){const L=(Array.isArray(store.ikkespor)?store.ikkespor:[]
 document.addEventListener('click',e=>{if(mmeny&&!e.target.closest?.('.mmw')){mmeny=false;draw();oktBoksNy()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mmeny){mmeny=false;draw();document.querySelector('.mmk')?.focus()}});
 const merkKnapp=x=>`<button class="mkn ${x.k?'har':''}" data-do="merkvelg" data-id="${mid(x)}" aria-label="${esc(x.k?`Change tag, ${x.k}`:`Add tag to ${vis(x.n)}`)}">${x.k?esc(x.k):'Add tag'}</button>`;
-function settMerk(x,t){if(!x)return;if(t)x.k=t;else delete x.k;mspill=x.n;save();$('dlg').close();draw();oktBoksNy()}
+function settMerk(x,t){if(!x)return;smkRettet(x);if(t)x.k=t;else delete x.k;mspill=x.n;save();$('dlg').close();draw();oktBoksNy()}
 // Samme navn med andre store bokstaver er den samme merkelappen.
 function lagMerk(x,t){t=t.trim().replace(/\s+/g,' ').slice(0,MLANG).trim();if(!x||!t)return;const L=merkerFor(x.n),f=L.find(y=>y.toLowerCase()===t.toLowerCase());if(!f)(store.merker||={})[x.n]=[t,...L].slice(0,12);settMerk(x,f||t)}
 const merkTid=(n,fra)=>{const T=new Map;let u=0;for(const x of gameSess())if(x.n===n&&x.s>=fra)x.k?T.set(x.k,(T.get(x.k)||0)+x.m):u+=x.m;return[rank(T),u]};
@@ -25,7 +25,7 @@ function merkdel(){
 }
 function endreMerker(n,nye){ // nye er [[gammelt navn, nytt navn]]. Tomt navn tar merkelappen bort.
   const M=new Map(nye.map(([a,b])=>[a,b.trim().replace(/\s+/g,' ').slice(0,MLANG).trim()])),L=[];for(const b of M.values())if(b&&!L.some(x=>x.toLowerCase()===b.toLowerCase()))L.push(b);
-  const til=b=>L.find(x=>x.toLowerCase()===b.toLowerCase());for(const x of store.sess)if(x.n===n&&x.k!==undefined&&M.has(x.k)){const b=M.get(x.k);if(b)x.k=til(b);else delete x.k}
+  const til=b=>L.find(x=>x.toLowerCase()===b.toLowerCase());for(const x of store.sess)if(x.n===n&&x.k!==undefined&&M.has(x.k)){const b=M.get(x.k);if(b!==x.k)smkRettet(x);if(b)x.k=til(b);else delete x.k}
   if(L.length)(store.merker||={})[n]=L;else if(store.merker)delete store.merker[n]; // er alle tatt bort, kommer forslagene tilbake
   save();$('dlg').close();draw();
 }
