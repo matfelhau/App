@@ -1,6 +1,6 @@
 /* Klikk utenfor lukker panelene på AI-siden og alle boksene, på samme måte som krysset og Escape. Settes inn foran start.js av build.py. */
 // Teksten du har skrevet i et panel, ligger der når du åpner det igjen. Har du skrevet noe i en boks, lukkes den bare med knappene, for der ville teksten blitt borte.
-const PLPANEL='#aich,#npp,#nyo,#skp,#ltp';let plNed=null;
+const PLPANEL='#aich,#npp,#nyo,#skp,#ltp,#sxcp';let plNed=null;
 /* ---------- Bevegelsen ---------- */
 // Panelene glir inn fra høyre som i Library, med de samme tidene (sidepanel.js). Valgt av Mathias 01.01.2027. Siden bak mørkner i samme takt.
 // Alt skjer her, etter at panelet er tegnet: det som lager og fjerner panelene, trenger ikke vite om det. Et panel på vei ut beholder id-en, for utseendet hører til den.

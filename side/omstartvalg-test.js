@@ -135,7 +135,7 @@ const øvrige={
   links:[{n:navn,id:'a',g:'',u:'app:alfa'}],apps:{Alfa:{c:'Annet',navn:'Test'}},
   aibort:{test:nå},aisam:{test:'prosjekt'},aislett:{x:nå},aiforav:1,
   soner:[[0,'UTC']],aiunder:{x123456abcdef:''},aifor:{til:dag,d:{}},
-  aipause:{x123456abcdef:nå},aivekk:{x123456abcdef:nå},aisett:{x123456abcdef:nå},
+  aipause:{x123456abcdef:nå},aivekk:{x123456abcdef:nå},aisakc:{'eier/lager#1':['x123456abcdef']},nsdel:{[dag]:{Chrome:{GitHub:5}}},aisett:{x123456abcdef:nå},
   rad:[null,navn],oktrute:[navn],lestVenter:['alt'],gpunaa:[nå,12,5,'abc'],
   mester:{Alfa:[dag,'','','','']},steamda:{d:dag,m:{Alfa:2}},serier:{2027:[[navn,1,2,3]]},
   mcokt:[[nå,'a',navn,{},[]]],utf:{r:[],av:[]},varselMinne:{test:nå},
