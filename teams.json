@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:56:19Z",
+ "updated": "2027-01-02T07:00:16Z",
  "teams": [
   {
    "id": "development",
@@ -152,10 +152,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying the new market map, project cards and Progress pages",
-   "updated": "2027-01-02T06:50:54Z",
+   "doing": "Checking that private things stay covered in pictures you send",
+   "updated": "2027-01-02T07:00:15Z",
    "next": "The final package of the next big update",
    "log": [
+    [
+     "working",
+     "Trying the new market map, project cards and Progress pages",
+     "2027-01-02T06:50:54Z"
+    ],
     [
      "working",
      "Reading new game page, search and screenshot tools",
@@ -200,11 +205,6 @@
      "working",
      "Testing the next big update",
      "2027-01-02T03:20:37Z"
-    ],
-    [
-     "working",
-     "Testing speed with five years of data",
-     "2027-01-02T02:24:08Z"
     ]
    ]
   },
