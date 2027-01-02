@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:46:34Z",
+ "updated": "2027-01-02T08:47:24Z",
  "teams": [
   {
    "id": "development",
@@ -686,10 +686,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Building five ideas for the small window",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "Gacha events without scrolling",
+   "doing": "Building the gacha carousel",
+   "updated": "2027-01-02T08:47:23Z",
    "log": [
+    [
+     "working",
+     "Building five ideas for the small window",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "Checking the new music features on Windows",
@@ -734,11 +738,6 @@
      "waiting",
      "The song queue button waits for testing",
      "2027-01-02T03:49:28Z"
-    ],
-    [
-     "working",
-     "Building six chosen improvements for Music and the world passport",
-     "2027-01-02T02:40:02Z"
     ]
    ]
   },
