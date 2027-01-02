@@ -25,3 +25,6 @@
 .mf .ukmb::before{width:calc((100% + var(--fb) + var(--fg))*(var(--n) - 1) + var(--fb) + var(--fg))}
 .mf .ukk>b,.mf .ukmt{align-self:center}.mf .ukk b{letter-spacing:-.02em}
 @media(max-width:1000px){.ukd.mf{--fb:13px;--fg:8px}}@media(max-width:600px){.ukd.mf{--fb:8px;--fg:5px}.ukforr{width:6px}}
+/* AI today: hva som er igjen av uka hos Claude og Codex. Blir det trangt, går ordet «left» bort først. */
+.agov{display:flex;gap:16px;container-type:inline-size}.agov>span{position:relative;flex:1;min-width:0;white-space:nowrap}.agov s{text-decoration:none}.agov>span>i{position:absolute;inset:auto 0 -5px;height:4px;border-radius:2px;background:var(--fill);overflow:hidden}.agov>span>i>i{display:block;height:4px;border-radius:2px}
+@container (max-width:226px){.agov s{display:none}}
