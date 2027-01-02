@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:33:55Z",
+ "updated": "2027-01-02T02:34:07Z",
  "teams": [
   {
    "id": "development",
@@ -504,10 +504,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing faster reading of recordings on Windows",
-   "updated": "2027-01-02T00:51:18Z",
+   "doing": "Building the first nine chosen ideas for Clips, Stats and the check page",
+   "updated": "2027-01-02T02:34:07Z",
    "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Testing faster reading of recordings on Windows",
+     "2027-01-02T00:51:18Z"
+    ],
     [
      "working",
      "Making pictures appear one by one when you check what was read",
@@ -552,11 +557,6 @@
      "waiting",
      "Recordings that were never read are kept, approved for 0.214.0",
      "2027-01-01T14:51:30Z"
-    ],
-    [
-     "waiting",
-     "Recordings that were never read are kept, now with the testers",
-     "2027-01-01T13:51:09Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
