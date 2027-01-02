@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:58:47Z",
+ "updated": "2027-01-02T10:59:20Z",
  "teams": [
   {
    "id": "development",
@@ -491,11 +491,14 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing clips made of several parts together with the rest",
-   "updated": "2027-01-02T10:52:44Z",
-   "next": "Agents in Zenless",
-   "version": "0.218.0",
+   "doing": "Merged with 0.217 and the tighter Clips view, sent to Test",
+   "updated": "2027-01-02T10:59:19Z",
    "log": [
+    [
+     "working",
+     "Testing clips made of several parts together with the rest",
+     "2027-01-02T10:52:44Z"
+    ],
     [
      "working",
      "Learning to read new game pages",
@@ -540,11 +543,6 @@
      "working",
      "Fixing what the code review found, and reading several recordings at once",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "working",
-     "Testing round two on Windows, building pauses in recordings",
-     "2027-01-02T07:23:14Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
