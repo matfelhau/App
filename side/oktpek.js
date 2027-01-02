@@ -49,11 +49,6 @@ function vanligTitt(u){
   return`<div class="okw">${B.map(([k,m])=>`<i class="${k===u?'ja':''}" style="height:${Math.max(3,m/top*100).toFixed(0)}%"></i>`).join('')}</div><p>A usual week${V.nå?' by now':''} is <b>${dur(V.v)}</b>.</p><p class="m">That is the last ${V.W.length} weeks.</p>`;
 }
 TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf .ust u',0,e=>{const x=ukeStrekOkt(e);return x?oktTitt(oktId(x),fmt(x.s,{weekday:'short',...SH})+', '):''},e=>'ust'+e.closest('[data-id]').dataset.id+e.style.left],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
-// Et spill øverst i uka: de andre blir svake på streken.
-let oktPekt=null;
-document.addEventListener('pointerover',e=>{
-  const s=e.target.closest?.('[data-uspi]'),u=s?.closest('.uk');if(oktPekt&&oktPekt!==s){for(const i of document.querySelectorAll('.dgn .svk'))i.classList.remove('svk')}oktPekt=s||null;if(u)for(const i of u.querySelectorAll('.dgn i'))i.classList.toggle('svk',i.dataset.n!==s.dataset.uspi);
-});
 /* ---------- Streken gjennom uka, og tidsrommet ---------- */
 const oktStrekBort=()=>document.querySelector('.ukst')?.remove();
 // Streken går fra klokken øverst og ned til økta du peker på. I tomrommet er det ingen strek, og ikonene til høyre står alltid.

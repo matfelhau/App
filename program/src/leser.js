@@ -84,17 +84,21 @@ module.exports=async({ort,kode,verk,si})=>{
       si({om:t,R})}
     si({ferdig:true})}
   // Et lite utsnitt av bildet der et tall sto, til kontrollsiden. T er sekundene det letes i, S er måtene tallet kan være skrevet på. Finnes det ikke igjen, blir det ikke noe bilde.
-  async function utklipp({ff,fil,P}){
+  async function utklipp({ff,fil,P,spill}){
+    const S=spill&&SD?.finnSpill(spill);
     const[w,h]=await maal(ff,fil),W=Math.min(w,1920)&~1,s=Math.min(w/1920,h/1080)*W/w,H=Math.min(Math.round(O.HEL*s),Math.round(h*W/w))&~1,vf=`${w>W?`scale=${W}:-2,`:''}crop=${W}:${H}:0:0`,ren=t=>t.toLowerCase().replace(/[\s,.]/g,'').replace(/(?<=\d)of(?=\d)/,'/'),sett=new Map;
     const bilde=async t=>{const k=t.toFixed(2);if(!sett.has(k)){let B=null;await strom(ff,['-ss',k,'-i',fil],['-frames:v','1','-vf',vf],W*H*4,async d=>{B={w:W,h:H,d:Buffer.from(d)}}).catch(()=>{});sett.set(k,B&&{B,L:await T.les(B,null,W)});if(sett.size>4)sett.delete(sett.keys().next().value)}return sett.get(k)};
     // Hele teksten er best, så et tall som står alene i linjen. En del av et lengre tall er aldri riktig.
     // N er navnet på tallet: da skal det stå på samme linje. en: står det flere steder, er det ikke sikkert hvilket, og da blir det ingenting.
     const finn=(L0,S,N,en)=>{const nv=N&&new RegExp(N,'i'),H=nv?L0.filter(x=>nv.test(x.t)):[],L=nv?L0.filter(x=>H.some(h=>h===x||Math.abs(h.y+h.h/2-x.y-x.h/2)<h.h*.7&&x.x>h.x&&x.x-h.x<700*s)):L0;for(const q of S.map(ren)){const E=L.filter(x=>ren(x.t)===q);if(E.length)return en&&E.length>1?null:E.sort((a,b)=>b.p-a.p||b.h-a.h)[0];if(en)continue;const re=new RegExp('(^|[^\\d])'+q.replace('/','\\/')+'($|[^\\d])'),M=L.filter(x=>re.test(x.t.toLowerCase().replace(/(?<=\d)[,.](?=\d{3})/g,'').replace(/\s*(\/|of)\s*/g,'/')));if(M.length)return M.sort((a,b)=>a.t.length-b.t.length)[0]}return null};
-    for(const p of P){let b=null;for(const t of new Set(p.T.map(t=>+t.toFixed(2)))){const x=await bilde(t),l=x&&finn(x.L,p.S,p.N,p.en);if(!l)continue;
-        const hh=Math.min(H,Math.max(l.h*2.6,l.b*1.35/2.64,54*s)),bb=Math.min(W,hh*2.64),X=Math.max(0,Math.min(W-bb,l.x+l.b/2-bb/2)),Y=Math.max(0,Math.min(H-hh,l.y+l.h/2-hh/2));
+    // Et bilde som alt er lest til et annet tall, prøves først når tallet sto der da.
+    for(const p of P){let b=null,laan=false;for(const t of new Set([...(p.F?[...sett.keys()].map(Number).filter(t=>t>=p.F[0]&&t<=p.F[1]).reverse():[]),...p.T.map(t=>+t.toFixed(2))])){const x=await bilde(t),l=x&&finn(x.L,p.S,p.N,p.en);if(!l)continue;if(p.laan&&S&&SD.paaLaan(S,x.L.map(l=>({...l,x:l.x/s,y:l.y/s})))){laan=true;break}
+        // Navnet på karakteren tas med når det står rett ved, så du ser hvem tallet gjelder.
+        const v=p.V&&x.L.filter(y=>y!==l&&ren(y.t).replace(/\W/g,'')===ren(p.V).replace(/\W/g,'')&&Math.abs(y.y+y.h/2-l.y-l.h/2)<130*s&&Math.abs(y.x-l.x)<300*s).sort((a,b)=>Math.abs(a.y-l.y)-Math.abs(b.y-l.y))[0],u=v?{x:Math.min(v.x,l.x),y:Math.min(v.y,l.y),b:Math.max(v.x+v.b,l.x+l.b)-Math.min(v.x,l.x),h:Math.max(v.y+v.h,l.y+l.h)-Math.min(v.y,l.y)}:null;
+        const hh=Math.min(H,u?Math.max(u.h*1.25,u.b*1.2/2.64,54*s):Math.max(l.h*2.6,l.b*1.35/2.64,54*s)),bb=Math.min(W,hh*2.64),m=u||l,X=Math.max(0,Math.min(W-bb,m.x+m.b/2-bb/2)),Y=Math.max(0,Math.min(H-hh,m.y+m.h/2-hh/2));
         const c=[bb,hh,X,Y].map(v=>Math.floor(v/2)*2),D=[];await new Promise((r,j)=>{const q=spawn(ff,['-v','error','-f','rawvideo','-pix_fmt','bgra','-s',`${W}x${H}`,'-i','-','-vf',`crop=${c.join(':')},scale=396:150`,'-q:v','3','-f','mjpeg','-'],{windowsHide:true,stdio:['pipe','pipe','ignore']});q.stdin.on('error',()=>{});q.stdout.on('data',d=>D.push(d));q.on('error',j);q.on('close',r);q.stdin.end(x.B.d)});
         if(D.length)b={b:'data:image/jpeg;base64,'+Buffer.concat(D).toString('base64'),r:[(l.x-c[2])/c[0],(l.y-c[3])/c[1],l.b/c[0],l.h/c[1]].map(v=>+Math.max(0,Math.min(1,v)).toFixed(3))};break}
-      si({nr:p.nr,b})}
+      si({nr:p.nr,b,...(laan?{laan:1}:{})})}
     si({ferdig:true})}
   // Et prøvebilde er det øverste av et bilde, og svaret er kjent. h er høyden på hele spillbildet.
   const prov=async({ff,fil,spill,felt,h})=>{const[w,H]=await maal(ff,fil),d=await new Promise((r,j)=>{const D=[],c=spawn(ff,['-v','error','-i',fil,'-frames:v','1','-f','rawvideo','-pix_fmt','bgra','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']});c.stdout.on('data',b=>D.push(b));c.on('error',j);c.on('close',()=>r(Buffer.concat(D)))});si({svar:await lesFelt(O.finnSpill(spill).les.find(o=>o.felt===felt),{w,h:H,d},h||H)})};

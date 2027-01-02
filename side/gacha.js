@@ -39,7 +39,7 @@ function gqSpill(){
 }
 // Et spill som følger klokken et sted, får tiden den neste dagen begynner. Den er en annen når klokken stilles der i natt.
 const gqNt=v=>{const a=gsNyDag(v);if(!Array.isArray(v))return a;const b=gsNyDag(v,gqNyDag(a));return gqDag(b)===gqDag(a)?b:a};
-function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{};let e=c.e===undefined?g?.[1]:c.e;const nt=c.nt??gqNt(g?.[2]),l=gqLestI(n)?.energi,tak=(l?.sikker?l:l?.forrige)?.tak;/* I noen spill går taket opp med nivået på kontoen. Da gjelder det som sto i det siste opptaket. */if(e&&!c.e)e=tak>0||e[1]?[e[0],tak>0?tak:e[1],e[2]]:null;return{nt:nt??180,vet:nt!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
+function gqValg(n,x=gqX(n)){const g=gachaInfo(n),c=x.c||{};let e=c.e===undefined?g?.[1]:c.e;const nt=c.nt??gqNt(g?.[2]),l=gqLestI(n)?.energi,tak=(l?.sikker?l:l?.forrige)?.tak;/* I noen spill går taket opp med nivået på kontoen. Da gjelder det som sto i det siste opptaket. */if(e&&!c.e)e=tak>0||e[1]?[e[0],tak>0?tak:e[1],e[2]]:null;/* Har du rettet farten selv, følger taket likevel det som leses. */else if(e&&tak>0&&g?.[1]&&g[1][1]===null)e=[e[0],tak,e[2]];return{nt:nt??180,vet:nt!==null,uk:c.uk===undefined?g?.[3]??null:c.uk,e:e?{navn:e[0],tak:e[1],min:e[2]}:null}}
 // Det nyeste sikre tallet gjelder, enten du skrev det eller det ble lest fra et opptak. Er det nyeste usikkert, vises det ved siden av.
 function gqEnergi(n,x=gqX(n),I=gqValg(n,x)){
   const l=gqLestI(n)?.energi,E=I.e;if(!E)return null;const sikker=l&&(l.sikker?l:l.forrige)||null;let v=null;
@@ -63,14 +63,17 @@ const gqSist=(n,x=gqX(n))=>Math.max(medNavn(n).sist||0,x.e?.t||0,x.lagt||0,x.d?D
    {n, dag: {ferdig, slutt}, uke: {ferdig, slutt} eller null, energi: {navn, naa, tak, full, sikker} eller null, spilt: minutter siden ny dag}. Hak av med gqHak(n,'d') eller gqHak(n,'u'). */
 const gqOppgaver=()=>gqSpill().filter(n=>Date.now()-gqSist(n)<14*GQDAG).map(n=>{const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),e=gqEnergi(n,x,I),ny=gqNyDag(I.nt),fra=ny-GQDAG;
   return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,ca:e.ca,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>Math.min(s.m,(s.e-Math.max(s.s,fra))/6e4)))}});
-// Haster, i denne rekkefølgen: energien er full innen fire timer, passet rekkes ikke, noe slutter innen tre dager. Dailies alene haster ikke, ellers hastet alle hver morgen.
+// Et pass uten kjent fart er nytt, og da vet ingen om det rekkes før den siste dagen.
+const gqPassSen=(p,t=passTall(p))=>!t.klarer&&(t.fart!==null||!until(p.slutt)),gqSnart=e=>!e.gammel&&e.full-Date.now()<144e5;
+// Haster, i denne rekkefølgen: energien er full innen fire timer, passet rekkes ikke, noe slutter innen tre dager. Gir [hvor mye, når]. Dailies alene haster ikke, ellers hastet alle hver morgen.
 function gqHast(n){
-  const x=gqX(n),e=gqEnergi(n,x);if(e&&e.v!==null&&e.full-Date.now()<144e5)return 3;if(gqPass(n).some(p=>!passTall(p).klarer))return 2;const k=gqKortet(n);return k&&until(k.slutt)<=3||gqEvs(x).some(v=>until(v[2])<=3)?1:0;
+  const x=gqX(n),e=gqEnergi(n,x),ut=d=>+from(pluss(d,1));if(e&&e.v!==null&&gqSnart(e))return[3,e.full];const p=gqPass(n).find(p=>gqPassSen(p));if(p)return[2,ut(p.slutt)];
+  const S=[gqKortet(n)?.slutt,gqEvs(x)[0]?.[2]].filter(d=>d&&until(d)<=3).sort();return S.length?[1,ut(S[0])]:[0,0];
 }
-// Rekkefølgen settes når du kommer inn på siden, så ingenting hopper mens du haker av.
+// Haster to like mye, står det som skjer først, øverst. Haster ingenting, kommer spillene der dailies er gjort, sist. Rekkefølgen settes når du kommer inn på siden, så ingenting hopper mens du haker av.
 function gqOrden(){
-  const N=gqSpill();if(!gqRad.length||N.some(n=>!gqRad.includes(n))){const uke=n=>{let m=0;for(let k=0;k<7;k++)m+=store.days[key(dayAt(k))]?.a[n]||0;return m},T=new Map(N.map(n=>[n,[gqHast(n),uke(n),gqSist(n)]]));
-    gqRad=N.sort((a,b)=>{const p=T.get(a),q=T.get(b);return q[0]-p[0]||q[1]-p[1]||q[2]-p[2]})}
+  const N=gqSpill();if(!gqRad.length||N.some(n=>!gqRad.includes(n))){const uke=n=>{let m=0;for(let k=0;k<7;k++)m+=store.days[key(dayAt(k))]?.a[n]||0;return m},T=new Map(N.map(n=>{const[h,t]=gqHast(n);return[n,[h,h?t:+gqFerdig(n).d,uke(n),gqSist(n)]]}));
+    gqRad=N.sort((a,b)=>{const p=T.get(a),q=T.get(b);return q[0]-p[0]||p[1]-q[1]||q[2]-p[2]||q[3]-p[3]})}
   return gqRad.filter(n=>N.includes(n));
 }
 addEventListener('hashchange',()=>{gqRad=[];gqApen='';if(['#gacha','#next','#oversikt'].includes(location.hash))gqLes()});
@@ -98,18 +101,25 @@ function gqKilde(e){
 }
 function gqHake(n,k,ferdig,under,liten,lest){const t=k==='d'?'Dailies':'Weeklies';return`<button class="${liten?'gqh':'gqH'}" data-do="gqhak" data-id="${k}|${esc(n)}" aria-pressed="${ferdig}" ${liten?`aria-label="${t} in ${esc(vis(n))}" data-tip="${t}\t${ferdig?'Done':under||'Not done'}"`:ferdig&&lest?'data-tip="Read from your recording"':''}><i>${ic('check')}</i>${liten?'':`<span><b>${t}</b><small>${ferdig?'Done':under||'Not done'}</small></span>`}</button>`}
 const gqDagT=I=>I.vet?`Until ${klok(gqNyDag(I.nt))}`:'',gqUkeT=I=>I.uk===null?'':`Until ${fmt(gqNyUke(I.nt,I.uk),{weekday:'long'})}`;
-// Alle radene er like: navnet og en liten linje til venstre, tallet til høyre, og under tallet en strek eller i stedet en knapp.
-const gqLinje=(navn,under,tall,{strek=null,knapp='',c=''}={})=>`<li><div><b class="el">${navn}</b>${under?`<small class="el ${c}">${under}</small>`:''}</div>${knapp&&tall?`<span class="gqkn"><b>${tall}</b>${knapp}</span>`:knapp||`<div><b>${tall}</b>${strek===null?'':`<i class="gqst"><i style="width:${Math.max(0,Math.min(100,strek))}%"></i></i>`}</div>`}</li>`;
+// Alle rutene er like store og har det samme på samme sted: navnet, tallet, en liten linje og en strek. Mangler noe, står ruten der likevel, rolig, og et trykk legger det til.
+const gqLinje=(navn,under,tall,{strek=null,knapp='',c='',x=''}={})=>`<li class="gqt ${x}"><span class="gqtn el">${navn}</span><b>${tall||''}</b>${under?`<small class="${c}">${under}</small>`:''}${knapp}${strek===null||knapp?'':`<i class="gqst"><i style="width:${Math.max(0,Math.min(100,strek))}%"></i></i>`}</li>`;
+const gqTom=(navn,gjor,n,x='')=>`<li class="gqt gqt0 ${x}"><button data-do="${gjor}" data-id="${esc(n)}"><span class="gqtn">${navn}</span><b>${ic('plus')}Add</b></button></li>`;
+// Flere hendelser i samme spill: den som slutter først, vises, og resten ligger bak et trykk.
+let gqFlere='';
 // Tid og penger for spillene, i én runde over dagene.
 function gqSum(fra){const iDag=key(Date.now()),T=new Map,B=new Map;for(const k in store.days)if(k<=iDag&&k.startsWith(fra))for(const n in store.days[k].a)T.set(likt(n),(T.get(likt(n))||0)+store.days[k].a[n]);for(const q of pzAlt())if(q.t!=='abo'&&q.d.startsWith(fra)){const b=B.get(likt(q.n))||[0,0];b[0]+=q.b;if(q.d>=pzDag1())b[1]+=q.b;B.set(likt(q.n),b)}return n=>({t:T.get(likt(n))||0,b:B.get(likt(n))?.[0]||0,m:B.get(likt(n))?.[1]||0})}
 // Når det som er lest, slutter å gjelde: når runden er ferdig, eller to uker etter lesingen når slutten ikke er kjent.
 const gqLestSlutt=l=>l.kl+(l.igjenMin>0?l.igjenMin*6e4:14*GQDAG);
+// Viste ikke bildet hvor lenge runden varer, slutter den når den neste begynner. Datoene fra spillets egne nyheter ligger i statvideo.js.
+const gqRundeL=(n,f,l)=>l.igjenMin>0||typeof gqRundeSlutt!=='function'?gqLestSlutt(l):Math.min(gqLestSlutt(l),gqRundeSlutt(n,f,l.kl));
 // Siste dag i et pass. Slutter det før kl. 06, er kvelden før den siste.
 const gqPassDag=l=>key(gqLestSlutt(l)-216e5);
 // Et pass som ble lagt inn med datoen det slutter om natten, får rett siste dag. Bare én gang, så en dato du retter selv, står.
 function gqPassRett(){
   for(const n in gqLest){
     const l=gqLest[n].pass;if(!l?.sikker||!(l.igjenMin>0))continue;
+    // Er nivået lavere og sluttdagen mer enn en uke senere, har et nytt pass begynt, og det gamle er over.
+    for(const p of passer())if(gsSamme(p.n,n)&&until(p.slutt)>=0&&l.kl>p.L.at(-1)[0]&&l.v<p.L.at(-1)[1]&&gqPassDag(l)>pluss(p.slutt,7)){p.slutt=pluss(key(l.kl),-1);p.rettet=true;dirty=true}
     const d=key(gqLestSlutt(l)),ny=gqPassDag(l);if(d===ny)continue;
     for(const p of passer())if(gsSamme(p.n,n)&&p.slutt===d&&!p.rettet){p.slutt=ny;p.rettet=true;dirty=true}
   }
@@ -118,29 +128,32 @@ function gqPassRett(){
 const gqPassNavn=p=>`<button class="gql gqpn" data-do="pvis" data-id="${p.id}" aria-expanded="${pvalgt===p.id}">Battle pass${ic('chevron-down')}</button>`;
 function gqPassFerdig(n){
   const p=passer().filter(p=>gsSamme(p.n,n)).sort((a,b)=>b.slutt.localeCompare(a.slutt))[0];if(!p)return'';
-  return gqLinje(gqPassNavn(p),`Ended ${fmt(from(p.slutt),SH)}`,'',{knapp:`<button class="bt" data-do="pneste" data-id="${p.id}">Add the next one</button>`})+(pvalgt===p.id?`<li class="gqpd"><p class="m">You got to level ${nf(passTall(p).naa)} of ${nf(p.max)}</p><div class="ctl"><button class="bt" data-do="pslett" data-id="${p.id}">Remove this pass</button></div></li>`:'');
+  return gqLinje(gqPassNavn(p),'',`Ended ${fmt(from(p.slutt),SH)}`,{knapp:`<button class="bt" data-do="pneste" data-id="${p.id}">Add the next one</button>`})+(pvalgt===p.id?`<li class="gqpd"><p class="m">You got to level ${nf(passTall(p).naa)} of ${nf(p.max)}</p><div class="ctl"><button class="bt" data-do="pslett" data-id="${p.id}">Remove this pass</button></div></li>`:'');
 }
 // Det du ellers kan legge til for spillet, bak «…» på bildet.
-const gqMeny=n=>{const k=document.querySelector(`[data-do=gqmeny][data-id="${CSS.escape(n)}"]`).getBoundingClientRect();meny([['calendar-days','Add event',()=>gqEvent('|'+n)],['ticket','Add battle pass',()=>GQDO.gqnypass(n)],['coins','Add purchase',()=>pzKjopI(n)],['clock','When it resets',()=>gqTider(n)]],k.right-190,k.bottom+6)};
+const gqMeny=n=>{const k=document.querySelector(`[data-do=gqmeny][data-id="${CSS.escape(n)}"]`).getBoundingClientRect();meny([['calendar-days','Add event',()=>gqEvent('|'+n)],['ticket','Add battle pass',()=>GQDO.gqnypass(n)],...(gqKortet(n)?[]:[['calendar','Add monthly card',()=>GQDO.gqkjop(n)]]),['coins','Add purchase',()=>pzKjopI(n)],['clock','When it resets',()=>gqTider(n)]],k.right-190,k.bottom+6)};
 function gqKort(n,M=gqSum(key(Date.now()).slice(0,7)),bred=false){
   const x=gqX(n),I=gqValg(n,x),e=gqEnergi(n,x,I),F=gqFerdig(n,x,I),p=gqPass(n),k=gqKortet(n),y=medNavn(n),idag=iDag('a:'+n),l=gqLestI(n)||{},lp=l.pass,ld=l.daglig?.tak>0&&gqDag(I.nt,l.daglig.kl)===gqDag(I.nt)?l.daglig:null,m=M(n);VIST.set(y.id,y);
-  const mangler=(t,gj)=>gqLinje(t,'','',{knapp:`<button class="bt" data-do="${gj}" data-id="${esc(n)}" aria-label="Add ${t.toLowerCase()}">Add</button>`}),igjen=u=>u?`${fl(u,'day')} left`:'Ends today';
-  const pass=p.map(p=>{const t=passTall(p),u=until(p.slutt),ny=lp&&lp.sikker&&p===gqPass(n)[0]&&lp.v>t.naa&&lp.v<=p.max&&lp.kl>p.L.at(-1)[0],sen=!t.klarer&&(t.fart!==null||!u);
-    return gqLinje(gqPassNavn(p),ny?`Your recording says level ${nf(lp.v)}`:igjen(u)+(sen?`, ${t.tekst.replace('You need ','').replace(' today','').replace(/ levels?(?= a day)/,'')}`:''),`${nf(t.naa)} of ${nf(p.max)}`,{strek:t.naa/p.max*100,c:sen&&!ny?'us':'',knapp:ny?`<button class="bt" data-do="gqniva" data-id="${p.id}|${lp.v}">Use it</button>`:''})+(pvalgt===p.id?`<li class="gqpd">${passDetalj(p,t,true)}</li>`:'')}).join('')||(lp&&lp.sikker&&lp.max>0&&gqLestSlutt(lp)>=Date.now()?gqLinje(`<button class="gql" data-do="gqnypass" data-id="${esc(n)}">Battle pass</button>`,lp.igjenMin>0?igjen(Math.max(0,until(gqPassDag(lp)))):`Read ${gqNaar(lp.kl)}`,`${nf(lp.v)} of ${nf(lp.max)}`,{strek:lp.v/lp.max*100}):gqPassFerdig(n)||mangler('Battle pass','gqnypass'));
+  const igjen=u=>u?`${fl(u,'day')} left`:'Ends today';
+  const P=p.map(p=>{const t=passTall(p),u=until(p.slutt),ny=lp&&lp.sikker&&p===gqPass(n)[0]&&lp.v>t.naa&&lp.v<=p.max&&lp.kl>p.L.at(-1)[0],sen=gqPassSen(p,t);
+    return gqLinje(gqPassNavn(p),ny?'':sen?`<span tabindex="0" data-tip="${esc(t.tekst)}">${igjen(u)}</span>`:igjen(u),`${nf(t.naa)} of ${nf(p.max)}`,{strek:t.naa/p.max*100,c:sen&&!ny?'us':'',knapp:ny?`<button class="bt" data-do="gqniva" data-id="${p.id}|${lp.v}">Use level ${nf(lp.v)}</button>`:''})+(pvalgt===p.id?`<li class="gqpd">${passDetalj(p,t,true)}</li>`:'')}),/* To pass i samme spill: det som slutter først, vises, og det andre ligger med hendelsene. */pass=P[0]||(lp&&lp.sikker&&lp.max>0&&gqLestSlutt(lp)>=Date.now()?gqLinje(`<button class="gql" data-do="gqnypass" data-id="${esc(n)}">Battle pass</button>`,lp.igjenMin>0?igjen(Math.max(0,until(gqPassDag(lp)))):`Read ${gqNaar(lp.kl)}`,`${nf(lp.v)} of ${nf(lp.max)}`,{strek:lp.v/lp.max*100}):gqPassFerdig(n)||gqTom('Battle pass','gqnypass',n));
   // Dagene som er lest fra spillet, gjelder foran dem som er regnet ut fra kjøpet, om de er lest etter det.
-  const lk=l.kort&&(!k||key(l.kort.kl)>k.x.d||k.x.k==='opptak'&&key(l.kort.kl)===k.x.d)?key(+from(gqStart(I.nt,l.kort.kl))+l.kort.v*GQDAG+GQDAG/2):'',ks=lk&&until(lk)>=0?lk:k?.slutt,u=ks&&until(ks),kort=ks?gqLinje(esc(k?.x.p||'Monthly card'),`Runs out ${fmt(from(ks),SH)}`,u?`${fl(u,'day')} left`:'Last day',{strek:(u+1)/30*100,knapp:k&&u<=3?`<button class="bt" data-do="pzigjen" data-id="${k.x.id}">Bought again</button>`:''}):mangler('Monthly card','gqkjop');
+  const lk=l.kort&&(!k||key(l.kort.kl)>k.x.d||k.x.k==='opptak'&&key(l.kort.kl)===k.x.d)?key(+from(gqStart(I.nt,l.kort.kl))+l.kort.v*GQDAG+GQDAG/2):'',ks=lk&&until(lk)>=0?lk:k?.slutt,u=ks&&until(ks),snart=k&&u<=3,kr=u?`${fl(u,'day')} left`:'Last day',/* Knappen tar plassen til den lille linjen og streken. */kort=ks?gqLinje(`<span tabindex="0" data-tip="${esc(k?.x.p||'Monthly card')}">${esc(k?.x.p||'Monthly card')}</span>`,snart?'':`Runs out ${fmt(from(ks),SH)}`,kr,{strek:(u+1)/30*100,knapp:snart?`<button class="bt" data-do="pzigjen" data-id="${k.x.id}">Bought again</button>`:''}):gqTom('Monthly card','gqkjop',n);
   // Stjernene i utfordringene samles i én rad, så lenge runden de ble lest i, kan vare.
-  const R=[['hall','Forgotten Hall'],['fiksjon','Pure Fiction'],['skygge','Apocalyptic Shadow']].filter(([k])=>l[k]?.tak>0&&gqLestSlutt(l[k])>=Date.now()),stj=R.length?gqLinje(`<span tabindex="0" data-tip="${R.map(([k,t])=>`${t}: ${nf(l[k].v)} of ${nf(l[k].tak)}`).join(', ')}">${R.length>1?'Challenge stars':R[0][1]}</span>`,R.length>1?`From ${R.length} challenges`:'Stars',`${nf(add(R.map(([k])=>l[k].v)))} of ${nf(add(R.map(([k])=>l[k].tak)))}`,{strek:add(R.map(([k])=>l[k].v))/add(R.map(([k])=>l[k].tak))*100}):'';
-  const fy=e?null:gqFylt(n,x,I),energi=!e?fy?`<div class="gqe gqe0"><div><b>${fy.T}</b><span class="m el">${esc(fy.s)}</span></div></div>`:'':e.v===null?`<div class="gqe gqe0"><div><b>${esc(e.navn)}</b></div><button class="bt" data-do="gqsett" data-id="${esc(n)}">Add</button></div>`
+  const R=[['hall','Forgotten Hall'],['fiksjon','Pure Fiction'],['skygge','Apocalyptic Shadow']].filter(([k])=>l[k]?.tak>0&&gqRundeL(n,k,l[k])>=Date.now()),stj=R.length?gqLinje(`<span tabindex="0" data-tip="${R.map(([k,t])=>`${t}: ${nf(l[k].v)} of ${nf(l[k].tak)}`).join(', ')}">${R.length>1?'Challenge stars':R[0][1]}</span>`,R.length>1?`From ${R.length} challenges`:'Stars',`${nf(add(R.map(([k])=>l[k].v)))} of ${nf(add(R.map(([k])=>l[k].tak)))}`,{x:'lav'}):'';
+  // Energien har alltid ringen til venstre, teksten i midten og knappen til høyre. Uten tall er ringen tom.
+  const fy=e?null:gqFylt(n,x,I),tomR=i=>`<div class="gqr gqr0"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/></svg>${ic(i)}</div>`,energi=!e&&fy?`<div class="gqe">${tomR('clock')}<div><b>${fy.T}</b><span class="m">${esc(fy.s)}</span></div></div>`:!e||e.v===null?`<div class="gqe">${tomR('zap')}<div><b>${esc(e?.navn||'Energy')}</b></div><div class="gqup"><button class="bt" data-do="${e?'gqsett':'gqtider'}" data-id="${esc(n)}">Add</button></div></div>`
     :`<div class="gqe">${gqRing(e)}<div><b ${e.naa>=e.tak||e.gammel?'':`tabindex="0" data-tip="In ${e.ca?'about ':''}${gqOm(e.full-Date.now())}"`}>${gqFullT(e)}</b><span class="m el">${esc(e.navn)}</span>${e.res?`<span class="m">${nf(e.res)} in reserve</span>`:''}</div><div class="gqup"><button class="bt" data-do="${e.tvil?'gqsjekk':'gqsett'}" data-id="${esc(n)}">${e.tvil?'Check':'Update'}</button>${gqKilde(e)}</div></div>`;
+  const E=[...gqEvs(x).map(v=>()=>gqLinje(`<button class="gql" data-do="gqev" data-id="${v[0]}|${esc(n)}" data-tip="${esc(v[1])}">${esc(v[1])}</button>`,`Ends ${fmt(from(v[2]),SH)}`,until(v[2])?`${fl(until(v[2]),'day')} left`:'Last day',{x:'lav'})),...(stj?[()=>stj]:[]),...P.slice(1).map(t=>()=>t)],åpne=gqFlere===n;
+  const rest=E.slice(1),flere=rest.length?`<button class="gqfl" data-do="gqflere" data-id="${esc(n)}" aria-expanded="${åpne}" aria-label="${åpne?'Show fewer':`${nf(rest.length)} more`} in ${esc(vis(n))}">${åpne?'':`+${nf(rest.length)}`}${ic('chevron-down')}</button>`:'',hend=E.length?E[0]().replace('</li>',flere+'</li>'):gqTom('Event','gqnyev',n,'lav');
   return`<article class="gqk ${bred?'bred':''}" style="--t:${spillTone(y)}"><header>${spillPynt(y)}<div>${spillIko(y)}<div><h2 class="el">${tilSpill(sideFor(y),esc(visX(y)))}</h2><span>${playing()?.n===n?'Playing now':idag>=1?`Played ${dur(idag)} today`:'Not played today'}</span></div></div><button class="gqmn" data-do="gqmeny" data-id="${esc(n)}" aria-haspopup="menu" aria-label="More for ${esc(vis(n))}">${ic('ellipsis')}</button></header>
   <div class="gqm">${energi}<div class="gqd">${gqHake(n,'d',F.d,[ld?`${nf(ld.v)} of ${nf(ld.tak)}`:'',gqDagT(I)].filter(Boolean).join(', ').replace(', U',', u'),false,x.d!==gqDag(I.nt))}${I.uk===null?'':gqHake(n,'u',F.u,gqUkeT(I),false,x.u!==gqUke(I.nt,I.uk))}</div></div>
-  <ul class="gqi">${pass}${kort}${stj}${gqEvs(x).map(v=>gqLinje(`<button class="gql el" data-do="gqev" data-id="${v[0]}|${esc(n)}">${esc(v[1])}</button>`,`Ends ${fmt(from(v[2]),SH)}`,until(v[2])?`${fl(until(v[2]),'day')} left`:'Last day')).join('')}${gqLinje(fmt(Date.now(),{month:'long'}),`${m.t>=1?dur(m.t):'0 min'} played`,pzKr(m.b))}</ul></article>`;
+  <ul class="gqi">${pass}${kort}${hend}${gqLinje(fmt(Date.now(),{month:'long'}),`${m.t>=1?dur(m.t):'0 min'} played`,pzKr(m.b),{x:'lav'})}${åpne?rest.map(f=>f()).join(''):''}</ul></article>`;
 }
 /* ---------- Raden, for alle spillene som ikke får plass øverst ---------- */
 function gqRadH(n,M){
   const x=gqX(n),I=gqValg(n,x),e=gqEnergi(n,x,I),F=gqFerdig(n,x,I),fy=e?null:gqFylt(n,x,I),p=gqPass(n)[0],t=p&&passTall(p),b=M(n).b,å=gqApen===n;
-  return`<li><div class="gqR"><button class="gqn" data-do="gqapne" data-id="${esc(n)}" aria-expanded="${å}">${ico(n)}<b class="el">${esc(vis(n))}</b></button>${e&&e.v!==null?`<button class="gqre" data-do="${e.tvil?'gqsjekk':'gqsett'}" data-id="${esc(n)}" aria-label="${e.tvil?'Check':'Update'} ${esc(e.navn)} in ${esc(vis(n))}, ${nf(e.naa)} of ${nf(e.tak)}, ${gqFullT(e)}">${gqRing(e,'liten')}<span class="${e.full-Date.now()<144e5?'us':''}">${gqFullT(e)}</span></button>`:`<div class="gqre">${fy?`<span class="el">${fy.T}</span>`:''}</div>`}${gqHake(n,'d',F.d,gqDagT(I),true)}${I.uk===null?'<span></span>':gqHake(n,'u',F.u,gqUkeT(I),true)}<span class="gqp ${t&&!t.klarer?'us':''}">${p?`Level ${nf(t.naa)}, ${until(p.slutt)?fl(until(p.slutt),'day')+' left':'ends today'}`:''}</span><span class="gqb">${b?pzKr(b):''}</span><button class="gqv" data-do="gqapne" data-id="${esc(n)}" tabindex="-1" aria-hidden="true">${ic('chevron-down')}</button></div>${å?gqKort(n,M,true):''}</li>`;
+  return`<li><div class="gqR"><button class="gqn" data-do="gqapne" data-id="${esc(n)}" aria-expanded="${å}">${ico(n)}<b class="el">${esc(vis(n))}</b></button>${e&&e.v!==null?`<button class="gqre" data-do="${e.tvil?'gqsjekk':'gqsett'}" data-id="${esc(n)}" aria-label="${e.tvil?'Check':'Update'} ${esc(e.navn)} in ${esc(vis(n))}, ${nf(e.naa)} of ${nf(e.tak)}, ${gqFullT(e)}">${gqRing(e,'liten')}<span class="${gqSnart(e)?'us':''}">${gqFullT(e)}</span></button>`:`<div class="gqre">${fy?`<span class="el">${fy.T}</span>`:''}</div>`}${gqHake(n,'d',F.d,gqDagT(I),true)}${I.uk===null?'<span></span>':gqHake(n,'u',F.u,gqUkeT(I),true)}<span class="gqp ${t&&gqPassSen(p,t)?'us':''}">${p?`Level ${nf(t.naa)}, ${until(p.slutt)?fl(until(p.slutt),'day')+' left':'ends today'}`:''}</span><span class="gqb">${b?pzKr(b):''}</span><button class="gqv" data-do="gqapne" data-id="${esc(n)}" tabindex="-1" aria-hidden="true">${ic('chevron-down')}</button></div>${å?gqKort(n,M,true):''}</li>`;
 }
 /* ---------- Siden ---------- */
 function gachaside(){
@@ -213,7 +226,7 @@ function gqFold(sel,nk,gjor,rest){
     const A=glSpill(e,[{height:f+'px',clipPath},{height:h+'px',clipPath}],{duration:280,easing:GLSTOR,fill:'forwards'});A.finished.catch(()=>{}).then(()=>{for(const b of B)b.remove();A.cancel()});
   }
 }
-const GQDO={gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
+const GQDO={gqnyev:n=>gqEvent('|'+n),gqflere:n=>{gqFlere=gqFlere===n?'':n;draw()},gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
   gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLestI(n)?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqmeny:gqMeny,
   gqniva:id=>{const[i,v]=id.split('|'),p=passer().find(p=>p.id===i);if(!p||venterPåFil())return;passSettNiva(p,+v)}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */

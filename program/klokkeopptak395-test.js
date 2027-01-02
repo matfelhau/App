@@ -19,7 +19,7 @@ function dager(dag,forrige){
   const J=require('./src/sidejobb')({SD,path,ROT:'test',opptak:opptaksliste,iro:f=>f(),les:()=>null,logg:t=>{throw Error(t)},
     fs:{readdirSync:()=>['test395.json'],readFileSync:()=>JSON.stringify({...x,v:1,e:[e]})}});
   a.deepEqual(J.funn().map(y=>y.kl),[t+1e3]);a.deepEqual(J.daglig(x.id).map(y=>y.t),[2]);
-  const C=require('./src/kontroll')({O,SD,opptak:opptaksliste,funn:()=>[],sider:J.ett,kamper:()=>[],feilet:()=>false,ugjort:()=>false});
+  const C=require('./src/kontroll')({fs:{promises:{}},path,ROT:'test',O,SD,opptak:opptaksliste,funn:()=>[],sider:J.ett,kamper:()=>[],feilet:()=>false,ugjort:()=>false});
   a.deepEqual(C.liste().map(y=>[y.s,y.K[0].til]),[[t-3e3,4]]);
 }
 async function bilder(){

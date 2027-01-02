@@ -52,6 +52,6 @@ function typBredde(){
   if(typB[0]!==nok){const c=document.createElement('canvas').getContext('2d');c.font='500 12.5px Geist,sans-serif';typB=[nok,Math.min(180,Math.ceil(Math.max(...T.map(t=>c.measureText(t).width)))+46)]}return typB[1];
 }
 const typ=n=>{const c=catOf(n);return`<select class="st ${hueC(c)}" style="width:${typBredde()}px" data-app="${esc(n)}" aria-label="Type for ${esc(vis(n))}"><button><selectedcontent></selectedcontent></button>${[...alleTyper(),HIDE].map(x=>`<option class="${hueC(x)}" value="${esc(x)}" ${x===c?'selected':''}>${esc(visT(x))}</option>`).join('')}<option value="+">New type…</option></select>`};
-// Krysset øverst til høyre, som i Windows. Det ligger sist, så teksten får fokus først.
-const kryss='<button class="lx" data-do="close" aria-label="Close">✕</button>',box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0" autofocus>${h}</div>${kryss}</div>`;if(!$('dlg').open)$('dlg').showModal()};
+// Krysset øverst til høyre, som i Windows. Det ligger sist, så teksten får fokus først. Vinduer uten får det i toppen.js.
+const kryss='<button type="button" class="lx" data-do="close" aria-label="Close">✕</button>',box=(t,h)=>{$('dlg').innerHTML=`<div class="f"><h2>${t}</h2><div class="sc" tabindex="0" autofocus>${h}</div>${kryss}</div>`;if(!$('dlg').open)$('dlg').showModal()};
 

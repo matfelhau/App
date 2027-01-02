@@ -48,7 +48,7 @@ function haRekorder(){
   const ok=haSpill,K=Object.keys(store.days).filter(k=>until(k)<=0).sort(),først=K.find(k=>Object.values(store.days[k].a).some(m=>m>=1));if(!først)return[];const grense=pluss(først,30),S=gameSess(),sp=k=>Object.entries(store.days[k]?.a||{}).filter(([n,m])=>m>=1&&ok(n)),R=[];
   // P er [dag, verdi, tekst under], eldst først.
   const reg=(id,navn,i,farge,P,vis,ekstra)=>{let b=null;const H=[];for(const p of P){if(b&&p[1]<=b[1])continue;if(!b&&!(p[1]>0))continue;if(b&&p[0]>grense)H.push({k:p[0],v:p[1],t:p[2],slo:b[1]});b=p}if(b)R.push({id,navn,i,farge,v:b[1],t:b[2],H,vis,slo:H.at(-1)?.slo,ekstra})};
-  const dag=k=>pspenn(k,k),uk=u=>pspenn(u,pluss(u,6)),okter=[...S].sort((a,b)=>a.s-b.s),D=K.map(k=>[k,add(sp(k).map(x=>x[1])),fmt(from(k),{weekday:'long',day:'numeric',month:'long'})]),U=new Map;for(const k of K){const u=mandag(from(k)),q=U.get(u)||U.set(u,{m:0,G:new Set}).get(u);for(const[n,m]of sp(k)){q.m+=m;q.G.add(n)}}
+  const dag=k=>pspenn(k,k),lang=k=>fmt(from(k),{weekday:'long',day:'numeric',month:'long',...medAar(from(k))}),uk=u=>pspenn(u,pluss(u,6)),okter=[...S].sort((a,b)=>a.s-b.s),D=K.map(k=>[k,add(sp(k).map(x=>x[1])),lang(k)]),U=new Map;for(const k of K){const u=mandag(from(k)),q=U.get(u)||U.set(u,{m:0,G:new Set}).get(u);for(const[n,m]of sp(k)){q.m+=m;q.G.add(n)}}
   const A=new Map;for(const s of okter)if(s.m>=1)A.set(key(s.s),(A.get(key(s.s))||0)+1);
   reg('okt','Longest session','timer','ro',okter.map(s=>[key(s.s),s.m,`${vis(s.n)}, ${dag(key(s.s))}`]),dur,'Open the session');
   reg('dag','Longest day','calendar','li',D,dur);
@@ -57,7 +57,7 @@ function haRekorder(){
   const P=[];let r=0,a='';for(let i=-until(først);i>=0;i--){const k=key(dayAt(i));if(sp(k).length){if(!r)a=k;r++;P.push([k,r,pspenn(a,k),a])}else if(!pausedag(i)&&i)r=0}
   // En rekke som vokser, er én rekord og ikke én for hver dag.
   {const T=new Map;for(const p of P)T.set(p[3],p);reg('rekke','Most days in a row','flame','or',[...T.values()].map(p=>[p[0],p[1],p[2]]),v=>fl(v,'day'))}
-  reg('antall','Most sessions in a day','history','bl',[...A].map(([k,n])=>[k,n,fmt(from(k),{weekday:'long',day:'numeric',month:'long'})]),v=>nf(v));
+  reg('antall','Most sessions in a day','history','bl',[...A].map(([k,n])=>[k,n,lang(k)]),v=>nf(v));
   reg('spill','Most games in a week','gamepad-2','tu',[...U].map(([u,q])=>[u,q.G.size,uk(u)]),v=>nf(v));
   haRMin={id,d:store.days,R};return R;
 }
@@ -67,9 +67,9 @@ function haRekDel(){
 }
 const haPeriode=()=>haAarene().map(y=>`<button data-do="haaar" data-id="${y}" aria-pressed="${haAar===y}" class="psi">All of ${y}</button>`).join('');
 const baKan=()=>BIB.length>0||demo;
-const HADO={haaar:y=>{haAar=y;haV=null;haRek='';perApen='';draw();$('main').scrollTo(0,0)},haut:()=>{haAar='';haV=null;draw()},
+const HADO={haaar:y=>{if(!haAar)perSteg();haAar=y;haV=null;haRek='';perApen='';draw();$('main').scrollTo(0,0)},haut:()=>{haAar='';haV=null;draw()},
   havelg:x=>{const i=x.indexOf('|'),s=x.slice(0,i),v=x.slice(i+1);if(haV?.[s]===v)haUt(s);else{const n={...haV};delete n[s];haV={...n,[s]:v}}const f=document.activeElement?.dataset?.id;draw();document.querySelector('.hai')?.scrollIntoView({block:'center'});if(f)[...document.querySelectorAll('[data-do=havelg]')].find(b=>b.dataset.id===f)?.focus({preventScroll:true})},hanull:()=>{haV=null;draw()},haut1:s=>{haUt(s);draw();document.querySelector('.hac,.hab>button:enabled')?.focus({preventScroll:true})},haalle:()=>{haAlle=!haAlle;draw()},harekv:k=>{haRek=haRek===k?'':k;draw()},
   haokter:()=>{const v=haV;mnd=v.mnd||'';oktV=v.mnd?'mnd':'';if(!v.mnd)ukeBare('');valgteS=v.spill!==undefined?[v.spill]:[];delV=v.time!==undefined?`${+v.time*60}-${(+v.time+1)*60}`:'';apen='';oktMrk='';shown=30;location.hash='okter'},
   habilder:()=>{bform='aar';sfane='bib';tsHusk('bibform','aar');draw();$('main').scrollTo(0,0)},
-  harekorder:()=>{const y=haAarene()[0];if(!y)return;haAar=y;haV=null;draw();$('harek')?.scrollIntoView({block:'start'})}};
+  harekorder:()=>{const y=haAarene()[0];if(!y)return;if(!haAar)perSteg();haAar=y;haV=null;draw();$('harek')?.scrollIntoView({block:'start'})}};
 addEventListener('hashchange',()=>{if(location.hash!=='#spill'){haAar='';haV=null}});
