@@ -1,7 +1,7 @@
 /* Talekommandoer: mikrofonen i søkefeltet og Ctrl + M (Mathias valgte A 30.12.2026). Pillen nederst viser det MAYA hørte og det den gjorde. Settes inn etter tale.js av build.py.
    Listen med kommandoer er fast. Sletting spør alltid, ingenting sendes til noen, og MAYA lytter aldri mens et spill er åpent. Lyden går til program/src/tale.js og ingen andre steder. */
 // TLK={t: tilstanden, …}. t er aapner, lytt, tenk, hort (det som ble sagt), ferdig, uklar, spor, feil, spill eller hent.
-let TLK=null,tlkT=0,tlkHjelp=false;const TLKMAKS=12e3,TLKSTILLE=750,TLKAAPEN=1e4,tlkKan=()=>!!own&&!demo;
+let TLK=null,tlkT=0,tlkHjelp=false;const TLKMAKS=15e3,TLKSTILLE=750,TLKPAUSE=2500,TLKAAPEN=1e4,tlkKan=()=>!!own&&!demo;
 /* ---------- Å kjenne igjen det som blir sagt ---------- */
 // Lydlikt: store bokstaver, aksenter, tegn og doble bokstaver teller ikke, og det som høres likt ut, skrives likt.
 const tlkOrd=s=>String(s||'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'e').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),
@@ -34,7 +34,7 @@ function tlkKlippOrd(T){
     const siste=W.findLastIndex(w=>['siste','sist','last','latest','nyeste','newest'].some(x=>tlkLik(x,w)>=.75)),best=k==='klippet'||W.some(w=>/^(?:det|den|the|this|dette)$/.test(w)),R=W.filter((w,i)=>i!==siste&&!/^(?:det|den|the|this|dette|mitt|min|my|me|meg)$/.test(w));if(siste<0&&!best)continue;
     for(const[n,L]of Object.entries(TLKKLIPP))for(const f of L){const F=f.split(' ');if(F.length!==R.length||n==='vis'&&siste<0)continue;if(!F.every((x,i)=>tlkSamme(x,R[i])))continue;const v=1;if(v>V[0]){if(V[1]!==n)to=V;V=[v,n,siste>=0]}else if(n!==V[1]&&v>to[0])to=[v,n,siste>=0]}
   }
-  if(!V[0])return null;const lag=([,n,siste])=>({b:{slett:'Delete',behold:'Keep',vis:'Open'}[n]+(siste?' the last clip':' the clip'),gjor:()=>TLKGJOR[n](!siste)}),a=lag(V);return to[0]>V[0]-.05?{velg:[a,lag(to)]}:{gjor:a.gjor,b0:a.b};
+  if(!V[0])return null;const lag=([,n,siste])=>({b:{slett:'Delete',behold:'Keep',vis:'Open'}[n]+(siste?' the last clip':' the clip'),gjor:()=>TLKGJOR[n](!siste)}),a=lag(V);return to[0]>V[0]-.05?{velg:[a,lag(to)]}:{gjor:a.gjor,b0:a.b,hel:true};
 }
 /* ---------- Det som kan velges ---------- */
 // Hver av dem er {b: det pillen spør om, n: navnene, gjor}. Skjulte spill er aldri med.
@@ -60,7 +60,7 @@ const TLKLISTEFOR=new RegExp(`^(?:the |min |my )?${TLKLISTEORD}(?: mi| min| call
 function tlkTolk(no,en){
   const R=[no,en].map(tlkOrd).filter(Boolean),T=R.map(tlkForan);if(!T.length)return null;const nei=R.some(t=>TLKNEI.test(t)),fast=nei?'':tlkFast(T);
   const rest=(re)=>T.filter(t=>re.test(t+' ')).map(t=>(t+' ').replace(re,'').trim()),S=[...new Set(rest(TLKSPILL).flatMap(t=>[tlkUten('x '+t).slice(2),t]))].filter(Boolean),A=rest(TLKAAPNE).map(t=>t.replace(TLKFYLL,'').trim()).filter(Boolean);let U=[],hva=null;
-  if(fast)return{gjor:TLKGJOR[fast]};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
+  if(fast)return{gjor:TLKGJOR[fast],hel:fast!=='videre'};const kl=nei?null:tlkKlippOrd(T);if(kl)return kl;
   // «Stopp» alene kan være musikken, og «åpne spillelista» kan være å spille den. Da spør MAYA.
   if(!nei&&tlkSpiller()&&T.some(t=>/^stopp?$/.test(tlkUten(t))))return{velg:[{b:'Pause the music',gjor:TLKGJOR.pause}],svak:true};
   const lq=A.map(t=>t.match(TLKLISTEFOR)).filter(Boolean).map(m=>m.input.slice(m[0].length));if(!nei&&!S.length&&lq.some(Boolean)){const L=tlkMusikk().filter(x=>x.slag==='liste'),U=tlkFinn(L,lq).filter(x=>x[0]>=.56);return U.length?{velg:U.slice(0,2).map(x=>x[1]),svak:true}:tlkHvaSpilles('liste',lq.filter(Boolean),L,[],[no,en])}
@@ -69,7 +69,7 @@ function tlkTolk(no,en){
   // Noen ganger skrives alt i ett ord, som «Åpnestats». Da sammenlignes hele setningen også, men bare når den begynner med å åpne: «can’t open» og «ikk åpne» er ikke det.
   if(!U.length||A.length){const s=tlkSteder(),B=tlkFinn(s,A),H=new Map(B.map(([v,x])=>[x.id,[v,x]]));if(!S.length)for(const[v,x]of tlkFinn(s.map(x=>({...x,n:x.n.flatMap(n=>['apne '+n,'open '+n])})),T.filter(t=>/^h?(?:a|o)pe?n/.test(t)&&!TLKAAPNE.test(t+' '))))if(v>=.78&&v>(H.get(x.id)?.[0]||0))H.set(x.id,[v,x]);U=[...U,...H.values()].sort((a,b)=>b[0]-a[0])}
   if(nei)return null;const best=U[0]?.[0]||0;
-  if(best>=.72){const nær=U.filter(x=>best-x[0]<.06&&x[0]<1||x[0]===best);return nær.length>1?{velg:nær.slice(0,2).map(x=>x[1])}:{gjor:U[0][1].gjor,b0:U[0][1].b}}
+  if(best>=.72){const nær=U.filter(x=>best-x[0]<.06&&x[0]<1||x[0]===best);return nær.length>1?{velg:nær.slice(0,2).map(x=>x[1])}:{gjor:U[0][1].gjor,b0:U[0][1].b,hel:!S.length&&best>=.9}}
   // «Spill Valheim» og «åpne Genshin»: er det en snarvei som heter det eller begynner slik, spør MAYA om den skal åpnes.
   if(!hva?.[0]&&best<.72){const q=[...S,...A].map(tlkLyd).filter(x=>x.length>3),N=tlkPrg().map(l=>{const a=tlkLyd(l.n);return[Math.max(0,...q.map(b=>Math.max(tlkLik(a,b),a.length>b.length?tlkLik(a.slice(0,b.length),b):0))),{id:'s'+l.n,b:'Open '+l.n,gjor:()=>tlkProgram(l)}]}).filter(x=>x[0]>=.82).sort((a,b)=>b[0]-a[0]).slice(0,2);if(N.length)return{velg:N.map(x=>x[1]),svak:true}}
   if(best>=.56)return{velg:U.slice(0,2).map(x=>x[1]),svak:true};
@@ -151,35 +151,46 @@ async function tlkMik(){
   if(s==='spill')return tlkSpillNaa();if(s==='mangler'){TLK=null;await taStatus();return tlkTil('hent')}if(s!=='ok')return tlkFeil('Listening didn’t start','Try again in a moment');
   try{const strom=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(TLK!==T){strom.getTracks().forEach(t=>t.stop());return}
     T.strom=strom;const B=[];T.rec=new MediaRecorder(strom);T.rec.ondataavailable=e=>B.push(e.data);T.lyd=new Promise(r=>T.rec.onstop=()=>r(new Blob(B)));strom.getTracks()[0].onended=()=>{if(TLK===T){tlkAv();tlkFeil('The microphone was disconnected','Connect it, and try again')}};
-    T.kt=new AudioContext;T.an=T.kt.createAnalyser();T.an.fftSize=1024;T.kt.createMediaStreamSource(strom).connect(T.an);T.rec.start(250);T.t='lytt';T.t0=T.sist=performance.now();T.H=[];T.snakk=0;tlkTegn();tlkNivaa(T)}
+    T.kt=new AudioContext;T.an=T.kt.createAnalyser();T.an.fftSize=1024;T.kt.createMediaStreamSource(strom).connect(T.an);T.rec.start(250);T.t='lytt';T.t0=T.sist=performance.now();T.H=[];T.snakk=0;T.biter=B;tlkTegn();tlkNivaa(T)}
   catch(e){if(TLK!==T)return tlkSlipp(T);tlkAv();e?.name==='NotAllowedError'?tlkFeil('Windows blocks the microphone','Turn it on in Windows Settings, Privacy, Microphone'):e?.name==='NotFoundError'?tlkFeil('No microphone found','Connect one, and try again'):tlkFeil('The microphone didn’t start','Another program may be using it. Close it, and try again')}
 }
 const tlkSpillNaa=()=>{tlkTil('spill');tlkLukkOm(6e3)};
-// MAYA hører selv når du er ferdig: trekvart sekund stille etter at du har sagt noe.
+// MAYA hører selv når du er ferdig. Etter trekvart sekund stille skrives det du har sagt hittil, mens den fortsatt lytter. Er det en hel kommando, som «åpne Music», gjøres den med en gang.
+// Ellers er det kanskje en tenkepause, som i «spill …», og da venter den til det har vært stille i to og et halvt sekund. Mikrofonen, Ctrl + M og Enter sender med en gang.
 // Gulvet er det stilleste de siste tre sekundene, og alt som er hørt, leses på nytt mot det. Ellers ble en vifte eller musikk fra høyttalerne tatt for tale, og MAYA lyttet i tolv sekunder hver gang. Det som er mye svakere enn stemmen, regnes også som stille.
 function tlkTale(T,minst=.008){
   const H=T.H,nå=H.at(-1)?.[0]||0,g=Math.max(minst,3*Math.min(...H.filter(x=>x[0]>nå-3e3).map(x=>x[1]))),h=H.filter(x=>x[1]>g),s=Math.max(g,(H.map(x=>x[1]).sort((a,b)=>b-a)[3]||0)*.15);
   T.snakk=h.length;T.forst=h[0]?.[0];T.sist=h.findLast(x=>x[1]>s)?.[0]??T.t0;return T.snakk;
+}
+const tlkUt=(T,b)=>taWav(b,Math.max(0,(T.forst-T.t0)/1e3-.5),(T.sist-T.t0)/1e3+.5),tlkTekst=r=>[r.no,r.en].filter(Boolean).map(t=>t.replace(/[.!…]+$/,'')).map(t=>[tlkTolk(t,'')?1:0,t]).sort((a,b)=>b[0]-a[0])[0]?.[1]||'';
+// Kikket gjelder så lenge du ikke har sagt noe mer. Gulvet flytter seg litt, så et par målinger fra eller til er det samme.
+const tlkSamtidig=(T,k)=>!!k&&T.sist-k.til<150;
+function tlkKikk(T){
+  const k=T.kikk={til:T.sist,r:null};k.p=(async()=>{let r={st:'feil'};try{await T.ny;if(TLK!==T)return;r=JSON.parse(await desk.fs.writeFile('komlyd:',await tlkUt(T,new Blob(T.biter))))}catch{}if(TLK!==T)return;k.hel=r.st==='ok'&&!!tlkTolk(r.no,r.en)?.hel;k.r=r;
+    if(r.st==='spill'||r.st==='skadet'||k.hel&&tlkSamtidig(T,k))return;/* Modellen skriver én gang per start, så den gjøres klar til resten av setningen. */T.ny=desk.fs.writeFile('komstart:',tlkHint()).catch(()=>{});if(r.st==='ok'&&T.t==='lytt'){T.o2=tlkTekst(r);tlkTegn()}})();
 }
 // Er opptaket veldig lavt, prøves det likevel, så lenge noe skiller seg ut fra stillheten.
 const tlkLavt=T=>tlkTale(T)>=4||tlkTale(T,.0015)>=4;
 function tlkNivaa(T){
   if(TLK!==T||T.t!=='lytt')return;if(playing()){tlkAv();return tlkSpillNaa()}const D=new Float32Array(T.an.fftSize);T.an.getFloatTimeDomainData(D);let s=0;for(const v of D)s+=v*v;const n=Math.sqrt(s/D.length),nå=performance.now();
   T.H.push([nå,n]);tlkTale(T);T.jevn=Math.max(n,(T.jevn||0)*.78);if(!glRolig())document.querySelectorAll('#tlk .tlkb i').forEach((e,i)=>e.style.transform=`scaleY(${(.18+Math.min(.82,T.jevn*7*[.5,.8,1,.7,.45][i])).toFixed(2)})`);
-  if(T.snakk>=4&&nå-T.sist>TLKSTILLE||nå-T.t0>TLKMAKS)return tlkHor();if(T.snakk<4&&nå-T.t0>7e3){if(tlkLavt(T))return tlkHor();tlkAv();return tlkFeil('MAYA didn’t hear anything','Check which microphone Windows uses')}setTimeout(()=>tlkNivaa(T),50);
+  if(nå-T.t0>TLKMAKS)return tlkHor();
+  if(T.snakk>=4&&nå-T.sist>TLKSTILLE){const k=T.kikk,samme=tlkSamtidig(T,k);if(nå-T.sist>TLKPAUSE||k?.r&&(['spill','skadet'].includes(k.r.st)||samme&&k.hel))return tlkHor();if(!k||k.r&&!samme)tlkKikk(T)}
+  if(T.snakk<4&&nå-T.t0>7e3){if(tlkLavt(T))return tlkHor();tlkAv();return tlkFeil('MAYA didn’t hear anything','Check which microphone Windows uses')}setTimeout(()=>tlkNivaa(T),50);
 }
 async function tlkHor(){
   const T=TLK;if(T?.t!=='lytt')return;T.t='tenk';tlkTegn();if(T.rec.state!=='inactive')T.rec.stop();const b=await T.lyd;tlkSlipp(T);if(TLK!==T)return;if(!T.snakk&&!tlkLavt(T)){tlkAv();return tlkFeil('MAYA didn’t hear anything','Press once, and speak when it says Listening')}
   // Bare det du sa, med et halvt sekund på hver side.
-  let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('komlyd:',await taWav(b,Math.max(0,(T.forst-T.t0)/1e3-.5),(T.sist-T.t0)/1e3+.5)))}catch{}if(TLK!==T)return;/* Startet et spill mens modellen skrev, gjøres ingenting. */if(r.st==='spill'||playing())return tlkSpillNaa();if(r.st==='tomt')return tlkFeil('MAYA didn’t hear any words','Try again, a little closer to the microphone');if(r.st==='skadet'){await taStatus();return TLK===T&&tlkTil('hent',{igjen:true})}if(r.st!=='ok')return tlkFeil('That didn’t work','Try again');
+  const k=T.kikk;if(k){await k.p;if(TLK!==T)return}let r=k?.r&&(['spill','skadet'].includes(k.r.st)||k.r.st==='ok'&&tlkSamtidig(T,k))?k.r:null;
+  if(r){if(!k.hel)desk.fs.writeFile('komavbryt:','').catch(()=>{})}else{r={st:'feil'};try{await T.ny;if(TLK!==T)return;r=JSON.parse(await desk.fs.writeFile('komlyd:',await tlkUt(T,b)))}catch{}}if(TLK!==T)return;/* Startet et spill mens modellen skrev, gjøres ingenting. */if(r.st==='spill'||playing())return tlkSpillNaa();if(r.st==='tomt')return tlkFeil('MAYA didn’t hear any words','Try again, a little closer to the microphone');if(r.st==='skadet'){await taStatus();return TLK===T&&tlkTil('hent',{igjen:true})}if(r.st!=='ok')return tlkFeil('That didn’t work','Try again');
   // Det som ble hørt, vises et øyeblikk før det gjøres. Teksten er på det språket som traff.
-  const V=[r.no,r.en].filter(Boolean),tekst=V.map(t=>t.replace(/[.!…]+$/,'')).map(t=>[tlkTolk(t,'')?1:0,t]).sort((a,b)=>b[0]-a[0])[0][1];tlkTil('hort',{o:tekst});const H=TLK;setTimeout(()=>{if(TLK===H)playing()?tlkSpillNaa():tlkUtfor(r,tekst)},350);
+  const tekst=tlkTekst(r);tlkTil('hort',{o:tekst});const H=TLK;setTimeout(()=>{if(TLK===H)playing()?tlkSpillNaa():tlkUtfor(r,tekst)},350);
 }
 /* ---------- Pillen ---------- */
 const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']]];
 function tlkInni(){
   const T=TLK,lk=`<button class="bt ikon" data-do="tlkut" aria-label="Close" title="Close">${ic('x')}</button>`,rad=(i,k,b,u='',x='')=>`<div class="tlkr"><span class="tlki ${k}">${i}</span><div class="tlkt"><b>${esc(b)}</b>${u?`<small class="m">${esc(u)}</small>`:''}</div>${x}</div>`,sp=`<button class="bt ikon" data-do="tlkhjelp" aria-expanded="${tlkHjelp}" aria-label="What you can say" title="What you can say">${ic('help')}</button>`,hj=tlkHjelp?`<div class="tlkh">${TLKLISTE.map(([h,L])=>`<div><h6>${h}</h6>${L.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}</div>`:'',bol='<span class="tlkb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',under=x=>`<div class="tlku">${x}</div>`;
-  if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');
+  if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),T.t==='lytt'&&T.o2?`“${T.o2} …”`:'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');
   if(T.t==='hort')return rad(bol,'tenk',T.o,'',lk);if(T.t==='spill')return rad(ic('gamepad-2'),'graa','Maya listens when the game is closed','',lk);
   if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),'',T.h||(T.velg.length>1?'Which one?':'Did you mean this?'),T.u,lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${x.ik||''}${esc(x.b)}</button>`).join(''));
   if(T.t==='spor')return rad(ic('trash-2'),'',T.b,T.u)+under('<button class="bt red" data-do="tlkslett">Delete</button><button class="bt" data-do="tlkut">Cancel</button>');
