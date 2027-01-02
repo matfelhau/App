@@ -26,7 +26,7 @@ function msgSted(){
   s.setProperty('--msgh',(ved?Math.max(h,innerWidth-P.offsetLeft+12):h)+'px');s.setProperty('--msgb',Math.max(14,innerHeight-bunn+18+(v?v+18:0),over,under)+'px');
 }
 // Alle vinduer har kryss øverst til høyre, også de som bare har Cancel nederst. Har vinduet sitt eget, legges det ikke til et nytt.
-new MutationObserver(()=>{const D=$('dlg'),f=D.firstElementChild;if(f&&!D.querySelector('.lx[data-do=close]'))f.insertAdjacentHTML('beforeend',kryss)}).observe($('dlg'),{childList:true});
+new MutationObserver(()=>{const D=$('dlg'),f=D.firstElementChild;if(f&&!D.querySelector('[data-do=close]:is(.lx,[aria-label=Close])'))f.insertAdjacentHTML('beforeend',kryss)}).observe($('dlg'),{childList:true});
 // Et panel som åpnes eller lukkes mens en beskjed er framme, flytter den.
 new MutationObserver(()=>{if(!$('msg').hidden||!$('itk').hidden)msgPlass()}).observe(document.body,{childList:true});
 const toppSe=new ResizeObserver(()=>{toppFast();msgPlass()});for(const n of['main','view','slin','lyrics','msg'])toppSe.observe($(n));addEventListener('resize',msgPlass);$('main').addEventListener('scroll',()=>{if((!$('msg').hidden||!$('itk').hidden)&&document.querySelector(MSGFRI))msgPlass()},{passive:true});

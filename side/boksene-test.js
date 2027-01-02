@@ -9,6 +9,15 @@ const KJ=[{id:'k1',d:dag(2),n:'Genshin Impact',t:'topp',p:'Primogems',b:129,k:'s
   await p.evaluate(()=>{const d=document.querySelector('#dlg');if(d.open)d.close()});await p.e(f+';1');await p.vent(150);const r=await se();
   ok(n+' har ett kryss øverst til høyre',r.open&&r.x===1&&r.hjorne,r);ok(n+' har ikke Cancel eller Close alene nederst',!(r.B.length===1&&/^(Cancel|Close)$/.test(r.B[0])),r.B);if(slett)ok(n+': det som sletter, står nederst til venstre på linjen til Save',r.B[0]===slett&&r.forst<30&&r.topp<2&&r.B.at(-1)==='Save',r);
  }
+ // Krysset lukker, og gjør aldri noe mer: ingen knapp som lukker, er en lagreknapp, heller ikke når feltene er fylt ut
+ {await p.e("store.lytt=[{n:'Sang',a:'Artist',s:Date.now(),m:3}];globalThis.LAGRET=0;1");const alt=()=>p.e("JSON.stringify(store)");
+  for(const[n,f]of[['Add purchase','pzSkjema()'],['Change purchase',"pzEndre('k1')"],['et abonnement',"pzAboEndre('a1')"],['Add battle pass','passSkjema()'],['Edit battle pass','passSkjema(store.pass[0],false)'],['Edit event',"gqEvent('v1|Genshin Impact')"],['Follow a game','DO.folg()'],['New shelf',"hySkjema('',null)"],['New set','grEndre()'],['You finished',"ferdigSkjema('Hades II')"],['bekreft',"bekreft('Close it?','It is open.','Close it','x')"],['en boks som sletter',"skjema('Keep it?','<p>x</p>','Delete',()=>{store.slettet=1;$('dlg').close()})"]]){
+   await p.evaluate(()=>{const d=document.querySelector('#dlg');if(d.open)d.close()});await p.e(f+';1');await p.vent(150);
+   await p.evaluate(()=>{for(const i of document.querySelectorAll('#dlg input:not([type=checkbox]):not([type=radio])'))if(!i.value)i.value=i.type==='date'?'2026-12-01':i.type==='number'||/mode="(decimal|numeric)"/.test(i.outerHTML)?'12':'Valheim'});
+   const før=await alt(),send=await p.evaluate(()=>[...document.querySelectorAll('#dlg [data-do=close]')].filter(x=>x.form&&x.type==='submit').length);await p.locator('#dlg .lx[data-do=close]').click();await p.vent(150);
+   ok(n+': krysset lukker, og ingenting er lagret',!send&&await p.evaluate(()=>!document.querySelector('#dlg').open)&&await alt()===før,[send,før===await alt()])}}
+ // Enter i Follow a game søker, og boksen blir stående
+ await p.e("DO.folg();1");await p.vent();await p.fill('#fos','Hollow');await p.keyboard.press('Enter');await p.vent(300);ok('Enter i Follow a game lukker ikke boksen',await p.evaluate(()=>document.querySelector('#dlg').open));await p.e("$('dlg').close();1");
  await p.e("$('dlg').close();rpVindu();1");await p.vent();ok('ukedagene er Mo Tu, som i kalenderne',await p.evaluate(()=>[...document.querySelectorAll('.rpg span')].slice(0,7).map(x=>x.textContent).join(' '))==='Mo Tu We Th Fr Sa Su');
  await p.e("$('dlg').close();passSkjema();1");ok('feltet for spill har pila til MAYA',await p.evaluate(()=>document.querySelector('#pn').hasAttribute('list')&&[...document.styleSheets].flatMap(s=>[...s.cssRules]).some(r=>r.selectorText==='input[list]::-webkit-calendar-picker-indicator'&&/svg/.test(r.cssText))));await p.e("$('dlg').close();1");
  // Haken i menyene
