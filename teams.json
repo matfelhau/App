@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:16:24Z",
+ "updated": "2027-01-02T10:16:44Z",
  "teams": [
   {
    "id": "development",
@@ -249,10 +249,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Speed check of the next version is finished",
-   "updated": "2027-01-02T10:16:23Z",
+   "status": "working",
+   "doing": "Looking for what slows down every page",
+   "updated": "2027-01-02T10:16:43Z",
    "log": [
+    [
+     "waiting",
+     "Speed check of the next version is finished",
+     "2027-01-02T10:16:23Z"
+    ],
     [
      "working",
      "Measuring how fast the next version opens its pages",
@@ -297,11 +302,6 @@
      "waiting",
      "Waiting for the next research answers to check",
      "2027-01-02T08:08:41Z"
-    ],
-    [
-     "working",
-     "Checking sources for the next round of features",
-     "2027-01-02T08:05:09Z"
     ]
    ]
   },
