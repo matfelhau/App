@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:44:03Z",
+ "updated": "2027-01-02T07:44:55Z",
  "teams": [
   {
    "id": "development",
@@ -573,11 +573,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "working",
-   "doing": "Testing the AI chat beside the page, and building voice messages to an AI",
-   "updated": "2027-01-02T06:51:41Z",
-   "next": "Saying yes once for everything",
+   "status": "waiting",
+   "doing": "AI page and Torn additions are built and waiting for the final check",
+   "updated": "2027-01-02T07:44:54Z",
    "log": [
+    [
+     "working",
+     "Testing the AI chat beside the page, and building voice messages to an AI",
+     "2027-01-02T06:51:41Z"
+    ],
     [
      "working",
      "Building AI suggestions, and testing the last six on Windows",
@@ -622,11 +626,6 @@
      "working",
      "Checking that AI data survives a power cut",
      "2027-01-02T02:03:24Z"
-    ],
-    [
-     "working",
-     "Testing safety checks for cloud tasks on Windows",
-     "2027-01-02T01:13:38Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
