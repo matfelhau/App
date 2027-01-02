@@ -65,7 +65,7 @@ function motside(a,b){
     (L.length>2?`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',`<div class="mqt"><span><i style="--f:${f}"></i>${esc(X.n)}</span><span><i style="--f:${g}"></i>${esc(Y.n)}</span></div>`)}${linjer([{n:X.n,f,D:L.map(l=>t(l.k))},{n:Y.n,f:g,D:L.map(l=>u(l.k))}],L,{tekst:true,naa,ord:'Listened'})}</section>`:'')];
 }
 /* ---------- Forslag til en spilleliste ---------- */
-// Bare fra det du har hørt selv. En stund er avspillinger med under en halv time mellom. En sang du ofte hører rett etter en i listen, teller mest, så den samme artisten, så den samme sjangeren.
+// Bare fra det du har hørt selv. En stund er avspillinger med under en halv time mellom. En sang du ofte hører rett etter en i listen, teller mest, så den samme artisten, så den samme sjangeren. De står i den rekkefølgen, med flest ganger øverst.
 const PSTUND=1800,PSNAER=3,PSVIS=5;let psH=[],psFra={};
 function psRegn(l){
   const P=msAlle(),id=l.id+'|'+l.s.length+'|'+lstMerke(l.s);if(psH[0]===P&&psH[1]===id)return psH[2];
@@ -80,12 +80,12 @@ function psRegn(l){
   for(const c of C.values()){
     if(c.c<2)continue;const M=E.get(c.k),etter=M&&[...M].filter(q=>q[0]!=='før').sort((a,b)=>b[1]-a[1])[0],naer=M?add([...M.values()]):0,g=sjFor(c.x.ar)[0],ar=AR.get(c.x.ar)||0,sj=g&&SJ.get(g)||0;
     const poeng=3*naer/Math.sqrt(c.c*3+9)+2.2*ar/n+1.4*sj/n+Math.log(c.c)/6;if(!naer&&!ar&&!sj)continue;
-    ut.push({...c,p:poeng,hv:etter&&etter[1]>1?['Often after ',navn.get(etter[0])]:ar?['Same artist','']:sj?[sjNavn(g),'']:['Heard together with these','']});
+    ut.push({...c,p:poeng,r:etter&&etter[1]>1?0:ar?1:sj?2:3,hv:etter&&etter[1]>1?['Often after ',navn.get(etter[0])]:ar?['Same artist','']:sj?[sjNavn(g),'']:['Heard together with these','']});
   }
-  ut.sort((a,b)=>b.p-a.p||b.c-a.c);psH=[P,id,ut.slice(0,60)];return psH[2];
+  ut.sort((a,b)=>a.r-b.r||b.p-a.p||b.c-a.c);psH=[P,id,ut.slice(0,60)];return psH[2];
 }
 function psDel(l){
-  if(!l.s.some(x=>x[0]))return'';const L=psRegn(l);if(!L.length)return'';const fra=(psFra.id===l.id?psFra.n:0)%L.length,V=L.length<=PSVIS?L:Array.from({length:PSVIS},(_,i)=>L[(fra+i)%L.length]);
+  if(!l.s.some(x=>x[0]))return'';const L=psRegn(l);if(!L.length)return'';const fra=(psFra.id===l.id?psFra.n:0)%L.length,V=(L.length<=PSVIS?[...L]:Array.from({length:PSVIS},(_,i)=>L[(fra+i)%L.length])).sort((a,b)=>a.r-b.r||b.c-a.c);
   return`<section class="psd">${hdr('Fits this playlist','',L.length>PSVIS?`<button class="bt" data-do="psandre">${ic('rotate-ccw')}Show others</button>`:'')}<ol class="mql">${V.map(c=>{const s={t:c.x.t,a:c.x.a,al:c.x.al};return`<li>${lstBi(s)}<div>${sangL(s,true)}<small>${artLenke(s.a)}</small></div><span class="m el psh" title="${esc(c.hv.join(''))}">${esc(c.hv.join(''))}</span><span class="m psg">${fl(c.c,'time')}</span><button class="bt" data-do="psinn" data-id="${lstData(s)}" aria-label="Add ${esc(s.t)}">${ic('plus')}Add</button></li>`}).join('')}</ol></section>`;
 }
 const STODO={mameny:()=>{const velg=g=>()=>{mabSj=g;mabNytt()};const M=new Map;for(const x of mabSamling(msInni(msPeriode())))for(const g of new Set(sjFor(x.ar)))M.set(g,(M.get(g)||0)+1);menySok(rank(M).map(([g,n])=>['',sjNavn(g),velg(g),{h:nf(n),valgt:mabSj===g}]),mabSj?[['','All genres',velg('')]]:[],...abUnder(),'genres')},

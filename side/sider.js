@@ -23,7 +23,7 @@ spill(){
   const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=visDiff(m,was),ord=pcOrd(f),tekst=t=>ord?`<span class="el">${t}</span>${ord}`:t;if(c&&pcUt.has(c)&&!pcBare)return[i,h+' pcute',toppHode(nr,c),dur(m),'<span class="d">Left out</span>','<button class="pctb" data-do="pctilbake">Take back</button>'];return[i,h,nr?toppHode(nr,c):n,c?pcEnhet(m,tot):dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':m>=1?hvfKnapp(delta(m,was),c||'t'):'',tekst(sk&&(was>=1||m>=1)?ord?d?`${dur(Math.abs(d))} ${d>0?'more':'less'}`:'The same':`${was>=1?dur(was):'Nothing'} ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':tot<1?'Nothing yet':`${dur(tot/days)} a day on average`),hvfBoks(c||'t',f,m,was)]};
   return['PC time','',pcPeriode(),
   pcFaner()+pcSisteTo()+kpi([card('monitor','bl',pcBare?`Only ${esc(pcTypeN(pcBare))}`:pcUt.size?'On the PC, some left out':'On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
-  two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+progDel()];})
+  two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+tgfListe(progDel)];})
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
@@ -31,7 +31,7 @@ clips:()=>klippside(),ytelse:()=>ytside(),
 torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),koder:()=>kodeside(),
 okter:()=>oktside(),
 samlekort(){
-  const y=valgtSerie(),n=krKort(y).length;return['Cards',n?`${fl(n,'card')} ${y==='alle'?'in all':'in '+y}.`:'Every game gets its own card.',serieValg()+aarKnapp(y==='alle'?undefined:y)+krLagreKnapp()+kortVelger('samlekort'),kortsiden(y)+kortFjor(y)+kortBunn(y)];
+  oqLes();const y=valgtSerie(),n=krKort(y).length;return['Cards',n?`${fl(n,'card')} ${y==='alle'?'in all':'in '+y}.`:'Every game gets its own card.',serieValg()+aarKnapp(y==='alle'?undefined:y)+krLagreKnapp()+kortVelger('samlekort'),kortsiden(y)+kortFjor(y)+kortBunn(y)];
 },
 snarveier(){return['Shortcuts','',`<button class="bt" data-do="nysett">${ic('plus')}New set</button>`,snarSide()]},
 innstillinger(){return innstSide()}};

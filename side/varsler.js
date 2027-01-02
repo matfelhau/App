@@ -92,7 +92,7 @@ const vKl=v=>{const d=new Date(v.at);return`<span class="vkl">${p2(d.getHours())
 // En rad som bare åpner noe, er selv knappen. Det som gjør noe, som å oppdatere, har en egen knapp.
 function vRad(v){
   const tekst=[v.s,v.a>1&&v.t==='feil'?`${nf(v.a)} times`:''].filter(Boolean).join(', '),apner=v.k?.[0]==='Show',fort=v.k?.[1]==='aifort';
-  const inn=`${vIkon(v)}<span class="vtx"><b>${esc(v.T)}</b>${tekst?`<span class="m">${esc(tekst)}</span>`:''}${fort?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</span>${v.k&&!apner&&!fort?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:vKl(v)}${vPrikk(v.l)}`;
+  const pris=vbPris(v),inn=`${vbBilde(v)}<span class="vtx"><b>${esc(pris?.T||v.T)}</b>${tekst?`<span class="m">${esc(tekst)}</span>`:''}${fort?`<span class="vkn"><button class="bt liten bk" data-do="vgjor" data-id="ai">${ic('terminal')}Continue</button><button class="bt liten" data-do="aimappe">Open folder</button></span>`:''}</span>${pris?.h||''}${v.k&&!apner&&!fort?`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">${esc(v.k[0])}</button>`:vKl(v)}${vPrikk(v.l)}`;
   return vsMed(v,apner?`<button class="var vkrad ${v.l?'':'ulest'}" data-do="vgjor" data-id="${esc(v.id)}">${inn}</button>`:`<div class="var ${v.l?'':'ulest'}">${inn}</div>`);
 }
 // Alt fra Torn samme dag står i én boks: barene som tall, og resten som linjer under. Tallene leses ut av teksten i varselet, så eldre varsler ser like ut.
@@ -129,7 +129,7 @@ const vDel=P=>P('Notifications','bell',[vnvDel(),`<div class="vab" ${vnvVis()?''
 function tegnVarsler(){
   const n=demo?0:vTall(),b=$('bja');ikonTall(n);b.hidden=!n;nyTekst(b,n>9?'9+':n);$('bj').setAttribute('aria-label',n?`Notifications, ${n} ${n===1?'needs':'need'} you`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
   const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const e=document.activeElement,d=e.dataset,rad=e.closest?.('#vp [data-vr]')?.dataset.vr,f=$('vp').contains(e)&&(e.id?'#'+CSS.escape(e.id):d.do?`[data-do="${CSS.escape(d.do)}"]`+(d.id!==undefined?`[data-id="${CSS.escape(d.id)}"]`:''):'');const B=$('bnow');vHtml=h;$('vp').innerHTML=h;if(B)$('bnow')?.replaceWith(B);const r=rad&&$('vp').querySelector(`[data-vr="${CSS.escape(rad)}"]`);if(f||rad)(f&&$('vp').querySelector(f)||r?.querySelector('button')||r||$('vp').querySelector('button'))?.focus()}
-  if(vApen){bnowTegn();bnowTikk();bansEtter()}
+  if(vApen){vbSett();bnowTegn();bnowTikk();bansEtter()}
 }
 // Peker du på listen, eller er du i den med tastaturet, står alt der det sto.
 const vOver=()=>{const P=$('vp'),a=document.activeElement;return P.matches(':hover')||fmTast&&a!==P&&P.contains(a)};
