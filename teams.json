@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:34:07Z",
+ "updated": "2027-01-02T02:40:02Z",
  "teams": [
   {
    "id": "development",
@@ -685,9 +685,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Testing Music, dictation and Cards on Windows, and fixing small faults",
-   "updated": "2027-01-02T02:17:26Z",
+   "doing": "Building six chosen improvements for Music and the world passport",
+   "updated": "2027-01-02T02:40:02Z",
    "log": [
+    [
+     "working",
+     "Testing Music, dictation and Cards on Windows, and fixing small faults",
+     "2027-01-02T02:17:26Z"
+    ],
     [
      "working",
      "Making dictation of long messages more accurate, and an hour of Music on Windows",
@@ -732,11 +737,6 @@
      "working",
      "Testing Music, Arcade, Milestones and Achievements fixes together",
      "2027-01-01T20:51:17Z"
-    ],
-    [
-     "working",
-     "Speeding up the music pages and polishing Arcade and Automatic",
-     "2027-01-01T19:08:17Z"
     ]
    ]
   },
