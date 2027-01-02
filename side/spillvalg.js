@@ -5,7 +5,7 @@ let evgN='',evgSkj='',evgQ='';
 const EVGSOK=12,evgLik=(L,n)=>(L||[]).some(x=>likt(x)===likt(n));
 const evgSpill=()=>{const S=skjulteNavn(),T=new Map;return Object.keys(store.apps).filter(n=>catOf(n)==='Spill'&&(n===evgSkj||!S.has(likt(n))&&!S.has(likt(navnEkte(n))))).sort((a,b)=>{for(const n of[a,b])if(!T.has(n))T.set(n,maaltPaa(n));return T.get(b)-T.get(a)||vis(a).localeCompare(vis(b))})};
 const evgHvem=(L=evgSpill())=>L.includes(evgN)?evgN:L[0]||'';
-const evgLes=n=>!evgLik(oq().ikkeles,n);
+const evgLesPaa=n=>!evgLik(oq().ikkeles,n);
 // Spillene tallene leses i, er de samme som Daily run regner med.
 const evgKanLes=n=>DRNLES.test(n)||DRNLES.test(navnEkte(n));
 // Alle radene for ett spill. En rad som ikke kan velges nå, sier hvorfor.
@@ -16,14 +16,14 @@ function evgValg(n){
   if(own&&!nett){
     const paa=oqPaa(),V=riot?[['nei','Never record'],...OQMODUS.slice(0,2)]:[['',`As the rest: ${o.okt?'whole sessions':'clips only'}`],...OQMODUS],s=sel('evg-opptak',v,V,'Record');
     R.push(`<div class="row"><div><label for="evg-opptak">Record</label><p class="m">${paa?riot&&v==='nei'?'Off in games from Riot until you turn it on':'Clips and whole sessions':'Recording is off in all games'}</p></div><div class="ctl">${paa?s:s.replace('<select','<select disabled')}</div></div>`);
-    if(evgKanLes(n))R.push(rad('les','Read numbers from recordings','Energy, dailies, fights and characters',paa&&o.les!==false&&evgLes(n),!paa?'Recording is off in all games':o.les===false?'Off in all games, under Recording settings':''));
+    if(evgKanLes(n))R.push(rad('les','Read numbers from recordings','Energy, dailies, fights and characters',paa&&o.les!==false&&evgLesPaa(n),!paa?'Recording is off in all games':o.les===false?'Off in all games, under Recording settings':''));
   }
   if(!nett)R.push(rad('varsel','Notifications','Energy, banners and updates',!vsAv(n)));
   if(erGacha(n)||evgLik(gqL().filter(x=>!x.av).map(x=>x.n),n)){const g=evgLik(gqSpill(),n);R.push(rad('daglig','Dailies and weeklies','',g),rad('runde','Part of Daily run','',g&&!drnErUt(n),g?'':'Needs Dailies and weeklies'))}
   return R.join('')+skjult;
 }
 const evgListe=(L,n)=>L.map(g=>`<button data-do="evgvelg" data-id="${esc(g)}" ${g===n?'aria-current="true"':''}>${ico(g)}<span class="el" title="${esc(vis(g))}">${esc(vis(g))}</span></button>`).join('');
-function evgDel(){
+function evgValgDel(){
   const L=evgSpill(),n=evgHvem(L);if(!n)return`<div class="evgb">${empty('Play a game first, and it shows up here.')}</div>`;
   return`<div class="evgb"><div class="evgv">${L.length>EVGSOK?`<label class="sfl sflb">${ic('search')}<input class="in" id="evgq" type="search" maxlength="60" autocomplete="off" placeholder="Find a game" aria-label="Find a game" value="${esc(evgQ)}"></label>`:''}<nav class="evgl" aria-label="Games">${evgListe(L.filter(evgTreff),n)}</nav><p class="m evgt" ${L.some(evgTreff)?'hidden':''}>No game with that name.</p></div><div class="evgs">${sel('evgsmal',n,L.map(g=>[g,vis(g)]),'Game')}</div><section class="evgr" aria-label="${esc(vis(n))}">${evgValg(n)}</section></div>`;
 }

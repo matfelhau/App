@@ -35,7 +35,7 @@ function drnSlett(s,S){
 const drnTell=(n,g)=>{let m=0;for(let k=0;k<3;k++){const d=key(dayAt(k));if(d<key(n.t))break;m+=store.days[d]?.a?.[g]||0}return m};
 const drnTid=(n,g)=>Math.max(1,Math.round(100*(drnTell(n,g)-(n.b?.[g]??0)))/100);
 // Spillene MAYA leser dailies i. Opptakene leses når alle spill er lukket, så haken kommer etter runden.
-const DRNLES=/genshin|star ?rail|^hsr$|neverness|^nte$|silver ?palace|wuthering|brown ?dust|zenless|(?:^|\W)nikke(?:\W|$)/i,drnLeses=g=>!!store.opptak?.paa&&store.opptak.les!==false&&evgLes(g)&&DRNLES.test(g);
+const DRNLES=/genshin|star ?rail|^hsr$|neverness|^nte$|silver ?palace|wuthering|brown ?dust|zenless|(?:^|\W)nikke(?:\W|$)/i,drnLeses=g=>!!store.opptak?.paa&&store.opptak.les!==false&&evgLesPaa(g)&&DRNLES.test(g);
 function drnSett(st,o={}){const n=drnNaa();if(!n)return;if(['open','launch','play'].includes(st)){const g=n.L[n.i][0];n.b=erObj(n.b)?n.b:{};if(!has(n.b,g))n.b[g]=drnTell(n,g)}Object.assign(n,{st,s:Date.now(),h:''},st==='play'?{m:0}:{},o);save();soft();drnSi()}
 // Er et annet spill åpent, venter runden til det er lukket.
 const drnOpptatt=x=>{const p=playing();if(p&&p.n!==x.m)return p.n;return synlige().find(y=>y.id!==x.id&&spillApent(y))?.n||''};
