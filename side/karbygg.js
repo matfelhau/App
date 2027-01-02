@@ -72,9 +72,14 @@ function kabgGear(s,P){
   for(const p of P)for(const[n,a]of p.sett){const k=n+'|'+a;(M.get(k)||M.set(k,{n,a,F:[]}).get(k)).F.push(p)}const S=[...M.values()].sort((a,b)=>b.a-a.a||b.F.length-a.F.length||a.n.localeCompare(b.n,'en'));
   return[...(K.length?[{id:'kjegler',navn:sr?'Light Cones':'Weapons',rader:[],klasse:sr?'hoy':'vaapen',kort:K,sortering:[{id:'niva',navn:'Highest level'},{id:'navn',navn:'Name'}]}]:[]),...(S.length?[{id:'settene',navn:sr?'Relic sets':'Artifact sets',rader:[],eget:()=>`<div class="kabgS">${S.map(({n,a,F})=>`<div>${kabgIkon(`${s}|sett|${kabgBokst(n)}`)||'<span class="tkik"></span>'}<div><b>${esc(n)}</b><span class="m">${a} pieces</span></div><span class="kabgSf">${F.map(p=>`<a href="#${esc(p.gaa)}" aria-label="${esc(p.navn)}" title="${esc(p.navn)}">${p.ansikt(30)}</a>`).join('')}</span></div>`).join('')}</div>`}]:[])]}
 // Artifacts i Genshin: settene, og det alle fem gir til sammen.
-function kabgArt(a){
-  if(!a)return[];const S=Array.isArray(a.sett)?a.sett.filter(Array.isArray):[],T=[['hp','Max HP'],['atk','ATK'],['def','DEF'],['em','Elemental Mastery']].filter(([f])=>a[f]>0);
-  return S.length||T.length?[{id:'relics',navn:'Artifacts',rader:[],eget:()=>`${kabgSett(S,'gi')}${T.length?`<dl class="kabgn">${T.map(([f,n])=>`<div><dt>${n}</dt><dd>+${nf(a[f])}</dd></div>`).join('')}</dl>`:''}`}]:[];
+// Deler er hver artifact for seg, side om side (valgt av Mathias 2.1.2027, st-artifacts). Er bare noen av dem lest, står de.
+const kabgKort=n=>({'Elemental Mastery':'EM','Energy Recharge':'Energy','Healing Bonus':'Healing'})[n]||n.replace(/ DMG Bonus$/,' DMG');
+function kabgFemDeler(D){
+  const L=GKPLASS.filter(p=>D?.[p]).map(p=>D[p]);if(!L.length)return'';const egen=d=>[kabgEgen(d)[0],kabgPst(d)?d[1].toFixed(1)+'%':nf(d[1])];
+  return`<div class="kabgA">${L.map(r=>{const[n,v]=egen(r.hoved),i=r.sett?.[0]&&kabgIkon(`gi|artifakt|${kabgBokst(r.sett[0])} ${r.plass.toLowerCase()}`);return`<div><div class="${r.stj===5?'gull':r.stj===4?'lilla':''}">${i||''}</div><div><span class="m">${r.plass} +${nf(r.niva)}</span><b>${v}</b><span>${esc(kabgKort(n))}</span></div><dl>${r.del.map(d=>{const[n,v]=egen(d);return`<div><dt>${esc(kabgKort(n))}</dt><dd>${v}</dd></div>`}).join('')}</dl></div>`}).join('')}</div>`}
+function kabgArt(a,D){
+  const fem=kabgFemDeler(D);if(!a&&!fem)return[];a||={};const M=new Map;if(fem&&!Array.isArray(a.sett))for(const r of Object.values(D))if(r.sett?.[0])M.set(r.sett[0],(M.get(r.sett[0])||0)+1);const S=Array.isArray(a.sett)?a.sett.filter(Array.isArray):[...M].filter(x=>x[1]>1),T=[['hp','Max HP'],['atk','ATK'],['def','DEF'],['em','Elemental Mastery']].filter(([f])=>a[f]>0);
+  return S.length||T.length||fem?[{id:'relics',navn:'Artifacts',rader:[],eget:()=>`${kabgSett(S,'gi')}${kabgFemDeler(D)}${T.length?`<dl class="kabgn">${T.map(([f,n])=>`<div><dt>${n}</dt><dd>+${nf(a[f])}</dd></div>`).join('')}</dl>`:''}`}]:[];
 }
 // Settene på de seks relics, de med minst to deler, flest først: [[navn, antall]].
 const kabgSettene=R=>{const S=new Map;for(const p of KABGPLASS){const r=R?.[p];if(r&&Array.isArray(r.sett))S.set(r.sett[0],(S.get(r.sett[0])||0)+1)}return[...S].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1])};

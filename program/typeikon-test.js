@@ -27,6 +27,7 @@ V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Fina
   ok('en side som ikke er et bilde, brukes ikke',await i('sr|element|Ice')==='');
   ok('NTE og våpen',png.test(await i('nte|element|Chaos'))&&png.test(await i('gi|vaapen|Bow')));
   ok('Arc i NTE, også Condensate',png.test(await i('nte|arc|Condensate'))&&await i('nte|arc|Ukjent')===''&&await i('nte|arc|constructor')==='');
+  ok('Genshin: hver artifact på settet og plassen',png.test(await i('gi|artifakt|testofsets flower'))&&await i('gi|artifakt|testofsets nose')===''&&await i('gi|artifakt|ukjent flower')==='');
   ok('Genshin: våpenet, settet og Skill på navnet',png.test(await i('gi|vaapenet|testersblade'))&&png.test(await i('gi|sett|testofsets'))&&png.test(await i('gi|trekk|Ada skill')));
   ok('Genshin: ukjent, uten mappe eller med rar fil gir tomt',[await i('gi|vaapenet|ukjent'),await i('gi|vaapenet|newestone'),await i('gi|sett|ukjent'),await i('gi|trekk|Ada burst'),await i('gi|trekk|Bo skill')].join('')==='');
   const svg=async n=>Buffer.from((await i('gi|element|'+n)).split(',')[1],'base64').toString();ok('Genshin: bare strekene blir med',/^<svg [^>]+><g fill="#ef7938"><path d="M 1 2[^"]+"\/><\/g><\/svg>$/.test(await svg('Pyro'))&&!/script|onload/.test(await svg('Geo')),await svg('Geo'));

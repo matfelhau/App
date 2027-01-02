@@ -9,12 +9,17 @@ function gkTaImot(L,F,N){
   gkL=l;gkF=f;gkM=new Map;gkE=Array.isArray(L)?L.filter(e=>erObj(e)&&e.type==='endgame'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[];return ny||bd;
 }
 const gkLik=k=>likt(k.normalize('NFD').replace(/\p{M}/gu,'')),gkC=x=>Number.isInteger(x.constellation?.v)?'C'+x.constellation.v:'';
+// De fem artifactene til hver karakter, den siste som er lest på hver plass. Sitter den samme på en annen senere, er den flyttet dit.
+function gkDeler(E,M,navn){
+  const S=new Map;for(const e of E.filter(e=>e.type==='relikk'&&typeof e.d.hvem==='string'&&GKPLASS.includes(e.d.plass)&&Array.isArray(e.d.hoved)&&Array.isArray(e.d.del)).sort((a,b)=>a.kl-b.kl)){const k=navn(e.d.hvem),x=M.get(k)||M.set(k,{navn:k,sist:0}).get(k),n=JSON.stringify([e.d.navn,e.d.hoved,e.d.del]),f=S.get(n);if(f&&f!==x&&f.deler?.[e.d.plass]?.n===n)delete f.deler[e.d.plass];S.set(n,x);(x.deler||={})[e.d.plass]={...e.d,n,kl:e.kl,fra:kabgFra(e)};x.sist=Math.max(x.sist,e.kl)}
+}
+const GKPLASS=['Flower','Plume','Sands','Goblet','Circlet'];
 function gkData(n){
   const spill=gkSpill(n);if(!spill||skjultSpill(n))return null;if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}if(gkM.has(n))return gkM.get(n);
   if(spill===BRUSPILL){const D=bruData(n);if(D)gkM.set(n,D);return D}
   // «HuTao» og «Hu Tao» er den samme, og «Testiña» er «Testina». Navnet i listen til spillet gjelder, ellers det som ble lest med flest mellomrom.
-  const L=gkL.filter(e=>e.spill===spill),R=new Map,kjent=k=>spill==='Genshin Impact'&&gkF[k]?1:0,rang=k=>kjent(k)*100+(/\p{M}/u.test(k.normalize('NFD'))?0:50)+k.split(' ').length;for(const{k,type}of L)if(type!=='kamp'){const l=gkLik(k),f=R.get(l);if(!f||rang(k)>rang(f))R.set(l,k)}
-  const M=new Map,E=L.map(e=>{const k=e.type==='kamp'?e.k:R.get(gkLik(e.k));return k===e.k?e:{...e,k,k0:e.k}});for(const e of E)if(e.type!=='kamp'){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl,fra:kabgFra(e)};kabgHusk(x,e);x.sist=Math.max(x.sist,e.kl)}
+  const L=gkL.filter(e=>e.spill===spill),R=new Map,kjent=k=>spill==='Genshin Impact'&&gkF[k]?1:0,rang=k=>kjent(k)*100+(/\p{M}/u.test(k.normalize('NFD'))?0:50)+k.split(' ').length;for(const{k,type}of L)if(type!=='kamp'&&type!=='relikk'){const l=gkLik(k),f=R.get(l);if(!f||rang(k)>rang(f))R.set(l,k)}
+  const M=new Map,E=L.map(e=>{const k=/^(kamp|relikk)$/.test(e.type)?e.k:R.get(gkLik(e.k));return k===e.k?e:{...e,k,k0:e.k}});gkDeler(E,M,k=>R.get(gkLik(k))||k);for(const e of E)if(e.type!=='kamp'&&e.type!=='relikk'){const x=M.get(e.k)||M.set(e.k,{navn:e.k,sist:0}).get(e.k);if(!(x[e.type]?.kl>e.kl))x[e.type]={...e.d,kl:e.kl,fra:kabgFra(e)};kabgHusk(x,e);x.sist=Math.max(x.sist,e.kl)}
   if(!E.length)return null;const P=[...M.values()].map(x=>{const f=spill==='Genshin Impact'&&gkF[x.navn]||[];return{...x,id:f[0]?gkId(x.navn):spill==='Neverness to Everness'&&/^[A-Za-z0-9 ]{2,38}$/.test(x.navn)&&x.karakter?'nt'+x.navn.replace(/ /g,''):x.navn,element:f[1]||x.karakter?.element||x.talenter?.element||x.constellation?.element||x.vaapen?.element||'',vtype:f[2]||'',art:x.karakter?.art||'',rolle:x.karakter?.rolle||'',stj:f[3]||0,niva:x.karakter?.niva||0}}).sort((a,b)=>b.niva-a.niva||b.stj-a.stj||a.navn.localeCompare(b.navn));
   // Kampen sier nivået og den høyeste helsen til hver som var på banen. Er det akkurat én karakter som har hatt begge deler på siden sin, er det den. Ellers står det ikke noe navn.
   // Hele laget kjennes på de små bildene i kampen. Var noen på banen som ikke er med der, er laget lest feil, og da gjelder bare de som var på banen.
@@ -32,7 +37,7 @@ function gkKarakter(x,n){
   if(k)G.push(kabgVekst(x,spill,{id:'naa',navn:'Stats',stor:true,kilde:svFra(k),rader:[...rad('niva','Level',k.niva),...rad('stjerner','Constellation',c?.v),...rad('atk','ATK',k.atk),...rad('hp','Max HP',k.hp),...rad('def','DEF',k.def),...rad('krit','CRIT Rate',k.krit,'','pst2'),...rad('kritskade','CRIT DMG',k.kritskade,'','pst2'),...rad('dmg','Universal DMG Bonus',k.dmg,'','pst2'),...rad('em','Elemental Mastery',k.em),...rad('venn','Friendship',k.vennskap)].map(r=>r.naar.tekst?r:(delete r.naar,r))}));
   if(v)G.push(kabgTing('Weapon',v.navn,[kabgNiva(v,'Weapon level'),`Refinement ${v.rang}`],spill==='Genshin Impact'?['gi|vaapenet|'+kabgBokst(v.navn),x.vtype&&'gi|vaapen|'+x.vtype]:''));
   if(t)G.push(kabgTrekk('Talents',t.nivaer.map((n,i)=>[gkTal[i]||'Talent',n,spill==='Genshin Impact'&&/^gi/.test(x.id)?[x.vtype&&'gi|vaapen|'+x.vtype,`gi|trekk|${x.id.slice(2)} skill`,`gi|trekk|${x.id.slice(2)} burst`][i]:'',kabgRett(t,'nivaer',t.nivaer,i)])));
-  if(spill==='Genshin Impact')G.push(...kabgGjor('gi',v,(x.artifakter?.sett||[]).filter(s=>Array.isArray(s)&&s[1]>1)));G.push(...kabgArt(x.artifakter));
+  if(spill==='Genshin Impact')G.push(...kabgGjor('gi',v,(x.artifakter?.sett||[]).filter(s=>Array.isArray(s)&&s[1]>1)));G.push(...kabgArt(x.artifakter,x.deler));
   const K=(gkM.get(n)?.K||[]).filter(k=>k.folk.includes(x));if(K.length)G.push({id:'hver',navn:'Fights',rader:[],tabell:svKampliste(K,L=>gkKamper(L,true),GKKOL)});
   return{id:x.id,navn:x.navn,ikon:gkBilde(x),bilde:svB[x.id+'S']?`<img class="svstor svkort" data-id="${esc(x.id)}" data-el="${esc(x.element)}" src="${esc(svB[x.id+'S'])}" alt="">`:'',fakta:[['Element',x.element],['Weapon',x.vtype],['Arc',x.art],['Role',x.rolle],['Rarity',x.stj?x.stj+' stars':''],['Joined',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'long'):'',x.fikk?.dag&&pzErDag(x.fikk.dag)?gkFikk(x.fikk.dag,'short'):''],['Last seen',G.length?'':svDato(x.sist)]].filter(y=>y[1]).map(([navn,verdi,kort])=>({navn,verdi,kort})),sml:()=>gkSml(x),grupper:G};
 }

@@ -28,6 +28,7 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     // Våpenet selv og blomsten i settet finnes på navnet, slik som i Star Rail. Skill og Burst finnes på mappen til karakteren.
     'gi|vaapenet':async n=>giIkon('weapons',await giNavn('weapon',n),['awakenIcon','icon']),
     'gi|sett':async n=>giIkon('artifacts',await giNavn('artifact',n),['flower','circlet']),
+    'gi|artifakt':async n=>{const m=/^([a-z]+) (flower|plume|sands|goblet|circlet)$/.exec(n);return m?giIkon('artifacts',await giNavn('artifact',m[1]),[m[2]]):''},
     'gi|trekk':n=>{const m=/^([A-Za-z]{2,38}) (skill|burst)$/.exec(n);return m?giIkon('chars',m[1],[m[2]]):''},
     // Tegningen ligger som kode. Bare selve strekene brukes.
     'gi|element':async n=>{if(!Object.hasOwn(GIEL,n))return'';const t=(await bufr(`${GI}svgicons/src/icons/Element/${n}Icon.tsx`)).toString('utf8'),D=[...t.matchAll(/\sd="([MmLlHhVvCcSsQqTtAaZz0-9\s.,+-]{20,60000})"/g)].map(m=>m[1]);return D.length?`data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${GIEL[n]}">${D.map(d=>`<path d="${d.replace(/\s+/g,' ')}"/>`).join('')}</g></svg>`).toString('base64')}`:''}};
