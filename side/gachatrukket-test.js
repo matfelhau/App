@@ -1,0 +1,15 @@
+// New characters på Gacha: bare trekk fra spillets egen liste, det nyeste først, aldri lån, aldri et skjult spill. Kjør etter build.py: node side/gachatrukket-test.js
+const{start,data,les,dag,NAA,DAG,G,S,Z,N,PNG}=require('./gachahjelp.js');
+const kast=(k,d,kl='12:00:00',x={})=>les(N,'kast',k,{slag:'karakter',dag:dag(d),kl},NAA-36e5,x),eier=(k,kl)=>les(N,'eier',k,{},kl);
+const L=[kast('Testina',0,'09:00:00',{t:300}),kast('Aaron',5),kast('Bea Bo',19),kast('Cato',42),kast('Dina',61),kast('Elsa',80),kast('Blade',1,'10:00:00'),{...kast('Blade',1),d:{slag:'arc',dag:dag(1),kl:'10:00:00'}}].filter((e,i)=>i!==6);
+const F=(l,o=['okt00001'])=>({'lestsider:':JSON.stringify(l),'opptakliste:':JSON.stringify({l:o.map(id=>({id,n:N,type:'okt',s:NAA-4e6,l:3000,b:1e6,m:[]})),ledig:1e12,mappe:'C:\\V'}),'lestbilde:Testina':PNG});
+const navn=p=>p.evaluate(()=>[...document.querySelectorAll('.gtr li')].map(e=>e.querySelector('b').textContent+' '+e.querySelector('.m').textContent).join('|'));
+start([
+async({apne,ok})=>{const p=await apne(data(),'gacha',{F:F([...L,...L.slice(0,4).map(e=>eier(e.k))])});await p.blir(()=>p.locator('.gtr .bt').count());
+ ok('de fem nyeste, med dagen, og ingen Arc',await navn(p)==='Testina Today|Aaron 28 Dec|Bea Bo 14 Dec|Cato 21 Nov|Dina 2 Nov',await navn(p));ok('under kortene',await p.evaluate(()=>!!(document.querySelector('.gqs3').compareDocumentPosition(document.querySelector('.gtr'))&4)));
+ ok('Play på alle',await p.locator('.gtr .bt').count()===5);await p.bilde('trukket');for(const w of[1000,760,420]){await p.setViewportSize({width:w,height:1000});await p.vent(300);ok('får plass på '+w,await p.bred()<=0&&await p.evaluate(()=>[...document.querySelectorAll('.gtr li')].every(e=>e.scrollWidth<=e.clientWidth+1)))}
+ await p.setViewportSize({width:1400,height:1000});await p.locator('.gtr .bt').first().focus();await p.keyboard.press('Enter');await p.vent(300);ok('Play går til stedet i opptaket',await p.evaluate(()=>location.hash)==='#klippvis/okt00001');await p.slutt()},
+async({apne,ok})=>{let p=await apne(data(),'gacha',{F:F([...L,{...kast('Testina',30)},les(N,'karakter','Aaron',{niva:10},NAA-9*DAG),les(N,'fikk','Bea Bo',{dag:dag(200)})],[])});await p.blir(()=>p.locator('.gtr').count());
+ ok('den du hadde fra før, er ikke ny, og en du trakk igjen, står med det første trekket',await navn(p)==='Testina 3 Dec|Cato 21 Nov|Dina 2 Nov|Elsa 14 Oct',await navn(p));ok('er opptaket slettet, er det ingen Play',!await p.locator('.gtr .bt').count());await p.slutt();
+ p=await apne(data(),'gacha',{F:F([les(S,'karakter','Ola',{niva:80}),les(S,'eier','Kari'),les(G,'fikk','Per',{dag:dag(1)})])});await p.blir('geL.length>0');await p.vent(300);ok('uten trekk på trekkskjermen: ingen rad',!await p.locator('.gtr').count());await p.slutt();
+ p=await apne(data(undefined,{skjulte:[N]}),'gacha',{F:F(L)});await p.blir('geL.length>0');await p.vent(300);ok('et skjult spill er ikke med',!await p.locator('.gtr').count()&&!/Testina/.test(await p.t('#view')));await p.slutt()}]);

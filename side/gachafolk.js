@@ -5,7 +5,7 @@ let gkL=[],gkF={},gkM=new Map;const GKTYPER=['kamp','karakter','talenter','const
 const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt|bd)[A-Za-z0-9]{2,40}$/;
 // Kalles når de andre tallene fra opptakene leses. Svarer om noe er nytt.
 function gkTaImot(L,F,N){
-  const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&(GKTYPER.includes(e.type)||e.spill===BRUSPILL&&BRUTYPER.includes(e.type))&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]),bd=bruTaImot(N);
+  geTa(L);const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&(GKTYPER.includes(e.type)||e.spill===BRUSPILL&&BRUTYPER.includes(e.type))&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]),bd=bruTaImot(N);
   gkL=l;gkF=f;gkM=new Map;return ny||bd;
 }
 const gkLik=k=>likt(k.normalize('NFD').replace(/\p{M}/gu,'')),gkC=x=>Number.isInteger(x.constellation?.v)?'C'+x.constellation.v:'';
