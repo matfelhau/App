@@ -93,7 +93,7 @@ function helBiter(L){
 const loggListe=n=>v=>Array.isArray(v)&&v.length===n&&v.every(loggTall),loggTre=loggListe(3),loggFem=loggListe(5),loggAatte=loggListe(8);
 const loggTime=(v,k)=>/^(1?\d|2[0-3])$/.test(k)&&loggTall(v);
 const loggFelt={f:helBiter,akt:helBiter,aap:helBiter,mic:loggTall,cam:loggTall,v:loggTall,mt:loggTall,mp:loggTall,yt:(v,k)=>ytOk(v,k),
-  l:v=>Array.isArray(v)&&v.length===7&&v.every(Number.isFinite),
+  l:v=>Array.isArray(v)&&v.length===7&&v.every(Number.isFinite),lo:v=>ymoOk(v),
   ak:v=>Array.isArray(v)&&v.length===4&&['c','x'].includes(v[0])&&typeof v[1]==='string'&&Number.isFinite(v[2])&&v[2]>0&&Number.isFinite(v[3])&&v[3]>0,
   kl:v=>Array.isArray(v)&&v.length===5&&v.slice(0,4).every(loggTall)&&Array.isArray(v[4])&&v[4].every(loggTall),
   my:(v,k)=>k==='s'?erObj(v)&&Object.values(v).every(loggTall):/^[anqk]$/.test(k)&&loggTall(v),

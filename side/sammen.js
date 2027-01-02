@@ -16,7 +16,7 @@ function angreNavn(s,G,n,gjør){
   const felt=({days,sess,lytt,sanger,...valg})=>valg,før=structuredClone(felt(s)),endret=[],dager=[],økter=[];
   const flyttes=o=>o&&G.some(g=>has(o,g)),plukk=o=>structuredClone(Object.fromEntries([...G,n].filter(k=>has(o,k)).map(k=>[k,o[k]])));
   for(const [k,d] of Object.entries(s.days)){
-    for(const f of ['a','t','mp','o','v','mic','cam','f','aap','fs','l','kl'])if(flyttes(d[f]))dager.push({k,f,fra:plukk(d[f])});
+    for(const f of ['a','t','mp','o','v','mic','cam','f','aap','fs','l','lo','kl'])if(flyttes(d[f]))dager.push({k,f,fra:plukk(d[f])});
     if(G.includes(d.px?.r?.[0]))dager.push({k,f:'px',fra:structuredClone(d.px.r)})
   }
   for(const x of s.sess)if(G.includes(x.n)||flyttes(x.ap))økter.push({x,fra:structuredClone(x)});
@@ -38,7 +38,7 @@ function angreNavn(s,G,n,gjør){
     }
     if(f==='t'||f==='o')return tilMed(a||{},b,c);
     if(f==='v')return c;
-    if(f==='fs'||f==='l'||f==='kl'){
+    if(f==='fs'||f==='l'||f==='lo'||f==='kl'){
       const ant=f==='fs'?2:f==='l'?5:4,r=c.slice();
       for(let i=0;i<ant;i++)r[i]=(a?.[i]||0)+(c[i]-b[i]);
       if(f==='kl')r[4]=[...(a?.[4]||[]),...c[4].slice(b[4].length)];

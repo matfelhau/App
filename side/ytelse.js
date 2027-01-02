@@ -28,7 +28,7 @@ function ytGraf(){
   const T=[];for(let i=a;i<=b;i+=steg*12)T.push(`<s style="left:${x(i).toFixed(2)}%"${i===a?' class="f"':i===b?' class="s"':''}>${klok(m+i*YTBOLK)}</s>`);
   const c=ytSnitt(P,'c'),g=ytSnitt(P,'g');
   return`<section class="ytg">${hdr(t,'',`<div class="ytlg">${bak}<span><i style="--q:${YTF[0][1]}"></i>Processor<em>, ${ytPst(c)} on average</em></span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics<em>, ${ytPst(g)} on average</em></span>`}</div>`)}
-  <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:min(${x(s).toFixed(2)}%,100% - 24px);width:${(x(e)-x(s)).toFixed(2)}%" title="${esc(vis(n))}"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}<div class="ytpk" id="ytpk" hidden><span><div class="yttx"></div></span></div></div></section>`;
+  <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:min(${x(s).toFixed(2)}%,100% - 24px);width:${(x(e)-x(s)).toFixed(2)}%" title="${esc(vis(n))}"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}${ymoRader(ytDag,a,b,x)}<div class="ytpk" id="ytpk" hidden><span><div class="yttx"></div></span></div></div></section>`;
 }
 // Snittet mens hvert spill var foran, alle dagene lagt sammen. Under fem minutter sier ingenting.
 function ytSpillTall(){
@@ -36,11 +36,11 @@ function ytSpillTall(){
   return[...M].filter(([n,l])=>l[0]>=20&&catOf(n)==='Spill'&&!SK.has(likt(n))&&!SK.has(likt(navnEkte(n)))).sort((a,b)=>b[1][0]-a[1][0]).map(([n,l])=>({n,V:[[l[1]/l[0],l[5]],l[2]?[l[3]/l[2],l[6]]:null,[l[4]/l[0]]]}));
 }
 function ytSpillene(){
-  const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games, all time','')}${empty('It fills in when you play.')}</section>`;
-  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li><button class="ytrk" data-do="ytapne" data-id="${esc(r.n)}" aria-expanded="${r.n===ytApent}">${ico(r.n)}<b>${esc(vis(r.n))}</b>${ic('chevron-down')}</button>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}${r.n===ytApent?ytKurve(r.n):''}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
+  const T=ymoTall();if(!T.length)ymoRec=false;if(ymoRec)return ymoSpillene(T);const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games, all time','')}${empty('It fills in when you play.')}</section>`;
+  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>${ymoValg(T)}`)}<ul>${V.map(r=>`<li><button class="ytrk" data-do="ytapne" data-id="${esc(r.n)}" aria-expanded="${r.n===ytApent}">${ico(r.n)}<b>${esc(vis(r.n))}</b>${ic('chevron-down')}</button>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}${r.n===ytApent?ytKurve(r.n):''}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
 }
 function ytside(){
-  if(own)oqLes();const igaar=ytTall(1).length>1,uke=ytUkeHar();if(!uke)ytUke=false;if(!igaar&&ytDag===1)ytDag=0;queueMicrotask(ytVis);
+  if(own)oqLes();ymoLes();const igaar=ytTall(1).length>1,uke=ytUkeHar();if(!uke)ytUke=false;if(!igaar&&ytDag===1)ytDag=0;queueMicrotask(ytVis);
   return['Performance','',`<div class="ss" role="group" aria-label="Day">${['Today','Yesterday'].map((n,i)=>`<button data-do="ytdag" data-id="${i}" aria-pressed="${!ytUke&&ytDag===i}"${i&&!igaar?' '+sperret(n,'Nothing tracked'):''}>${n}</button>`).join('')}<button data-do="ytuke" aria-pressed="${ytUke||ytDag>1}"${uke?'':' '+sperret('Week','Nothing tracked')}>Week</button></div>`,ytNaaTall()+(ytUke?ytUka():ytGraf())+ytSpillene()];
 }
 /* ---------- Opptaket fra det du peker på (Mathias valgte A 2.1.2027) ---------- */
@@ -73,7 +73,7 @@ function ytVis(){
   const i=G.a+ytPek*(G.b-G.a),p=G.P.reduce((b,q)=>Math.abs(q.i+.5-i)<Math.abs(b.i+.5-i)?q:b),maalt=Math.abs(p.i+.5-i)<=1.5,s=G.S.find(r=>i>=r[1]&&i<=r[2]);
   e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('ytbak',ytPek>.68);
   const o=ytValgt=maalt?ytOpptak(p.i):null;$('ytb').classList.toggle('ytse',!!o);ytBilde(e.firstChild,o);
-  e.querySelector('.yttx').innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}${o?`<strong>${ic('play')}Press to watch</strong>`:''}`;ytPlass();
+  e.querySelector('.yttx').innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}${ymoBoks(ytDag,maalt?p.i:Math.floor(i))}${o?`<strong>${ic('play')}Press to watch</strong>`:''}`;ytPlass();
   for(const u of e.querySelectorAll('u'))u.remove();if(maalt)for(const[f,j]of[['g',1],['c',0]])if(p[f]!==null)e.insertAdjacentHTML('beforeend',`<u style="--q:${YTF[j][1]};top:${250-p[f]*2.4}px"></u>`);
 }
 document.addEventListener('pointermove',e=>{
@@ -90,4 +90,4 @@ document.addEventListener('keydown',e=>{if(e.target.id==='ytb'&&e.key==='Enter'&
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
 const YTDO={ytdag:i=>{ytUke=false;ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
 // Kommer du hit fra menyen, begynner siden på i dag. Går du tilbake hit, står dagen, listen og stedet som du forlot dem (sted.js).
-addEventListener('hashchange',()=>{ytDag=0;ytAlle=false;ytPek=null;ytBildeSlutt()});
+addEventListener('hashchange',()=>{ytDag=0;ytAlle=ymoRec=false;ytPek=null;ytBildeSlutt()});
