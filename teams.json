@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:03:06Z",
+ "updated": "2027-01-02T10:09:31Z",
  "teams": [
   {
    "id": "development",
@@ -368,11 +368,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Testing World in kilometers together with the other new parts",
-   "updated": "2027-01-02T09:52:49Z",
-   "next": "Handing it over for testing",
-   "version": "0.218.0",
+   "doing": "New world in kilometres and Build all are with the testers",
+   "updated": "2027-01-02T10:09:30Z",
    "log": [
+    [
+     "working",
+     "Testing World in kilometers together with the other new parts",
+     "2027-01-02T09:52:49Z"
+    ],
     [
      "working",
      "Building the trip into space, and the last approved AI and Achievements ideas",
@@ -417,15 +420,27 @@
      "working",
      "Making the Game Market list simpler, as chosen",
      "2027-01-01T22:52:28Z"
-    ],
-    [
-     "working",
-     "Finding why PC stats got slower, and checking Game Market with five years of data",
-     "2027-01-01T20:51:17Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helped": "2027-01-02T08:13:27Z"
+   "helpers": [
+    {
+     "n": "World",
+     "s": "done",
+     "at": "2027-01-02T10:09:30Z"
+    },
+    {
+     "n": "Build all",
+     "s": "done",
+     "at": "2027-01-02T10:09:30Z"
+    },
+    {
+     "n": "Achievements",
+     "s": "done",
+     "at": "2027-01-02T10:09:30Z"
+    }
+   ],
+   "helped": "2027-01-02T10:09:30Z"
   },
   {
    "id": "game-pages",
