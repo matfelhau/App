@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:50:33Z",
+ "updated": "2027-01-02T02:51:19Z",
  "teams": [
   {
    "id": "development",
@@ -624,11 +624,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Waiting for the next answers from Codex",
-   "updated": "2027-01-02T01:55:21Z",
-   "next": "Test the next big update again when it is out",
+   "status": "working",
+   "doing": "Getting tests ready for the next small fix to Codex tasks",
+   "updated": "2027-01-02T02:51:19Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next answers from Codex",
+     "2027-01-02T01:55:21Z"
+    ],
     [
      "working",
      "Reading the last new pages in the next big update",
@@ -673,11 +677,6 @@
      "waiting",
      "The new fix for approvals in Codex holds in about 300 tries. One small change left",
      "2027-01-02T00:08:09Z"
-    ],
-    [
-     "waiting",
-     "Tested the third version of the fix for approvals in Codex. Almost there, one gap left",
-     "2027-01-01T23:44:19Z"
     ]
    ]
   },
