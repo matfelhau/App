@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:39:01Z",
+ "updated": "2027-01-02T04:40:01Z",
  "teams": [
   {
    "id": "development",
@@ -685,10 +685,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Building new releases from your artists and the boss fight day by day",
-   "updated": "2027-01-02T04:10:11Z",
+   "status": "waiting",
+   "doing": "Releases from your artists and the boss fight day by day are with Test",
+   "updated": "2027-01-02T04:40:00Z",
    "log": [
+    [
+     "working",
+     "Building new releases from your artists and the boss fight day by day",
+     "2027-01-02T04:10:11Z"
+    ],
     [
      "working",
      "Building playlists that fill themselves",
@@ -733,11 +738,6 @@
      "working",
      "Merging the music pages and running every test three times on Windows",
      "2027-01-01T22:52:28Z"
-    ],
-    [
-     "working",
-     "Merging the music pages with the new Overview",
-     "2027-01-01T21:51:28Z"
     ]
    ]
   },
