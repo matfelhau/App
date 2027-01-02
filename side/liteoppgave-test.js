@@ -1,6 +1,6 @@
 // En oppgave til en AI fra det lille vinduet (liteoppgave.js): navnet på prosjektet og teksten, valget av AI, å starte, å vente på en annen chat og å lage en sak. Alt er oppdiktet. Kjør etter build.py: node side/liteoppgave-test.js  (BILDER=mappe gir bilder)
 const fs=require('fs'),S=fs.readFileSync(__dirname+'/aisiden-test.js','utf8'),B=fs.readFileSync(__dirname+'/begge-test.js','utf8'),V=fs.readFileSync(__dirname+'/litevindu-test.js','utf8'),UT=B.slice(B.indexOf('const UTENFOR='),B.indexOf('const K=`'));
-const os=require('os'),HTML=os.tmpdir()+'/liteoppg-'+process.pid+'.html';{const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+'\n;globalThis.INNE=s=>eval(s);'+h.slice(i))}process.on('exit',()=>fs.rmSync(HTML,{force:true}));
+const os=require('os'),HTML=os.tmpdir()+'/liteoppg-'+process.pid+'.html';{const F='../program/src/web/geist.woff2',h=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll(F,()=>require('url').pathToFileURL(__dirname+'/'+F).href),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+'\n;globalThis.INNE=s=>eval(s);'+h.slice(i))}process.on('exit',()=>fs.rmSync(HTML,{force:true}));
 const K=String.raw`
 await p0();
 console.log(pass+' ok '+feil+' feil');await b.close();process.exit(feil?1:0)})()`,VINDU=V.slice(V.indexOf('const K=fs'),V.indexOf('const hel=')).replace('const K=fs','const KJ=fs').replaceAll('K.slice','KJ.slice').replaceAll('K.indexOf','KJ.indexOf').replaceAll("p.feil.push('lite: '+e.message)","errs.push('lite: '+e.message)");

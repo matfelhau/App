@@ -28,5 +28,5 @@ addEventListener('keydown',e=>{const b=document.querySelector('.sfp');if(!b)retu
   else if(e.key==='Tab'){const K=[...b.querySelectorAll('button')],i=K.indexOf(document.activeElement);e.preventDefault();K[(i+(e.shiftKey?-1:1)+K.length)%K.length].focus()}},true);
 const SFDO={sfnei:()=>sfLukk(true)};
 // Et spill foran stenger for sending, også mens panelet står åpent på en annen skjerm.
-let sfSpill=false;setInterval(()=>{if(sfSpill!==!!playing()){sfSpill=!sfSpill;if(acId)acTegn();if(NY)nyTegn()}},1000);
+let sfSpill=false;setInterval(()=>{if(sfSpill!==!!playing()){sfSpill=!sfSpill;if(acId)acTegn();if(NY)nyTegn();aflTegn()}},1000);
 const sfForst=k=>localStorage.getItem('maya-acsendt')?null:sfV('',k==='b'?'Counts towards both your plans':`Counts towards your ${k==='x'?'ChatGPT':'Claude'} plan`,{kort:k==='b'?'Uses both plans':`Uses your ${k==='x'?'ChatGPT':'Claude'} plan`});

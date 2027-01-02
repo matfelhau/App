@@ -345,5 +345,7 @@ const LT=(()=>{
     lagta:k=>{const x=D&&T(k);if(!x)return;if(x.start){const v=pro();nyApne(v?.O.length?aiProOkt(v):'');if(NY){NY.k=x.start;nyTegn()}return}if(D.ro)return DO.acapne(x.id);if(x.st==='deg')return svar(x);const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'){const g=vH;vH=vH===k?'':k;tegn();if(vH){voks();q('[data-do=lagut]')?.focus({preventScroll:true})}else fokus(g)}else{vT=vT===k?'':k;tegn();if(vT)voks();fokus(k)}},
     lagsvar:k=>{const x=D&&T(k);if(x)svar(x)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
-  return{panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
+  // Det sjefene gjorde i et tidsrom, til «While you were away».
+  const gjorde=(f,t)=>S.flatMap(p=>p.H.filter(h=>h.t>f&&h.t<=t&&h.id&&['oppgave','ferdig'].includes(h.s)).map(h=>({t:h.t,s:h.s,id:h.id,T:`${h.s==='oppgave'?'New task for':p.k==='s'?'Got the answer from':'Checked'} ${esc(navn(h.id))}`}))).sort((a,b)=>b.t-a.t);
+  return{gjorde,navnet:id=>esc(navn(id)),panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
 })();
