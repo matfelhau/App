@@ -2,7 +2,7 @@
 // En side du åpner fra menyen, søket eller en lenke, begynner øverst. Veien opp (ordet foran navnet, i vei.js) går dit du var når du kom derfra.
 // Det som skal huskes for hver side: [les, sett]. Fanene som har sin egen plass i historikken (huskFane), og valg som er lagret, skal ikke stå her. Ny side eller nytt søk: legg navnet inn begge steder.
 const TGVAR={
-  spill:[()=>[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom],v=>{[bvalg,bsok,btopp,bfV,bfFra,alleBib,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom]=v}],
+  spill:[()=>[bvalg,bsok,btopp,bfV,bfFra,alleBib,bibAnt,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom],v=>{[bvalg,bsok,btopp,bfV,bfFra,alleBib,bibAnt,bpan,baAar,koVis,kalSteg,kalDag,stedAapen,haAar,haV,haRek,haAlle,slippAlle,alleGratis,alleSpill,merke,iGraf,tallV,peri,per,grain,zoom]=v}],
   spillside:[()=>[sgFane,sgAlleOkter,sgListe,sgVindu,sgHist,sgRekke,sgTid,sgMnd,sgKart,sgTrykt,sgAarV,sgRingM,sgAndV,sgKartV,sgMndV,sgUtvalg,sgSeireAlle,sgDato,sgDatoK,prVis,prSok,prAlle,ptValgt,ptAlle,mcVerden],v=>{[sgFane,sgAlleOkter,sgListe,sgVindu,sgHist,sgRekke,sgTid,sgMnd,sgKart,sgTrykt,sgAarV,sgRingM,sgAndV,sgKartV,sgMndV,sgUtvalg,sgSeireAlle,sgDato,sgDatoK,prVis,prSok,prAlle,ptValgt,ptAlle,mcVerden]=v}],
   hylle:[()=>[hsAar],v=>{[hsAar]=v}],
   wishlist:[()=>[olnAlle],v=>{[olnAlle]=v}],
