@@ -6,7 +6,7 @@ const pviOpptak=(x,t)=>t&&own?(OQL||[]).filter(r=>r.type!=='bilde'&&(r.n===x.m||
 const pviId=(x,o)=>prId(x)+'|'+o.id,pviTid=t=>Date.now()-t>300*864e5?prNaar(t):`${lav(nearT(t))}, ${klok(t)}`;
 // Dagen på kortet. Klokkeslettet står når du peker på den.
 const pviDag=t=>t?nearT(t):prNaar(t);
-const pviKnapp=(x,o)=>o.t&&pviOpptak(x,o.t)?`<button class="bt" data-do="pvispill" data-id="${esc(pviId(x,o))}">${ic('play')}Watch it</button>`:'';
+const pviKnapp=(x,o,id=pviId(x,o))=>o.t&&pviOpptak(x,o.t)?`<button class="bt" data-do="pvispill" data-id="${esc(id)}">${ic('play')}Watch it</button>`:'';
 const pviRute=(q,r)=>{const T=oqTil(r,(q.o.t-r.s)/1e3),a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:q.id+'|'+q.o.id}};
 /* ---------- Søk og valg av spill ---------- */
 // pviSok er det du har skrevet, og pviSp id-en til spillet. De gjelder bare listen: videoen over står. pviQ er det siden ble tegnet med.
@@ -25,7 +25,7 @@ function pviListe(){
   const{L,S,v}=pviQ,O=pviOrd(),filter=O.length||pviSp,A=filter?L.filter(q=>pviMed(q,O)):L,m=t=>O.length?alsMerk(t,pviSok):esc(t);if(!A.length)return'<p class="m pvtom">No achievement matches that.</p>';
   // Er den valgte lenger nede enn listen viser, tas den med.
   const V=A.slice(0,PVIVIS*(pviMer+1));if(v&&!filter&&!V.includes(v))V.push(v);
-  const rad=q=>{const id=q.id+'|'+q.o.id,r=S.has(q);VIST.set(q.x.id,q.x);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}><span class="pvabi">${osBilde(q.x,false)}${r?`<em>${ic('play')}Watch it</em>`:''}</span>${prIkon(q.o)}<b class="el">${m(q.o.n)}</b><span class="m">${m(q.o.d||'')}</span><span class="m pvaf"><span class="el">${m(vis(q.x.n))}</span><time title="${esc(pviTid(q.o.t).replace(/^./,c=>c.toUpperCase()))}">${pviDag(q.o.t)}</time></span></button>`};
+  const rad=q=>{const id=q.id+'|'+q.o.id,r=S.has(q);VIST.set(q.x.id,q.x);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}><span class="pvabi">${osBilde(q.x,false)}${r?`<em>${ic('play')}Watch it</em>`:''}</span>${pviIkon(q)}<b class="el">${m(q.o.n)}</b><span class="m">${m(q.o.d||'')}</span><span class="m pvaf"><span class="el">${m(vis(q.x.n))}</span><time title="${esc(pviTid(q.o.t).replace(/^./,c=>c.toUpperCase()))}">${pviDag(q.o.t)}</time></span></button>`};
   return V.map(rad).join('')+(A.length>V.length?'<button class="bt pvamer" data-do="pvimer">Show more</button>':'');
 }
 // Bare listen og knappene tegnes, så feltet du skriver i og videoen blir stående.
@@ -46,7 +46,7 @@ function pviSide({G,L}){
 function pviSett(){
   pviPlass();const P=$('pvap');if(!P){if(pviEl&&!$('pvav'))pviSlutt();return}const N=pviNaa;if(!N)return;
   if(pviEl&&pviEl.dataset.id!==N.id+'|'+N.r.id)pviSlutt();const ny=!pviEl;
-  if(ny){const t=document.createElement('template');t.innerHTML=`<div class="oqw pvaw"><i class="pvabg skp" aria-hidden="true">${spillPynt(medNavn(N.q.x.n))}</i><video id="pvav" preload="auto" playsinline disablepictureinpicture src="app://alt/opptak/${N.r.id}.mp4" aria-label="${esc(N.q.o.n)}"></video><div class="pvapop" id="pvapop">${prIkon(N.q.o)}<span><b class="el">${esc(N.q.o.n)}</b><span class="m">Achievement unlocked</span></span></div></div>`;pviEl=t.content.firstElementChild;pviEl.dataset.id=N.id+'|'+N.r.id}
+  if(ny){const t=document.createElement('template');t.innerHTML=`<div class="oqw pvaw"><i class="pvabg skp" aria-hidden="true">${spillPynt(medNavn(N.q.x.n))}</i><video id="pvav" preload="auto" playsinline disablepictureinpicture src="app://alt/opptak/${N.r.id}.mp4" aria-label="${esc(N.q.o.n)}"></video><div class="pvapop" id="pvapop">${pviIkon(N.q)}<span><b class="el">${esc(N.q.o.n)}</b><span class="m">Achievement unlocked</span></span></div></div>`;pviEl=t.content.firstElementChild;pviEl.dataset.id=N.id+'|'+N.r.id}
   const v=pviEl.querySelector('#pvav'),spilte=!ny&&v&&!v.paused;P.replaceWith(pviEl);if(spilte)v.play().catch(()=>{});
   if(ny){prIkoner();v.volume=kvLyd.v;v.muted=kvLyd.m;v.currentTime=N.a;const W=pviEl;
     v.addEventListener('error',()=>{if(pviEl!==W)return;pviBorte=N.r.id;W.closest('.pvavis')?.classList.add('borte');W.innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});v.addEventListener('loadeddata',()=>{if(pviBorte===N.r.id){pviBorte='';W.closest('.pvavis')?.classList.remove('borte')}});

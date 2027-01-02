@@ -8,19 +8,19 @@ const verdi=e=>e.d[FELT[e.type]||'v'],gyldig=v=>tall(v)&&v>=0||Array.isArray(v)&
 const nyeste=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
 // Det andre tallet på samme sted, når lesingen ikke ble enig med seg selv: den andre måten å lese på, eller bildene rett før og etter.
 const andre=(e,L,v)=>{const U=[];for(const a of[e.alt,...L.filter(x=>x!==e&&x.til>=e.t-30&&x.t<=e.til+30).map(v)])if(gyldig(a)&&Array.isArray(a)===Array.isArray(v(e))&&![v(e),...U].some(b=>String(b)===String(a)))U.push(a);return U.length?{andre:U.slice(0,2)}:{}};
-module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
+module.exports=({opptak,O,SD,funn,sider,skilt=()=>[],kamper,delvis=()=>({f:[],s:[]}),feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
   const finn=id=>{const x=ID.test(id)&&opptak.liste().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Tallene i ett opptak: {nr, slag, felt, k, v, tak, t, sikker, rettet}. nr er det siden viser til når noe rettes, og endres ikke når opptaket er lest.
   // alt: også det et nyere tall i det samme opptaket har tatt over for.
-  const kort=(id,alt)=>tallene(funn(id)||[],sider(id)||[],kamper(id),alt);
-  function tallene(F,S,kampene,alt){const nyest=alt?L=>L:nyeste;
+  const kort=(id,alt)=>tallene(funn(id)||[],sider(id)||[],kamper(id),alt,skilt(id));
+  function tallene(F,S,kampene,alt,skiltene=[]){const nyest=alt?L=>L:nyeste;
     const ut=[];
     for(const e of nyest(F,e=>e.felt))ut.push({nr:`f|${e.felt}|${e.t}`,felt:e.felt,v:e.v,...(e.tak?{tak:e.tak}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,F.filter(x=>x.felt===e.felt),x=>x.v)),...(e.rettet?{rettet:1}:{}),...(e.rettet&&e.lest!==undefined&&e.lest!==e.v?{galt:1,...(alt?{lest:e.lest}:{})}:{})});
     // Sidene: et tall som bare ble sett én gang, er bare med når det samme ikke er lest sikkert noe sted i opptaket.
     const N=S.filter(e=>MED.has(e.type)&&gyldig(verdi(e))),sikre=new Set(N.filter(e=>e.sikker).map(e=>e.type+'|'+e.k));
     for(const e of nyest(N.filter(e=>alt||e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet&&!(e.rf&&e.feil===undefined)?{rettet:1}:{}),...(e.rettet&&e.feil!==undefined&&String(e.feil)!==String(verdi(e))?{galt:1,...(alt?{lest:e.feil}:{})}:{}),...(e.mv?{mv:e.mv}:{})});
     for(const k of kampene){const s=k.angrep.reduce((a,b)=>b.v>(a?.v||0)?b:a,null);if(s)ut.push({nr:`k|skade|${s.t}`,felt:'skade',v:s.v,t:s.t,til:s.til,sikker:true,...(s.rettet?{rettet:1,galt:1}:{})});if(tall(k.res?.poeng))ut.push({nr:`k|poeng|${k.res.t}`,felt:'poeng',k:[k.res.modus,k.res.runde].filter(Boolean).join(': '),v:k.res.poeng,t:k.res.t,til:k.res.t+2,sikker:true,...(k.res.rettet?{rettet:1,galt:1}:{})})}
-    return ut.sort((a,b)=>(a.sikker?1:0)-(b.sikker?1:0)||a.t-b.t)}
+    ut.push(...skiltene);return ut.sort((a,b)=>(a.sikker?1:0)-(b.sikker?1:0)||a.t-b.t)}
   /* ---------- Det som er funnet så langt, mens opptaket leses ---------- */
   // Valgt av Mathias 2.1.2027 (kl-sett): de siste seks tallene, det nyeste først. Ingenting lagres, og ingenting spørres det om, for tallene er ikke endelige før opptaket er lest.
   let NB={id:'',b:{}},nbGar=false;
@@ -65,7 +65,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,u
     await klar(stopp||new AbortController().signal);await opptak.klar();const A=new AbortController,av=()=>A.abort(),vakt=stopp?0:setInterval(()=>ledig().then(l=>{if(!l)av()}),3e3);if(stopp?.aborted)av();stopp?.addEventListener('abort',av);
     // Tall fra samme side står i samme bilde, og leses av den samme leseren.
     const G=[];for(const k of M){const g=G.at(-1);g&&Math.abs(g.at(-1).t-k.t)<3?g.push(k):G.push([k])}const n=flere?Math.max(1,Math.min(3,G.length,Math.floor(require('os').cpus().length/8))):1,D=Array.from({length:n},()=>[]);G.forEach((g,i)=>D[i%n].push(...g));let har=0,sett=0;
-    try{const R=await Promise.allSettled(D.map(d=>kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:d.map(k=>({nr:k.nr,...(SD.KARAKTER?.test(k.felt)&&k.nr[0]==='s'?{V:k.k,...(k.rettet?{}:{laan:1})}:{}),F:spenn(x,k),T:iFil(x,[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)]),S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;if(m.laan){const k=M.find(k=>k.nr===m.nr);laan?.(id,k.k,k.t);sett++}U[m.nr]=gammelTid(x,m.b)||null;har++;if(m.b)sett++;pst?.(har/M.length*100);si({[m.nr]:U[m.nr]})}))),f=R.find(r=>r.status==='rejected');if(f)throw f.reason;
+    try{const R=await Promise.allSettled(D.map(d=>kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:d.map(k=>({nr:k.nr,...(SD.KARAKTER?.test(k.felt)&&k.nr[0]==='s'?{V:k.k,...(k.rettet?{}:{laan:1})}:{}),F:spenn(x,k),T:iFil(x,[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)]),S:[...(k.felt==='funn'&&k.lest?[k.lest]:[]),k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;if(m.laan){const k=M.find(k=>k.nr===m.nr);laan?.(id,k.k,k.t);sett++}U[m.nr]=gammelTid(x,m.b)||null;har++;if(m.b)sett++;pst?.(har/M.length*100);si({[m.nr]:U[m.nr]})}))),f=R.find(r=>r.status==='rejected');if(f)throw f.reason;
       // Finnes ikke ett eneste tall igjen, er det noe med videoen, og da huskes det ikke.
       if(M.length>3&&!sett)throw Error('none of the numbers were found again')}
     catch(e){if(!A.signal.aborted)logg('pictures of the numbers: '+e.message);throw e}
@@ -99,7 +99,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,u
   async function hele(q){
     const{id,nr}=q,x=finn(id),k=kort(id).find(k=>k.nr===nr);if(!k)throw Error('ENOENT: no such number');if(!await ledig())throw Error('EBUSY: a game is open');await opptak.klar();
     let u=null;try{u=JSON.parse(await P.readFile(filen(id),'utf8'))?.[nr]}catch{}
-    if(u&&!u.s&&iFil(x,[(k.t+k.til)/2,k.til,k.t]).length){await klar(new AbortController().signal);const A=new AbortController,vakt=setInterval(()=>ledig().then(l=>{if(!l)A.abort()}),3e3);try{await kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:[{nr,F:spenn(x,k),T:iFil(x,[(k.t+k.til)/2,k.til,k.t]),S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}]},A.signal,m=>{if(m.b)u=gammelTid(x,m.b)})}finally{clearInterval(vakt)}}
+    if(u&&!u.s&&iFil(x,[(k.t+k.til)/2,k.til,k.t]).length){await klar(new AbortController().signal);const A=new AbortController,vakt=setInterval(()=>ledig().then(l=>{if(!l)A.abort()}),3e3);try{await kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:[{nr,F:spenn(x,k),T:iFil(x,[(k.t+k.til)/2,k.til,k.t]),S:[...(k.felt==='funn'&&k.lest?[k.lest]:[]),k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}]},A.signal,m=>{if(m.b)u=gammelTid(x,m.b)})}finally{clearInterval(vakt)}}
     const t=u?.s?.[0]??(k.t+k.til)/2,b=await skjermen(x,t);return{b,t,...(u?.s?{r:u.s.slice(1)}:{})}}
   const ettTall=t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>etTall(q));nå=p;return p.finally(()=>{if(nå===p)nå=null})};
   return{kort,liste,jobb,svarer,bildetider,

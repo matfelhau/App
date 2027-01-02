@@ -2,7 +2,8 @@
 // Navnene og bildene ligger i det private lageret (dine-ja/, leses av minide.js i programmet), for bildene har spillbilder i seg. I utgaven står bare id-en til forslaget på linjen i nyhetene («id» i nyheter/logg.json).
 // Finnes ingen av dem, er listen ikke å få tak i, eller har utgaven ingen av dine ja, er vinduet som det alltid har vært.
 const DJKEY='dineja',DJBI=new Map();
-const djRens=L=>(Array.isArray(L)?L:[]).filter(x=>loggObj(x)&&['id','n','side','til','v'].every(k=>typeof x[k]==='string')&&x.id&&x.n);
+// Alt i MAYA er på engelsk, så et sted som er skrevet på norsk i listen, vises ikke.
+const djRens=L=>(Array.isArray(L)?L:[]).filter(x=>loggObj(x)&&['id','n','side','til','v'].every(k=>typeof x[k]==='string')&&x.id&&x.n).map(x=>/[æøå]|\b(og|et|en|vinduet|siden|bjella|menyen|talekommandoer)\b/i.test(x.side)?{...x,side:''}:x);
 // Bare det denne utgaven har med: linjen i nyhetene har id-en, eller listen sier at det kom ut akkurat her.
 const djLinjer=()=>VLOGG.find(x=>x.v===own?.version)?.i||{};
 const djIder=s=>String(s).split(',').map(x=>x.trim());
@@ -10,7 +11,7 @@ function djMed(L){const I=Object.values(djLinjer()).flatMap(djIder),P=new Map(L.
 // Stedet på linjen er det sikreste. Ellers stedet i listen. Et opptak eller et spill i skissen er oppdiktet, så da åpnes siden det ligger på.
 function djSted(x){
   const I=djLinjer(),t=Object.keys(I).find(t=>djIder(I[t]).includes(x.id)),s=t&&vfSted(t);if(s&&vfFinnes(vfDel(s)))return s;
-  if(!x.til)return/search/i.test(x.side)?'søk':'';const d=vfDel(x.til);if(d.p==='klippvis')return'clips';if(d.p==='okt')return'okter';
+  if(!x.til||x.til==='hjem')return/^(search|ask maya|voice)/i.test(x.side)?'søk':/^settings\b/i.test(x.side)?'innstillinger':'';const d=vfDel(x.til);if(d.p==='klippvis')return'clips';if(d.p==='okt')return'okter';
   if(d.p==='spill'&&d.u){let n='';try{n=decodeURIComponent(x.til.slice(6))}catch{}return bibliotek().some(s=>s.n===n)?'spill/'+encodeURIComponent(n):'spill'}
   return vfFinnes(d)?x.til:vfFinnes({p:d.p})?d.p:'';
 }

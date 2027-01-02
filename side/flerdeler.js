@@ -14,9 +14,8 @@ function fantasyDel(){
   return hdr('Fantasy',`${fl(p,'point')} this week${best?p>best?', your best so far':`, your best is ${nf(best)}`:''}. ${d?fl(d,'day')+' left':'Last day'}`,k)+f.lag.map((n,i)=>[n,P[i],i]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,q,i])=>delRad(fIko(A,n),esc(vis(n)),i?'':'Captain, counts double',fl(q,'point'))).join('');
 }
 function norgeDel(){
-  const{V,m}=veVei(),k=delLenke('norge','Open');if(!V.length)return hdr('World','',k)+empty('Starts when you move the mouse.');
-  const r=reise(m),P=r.P,i=P.findLastIndex(([,q])=>q<=r.km+1e-9),n=P[Math.min(i+1,P.length-1)],fra=P[Math.max(0,i)],idag=(V.at(-1).k===key(Date.now())?veMeter(key(Date.now())):0)/10;
-  return hdr('World',idag>=1?`${nf(Math.floor(idag+1e-6))} km today`:'Not moved yet today',k)+`<div class="nkd">${sokSy('map-pin')}<div><b class="el">Next stop: ${esc(n[0])}</b><span class="m">${nf(Math.max(0,Math.ceil(n[1]-r.km)))} km to go, from ${esc(fra[0])}</span></div></div>${bar((r.km-fra[1])/Math.max(1,n[1]-fra[1])*100)}`;
+  const R=verdenReise(),k=delLenke('norge','Open'),km=verdenKm(R.m),n=veNeste(km),d=veIdag(R);if(!(R.m>0))return hdr('World','',k)+empty('Play a game, and the trip starts.');
+  return hdr('World',d>=1?`${nf(d)} km today`:'Not moved yet today',k)+`<div class="nkd">${sokSy('rocket')}<div><b class="el">${n?'Next: '+n.n:'Past the Sun'}</b><span class="m">${n?veIgjen(n.igjen)+' to go':nf(km)+' km in all'}</span></div></div>${bar(n?n.del*100:100)}`;
 }
 function passDel(){
   const p=passer().filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt))[0],k=delLenke('pass','Open');if(!p)return hdr('Battle pass','',k)+empty('Add a battle pass to see if you will make it.');

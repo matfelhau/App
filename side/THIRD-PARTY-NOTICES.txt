@@ -446,6 +446,7 @@ Copyright (c) 2021 RapidOCR Authors. All rights reserved.
 
 ==== StarRailRes (Honkai: Star Rail names and pictures) ====
 Names of characters and moves come from https://github.com/Mar-7th/StarRailRes.
+The list of achievements is fetched from there to your PC.
 Pictures of characters, and the icons for elements and Paths, are fetched from
 there to your PC when you open their stats. They are not part of MAYA. Honkai: Star Rail and its characters belong
 to HoYoverse (COGNOSPHERE).
@@ -462,6 +463,8 @@ https://github.com/bruhnn/BD2ModManager to your PC. They are not part of MAYA.
 Brown Dust 2 and its characters belong to NEOWIZ and GAMFS N.
 
 ==== Genshin Impact names and pictures ====
+The list of achievements is fetched to your PC from genshin-db-dist
+(https://github.com/theBowja/genshin-db-dist, MIT).
 Names of characters come from genshin-db (https://github.com/theBowja/genshin-db)
 and genshin-optimizer (https://github.com/frzyc/genshin-optimizer). Pictures of
 characters are fetched from genshin-optimizer to your PC when you open their
