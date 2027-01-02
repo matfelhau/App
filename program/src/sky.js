@@ -73,7 +73,7 @@ module.exports=d=>{
     // Halve filer fra MAYA som ingen lenger fortsetter på, tar plass uten å være til noe.
     const K=new Set(Object.values(D.halv).map(h=>h.id)),u=await kall('b2_list_unfinished_large_files',o=>({bucketId:o.bid,maxFileCount:100}),stopp);for(const f of u.files||[])if(f.fileInfo?.maya&&!K.has(f.fileId))await avbryt(f.fileId,stopp);
     for(const k in D.halv)if(opp[k]){await avbryt(D.halv[k].id,stopp);delete D.halv[k]}
-    if(g!==gang)throw Error('STOPPET');Object.assign(D,{opp,andre,usikker:false,lest:Date.now(),bok:b.bucketName||D.bok,bid:b.bucketId||D.bid});lagre();si()}
+    if(g!==gang)throw Error('STOPPET');Object.assign(D,{opp,andre,usikker:false,lest:Date.now(),bok:b.bucketName||D.bok,bid:b.bucketId||D.bid});lagre();opptak.skyen?.lest?.();si()}
   const avbryt=(id,stopp)=>kall('b2_cancel_large_file',()=>({fileId:id}),stopp).then(()=>true,e=>{if(e.message==='STOPPET'||e.sky==='nett'&&!e.status)throw e;return false});
   /* ---------- Hva som skal opp ---------- */
   // Klipp med stjerne først, så resten av klippene, så øktene med stjerne. De nyeste først i hver gruppe.
@@ -131,15 +131,17 @@ module.exports=d=>{
         await new Promise(r=>setTimeout(r,(d.pause??1e3)*2**i));if(stopp.aborted)throw Error('STOPPET')}}}
   async function hentNed(id,ytre,pst){
     const N=D.ned[id],c=new AbortController,stopp=AbortSignal.any([ytre,c.signal]);if(!N||N.stopp||!opptak.skyen.finn(id))return;naa={k:id+'|ned',c};delete nedF[id];
-    try{const K=['k','f'].filter(k=>N[k]&&D.opp[id+'|'+k]),alt=K.reduce((a,k)=>a+D.opp[id+'|'+k][2],0);let inn=0;if(!K.includes('f'))throw feil('borte');
-      for(const k of K){const[,fid,b]=D.opp[id+'|'+k],f=N[k];await P.mkdir(path.dirname(f),{recursive:true});N.sk??={};if(N.sk[k]!==fid){await P.rm(DELV(f),{force:true});N.sk[k]=fid;lagre()}
+    try{const K=['k','f'].filter(k=>N[k]&&D.opp[id+'|'+k]),alt=K.reduce((a,k)=>a+D.opp[id+'|'+k][2],0);let inn=0;if(!K.includes('f'))throw feil('borte');let med=K.includes('k');
+      for(const k of K)try{const[,fid,b]=D.opp[id+'|'+k],f=N[k];await P.mkdir(path.dirname(f),{recursive:true});N.sk??={};if(N.sk[k]!==fid){await P.rm(DELV(f),{force:true});N.sk[k]=fid;lagre()}
         const h=await P.open(DELV(f),'a');try{let n=(await h.stat()).size;if(n>b){await h.truncate(0);n=0}
           while(n<b){nedP[id]=(inn+n)/alt*100;pst(nedP[id]);si();const til=Math.min(b,n+DEL),B=await bit(fid,n,til,stopp);if(stopp.aborted)throw Error('STOPPET');await h.appendFile(B);n=til}await h.sync()}finally{await h.close()}
         if((await P.stat(DELV(f))).size!==b)throw feil('nett');inn+=b}
+      // Mangler bare kameraet der, hentes spillet uten det.
+      catch(e){if(k!=='k'||e.sky!=='borte'||stopp.aborted)throw e;await bortDel({k:N.k});delete D.opp[id+'|k'];delete N.k;med=false;D.usikker=true;lagre();logg(`no camera file for ${id}`)}
       nedP[id]=100;si();if(stopp.aborted)throw Error('STOPPET');
       // Kameraet først. Filen med spillet er den som setter raden tilbake.
       // Navnet sjekkes på nytt, så noe som er lagt der imens, aldri skrives over.
-      const T=await opptak.skyen.maal(id);if(!T)throw feil('borte');for(const k of K)await P.rename(DELV(N[k]),T[k]);await opptak.skyen.tilbake(id,T.f,K.includes('k')?T.k:'');delete D.ned[id];lagre();logg(`fetched ${id}, ${(alt/1e6).toFixed(0)} MB`)}
+      const T=await opptak.skyen.maal(id);if(!T)throw feil('borte');for(const k of K)if(k==='f'||med)await P.rename(DELV(N[k]),T[k]);try{await opptak.skyen.tilbake(id,T.f,med?T.k:'')}catch(e){/* Uten rad i Clips skal filen ikke bli liggende heller. */for(const k of K)await P.rename(T[k],DELV(N[k])).catch(()=>{});throw e}delete D.ned[id];lagre();logg(`fetched ${id}, ${(alt/1e6).toFixed(0)} MB`)}
     catch(e){if(ytre.aborted&&!c.signal.aborted)throw Error('STOPPET');if(c.signal.aborted||e.message==='STOPPET')return;
       const k=e.sky||(e.code==='ENOSPC'?'plass':'fil');logg(`couldn’t fetch ${id}: ${e.sky||e.code||e.message}`);nedF[id]=k==='utlopt'?'nett':k;/* Det som er kommet, blir liggende, så neste forsøk fortsetter der. */if(k==='plass'||k==='borte'||k==='fil'){delete D.ned[id];await bortDel(N)}else N.stopp=1;if(k==='borte'){delete D.opp[id+'|f'];D.usikker=true}lagre()}
     finally{naa=null;delete nedP[id];si()}}
@@ -160,7 +162,7 @@ module.exports=d=>{
     if(!await laas.lagre(NOKKEL,JSON.stringify(n)))throw feil('nett');if(D.bid!==o.bid)Object.assign(D,{opp:{},halv:{},andre:0});Object.assign(D,{bok:b.bucketName,bid:o.bid,lest:0,feil:'',neste:0,forsok:0});lagre();
     await les().catch(e=>logg('list: '+e.message));d.runde?.();return true};
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
-  const slett=async t=>{lesValg();for(const id of t.split(',')){if(D.ned[id])await hentTil(id+'|0');for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}await opptak.skyen?.slettet(id);delete nedF[id]}si();d.runde?.();return true};
+  const slett=async t=>{lesValg();for(const id of t.split(',')){if(D.ned[id])await hentTil(id+'|0');/* Kameraet først. Raden følger filen med spillet, så stopper det midt i, kan resten fortsatt slettes herfra. */for(const k of[id+'|k',id+'|f']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}await opptak.skyen?.slettet(id);delete nedF[id]}si();d.runde?.();return true};
   const valg=t=>{lesValg();const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
   opptak.skyen?.koble(id=>{lesValg();return!!D.opp[id+'|f']});
   return{LES:{'sky:':()=>{lesValg();return status()}},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett,'skyhent:':hentTil},jobb:{navn:'sky',foran:true,finn,kjor:(...a)=>{lesValg();return kjor(...a)}}};
