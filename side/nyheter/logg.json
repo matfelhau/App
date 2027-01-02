@@ -1,7 +1,7 @@
 [
  {
   "v": "0.215.0",
-  "d": "2027-01-02T03:44Z",
+  "d": "2027-01-02T05:00Z",
   "n": [
    "MAYA opens much faster, and the pages stand still while the last things load",
    "Codes, under Play: codes for your gacha games, with Redeem and Copy, and a check for the ones you have used",
@@ -12,6 +12,7 @@
    "The page for a game: Play is at the top on every part. In Library, Play is on the picture",
    "Back and Forward take you to the same place on the page, with the same filter and search",
    "AI, Now: questions are on the row, and you can answer there",
+   "AI, Team: the teams are grouped by department, and the helpers inside a team show around it. Questions from a team can be answered there",
    "Music: Play on an artist or a song, move and remove several songs at once, and keys for pause, next and previous",
    "The search at the top finds playlists, settings by other words, and games with signs or Roman numerals in the name",
    "Wishlist: add a game with fewer clicks, and long lists are as quick as short ones",
@@ -39,7 +40,8 @@
    "Gacha: the cards look the same for every game, and the average per day leaves out today",
    "Achievements: the wall is ready at once",
    "New, calmer movement on many pages",
-   "Wishlist: a game you add while prices load gets its price right away"
+   "Wishlist: a game you add while prices load gets its price right away",
+   "Streamers: one streamer that fails no longer stops the others, and a long pause costs a little less in Game Market"
   ]
  },
  {

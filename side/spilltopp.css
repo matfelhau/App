@@ -10,4 +10,5 @@
 .bpn:has(.bph h2.el) .bph{align-items:flex-start}.bpn .bph h2.el{min-width:0;padding-top:3px;white-space:normal;overflow:visible;overflow-wrap:anywhere}#view .bph h2.langt{font-size:16px;line-height:22px}.bph .bt{flex:none}
 .sgdt{overflow-wrap:anywhere}.sgdt .sgdf{flex-wrap:wrap;min-width:0}.sgdf .bt{height:auto;min-height:var(--d-vanlig);padding-block:6px;max-width:100%}.sgdf .bt .el{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:left}
 .slk b.el,.pqh .m.el,[data-do=sgvant]>.m.el{white-space:normal;overflow:visible;overflow-wrap:anywhere}.pqh>div:first-child>*{min-width:0}.pqh .m.el{text-align:right}
-@media(max-width:420px){.hxf>.hxr{flex-wrap:wrap}.hxf>.hxr>p{flex-basis:100%;order:-1;margin-left:0}}
+/* Teksten ligger over knappene her, så skyggen går høyere */
+@media(max-width:420px){.he.hxf>.hxl{background:linear-gradient(0deg,#0b1220d9,#0b1220b3 46%,#0b122000 78%)}.hxf>.hxr{flex-wrap:wrap}.hxf>.hxr>p{flex-basis:100%;order:-1;margin-left:0}}
