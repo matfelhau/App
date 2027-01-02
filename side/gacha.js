@@ -15,8 +15,8 @@ function reddGacha(s,K){
 function renskGacha(s){
   if(s.gacha===undefined)return;reddGacha(s);const M=new Map;for(const x of s.gacha){if(!M.has(likt(x.n)))M.set(likt(x.n),x);laGachaRens(x);if(x.nei)x.nei=x.nei.slice(-60)}s.gacha=[...M.values()];if(!s.gacha.length)delete s.gacha;
 }
-// Får et spill et annet navn, følger alt med. Finnes det nye fra før, gjelder det.
-const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;const y=s.gacha.find(y=>y?.n===n);if(y){laGachaFlytt(x,y);s.gacha=s.gacha.filter(y=>y!==x)}else x.n=n};
+// Får et spill et annet navn, følger alt med. Finnes det nye fra før, gjelder det, men hakene i dag og denne uken, det nyeste tallet for energien og tidene du har rettet, blir med.
+const gqFlytt=(s,g,n)=>{if(!Array.isArray(s.gacha))return;const x=s.gacha.find(x=>x?.n===g);if(!x)return;const y=s.gacha.find(y=>y?.n===n);if(y){laGachaFlytt(x,y);for(const k of['d','u'])if(x[k]&&!(y[k]>=x[k]))y[k]=x[k];if(x.e&&!(y.e?.t>=x.e.t))y.e=x.e;if(x.c&&!y.c)y.c=x.c;s.gacha=s.gacha.filter(y=>y!==x)}else x.n=n};
 /* ---------- Tid: alt regnes fra når en ny dag begynner hos spillet, i minutter etter midnatt UTC ---------- */
 // Asia begynner dagen 20.00 UTC, og det er da allerede neste dag hos dem.
 const gqSkift=nt=>(nt<=720?-nt:1440-nt)*6e4,gqIso=t=>new Date(t).toISOString().slice(0,10);

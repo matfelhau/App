@@ -29,7 +29,7 @@ function ukMål(d,B,H,top){
 }
 // Øktene bak en dag i uka, ved siden av søylen.
 function ukeDag(k){
-  const a=+from(k),b=+from(pluss(k,1)),del=x=>x.m*(Math.min(b,x.e)-Math.max(a,x.s))/Math.max(1,x.e-x.s),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
+  const a=+from(k),b=+from(pluss(k,1)),del=x=>delAv(x,a,b),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
   return`<div class="kal ukp" role="dialog" aria-label="Sessions that day"><div class="t"><b>${fmt(a,{weekday:'long',day:'numeric',month:'long'})}</b><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></div><div class="ukq">${S.map(x=>`<div>${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${klok(x.s)}–${klokE(x)}</span></div><b>${dur(del(x))}</b></div>`).join('')||'<p class="m">Only short stops that day.</p>'}</div><button class="bt" data-do="ukokt" data-id="${k}">Open in Sessions</button></div>`;
 }
 // Alle ukene som er målt, med timene.
