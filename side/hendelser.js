@@ -1,7 +1,7 @@
 /* ---------- Hendelser ---------- */
 function drop(list,id,what){const i=store[list].findIndex(x=>x.id===id);if(i<0)return;const x=store[list].splice(i,1)[0];undone=()=>store[list].splice(i,0,x);save();draw();say(`Deleted ${what}.`,true)}
 const DO={
-  bosslag:bossLagvalg,bosskort:bossVisKort,bossalle:()=>{bossAlle=!bossAlle;draw()},
+  bosslag:bossLagvalg,bosskort:bossVisKort,bossalle:()=>ufFold('.ukbosssr',8,()=>{bossAlle=!bossAlle;draw()}),
   update:()=>own?.apply(),news:()=>box(`New in ${esc(own.version)}`,nyheter(own.news)+'<p class="vlk"><button class="bt" data-do="vlapne">All versions</button></p>'),
   check:async()=>{say('Checking for a new version…');try{const v=await own.check();if(v)fresher(v);if(v){undone=()=>own.apply();say('New version ready',true,'Restart',{s:v,slag:'ny'})}else say('You have the latest version.',false,'',{s:own.version})}catch(e){say('Couldn’t check for a new version: '+grunn(e))}},
   theme:velgTema,

@@ -41,6 +41,11 @@ function krigPrøve(K){
     krigVis.el=null;draw();ut.push(/The war is waiting/.test($('view').textContent)&&!$('twoy'));cur=null;draw();ut.push(!!$('twoy')&&$('twoy')!==c);return ut;
   };
   // Siden tegnes på nytt hvert femte sekund. Øya står når ingenting er nytt.
+  window.twRo=async()=>{
+    const q=s=>document.querySelector(s),ferdig=()=>Promise.allSettled(document.getAnimations().map(a=>a.finished)),ut=[];krigVis.i=krigVis.L.length-1;draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const c=q('#twoy'),f=q('.twt').offsetHeight;q('.twr').click();ut.push(Math.abs(q('.twt').offsetHeight-f)<3);await ferdig();ut.push(q('.twt').offsetHeight!==f,q('#twoy')===c);
+    q('.tws').scrollIntoView({block:'center'});const Y=new Set;for(let i=krigVis.L.length-1;i>0;i--){twVelg(i);Y.add(Math.round(q('.tws').getBoundingClientRect().top))}ut.push(Y.size);
+    const k=q('.twf canvas');draw();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));ut.push(q('.twf canvas')===k);return ut};
   window.twStille=async()=>{
     const bilde=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));draw();await bilde();const c=$('twoy'),d=c.vist,x=c.getContext('2d');let n=0;const tegn=x.drawImage;x.drawImage=function(...a){n++;return tegn.apply(this,a)};
     for(let i=0;i<3;i++){soft();await bilde()}return [$('twoy')===c,n];
@@ -99,6 +104,10 @@ function krigPrøve(K){
       }
       await p.setViewportSize({width:1400,height:1590});
       await p.click('#twspill');await p.waitForFunction(()=>+document.querySelector('.twg input').value>=2);a.ok(+await p.locator('.twg input').inputValue()>=2);await p.click('#twspill');
+      // Listen folder seg og øya står, linjen du drar i flytter seg ikke fra dag til dag, og de ferdige kartene tegnes ikke om igjen
+      await p.emulateMedia({reducedMotion:'no-preference'});await p.setViewportSize({width:1000,height:700});
+      const ro=await p.evaluate(()=>window.twRo());
+      a.deepEqual(ro,[true,true,true,1,true]);await p.emulateMedia({reducedMotion:'reduce'});await p.setViewportSize({width:1400,height:1590});
       a.deepEqual(await p.evaluate(()=>window.twStille()),[true,0]);
       a.deepEqual(await p.evaluate(()=>window.twForan()),[true,true,true,true,true,true]);
       {const [y,x,z]=await p.evaluate(()=>window.twSkift());a.deepEqual(y,x);a.ok(z)}
