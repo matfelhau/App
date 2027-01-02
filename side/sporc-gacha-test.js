@@ -26,7 +26,7 @@ try{
    const p=await side([{n,e:{v:110,t:tid-80*60000}}],{days:{[d]:dag({[n]:75}),'2026-12-01':dag({[n]:45}),'2026-11-30':dag({[n]:500})},penger:{val:'kr',kj:[kjop('a',d,41),kjop('b','2026-12-01',39),kjop('c','2026-11-30',80)],ab:[]}},sone);
    const t=await p.textContent('.gqk');ok('dag, måned, utgifter og ny dag '+sone,t.includes('Played 1 h 15 min today')&&t.includes('December80 kr2 h played')&&t.includes('Until '+kl),t);
    ok('energi i kort og hint '+sone,await p.textContent('.gqr b')==='120'&&await p.getAttribute('.gqe b[data-tip]','data-tip')==='In 10 h 40 min');
-   await p.kn('[data-do=gqsett]');ok('oppdatering foreslår samme energi',await p.inputValue('#gqi')==='120');await p.fill('#gqi','127');await p.kn('#dlg .bk');
+   await p.kn('.gqe .bt[data-do=gqring]');ok('oppdatering foreslår samme energi',await p.inputValue('#gqri')==='120');await p.fill('#gqri','127');await p.kn('[data-do=gqrlagre]');
    await p.kn(hake);const x=(await p.lagret())[0];ok('riktig spilldag og energi',x.d===d&&x.e.v===127,x);
    await p.kn('#undo');const y=(await p.lagret())[0];ok('angre haken beholder energiendringen',!y.d&&y.e.v===127,y);
    await p.locator(hake).dblclick();await p.clock.runFor(100);ok('to trykk ender uten hake',await p.getAttribute(hake,'aria-pressed')==='false');

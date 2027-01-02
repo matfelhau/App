@@ -9,10 +9,10 @@ const DELER=[['','All day'],['0','Night'],['6','Morning'],['12','Afternoon'],['1
 const delTid=()=>!delV?null:delV.includes('-')?delV.split('-').map(Number):[+delV*60,+delV*60+360];
 const tidTekst=m=>m>=1440?'24:00':p2(Math.floor(m/60))+':'+p2(m%60),delNavn=()=>{const[a,b]=delTid();return a%60||b%60?`${tidTekst(a)} to ${tidTekst(b)}`:`${p2(a/60)} to ${p2(b/60)}`};
 const delOrd=()=>!delV?'in total':delV.includes('-')?`between ${tidTekst(delTid()[0])} and ${tidTekst(delTid()[1])}`:{0:'at night',6:'in the morning',12:'in the afternoon',18:'in the evening'}[delV];
-// Minuttene av økta i den valgte delen av døgnet. De fire delene blir til sammen hele økta.
+// Minuttene av økta i den valgte delen av døgnet. De fire delene blir til sammen hele økta. Pausene teller ikke.
 function delMin(x,til=Infinity){
-  if(!delV&&x.e<=til)return x.m;let s=0;const L=Math.max(1,x.e-x.s),[F,T]=delTid()||[0,1440];
-  for(let d=from(key(x.s));+d<Math.min(x.e,til);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const t=m=>+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);s+=Math.max(0,Math.min(x.e,til,t(T))-Math.max(x.s,t(F)))}
+  if(!delV&&x.e<=til)return x.m;let s=0;const L=Math.max(1,aktiv(x,x.s,x.e)),[F,T]=delTid()||[0,1440];
+  for(let d=from(key(x.s));+d<Math.min(x.e,til);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const t=m=>+new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);s+=aktiv(x,Math.max(x.s,t(F)),Math.min(x.e,til,t(T)))}
   return s/L*x.m;
 }
 const delSum=L=>add(L.map(x=>delMin(x)));

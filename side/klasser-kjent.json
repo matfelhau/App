@@ -37,13 +37,9 @@
     "fr",
     "fs",
     "fx",
-    "fy",
     "g",
     "ga",
     "gb",
-    "gc",
-    "gg",
-    "gi",
     "gl",
     "gr",
     "gs",
@@ -56,13 +52,10 @@
     "hl",
     "hs",
     "i",
-    "ig",
     "ik",
     "in",
     "is",
     "ja",
-    "jl",
-    "jv",
     "k",
     "kf",
     "kg",
@@ -91,7 +84,6 @@
     "ml",
     "mt",
     "mu",
-    "mv",
     "mx",
     "n",
     "n2",
@@ -105,7 +97,6 @@
     "nr",
     "nu",
     "nv",
-    "nx",
     "ny",
     "nå",
     "o",
@@ -123,12 +114,10 @@
     "pb",
     "pk",
     "pl",
-    "pn",
     "pr",
     "r",
     "ra",
     "rd",
-    "rg",
     "ri",
     "rk",
     "rl",
@@ -170,7 +159,6 @@
     "v",
     "vd",
     "vf",
-    "vg",
     "vk",
     "vm",
     "vn",
@@ -182,12 +170,10 @@
   ],
   "kollisjoner": [
     "bmh|gap|stil.css|10px|stil.css|8px|",
-    "bnt|grid-template-columns|stil.css|auto minmax(0,1fr) auto|stil.css|minmax(0,1fr)|\n@media(max-width:700px)",
     "brand|width|stil.css|216px|stil.css|220px|",
     "bx|border|stil.css|1px solid var(--edge)|stil.css|0|",
     "cmv|pointer-events|stil.css|none|stil.css|auto|",
     "fnr|gap|deler.css|24px|stil.css|12px|\n@media(max-width:600px)",
-    "gc|background|stil.css|linear-gradient(160deg,color-mix(in srgb,var(--g) 13%,var(--card)),color-mix(in srgb,var(--g) 3%,var(--card)) 75%)|stil.css|var(--card)|",
     "gvn|border-top|stil.css|1.75px solid var(--or)|stil.css|1.75px dashed var(--gr)|",
     "hd|min-height|stil.css|84px|stil.css|100px|",
     "okv2|gap|stil.css|10px 14px|stil.css|12px|",
@@ -202,8 +188,7 @@
     "zsl|height|stil.css|48px|stil.css|40px|"
   ],
   "varsler": [
-    "lvt|compare.js|stats.js",
-    "okb|dagfelt.js|overst.js"
+    "lvt|compare.js|stats.js"
   ],
   "godtatt": [
     {
@@ -231,27 +216,7 @@
       "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
     },
     {
-      "id": "acf|aichat.js|nyokt.js",
-      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
-    },
-    {
-      "id": "oqsok|klipp.js|skjermbilder.js",
-      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
-    },
-    {
       "id": "stpv|koblinger.js|strom.js",
-      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
-    },
-    {
-      "id": "pzl1|gacha.js|penger.js",
-      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
-    },
-    {
-      "id": "pzh|gacha.js|penger.js",
-      "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
-    },
-    {
-      "id": "pzpl|gacha.js|penger.js",
       "grunn": "Samme del, eller avgrenset til siden (sjekket 28.12.)"
     },
     {

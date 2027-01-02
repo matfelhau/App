@@ -62,7 +62,7 @@ function upRundt(u,P){
 }
 /* ---------- Sessions ---------- */
 // Bak øktene på linjen for dagen. P er den samme omregningen fra klokke til plass som øktene bruker, og I er øktene. Dekker en økt navnet, står det bare når du peker.
-const avBak=(k,a,b,P,I)=>!kalVises('avtale')||!AV.E.length&&!demo?'':avRorer(k,a,b).filter(x=>x.b>x.a).map(x=>{const s=Math.max(0,P(x.a)),w=Math.min(100,P(x.b))-s;return w>0?`<span class="avb" style="left:${s}%;width:${w}%" data-tip="${esc(avNavn(x))}\t${avTid(x)}">${I.some(o=>P(o.s)<s+9&&P(o.e)>s)?'':`<span>${esc(avNavn(x))}</span>`}</span>`:''}).join('');
+const avBak=(k,a,b,P,I)=>!kalVises('avtale')||!AV.E.length&&!demo?'':avRorer(k,a,b).filter(x=>x.b>x.a).map(x=>{const s=Math.max(0,P(x.a)),w=Math.min(100,P(x.b))-s;return w>0?`<span class="avb" style="left:${s}%;width:${w}%" data-tip="${esc(avNavn(x))}\t${avTid(x)}">${I.some(o=>P(o.s)<s+9&&P(o.e)>s)?'':`<span class="el">${esc(avNavn(x))}</span>`}</span>`:''}).join('');
 /* ---------- Events ---------- */
 // Dagene med vakt ligger skygget bak tidslinjen. Uten vakter ser siden ut som før.
 const avJobb=k=>kalVises('avtale')&&avPaa(k).some(x=>x.s==='jobb');

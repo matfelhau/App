@@ -20,9 +20,16 @@ function omslag(x,o={}){
   const tall=bsort==='mest'&&x.min>=1&&!o.lite,under=kortStand(x).replace('Not installed','')||(tall?sistTekst(x):spillTid(x)),dempet=x.min<1&&!x.sist&&!kjorer(x)&&o.spilt,live=!o.lite&&osLive(x);
   return`<article class="spk os${bpan===x.id?' valgt':''}${dempet?' usp':''}${live?' live':''}" draggable="true" data-fest="${esc(fastNavn(x))}" data-spill="${esc(x.id)}"><div class="osb">${osBilde(x,!live)}<button class="osv" data-do="bpan" data-id="${esc(x.id)}" aria-label="Look at ${esc(visX(x))}" aria-pressed="${bpan===x.id}"></button>${osNy(x)}${live?osLiTekst(x):tall?`<span class="ost">${spillTid(x)}</span>`:''}${osKort(x)}${o.knapp?'':kortKnapp(x).replace('spb rund','spb rund osplay')}</div><div><div><b class="el" title="${esc(visX(x))}">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${under}</span></div></div>${o.knapp?`<div class="osk2">${o.knapp}</div>`:''}${stSteg(x)}</article>`;
 }
-const osRute=(L,o={})=>`<div class="lg3 osl${o.lite?' osm':osAnt>4?' oss':''}" style="--n:${osAnt}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
+const osRute=(L,o={})=>`<div class="lg3 osl${o.lite&&!(o.lik&&osAnt===4)?' osm':osN>4?' oss':''}" style="--n:${osN}">${L.map(x=>omslag(x,{...o,knapp:o.knapp?.(x)})).join('')}</div>`;
+// Med den vanlige størrelsen velger MAYA selv 4, 5 eller 6 i bredden: det som gir færrest hull på siste rad i alle delene til sammen. Er det likt, blir det 4. En del med færre enn fire spill fyller aldri en rad og teller ikke med.
+// Da har også ferdige og avinstallerte spill samme størrelse. Har du valgt en annen størrelse selv, er alt som før.
+// Regnes ikke mens du søker eller filtrerer, så bildene ikke skifter størrelse for hver bokstav.
+let osN=osAnt;const osGange=()=>innerWidth>=4600?2.6:innerWidth>=3600?2:innerWidth>=2700?1.6:1;
+function osTell(L){
+  if(osAnt!==4)return osN=osAnt;if(!L)return osN>=4&&osN<=6?osN:osN=4;
+  const g=osGange(),T=L.filter(n=>n>=4),hull=n=>{const k=Math.max(1,Math.floor(n*g+.01));return add(T.map(a=>(k-a%k)%k))};return osN=[4,5,6].reduce((b,n)=>hull(n)<hull(b)?n:b)}
 // Hvor store bildene er, velges i Settings under Look. Smalner vinduet, blir det færre i bredden, men valget ditt står.
-const OSBREDDE=[[3,'Largest, 3 in a row'],[4,'Large, 4 in a row'],[5,'Medium, 5 in a row'],[6,'Medium, 6 in a row'],[7,'Small, 7 in a row'],[8,'Smallest, 8 in a row']],osSett=n=>{osAnt=Math.max(3,Math.min(8,+n||4));osHusk('bibbredde',osAnt)};
+const OSBREDDE=[[3,'Largest, 3 in a row'],[4,'Large, 4 to 6 in full rows'],[5,'Medium, 5 in a row'],[6,'Medium, 6 in a row'],[7,'Small, 7 in a row'],[8,'Smallest, 8 in a row']],osSett=n=>{osAnt=Math.max(3,Math.min(8,+n||4));osHusk('bibbredde',osAnt)};
 document.addEventListener('change',e=>{if(e.target.id==='osbredde'){osSett(e.target.value);draw()}});
 /* Toppen. Spillet du har valgt en regel for, står først, og du blar videre derfra. Den glir bare når du blar. */
 const OSREGLER=[['sist','Last played'],['uke','Most played this week'],['ko','First in your queue'],['valgt','One you pick']];
