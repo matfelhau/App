@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:25:16Z",
+ "updated": "2027-01-02T08:28:17Z",
  "teams": [
   {
    "id": "development",
@@ -532,10 +532,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Fixing what the code review found, and reading several recordings at once",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "The big ones from round three",
+   "doing": "Building Moments in Clips: every fight and pull in one place",
+   "updated": "2027-01-02T08:28:17Z",
+   "next": "Cleaning up sessions once they are read",
    "log": [
+    [
+     "working",
+     "Fixing what the code review found, and reading several recordings at once",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "Testing round two on Windows, building pauses in recordings",
@@ -580,11 +585,6 @@
      "working",
      "Building the next ten chosen ideas for Clips and Stats",
      "2027-01-02T02:50:32Z"
-    ],
-    [
-     "idle",
-     "The first nine chosen ideas are ready for testing",
-     "2027-01-02T02:50:16Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
