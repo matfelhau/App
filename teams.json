@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:21:47Z",
+ "updated": "2027-01-02T06:34:22Z",
  "teams": [
   {
    "id": "development",
@@ -453,9 +453,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Testing a mature mark and filter for Library",
-   "updated": "2027-01-02T06:08:45Z",
+   "doing": "Starting the third round for games, Gacha and search",
+   "updated": "2027-01-02T06:34:21Z",
    "log": [
+    [
+     "working",
+     "Testing a mature mark and filter for Library",
+     "2027-01-02T06:08:45Z"
+    ],
     [
      "working",
      "Testing the fix for games that show up twice in Library",
@@ -500,11 +505,6 @@
      "working",
      "Looking at the game pages in narrow windows and with long names",
      "2027-01-02T01:36:07Z"
-    ],
-    [
-     "working",
-     "Trying clock changes, new year and a wrong clock on the game pages",
-     "2027-01-02T01:00:04Z"
     ]
    ]
   },
