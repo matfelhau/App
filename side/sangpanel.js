@@ -22,5 +22,5 @@ let spFulgt='';const spNk=()=>MUS?.a?MUS.t+'\n'+MUS.a:spFulgt;
 function spNy(){if(!spSang||spNk()===spFulgt)return'';const id=spListe.find(k=>{const[t,a]=JSON.parse(k);return sangNaa(a,t)}),x=!id&&msAlle().findLast(q=>q.a&&sangNaa(q.a,q.t)),ny=id||x&&spId(x);if(!ny)return'';spFulgt=spNk();const[t,a]=JSON.parse(spSang);return sangNaa(a,t)?'':ny}
 function spFolg(){if(!SANGPAN.o.aapen())return;const id=spNy();if(id)sipFlytt('bytt',SANGPAN,id,()=>{spSang=id;soft()})}
 function spMed(liste,R){spListe=R.filter(s=>s.a).map(spId);spSang=spNy()||spSang;const p=spSang&&sangpanel(liste);if(p)return p;spSang='';return liste}
-const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id;if(!id)spLyr=false;spFulgt=spNk()},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muAdr().a,rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
+const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id;if(!id)spLyr=false;spFulgt=spNk()},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muDyp(),rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
 Object.assign(ARDO,{spapne:SANGPAN.veksle,splyr:()=>{spLyr=!spLyr;draw()}});

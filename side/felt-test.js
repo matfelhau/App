@@ -47,7 +47,7 @@ const typer={
   navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam talord topp',
   liste:'aistopp diskforr diskmer egettall fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks laan kjopregel kjopved ldr mandag market maya mayahist musbors mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -58,7 +58,7 @@ for(const [type,L] of Object.entries(typer))for(const k of L.split(' ')){
 }
 const verdirader={
   tall:'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb',
-  navn:'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg',
+  navn:'aisam aiunder bilder bildetype butikk sfarge sjegen spillik tfarge mndvalg',
   liste:'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
   kart:'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
 };

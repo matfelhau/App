@@ -67,7 +67,7 @@ async()=>{
   const p=await apne(data(230,2));await p.e(`muFane='mulister';draw()`);await sidetid(p,300);const n=()=>p.locator('.lstg>div').count();const før=await n();ok('oversikten tegner ikke alle listene med en gang',før>=20&&før<=96,før);
   ok('overskriften teller alle',/230 playlists/.test(await p.textContent('#view')));
   for(let i=0;i<20&&await n()<230;i++){await p.evaluate(()=>{const m=document.getElementById('main');m.scrollTop=m.scrollHeight});await sidetid(p,100)}
-  const L=await p.$$eval('.lstg>div',E=>E.map(e=>e.dataset.l));ok('alle kommer når du ruller, i rett rekkefølge og én gang hver',L.length===230&&L.every((x,i)=>x==='l'+i),L.length);
+  const L=await p.$$eval('.lstg>div',E=>E.map(e=>e.dataset.l).filter(x=>!/^auto/.test(x)));ok('alle kommer når du ruller, i rett rekkefølge og én gang hver',L.length===230&&L.every((x,i)=>x==='l'+i),L.length);
   await p.evaluate(()=>{document.querySelector('.lstg>[data-l=l150]').scrollIntoView({block:'center'})});await sidetid(p,100);const r=await p.evaluate(()=>document.getElementById('main').scrollTop);await p.e('soft()');await sidetid(p,100);ok('en omtegning flytter deg ikke',Math.abs(await p.evaluate(()=>document.getElementById('main').scrollTop)-r)<2&&await n()>=150);
   await p.click('.lstg>[data-l=l150] a');await sidetid(p,200);await p.goBack();await sidetid(p,300);ok('tilbake fra en liste står du der du var',await p.evaluate(()=>{const e=document.querySelector('.lstg>[data-l=l150]')?.getBoundingClientRect();return!!e&&e.top>0&&e.bottom<innerHeight}));
   await p.context().close()},
