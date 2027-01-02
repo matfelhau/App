@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:17:13Z",
+ "updated": "2027-01-02T11:17:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.216.0 is out",
-   "updated": "2027-01-02T11:17:12Z",
+   "status": "working",
+   "doing": "Getting 0.217.0 ready",
+   "updated": "2027-01-02T11:17:41Z",
    "log": [
+    [
+     "idle",
+     "0.216.0 is out",
+     "2027-01-02T11:17:12Z"
+    ],
     [
      "working",
      "Running the final build of 0.216.0 before it goes out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.215.0 is approved and goes out this afternoon",
      "2027-01-02T06:51:40Z"
-    ],
-    [
-     "waiting",
-     "Waiting for the last Windows check of 0.215.0",
-     "2027-01-02T06:20:15Z"
     ]
    ]
   },
