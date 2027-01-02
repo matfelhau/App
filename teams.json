@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:28:33Z",
+ "updated": "2027-01-02T00:31:08Z",
  "teams": [
   {
    "id": "development",
@@ -246,9 +246,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Finding good examples from other apps for new suggestions",
-   "updated": "2027-01-02T00:27:46Z",
+   "doing": "Reading Chrome's change lists for the next engine update",
+   "updated": "2027-01-02T00:31:08Z",
    "log": [
+    [
+     "working",
+     "Finding good examples from other apps for new suggestions",
+     "2027-01-02T00:27:46Z"
+    ],
     [
      "working",
      "Checking keyboard, contrast and screen reader support on every page",
@@ -293,11 +298,6 @@
      "working",
      "Proofreading every text in the app",
      "2027-01-01T21:35:19Z"
-    ],
-    [
-     "waiting",
-     "Waiting for new answers to check and the next version to measure",
-     "2027-01-01T21:34:52Z"
     ]
    ]
   },
