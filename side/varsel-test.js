@@ -1,4 +1,5 @@
 // Varslene fra Windows: økta er ferdig, lukk etter spillkvelden, og målingen står av. Kjør etter build.py: node side/varsel-test.js
+require('./testhjelp.js').raskKlokke('varsel-test.js');
 const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start()+'\n'+new Function('return`'+hode+'`')()+`
 const DAG=864e5,NAA=+new Date('2026-12-26T17:00:00Z'),ko=async(x,f)=>{const p=await apne(x,f);await p.til('spill');await p.trykk('[data-do=sfane][data-id=ko]');p.v=()=>p.textContent('#view');p.d=()=>p.textContent('#dlg');p.kort=n=>p.locator('.ko .spk[data-ko]',{hasText:n});p.meny=async(n,v)=>{await p.locator('.spk[data-spill]',{hasText:n}).first().click({button:'right',position:{x:20,y:120}});await p.clock.runFor(100);if(v){await p.trykk('#smeny button:has-text("'+v+'")');return''}return p.textContent('#smeny')};return p};

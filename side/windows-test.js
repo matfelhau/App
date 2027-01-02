@@ -1,4 +1,5 @@
 // Pause, oppgavelinjen, gjem vinduet, kopier, avinstallering og programmer som åpnes med spillet. Kjør etter build.py: node side/windows-test.js
+require('./testhjelp.js').raskKlokke('windows-test.js');
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/test.js','utf8'),i=felles.indexOf('\n // utseende, alle sider'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 // Bruk både meldingen, vanlig oppdatering og motorens port fra skallet.
 function oppdateringer(d,omstart=false,oppe=999){
