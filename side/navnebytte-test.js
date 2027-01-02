@@ -13,7 +13,7 @@ const last=del('lagring','async function load()', '// Den første hele');
 const nå=Date.UTC(2026,10,20,12);
 class Klokke extends Date{constructor(...a){super(...(a.length?a:[nå]))}static now(){return nå}}
 // Tilleggsmoduler uten data i prøven og tjenester utenfor minnet.
-const uten=new Set('endrNavnBytt endrFlyttet endrSlett bibGlemTid krigFlytt krPrisBytt fiBytt oqSend draw save say vsPaa vsAv mkSaldo utfSlett bossSlett krSlett fnSlett inSlett ulSlett syvSlett drnSlett ksSlett vaSlett fiSlett musSlett laSlett plSlett stmSlett prøvAngre kopier reddDekning ksRens bibHent spsRydd oktMangler prLes sistInn klarStart look verdenStart setTimeout clearTimeout'.split(' '));
+const uten=new Set('endrNavnBytt endrFlyttet endrSlett bibGlemTid krigFlytt krPrisBytt fiBytt oqSend draw save say vsPaa vsAv mkSaldo utfSlett bossSlett krSlett fnSlett inSlett ulSlett syvSlett drnSlett ksSlett vaSlett fiSlett musSlett laSlett plSlett stmSlett prøvAngre kopier reddDekning ksRens bibHent spsRydd oktMangler prLes sistInn klarStart look verdenStart osmRens osmStart setTimeout clearTimeout'.split(' '));
 for(const [n] of last.matchAll(/\brensk\w+/g))if(!['renskBibliotek','renskKo','renskKo2'].includes(n))uten.add(n);
 const kode=[
   les('sammen'),del('bibliotek','const liktM='),del('bibliotek','const navnene='),
@@ -91,7 +91,9 @@ const vurdert=new Set([
   'aiforav gpunaa lestVenter oktrute rad',
   'endret talord sjegen',
   // Lister med flere navn i samme rad, eller navn som leses gjennom navnene() som hyllene og ukeplanen.
-  'chatfast voksen settnei egnekom rpreise aisakc nsdel planfl spillkl',
+  'chatfast voksen settnei egnekom rpreise aisakc nsdel planfl spillkl fastuke',
+  // Tall, og sjangeren etter id-en på Steam. Ingen spillnavn.
+  'kasett samle sptype',
 ].join(' ').split(' '));
 const ant={},feil=new Map();
 function avvik(i,e){

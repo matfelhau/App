@@ -85,9 +85,9 @@ await p.context().close()},
  const r=await p.evaluate(async()=>{const ut={},L=()=>[...document.querySelectorAll('.odr')].map(e=>({m:e.dataset.mnd,x:Math.round(e.getBoundingClientRect().left-document.querySelector('.mdu').getBoundingClientRect().left),k:e.matches('.glut'),c:getComputedStyle(e).clipPath})),B=document.querySelector('.odr').offsetWidth+22,S=()=>JSON.stringify([...document.querySelectorAll('.mdu,.mdv .pil')].map(e=>{const r=e.getBoundingClientRect();return[r.x,r.y,r.width,e.getAnimations().length]})),trykk=d=>{__e('glTid=-1e4');document.querySelector(`[data-do=mndbla][data-id="${d}"]`).click()};
   ut.B=B;ut.s0=S();trykk(-1);__paa(0);ut.start=L();ut.ms=__A().filter(a=>a.effect.target.matches('.odr')).map(a=>a.effect.getTiming().duration);__paa(120);ut.midt=L();ut.s1=S();__gaa();__e('draw();1');ut.nytt=L();ut.h=document.querySelector('.mdv h2').textContent;
   // Snur midt i: måneden som var på vei ut, kommer tilbake derfra den er.
-  __paa(120);const f=L();__gaa();trykk(1);__paa(0);ut.snu=[f,L()];await __vent(650);ut.slutt=L();
+  __paa(120);const f=L();__gaa();trykk(1);__paa(0);ut.snu=[f,L()];await __slutt();ut.slutt=L();
   // To trykk samme vei.
-  trykk(-1);__paa(100);const g=L();__gaa();trykk(-1);__paa(0);ut.to=[g,L()];await __vent(650);ut.slutt2=L();trykk(1);__paa(0);ut.neste=L();await __vent(650);
+  trykk(-1);__paa(100);const g=L();__gaa();trykk(-1);__paa(0);ut.to=[g,L()];await __slutt();ut.slutt2=L();trykk(1);__paa(0);ut.neste=L();await __slutt();
   __e('glTid=-1e4;draw();1');ut.ro=__A().length;document.querySelector('.odr button').click();ut.dag=__A().filter(a=>a.effect.target.matches('.odr')).length;ut.bred=document.querySelector('#main').scrollWidth-document.querySelector('#main').clientWidth;return ut});
  const nær=(a,b,t=2)=>Math.abs(a-b)<=t;ok(n('den før kommer fra venstre, og den gamle begynner der den sto'),r.start.length===2&&nær(r.start[0].x,-r.B)&&!r.start[0].k&&r.start[1].k&&nær(r.start[1].x,0)&&r.start[1].m===''&&r.ms.join()==='400,400',r);
  ok(n('de henger sammen hele veien, innenfor den samme kanten'),nær(r.midt[1].x-r.midt[0].x,r.B)&&r.midt[0].x<-5&&r.midt.every(e=>/inset/.test(e.c)),r.midt);ok(n('ukedagene og pilene står stille'),r.s0===r.s1,[r.s0,r.s1]);
