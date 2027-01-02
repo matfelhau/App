@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:12:10Z",
+ "updated": "2027-01-02T04:16:22Z",
  "teams": [
   {
    "id": "development",
@@ -446,10 +446,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Cropping screenshots before sharing, and results after a daily run",
-   "updated": "2027-01-02T03:38:25Z",
+   "status": "waiting",
+   "doing": "The last batch of night improvements is with the test team",
+   "updated": "2027-01-02T04:16:21Z",
    "log": [
+    [
+     "working",
+     "Cropping screenshots before sharing, and results after a daily run",
+     "2027-01-02T03:38:25Z"
+    ],
     [
      "working",
      "First round of chosen ideas is in testing, starting the next round",
@@ -494,11 +499,6 @@
      "working",
      "Testing the whole app on Windows with a thousand games",
      "2027-01-02T00:25:29Z"
-    ],
-    [
-     "waiting",
-     "Achievement icons that show at once are with testing",
-     "2027-01-01T23:59:13Z"
     ]
    ]
   },
