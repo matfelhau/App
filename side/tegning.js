@@ -17,8 +17,8 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 // På Overview legges spill og klokke til etterpå. Bildelasteren bytter ico.t når et bilde kommer.
 let tegnSist;
 function tegnEkstra(){
-  const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,hodeLinje(b)].join():null;
+  const b=page==='oversikt'&&hodeVis();
+  return b?[b.x?.id,hodeLinje(b)].join():null;
 }
 // Når tiden går, er det ofte bare noen lengder og klokker (style og d) som er nye i en tegning. De skrives på elementene som står der, i stedet for at hele siden bygges på nytt.
 // Svaret er null når noe annet er nytt, når antallet ikke stemmer, eller når siden selv har endret det samme feltet siden sist.

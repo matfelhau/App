@@ -1,0 +1,5 @@
+/* Klippene og skjermbildene fra dagen på Overview. Klassene begynner med fdg. */
+.fdgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:14px}.fdgr>div{min-width:0}.fdgr>div>b{display:block;margin-top:9px;font-size:14px;font-weight:500;line-height:20px}.fdgr>div>.m{display:block;font-size:13px;line-height:19px;color:var(--mut)}
+.fdgr .oqb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.fdgr .oqb>span{padding:1px 6px;border-radius:3px;font-size:12px}
+.oqb>.fdgp{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;display:grid;place-items:center;background:#000a;color:#fff;transition:background .16s}.oqb:hover>.fdgp{background:#000d}.fdgp svg.i{width:18px;height:18px}
+@media(max-width:800px){.fdgr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}}

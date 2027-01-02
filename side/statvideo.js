@@ -7,7 +7,7 @@ async function svLes(){
   if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,T=[];for(const k of['lestkamper:','lestrunder:','lestsider:','lestfolk:','bdnavn:','lestusikre:','lestmerker:'])T.push(await desk.fs.readFile(k,'utf8').catch(()=>''));if(nr!==svLaster||st!==store)return;
   if(svTekst?.st===st&&T.every((t,i)=>t===svTekst.T[i]))return svForut();svTekst={st,T};const les=(i,tom)=>{try{return JSON.parse(T[i])||tom}catch{return tom}},K=les(0,{}),R=les(1,[]),GL=les(2,[]),GF=les(3,{}),BN=les(4,{}),US=les(5,[]),usFoer=JSON.stringify(gkUs);{const M=les(6,{});clLest=erObj(M)?M:{};if(page==='clips')setTimeout(soft)}gkUs=Array.isArray(US)?US.filter(u=>erObj(u)&&typeof u.k==='string'&&erObj(u.d)&&Number.isFinite(u.kl)):[];
   const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]),gkNy=gkTaImot(GL,GF,BN);
-  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify(gkUs)!==usFoer||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}svForut();
+  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify(gkUs)!==usFoer||JSON.stringify([svK,svF,svR])!==foer)&&(['stats','spill','utenom','uka'].includes(page))){if(typeof alsM==='object')alsM.t=0;draw()}svForut();
 }
 addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
 /* ---------- Bildene av karakterene ---------- */
@@ -54,7 +54,7 @@ function svIkoner(){
   for(const[n,D]of gkM)if(D)for(const x of D.P){for(const[f,v]of[['element',x.element],['vaapen',x.vtype],['arc',x.art]])if(v)tkVerdier(n,f,[v]);for(const g of[x.vaapen,x.talenter,x.artifakter].some(Boolean)?gkKarakter(x,n).grupper:[])if(g.eget)g.eget()}
   if(svM)for(const x of svM.P){const F=svF[x.id];if(F){tkVerdier(svM.n,'element',[F[1]].filter(Boolean));tkVerdier(svM.n,'path',[F[2]].filter(Boolean))}for(const g of kabgGrupper(x))if(g.eget)g.eget()}
 }
-const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(page==='stats'||page==='spill'||page==='events')soft()};
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(['stats','spill','events','utenom','uka'].includes(page))soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.
