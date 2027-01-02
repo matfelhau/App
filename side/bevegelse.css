@@ -13,6 +13,8 @@
 dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv):not([open]){pointer-events:none}
 #head>.glbak{pointer-events:none}
 #head:not(.hbi):has(>.glbak){position:relative;isolation:isolate;overflow:hidden}#head:not(.hbi)>.glbak{position:absolute;inset:0;z-index:-1}
+:root[data-win=light]:not([data-theme]){color-scheme:light}:root[data-win=dark]:not([data-theme]){color-scheme:dark}
+.gltema,.gltema *,.gltema ::before,.gltema ::after{transition:none!important}
 .mzb{position:relative}.mzb>.glcover{position:absolute;inset:0}
 .glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}
 /* Uten kerning er tallet like bredt mens det ruller og etterpå, så det ikke rykker til. */

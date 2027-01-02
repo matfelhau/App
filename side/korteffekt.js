@@ -66,7 +66,7 @@ function kxSkjul(e){if(e.kxt||kxStille()||kxGitt())return;e.style.filter=KXTOM;e
 const kxKan=x=>!x.ramme&&!skjultSpill(x.n)&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang. lagret er satt når kortet fra sist vises (kortlager.js): true når det er likt det nye, false når det nye skal tegnes.
 function kxFest(e,x,W,naa,lagret){
-  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&lagret===undefined&&(q?.[2]||kortVenter(x.n)))kxSkjul(e);return e}
+  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&lagret===undefined)kxSkjul(e);return e}
   e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:lagret===true,fra:lagret!==undefined};e.classList.add('kx');if(lagret)return e;if(naa){if(kxTegn(e,{naa:true}))kxlGjem(e)}else if(lagret===undefined&&(!(W>600&&!kxStille()&&kxP[r]?.ok&&kxTegn(e))))kxSkjul(e);kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */

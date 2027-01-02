@@ -209,7 +209,7 @@ function innstDeler(){
 const settValg=(k,v)=>{if(v)store[k]=v;else delete store[k];if(loaded)save();draw()};
 document.addEventListener('change',e=>{
   const t=e.target,i=t.id||'';if(!/^(linje|brikke|faner|musikk|lstetter|lytt|aifor|skyteam|morkt(fra|til)|tidsform|tidstor|btny|b[tp]-.+)$/.test(i))return;if(venterPåFil())return draw();
-  if(i.startsWith('morkt')){store.morkt={paa:!!store.morkt?.paa,fra:morktFra(),til:morktSlutt(),[i.slice(5)]:t.value};delete store.morktV;delete store.morktTil;look()}
+  if(i.startsWith('morkt')){store.morkt={paa:!!store.morkt?.paa,fra:morktFra(),til:morktSlutt(),[i.slice(5)]:t.value};delete store.morktV;delete store.morktTil;if(tema()!==temaVist)glTema(look);else look()}
   else if(i==='lytt')return lyBryter(t.checked);else if(i==='aifor')return aiForBryter(t.checked);
   else if(['linje','brikke','faner','musikk','lstetter'].includes(i)){if(t.checked)delete store[i];else store[i]=false}
   else if(i==='skyteam'){store.skyteam=t.checked;atT=0}

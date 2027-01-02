@@ -265,4 +265,10 @@ new MutationObserver(()=>{const n=$('bja').hidden?0:parseInt($('bja').textConten
 let glSang=null;function glNySang(){const n=glCover();if(!n)return void(glSang=null);const f=glSang;glSang=n;if(!f||f.k===n.k||!n.k||glRolig())return;const b=document.querySelector('#slin .mzb'),t=document.querySelector('#slin .mzt');if(f.e&&f.e!==b.firstElementChild&&!f.e.isConnected){f.e.classList.add('glcover');glUt(f.e,b,{k:[{opacity:1},{opacity:0}],tid:320})}glSpill(t,[{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:320})}
 new MutationObserver(glNySang).observe($('slin'),{childList:true,characterData:true,subtree:true});
 // Lyst og mørkt går over i hverandre. Uten bevegelse byttes det med en gang, som før.
-function glTema(bytt){if(glRolig()||!document.startViewTransition)return bytt();const v=document.startViewTransition(bytt);v.ready?.catch(()=>{});v.finished?.catch(()=>{})}
+// Knapper og felt toner ellers inn den nye fargen selv, og henger igjen etter resten av siden. Derfor er de overgangene av akkurat mens det byttes. Lerretene har fargene malt inn og må males på nytt.
+function glTema(bytt){
+  const gjor=()=>{const R=document.documentElement;R.classList.add('gltema');try{bytt();if($('nklode'))settKlode();if($('dklf'))dklEtter()}finally{void R.offsetHeight;R.classList.remove('gltema')}};
+  if(glRolig()||!document.startViewTransition)return gjor();const v=document.startViewTransition(gjor);v.ready?.catch(()=>{});v.finished?.catch(()=>{})
+}
+// Når Windows bytter selv, får siden vite det ett bilde for sent, og da er det nye utseendet alt vist. Derfor står det i data-win hva siden skal følge, så den også da glir over. Det samme gjelder når du går fra Dark til Windows, for programmet svarer litt etter trykket.
+{const M=matchMedia('(prefers-color-scheme:dark)'),R=document.documentElement,sett=()=>{R.dataset.win=M.matches?'dark':'light'};sett();M.addEventListener('change',()=>R.dataset.theme?sett():glTema(sett))}
