@@ -25,7 +25,7 @@ const cmVist=m=>m>=6000&&!egenTid(visMin(m))?Math.floor(visMin(m)/60)*60:visMin(
 const cmForsprang=(a,b)=>Math.sign(visDiff(a,b))*cmSkiller(a,b);
 function cmForan(X){
   const[a,b]=[...X].sort((x,y)=>y.m-x.m),G=cur?[a.n,b.n].filter(n=>teller(toFilter(n))):[],her=G.length===1?G[0]:'',ekstra=her?livSek(toFilter(her))-mins(0,toFilter(her))*60:0,s=Math.floor(a.m*60+(her===a.n?ekstra:0)-b.m*60-(her===b.n?ekstra:0)+1e-4),t=dur(cmSkiller(a.m+(her===a.n?ekstra:0)/60,b.m+(her===b.n?ekstra:0)/60));
-  if(!her)return`<span>${!visDiff(a.m,b.m)?`${hvE(a.n)} and ${hvE(b.n)} are level in total`:`<b>${hvE(a.n)}</b> ${n1(a.n)} ${t} ahead of ${hvE(b.n)} in total`}</span>`;
+  if(!her)return CMV.peri==='alt'&&page==='to'&&cmVis==='spill'?'':/* Det store feltet under sier det samme. */`<span>${!visDiff(a.m,b.m)?`${hvE(a.n)} and ${hvE(b.n)} are level in total`:`<b>${hvE(a.n)}</b> ${n1(a.n)} ${t} ahead of ${hvE(b.n)} in total`}</span>`;
   const tall=s<60?'less than a minute':egenTid(Math.floor(s/60))||(s<90||s>=36e4?t:`<span class="lvt ${her===b.n?'lvned':''} ${s<3600?'u':''}" style="--fra:${s}"><span class="lvs">${t}</span><i class="lvk"></i></span>`);
   return`<i class="cmp"></i><span>${her===ALLE?'A game':esc(hvType(her)?visT(her.slice(2)):vis(cur.n))} is running</span><b class="cmt">${tall}</b><span>${her===a.n?`ahead of ${hvE(b.n)}`:`behind ${hvE(a.n)}`}</span>`;
 }

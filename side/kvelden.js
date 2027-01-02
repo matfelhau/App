@@ -20,7 +20,7 @@ let afNaa=null;
 function kveldFelt(S,x=null,tittel='The evening'){
   S=[...S].sort((a,b)=>a.s-b.s);if(own){hentSkjerm(3e5);oqLes()}
   const a=S[0].s,slutt=Math.max(...S.map(y=>y.e)),Z=afSkala(S),{p}=Z,G=new Set(S.map(y=>y.n)),L=lyPaa()?S.flatMap(eoSanger).sort((q,r)=>q.s-r.s):[],B=afBilder(a,slutt),F=B.filter(q=>q.k).length,nå=S.some(pagar),T=S.flatMap(eoPrest);
-  const bredde=Math.min(4e3,Math.max(680,S.length*70,L.length*30,Z.W*1.6)),synlig=bredde,br=(s,e)=>`left:${p(s).toFixed(2)}%;width:${Math.max(.1,p(e)-p(s)).toFixed(2)}%`;
+  const bredde=Math.min(4e3,Math.max(620,S.length*70,L.length*30,Z.W*1.6)),synlig=bredde,br=(s,e)=>`left:${p(s).toFixed(2)}%;width:${Math.max(.1,p(e)-p(s)).toFixed(2)}%`;
   // Bilder som ville ligget oppå hverandre, blir én bunke.
   const H=[];for(const q of B){const l=p(q.t)/100*synlig,h=H.at(-1);if(h&&l-h.l<74)h.L.push(q);else H.push({l,L:[q]})}
   if(own&&page!=='spill'){const V=B.filter(q=>q.b).map(q=>q.b).reverse();if(V.length){SBV=V;SBB=sbBunker(V)}}
