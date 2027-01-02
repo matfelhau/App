@@ -120,7 +120,7 @@ const ayRot=()=>document.querySelector('.ay,.aprch'),ayRader=R=>[...R.querySelec
 // Rett før en ny tegning leses plassen alt har nå. Er noe på vei et sted, begynner den neste bevegelsen der, og har en rad foldet seg ut siden sist, hopper ikke radene under tilbake.
 function ayLes(){ayGl=new Map;const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R)){if(!ayFor.has(k))continue;const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],G=glGaar(e);if(G.length)ayGl.set(k,[G,...n]);else ayFor.set(k,n)}}
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
-function ayEtter(){ayzVidere();acMerk();ideEtter();rsEtter();aflEtter();
+function ayEtter(){ayzVidere();acMerk();ideEtter();rsEtter();flgEtter();aflEtter();
   const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden,P=[];
   // Mens det neste spørsmålet folder seg ut, skyves radene under av det, og skal ikke gli i tillegg.
   const aa=glNaa()<rsTil&&R.querySelector('.rsq.rsut'),folger=e=>!!aa&&e!==aa&&e.parentElement===aa.parentElement&&!!(aa.compareDocumentPosition(e)&4);

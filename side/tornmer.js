@@ -9,9 +9,9 @@ const tmrSpor=async v=>JSON.parse(await desk.fs.readFile('tornmer:'+v,'utf8')||'
 const tmrGir=k=>k==='pr'?!!tnInfo.i:k==='ak'?tnInfo.a!==false&&tmrD.aksjer?.l!==null:tnInfo.m!==false&&tmrD.medaljer?.l!==null;
 async function tmrTikk(){
   if(!tnHar||tmrH||tnFeil||playing()||!loaded)return;const gang=tnInfo,nå=Date.now(),paa=page==='torn'&&!roBorte();
-  if(paa&&!tmrLest){tmrLest=true;for(const k of['aksjer','medaljer'])try{const d=await tmrSpor(k+'|lager');if(gang===tnInfo&&!tmrD[k]&&d.t&&(d.l===null||Array.isArray(d.l)))tmrD[k]=d}catch{}if(gang!==tnInfo)return;tnTegn()}
-  const gammelt=k=>!(Math.abs(nå-(tmrD[k]?.t||0))<TMRHVER[k])&&!(nå<tmrVent[k]&&tmrVent[k]-nå<2e6),k=paa&&tnPan('ak')&&gammelt('aksjer')?'aksjer':paa&&tnPan('me')&&gammelt('medaljer')?'medaljer':tnPan('pr')&&tmrPris().some(x=>x.d.at(-1)?.[0]!==key(nå))&&gammelt('pris')?'pris':'';if(!k||tmrH)return;tmrH=k;
-  try{if(k==='pris')tmrNy(await tmrSpor('pris|'+tmrPris().map(x=>x.i).join()),gang);else{const d=await tmrSpor(k);if(gang===tnInfo)tmrD[k]=d}tmrVent[k]=nå+(k==='pris'?18e5:6e5)}
+  if(paa&&!tmrLest){tmrLest=true;for(const k of['aksjer','medaljer','deler'])try{const d=await tmrSpor(k+'|lager');if(gang===tnInfo&&!tmrD[k]&&d.t&&(d.l===null||typeof d.l==='object'))tmrD[k]=d}catch{}if(gang!==tnInfo)return;tnTegn()}
+  const gammelt=k=>!(Math.abs(nå-(tmrD[k]?.t||0))<TMRHVER[k])&&!(nå<tmrVent[k]&&tmrVent[k]-nå<2e6),k=paa&&tnPan('ak')&&gammelt('aksjer')?'aksjer':paa&&tnPan('me')&&gammelt('medaljer')?'medaljer':tnPan('pr')&&tmrPris().some(x=>x.d.at(-1)?.[0]!==key(nå))&&gammelt('pris')?'pris':paa?tmrMangler():'';if(!k||tmrH)return;tmrH=k;
+  try{if(k==='pris')tmrNy(await tmrSpor('pris|'+tmrPris().map(x=>x.i).join()),gang);else{const d=await tmrSpor(k);if(gang===tnInfo)tmrD[k.split('|')[0]]=d}tmrVent[k]=nå+(k==='pris'?18e5:6e5)}
   catch(e){if(gang===tnInfo){const f=tnKode(e);tmrVent[k]=Date.now()+(f==='spill'?3e4:/TORN:/.test(e?.message||'')?6e5:18e5);if(f==='nokkel')tnMistet(f)}}finally{tmrH='';tnTegn()}
 }
 // En ny pris per dag. Beskjeden kommer når prisen går over eller under grensen, og er klar igjen når den har vært tilbake.
@@ -52,3 +52,17 @@ function tmrBoks(id){
 }
 const tmrHentVarer=async()=>{if(playing())return;try{const L=await tmrSpor('varer');if(Array.isArray(L))tmrVarer=L.filter(v=>Array.isArray(v)&&Number.isInteger(v[0])&&typeof v[1]==='string')}catch{}};
 const TMRDO={tmrleggtil:()=>tmrBoks(''),tmrendre:tmrBoks,tmrbort:id=>{if(venterPåFil())return;const L=tmrPris(),i=L.findIndex(x=>x.i===+id);if(i<0)return;const x=L[i];$('dlg').close();tmrSett(L.filter(v=>v!==x));varselBorte(v=>v.startsWith(`torn-pris${x.i}-`));undone=()=>{const N=[...tmrPris()];if(!N.some(v=>v.i===x.i)){N.splice(i,0,x);tmrSett(N.slice(0,TMRMAKS))}};say(`You no longer follow ${x.n}.`,true)}};
+/* ---------- Hva formuen består av (Mathias valgte A 2.1.2027, natt-300: tn-formue) ---------- */
+// tmrD.deler.l = {dagen: [når, [ting, aksjer, eiendom, penger]]}. Resten er det som er igjen av networth, også gjeld, så radene alltid blir tallet over grafen. Bare den første og den siste dagen i grafen hentes.
+const TMRDEL=[['Items','bl'],['Stocks','gr'],['Property','or'],['Money','li'],['Other','ga']],tmrDag=t=>Math.floor(t/864e5);
+function tmrMangler(){
+  if(!tnPan('nw')||!tnInfo.h||tmrD.deler?.l===null)return'';const P=(tnG[tnDager()]?.d||[]).filter(([,v])=>v.networth>0),H=tmrD.deler?.l||{};if(!P.length)return'';const D=[...new Set([P.at(-1),P[0]].map(p=>tmrDag(p[0])))],k='deler|'+D.join(),i=tmrDag(Date.now());
+  return D.every(d=>H[d]&&(d<i||Math.abs(Date.now()-H[d][0])<216e5))||Date.now()<tmrVent[k]&&tmrVent[k]-Date.now()<2e6?'':k;
+}
+function tmrFormue(P,venter){
+  if(!P.length&&!venter||!tnInfo.h||tmrD.deler?.l===null)return'';const H=tmrD.deler?.l||{},del=([t,v])=>{const d=H[tmrDag(t)]?.[1];return Array.isArray(d)&&d.length===4&&d.every(Number.isFinite)?[...d,v.networth-add(d)]:null},B=P.length?del(P.at(-1)):null,A=P.length>1?del(P[0]):null,rad=([n,h],a,b)=>`<li class="${h}"><i></i><span>${n}</span><b>${a}</b>${b}</li>`;
+  // Mens de hentes første gang, holdes plassen av. Går det ikke, står bare grafen der.
+  if(!B)return venter||tmrMangler()||tmrH.startsWith('deler')?`<div class="tmrd" aria-hidden="true"><div><i></i></div><ul>${TMRDEL.map(r=>rad(r,'&nbsp;','<s></s>')).join('')}</ul></div>`:'';
+  const m=n=>`${n<0?'−':''}$${tnK(Math.abs(n))}`,f=i=>{if(!A)return'<s></s>';const x=Math.round(B[i]-A[i]);return`<s class="${x>0?'opp':x<0?'ned':'m'}">${x>0?'+':''}${m(x)}</s>`},R=TMRDEL.map((r,i)=>[r,i]).filter(([,i])=>Math.round(B[i])||A&&Math.round(A[i]));
+  return`<div class="tmrd"><div aria-hidden="true">${R.filter(([,i])=>B[i]>0).map(([r,i])=>`<i class="${r[1]}" style="flex-grow:${Math.round(B[i])}"></i>`).join('')}</div><ul aria-label="What it is made of">${R.map(([r,i])=>rad(r,m(B[i]),f(i))).join('')}</ul></div>`;
+}

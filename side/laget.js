@@ -347,5 +347,5 @@ const LT=(()=>{
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
   // Det sjefene gjorde i et tidsrom, til «While you were away».
   const gjorde=(f,t)=>S.flatMap(p=>p.H.filter(h=>h.t>f&&h.t<=t&&h.id&&['oppgave','ferdig'].includes(h.s)).map(h=>({t:h.t,s:h.s,id:h.id,T:`${h.s==='oppgave'?'New task for':p.k==='s'?'Got the answer from':'Checked'} ${esc(navn(h.id))}`}))).sort((a,b)=>b.t-a.t);
-  return{gjorde,navnet:id=>esc(navn(id)),panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
+  return{gjorde,navnet:id=>esc(navn(id)),panel:()=>panelTegn(),side,byt,knapp,først,tittel,ro,erSjef,hent,lukk,tegn,DO:LAGDO,hvem:w=>sjef(w)?.k||'',vis:()=>{const p=S.filter(p=>p.paa).sort((a,b)=>(b.H.at(-1)?.t||0)-(a.H.at(-1)?.t||0))[0];if(!p){location.hash='ai';return}aiFane='aipro';aiValgt=aiVId(p.w);pjsF();pjsFane='lag';if(page==='ai')draw();else location.hash='ai'}};
 })();
