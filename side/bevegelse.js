@@ -45,7 +45,7 @@ function glRader(){
 // Lister du kan samle i grupper: radene gjør plass, og overskriftene kommer fram i mellomrommet (Mathias valgte A 2.1.2027, an-allgr). [lista, nøkkelen til en rad, hva den er samlet på].
 const GLSAM=[['.oat','okt',()=>document.querySelector('[data-do=oasam][aria-pressed=true]')?.dataset.id],
   // PC time: programmer som skal lenger enn 110 piksler, toner inn, så de ikke krysser de andre (an-pcgr).
-  ['#pgl','prog',()=>document.querySelector('[data-do=pcgrp]')?.ariaPressed,110]];
+  ['#pgl','prog',()=>document.querySelector('#pgl table')?.dataset.grp,110]];
 const glSamRader=(l,d)=>glAlle('tbody tr',l).map(e=>[e.dataset[d]||'g'+e.textContent,e]);
 const glSamFor=()=>GLSAM.map(([s,d,paa])=>{const l=document.querySelector('#view '+s);if(!l)return null;const gaar=l.getAnimations({subtree:true}).some(a=>a.id==='glid'),R=glSamRader(l,d);return{v:paa(),n:R.map(r=>r[0]).join('\n'),gaar,M:glKart(R.map(([k,e])=>[k,{r:e.getBoundingClientRect(),G:gaar?glGaar(e):[]}]))}});
 // Svarer med listene den har tatt seg av, så radene ikke også glir som i GLRAD.

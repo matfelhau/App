@@ -18,12 +18,8 @@ spill(){
 },
 'pc-tid'(){
   const pn=pcProg();if(pn)return progside(pn);if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
-  return pcUtvalg(()=>{const N=len(),e=pB(),sk=skift(),tot=span(e+N-1,e),days=Math.min(N,Math.max(1,age()+1-e));
-  // Prosenten står ved tallet, og timene under. Fra null finnes ingen prosent.
-  const card=(i,h,n,c,nr)=>{const f=c?'c:'+c:'',m=c?span(e+N-1,e,f):tot,was=sk?span(e+N-1+sk,e+sk,f):0,b=c?rank(group(e+N-1,e,f,'a'))[0]:null,d=visDiff(m,was),ord=pcOrd(f),tekst=t=>ord?`<span class="el">${t}</span>${ord}`:t;if(c&&pcUt.has(c)&&!pcBare)return[i,h+' pcute',toppHode(nr,c),dur(m),'<span class="d">Left out</span>','<button class="pctb" data-do="pctilbake">Take back</button>'];return[i,h,nr?toppHode(nr,c):n,c?pcEnhet(m,tot):dur(m),sk&&was<1&&m>=1?'<span class="d up">New</span>':m>=1?delta(m,was):'',tekst(sk&&(was>=1||m>=1)?ord?d?`${dur(Math.abs(d))} ${d>0?'more':'less'}`:'The same':`${was>=1?dur(was):'Nothing'} ${førT(1)}`:c?b?`Mostly ${esc(vis(b[0]))}`:'Nothing yet':tot<1?'Nothing yet':`${dur(tot/days)} a day on average`)]};
-  return['PC time','',pcPeriode(),
-  pcFaner()+pcSisteTo()+kpi([card('monitor','bl',pcBare?`Only ${esc(pcTypeN(pcBare))}`:pcUt.size?'On the PC, some left out':'On the PC',''),...topptyper().map((c,i)=>card(TIKON[c]||'layers',hueC(c),'',c,i+1))])+
-  two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+tgfListe(progDel)];})
+  return pcUtvalg(()=>['PC time','',pcPeriode(),
+  pcFaner()+pcSisteTo()+two(pcMot?pcMotGraf():chart('',pcBare?pcTypeN(pcBare)+' over time':'PC time over time'),ringen())+tgfListe(progDel)])
 },
 musikk:()=>musikkside(),
 ai:()=>aiHoved(),
