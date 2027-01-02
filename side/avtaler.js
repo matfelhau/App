@@ -5,7 +5,7 @@ const AVTIME=36e5,AVFEIL={form:'That isn’t the secret address in iCal format. 
   fil:'That file can’t be read. Download it from MinGat again.',ikkevakt:'That file isn’t from MinGat.',tom:'There are no shifts in that file, so nothing was changed.'};
 let AV={K:[],E:[],ned:false},avVist={},avLest=false,avHenter=false,avProvd=0,avNedT=0,avFeil='',avDager=null;
 const avKode=e=>/KALENDER: (\w+)/.exec(e?.message||'')?.[1]||'svar',avSi=e=>AVFEIL[avKode(e)]||AVFEIL.svar;
-const avKl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const avKl=t=>klok(t);
 function avSett(t){const x=JSON.parse(t);if(!Array.isArray(x.E)||!Array.isArray(x.K))return;AV=x;avDager=null}
 const avLes=async()=>{avSett(await desk.fs.readFile('avtaler:','utf8'));avFeil=''};
 // Eksemplet i nettleseren. Oppdiktet.
