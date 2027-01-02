@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:15:08Z",
+ "updated": "2027-01-02T07:15:59Z",
  "teams": [
   {
    "id": "development",
@@ -753,9 +753,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Checking 34 new motions on Windows",
-   "updated": "2027-01-02T07:05:48Z",
+   "doing": "34 motions are with testing. Next: dark theme, and the rest measured on Windows",
+   "updated": "2027-01-02T07:15:59Z",
    "log": [
+    [
+     "working",
+     "Checking 34 new motions on Windows",
+     "2027-01-02T07:05:48Z"
+    ],
     [
      "working",
      "Measuring all 34 approved motions in the real app on Windows",
@@ -800,14 +805,9 @@
      "working",
      "Merging and testing Arcade and narrow windows",
      "2027-01-02T00:51:19Z"
-    ],
-    [
-     "working",
-     "Smoothing Arcade and narrow windows",
-     "2027-01-01T23:51:34Z"
     ]
    ],
-   "helped": "2027-01-02T07:05:48Z"
+   "helped": "2027-01-02T07:15:59Z"
   }
  ],
  "jobs": [
