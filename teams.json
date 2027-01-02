@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:56:06Z",
+ "updated": "2027-01-02T05:56:09Z",
  "teams": [
   {
    "id": "development",
@@ -124,23 +124,29 @@
     {
      "n": "Alma",
      "s": "working",
-     "w": "What MAYA is doing, and answering AI in the bell",
+     "w": "Seven things on Overview and Your week",
      "at": "2027-01-02T03:52:02Z"
     },
     {
      "n": "Birk",
      "s": "working",
-     "w": "Undo for a week, and notification levels",
+     "w": "Gacha, Events and the bell",
      "at": "2027-01-02T03:52:02Z"
     },
     {
      "n": "Cleo",
      "s": "working",
-     "w": "Events under the graph, and reporting a bug",
+     "w": "Sessions, Time and stats and Compare",
      "at": "2027-01-02T03:52:02Z"
+    },
+    {
+     "n": "Dina",
+     "s": "working",
+     "w": "The small window and version history",
+     "at": "2027-01-02T05:56:08Z"
     }
    ],
-   "helped": "2027-01-02T04:28:44Z"
+   "helped": "2027-01-02T05:56:08Z"
   },
   {
    "id": "testing",
