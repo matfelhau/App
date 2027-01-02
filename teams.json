@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:54:43Z",
+ "updated": "2027-01-02T05:56:06Z",
  "teams": [
   {
    "id": "development",
@@ -65,10 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Testing six more suggestions together, with alerts, undo and a clearer error page",
-   "updated": "2027-01-02T05:52:17Z",
-   "next": "The choices from round three",
+   "doing": "23 suggestions are being tested. Building the next 24 you said yes to",
+   "updated": "2027-01-02T05:56:05Z",
    "log": [
+    [
+     "working",
+     "Testing six more suggestions together, with alerts, undo and a clearer error page",
+     "2027-01-02T05:52:17Z"
+    ],
     [
      "working",
      "Eight suggestions are being tested. Building the next ones for Sessions, Spending, Compare and Gacha",
@@ -113,11 +117,6 @@
      "working",
      "Building the chosen changes to Overview, Gacha, Time and stats and Sessions",
      "2027-01-01T21:51:27Z"
-    ],
-    [
-     "working",
-     "Fixing the last test failures in the second round of page improvements",
-     "2027-01-01T20:51:16Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
