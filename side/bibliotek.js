@@ -42,7 +42,7 @@ const iMappen=(p,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';return d.length>
 // Det målte programmet i mappen til et spill. Startvinduet ligger i den samme mappen og måles ofte først, men er ikke spillet.
 const bibIMappe=(S,f)=>S.find(n=>catOf(n)==='Spill'&&f(n))||S.find(n=>f(n)&&!FORAN.test(String(store.apps[n].p).split('\\').pop().replace(/\.exe$/i,'').toLowerCase()));
 // K er navnene slik de slås opp: stiene med små bokstaver, og navnene uten tegn. De regnes ut én gang for hele listen.
-const bibOppslag=S=>{const sti=[],navn=new Map;for(const n of S){const p=store.apps[n].p,l=likt(n);if(p&&!nettSp(n))sti.push([n,String(p).toLowerCase()]);if(!navn.has(l))navn.set(l,n)}return{sti,navn}};
+const bibOppslag=S=>{const sti=[],navn=new Map;for(const n of S){const p=store.apps[n].p,l=spsNok(n);if(p&&!nettSp(n))sti.push([n,String(p).toLowerCase()]);if(!navn.has(l))navn.set(l,n)}return{sti,navn}};
 const bibSti=(K,d)=>{d=d.toLowerCase().replace(/\\+$/,'')+'\\';if(d.length<5)return'';const T=K.sti.filter(q=>q[1].startsWith(d)).map(q=>q[0]);return T.length?bibIMappe(T,()=>true):''};
 function bibMaalt(e,S,M,K){const al=spsFelles(e.n);return al!==e.n&&S.includes(al)?al:M.get(bibId(e))||bibSti(K,e.d)||K.navn.get(likt(al))||''}
 // Alle spillene i butikkene med det målte navnet. Et spill som ligger i to butikker, er ett spill, også når bare den ene er spilt.
@@ -87,7 +87,7 @@ function bibLag(){
   for(const n of S)if(catOf(n)==='Spill'&&!G.has('m:'+n)&&(tid.get(n)||0)+foer(n)>=1){const a=fraStart(n);G.set('m:'+n,{n:navnEkte(n),m:n,k:a?[{b:'',n,d:'',id:a.id,gb:0,s:'ok'}]:[]})}
   // Spill som ikke kom fra noen butikk, men som er installert.
   const AV=BIB.filter(e=>(store.butikkerAv||[]).includes(e.b));for(const e of EGNE){const d=e.d.toLowerCase()+'\\';if(AV.some(k=>iMappen(d,k.d))||[...G.values()].some(x=>x.k.some(k=>k.d&&(d.startsWith(k.d.toLowerCase().replace(/\\+$/,'')+'\\')||k.d.toLowerCase().startsWith(d)))))continue;
-    const al=spsFelles(e.n),l=egetNavn(al),m=al!==e.n&&S.includes(al)?al:bibIMappe(S,n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
+    const al=spsFelles(e.n),l=egetNavn(al),m=al!==e.n&&S.includes(al)?al:bibIMappe(S,n=>String(store.apps[n].p||'').toLowerCase().startsWith(d))||S.find(n=>egetNavn(n)===l)||S.find(n=>spsNok(n)===likt(al))||'';if(m&&catOf(m)!=='Spill'&&(store.apps[m].u||catOf(m)===HIDE))continue;
     const g=m?'m:'+m:'l:'+likt(al),a=fraStart(m||al,e)||fraStart(e.n,e),k={b:'',n:e.n,d:e.d,id:a?a.id:'',p:e.p,gb:0,s:e.v?'borte':'ok'},x=G.get(g);if(x){if(!x.k.length)x.k.push(k);else if(e.v&&x.k.every(q=>!q.b&&!q.d))x.k=[k]}else G.set(g,{n:navnEkte(m||al),m,k:[k]})}
   egneLag(G,S);
   return[...G].map(([id,x])=>{const ok=x.k.filter(e=>e.s==='ok'),p=String(store.apps[x.m]?.p||'').toLowerCase(),v=ok.find(e=>e.b===valgtFor(store.butikk,x))||ok.find(e=>e.d&&p.startsWith(e.d.toLowerCase()))||ok[0]||x.k.find(e=>e.s==='venter')||x.k[0]||null;return{...x,id,v,s:v?v.s:'ikke',gb:v?v.gb:0,min:(tid.get(x.m)||0)+(foer(x.m)||foer(x.n)),sist:sist.get(x.m)||0}});
