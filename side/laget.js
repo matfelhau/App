@@ -276,7 +276,7 @@ const LT=(()=>{
   const ut1=(e,v=0)=>{const r=e.parentNode;e.animate([{translate:`${r.offsetWidth/2-e.offsetLeft}px ${r.offsetHeight/2-e.offsetTop}px`,scale:.2,opacity:0},{opacity:1,offset:.45},{translate:'0 0',scale:1,opacity:1}],{duration:520,delay:v,easing:STOR,fill:'backwards'})};
   const tegnes=(p,v=0)=>{const n=p.getTotalLength();p.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{duration:420,delay:v,easing:STOR,fill:'backwards'})};
   function voks(){
-    if(rolig())return;const H=Q('.lt-hjn');H.forEach((e,i)=>ut1(e,170+i*Math.min(60,600/H.length)));Q('.lt-sc path[data-l]').forEach((e,i)=>tegnes(e,260+i*60));for(const e of Q('.lt-sc ellipse,.lt-alle'))tone(e,{v:240});
+    if(rolig())return;const H=Q('.lt-hjn');H.forEach((e,i)=>ut1(e,170+i*Math.min(60,600/H.length)));Q('.lt-sc path[data-l]').forEach((e,i)=>tegnes(e,260+i*60));for(const e of Q('.lt-sc ellipse,[data-do=lagut]'))tone(e,{v:240});
     Q('.lt-om>*').forEach((e,i)=>tone(e,{y:8,d:320,v:160+Math.min(i,16)*24}));Q('.lt-tf li,.lt-tf>p,.lt-tf>button').forEach((e,i)=>tone(e,{y:-8,d:260,v:Math.min(i*40,600)}));
   }
   let rullet=0;function gaa(k,inn){
