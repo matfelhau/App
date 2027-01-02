@@ -23,3 +23,7 @@
 /* I en kort boks er ringen smalere, så resten av boksen fortsatt åpner panelet. */
 #view .evlrs button{width:27px;padding-inline:6px 1px}
 .evlb:has(+.evlrs) b{opacity:0}
+
+/* Valget over tidslinjen: samme knapper som på Codes. I et bredt vindu er det alltid én linje, så tidslinjen ikke flytter seg når panelet åpnes. */
+.evls0>.evlvl{border-bottom:1px solid var(--line)}.evlvl button{flex:none}.evlvl button:not(.evlvs){padding:0 16px}.evlvl .evlvs{justify-content:center;width:38px;padding:0}.evlvl button:not(.evlvs)+.evlvs{margin-left:20px}
+@media(min-width:601px){.evlvl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}@media(max-width:600px){.evlvl button:not(.evlvs)+.evlvs{margin-left:0}}

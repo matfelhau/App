@@ -25,7 +25,7 @@ function bansRad(e,q){
   return`<div class="var bansr ${v.l?'':'ulest'}" data-vr="${esc(v.id)}" tabindex="-1"${svart&&e.h?` style="min-height:${e.h}px"`:''}>${vIkon(v)}<span class="vtx"><span class="bansh"><b>${esc(v.T)}</b>${inn?vKl(v)+vPrikk(v.l):''}</span>${v.s?`<span class="m">${esc(v.s)}</span>`:''}${inn}</span>${inn?'':open+vPrikk(v.l)}</div>`;
 }
 /* ---------- Listen står stille ---------- */
-const bansDag=v=>v.t==='feil'||v.t==='disk'?'Needs you':near(until(key(v.at))*-1);
+const bansDag=v=>vMaa(v)?'Needs you':near(until(key(v.at))*-1);
 // Radene i rekkefølge. Peker du på listen, beholder alle plassen og høyden sin: en rad som er borte, blir stående, og en ny venter til musa er ute.
 function bansFlett(L,M){
   const fast=vOver(),nå=Date.now(),F=bansVist,ny=v=>({id:v.id,v,g:bansDag(v),q:v.t==='aispor'?bansNr(M.get(v.id.slice(6))):''});bansVent=false;if(!F)return bansVist=L.map(ny);
