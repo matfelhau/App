@@ -69,7 +69,7 @@ function musSlett(s,N){
     for(const k in s.days||{}){const L=s.days[k]?.ly;if(!Array.isArray(L))continue;const M=[];for(let i=0;i+2<L.length;i+=3)if(!bort(L[i]))M.push(L[i],L[i+1],L[i+2]);if(M.length)s.days[k].ly=M;else delete s.days[k].ly}
     laMusSlett(s,bort,A.includes('Spotify'));s.lytt=S.map((x,i)=>bort(i)?['','',0,'']:x);const igjen=new Set(s.lytt.map(x=>sjNokkel(x[1])));for(const a in s.sjanger||{})if(!igjen.has(a))delete s.sjanger[a];for(const a in s.sjegen||{})if(!igjen.has(a))delete s.sjegen[a]}
   // Sanger på økter fra før 0.96 har ikke appen. Er den samme sangen spilt i flere apper, vet vi ikke hvilken det var, og da blir den stående.
-  const G=Array.isArray(s.sanger)?s.sanger:[],vekk=G.map(x=>!x||(x[4]?A.includes(x[4]):app.get(vk(x))??A.includes('Spotify')));if(!vekk.includes(false))return moTom(s);if(!vekk.includes(true))return;
+  const G=Array.isArray(s.sanger)?s.sanger:[],vekk=G.map(x=>!x||(x[4]?A.includes(x[4]):app.get(vk(x))??A.includes('Spotify')));if(!vekk.includes(false))return moTom(s);if(!vekk.includes(true))return;endrUtenMus(s);
   for(const x of s.sess||[])if(Array.isArray(x?.mu)){const M=[];for(let i=0;i+1<x.mu.length;i+=2)if(vekk[x.mu[i]]===false)M.push(x.mu[i],x.mu[i+1]);if(M.length)x.mu=M;else delete x.mu}
   s.sanger=G.map((x,i)=>vekk[i]?['','']:x);
 }

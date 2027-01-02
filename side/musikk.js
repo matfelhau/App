@@ -55,7 +55,7 @@ function musSiste(){
 }
 const musNaar=x=>`Last played ${x.b?x.b===1?'yesterday':jDag(key(x.naar)):klok(x.naar)}`;
 function musStille(maalere,sier){
-  const x=musSiste(),hint=musHint(),h=`<div class="mzh mzst">${sier}${maalere}</div>`;
+  const x=musSiste(),hint=musHint(),h=`<div class="mzh mzst">${loaded?kviKnapp():''}${sier}${maalere}</div>`;
   if(!loaded)return'<div class="mzz"></div><div class="mzm"></div>'+h;
   if(!x)return`<div class="mzz" role="group" aria-label="Music"><span class="mzb mztom">${ic('music')}</span><div class="mzt"><a class="mzap" href="#musikk">Open Music</a></div></div><div class="mzm">${hint}</div>${h}`;
   const egen=x.ap==='Spotify',hva=egen?`Play ${x.t}`:`Open ${x.ap}`;

@@ -4,7 +4,7 @@ const del=(n,f,t)=>{const s=les(n);return require('./testhjelp.js').utsnitt(s,f,
 const lag=new Function('store',`
 let undone;const E={msg:{hidden:true,firstElementChild:{}}},$=id=>E[id]||={close(){},showModal(){},focus(){},select(){}};
 const likt=n=>n.toLowerCase(),skjulteNavn=()=>new Set(),medNavn=n=>({n}),esc=String,visX=x=>x.n,uid=()=>'ny',save=()=>{},draw=()=>{};
-const liteFeil=()=>{},beskInn=(m,t)=>{m.firstElementChild.textContent=t},msgPlass=()=>{},setTimeout=()=>0,has=Object.hasOwn;
+const endrMeld=()=>{},liteFeil=()=>{},beskInn=(m,t)=>{m.firstElementChild.textContent=t},msgPlass=()=>{},setTimeout=()=>0,has=Object.hasOwn;
 ${del('tegning','let roDag=', 'let feilet=')}
 ${del('innst','function tilFør(', '// Sletting beholder tomme')}
 ${del('ko','const koBakerst=',"\n")}

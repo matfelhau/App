@@ -50,7 +50,7 @@ function undRad([p,n,i],{tall='',merk=true}={}){
 }
 // AI og Music er alene i sin del, så der står undersidene rett i kolonnen, med ikoner. Oversikten er den første av dem.
 const UNDIKON={ai:k=>AIFANER[k][1],musikk:k=>({muover:'layout-dashboard',muart:'mic-vocal',mualb:'layers',musang:'music',musjang:'tag',muhist:'history',mulister:'list'})[k]};
-const undAlene=p=>has(UNDIKON,p)?UNDER[p].L().map(x=>`<div class="ml unda">${undKnapp(p,x,ic(UNDIKON[p](x[0])),tkHer()===p?UNDER[p].naa():null)}</div>`).join(''):'';
+const undAlene=p=>has(UNDIKON,p)?UNDER[p].L().map(x=>`<div class="ml unda">${undKnapp(p,x,ic(UNDIKON[p](x[0])),tkHer()===p?UNDER[p].naa():null)}</div>`).join('')+(p==='musikk'?lmyRader():''):'';
 /* ---------- Sidehodet ---------- */
 // Fanene øverst faller bort når undersidene står i menyen. Hjelpeknappen i Arcade blir stående sammen med de andre knappene.
 const UNDGJOR=new Set(Object.values(UNDER).map(u=>u.gjor));
