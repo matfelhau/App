@@ -29,11 +29,11 @@
 /* War: hele spillnavnet får plass. Kolonnene under Eaten er felles for radene, så bildene bare tar plassen de trenger. */
 .twt>div{padding:18px 8px;gap:11px}.twt small:is(small){white-space:normal;line-height:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .twk{grid-template-columns:30px minmax(0,1fr) auto auto;column-gap:14px}.twk>div{grid-column:1/-1;grid-template-columns:subgrid}.twk .twmat:is(div,span){width:auto;padding-left:6px}
-.twk>.m{grid-column:1/-1}.twf+.bt{margin-top:16px}
+.twk>.m{grid-column:1/-1}
 @container(max-width:600px){.twk{column-gap:10px}.twk .twmat:is(div,span){padding-left:0}}
 .twk .el:is(span),.twf .el:is(span){white-space:normal;overflow-wrap:anywhere;line-height:19px}
 /* Teksten ligger under kartet, så et langt navn aldri dekker det. */
-.twf article:is(article){aspect-ratio:auto;min-height:0;padding-bottom:12px}.twf article:is(article)>div{position:static;height:auto;padding:4px 10px 0}
+
 /* Boss: livet dag for dag (bossLinje). Fargen er livet til bossen. */
 .bokamp{--bok:light-dark(#d93a40,#ff6a6f);padding:18px 22px 22px;border-bottom:1px solid var(--line)}.bokg{position:relative;height:190px;margin:14px 52px 30px 0}.bokg svg:not(.i){position:absolute;inset:0;width:100%;height:100%;overflow:visible}.bokg path{fill:none;stroke:var(--bok);stroke-width:2;vector-effect:non-scaling-stroke}.bokg path.f{fill:var(--bok);opacity:.1;stroke:none}
 .bokl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}.bokl em{position:absolute;right:-52px;top:-9px;width:46px;font-style:normal;font-size:12.5px;line-height:18px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}.bokg>s{position:absolute;top:calc(100% + 8px);text-decoration:none;font-size:12.5px;line-height:18px;color:var(--mut)}
@@ -45,3 +45,10 @@
 .vefl{margin:20px -22px 0;padding:22px 22px 0;border-top:1px solid var(--line)}.vefl header{flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:0}.vepas .vefl header span{font-size:13.5px;color:var(--ink);min-width:0}.vefl .gsol{flex-wrap:wrap;min-width:0}.vefl .gsol b{font-weight:400;max-width:180px}.vefl .gsoy.gsoa{height:190px;margin:24px 0 32px 80px;gap:1.2%}.vefl .gsok>i{min-height:2px}.vefl .gl em{white-space:nowrap}
 @container(max-width:690px){.vefl{margin:20px -14px 0;padding:18px 14px 0}.vefl .gsol{justify-content:flex-start}.vefl .gsoy.gsoa{margin-left:76px}.vefl .gsok:nth-last-child(even)>s{display:none}}
 @container(min-width:691px){.vefl .gsoy.gsot>.gsok:last-child>s{left:50%;right:auto;translate:-50% 0}}@container(max-width:460px){.vefl .gsok:not(:nth-last-child(4n+1))>s{display:none}}
+#twnaa{margin-left:auto}#twnaa+#twspill{margin-left:0}
+/* Krigene før denne, ett kart for hver måned */
+.twh>section{padding:18px 22px 26px}.twh>section+section{border-top:1px solid var(--line)}.twh h2{margin:0 0 14px}
+.twf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 22px}.twf+.bt{margin-top:16px}.twf article{position:relative;min-width:0;border-radius:var(--d-hjorne);overflow:hidden;background:#0a355c;color:#fff;padding-bottom:14px}.twf article.valgt{outline:2px solid var(--d-valgt);outline-offset:2px}.twf canvas{width:100%;display:block}.twf article>div{display:flex;align-items:center;gap:9px;padding:4px 10px 0;font-size:14px;font-weight:600;line-height:1.2}.twf small{display:block;font-size:12.5px;font-weight:400;color:#fffc}.twland::before{content:", "}.twa{position:absolute;inset:0;width:100%;height:100%;z-index:1;border-radius:inherit}.twa:hover{background:#ffffff14}.twa:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@container(max-width:840px){.twh>section{padding:18px 14px}.twf{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}@container(max-width:600px){.twf{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* Bossen du nettopp slo */
+.bsny{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;padding:16px 0 0;border-top:1px solid #ffffff2b;color:#fff;text-align:left;font-size:14px}.ukbosssl>.bsny:first-child{margin-top:0;border-top:0;padding-top:0}.bsny>i{width:84px;height:110px;flex:none;border:1px solid #ffffff3d;border-radius:8px;background:center/cover}.ukbosssl .bsny b{display:block;margin:0;font-size:16px;font-weight:600}.ukbosssl .bsny small{display:block;font-size:13px;color:#ffffffb8}.bsny:hover b{text-decoration:underline;text-underline-offset:3px}

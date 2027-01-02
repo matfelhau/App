@@ -3,7 +3,7 @@ const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSy
 const kode=les('skjermbilder'),grupper=kode.slice(kode.indexOf('SBB=sbBunker(SBV)'),kode.indexOf('const uten=B=>'));
 const apne=les('skjermmoment').split('\n').find(s=>s.trim().startsWith('sbutenapne:'));
 const prøv=new Function('økter','eoGaa',`
-  const skj=false,mo=false,L=[],H=[],SBV=[],sbBunker=()=>[],sbUten=()=>økter,dayAt=()=>0,key=()=>'',fmt=()=>'',stor1=fmt,vis=fmt,medNavn=fmt,spillIko=fmt,sbDag=fmt,dur=fmt;
+  const skj=false,mo=false,gr=false,L=[],H=[],SBV=[],sbBunker=()=>[],sbUten=()=>økter,dayAt=()=>0,key=()=>'',fmt=()=>'',stor1=fmt,vis=fmt,medNavn=fmt,spillIko=fmt,sbDag=fmt,dur=fmt;
   const document={querySelector:()=>({getBoundingClientRect:()=>({left:0,top:0})})};
   let SBB,SBG,valg;
   const meny=L=>{valg=L};

@@ -49,7 +49,7 @@ const gkfKnapp=(n,gjor)=>n?`<button class="gkfny" data-do="${gjor}">${nf(n)} new
 // I et smalt vindu ligger menyen bak navnet på siden, så prikken står der når det nye er på en annen side.
 const gkfMob=()=>gkfMerke(...['events','wishlist','ai'].filter(p=>p!==page));
 const GKFDO={
-  gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny);if(i)evlFram(i)},
+  gkfevent:()=>{const M=new Map(evlAlle().map(x=>[x.i,x])),i=evlRekke.find(i=>M.get(i)?.ny)||[...M.values()].find(x=>x.ny)?.i;if(i)evlFram(i)},
   gkfpris:()=>{const V=new Map(gkfPriser().filter(([x])=>!olnHar(x)).map(([x,f])=>[x.s,f.i]));if(!V.size)return;const rad=s=>[...document.querySelectorAll('.oln')].find(e=>s?e.dataset.s===s:V.has(e.dataset.s));if(!rad()){olnAlle=true;draw()}const s=rad()?.dataset.s;if(!s)return;gnSett(V.get(s));draw();const r=rad(s);olnFyll(r);const n=r?.querySelector('.gkflk');n?.focus({preventScroll:true});/* Langt unna hopper siden rett dit, ellers ruller du forbi hundrevis av rader. */const b=n?.closest('.oln'),y=b?.getBoundingClientRect().top;b?.scrollIntoView({block:'center',behavior:Math.abs(y)>innerHeight*2?'auto':evlMyk()})},
   gkfapne:i=>{const f=gkfFunn('price').find(f=>f.i===i);if(!f)return;if(!gnErSett(i)){gnSett(i);draw()}launch({n:gkfButikk(f.u),u:f.u})}
 };

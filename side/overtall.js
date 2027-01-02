@@ -1,5 +1,7 @@
 /* Overview: rekorden bak hvert tall, uka når du peker, ferdige tall til boksene, det du pleier på denne ukedagen, mest på lenge, og året ditt i romjula. Settes inn foran start.js av build.py. */
 const otDag=k=>fmt(dayAt(k),{day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
+// En dato med år skrives med kort måned i boksene øverst, så hele linjen får plass.
+const otKort=k=>{const t=otDag(k);return/ \d{4}$/.test(t)?fmt(dayAt(k),{day:'numeric',month:'short',year:'numeric'}):t};
 /* ---------- Mot rekorddagen ---------- */
 // Trenger seks tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
 // Bare de tre tallene i denne tegningen, med samme rekkefølge på tilleggene som i mins.
@@ -21,11 +23,11 @@ function rekordDager(){
 function rekordLinje(f,r){const t=rekordTekst(f,r);if(t&&!dagPlass(f,0))return`<button class="dmp" data-do="rekdag" data-id="${key(dayAt(r.k))}">${t}</button>`;return t&&`<button class="dmp" data-do="dmplass" data-id="${f}|0" aria-haspopup="dialog">${t}</button>`}
 function rekordTekst(f,r){
   const m=iDag(f);if(!r)return'';if(m<1)return`Your record is ${dur(r.m)}<span class="rkd">, ${otDag(r.k)}</span>`;if(visMin(m)>visMin(r.m))return`<span class="up9">New record</span>, it was ${dur(r.m)}`;
-  return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otDag(r.k)}`;
+  return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otKort(r.k)}`;
 }
 /* ---------- Uka i boksen ved et tall ---------- */
 function ukeDel(f){
-  const n=(new Date().getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDagSum(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
+  const n=(dayAt(0).getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDagSum(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
   return`${ttL('This week',dur(sum))}<div class="otu">${D.map(([k,m])=>`<div class="${k?'':'na'}"><span>${k?ukedag(k):'Today'}</span><i><u style="width:${(m/M*100).toFixed(1)}%"></u></i><b>${Math.round(m/sum*100)}%</b></div>`).join('')}</div>`;
 }
 const igarLinje=f=>{if(age()<1)return'';const d=visMin(iDag(f))-visMin(mins(1,f));return d?ttL(d>0?'More than yesterday':'Less than yesterday',dur(Math.abs(d))):ttL('Yesterday','The same')};

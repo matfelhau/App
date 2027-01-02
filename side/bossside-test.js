@@ -9,9 +9,9 @@ function eksempel(tilstand){
   const halv=tilstand==='halv',seier=tilstand==='seier',tom=tilstand==='tom'||tilstand==='venter';
   const rad=halv?[[4,54,'22:05'],[2,29,'20:18'],[0,41,'19:20'],[3,9,'17:02']]:[[0,48,'21:12'],[3,32,'20:40'],[1,37,'19:05'],[4,18,'16:30']];
   const treff=[...rad,...[138,105,61,32,41].map((m,i)=>[i,m,'14:00'])].map(([i,skade,h])=>({skade,slag:[[...lag,'Music','Coding'][i],t(30,h)],svak:i===(halv?4:3)}));
-  if(seier)hist.push({id:'lag',sjelden:true,slag:[lag[1],t(31,'23:47')]});
+  if(seier)hist.push({id:'lag',sjelden:true,slag:[lag[1],t(30,'19:47')]});
   const fra=mandag(Date.now());store.boss={id:'lag',fra,dager:0,lag,bytter:[],hist,liv:1400,igjen:868,sv:['musikk','kode'],topp:lag,fro:12,nr:1};
-  const r=tom?null:{id:'lag',sv:halv?'kode':'musikk',lag,liv:1400,igjen:seier?0:halv?214:868,treff,hist};
+  const r=tom?null:seier?{id:'loop',sv:'musikk',lag,liv:420,igjen:358,start:t(30,'19:47'),treff:treff.slice(0,4).map(x=>({...x,skade:15})),hist}:{id:'lag',sv:halv?'kode':'musikk',lag,liv:1400,igjen:halv?214:868,treff,hist};
   bossSist={s:store,u:fra,t:Date.now(),skjult:JSON.stringify([...skjulteNavn()]),r};
   if(tilstand==='mange')for(let i=0;i<27;i++)hist.push({id:'lag',slag:null,u:'2027-01-04'});
   if(tilstand==='tom'){store.apps={};hist.length=0}
@@ -54,7 +54,7 @@ const bossFold=async()=>{
         a.equal(await p.locator('.ukbossk article').count(),3);a.equal(await p.evaluate(()=>window.rad().under),'513 health left');
         if(mappe)await p.screenshot({path:mappe+'/'+tema+'-'+s+'.jpg',quality:88});
       }
-      await p.evaluate(()=>window.eksempel('skjult'));a.match(await p.innerText('.ukbossslag'),/^Hidden game/);a.doesNotMatch(await p.innerText('.ukboss'),/Game two/);
+      await p.evaluate(()=>window.eksempel('skjult'));a.match(await p.innerText('.bsny'),/^You beat Lag\s+Today, 20:47$/);a.doesNotMatch(await p.innerText('.ukboss'),/Game two/);
       // Treff fra en annen dag sier hvilken dag
       await p.evaluate(()=>window.eksempel('lag'));a.match(await p.innerText('.ukbosssl'),/\n21:12/);
       await p.evaluate(()=>window.siste());a.match(await p.innerText('.ukbosssl'),/\nMon 21:12/);
@@ -78,7 +78,8 @@ const bossFold=async()=>{
           }
           if(s==='venter')a.equal(await p.locator('.ukbosskort').count(),3);
           if(s==='tom'||s==='venter')a.match(await p.innerText('#view'),/first hour/);
-          else if(s==='seier')a.equal(await p.locator('.ukbossfolie').count(),2);
+          else if(s==='seier'){a.equal(await p.locator('.ukbossfolie').count(),1);a.match(await p.innerText('.ukboss h2'),/The Loop/);a.equal(await p.innerText('.ukbossliv b'),'358');a.equal(await p.locator('.bsny').isVisible(),w>=700);
+            if(w>=700)a.ok(await p.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),n=r('.bsny'),f=r('.ukboss');return n.bottom<=r('.ukbossliv').top&&n.right<=f.right-15&&n.top>r('.ukbosssl>div:last-of-type').top}),'den forrige bossen har plass '+w)}
           else{
             a.equal(await p.locator('.ukbosssl').isVisible(),w>=700);
             a.equal(await p.innerText('.ukbossliv b'),s==='halv'?'214':'868');
@@ -102,15 +103,7 @@ const bossFold=async()=>{
             await ny.click();await p.fill('#bossq','');a.equal(await p.locator('.ukbossvalg button:disabled').count(),17);
             await p.click('#dlg .bk');await p.waitForSelector('#dlg',{state:'hidden'});a.equal(await p.locator('.ukbossk article').count(),3);
           }
-          if(s==='seier')for(const v of w===420?[420]:[w,1100,760]){
-            // Kortet og et langt spillnavn har luft på begge sider
-            await p.setViewportSize({width:v,height:1330});
-            await p.evaluate(()=>{document.querySelector('.ukbossslag .el').firstChild.data='A very long game name that goes on and on, Definitive Anniversary Edition'});
-            const L=await p.evaluate(()=>{const f=document.querySelector('.ukboss').getBoundingClientRect(),r=q=>document.querySelector(q).getBoundingClientRect(),k=r('.ukbossseier .ukbosskort'),t=r('.ukbossslag');return[k.left-f.left,f.right-k.right,f.right-t.right]});
-            a.ok(L.every(x=>x>=15.5),'luft '+v+' '+L);
-            await p.setViewportSize({width:w,height:w===420?1500:1330});
-          }
-          if(s==='seier'){await p.click('[data-do=bosskort]');a.ok(await p.isVisible('#dlg .ukbosskort'));await p.keyboard.press('Escape')}
+          if(s==='seier'&&w>=700){await p.click('[data-do=bosskort]');a.ok(await p.isVisible('#dlg .ukbosskort'));await p.keyboard.press('Escape')}
         }
         console.log(tema,w,'ok');
       }

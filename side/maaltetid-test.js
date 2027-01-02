@@ -2,7 +2,7 @@
 const a=require('node:assert/strict'),les=f=>require('node:fs').readFileSync(__dirname+'/'+f+'.js','utf8');
 process.env.TZ='Europe/Oslo';
 const s=les('lengder'),k=les('ko'),start=les('start'),hent=new Function('store','Date',`
-  const p2=n=>String(n).padStart(2,'0'),catOf=()=>'Spill',HIDE='-',pcMed=()=>true,pcPaa=false;
+  const p2=n=>String(n).padStart(2,'0'),catOf=()=>'Spill',HIDE='-',ntPaa=0,pcMed=()=>true,pcPaa=false;
   ${start.slice(start.indexOf('const dayAt='),start.indexOf('const PER='))}
   const skjulteNavn=()=>new Set,page='okter',valgteS=[],pagar=()=>false,likt=n=>n;
   let bibBuf=null;

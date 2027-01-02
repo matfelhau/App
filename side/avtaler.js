@@ -3,9 +3,9 @@
 // AV.E er avtalene: {a,b,t,k,d?,s?}. a og b er millisekunder, eller datoer når det gjelder hele dager (d:1). s er 'jobb' eller 'fri' på det som kommer fra vaktfilen.
 const AVTIME=36e5,AVFEIL={form:'That isn’t the secret address in iCal format. It starts with https://calendar.google.com/calendar/ical/ and ends with basic.ics.',finnes:'That calendar is here already.',mange:'There is room for ten calendars. Remove one first.',borte:'Google doesn’t know that address any more. Copy it again from Google Calendar.',nett:'Couldn’t reach Google. Check the internet connection and try again.',svar:'Google didn’t answer the way it should. Try again in a moment.',spill:'This waits until you close the game.',kryptering:'Windows can’t encrypt the address right now, so nothing was saved.',lagre:'It couldn’t be saved. Try again in a moment.',last:'Your saved calendars can’t be read on this PC. Remove them and add them again.',
   fil:'That file can’t be read. Download it from MinGat again.',ikkevakt:'That file isn’t from MinGat.',tom:'There are no shifts in that file, so nothing was changed.'};
-let AV={K:[],E:[],ned:false},avLest=false,avHenter=false,avProvd=0,avNedT=0,avFeil='',avDager=null;
+let AV={K:[],E:[],ned:false},avVist={},avLest=false,avHenter=false,avProvd=0,avNedT=0,avFeil='',avDager=null;
 const avKode=e=>/KALENDER: (\w+)/.exec(e?.message||'')?.[1]||'svar',avSi=e=>AVFEIL[avKode(e)]||AVFEIL.svar;
-const avKl=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const avKl=t=>klok(t);
 function avSett(t){const x=JSON.parse(t);if(!Array.isArray(x.E)||!Array.isArray(x.K))return;AV=x;avDager=null}
 const avLes=async()=>{avSett(await desk.fs.readFile('avtaler:','utf8'));avFeil=''};
 // Eksemplet i nettleseren. Oppdiktet.
@@ -22,9 +22,26 @@ function avPaa(k){
 }
 const avNavn=x=>x.s==='jobb'?'Work':x.s==='fri'?'Day off':x.t,avTid=(x,mellom='–')=>x.d?'':x.b>x.a?avKl(x.a)+mellom+avKl(x.b):avKl(x.a);
 // Det kalenderen viser på hver dag, i samme form som de andre hendelsene i kalHendelser.
-const avHendelser=(fra,til)=>{const H=[];if(AV.E.length||demo){avPaa(fra);for(const[k,L]of avDager)if(k>=fra&&k<=til)for(const x of L){const t=avTid(x,' to ');H.push([k,{k:x.s==='jobb'?'j':x.s==='fri'?'f':'a',t:avNavn(x),u:avTid(x).replace(/–.*/,'<span>$&</span>'),l:avNavn(x)+(t?' '+t:'')+(x.s==='jobb'&&x.t?`, ${x.t}`:'')}])}}return H};
+const avHendelser=(fra,til)=>{const H=[];if(AV.E.length||demo){avPaa(fra);for(const[k,L]of avDager)if(k>=fra&&k<=til){const M=avEndret(k);for(const x of L){const t=avTid(x,' to '),m=M?.get(x);H.push([k,{k:x.s==='jobb'?'j':x.s==='fri'?'f':'a',t:avNavn(x),u:avTid(x).replace(/–.*/,'<span>$&</span>'),l:avNavn(x)+(t?' '+t:'')+(x.s==='jobb'&&x.t?`, ${x.t}`:'')+(m?`, ${m.l}`:''),m}])}}
+  for(const k of avMerket())if(k>=fra&&k<=til){const m=avEndret(k).get('');if(m)H.push([k,{k:'f',t:'',l:`No work, ${m.l}`,m}])}}return H};
+/* ---------- Vaktene som ble endret ---------- */
+// AV.N er vaktene slik de var, på dagene som er annerledes i den nye vaktfilen. avVist er de du har fått se nå. De blir stående til du går ut av kalenderen, men er borte neste gang.
+const avGml=k=>kalVises('avtale')?AV.N?.[k]||avVist[k]:null,avMerket=()=>kalVises('avtale')?[...new Set([...Object.keys(AV.N||{}),...Object.keys(avVist)])].sort():[];
+// Hva som står på hver oppføring den dagen: den gamle tiden, eller at vakten er ny. '' er en vakt som er borte uten at noe står der nå.
+function avEndret(k){
+  const G=avGml(k);if(!G)return null;const M=new Map,P=avPaa(k),J=P.filter(x=>x.s==='jobb'),lik=(a,b)=>a.a===b.a&&a.b===b.b,ny=J.filter(x=>!G.some(g=>lik(g,x))),ut=G.filter(g=>!J.some(x=>lik(g,x))),t=(g,m)=>g.d?'all day':avTid(g,m),s=(L,n='')=>({h:L.map(g=>`<s>${n}${t(g).replace(/–.*/,'<wbr><span>$&</span>')}</s>`).join(' '),l:`was ${L.map(g=>n+t(g,' to ')).join(' and ')}`});
+  ny.forEach((x,i)=>M.set(x,ut[i]?s([ut[i]]):{h:'New shift',l:'new shift'}));const rest=ut.slice(ny.length);if(rest.length)M.set(J.length?'':P.find(x=>x.s==='fri')||'',s(rest,'Work '));return M;
+}
+const avPrikk=k=>avGml(k)?'<i class="avpr" aria-hidden="true"></i>':'',avAntall=()=>{const n=avMerket().length;return n?`<span class="avant"><i class="avpr" aria-hidden="true"></i>${fl(n,'shift')} changed</span>`:''};
+// Merkene på dagene som står på skjermen, er sett når siden har stått framme i to sekunder.
+let avSerT=0;
+function avSer(D){
+  clearTimeout(avSerT);if(demo||!own||!D.some(k=>AV.N?.[k]))return;
+  avSerT=setTimeout(async()=>{if(document.hidden||!document.hasFocus()||!document.querySelector('.kru,.kuxk'))return;const S=D.filter(k=>AV.N?.[k]);if(!S.length)return;for(const k of S){avVist[k]=AV.N[k];delete AV.N[k]}try{await desk.fs.writeFile('avtsett:',S.join(),'utf8')}catch{/* Da står de der neste gang også. */}},2000);
+}
+addEventListener('focus',()=>{if(document.querySelector('.kru,.kuxk'))avSer([...document.querySelectorAll('.kru>button[data-id],.kuxd')].map(kalDagen))});
 // Det du må rekke, står øverst på dagen, så slipp, så resten. Fri står sist.
-const AVREKKE=e=>({j:0,a:1,s:2,f:4}[e.k]??3),avHar=u=>kalVises('avtale')&&upDager(u).some(k=>avPaa(k).length);
+const AVREKKE=e=>e.m?0:({j:0,a:1,s:2,f:4}[e.k]??3),avHar=u=>kalVises('avtale')&&upDager(u).some(k=>avPaa(k).length);
 // Linjene over spillene på en dag i Your week, og når dagen er ledig. En dag som er vært, viser bare det som var.
 const avLinjer=(k,før)=>{if(!kalVises('avtale'))return'';const F=før?'':avLedig(k);return avPaa(k).filter(x=>x.s!=='fri'||!F).map(x=>`<div class="avl av-${x.s==='jobb'?'j':x.s==='fri'?'f':'a'}"><b class="el" title="${esc(avNavn(x))}">${esc(avNavn(x))}</b>${x.d?'':`<span>${avTid(x)}</span>`}</div>`).join('')+(F?`<p class="m avfri">${F}</p>`:'')};
 /* ---------- Ledig tid ---------- */
@@ -94,7 +111,7 @@ async function avNed(){
   try{const t=await desk.fs.readFile('avtned:','utf8');if(t)await avInne(t)}catch(e){if(!['spill','svar'].includes(avKode(e)))say(avSi(e))}
 }
 async function avTikk(){
-  if(demo||!own||!loaded)return;if(!avLest){avLest=true;try{await avLes()}catch(e){avFeil=avKode(e)}soft()}avHent();avNed();
+  if(demo||!own||!loaded)return;if(!avLest){avLest=true;try{await avLes()}catch(e){avFeil=avKode(e)}soft()}avHent();avNed();planFlytt();reiseSjekk();
 }
 setInterval(avTikk,6e4);addEventListener('focus',()=>{if(avLest)avNed()});addEventListener('online',()=>{avProvd=0;avHent()});
 const avForst=setInterval(()=>{if(!own||demo||!loaded)return;clearInterval(avForst);avTikk()},300);

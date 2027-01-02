@@ -1,0 +1,8 @@
+/* Det du har sagt ja til i en ny utgave (dineja.js). */
+#dlg:has(.djv){width:min(860px,94vw);max-width:none}.sc:has(.djv){max-height:calc(100vh - 210px)}
+.djv h3{margin:0 0 14px;font-size:16px;line-height:24px;font-weight:500;color:var(--ink)}.djv h3 span{margin-left:4px;font-size:14px;font-weight:400;color:var(--mut)}.djv .djg~h3{margin-top:24px}
+.djg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}.djg>li{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.djbi{display:grid;place-items:center;aspect-ratio:400/176;border-bottom:1px solid var(--line);background:var(--d-peker);color:var(--mut);overflow:hidden}.djbi img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}.djbi svg.i{width:22px;height:22px}
+.djt{display:flex;align-items:center;gap:12px;padding:12px 11px 12px 15px}.djt p{flex:1;min-width:0}.djt b{display:block;font-size:15px;line-height:20px;font-weight:500}.djt span{display:block;font-size:13.5px;line-height:20px;color:var(--mut)}.djt .bt{flex:none}
+.djr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:20px}.djv h3+.djr{margin-top:0}.djr>.bt{flex:none}.djr ul{flex:1;min-width:0;margin:0;padding:0;list-style:none}.djr li{display:flex;align-items:center;gap:14px;min-height:34px;padding:5px 0}.djr li p{flex:1;line-height:20px}
+@media(max-width:700px){.djg{grid-template-columns:minmax(0,1fr)}.djr{flex-direction:column;align-items:stretch}.djr>.bt{align-self:flex-start}}
