@@ -322,6 +322,10 @@
     {
       "id": "tf",
       "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "absk|artistbib.js|musang.js",
+      "grunn": "samme menyknapp for sjanger i Artists og Songs"
     }
   ]
 }

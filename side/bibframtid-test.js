@@ -9,18 +9,19 @@ const før=JSON.stringify(store),h={store,key,Date:class extends Date{constructo
 const s=les('regning'),f=new Function(...Object.keys(h),'const bibBuf=null;'+
   (s.includes('function maalteDager()')?del('regning','function maalteDager()','// Et filter'):'')+
   del('bibliotek','let bibTidMinne','function bibLag')+del('bibaar','const baAarene','\n')+'\n'+
-  del('bibaar','function baTid','\n')+del('bibhylle','function hsMnd','\n')+del('bibkol','const BKTID','\n')+'\n'+
+  del('forsiden','const mndFlytt','\n')+'\n'+del('bibaar','const baMnd','\n')+'\n'+del('bibaar','function baTid','\n')+del('bibhylle','function hsMnd','\n')+del('bibkol','const BKTID','\n')+'\n'+
   del('compare','const forsteDag','\n')+'\n'+del('presttall','const ptOkt','\n')+
-  '\nreturn {bibTider,baAarene,baTid,hsMnd,bkOkter,forsteDag,ptOkt}')(...Object.values(h));
+  '\nreturn {bibTider,baAarene,baTid,hsMnd,bkOkter,forsteDag,ptOkt,baMnd}')(...Object.values(h));
 const alfa={m:'Alfa'};
 for(const [d,t,min,ant] of [[30,12,10,1],[30,15,10,2],[31,12,40,2],[30,12,10,1]]){
   tid=dato(d,t);
   const r=f.bibTider(),siste=store.sess[ant-1];
   a.equal(r.tid.get('Alfa'),min);a.equal(r.sist.get('Alfa'),d===31?dato(31):siste.e);
   a.equal(f.bkOkter(alfa).length,ant);a.strictEqual(f.ptOkt('Alfa',dato(31)),siste);
-  a.equal(f.baTid('2026').get('Alfa')[11],min);a.equal(f.hsMnd([alfa],'2026')[11],min);
+  a.equal(f.baTid(f.baMnd('2026')).get('Alfa')[11],min);a.equal(f.hsMnd([alfa],'2026')[11],min);
   a.deepEqual(f.baAarene(),['2026']);a.equal(f.forsteDag('Beta'),d===31?'2026-12-31':undefined);
   a.equal(f.forsteDag('All'),'2026-12-30');
 }
+tid=dato(33,12);const M=f.baMnd('12'),T=f.baTid(M);a.deepEqual([M[0],M[11],M.length],['2026-02','2027-01',12]);a.equal(T.get('Beta')[11],20);a.equal(T.get('Alfa')[10],40);a.equal(T.get('Alfa')[11],0);
 a.equal(JSON.stringify(store),før);
 console.log('OK: Library, Compare og Achievements etter flyttet klokke, uten sletting');

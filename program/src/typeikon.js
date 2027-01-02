@@ -21,6 +21,8 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     'sr|kort':async n=>{const x=n&&Object.values(await indeks('light_cones')).find(x=>x?.name&&bokst(x.name)===n);return x&&/^\d{5}$/.test(x.id)?eller(()=>png(`${SR}image/light_cone_portrait/${x.id}.png`)):''},
     'sr|relikk':n=>srIkon('relics',n,i=>eller(()=>png(SR+i)),bokst),
     'sr|sett':n=>srIkon('relic_sets',n,i=>eller(()=>png(SR+i)),bokst),
+    // Det kodene gir. Navnene kommer uten store bokstaver, tegn og s til slutt.
+    'sr|ting':async n=>{const i=(await ting())[n];return i?eller(()=>png(`${SR}icon/item/${i}.png`)):''},
     'nte|element':n=>eier(NTEL,n)&&png(`${NTE}yisefanying/YH_UI_yisefanying_icon_${NTEL[n]}.png`),
     'nte|arc':n=>eier(NTEA,n)&&png(`${NTE}Player/YH_UI_icon_${NTEA[n]}.png`),
     'bd|element':n=>/^(Fire|Water|Wind|Light|Dark)$/.test(n)?png(`${BD}public/characters/elements/${n.toLowerCase()}-crystal.png`):'',
@@ -33,6 +35,11 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     // Tegningen ligger som kode. Bare selve strekene brukes.
     'gi|element':async n=>{if(!Object.hasOwn(GIEL,n))return'';const t=(await bufr(`${GI}svgicons/src/icons/Element/${n}Icon.tsx`)).toString('utf8'),D=[...t.matchAll(/\sd="([MmLlHhVvCcSsQqTtAaZz0-9\s.,+-]{20,60000})"/g)].map(m=>m[1]);return D.length?`data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${GIEL[n]}">${D.map(d=>`<path d="${d.replace(/\s+/g,' ')}"/>`).join('')}</g></svg>`).toString('base64')}`:''}};
   const bokst=t=>String(t).toLowerCase().replace(/[^a-z]/g,''),srIkon=async(f,n,hent,lik=x=>x)=>{const x=Object.values(await indeks(f)).find(x=>n&&[x?.text,x?.name].some(t=>t&&lik(t)===n)),i=x?.icon;return typeof i==='string'&&/^icon\/[a-z_]+\/[A-Za-z0-9_]+\.png$/.test(i)?hent(i):''};
+  // Listen over alle ting i Star Rail er 0,8 MB, så den hentes høyst én gang i uka, og bare navnet og nummeret til bildet blir liggende.
+  const TFIL=path.join(DIR,'srting.json'),tnavn=t=>bokst(t).replace(/s$/,'');let tingN=null;
+  const ting=()=>tingN??=(async()=>{let g={};try{g=JSON.parse(fs.readFileSync(TFIL,'utf8'))}catch{}if(erO(g?.N)&&Number.isFinite(g.t)&&Math.abs(Date.now()-g.t)<6048e5)return Object.assign(Object.create(null),g.N);
+    try{const N=Object.create(null);for(const x of Object.values(JSON.parse((await bufr(`${SR}index_min/en/items.json`)).toString('utf8')))){const m=/^icon\/item\/([A-Za-z0-9_]+)\.png$/.exec(x?.icon),n=typeof x?.name==='string'?tnavn(x.name):'';if(m&&n.length>1&&!N[n])N[n]=m[1]}
+      if(!Object.keys(N).length)throw Error('NETT: svar');fs.writeFileSync(TFIL+'.ny',JSON.stringify({t:Date.now(),N}));fs.renameSync(TFIL+'.ny',TFIL);return N}catch(e){if(erO(g?.N))return Object.assign(Object.create(null),g.N);throw e}})().catch(e=>{tingN=null;throw e});
   const giListe={},giNavn=async(f,n)=>{const o=await(giListe[f]??=bufr(`${GI}dm-localization/assets/locales/en/${f}Names_gen.json`).then(b=>{const o=JSON.parse(b.toString('utf8'));if(!erO(o)||!Object.keys(o).length)throw Error('NETT: svar');return o}).catch(e=>{delete giListe[f];throw e}));return Object.keys(o).find(k=>n&&typeof o[k]==='string'&&bokst(o[k])===n)||''};
   // Hver mappe har en liste over hvilken fil som er hva.
   const giIkon=async(slag,mappe,felt)=>{if(!/^[A-Za-z0-9]{2,60}$/.test(mappe))return'';const p=`${GI}assets/src/gen/${slag}/${mappe}/`,t=await eller(async()=>(await bufr(p+'index.ts')).toString('utf8'));for(const f of felt){const m=new RegExp(`import ${f} from '\\./([A-Za-z0-9_]+\\.png)'`).exec(t);if(m)return eller(()=>png(p+m[1]))}return''};

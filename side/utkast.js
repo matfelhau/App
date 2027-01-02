@@ -2,7 +2,7 @@
    Teksten ligger i minnet i programmet (program/src/utkast.js), og på disken bare mens MAYA er lukket. */
 let utkSist='{}',utkT=0,utkKlar=false;
 const utkKart=m=>Object.fromEntries([...m].filter(([,v])=>typeof v==='string'&&v.trim()).slice(-50));
-const utkAlt=()=>{const o={ac:utkKart(acUtk),om:utkKart(IDEOM),sv:utkKart(IDEUTK)};for(const k in o)if(!Object.keys(o[k]).length)delete o[k];for(const[k,v]of[['ny',$('nyf')?$('nyf').value:nyUtkast],['npn',npNavn],['nph',npHva],['mi',miNyTekst]])if(v?.trim())o[k]=v;return JSON.stringify(o)};
+const utkAlt=()=>{const o={ac:utkKart(acUtk),om:utkKart(IDEOM),sv:utkKart(IDEUTK)};for(const k in o)if(!Object.keys(o[k]).length)delete o[k];for(const[k,v]of[['ny',nyEget()],['npn',npNavn],['nph',npHva],['mi',miNyTekst]])if(v?.trim())o[k]=v;return JSON.stringify(o)};
 async function utkSend(){clearTimeout(utkT);utkT=0;if(!utkKlar)return;const t=utkAlt();if(t===utkSist)return;const før=utkSist;utkSist=t;try{await desk.fs.writeFile('utkast:',t)}catch{utkSist=før}}
 const utkSi=()=>{if(utkKlar&&!utkT)utkT=setTimeout(utkSend,400)};
 // Bare tomme felt fylles, så det du rekker å skrive først, blir stående.

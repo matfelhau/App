@@ -9,6 +9,7 @@ const fs=require('fs'),path=require('path'),os=require('os');process.env.TZ='Eur
   L=await fa([b({id:'v-1',kind:'version',from:undefined,to:undefined}),b({from:'2027-01-20T23:30:00Z',to:'2099-02-10T10:00:00Z'})]);t('en versjon uten dato er med, og klokkeslett blir dagen her',L.length===2&&L[0].a===''&&L[1].a==='2027-01-21'&&L[1].at===Date.parse('2027-01-20T23:30:00Z'),L);
   L=await fa(Array.from({length:150},(_,i)=>b({id:'n-'+i})));t('høyst 100',L.length===100);
   await fa([b()]);for(const x of['halv','[]','null','{"v":2,"found":[]}','{"v":1}']){fs.writeFileSync(f,x);t('ugyldig fil: den forrige gjelder: '+x,(await F()).F[0]?.i==='genshin-a')}fs.rmSync(f);t('borte: den forrige gjelder',(await F()).F.length===1);L=await fa([]);t('tom liste: ingenting',L.length===0);fs.rmSync(f);t('og det huskes',(await F()).F.length===0);
+  await fa([b()]);t('når Grok skrev listen',(await F()).at===Date.parse(at));
   // Koder
   const ko=(k,o={})=>({id:'code-'+k,kind:'code',game:'Genshin Impact',code:k,name:'60 Primogems, 5 Mora',check:'two',url:'https://example.com/k',at,...o}),koder=L=>L.filter(x=>x.slag==='kode');
   L=await fa([ko('TestCode1',{to:dag(3)}),ko('ENKEL22',{check:'one'}),ko('UTGIVER1',{check:'official',game:'Honkai: Star Rail'}),ko('UKJENT22',{check:'x'}),ko('TestCode1',{id:'annen'}),ko('testcode1')]);

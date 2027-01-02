@@ -1,5 +1,5 @@
 /* ---------- Snarveier ---------- */
-const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u)||/^spill:./.test(u)||/^side:[a-z-]+$/.test(u);
+const okUrl=u=>/^https?:\/\/[^\s"]+$/i.test(u)||/^[a-z]:\\[^"<>|?*]*$/i.test(u)||/^app:[^"\s][^"]*$/.test(u)||/^spill:./.test(u)||/^side:[a-z-]+$/.test(u)||GJRU.test(u);
 // adresse() gjør det du skrev eller limte inn om til {u, n}, eller gir null. streng tar bare nettadresser og mapper, ikke navn på programmer.
 const UGYLDIG='Couldn’t find that program. Pick one from the list, or type a web address or a folder like C:\\Games.';
 function adresse(t,streng){
@@ -18,7 +18,7 @@ const lnFeil=(n,e,sti)=>{const g=grunn(e);return`Couldn’t open ${n}: ${/^[a-z]
 // Svaret er false når det ikke ble åpnet, og nei får beskjeden når Windows sier det etterpå. Et dobbelttrykk, eller Enter som holdes nede, åpner bare én gang.
 let lnSist=['',0];
 function launch(l,stille,nei){
-  const n=snNavn(l);if(erSide(l)){location.hash=l.u.slice(5);return true}if(demo&&stille)return true;
+  const n=snNavn(l);if(erSide(l)){location.hash=l.u.slice(5);return true}if(erGjor(l)){if(!stille)adSnarvei();return gjrKjor(l)}if(demo&&stille)return true;
   if(demo)return say(`In the app on your PC, ${n} would open now.`),true;if(!okUrl(l.u))return say(`${n} has an address that can’t be opened.`),false;
   // Et dobbelttrykk på et spill, og et spill som ikke kan startes, telles ikke.
   if(/^spill:/.test(l.u)){const{id}=medNavn(l.u.slice(6)),t=START.get(id),g=startLenke(l,nei);if(g&&!stille&&START.get(id)!==t)adSnarvei();return g}

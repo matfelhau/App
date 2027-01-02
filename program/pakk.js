@@ -6,6 +6,8 @@ if(NY.v!==v||!Array.isArray(NY.n)||!Array.isArray(NY.r)||!(NY.n.length+NY.r.leng
 NY.d=new Date().toISOString().slice(0,16)+'Z';fs.writeFileSync(LF,JSON.stringify(LOGG,null,1)+'\n');const news=[...NY.n,...NY.r],A=__dirname+'/../side/',K=process.env.ALTMULIG_NOKKEL+'/';
 // Siden ligger ikke i git. Den bygges alltid her, så en gammel side fra en annen gren aldri kan bli med ut.
 require('child_process').execFileSync(process.platform==='win32'?'python':'python3',[A+'build.py'],{stdio:'ignore'});
+// To filer i side/ med samme navn stopper hele siden. Da blir det ingen utgave.
+if(require('child_process').spawnSync(process.execPath,[A+'navn-test.js'],{stdio:'inherit'}).status!==0)process.exit(1);
 let h=fs.readFileSync(A+'index.html','utf8');h=h.replace('../program/src/web/geist.woff2','app://alt/geist.woff2').replace(/<script type="application\/json"[^]*?<\/script>\n?/,'');
 // På Windows kan git gi filene andre linjeskift. Da ville hele filen blitt kjørt her, ikke bare skriptet.
 const s=fs.readFileSync(A+'maling.js','utf8').replace(/\r\n/g,'\n'),i=s.indexOf('const PS='),e=s.indexOf(';\nfunction take',i),ps=e>i&&i>=0?eval(s.slice(i+9,e)):'';if(typeof ps!=='string'||!ps){console.error('Fant ikke måleskriptet i side/maling.js');process.exit(1)}
