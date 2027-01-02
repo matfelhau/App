@@ -43,11 +43,11 @@ const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset
 function tittPek(m){
   const b=$('titt');if(b&&!b.hidden&&b.tabIndex===0&&(b.contains(m)||tittRad?.contains(m)))return;
   if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id,side])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e),side}}).find(Boolean);
-  if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
+  if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.e.closest('.dgr,.kp')?medNatt(()=>t.f(t.e)):t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
-document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass],[data-do=drnkoder]'))tittBort()});
+document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass],[data-do=drnkoder],[data-do=dlrkoder]'))tittBort()});
 // La tastaturet rulle boksen mens lenken i raden fortsatt har fokus.
 document.addEventListener('keydown',e=>{
   if(!tittVed||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!['PageDown','PageUp'].includes(e.key)||!tittRad?.contains(e.target)||!e.target.matches('a,button'))return;

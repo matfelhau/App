@@ -2,7 +2,9 @@
 try{if(localStorage.getItem('altmulig-fane')==='krig')fane='krig'}catch{}
 const krigKrone='<svg class="two" aria-label="Leader" viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l6 5 4-8 4 8 6-5-3 12H5zm3 14h14v2H5z"/></svg>';
 const krigPalett=['#f3b703','#2974dc','#8953d7','#12af96','#f16636','#df5392','#49b9dc','#b1be27','#bb4a46','#8b6f5a','#459e63','#4d76a4'];
-let krigUtsnitt={k:1,x:0,y:0},krigVis,krigFilm,krigBredde,krigDato='',krigAapen=false,krigAlle=false;
+let krigUtsnitt={k:1,x:0,y:0},krigVis,krigFilm,krigBredde,krigDato='',krigAapen=false,krigAlle=false,krigGml='',krigFyller=0;
+// Krigene fra i fjor regnes i ro, én måned om gangen.
+function krigFyll(){if(krigFyller||!loaded||demo||!store.krig||store.krig.fylt||playing()||document.hidden)return;krigFyller=setTimeout(()=>{krigFyller=0;if(!loaded||demo||playing())return;if(krig.fyll())krigFyll();else if(page==='challenges'&&fane==='krig'&&!krigFilm)draw()},120)}
 const krigStopp=()=>{clearInterval(krigFilm);krigFilm=null},krigFri=()=>!roBorte()&&(demo||!playing());
 function krigVakt(m){
   if(!loaded||demo||m.k!=='t')return;
@@ -10,6 +12,7 @@ function krigVakt(m){
   if(krigAapen&&aapentSpill())return;
   const k=key(Date.now());
   if(krigAapen||krigDato!==k){krigSjekk();krigDato=k;krigAapen=false}
+  krigFyll();
 }
 // Spillene som har minst en time til nå, er de som er med når neste måned begynner.
 function krigKlare(){
@@ -65,22 +68,24 @@ function krigKurve({r,L,maks}){
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`;
 }
 function krigSide(){
-  let r=krigNaa();
+  let r=krigNaa();const hist=r?.hist||[],gml=krigGml&&hist.find(x=>x.m===krigGml);if(!gml)krigGml='';
+  if(gml)r=krigVis?.r.over&&krigVis.r.m===gml.m&&krigVis.gml===gml.kart+gml.navn?krigVis.r:{...krig.spol(gml),id:gml.kart+gml.navn};
   // Ingenting tegnes mens et spill er foran. Er siden ikke tegnet før, venter den.
   if(krigLaast()&&!(krigVis?.r===r&&krigVis.el))r=null;
   if(!r?.navn){krigVis=null;return '<section>'+tomSide('flag',krigTittel(r),krigTom(r))+'</section>'}
   const før=krigVis;
   if(før?.r!==r){
     krigStopp();krigUtsnitt={k:1,x:0,y:0};
-    krigVis={r,L:krigDager(r),maks:lengdeAv(r.m),i:r.dager.length,alle:false};
+    krigVis={r,L:krigDager(r),maks:lengdeAv(r.m),i:r.dager.length,alle:false,gml:r.id};
   }
+  krigVis.hist=hist;
   return '<div class="twside" id="twside">'+krigInnhold()+'</div>';
 }
 function krigInnhold(){
   const v=krigVis,{r,L,i,maks,alle}=v,d=v.d=L[i],{navn}=r,M=krigMnd(r.m),N=navn.length;
   const A=navn.map((_,j)=>j).filter(j=>navn[j]&&d.land[j]).sort((a,b)=>d.land[b]-d.land[a]||(b===r.vinner?1:a===r.vinner?-1:a-b));
   // Den siste dagen teller til midnatt. Vinneren står derfor på første dag i måneden etter.
-  const forrige=r.hist.at(-1),vant=i===1&&forrige?.m===key(new Date(+r.m.slice(0,4),+r.m.slice(5)-1,0)).slice(0,7)&&forrige,seier=vant&&vant.navn[vant.vinner],leder=i===L.length-1?r.vinner:A[0];
+  const forrige=r.hist.at(-1),vant=i===1&&forrige?.m===key(new Date(+r.m.slice(0,4),+r.m.slice(5)-1,0)).slice(0,7)&&forrige||r.over&&i===L.length-1&&r,seier=vant&&vant.navn[vant.vinner],leder=i===L.length-1?r.vinner:A[0];
   const B=A.map(j=>`<span class="twp ${d.sterk[j]?'':'sov'}" data-land="${j}" style="--f:${d.F[j]};--z:${Math.min(58,32+Math.max(0,d.land[j]-17)*.34)}px">${ico(navn[j])}</span>`).join('');
   const rad=j=>{
     const q=d.land[j]-L[i-1].land[j];
@@ -88,8 +93,8 @@ function krigInnhold(){
   };
   const tatt=navn.map((_,j)=>j).filter(j=>navn[j]&&d.tatt[j].length).sort((a,b)=>d.tatt[b].length-d.tatt[a].length).slice(0,5);
   const spist=tatt.map(j=>`<div>${ico(navn[j])}<span class="el">${krigNavn(navn[j])}</span><b>${d.tatt[j].length}</b><span class="twmat">${d.tatt[j].slice(-6).map(k=>`<span data-tip="${krigNavn(navn[k])}" aria-label="${krigNavn(navn[k])}">${ico(navn[k])}</span>`).join('')}</span></div>`).join('');
-  // De tre siste vises først, og alle krigene ligger bak knappen. Året står når det er så lenge siden at navnet på måneden kan bety to.
-  const hist=r.hist.slice(krigAlle?0:-3).reverse().map((x,j)=>`<article><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}${j>10?' '+x.m.slice(0,4):''}<span class="twland">${fl(x.land[x.vinner],'tile')}</span></small></span></div></article>`).join('');
+  // De tolv siste vises først, og alle krigene ligger bak knappen. Året står når det er så lenge siden at navnet på måneden kan bety to.
+  const hist=v.hist.slice(krigAlle?0:-12).reverse().map((x,j)=>`<article class="${krigGml===x.m?'valgt':''}"><button class="twa" data-krig="${x.m}" aria-pressed="${krigGml===x.m}" aria-label="${krigMnd(x.m)} ${x.m.slice(0,4)}, won by ${krigNavn(x.navn[x.vinner])}"></button><canvas data-tidligere="${j}" aria-hidden="true"></canvas><div>${x.navn[x.vinner]?ico(x.navn[x.vinner]):''}<span class="el">${krigNavn(x.navn[x.vinner])}<small>${krigMnd(x.m)}${j>10?' '+x.m.slice(0,4):''}<span class="twland">${fl(x.land[x.vinner],'tile')}</span></small></span></div></article>`).join('');
   const dato=i+' '+M,vinner=seier&&medNavn(seier),bilde=vinner&&staaBilde(vinner);if(vinner)VIST.set(vinner.id,vinner);
   return `<div class="twkart"><canvas id="twoy" aria-label="${dato}, ${fl(A.length,'game')} left. ${A.map(j=>krigNavn(navn[j])+': '+d.land[j]).join(', ')}"></canvas>
     <h2 class="bto">${M} war</h2>${B}
@@ -97,22 +102,23 @@ function krigInnhold(){
     <div class="bzo twz"><button class="bt ikon" aria-label="Zoom in" data-zoom="1.35">${ic('plus')}</button><button class="bt ikon" aria-label="Zoom out" data-zoom="0.74074">${ic('minus')}</button></div>
     <div class="twb" hidden></div></div>
     <div class="twt">${A.slice(0,alle?N:5).map(rad).join('')}<button class="bt uten twr" aria-expanded="${alle}">${alle?'Show less':A.length>5?`+${A.length-5} ${A.length===6?'game':'games'}`:'See all'}</button></div>
-    <div class="tws"><header><h2>${dato}</h2><button class="bt" id="twspill" ${L.length<3?sperret('Play the month','There is only one day so far.'):''}>${ic(krigFilm?'pause':'play')}${krigFilm?'Pause':'Play the month'}</button></header>
+    <div class="tws"><header><h2>${dato}</h2>${r.over?`<button class="bt" id="twnaa">Back to ${krigMnd(key(Date.now()).slice(0,7))}</button>`:''}<button class="bt" id="twspill" ${r.bare?sperret('Play the month','Only the final map is kept for this month.'):L.length<3?sperret('Play the month','There is only one day so far.'):''}>${ic(krigFilm?'pause':'play')}${krigFilm?'Pause':'Play the month'}</button></header>
     <div class="twg">${krigKurve(v)}<i style="left:${(i-1)*100/(maks-1)}%"></i><input aria-label="Day of the month" aria-valuetext="${dato}" type="range" min="1" max="${maks}" value="${i}"></div>
     <div class="twd"><span>1</span><span>8</span><span>16</span><span>24</span><span>${maks}</span></div></div>
-    <div class="twh"><section><h2>Eaten</h2><div class="twk">${spist||'<span class="m">No games eaten yet.</span>'}</div></section><section><h2>Past wars</h2>${hist?`<div class="twf">${hist}</div>${r.hist.length>3?`<button class="bt" id="twalle" aria-expanded="${krigAlle}">${krigAlle?'Show fewer':`Show all ${r.hist.length}`}</button>`:''}`:'<span class="m">Your first winner will appear here next month.</span>'}</section></div>`;
+    <div class="twh"><section><h2>Past wars</h2>${hist?`<div class="twf">${hist}</div>${v.hist.length>12?`<button class="bt" id="twalle" aria-expanded="${krigAlle}">${krigAlle?'Show fewer':`Show all ${v.hist.length}`}</button>`:''}`:'<span class="m">Your first winner will appear here next month.</span>'}</section><section><h2>Eaten</h2><div class="twk">${spist||'<span class="m">No games eaten yet.</span>'}</div></section></div>`;
 }
 // Kartene fra tidligere kriger endrer seg ikke, og hvert tar rundt 15 ms. De ferdige settes inn igjen når siden tegnes på nytt.
 const krigGamle=new Map;
 // Øya tegnes bare når dagen, størrelsen eller skjermen er en annen enn den som står der.
 const krigBilde=c=>[krigVis.d,c.clientWidth,c.clientHeight,devicePixelRatio];
+// De små kartene endrer seg ikke, så de tegnes én gang i hver størrelse.
 function krigTegn(){
   const c=$('twoy');if(!c||!krigVis||!krigFri())return;
   const {r,d}=krigVis;
   krigKart(c,r,d,d.F);c.vist=krigBilde(c);
   for(const e of document.querySelectorAll('.twf canvas')){
     if(e.dataset.bredde==e.parentElement.clientWidth)continue;
-    const x=r.hist.at(-1-e.dataset.tidligere),K=x.navn.length,nk=[x.fro,x.kart,x.navn.map(n=>n?1:0).join(''),e.parentElement.clientWidth].join('|'),g=krigGamle.get(x.m);
+    const x=krigVis.hist.at(-1-e.dataset.tidligere),K=x.navn.length,nk=[x.fro,x.kart,x.navn.map(n=>n?1:0).join(''),e.parentElement.clientWidth].join('|'),g=krigGamle.get(x.m);
     if(g?.nk===nk){g.c.dataset.tidligere=e.dataset.tidligere;if(g.c!==e)e.replaceWith(g.c);continue}
     krigKart(e,{kart:krig.oy(x.fro,K)},krig.les(x.kart,K),x.navn.map((n,j)=>n?krigPalett[j%12]:'#989da7'),true);
     e.dataset.bredde=e.parentElement.clientWidth;krigGamle.set(x.m,{nk,c:e});
@@ -149,9 +155,12 @@ function krigKnapper(el){
   const v=krigVis;
   el.querySelector('.twr').onclick=()=>{if(!krigFri())return;ufFold('.twt',0,()=>{v.alle=!v.alle;krigDel('.twt')},g=>[...g.children].slice(6,-1));el.querySelector('.twr').focus({preventScroll:true})};
   el.querySelector('input').oninput=e=>{krigStopp();v.i=Math.min(+e.target.value,v.L.length-1);krigOppdater()};
-  const alle=$('twalle');if(alle)alle.onclick=()=>{if(krigLaast())return;ufFold('.twf',3,()=>{krigAlle=!krigAlle;krigDel('.twh>section+section')});$('twalle')?.focus({preventScroll:true})};
+  const bytt=m=>{if(krigLaast())return;krigGml=m;draw();document.querySelector('.twkart')?.scrollIntoView({block:'center'});$(m?'twnaa':'twspill')?.focus({preventScroll:true})};
+  for(const e of el.querySelectorAll('[data-krig]'))e.onclick=()=>bytt(krigGml===e.dataset.krig?'':e.dataset.krig);
+  const hjem=$('twnaa');if(hjem)hjem.onclick=()=>bytt('');
+  const alle=$('twalle');if(alle)alle.onclick=()=>{if(krigLaast())return;ufFold('.twf',12,()=>{krigAlle=!krigAlle;krigDel('.twh>section')});$('twalle')?.focus({preventScroll:true})};
   $('twspill').onclick=()=>{
-    if(v.L.length<3)return;
+    if(v.L.length<3||v.r.bare)return;
     if(krigFilm)krigStopp();
     else{
       if(v.i===v.L.length-1)v.i=1;

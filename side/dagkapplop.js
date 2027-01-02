@@ -3,8 +3,8 @@
 // Uten T er det programmene i Your day. T er [[navn, minuttene i hver time]], og id skiller løpene fra hverandre.
 const dagLopProg=k=>{const SK=skjulteNavn();return progTimer(k).filter(([n])=>!SK.has(likt(n)))};
 function dagLopData(k,T=dagLopProg(k).filter(([n])=>!filt||catOf(n)===filt),id=filt){
-  const nå=new Date(),A=Array.from({length:24},(_,i)=>add(T.map(x=>x[1][i]||0))),f=A.findIndex(m=>m>0);if(f<0)return null;
-  const sist=k?A.findLastIndex(m=>m>0):Math.max(f,nå.getHours()),n=sist-f+2,del=k||nå.getHours()>sist?1:Math.max(.02,nå.getMinutes()/60),kl=p=>{const t=p<=n-2?f+p:f+n-2+(p-n+2)*del,m=Math.min(1440,Math.round(t*60));return p2(Math.floor(m/60)%24)+':'+p2(m%60)};
+  const nå=new Date(),A=Array.from({length:dgN(k)},(_,i)=>add(T.map(x=>x[1][i]||0))),f=A.findIndex(m=>m>0);if(f<0)return null;
+  const sist=k?A.findLastIndex(m=>m>0):Math.max(f,dgH()),n=sist-f+2,del=k||dgH()>sist?1:Math.max(.02,nå.getMinutes()/60),kl=p=>{const t=p<=n-2?f+p:f+n-2+(p-n+2)*del,m=Math.min(dgN(k)*60,Math.round(t*60));return p2(Math.floor(m/60)%24)+':'+p2(m%60)};
   // Natten klokka stilles tilbake, finnes en time to ganger. Da kan den ha 120 minutter.
   const tak=+dayAt(k-1)-+dayAt(k)>864e5?120:60,L=T.map(([navn,o])=>{let s=0;return[navn,[0,...Array.from({length:n-1},(_,i)=>s+=Math.min(tak,o[f+i]||0))]]}).filter(x=>x[1].at(-1)>=1).sort((a,b)=>b[1].at(-1)-a[1].at(-1));if(L.length<2)return null;
   // Bare de som er blant de seks første en gang i løpet av dagen, er med.

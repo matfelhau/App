@@ -60,7 +60,7 @@ function dsTopp(k,D){
 }
 // Klokka under musa. Helt ute i kanten er det hele den første eller den siste timen.
 function dsTid(x){
-  const p=document.querySelector('.dgr #plot');if(!p)return null;const{f,til,q,t}=dagKlokke(p,x),nå=dagK()?24:zbNaa()/3600;
+  const p=document.querySelector('.dgr #plot');if(!p)return null;const{f,til,q,t}=dagKlokke(p,x),nå=medNatt(()=>dagK()?24:zbNaa()/3600);
   return Math.max(f,Math.min(nå,q<=.004?f:q>=.996?til:Math.round(t*12)/12));
 }
 document.addEventListener('pointerdown',e=>{if(e.button||!e.target.closest?.('.dgr #plot')?.querySelector('.col[data-t]')||e.target.closest('button')||!kjentTime(dagK()))return;dsFra={x:e.clientX,t:dsTid(e.clientX),d:false};dsStopp=false});
@@ -76,7 +76,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dagStykke&&page==='
 const dgFest=()=>typeof store.dagfest==='string'&&store.dagfest&&!nSkjult()(store.dagfest)?store.dagfest:'';
 const dgNaal=n=>{const p=dgFest()===n;return`<button class="dgna" data-do="dagfest" data-id="${esc(n)}" aria-pressed="${p}" aria-label="${p?'Take':'Keep'} ${esc(vis(n))} ${p?'out of':'in'} the graph" title="${p?'Take it out of the graph':'Keep it in the graph'}">${ic('pin')}</button>`};
 const dgMinTak=(k,h,m)=>m?Math.min(m,(dagPunkt(k,h+1)-dagPunkt(k,h))/6e4):0;
-const festTimer=k=>{const n=dgFest(),o=n&&progTimer(k).find(x=>x[0]===n)?.[1];return n&&Array.from({length:24},(_,i)=>dgMinTak(k,i,o?.[i]))};
+const festTimer=k=>{const n=dgFest(),o=n&&progTimer(k).find(x=>x[0]===n)?.[1];return n&&Array.from({length:dgN(k)},(_,i)=>dgMinTak(k,i,o?.[i]))};
 function festLag(k,B,f,Y){
   const T=festTimer(k);if(!T||!add(T)||!kjentTime(k))return'';const V=dagForm==='sum'?dagSum(T):T,n=B.length-1,L=B.map((b,i)=>b.no||b.kort?null:[b.px??i/n*100,Math.max(0,100-(b.px===undefined?V[f+i]:Math.min(60,V[f+i]/b.gaatt*60))/Y*100)]).filter(Boolean),c=curve(L),q=spillfarge(dgFest());
   return`<svg class="dgf" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--q:${q}"><path class="u" d="${c}L${L.at(-1)[0]} 100L${L[0][0]} 100Z"/>${toBiter(c,B.some(b=>b.stip)&&'stip')}</svg>`;
@@ -86,9 +86,9 @@ const festLeg=k=>{const n=dgFest();if(!n)return'';const m=kjentTime(k)&&mins(k,'
 // Én rad for hver time, med seksti ruter. Det du har festet, står klart, og resten blekt.
 function dgMinutt(k){
   const L=zbKlokke(k);if(!L.length)return'<p class="tomt">'+(kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
-  const nå=k?86400:zbNaa(),a=Math.floor(L[0].a/3600),b=Math.min(23,Math.floor(((k?L.reduce((b,x)=>Math.max(b,x.b),0):nå)-1)/3600)),F=dgFest(),harF=F&&L.some(x=>x.n===F),H=hver(k);
+  const nå=k?86400:zbNaa(),a=Math.floor(L[0].a/3600),b=Math.min(dgN(k)-1,Math.floor(((k?L.reduce((b,x)=>Math.max(b,x.b),0):nå)-1)/3600)),F=dgFest(),harF=F&&L.some(x=>x.n===F),H=hver(k);
   return`<div class="dgm ${harF?'fest':''}"><div class="dgx" aria-hidden="true"><s></s><p>${[0,15,30,45].map(m=>`<span>:${p2(m)}</span>`).join('')}</p><b></b></div>${Array.from({length:b-a+1},(_,i)=>{const h=a+i,s=h*3600,m=dgMinTak(k,h,filt?add(progTimer(k).filter(([n])=>catOf(n)===filt).map(([,o])=>o[h]||0)):H[h]);
-    return`<div class="dgq"><s>${p2(h)}</s><p>${L.filter(x=>x.a<s+3600&&x.b>s).map(x=>{const v=Math.max(0,x.a-s)/36,w=Math.min(3600,x.b-s)/36-v,g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&staaBilde(g);if(g)VIST.set(g.id,g);return`<i class="${x.n===F?'med':''}" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${w>7?ico(x.n):''}</i>`}).join('')}${!k&&h===b?`<u style="left:${(nå-s)/36}%"></u>`:''}</p><b>${dur(m)}</b></div>`}).join('')}</div>`;
+    return`<div class="dgq"><s>${p2(h%24)}</s><p>${L.filter(x=>x.a<s+3600&&x.b>s).map(x=>{const v=Math.max(0,x.a-s)/36,w=Math.min(3600,x.b-s)/36-v,g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&staaBilde(g);if(g)VIST.set(g.id,g);return`<i class="${x.n===F?'med':''}" style="left:${v}%;width:${w}%;--q:${dgFarge(x.n)}" data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${zbKjent(k)?'\n'+zbTid(k,x,true):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${w>7?ico(x.n):''}</i>`}).join('')}${!k&&h===b?`<u style="left:${(nå-s)/36}%"></u>`:''}</p><b>${dur(m)}</b></div>`}).join('')}</div>`;
 }
 /* ---------- De samme ukedagene ---------- */
 // dgLen er tomt for klokka, eller 'l' når de lengste kveldene med spill ligger øverst.
@@ -102,7 +102,7 @@ function dgLike(k){
   }
   const S=D.map(d=>[d,zbKlokke(d)]),A=S.flatMap(x=>x[1]);if(!A.length)return empty(`Nothing of this kind on these ${W}s.`);
   const a=Math.floor(Math.min(...A.map(x=>x.a))/3600),b=Math.max(a+1,Math.ceil(Math.max(...A.map(x=>x.b),k?0:zbNaa())/3600)),P=s=>(s/3600-a)/(b-a)*100,st=[1,2,3,4,6].find(s=>(b-a)/s<=8)||6,M=[];for(let h=a;h<b;h+=st)M.push(h);
-  return`<div class="dgd"><div class="dgx" aria-hidden="true"><s></s><p>${M.map(h=>`<span style="left:${P(h*3600)}%">${p2(h)}</span>`).join('')}</p><b>${filt?FT[filt]:'Games'}</b></div>${S.map(([d,L])=>`<div class="${d===k?'jeg':''}"><button data-do="dagv" data-id="${key(dayAt(d))}">${navn(d)}</button><p>${L.map(x=>felt(x,P(x.a),P(x.b)-P(x.a))).join('')}${d===k&&!k?`<u style="left:${P(zbNaa())}%"></u>`:''}</p><b>${dur(mins(d,'c:'+(filt||'Spill')))}</b></div>`).join('')}</div>`;
+  return`<div class="dgd"><div class="dgx" aria-hidden="true"><s></s><p>${M.map(h=>`<span style="left:${P(h*3600)}%">${p2(h%24)}</span>`).join('')}</p><b>${filt?FT[filt]:'Games'}</b></div>${S.map(([d,L])=>`<div class="${d===k?'jeg':''}"><button data-do="dagv" data-id="${key(dayAt(d))}">${navn(d)}</button><p>${L.map(x=>felt(x,P(x.a),P(x.b)-P(x.a))).join('')}${d===k&&!k?`<u style="left:${P(zbNaa())}%"></u>`:''}</p><b>${dur(mins(d,'c:'+(filt||'Spill')))}</b></div>`).join('')}</div>`;
 }
 const dgLenVelg=()=>`<div class="ss dglv" role="group" aria-label="How to sort them">${[['','By the clock'],['l','Longest first']].map(([i,t])=>`<button data-do="dglen" data-id="${i}" aria-pressed="${dgLen===i}">${t}</button>`).join('')}</div>`;
 // De to visningene som ikke er en kurve.
@@ -115,9 +115,9 @@ function hoppDel(){
   return`<div class="dgh"><output id="dghs" for="dghr">${hoppTekst(k)}</output><div><svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="${V.map((m,i)=>m>=1?`M${(i*B).toFixed(2)} 40v${(-Math.max(1.5,m/M*38)).toFixed(1)}h${(B*.82).toFixed(2)}V40Z`:'').join('')}"/></svg><i id="dghi" style="left:${(N-k+.5)/(N+1)*100}%"></i><input type="range" id="dghr" min="${-N}" max="0" value="${-k}" aria-label="Drag through your days"></div><p><span>${otDag(N)}</span><span>Today</span></p></div>`;
 }
 const hoppTekst=k=>`<b>${k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}):'Today'}</b><span>${k&&mins(k)<1?'Not tracked':dur(mins(k))}</span>`;
-document.addEventListener('input',e=>{if(e.target.id!=='dghr')return;const k=-e.target.value,N=age();$('dghs').innerHTML=hoppTekst(k);$('dghi').style.left=(N-k+.5)/(N+1)*100+'%'});
+document.addEventListener('input',e=>{if(e.target.id!=='dghr')return;const k=-e.target.value,N=medNatt(age);$('dghs').innerHTML=medNatt(()=>hoppTekst(k));$('dghi').style.left=(N-k+.5)/(N+1)*100+'%'});
 let hpTast=0;document.addEventListener('keydown',e=>{if(e.target.id==='dghr')hpTast=e.key==='Enter'?0:Date.now();if(e.target.id==='dghr'&&e.key==='Enter')hoppTil(-e.target.value)});
-const hoppTil=k=>{if(mins(k)>=1||!k)DO.dagv(key(dayAt(k)))};
+const hoppTil=k=>{const d=medNatt(()=>(mins(k)>=1||!k)&&key(dayAt(k)));if(d)DO.dagv(d)};
 document.addEventListener('change',e=>{if(e.target.id==='dghr'&&Date.now()-hpTast>300)hoppTil(-e.target.value)});
 const DGDO={dsvekk:()=>{dagStykke=null;draw()},dglen:i=>{dgLen=i;draw()},
   dagfest:n=>{const før=store.dagfest,av=dgFest()===n;if(av)delete store.dagfest;else store.dagfest=n;undone=tilFør({dagfest:før});save();draw();say(`${vis(n)} ${av?'is out of':'stays in'} the graph.`,true)}};

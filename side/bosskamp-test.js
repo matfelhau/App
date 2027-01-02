@@ -16,7 +16,7 @@ await Promise.all([1440,1000,420].map(w=>async()=>{const p=await apen(w);await f
   const alle=r.ikon.flatMap(x=>x[3].split('\n'));ok(w+': alle treffene er med',alle.length===6&&alle.every(t=>/^(Sky Harbour|Tin Forest), [0-9,]+ damage, (Mon|Tue|Wed|Thu|Fri) [0-9]{2}:[0-9]{2}$/.test(t)),alle);
   ok(w+': tidspunktet er når økta sluttet',/Mon 21:30/.test(alle[0]),alle[0]);ok(w+': ikonene ligger ikke oppå hverandre',r.ikon.every((q,i)=>r.ikon.every((v,j)=>i<=j||Math.abs(q[0]-v[0])>=28||Math.abs(q[1]-v[1])>=28)),r.ikon);ok(w+': ekte ikon i hver',r.ikon.every(x=>x[4]&&Math.abs(x[2]-28)<1),r.ikon);
   ok(w+': dagene og livet står ved',r.dager==='Mon,Tue,Wed,Thu,Fri,Sat,Sun'&&r.hoyde.join()==='900,450,0'&&!r.bredt,r);await bilde(p,w);
-  if(w===1440){await fyll(p,uke,{liv:200});let s=await les(p);ok('slått: linjen stopper på null ved det siste slaget',s&&s.tall.at(-2)===100&&s.tall.at(-1)<s.naa-5,s&&s.d);await bilde(p,'slaatt');
+  if(w===1440){await fyll(p,uke,{liv:200});let s=await les(p);ok('slått: linjen til den neste begynner med fullt liv ved det siste slaget, og går til nå',s&&s.tall[0]>5&&s.tall[1]===0&&Math.abs(s.tall.at(-2)-s.slutt)<.1&&Math.abs(s.tall.at(-1)-s.naa)<.1,s);await bilde(p,'slaatt');
     await fyll(p,[...uke,[H,2,12,60]],{liv:900,skjulte:[H]});s=await les(p);ok('et skjult spill har ikke navn her',!/Hidden Game X/.test(await p.locator('.bokamp').innerHTML()),await p.locator('.bokamp').innerHTML());
     await fyll(p,[]);ok('ingen treff: ingen tom graf',await les(p)===null)}
   ok(w+': ingen feil',!p.feil.length,p.feil);await p.context().close()}).map(f=>f()));

@@ -7,7 +7,7 @@ function sokDeler(q){
   if(sokVed)return{G:[['',sokVed.H.filter(h=>!q||(sokVed.alt?sosOrd(q)(sosTekst(h[1]+' '+h[4]?.to)):h[1].toLowerCase().includes(q)))]]};if(!q)return{G:tomtSok()};
   const M=toSok(q);if(M)return{kort:toSokKort(M),G:[['',[[sokSy('versus'),'See everything side by side','',toÅpne(M)]]]]};
   const K=skkTreff(q);if(K)return{G:[K,...nettOgSpor($('q').value.trim(),[])]};
-  const T=treff(q),A=sokSvar(q),foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...sosHeter(q,T,A.H)]}}
+  const T=treff(q),A=sokSvar(q),PL=planSok(q,A);if(PL&&!PL[4].etter)return{G:[['Plan',[PL]],...nettOgSpor($('q').value.trim(),T)]};const foran=q==='play'?'play':q;if(A){const F=T.filter(g=>['Your word','Games','Open'].includes(g[0])).map(([t,H])=>[t,H.filter(h=>t==='Your word'||!h[4]?.under&&begynner(foran,h[1])&&!(A.H.some(a=>a[1]===h[1]))).slice(0,3)]).filter(g=>g[1].length);return{A,F,G:[...(A.G||[[A.under||'',A.H]]),...(PL?[['Plan',[PL]]]:[]),...sosHeter(q,T,A.H)]}}
   const S=askSok($('q').value.trim(),T);if(S)return S;return{G:nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
