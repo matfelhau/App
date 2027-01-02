@@ -5,20 +5,29 @@ const tall=Number.isFinite,ID=/^[0-9a-z]{6,24}$/;
 const FELT={karakter:'niva',vaapen:'niva',talenter:'nivaer',kort:'igjen',utforsk:'pst'},MED=new Set(['karakter','vaapen','talenter','constellation','affinitiv','kort','utforsk','valuta','dag','uke','oppdrag','lager','rang','garanti','pass','kafe','samling']);
 const verdi=e=>e.d[FELT[e.type]||'v'],gyldig=v=>tall(v)&&v>=0||Array.isArray(v)&&v.length>0&&v.every(tall);
 // Det nyeste av hvert tall. Et usikkert tall er bare med når det ikke finnes et sikkert etter det.
-const nyest=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
+const nyeste=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
 // Det andre tallet på samme sted, når lesingen ikke ble enig med seg selv: den andre måten å lese på, eller bildene rett før og etter.
 const andre=(e,L,v)=>{const U=[];for(const a of[e.alt,...L.filter(x=>x!==e&&x.til>=e.t-30&&x.t<=e.til+30).map(v)])if(gyldig(a)&&Array.isArray(a)===Array.isArray(v(e))&&![v(e),...U].some(b=>String(b)===String(a)))U.push(a);return U.length?{andre:U.slice(0,2)}:{}};
 module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
   const finn=id=>{const x=ID.test(id)&&opptak.liste().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Tallene i ett opptak: {nr, slag, felt, k, v, tak, t, sikker, rettet}. nr er det siden viser til når noe rettes, og endres ikke når opptaket er lest.
-  function kort(id){
+  // alt: også det et nyere tall i det samme opptaket har tatt over for.
+  function kort(id,alt){const nyest=alt?L=>L:nyeste;
     const ut=[],F=funn(id)||[],S=sider(id)||[];
-    for(const e of nyest(F,e=>e.felt))ut.push({nr:`f|${e.felt}|${e.t}`,felt:e.felt,v:e.v,...(e.tak?{tak:e.tak}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,F.filter(x=>x.felt===e.felt),x=>x.v)),...(e.rettet?{rettet:1}:{}),...(e.rettet&&e.lest!==undefined&&e.lest!==e.v?{galt:1}:{})});
+    for(const e of nyest(F,e=>e.felt))ut.push({nr:`f|${e.felt}|${e.t}`,felt:e.felt,v:e.v,...(e.tak?{tak:e.tak}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,F.filter(x=>x.felt===e.felt),x=>x.v)),...(e.rettet?{rettet:1}:{}),...(e.rettet&&e.lest!==undefined&&e.lest!==e.v?{galt:1,...(alt?{lest:e.lest}:{})}:{})});
     // Sidene: et tall som bare ble sett én gang, er bare med når det samme ikke er lest sikkert noe sted i opptaket.
     const N=S.filter(e=>MED.has(e.type)&&gyldig(verdi(e))),sikre=new Set(N.filter(e=>e.sikker).map(e=>e.type+'|'+e.k));
-    for(const e of nyest(N.filter(e=>e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet&&!(e.rf&&e.feil===undefined)?{rettet:1}:{}),...(e.rettet&&e.feil!==undefined&&String(e.feil)!==String(verdi(e))?{galt:1}:{}),...(e.mv?{mv:e.mv}:{})});
+    for(const e of nyest(N.filter(e=>alt||e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet&&!(e.rf&&e.feil===undefined)?{rettet:1}:{}),...(e.rettet&&e.feil!==undefined&&String(e.feil)!==String(verdi(e))?{galt:1,...(alt?{lest:e.feil}:{})}:{}),...(e.mv?{mv:e.mv}:{})});
     for(const k of kamper(id)){const s=k.angrep.reduce((a,b)=>b.v>(a?.v||0)?b:a,null);if(s)ut.push({nr:`k|skade|${s.t}`,felt:'skade',v:s.v,t:s.t,til:s.til,sikker:true,...(s.rettet?{rettet:1,galt:1}:{})});if(tall(k.res?.poeng))ut.push({nr:`k|poeng|${k.res.t}`,felt:'poeng',k:[k.res.modus,k.res.runde].filter(Boolean).join(': '),v:k.res.poeng,t:k.res.t,til:k.res.t+2,sikker:true,...(k.res.rettet?{rettet:1,galt:1}:{})})}
     return ut.sort((a,b)=>(a.sikker?1:0)-(b.sikker?1:0)||a.t-b.t)}
+  /* ---------- Svarene dine ---------- */
+  // Valgt av Mathias 2.1.2027 (kl-svarene). svar.json husker når du svarte, og hva MAYA så da. Selve tallet står i lesingen, så listen sier alltid det som gjelder nå. Et svar fra før filen fantes, står sist, uten tid.
+  const SVARFIL=path.join(ROT,'svar.json');let SV=null;const svarene=()=>{if(!SV){SV=[];try{const L=JSON.parse(fs.readFileSync(SVARFIL,'utf8'));if(Array.isArray(L))SV=L.filter(x=>ID.test(x?.id)&&typeof x.nr==='string'&&tall(x.kl)&&Array.isArray(x.sa))}catch{}}return SV},
+    skrivSvar=L=>{SV=L;try{fs.writeFileSync(SVARFIL+'.tmp',JSON.stringify(L));fs.renameSync(SVARFIL+'.tmp',SVARFIL)}catch(e){logg('your answers: '+e.message)}};
+  // Kalles rett før et svar lagres, og svarer med det som skal kalles når det er lagret, som igjen svarer med det som angrer. Endrer du et svar, står det MAYA så første gang.
+  const svarer=(id,nr)=>{const f=svarene().find(x=>x.id===id&&x.nr===nr),k=f?null:kort(id,true).find(k=>k.nr===nr);return()=>{if(f||k)skrivSvar([...svarene().filter(x=>x!==f),{id,nr,kl:Date.now(),sa:f?f.sa:[k.lest??k.v,...(k.andre||[])]}].slice(-400));return()=>skrivSvar([...svarene().filter(x=>!(x.id===id&&x.nr===nr)),...(f?[f]:[])])}},
+    svarBort=id=>{if(svarene().some(x=>x.id===id))skrivSvar(SV.filter(x=>x.id!==id))};
+  const svar=()=>{const H=new Map(svarene().map(x=>[x.id+'|'+x.nr,x]));return opptak.liste().flatMap(x=>kort(x.id,true).filter(k=>k.rettet).map(k=>{const h=H.get(x.id+'|'+k.nr);return{id:x.id,n:x.n,s:x.s,nr:k.nr,felt:k.felt,...(k.k?{k:k.k}:{}),v:k.v,...(k.tak?{tak:k.tak}:{}),t:k.t,sa:h?h.sa:[k.lest??k.v],kl:h?.kl||0}})).sort((a,b)=>b.kl-a.kl||b.s-a.s).slice(0,100)};
   const liste=()=>opptak.liste().map(x=>{const K=kort(x.id);return{id:x.id,n:x.n,s:x.s,l:x.l,type:x.type,st:feilet(x.id)?'stopp':ugjort(x)?'venter':K.some(k=>!k.sikker)?'sjekk':K.length?'ferdig':'tomt',K}}).sort((a,b)=>b.s-a.s);
   /* ---------- Utsnittene ---------- */
   // Slik tallet kan ha stått på skjermen: med og uten skille mellom tusenene, og med taket bak.
@@ -74,7 +83,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,log
     const t=u?.s?.[0]??(k.t+k.til)/2,D=[];await new Promise((r,j)=>{const c=require('child_process').spawn(opptak.exe,['-v','error','-ss',t.toFixed(2),'-i',x.f,'-frames:v','1','-vf',"scale='min(1600,iw)':-2",'-q:v','3','-f','mjpeg','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']}),vakt=setTimeout(()=>c.kill(),2e4);c.stdout.on('data',d=>D.push(d));c.on('error',j);c.on('close',()=>{clearTimeout(vakt);r()})});
     if(!D.length)throw Error('no picture at that second');return{b:'data:image/jpeg;base64,'+Buffer.concat(D).toString('base64'),t,...(u?.s?{r:u.s.slice(1)}:{})}}
   const ettTall=t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>etTall(q));nå=p;return p.finally(()=>{if(nå===p)nå=null})};
-  return{kort,liste,jobb,
-    LES:{'lesthele:':async t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>hele(q));nå=p;return JSON.stringify(await p.finally(()=>{if(nå===p)nå=null}))},'lesttall:':async t=>JSON.stringify(await ettTall(t)),'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{const U=await utsnitt(id),ut={};for(const k of kort(id))ut[k.nr]=U[k.nr]||null;return JSON.stringify(ut)}},
-    glem:id=>{bort([id]);for(const k of HUSK.keys())if(k.startsWith(id+'|'))HUSK.delete(k)}};
+  return{kort,liste,jobb,svarer,
+    LES:{'lestsvarene:':()=>JSON.stringify(svar()),'lesthele:':async t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>hele(q));nå=p;return JSON.stringify(await p.finally(()=>{if(nå===p)nå=null}))},'lesttall:':async t=>JSON.stringify(await ettTall(t)),'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{const U=await utsnitt(id),ut={};for(const k of kort(id))ut[k.nr]=U[k.nr]||null;return JSON.stringify(ut)}},
+    glem:id=>{bort([id]);svarBort(id);for(const k of HUSK.keys())if(k.startsWith(id+'|'))HUSK.delete(k)}};
 };
