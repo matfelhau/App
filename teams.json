@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:20:16Z",
+ "updated": "2027-01-02T06:21:47Z",
  "teams": [
   {
    "id": "development",
@@ -694,9 +694,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Checking the new lyrics view on Windows",
-   "updated": "2027-01-02T05:44:33Z",
+   "doing": "Building search by a line you remember",
+   "updated": "2027-01-02T06:21:46Z",
    "log": [
+    [
+     "working",
+     "Checking the new lyrics view on Windows",
+     "2027-01-02T05:44:33Z"
+    ],
     [
      "working",
      "Building the next round of music improvements",
@@ -741,11 +746,6 @@
      "working",
      "Making dictation of long messages more accurate, and an hour of Music on Windows",
      "2027-01-02T01:51:24Z"
-    ],
-    [
-     "working",
-     "Testing Music by adding faults on purpose",
-     "2027-01-02T00:39:39Z"
     ]
    ]
   },
