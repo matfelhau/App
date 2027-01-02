@@ -41,6 +41,6 @@ setInterval(()=>{if(gntOppe()){gntTegn();ntkSjekk()}},1e3);
 document.addEventListener('change',e=>{if(e.target.id==='gntvaken')GNTV.vaken=e.target.checked;else if(e.target.id==='gntsov')GNTV.sov=e.target.checked;else if(e.target.id==='gntsky')GNTV.sky=e.target.checked;else return;gntTegn()});
 // Månen ved siden av New chat: etter klokka 22 når noe er i gang, og så lenge God natt er på. Ellers står valget bare i menyen.
 const gntKnapp=()=>own&&!demo&&(GNT||((t=>t>=22||t<5)(new Date().getHours())&&gntNoe()))?`<button class="bt ikon gntm" id="gntm" data-do="gntapen" aria-label="Good night" title="${GNT?'Good night is on':'Good night'}" aria-pressed="${!!GNT}">${ic('moon')}</button>`:'';
-const GNTDO={gntapen:()=>gntApne(),gntsvar:v=>gntSvar(v),gntapne:id=>{$('dlg').close();acApne(id,true)},gntav:()=>gntSend({paa:false},'Good night is off.'),
+const GNTDO={gntapen:()=>gntApne(),gntsvar:v=>gntSvar(v),gntapne:id=>{$('dlg').close();acApne(id,true)},gntav:()=>{ntkAv();gntSend({paa:false},'Good night is off.')},
   gntpaa:()=>{const L=ntkListe(),n=L.length,I=gntJobb().map(r=>r.id),v=GNTV.vaken,ut=n?`Good night. ${n===1?'One chat goes':`${n} chats go`} on in the cloud`:'Good night';
     gntSend({paa:true,vaken:v||n>0,sov:v&&GNTV.sov,I},v&&GNTV.sov?`${ut}. The PC goes to sleep when ${n?'the rest is':'they are'} done.`:v&&I.length+gntSen().length>n?n?`${ut}. The PC stays awake for the rest.`:`${ut}. The PC stays awake until they are done.`:`${ut}.`,L,v)}};

@@ -17,7 +17,7 @@ const ntkHvor=sky=>`<span class="ntkh${sky?' ntks':''}">${ic(sky?'cloud':'monito
 const ntkValg=()=>SXC.paa?`<label>Continue in the cloud when possible<input type="checkbox" class="sw" role="switch" id="gntsky" ${ntkPaa()?'checked':''}></label>`:'<div>Continue in the cloud when possible<button type="button" class="bt" data-do="ntksett">Set up</button></div>';
 /* ---------- Natten ---------- */
 const ntkHusk=()=>{const L=NTK.filter(x=>x.bedt).map(x=>[x.id,x.t]);L.length?localStorage.setItem('maya-nattsky',JSON.stringify(L)):localStorage.removeItem('maya-nattsky')};
-function ntkStart(L,rest){ntkRest=rest;NTK=L.map(r=>({id:r.id,w:aiW2(r.id),tit:cvdTit(r.id),E:ntkEtter(r.id).map(v=>v.nr),t:Date.now(),st:''}));for(const x of NTK)x.klar=ntkHold(x);ntkRunde()}
+function ntkStart(L,rest){ntkRest=rest;NTK=L.map(r=>({id:r.id,w:aiW2(r.id),tit:cvdTit(r.id),E:ntkEtter(r.id).map(v=>v.nr),t:Date.now(),t0:Date.now(),st:''}));for(const x of NTK)x.klar=ntkHold(x);ntkRunde()}
 const ntkHold=async x=>{for(const nr of x.E)if(await avtGjor({gjor:'hold',nr,til:Date.now()+18e5})!=='ok')return false;x.h=Date.now();return true},ntkSlipp=x=>{for(const nr of x.E)avtGjor({gjor:'hold',nr,til:0})};
 function ntkFerdig(x){NTK=NTK.filter(y=>y!==x);ntkHusk();if(NTK.length)return;
   // Uten «Keep the PC awake» holdes den bare våken til kallene er ferdige.
@@ -25,17 +25,20 @@ function ntkFerdig(x){NTK=NTK.filter(y=>y!==x);ntkHusk();if(NTK.length)return;
 // Gikk det ikke, fortsetter chatten på PC-en, og det som ventet på den, venter igjen.
 function ntkTilbake(x){ntkSlipp(x);ntkFerdig(x);if(x.bedt&&!x.ingenting)flgTil(x.id,NTKHER)}
 async function ntkEn(x){
-  if(!await x.klar)return ntkTilbake(x);if(x.E.length&&Date.now()-x.h>6e5)await ntkHold(x);
+  // Står den lenge og venter på et svar fra deg, skal den ikke plutselig starte i skyen om morgenen.
+  if(!await x.klar||Date.now()-x.t0>288e5)return ntkTilbake(x);if(x.E.length&&Date.now()-x.h>6e5)await ntkHold(x);
   if(!x.st){x.st='ber';x.t=Date.now();const s=await flgTil(x.id,NTKBE);if(s==='spill'){x.st='';return}if(s!=='sender'&&s!=='koe')return ntkTilbake(x);x.bedt=true;x.st='skriver';ntkHusk();return}
   if(x.st==='skriver'){
     // Kan den lese beskjeden ved neste steg, gjør den det. Ellers kommer den når den er ferdig med det den holder på med.
     if(!x.styrt)try{const q=((await acLes('aichat',x.id)).koe||[]).findLast(q=>acLik(q.tekst,NTKBE)&&q.st==='venter');if(q?.styr){x.styrt=true;await desk.fs.writeFile('aikoe:',JSON.stringify({id:x.id,nr:q.nr,gjor:'styr'}))}}catch{}
     const t=await cvdLes(x,NTKBE);if(t===null)return;if(!t)return ntkTilbake(x);x.ingenting=/^\W*NOTHING LEFT\W*$/i.test(t.trim());if(x.ingenting&&!x.E.length)return ntkFerdig(x);x.sum=x.ingenting?'':t.trim().slice(0,2e4);x.st='klar'}
-  if(x.st!=='klar'||ntkStarter)return;ntkStarter=true;
+  if(x.st!=='klar'||ntkStarter)return;ntkStarter=x.ute=true;
   try{const F=await sxcFiler(x.id);if(F.feil)return ntkTilbake(x);const r=await sxcKall({id:x.id,w:x.w,tekst:x.ingenting?'The chat I had on my PC is done. Go on with the next thing.':'Go on with what is left. I’m asleep, so do as much as you can without asking.',tit:x.tit||'A chat from this PC',foran:x.sum?'Claude wrote this summary of the chat I had on my PC:\n'+x.sum:'',videre:true,natt:true,...(x.E.length?{etter:x.E}:{})},F.V.size?F:null);
     // Et spill eller et annet kall: ingenting er sendt, så det prøves igjen. Alt annet prøves aldri en gang til.
-    if(['spill','opptatt','byttet'].includes(r.st)&&(x.n=(x.n||0)+1)<120)return;if(r.st!=='ok')return ntkTilbake(x);beVekk(x.id);ntkFerdig(x)}finally{ntkStarter=false;sxcHent();avtHent()}
+    if(['spill','opptatt','byttet'].includes(r.st)&&(x.n=(x.n||0)+1)<120)return;if(r.st!=='ok')return ntkTilbake(x);beVekk(x.id);ntkFerdig(x)}finally{ntkStarter=x.ute=false;sxcHent();avtHent()}
 }
+// Slår du av Good night imens, fortsetter alt på PC-en. Et kall som alt er på vei, får gå ferdig.
+const ntkAv=()=>{for(const x of[...NTK])if(!x.ute)ntkTilbake(x)};
 async function ntkRunde(){if(ntkGaar||!NTK.length||playing())return;ntkGaar=true;try{await Promise.all([...NTK].map(x=>ntkEn(x).catch(()=>{})))}finally{ntkGaar=false}}
 setInterval(ntkRunde,3e3);
 // Ble MAYA startet på nytt midt i, får chattene beskjed om å gå videre her, bortsett fra dem som kom seg ut.

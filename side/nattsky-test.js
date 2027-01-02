@@ -17,6 +17,9 @@ START
 async()=>{const w=1400,mork=0,x={}; // Ikke noe svar: den fortsetter på PC-en, og kallet gjentas aldri
 START
  await p.evaluate(()=>{window.__r={st:'uviss'}});await apne();await p.uncheck('#gntvaken');await p.click('[data-do=gntpaa]');await p.vent(7500);ok('holdes våken til kallet er ferdig, selv uten bryteren',(await p.evaluate(()=>window.__ut))[0].vaken===true);await svar('Half done');await p.vent(9000);const s=await ut('aisend:');ok('chatten går videre på PC-en',(await ut('skychatstart:')).length===1&&s.length===2&&/Go on with it here/.test(s[1].tekst),s);ok('det som ventet, venter igjen',(await ut('aivent:')).at(-1).til===0,await ut('aivent:'));ok('og PC-en slippes etterpå',J((await p.evaluate(()=>window.__ut)).at(-1))==='{"paa":false}',await p.evaluate(()=>window.__ut));await p.context().close()},
+async()=>{const w=1400,mork=0,x={}; // Slått av imens
+START
+ await apne();await p.click('[data-do=gntpaa]');await p.vent(7500);await p.evaluate(()=>__e('GNTDO').gntav());await p.vent(1500);await svar('Half done');await p.vent(6000);const s=await ut('aisend:');ok('slått av imens: chatten går videre på PC-en, og ingenting starter i skyen',!(await ut('skychatstart:')).length&&s.length===2&&/Go on with it here/.test(s[1].tekst),s);await p.context().close()},
 async()=>{const w=1400,mork=0,x={apen:'ja'}; // Et åpent lager blir på PC-en
 START
  await apne();const t=await p.t('.gntf');ok('et åpent lager blir på PC-en',!/In the cloud/.test(t)&&/then rain on the roofsOn this PC/.test(t),t);await p.click('[data-do=gntpaa]');await p.vent(4000);ok('uten noe kall',!(await p.evaluate(()=>window.__ut2)).length);await p.context().close()},
