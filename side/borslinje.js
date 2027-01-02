@@ -23,7 +23,7 @@ function bsPunkter(K,g,R,V){
 // Det som trengs for å flytte enden hvert sekund uten å tegne alt på nytt.
 let bljNaa=null;
 // Lappen ved prisen nå. Den og tallet over grafen er samme pris, så begge følger prisTikk, også med lys.
-const blPris=p=>p<1e3?p.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):ett(p);
+const blPris=p=>p<1e3?nfast(p,2):ett(p);
 function bsLinje(P,y,R,n){
   const D=(b,Q=P.at(-1)[2]?P:P.slice(0,-1))=>Q.map(([x,p,ny],i)=>`${ny?b(x,Q[i-1][0]):i?'L':'M'}${nf2(x)} ${nf2(y(p))}`).join('')||`M0 ${nf2(y(P[0][1]))}`,L=D(()=>'M'),F=D((x,f)=>`V100H${nf2(x)}L`),x0=P[0][0];bljNaa={L,F,x0,y,slutt:P.at(-1)[1],x:P.at(-1)[0]};return blFlateTil(bljNaa);
 }

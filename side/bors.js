@@ -7,8 +7,9 @@ const bsHusk=(k,v)=>{try{localStorage.setItem('altmulig-'+k,v)}catch{}};
 // Med den nye regelen svinger prisen hele tiden, så den sjekkes også innimellom.
 const bsPrøver=(a,b)=>{const n=Math.max(4,Math.min(24,Math.round((b-a)/18e5)));return Array.from({length:n-1},(_,i)=>a+(b-a)*(i+1)/n)};
 function bsLys(K,g){
-  const S=mkOkter(g),B=new Map,bane=k=>{if(!B.has(k))B.set(k,{p:prisBane(K,g,k,S,true),m:dagBit(g,k,S,true)});return B.get(k)};
-  return(t0,t1)=>{const kl=knLys(K,g,t0,t1);if(kl!==undefined)return kl;const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),...nyKurs(k)?bsPrøver(t0,slutt):[],slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
+  // Øktene legges på dagene sine først, så ikke alle leses på nytt for hver dag.
+  const DS=new Map,B=new Map,bane=k=>{let b=B.get(k);if(!b){const S=DS.get(k)||[],p=prisBane(K,g,k,S,true);B.set(k,b={S,p,m:p.m})}return b};for(const x of mkOkter(g))for(let k=key(x.s);+from(k)<x.e;k=pluss(k,1))DS.has(k)?DS.get(k).push(x):DS.set(k,[x]);
+  return(t0,t1)=>{const kl=knLys(K,g,t0,t1);if(kl!==undefined)return kl;const k=key(t0),b=bane(k),nå=Date.now(),slutt=Math.min(t1,nå),T=[t0,...b.S.filter(x=>x.e>t0&&x.s<slutt).flatMap(x=>[x.s,x.e]).filter(t=>t>t0&&t<slutt),...nyKurs(k)?bsPrøver(t0,slutt):[],slutt],P=T.map(b.p);if(t1>=nå)P[P.length-1]=naa(K,g);
     return{t0,t1,o:P[0],c:P.at(-1),h:Math.max(...P),l:Math.min(...P),m:Math.max(0,b.m(slutt)-b.m(t0))}};
 }
 // Hvilke tidsrom som vises, og hvor brede de er. Første dagen begynner dagen da spillet først ble spilt.
@@ -26,7 +27,7 @@ function bsRom(K,g){
 let bsTegnet={g:'',M:null};
 function bsRegn(K,g,R){
   const nå=Date.now(),f=bsLys(K,g),første=+dayAt(K.get(g).length-1-(K.fra?.get(g)??0));if(R.type!=='a')return R.L.map(([a,b])=>a>nå||b<=første?null:f(a,b));
-  const i0=+dayAt(0);if(bsTegnet.g!==g)bsTegnet={g,M:new WeakMap};try{return R.L.map(([a,b])=>{bkTegnet=b<=i0?bsTegnet.M:null;const D=[];for(let k=key(a);+from(k)<b&&+from(k)<=nå;k=pluss(k,1))if(+from(k)>=første){const x=f(+from(k),+from(pluss(k,1)));if(x)D.push(x)}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null})}finally{bkTegnet=null}
+  const i0=+dayAt(0);if(bsTegnet.g!==g)bsTegnet={g,M:new WeakMap};try{return R.L.map(([a,b])=>{bkTegnet=b<=i0?bsTegnet.M:null;const D=[];for(let t=+from(key(a));t<b&&t<=nå;){const til=+from(pluss(key(t),1));if(t>=første){const x=f(t,til);if(x)D.push(x)}t=til}return D.length?{t0:a,t1:b,o:D[0].o,c:D.at(-1).c,h:Math.max(...D.map(x=>x.h)),l:Math.min(...D.map(x=>x.l)),m:add(D.map(x=>x.m))}:null})}finally{bkTegnet=null}
 }
 // Tallet på aksen skjules når lappen med prisen nå ligger oppå det.
 const bsBak=(a,p)=>Math.abs(a-p)<7.5?' bak':'';

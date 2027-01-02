@@ -56,7 +56,7 @@ function mkSplitt(gjor){
 }
 // Et spill som skjules eller får en annen type, forlater markedet. Andelene selges til siste pris.
 function ryddMarked(K){if(undone?.spill)return;ntRydd();fnRydd(K);for(const g of new Set(handler().map(h=>h[1])))if(eier(g)>0&&!omsettes(g)){const n=eier(g);bsLaas=null;if(handle(g,-n,K))say(`${mkVis(g)} left the market. Your ${fl(n,'share')} sold for ${nf(n*naa(K,g))} coins.`)}for(const g of Object.keys(selgved()))if(!eier(g)&&!selgved()[g].av){selgved()[g].av=true;dirty=true}}
-const pst=(a,b)=>{const p=(a/b-1)*100;return`<span class="${p>=.05?'opp':p<=-.05?'ned':''}">${p>=.05?'+':p<=-.05?'−':''}${Math.abs(p).toFixed(1)}%</span>`},ett=x=>x.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pst=(a,b)=>{const p=(a/b-1)*100;return`<span class="${p>=.05?'opp':p<=-.05?'ned':''}">${p>=.05?'+':p<=-.05?'−':''}${Math.abs(p).toFixed(1)}%</span>`},NFF=new Map,nfast=(x,d)=>{let f=NFF.get(d);if(!f)NFF.set(d,f=new Intl.NumberFormat('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}));return f.format(x)},ett=x=>nfast(x,1);
 // P er verdier, én per dag, der den siste er i dag.
 function kurve(P,hva,des){
   if(P.length<2)P=[P[0],P[0]];const n=P.length,lo=Math.min(...P),hi=Math.max(...P),st=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000].find(s=>Math.max(des?hi:hi-lo,hi*.1,1)/s<=4)||1e4,A=des?0:Math.max(0,Math.floor(lo/st-.01)*st),Y=Math.max(A+st,Math.ceil(hi/st)*st),x=i=>i/(n-1)*100,y=v=>100-(v-A)/(Y-A)*100,Q=P.map((v,i)=>[x(i),y(v)]),w=$('main').clientWidth||900,ev=Math.max(1,Math.ceil(n/((w>940?w-460:w-110)/90))),ny=n===2&&P[0]===P[1];
