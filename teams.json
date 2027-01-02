@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:37:01Z",
+ "updated": "2027-01-02T04:37:04Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "Checked how well the tests catch mistakes, and passed on seven gaps",
-   "updated": "2027-01-02T04:37:00Z",
+   "status": "working",
+   "doing": "Writing ready-made tests for the gaps",
+   "updated": "2027-01-02T04:37:04Z",
    "log": [
+    [
+     "idle",
+     "Checked how well the tests catch mistakes, and passed on seven gaps",
+     "2027-01-02T04:37:00Z"
+    ],
     [
      "working",
      "Breaking a copy on purpose: play time, gacha, AI tokens, spending and music",
@@ -313,11 +318,6 @@
      "working",
      "Checking how Windows can keep coding assistants inside one folder",
      "2027-01-01T23:21:47Z"
-    ],
-    [
-     "waiting",
-     "No page got slower. Next speed check is tomorrow afternoon",
-     "2027-01-01T23:21:29Z"
     ]
    ]
   },
