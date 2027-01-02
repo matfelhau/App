@@ -6,7 +6,7 @@ module.exports=d=>{
   const RORER=['nothing','money','deleting','sending','plan'],AAPEN=['got','waiting','working'],RAAD={__proto__:null,send:'Send it',dont:'Don’t send it'};
   // {id: {st, w, chat, k, t, base, mappe}}. Ingen tekst fra oppgaven eller svaret. Id-en blir stående, så en oppgave aldri kan brukes to ganger.
   let R={},ulest=false;const lesInn=()=>{let t;try{t=fs.readFileSync(FIL,'utf8')}catch(e){ulest=e.code!=='ENOENT';return}ulest=false;try{const o=JSON.parse(t);for(const[id,x]of Object.entries(o.R||{}))if(TID.test(id)&&x&&typeof x==='object')R[id]={st:String(x.st),w:String(x.w||''),chat:CHAT.test(x.chat)?x.chat:'',k:x.k==='c'?'c':'x',t:x.t>0?x.t:0,base:SHA.test(x.base)?x.base:'',mappe:String(x.mappe||'')}}catch{try{fs.copyFileSync(FIL,FIL+'.skadet')}catch{}}};lesInn();
-  const lagre=()=>{fs.mkdirSync(ROT,{recursive:true,mode:0o700});for(let n=0;;n++)try{fs.writeFileSync(FIL+'.tmp',JSON.stringify({R}),{mode:0o600});fs.renameSync(FIL+'.tmp',FIL);skitten=false;return}catch{skitten=true;if(n>=3)return;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)}};let skitten=false;
+  const lagre=()=>{fs.mkdirSync(ROT,{recursive:true,mode:0o700});for(let n=0;;n++)try{fs.writeFileSync(FIL+'.tmp',JSON.stringify({R}),{mode:0o600,flush:true});fs.renameSync(FIL+'.tmp',FIL);skitten=false;return}catch{skitten=true;if(n>=3)return;Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25)}};let skitten=false;
   const T=new Map,feil=t=>Error(t);
   const erTekst=(x,n)=>typeof x==='string'&&!!x.trim()&&x.length<=n&&!x.includes('\0');
   // Signaturen gjelder hele teksten i data, slik oppdateringene til MAYA gjør det.
@@ -21,7 +21,7 @@ module.exports=d=>{
   // Svaret går bare til den private listen. Brukermappen på PC-en står aldri i det.
   // Først skrives det i UT her, så settes tilstanden, og så legges det i listen. Er en fil låst, prøves det igjen til det er framme, også etter en omstart.
   const UT=path.join(ROT,'ut'),SLUTT=['done','failed','no','stopped'],ro=ms=>new Promise(f=>setTimeout(f,ms)),ID2=/^([a-z\d][a-z\d-]{2,63})\.(patch|json)$/;
-  const trygt=async(f,t)=>{const ny=f+'.maya-ny';for(let n=0;;n++)try{await P.rm(ny,{force:true});await P.writeFile(ny,t,{flag:'wx'});await P.rename(ny,f);return}catch(e){if(n>=4||!['EBUSY','EPERM','EACCES','EEXIST'].includes(e.code))throw e;await ro(40<<n)}};
+  const trygt=async(f,t)=>{const ny=f+'.maya-ny';for(let n=0;;n++)try{await P.rm(ny,{force:true});await P.writeFile(ny,t,{flag:'wx',flush:true});await P.rename(ny,f);return}catch(e){if(n>=4||!['EBUSY','EPERM','EACCES','EEXIST'].includes(e.code))throw e;await ro(40<<n)}};
   let svarKo=Promise.resolve(),lur=null;const etterTur=f=>{const p=svarKo.then(f);svarKo=p.catch(()=>{});return p};
   const leverNaa=async()=>{const N=(await P.readdir(UT).catch(()=>[])).filter(n=>ID2.test(n));if(!N.length)return;let igjen=false;try{await d.minide.klar?.();const m=await mappen('replies');if(!m)throw feil('list');
       for(const n of N.filter(n=>n.endsWith('.json')))try{const b=n.slice(0,-5);if(N.includes(b+'.patch')){await trygt(path.join(m,b+'.patch'),await P.readFile(path.join(UT,b+'.patch')));await P.rm(path.join(UT,b+'.patch'),{force:true})}await trygt(path.join(m,n),await P.readFile(path.join(UT,n)));await P.rm(path.join(UT,n),{force:true});send()}catch{igjen=true}}catch{igjen=true}
