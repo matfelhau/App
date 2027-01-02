@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:43:08Z",
+ "updated": "2027-01-02T04:45:09Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking what Torn and Discord allow for the newest ideas",
-   "updated": "2027-01-02T04:43:07Z",
+   "status": "idle",
+   "doing": "Checked Torn and Discord for the newest ideas: all four can be built",
+   "updated": "2027-01-02T04:45:08Z",
    "log": [
+    [
+     "working",
+     "Checking what Torn and Discord allow for the newest ideas",
+     "2027-01-02T04:43:07Z"
+    ],
     [
      "idle",
      "Delivered one ready-made test that covers eight gaps",
@@ -313,11 +318,6 @@
      "working",
      "Finding good examples from other apps for new suggestions",
      "2027-01-02T00:27:46Z"
-    ],
-    [
-     "working",
-     "Checking keyboard, contrast and screen reader support on every page",
-     "2027-01-01T23:51:19Z"
     ]
    ]
   },
