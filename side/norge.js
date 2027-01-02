@@ -1,16 +1,14 @@
 /* Challenges: Across Norway. Musa går fra Lindesnes til North Cape. Settes inn foran app.js av build.py. */
 // Måleskriptet melder lengden musepekeren har gått, i piksler ved 100 % skalering. Bare lengden lagres, aldri hvor: day.mus er meterne den dagen, og day.mp er de samme meterne fordelt på programmene.
 const PIKSLER=3780,REISE=1901;
-function reise(m,lokalt=false){
-  if(store.norge?.verden){
-    const P=nStopper().map(t=>[t.n,t.km]);
-    if(!lokalt)for(const by of VERDENBYER.slice(1))P.push([by.n,P.at(-1)[1]+by.km]);
-    return nStilt({P,tur:0,nord:true},Math.min(m/10,P.at(-1)[1]));
-  }
-  // Før overgangen til World, for eldre data.
-  // 1 meter med musa er 100 meter på reisen, og hver tur går motsatt vei av den forrige
-  const T=nStopper().map(t=>[t.n,t.km]),alt=m/10+1e-9,tur=Math.floor(alt/REISE),nord=tur%2===0,km=Math.max(0,alt-tur*REISE),P=nord?T:[...T].reverse().map(([n,k])=>[n,REISE-k]),i=P.findLastIndex(([,k])=>k<=km);
-  return{km,nord,tur,P,i,neste:P[i+1][0],igjen:P[i+1][1]-km}}
+// 1 meter med musa er 100 meter på reisen, og den er ferdig på North Cape.
+const reise=m=>nStilt({P:nStopper().map(t=>[t.n,t.km]),tur:0,nord:true},Math.min(m/10,REISE));
+// Meterne dag for dag til og med i dag. store.norge.verden er fra da World og Norge var én reise: tid er minuttene med spill og arbeid som flyttet den, fra dagen fra. De blir med her, så ingen kommer lenger sør enn de var, men det kommer ingen nye.
+function nVei(){
+  const w=store.norge?.verden,T=w&&Array.isArray(w.tid)?w.tid:[],V=[],idag=key(Date.now());let m=0;
+  for(const k of Object.keys(store.days).filter(k=>k<=idag).sort()){const x=nMus(k)+(T.length&&k>=w.fra?10*(T[Math.round((from(k)-from(w.fra))/864e5)]||0):0);if(x>0)V.push({k,m:m+=x})}
+  return{V,m};
+}
 const ned0=x=>nf(Math.floor(x+1e-6)),opp0=x=>nf(Math.ceil(x-1e-6));
 // Musa måles bare foran programmer vi vet ikke er spill. Måleskriptet får navnene i en fil og står helt stille ellers.
 const FRI=new Set,MUSNAVN=new Map;let friSendt=null,friKlar=false;
@@ -38,10 +36,10 @@ function nMaalet(r){const o=store.norge?.maal,p=o&&o.tur===r.tur&&r.P.find(([n,k
 const nSkjult=()=>{const S=new Set((store.skjulte||[]).map(likt));return n=>catOf(n)===HIDE||S.has(likt(n))||S.has(likt(navnEkte(n)))};
 // Alt siden trenger. r er der musa er nå, og s er der den var dagen du ser på.
 function nTall(){
-  const alle=veVei().V,slutt=alle.findIndex(v=>v.m>=TUR-1e-6),V=alle.slice(0,slutt<0?alle.length:slutt+1);
+  const alle=nVei().V,slutt=alle.findIndex(v=>v.m>=TUR-1e-6),V=alle.slice(0,slutt<0?alle.length:slutt+1);
   if(slutt>=0)V[slutt]={k:V[slutt].k,m:TUR};
   const meter=new Map(V.map((v,i)=>[v.k,v.m-(V[i-1]?.m||0)]));
-  const m=V.at(-1)?.m||0,r=reise(m,true),t0=0,idag=key(Date.now()),start=V[0]?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
+  const m=V.at(-1)?.m||0,r=reise(m),t0=0,idag=key(Date.now()),start=V[0]?.k||idag;if(nSpol&&(nSpol<start||nSpol>=idag))nSpol='';
   const m1=nSpol?Math.max(t0,Math.min(m,nPaa(V,nSpol))):m,s=nSpol?nStilt(r,(m1-t0)/10):r;return{V,m,r,s,t0,m1,start,idag,meter:k=>meter.get(k)||0,til:nSpol||idag,naar:km=>km?nNaar(V,t0+km*10):start};
 }
 const nStilt=(r,km)=>{const i=r.P.findLastIndex(([,k])=>k<=km+1e-9);return{km,nord:r.nord,tur:r.tur,P:r.P,i,neste:r.P[Math.min(i+1,r.P.length-1)][0],igjen:r.P[Math.min(i+1,r.P.length-1)][1]-km}};
@@ -101,6 +99,14 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&nMaal){e.stopImmediatePropagation();nMaal=false;draw();$('nmk')?.focus()}});
 document.addEventListener('click',e=>{if(nMaal&&e.target.isConnected&&!e.target.closest('.nmw')){nMaal=false;draw()}});
 addEventListener('hashchange',nLukk);
+function renskVerden(s){
+  const v=s.norge?.verden;if(v===undefined)return;
+  if(!verdenDato(v?.fra)){delete s.norge.verden;return}
+  const tid=Array.isArray(v.tid)&&v.tid.length&&v.tid.every(x=>Number.isFinite(x)&&x>=0&&x<=360)?v.tid:null;
+  s.norge.verden={fra:v.fra,snudd:Number.isFinite(v.snudd)&&v.snudd>=0?v.snudd:0};
+  if(Number.isInteger(v.vist)&&v.vist>0&&v.vist<=59)s.norge.verden.vist=v.vist;
+  if(tid)s.norge.verden.tid=tid;
+}
 function renskNorge(s){
   renskVerden(s);
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),o=s.norge;if(o!==undefined){if(!obj(o))delete s.norge;else{if(!(Number.isFinite(o.sett)&&o.sett>=0))delete o.sett;if(!obj(o.maal)||typeof o.maal.n!=='string'||!Number.isInteger(o.maal.tur))delete o.maal;if(o.naer!==true)delete o.naer;renskNorge2(o);renskAlbum(o)}}

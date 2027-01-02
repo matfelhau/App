@@ -34,7 +34,7 @@ function utfSlett(s,alle){
 const UFREGLER={
   krig:['How War works',[['map','Up to 40 games with an hour played before the month, most recent first'],['gamepad-2','Play for 10 minutes in a day to earn soldiers. Playing more than usual helps'],['moon','Countries sleep after four active days away. Their land costs less to take'],['flag','A sleeping capital can fall at six tiles or fewer. Play again to come back'],['trophy','Most land at the end of the month wins. The last to gain land wins a tie']]],
   boss:['How Boss works',[['timer','The battle starts after one hour on the PC this week'],['gamepad-2','Games deal 1 damage per minute, or 20% more on your team'],['file-code','Coding and active AI time deal 0.6 per minute'],['music','Music outside games deals 0.25 per minute'],['swords','Weaknesses double damage, or add 50% after 20:00 for Evening'],['undo-2','The weakness changes at half health. Damage carries over to next week'],['layers','Beat the boss to earn its card']]],
-  norge:['How World works',[['footprints','1 m with the mouse is 100 m on the map'],['gamepad-2','Games, coding and AI at your PC add 60 km an hour, up to 6 hours a day'],['map-pin','From Lindesnes to North Cape, then 57,993 km around the world'],['plane','Each flight costs 400 km'],['lock','MAYA saves how far the mouse went, never where']]],
+  norge:['How World works',[['gamepad-2','One hour in a game takes you 10,000 km'],['clock','Hours from before MAYA count too, but have no day'],['rocket','The Moon and the Sun are at their average distance, Venus and Mars at their closest']]],
   market:['How Game Market works',[['trending-up','Buy shares in the games and programs you use'],['calendar','A week off costs nothing'],['pause','They stand still on days the PC is off'],['coins','You start with 1,000 coins, and get more when you play'],['layers','What you own pays you every Monday'],['map','A business earns most when you play its game'],['users','Eight others trade by themselves, with the same prices as you'],['timer','You buy and sell at the price right now']]],
   league:['How the league works',[['trophy','Your games compete every week. The one you play most wins'],['versus','Each game is compared with all the others. More time gives 3 points'],['plus','Less than ten minutes apart gives 1 point each'],['calendar','The week ends on Sunday at midnight'],['undo-2','Then the last one leaves, and the one you play most outside comes in']]],
   fantasy:['How Fantasy works',[['users','Pick five games for the week'],['timer','One hour gives 10 points'],['star','The captain counts double'],['calendar','A new team counts from Monday'],['lock','The team locks when you start one of its games']]]};
@@ -59,9 +59,8 @@ const UFRAD={
   boss:bossRad,
   krig:krigRad,
   norge(){
-    const{V,m}=veVei();if(!V.length||m<=0)return{tt:'Not started yet',tom:'Move the mouse, and the trip starts.',merke:'First stop: '+reise(0).neste,pst:0};
-    const r=reise(m),i=r.P.findLastIndex(([,q])=>q<=r.km+1e-9),n=r.P[Math.min(i+1,r.P.length-1)],fra=r.P[Math.max(0,i)],idag=Math.floor(veMeter(key(Date.now()))/10+1e-6);
-    return{stort:`${ned0(r.km)} km`,under:idag?`${nf(idag)} km today`:'Not moved yet today',graf:ufVeien(r.P,r.km,i),...(n[1]-r.km<=1e-6?{neste:'Journey complete',pst:100}:{neste:`${esc(n[0])}, ${opp0(n[1]-r.km)} km left`,pst:(r.km-fra[1])/Math.max(1,n[1]-fra[1])*100})}},
+    const R=verdenReise(),km=verdenKm(R.m),n=veNeste(km),d=veIdag(R),P=[['The Earth',0],...VESTEG];if(!(R.m>0))return{tt:'Not started yet',tom:'Play a game, and the trip starts.',merke:'First: '+VESTEG[0][0],pst:0};
+    return{stort:`${nf(km)} km`,under:d>=1?`${nf(d)} km today`:'Not moved yet today',graf:ufVeien(P,km+VEKLAR,vePassert(km)),...(n?{neste:`${n.n}, ${veIgjen(n.igjen)} left`,pst:n.del*100}:{neste:'Past the Sun',pst:100})}},
   market(){
     const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ktEgen(K,g));if(!G.length)return{tt:'No prices yet',tom:'Prices start when you have played a game.'};
     // De som stiger mest, står først. Stiger færre enn tre, kommer de dyreste etter.

@@ -21,7 +21,7 @@ function sbListe(){
 async function hentSkjerm(pause=6e4){
   if(!own||!loaded||sbHenter||playing()||alderNaa(sbSist)<pause)return;sbHenter=true;sbSist=Date.now();let nytt=false;
   try{const t=await desk.fs.readFile('skjermbilder:','utf8'),feilet=sbFeil;sbFeil='';if(t!==sbRaa||!SB){sbRaa=t;SB=JSON.parse(t).filter(x=>Array.isArray(x)&&/^[0-9a-f]{16}$/.test(x[0])&&Number.isFinite(x[3]));await sbKjenn();if(store.sbsett===undefined){store.sbsett=Math.max(0,...SB.map(x=>x[3]));save()}sbNr++;nytt=true}else if(feilet)nytt=true}catch(e){if(!SB||sbFeil){SB=[];sbFeil=grunn(e);sbNr++;nytt=true}console.warn(e)}
-  sbHenter=false;if(['ferdig','samlekort','okt','kveld','challenges'].includes(page)&&nytt||(page==='spill'||page==='clips')&&nytt||clBilder()||page==='innstillinger'&&nytt&&harSkjult())soft();
+  sbHenter=false;if(['ferdig','samlekort','okt','kveld','milepaeler'].includes(page)&&nytt||(page==='spill'||page==='clips')&&nytt||clBilder()||page==='innstillinger'&&nytt&&harSkjult())soft();
 }
 function renskBild(s){
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);if(s.bild!==undefined)s.bild=obj(s.bild)?Object.fromEntries(Object.entries(s.bild).filter(([k,o])=>/^[0-9a-f]{20}$/.test(k)&&obj(o)&&(o.f||o.h||o.n)).map(([k,o])=>[k,{...o,n:typeof o.n==='string'?o.n.slice(0,80):undefined}])):{};
