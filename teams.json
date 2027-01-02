@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:35:04Z",
+ "updated": "2027-01-02T10:42:09Z",
  "teams": [
   {
    "id": "development",
@@ -423,32 +423,20 @@
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helpers": [
-    {
-     "n": "World",
-     "s": "done",
-     "at": "2027-01-02T10:09:30Z"
-    },
-    {
-     "n": "Build all",
-     "s": "done",
-     "at": "2027-01-02T10:09:30Z"
-    },
-    {
-     "n": "Achievements",
-     "s": "done",
-     "at": "2027-01-02T10:09:30Z"
-    }
-   ],
    "helped": "2027-01-02T10:09:30Z"
   },
   {
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building Clips sessions grouped week by week",
-   "updated": "2027-01-02T09:58:09Z",
+   "doing": "Testing clips by week and boss fights in search",
+   "updated": "2027-01-02T10:42:08Z",
    "log": [
+    [
+     "working",
+     "Building Clips sessions grouped week by week",
+     "2027-01-02T09:58:09Z"
+    ],
     [
      "working",
      "Running the last tests of a calmer wishlist and game page",
@@ -493,11 +481,6 @@
      "waiting",
      "The last batch of night improvements is with the test team",
      "2027-01-02T04:16:21Z"
-    ],
-    [
-     "working",
-     "Cropping screenshots before sharing, and results after a daily run",
-     "2027-01-02T03:38:25Z"
     ]
    ]
   },
