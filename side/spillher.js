@@ -56,9 +56,11 @@ function shrHendte(n,S){
     else if(e.type==='fikk'&&dager.get(e.d.dag)===1){til(E.find(o=>key(o.s)===e.d.dag)).fikk.add(e.k)}else if(e.type==='kamp'&&o)til(o).k++}
   if(sr)for(const k of svK)if(SVSPILL.test(k.n)){const o=okt(k.s);if(o)til(o).k++}
   const merker=typeof clLest==='object'?clLest:{};for(const x of OQL||[]){const m=merker[x.id];if(!m||x.type!=='okt'||likt(x.n)!==likt(n))continue;const o=okt(x.s+Math.min(x.l,60)*500);if(!o)continue;if(m.d)til(o).d=true;if(m.p>0)til(o).p+=m.p}
+  // Hva som er i hver økt, til filteret på Sessions og versjonene på History (bibmer.js).
+  M.tall=T;M.typer=new Map;const merk=(o,k)=>{const q=M.typer.get(o)||M.typer.set(o,new Set).get(o);q.add(k)};for(const x of OQL||[])if(x.type==='okt'&&likt(x.n)===likt(n)){const o=okt(x.s+Math.min(x.l,60)*500);if(o)merk(o,'video')}
   for(const[o,t]of T){
     const opp=[...t.niva].map(([navn,V])=>{V.sort((a,b)=>a[0]-b[0]);return[navn,V[0][1],Math.max(...V.map(v=>v[1]))]}).filter(v=>v[2]>v[1]).sort((a,b)=>b[2]-a[2]||b[2]-b[1]-a[2]+a[1]),fikk=[...t.fikk],got=fikk.length?fikk.length>2?fl(fikk.length,'new character'):fikk.join(' and '):'';
-    const R=[t.p?`${fl(t.p,'pull')}${got?`, got ${got}`:''}`:got?`Got ${got}`:'',opp.length?`${opp[0][0]} to level ${opp[0][2]}${opp.length>1?` and ${opp.length-1} more`:''}`:'',t.d?'Dailies':'',t.k?fl(t.k,'fight'):''].filter(Boolean).slice(0,2);if(R.length)M.set(o,R.join(', '));
+    const R=[t.p?`${fl(t.p,'pull')}${got?`, got ${got}`:''}`:got?`Got ${got}`:'',opp.length?`${opp[0][0]} to level ${opp[0][2]}${opp.length>1?` and ${opp.length-1} more`:''}`:'',t.d?'Dailies':'',t.k?fl(t.k,'fight'):''].filter(Boolean).slice(0,2);if(R.length)M.set(o,R.join(', '));if(t.p||got)merk(o,'trekk');if(t.k)merk(o,'kamp');if(opp.length)merk(o,'niva');
   }
   return M;
 }
