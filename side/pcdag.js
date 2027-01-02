@@ -8,10 +8,12 @@ const pcNaar=()=>{const k=pcDagK();return k<0?plab():near(k)};
 let pcSpennFor='',pcSpennM=new Map;
 // Dagen et klokkeslett hører til, når natten til kl. 04 hører til dagen før. Datoen flyttes, ikke timene, så det stemmer også natten klokka stilles.
 const kveldDag=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return key(d)};
+// Sonen er den samme til koden som går, er ferdig. Neste gang spørres det på nytt, så en reise merkes. Å spørre er tregt, og Stats gjør det for hver dag.
+let pcSoneNa='';
+const pcSone=()=>{if(!pcSoneNa){pcSoneNa=new Intl.DateTimeFormat().resolvedOptions().timeZone;queueMicrotask(()=>{pcSoneNa=''})}return pcSoneNa};
 function pcSpenn(k){
   // Samme klokkeslett kan høre til en annen kveld etter en reise.
-  const P=store.pc||[],sone=bibBuf?.pcSone||new Intl.DateTimeFormat().resolvedOptions().timeZone,id=P.length+'|'+P.at(-1)+'|'+sone;
-  if(bibBuf)bibBuf.pcSone=sone;
+  const P=store.pc||[],id=P.length+'|'+P.at(-1)+'|'+pcSone();
   if(id!==pcSpennFor){
     pcSpennFor=id;pcSpennM=new Map;const K=[];for(const[a,b]of P.filter(x=>Array.isArray(x)&&x[1]>=x[0]).sort((x,y)=>x[0]-y[0])){const s=K.at(-1);if(s&&a-s[1]<108e5)s[1]=Math.max(s[1],b);else K.push([a,b])}
     for(const[a,b]of K){const d=kveldDag(a),m=pcSpennM.get(d);if(m)m[1]=b;else pcSpennM.set(d,[a,b])}

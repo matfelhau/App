@@ -83,7 +83,8 @@ function lmHandle(K,G,L,d,R,økt,spilt,minne,fi){
 // lmHusk er spillene de andre handler, med handlene. lmEgen er programmer, musikk og spill som ikke er spilt: ingen handler dem, så hver av dem regnes for seg.
 let lmHusk=null;const lmEgen=new Map;
 const lmGjem=(K,G,g,fra,m)=>({lås:knLaast(g),P:K.get(g).slice(fra,m),T:G.T.slice(fra,m),s:G.s,Z:[...G.Z],kon:G.kon.map(x=>[...x])});
-function lmHent(K,G,g,fra,h){const P=K.get(g);h.P.forEach((v,j)=>P[fra+j]=v);h.T.forEach((v,j)=>{if(v)G.T[fra+j]=v});G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
+function lmHent(K,G,g,fra,h){const P=K.get(g),{P:hP,T:hT}=h;for(let j=0;j<hP.length;j++)P[fra+j]=hP[j];let n=hT.length;while(n&&!hT[n-1])n--;if(n)G.T.length=fra+n;for(let j=0;j<n;j++)if(hT[j])G.T[fra+j]=hT[j];G.s=h.s;G.Z.splice(0,G.Z.length,...h.Z);G.kon.splice(0,G.kon.length,...h.kon.map(x=>[...x]))}
+// rot er den samme så lenge dagene før står, og en ny når de er regnet om. De som jobber for deg (firma.js), bruker den.
 // Kan stoppe ved hver yield, så det kan gjøres i små biter (lmVarm under). Med varm er den ferdig når dagene til og med i går er husket.
 function* lmGang(K,GG,ny,n,varm){
   const iM=ny.D.findIndex((x,i)=>i>=ny.i0&&x.liv),slutt=iM<0?n:iM,alle=[...GG.values()];
@@ -91,14 +92,14 @@ function* lmGang(K,GG,ny,n,varm){
   if(iM<0)return;
   const g0=+dayAt(0),øk=new Map;let ant=0,sum=0;for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x);if(x.e<=g0){ant++;sum+=x.s%1e7+x.e%1e5}}
   const økt=g=>øk.get(g)||[],Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),a=ldrFra(),hale=(k,M,m=n-1)=>{let s=0;for(let i=0;i<m;i++)s+=M[i]*(i%997+1);return k+':'+s.toFixed(2)};
-  const nyk=JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.t]),flagg=ny.D.slice(ny.i0,-1).map(x=>(x.av?1:0)+(x.pause?2:0)).join('');
-  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),nyk,JSON.stringify(store.nykurs.kn),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,K.hv.slice(0,-1),flagg,K.mxAv,ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
+  const nyk=JSON.stringify([store.nykurs.n||0,store.nykurs.kd,store.nykurs.t,store.nykurs.p]),flagg=ny.D.slice(ny.i0,-1).map(x=>String.fromCharCode(48+(x.av?1:0)+(x.pause?2:0)+4*Math.round(x.fra*24))).join('');
+  const merke=[n,iM,a,store.nykurs.f,lmNyFra(),nyk,JSON.stringify(store.nykurs.kn),store.hvile,store.mynt?.d,Object.entries(store.mynt?.u||{}).map(([w,u])=>[u.s,u.v,u.b,u.h,add(u.d.filter((_,j)=>pluss(w,j)!==key(Date.now())))].join(':')).join(),(store.pausedag||[]).length,K.hv.slice(0,-1),flagg,K.mxAv,K.mxFra.join(),ant,sum,Sp.join('|'),...[...GG].map(([g,G])=>hale(g+K.fra.get(g),G.MA))].join('~');
   const spilt=(g,d,m)=>{const M=GG.get(g)?.M;if(!M)return 0;let s=0;for(let j=1;j<=m;j++)s+=M[n-1-d-j]||0;return s};
   if(lmHusk?.merke!==merke){
     const S=new Set(Sp);
     // Det som var kjent da dagene før plass m var ferdige. Er det likt, står de som de er.
-    const dag0=key(dayAt(n-1)),felles=m=>[dag0,ny.i0,iM,store.nykurs.f,nyk,store.nykurs.m,store.nykurs.d,store.hvile,store.mynt?.d,(store.pausedag||[]).length,flagg.slice(0,m-ny.i0),K.hv.slice(0,m)].join('~'),FE=new Map,fellesH=m=>{let v=FE.get(m);if(v===undefined)FE.set(m,v=felles(m));return v};
-    const egenNk=(g,G,m)=>fellesH(m)+(mxEr(g)?'~'+(K.mxAv||'').slice(0,m-ny.i0):'')+hale('~'+K.fra.get(g),G.MA,m);
+    const dag0=key(dayAt(n-1)),felles=m=>[dag0,ny.i0,iM,store.nykurs.f,nyk,store.nykurs.m,store.nykurs.d,store.hvile,store.mynt?.d,(store.pausedag||[]).length,flagg.slice(0,m-ny.i0),K.hv.slice(0,m)].join('~'),FE=new Map,fellesH=m=>{let v=FE.get(m);if(v===undefined)FE.set(m,v=felles(m));return v},FM=new Map,fellesM=m=>{let v=FM.get(m);if(v===undefined)FM.set(m,v='~'+(K.mxAv||'').slice(0,m-ny.i0)+'~'+K.mxFra.slice(0,m-ny.i0).join());return v};
+    const egenNk=(g,G,m)=>fellesH(m)+(mxEr(g)?fellesM(m):'')+hale('~'+K.fra.get(g),G.MA,m);
     // Lønnen for denne og forrige uke følger alt du har gjort på PC-en, også det de andre ikke handler.
     const resten=m=>{const km=key(dayAt(n-1-m)),fra=Math.max(0,m-7-(dgSiden(mandag(+from(km)))-dgSiden(km)));let s='';for(const[g,G]of GG)if(!S.has(g)){let v=0;for(let i=fra;i<m;i++)v+=G.MA[i]*(i%997+1);if(v)s+=g+':'+v.toFixed(2)+'|'}return s};
     const spNk=m=>{const km=key(dayAt(n-1-m)),t=+from(km);let c=0,q=0;for(const x of store.sess)if(x.e<=t){c++;q+=x.s%1e7+x.e%1e5}
@@ -117,7 +118,7 @@ function* lmGang(K,GG,ny,n,varm){
     if(står){for(const g of Sp)lmHent(K,GG.get(g),g,iM,h.G.get(g));L=lmKopi(h.L)}
     else{L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,Sp,B,L[i],k,økt));myFriske.clear()}
     for(let i=står?h.m:iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of SG)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&(!ny.D[i].av||ny.D[i].tr))lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of SG)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))));yield}
-    lmHusk={merke,nk:spNk(n-1),m:n-1,L,dag:null,E:new Map(lmEgen),G:new Map(Sp.map(g=>[g,lmGjem(K,GG.get(g),g,iM,n-1)]))};
+    lmHusk={merke,rot:står?h.rot:{},nk:spNk(n-1),m:n-1,L,dag:null,E:new Map(lmEgen),G:new Map(Sp.map(g=>[g,lmGjem(K,GG.get(g),g,iM,n-1)]))};
   }else for(const[g,G]of GG)lmHent(K,G,g,iM,lmHusk.G.get(g)||lmHusk.E.get(g));
   if(varm)return;
   myDag(K,GG,ny.D,n-1);
@@ -131,10 +132,11 @@ function* lmGang(K,GG,ny,n,varm){
 let lmVarmT=0,lmVarmFra=0;
 // Mens de gjøres klare, venter det som sjekkes i bakgrunnen (roKlar i rotegn.js), ellers ville det regnet ut alt på én gang. Aldri mer enn et halvt minutt.
 const lmVarmer=()=>!!lmVarmFra&&performance.now()-lmVarmFra<3e4,lmVarmet=()=>{const f=lmVarmFra;lmVarmFra=0;if(f){medBuf(roligSjekk);if(page==='spill'&&sideNavn&&!sgFane)soft()}};
+function* lmAlt(){yield*kursGang(true);if(!fiL('a').length)return;yield;const K=kurser();for(const a of fiL('a'))yield*fiGang(K,a)}
 function lmVarm(vent=300){
   clearTimeout(lmVarmT);if(!own||demo)return;if(vent<1e3&&!playing())lmVarmFra=performance.now();
   lmVarmT=setTimeout(()=>{
-    const senere=()=>{lmVarmet();lmVarm(6e4)};if(!loaded||demo)return lmVarmet();if(playing())return senere();const st=store,i=key(Date.now()),G=kursGang(true);
+    const senere=()=>{lmVarmet();lmVarm(6e4)};if(!loaded||demo)return lmVarmet();if(playing())return senere();const st=store,i=key(Date.now()),G=lmAlt();lmVarmFra||=performance.now();
     const bit=()=>{if(store!==st||!loaded||demo)return lmVarmet();if(playing()||key(Date.now())!==i)return senere();const t=performance.now(),nok=document.hidden?40:6;try{do{if(G.next().done)return lmVarmet()}while(performance.now()-t<nok)}catch(e){console.warn(e);return lmVarmet()}lmVarmT=setTimeout(bit,10)};bit();
   },vent);
 }

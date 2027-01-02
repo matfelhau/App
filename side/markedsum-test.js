@@ -1,0 +1,34 @@
+// Andelene, saldoen og verdien dag for dag i Game Market: registeret gir akkurat det samme som å gå gjennom alle handlene, også midt i en endring. Kjør etter build.py: node side/markedsum-test.js. Alle navn er funnet på.
+const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');
+const mock=fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1],FIL='~/AppData/Local/AltMulig/data.json';
+const SIDE=fs.readFileSync(__dirname+'/index.html','utf8').replace('let myEndret=0;',()=>'window.__e=f=>eval(f);let myEndret=0;');
+let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':String(typeof x==='string'?x:JSON.stringify(x)).slice(0,500))},errs=[];
+const T=(k,t='12:00')=>+new Date(`${k}T${t}:00+01:00`),pl=(k,n)=>new Date(T(k)+n*864e5).toISOString().slice(0,10),SP=['Alfa','Beta','Gamma'],til='2027-03-03';
+function data(){
+  let s=7;const R=()=>(s=s*48271%2147483647)/2147483647,days={},sess=[],market=[];for(let k='2026-11-01';k<=til;k=pl(k,1)){const a={YouTube:20};let t=T(k,'10:00');SP.forEach((g,i)=>{const m=20+Math.round(R()*60);if((T(k)/864e5+i|0)%3===0)return;a[g]=m;sess.push({n:g,s:t,e:t+m*6e4,m});t+=(m+5)*6e4});days[k]={a,h:Array(24).fill(0),ai:[]}}
+  // Brøkdeler, utbytte og rader som ikke står etter tiden.
+  for(let i=0;i<400;i++){const k=pl('2027-01-02',Math.floor(i/7)),g=SP[i%3];market.push(i%5===4?[T(k,'06:00'),g,0,Math.round(R()*500)/100,'u'+k,1]:[T(k,'08:00')+Math.round(R()*36e6),g,i>30&&R()<.45?-Math.round(R()*3e5)/1e6:Math.round(R()*9e5)/1e6,Math.round(R()*9e4)/1e3])}
+  return{v:1,imported:true,hide:[],off:false,links:[],apps:{YouTube:{c:'Video'},...Object.fromEntries(SP.map(g=>[g,{c:'Spill'}]))},days,sess,hvile:'2026-11-01',nykurs:{d:'2026-11-20',f:'prove',o:'2026-12-01',m:'2026-11-21',kd:'2026-12-10',t:'2026-12-10'},mynt:{d:'2026-12-20',l:'2026-12-20',ms:'2026-12-20',u:{}},market,mkvitt:9000,ldr:{r:T('2026-12-29'),t:'2026-12-28',p:3,m:'2027-03'},
+    firma:{b:[{id:'b1',g:'Alfa',k:'kafe',n:'Bygg',f:0,p:0,l:[[T('2027-01-10'),1000]],i:{'2027-01-18':[T('2027-01-18','06:00'),12.35],'2027-01-25':[T('2027-01-25','06:00'),9.11]}}],h:[],a:[{id:'nova',t:T('2027-01-05'),m:2000,l:{}},{id:'otto',t:T('2027-01-07'),m:1000,l:{}}]},laan:{L:[{t:T('2027-02-01'),k:500,f:1,s:'2027-02-05',R:[[T('2027-02-03'),20.5,'l'],[T('2027-02-08'),25,'r'],[T('2027-02-09'),504.5,'b']],x:[T('2027-02-09')+1,'b']}]}};
+}
+// Slik det ble regnet før registeret: alle radene hver gang.
+const FOER=`window.__f={eier:(g,til=Infinity)=>{const s=handler().reduce((s,[t,n,a])=>n===g&&t<til?s+a:s,0);return Number.isInteger(s)?s:Math.abs(s)<1e-6?0:Math.round(s*1e9)/1e9},ubrukt:(til=Infinity)=>COINS+kvittet(store)+myInn(til)+fiSum(til)+bnkSum(til)+handler().reduce((s,h)=>h[0]<til?s+mkBelop(h):s,0),kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}};
+ __f.rekke=(K,n)=>{const G=[...new Set(handler().map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?__f.ubrukt(til)+fiVerdi(K,k)-bnkGjeld(til)+G.reduce((s,g)=>s+__f.eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P};
+ __f.ulik=()=>{const ut=[],T=[Infinity,...handler().flatMap(h=>[h[0],h[0]+1])];for(const g of new Set([...handler().map(h=>h[1]),'Finnes ikke'])){if(kostnad(g)!==__f.kostnad(g))ut.push('kostnad '+g);for(const t of T)if(eier(g,t)!==__f.eier(g,t))ut.push(g+t)}for(const t of T)if(ubrukt(t)!==__f.ubrukt(t))ut.push('ubrukt'+t);return ut.slice(0,5)};1`;
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({viewport:{width:1400,height:940},locale:'en-GB',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({[FIL]:JSON.stringify(data())})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:T(til,'21:00')});await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:SIDE}));await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(300);await p.evaluate(()=>document.getElementById('tb').click());await p.clock.runFor(300);
+ const e=f=>p.evaluate(f=>__e(f),f);await p.clock.setFixedTime(T(til,'21:00'));await e(FOER);
+ ok('radene står ikke etter tiden i prøven',await e('handler().some((h,i,H)=>i&&h[0]<H[i-1][0])'));
+ let u=await e('__f.ulik()');ok('andeler, saldo og kostnad er helt like på alle klokkeslett',!u.length,u);
+ u=await e('(()=>{const K=kurser(),a=verdiRekke(K,90),b=__f.rekke(K,90);return a.map((v,i)=>v===b[i]?null:[i,v,b[i]]).filter(Boolean)})()');ok('verdien dag for dag er helt lik',!u.length,u);
+ // Alt under skjer i én og samme kjøring, der registeret ellers ville levd videre.
+ const midt=async(navn,f)=>{const u=await e(`(()=>{eier('Alfa');ubrukt();${f};return __f.ulik()})()`);ok(navn,!u.length,u)};
+ await midt('også rett etter et kjøp','handle("Alfa",1)');await midt('etter et salg','handle("Beta",-.5)');
+ await midt('når handlene byttes ut med like mange','store.market=handler().map(h=>[h[0],h[1],h[2]*2,...h.slice(3)])');
+ await midt('når andelene deles om','mkSplitt(()=>{for(const k in store.days)delete store.days[k].a.Gamma;store.sess=store.sess.filter(x=>x.n!=="Gamma");for(const k in store.days)if(k>"2027-01-01")store.days[k].a.Gamma=5;eier("Gamma")})');
+ await midt('når et spill får nytt navn','flyttSpill(store,"Beta","Beta To");if(eier("Beta")||!eier("Beta To"))return["navnet"]');
+ await midt('når et lån flyttes til klokka nå','(()=>{const t=Date.now()+9e7;store.market=[...handler(),[t,"Alfa",2,5]];const l={t,k:100,f:0,s:key(t),R:[]};store.laan={L:[...store.laan.L,l]};eier("Alfa",Date.now()+5);bnkKlokke(l,null,Date.now())})()');
+ // De som jobber for deg: etter midnatt regnes bare den nye dagen, og svaret er som når alt regnes på nytt.
+ const FOLK="JSON.stringify((K=>fiL('a').map(a=>{const o=fiJobb(K,a);return[o.c,o.N,o.V,[...o.E],o.kost]}))(kurser()))";await e(FOLK);await e('(()=>{window.__n=0;const g=lmHandle;lmHandle=(...a)=>{if(a[8])__n++;return g(...a)};return 1})()');
+ await p.clock.setFixedTime(T(pl(til,1),'00:01'));const ny=await e(FOLK),n=await e('__n');await e('__n=0;lmHusk=null;lmEgen.clear();fiMinne={};1');const alt=await e(FOLK),m=await e('__n');ok('etter midnatt regnes bare den nye dagen for dem',n<=4&&m>50,[n,m]);ok('og svaret er det samme',ny===alt&&ny.length>2e3);
+ await e("store.days['2027-02-01']=structuredClone(store.days['2027-02-01']);store.days['2027-02-01'].a.Alfa=(store.days['2027-02-01'].a.Alfa||0)+90;1");const endret=await e(FOLK);await e('lmHusk=null;lmEgen.clear();fiMinne={};1');ok('en endret gammel dag når fram til dem',endret===await e(FOLK)&&endret!==alt);
+ ok('ingen feil på siden',!errs.length,errs);console.log(`${pass} ok, ${feil} feil`);await b.close();process.exit(feil?1:0)})();

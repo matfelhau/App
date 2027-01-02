@@ -79,6 +79,9 @@ const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start
   {// Fem år
     const {data,klipp}=fart(5,new Date(idag+'T10:00:00+01:00')),D=Object.keys(data.days).sort();data.pcti='2021-12-01';data.pc=D.flatMap((k,j)=>[[ms(k,9),ms(k,12)],[ms(k,12,20+j%60),ms(k,17)],[ms(k,17,30),ms(k,23)]]);data.mynt={d:'2026-06-30',u:{}};D.forEach((k,j)=>{const d=data.days[k];d.o={};d.px={w:9,c:90,g:80,m:60,u:j%200,o:j%3?0:1,d:900,s:80,t:3,r:['Valheim',9e3]};d.mic={Discord:40,Valheim:20};d.my={a:3,q:2};d.l={Valheim:[9,90,9,500,300,60,90]};for(const n in d.a)d.o[n]={12:1+j%4}});data.ledig=Object.fromEntries(D.map((k,j)=>[k,{'C:':200+j%50,'D:':900}]));
     data.boss={hist:[]};const p=await apne({...data,links:[]},{'opptakliste:':JSON.stringify({l:klipp,ledig:1e11,mappe:''})});await p.clock.runFor(3e3);
+    // Tidssonen er treg å spørre om. Den spørres det om én gang per gjennomgang, og på nytt i den neste, så en reise merkes.
+    const sone=()=>p.evaluate(()=>{const Ekte=Intl.DateTimeFormat;let n=0;Intl.DateTimeFormat=new Proxy(Ekte,{construct:(F,a)=>{if(!a.length)n++;return new F(...a)}});try{for(let k=0;k<400;k++)pcKlokke(k)}finally{Intl.DateTimeFormat=Ekte}return n});
+    lik('tidssonen leses én gang per gjennomgang',[await sone(),await sone()],[1,1]);
     // Klokka på siden står, så tiden tas utenfra. Maskinene til GitHub kan være flere ganger tregere enn en vanlig PC. En fast regneoppgave som tar 25 ms på en vanlig PC, sier hvor mye, og grensen følger den.
     let fast=1/0;for(let j=0;j<6;j++){const s=performance.now();await p.evaluate(()=>{const o={};let x=7,s=0;for(let i=0;i<2e5;i++){x=x*1103515245+12345&0x7fffffff;const k='k'+x%5e4;o[k]=(o[k]||0)+1}for(const k of Object.keys(o).sort())s+=o[k];return s});fast=Math.min(fast,performance.now()-s)}
     const GR=200*Math.max(1,Math.min(5,fast/25));

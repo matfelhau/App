@@ -55,7 +55,7 @@ function bnkTom(K,l){
 let bnkSist=0;
 // Tatt opp mens klokka på PC-en sto fram i tid: da begynner det nå. Kjøpet følger med, så lånet finner det igjen.
 function bnkKlokke(l,B,nå){
-  const i=key(nå);if(l&&l.t>nå+36e5){const h=bnkKjop(l);let t=nå;while(handler().some(x=>x[0]===t))t++;if(h)h[0]=t;l.t=t;l.s=i;l.R=l.R.map(([a,...r])=>[Math.min(a,t+1),...r]);delete l.v;dirty=true}
+  const i=key(nå);if(l&&l.t>nå+36e5){const h=bnkKjop(l);let t=nå;while(handler().some(x=>x[0]===t))t++;if(h)h[0]=t;hrNy();l.t=t;l.s=i;l.R=l.R.map(([a,...r])=>[Math.min(a,t+1),...r]);delete l.v;dirty=true}
   if(B&&B.t>nå+36e5){B.t=nå;B.s=i;B.m=bnkGjort(i);B.R=B.R.map(([a,...r])=>[Math.min(a,nå+1),...r]);dirty=true}
 }
 function bnkSjekk(nå=Date.now()){
@@ -102,7 +102,7 @@ function bnkListe(K,G=bnkSpill(K)){
   const q=likt(bnkV.q||''),L=G.filter(g=>q?likt(mkVis(g)).includes(q):ktEgen(K,g)||g===bnkV.g||g===aksje),V=(L.length||q?L:G).slice(0,60);
   return V.map(g=>`<button type="button" data-do="bnkspill" data-id="${esc(g)}" aria-pressed="${g===bnkV.g}">${mkIko(g)}<span>${esc(mkVis(g))}</span></button>`).join('')||'<p class="tomt">No game with that name</p>';
 }
-function bnkTall(K){const{g,k}=bnkV,p=naa(K,g),f=Math.ceil(bnkFall(K,g,k)*100);return bnkRad('You get',`${gmsAnt(k/p)} ${esc(mkVis(g))} shares`)+bnkRad('Interest',`${BNK.RENTE*100}% a week`)+bnkRad(`To pay back by ${bnkDato(pluss(key(Date.now()),BNK.UKER*7))}`,mtFl(k*(1+BNK.RENTE)**BNK.UKER))+(f<100?bnkRad(`If ${esc(mkVis(g))} falls ${Math.max(1,f)}%`,'<span class="ned">The bank takes everything</span>'):'')}
+function bnkTall(K){const{g,k}=bnkV,p=naa(K,g),f=Math.ceil(bnkFall(K,g,k)*100);return bnkRad('You get',`${gmsAnt(k/p)} ${esc(mkVis(g))} ${gmsAnt(k/p)==='1'?'share':'shares'}`)+bnkRad('Interest',`${BNK.RENTE*100}% a week`)+bnkRad(`To pay back by ${bnkDato(pluss(key(Date.now()),BNK.UKER*7))}`,mtFl(k*(1+BNK.RENTE)**BNK.UKER))+(f<100?bnkRad(`If ${esc(mkVis(g))} falls ${Math.max(1,f)}%`,'<span class="ned">The bank takes everything</span>'):'')}
 function bnkVindu(){
   const K=kurser(),l=bnkNaa(),topp=(a,b)=>`<div class="oytopp oys"><div class="oyt"><span>${a}</span><b id="bnkt">${b}</b></div><button type="button" class="bt ikon bnkx" data-do="close" aria-label="Close">${ic('x')}</button></div>`;let h;
   if(l){const d=bnkRest(l),n=bnkKjop(l)?.[1],dager=until(bnkFrist(l)),i=7-(dgSiden(key(l.t))%7),kan=Math.max(0,ubrukt())+bnkBundet(l)*(n?naa(K,n):0)>=d-.01;

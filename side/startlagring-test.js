@@ -11,6 +11,7 @@ const lag=new Function('store','desk','scheduler',`
  ${rad('liga','const LAG=')}
  let kopiert=key(Date.now());
  ${les('lagrelite')}
+ ${rad('lagring','const erLive=')}
  ${s.slice(s.indexOf('let startKø='))}
  return {start(friskStart=true){return ${rad('lagring','  save(friskStart').trim()}},save,tekst:lagreTekst,les:litenLes,sum:()=>litenSum,bytt:x=>store=x}
 `);
