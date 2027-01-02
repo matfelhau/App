@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:23:55Z",
+ "updated": "2027-01-02T03:38:26Z",
  "teams": [
   {
    "id": "development",
@@ -445,9 +445,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "First round of chosen ideas is in testing, starting the next round",
-   "updated": "2027-01-02T03:14:28Z",
+   "doing": "Cropping screenshots before sharing, and results after a daily run",
+   "updated": "2027-01-02T03:38:25Z",
    "log": [
+    [
+     "working",
+     "First round of chosen ideas is in testing, starting the next round",
+     "2027-01-02T03:14:28Z"
+    ],
     [
      "working",
      "Building the next five approved game ideas",
@@ -492,11 +497,6 @@
      "waiting",
      "Achievement icons that show at once are with testing",
      "2027-01-01T23:59:13Z"
-    ],
-    [
-     "working",
-     "Making the Achievements wall ready the moment it opens",
-     "2027-01-01T23:51:37Z"
     ]
    ]
   },
