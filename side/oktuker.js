@@ -20,8 +20,8 @@ function ukedagSide(L){
 }
 // Et utvalg dager under samme klokke, nyeste først. Brukes for én ukedag, og for dagene bak en vane og en rekke.
 function dagRekke(t,u,K,L,D,knapp,tomt=''){
-  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
-  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`<div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
+  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),h=ukeAkse(V),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
+  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`${ukeKlokke(h)}${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR,h)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
 }
 /* ---------- Månedene langs kanten ---------- */
 const kantBred=()=>$('main').clientWidth>1000;
@@ -38,7 +38,7 @@ function kantMerk(){
 /* ---------- Plassen til måneden ---------- */
 // De siste tolv månedene på rekke, med plassen etter timer. Måneden som går, får ingen plass før den er over.
 function mndPlass(S,L){
-  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
+  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd&&mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
   const K=Array.from({length:12},(_,i)=>mndFlytt(slutt,-i)).filter(k=>k>=forst),F=K.filter(k=>k<nå).sort((a,b)=>(T.get(b)||0)-(T.get(a)||0)||(a<b?1:-1));if(F.length<2)return'';
   const R=[...K].reverse(),top=Math.max(1,...R.map(k=>T.get(k)||0)),i=F.indexOf(mnd),n=k=>mnavn(k,{month:'long'}),over=F[i-1],d=over?Math.round((T.get(over)||0)-(T.get(mnd)||0)):0;
   return`<div class="mdp"><b>${i<0?`The last ${K.length} months`:`${n(mnd)} is number ${i+1} of ${F.length}`}</b>${over?`<span class="m">${d?`${dur(d)} less than ${n(over)}`:`The same as ${n(over)}`}</span>`:''}<div style="--n:${R.length}">${R.map(k=>`<button data-do="mndtil" data-id="${k}" aria-pressed="${k===mnd}" class="${k===nå?'na':''}" data-tip="${mnavn(k,{month:'long',year:'numeric'})}\t${T.has(k)?dur(T.get(k)):'No sessions'}${k===nå?'\nNot over yet':`\nNumber\t${F.indexOf(k)+1}`}"><u><i style="height:${Math.max(2,(T.get(k)||0)/top*100).toFixed(1)}%"></i></u>${mnavn(k,{month:'short'})[0]}</button>`).join('')}</div></div>`;

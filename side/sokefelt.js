@@ -11,7 +11,7 @@ function sokDeler(q){
   const S=askSok($('q').value.trim(),T);if(S)return S;const V=smkTyper(q,T);return{valg:V.valg,G:V.G||nettOgSpor($('q').value.trim(),T)};
 }
 function sokRad(h,i,q){
-  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.mono?'mono':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${o.ekstra||''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
+  const[b,n,x,,o={}]=h,p=o.pluss;return`<button type="button" role="option" id="hit${i}" data-hit="${i}" aria-selected="${i===sokI}" class="${i===sokI?'on':''} ${o.mono?'mono':''} ${o.under?'undr':''} ${o.to?'to':''} ${o.hel?'hel':''} ${o.svar?'svr':''}">${b}<b class="el">${o.apne?`<span data-apne>${esc(n)}</span>`:esc(n)}${o.to?`<small class="m">${esc(o.to)}</small>`:''}</b>${x?`<span class="m s">${esc(x)}</span>`:''}${o.ekstra||''}${p?`<span class="svp" data-pluss="${i}" title="Pin to Shortcuts">${ic('plus')}</span>`:''}${i<9?`<span class="tall"><kbd>Alt</kbd><kbd>${i+1}</kbd></span>`:''}</button>`;
 }
 // Listene er de samme gjennom hele tegningen (bibBuf i ko.js).
 function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';
