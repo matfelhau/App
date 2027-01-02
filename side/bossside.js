@@ -87,8 +87,9 @@ function bossSide(r=bossSjekk()||bossStaar()){
 function bossLagvalg(){
   const r=bossSjekk();if(!r||playing())return;
   const tid=group(27,0,'','a'),skj=skjulteNavn(),L=Object.keys(store.apps).filter(n=>bossSynlig(n,skj)).sort((a,b)=>r.lag.includes(b)-r.lag.includes(a)||(tid.get(b)||0)-(tid.get(a)||0)||vis(a).localeCompare(vis(b)));
-  const felt=L.map((n,i)=>`<button type="button" role="checkbox" aria-checked="${r.lag.includes(n)}" value="${i}"><i class="hkb" aria-hidden="true">${ic('check')}</i>${ico(n)}<span class="el">${esc(vis(n))}</span></button>`).join('');
-  skjema('Your team',`<p class="m">Up to three games</p>${L.length>12?`<label class="sfl ukbossok">${ic('search')}<input class="in" id="bossq" type="search" placeholder="Find a game" aria-label="Find a game"></label>`:''}<div class="gva ukbossvalg">${felt}</div>`,'Save',()=>{
+  const sum=new Map,svak=new Set;for(const x of r.treff){const n=x.slag[0];sum.set(n,(sum.get(n)||0)+x.skade);if(x.svak)svak.add(n)}
+  const skade=n=>Math.round(sum.get(n)||0),felt=L.map((n,i)=>`<button type="button" role="checkbox" aria-checked="${r.lag.includes(n)}" value="${i}"><i class="hkb" aria-hidden="true">${ic('check')}</i>${ico(n)}<span class="el">${esc(vis(n))}</span>${skade(n)?`${svak.has(n)?'<em>Hits the weak spot</em>':''}<b>${nf(skade(n))}</b>`:''}</button>`).join('');
+  skjema('Your team',`<p class="m ukbossvt"><span>Up to three games</span>${L.some(skade)?'<span>Damage this week</span>':''}</p>${L.length>12?`<label class="sfl ukbossok">${ic('search')}<input class="in" id="bossq" type="search" placeholder="Find a game" aria-label="Find a game"></label>`:''}<div class="gva ukbossvalg">${felt}</div>`,'Save',()=>{
     const lag=[...$('dlg').querySelectorAll('.ukbossvalg [aria-checked=true]')].map(e=>L[e.value]);
     if(!lag.length||lag.length>3||!bossBytt(lag))return;
     $('dlg').close();if(loaded)save();draw();
@@ -100,7 +101,7 @@ function bossLagvalg(){
     for(const e of rot.children){
       const valgt=e.getAttribute('aria-checked')==='true';
       e.disabled=!valgt&&n>=3;
-      e.hidden=!valgt&&!!q&&!e.textContent.toLowerCase().includes(q.value.trim().toLowerCase());
+      e.hidden=!valgt&&!!q&&!e.querySelector('.el').textContent.toLowerCase().includes(q.value.trim().toLowerCase());
       e.style.order=valgt?-1:0;
     }
     knapp.setAttribute('aria-disabled',String(!n));
