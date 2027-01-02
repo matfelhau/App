@@ -2,7 +2,7 @@
 // Det finnes én ekte pris. Fallet på 7 % er fordelt jevnt over døgnet, så prisen ved midnatt er den samme som før. Tallet på skjermen beveger seg bare mellom to ekte priser.
 // store.selgved={spill: {p: tallet, opp: om prisen skal stige til det, t: sjekket fram til, h: hvor langt det var sjekket da klokka ble stilt tilbake, n: andeler, ellers alle, av: slått av}}
 // Døgnet huskes til neste dag spørres det etter, for den samme dagen regnes mange ganger på rad.
-let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k);ddB=+from(pluss(k,1))}return Math.max(0,Math.min(1,(T-ddA)/(ddB-ddA)))},tre=x=>x.toLocaleString('en-GB',{minimumFractionDigits:3,maximumFractionDigits:3}),kr3=x=>Math.round(x*1000)/1000;
+let ddK='',ddA=0,ddB=1;const dagdel=(T,k=key(T))=>{if(k!==ddK){ddK=k;ddA=+from(k);ddB=+from(pluss(k,1))}return Math.max(0,Math.min(1,(T-ddA)/(ddB-ddA)))},tre=x=>nfast(x,3),kr3=x=>Math.round(x*1000)/1000;
 let pSist={g:'',v:0,t:0};
 // Minuttene av et spill som var spilt den dagen fram til et klokkeslett. Øktene gir formen, og dagens tall gir summen.
 // Med graf=true får også programmer formen sin. De har ingen økter, så uten den ligger alle minuttene på slutten av dagen. Bare for det som tegnes: handlene bruker prisen nå.
@@ -18,7 +18,7 @@ function progForm(g,k){
   const sum=add(L.map(o=>o[2]));return sum>.01?T=>Math.min(1,L.reduce((s,[x,y,m])=>T>x?s+m*Math.min(1,(T-x)/(y-x)):s,0)/sum):null;
 }
 // Den ekte prisen på et klokkeslett. K er prisene ved slutten av hver dag, der den siste er nå.
-function prisBane(K,g,k,S,graf){if(nyKurs(k))return bkBane(K,g,k,S,graf);const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S,graf),fall=hviler(k)?0:.07;return Object.assign(T=>10+s*(1-fall*dagdel(T,k))+m(T)*.1,{okter:m.okter})}
+function prisBane(K,g,k,S,graf){if(nyKurs(k))return bkBane(K,g,k,S,graf);const P=K.get(g)||[],s=(P[P.length-2-dgSiden(k)]??10)-10,m=dagBit(g,k,S,graf),fall=hviler(k)?0:.07;return Object.assign(T=>10+s*(1-fall*dagdel(T,k))+m(T)*.1,{okter:m.okter,m})}
 const dgSiden=k=>-until(k);
 /* ---------- Selg av seg selv ---------- */
 const selgved=()=>store.selgved&&typeof store.selgved==='object'?store.selgved:{},selgFjern=g=>{if(!has(selgved(),g))return;delete store.selgved[g];if(!Object.keys(store.selgved).length)delete store.selgved};
@@ -53,7 +53,7 @@ function selgSjekk(nå=Date.now()){
 // Går et stykke av veien mot den ekte prisen hvert sekund, aldri forbi den.
 // Har siden vært borte, eller PC-en sovet, går tallet rett til riktig pris.
 // Tre desimaler bare i Live, der de viser at tallet beveger seg.
-const visTall=v=>gmsPaa()&&bsV!=='x'?v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):tre(v),visPris=(g,p)=>pSist.g===g&&!demo&&Date.now()-pSist.t<4e3&&Date.now()>=pSist.t?visTall(pSist.v):(pSist={g,v:p,t:Date.now()},visTall(p));
+const visTall=v=>gmsPaa()&&bsV!=='x'?nfast(v,2):tre(v),visPris=(g,p)=>pSist.g===g&&!demo&&Date.now()-pSist.t<4e3&&Date.now()>=pSist.t?visTall(pSist.v):(pSist={g,v:p,t:Date.now()},visTall(p));
 function prisTikk(){
   const E=document.querySelectorAll('[data-pris]');if(!E.length||!pSist.g){clearInterval(prisKl);prisKl=0;return}if(roBorte())return;
   const K=kurser();if(!K.has(pSist.g))return;const nå=Date.now(),p=naa(K,pSist.g),d=p-pSist.v,sov=nå-pSist.t>4e3||nå<pSist.t;pSist.t=nå;pSist.v=sov||Math.abs(d)<.0015||matchMedia('(prefers-reduced-motion:reduce)').matches?p:kr3(pSist.v+d*(.2+Math.random()*.6));
