@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:23:12Z",
+ "updated": "2027-01-02T13:26:21Z",
  "teams": [
   {
    "id": "development",
@@ -428,11 +428,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Measuring every page with three years of data",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "The same buttons and hints on every game page",
-   "version": "0.219.0",
+   "doing": "Library is faster with many games, and hints look the same everywhere. In testing",
+   "updated": "2027-01-02T13:26:20Z",
    "log": [
+    [
+     "working",
+     "Measuring every page with three years of data",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "waiting",
      "Library speed and keyboard fixes are being tested",
@@ -477,11 +480,6 @@
      "working",
      "Making the wishlist and the page for a game calmer",
      "2027-01-02T08:51:48Z"
-    ],
-    [
-     "waiting",
-     "Round 3 is built and with the test team",
-     "2027-01-02T08:31:40Z"
     ]
    ]
   },
