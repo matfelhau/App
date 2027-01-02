@@ -217,7 +217,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
   const laasNr=new Map,laasNy=f=>{const n=(laasNr.get(f)||0)+1;laasNr.set(f,n);return n},medFrist=p=>{let t;return Promise.race([p,new Promise((_,nei)=>{t=setTimeout(()=>nei(Error('ETIMEDOUT')),8e3)})]).finally(()=>clearTimeout(t))},gammelLaas=()=>{try{return!!safeStorage.isEncryptionAvailable?.()}catch{return false}};
   const laas={
     kan:async()=>{if(safeStorage.isEncryptionAvailable)return gammelLaas();try{return!!await medFrist(safeStorage.isAsyncEncryptionAvailable())}catch{return false}},
-    lagre:async(f,t)=>{const n=laasNy(f),b=gammelLaas()?safeStorage.encryptString(t):await medFrist(safeStorage.encryptStringAsync(t));if(laasNr.get(f)!==n)return false;fs.writeFileSync(f+'.tmp',b);fs.renameSync(f+'.tmp',f);return true},
+    lagre:async(f,t)=>{const n=laasNy(f),b=gammelLaas()?safeStorage.encryptString(t):await medFrist(safeStorage.encryptStringAsync(t));if(laasNr.get(f)!==n)return false;fs.writeFileSync(f+'.tmp',b,{flush:true});fs.renameSync(f+'.tmp',f);return true},
     // gyldig sier om teksten ser riktig ut. Gir null når filen mangler eller ikke kan leses.
     les:async(f,gyldig)=>{let b;try{b=fs.readFileSync(f)}catch{return null}const n=laasNr.get(f),ok=t=>{try{return typeof t==='string'&&!!gyldig(t)}catch{return false}};
       try{const{result:t,shouldReEncrypt:ny}=await medFrist(safeStorage.decryptStringAsync(b));if(ok(t)){if(ny&&!gammelLaas()&&laasNr.get(f)===n)laas.lagre(f,t).catch(()=>{});return laasNr.get(f)===n?t:null}}catch{}
@@ -275,7 +275,7 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
       if(!Array.isArray(j.personalstats))throw Error('TORN: svar');return Object.fromEntries(j.personalstats.filter(x=>stats.includes(x?.name)&&Number.isFinite(x.value)).map(x=>[x.name,x.value]))};
     // Nyeste først. Er en dag fra før kontoen ble laget, svarer Torn med en feil. To slike på rad betyr at det ikke finnes noe eldre, og de dagene som finnes, vises.
     let tomme=0,avbrutt=false;for(const d of[...new Set([i,...D.toReversed()])]){if(L[d]&&(d<i||Math.abs(Date.now()-L[d].t)<216e5)){tomme=0;continue}if(spiller){feil='TORN: spill';avbrutt=true;break}try{const v=await hent(d);if(g!==tornGang)throw Error('TORN: mangler');if(!Object.keys(v).length)throw Error('TORN: svar tom');L[d]={t:Date.now(),v};tomme=0}catch(e){if(e.message==='TORN: nokkel'&&g===tornGang)tornBort();feil=e.message;if(!/TORN: svar/.test(feil)||++tomme>1){avbrutt=!/TORN: svar/.test(feil);break}}}
-    if(g!==tornGang||!fs.existsSync(TORN))throw Error(feil||'TORN: mangler');for(const d of Object.keys(L))if(+d<i&&L[d]?.t<(+d+1)*864e5)delete L[d];fs.writeFileSync(TORNGRAF,JSON.stringify(L));
+    if(g!==tornGang||!fs.existsSync(TORN))throw Error(feil||'TORN: mangler');for(const d of Object.keys(L))if(+d<i&&L[d]?.t<(+d+1)*864e5)delete L[d];fs.writeFileSync(TORNGRAF+'.tmp',JSON.stringify(L));fs.renameSync(TORNGRAF+'.tmp',TORNGRAF);
     const ut=[...new Set([...D,i])].filter(d=>L[d]).map(d=>[d*864e5,L[d].v]);if(feil&&ut.length<(avbrutt?2:1))throw Error(feil);return JSON.stringify(ut)};
   // Navnene på varene som kan selges, til forslagene mens du skriver. Hentes høyst én gang i uken.
   const tornvarer=async()=>{const o=await tornLes();if(!o.i)return'[]';try{const c=JSON.parse(fs.readFileSync(TORNVARER,'utf8'));if(Date.now()-c.t<6048e5&&c.t<=Date.now()&&Array.isArray(c.l))return JSON.stringify(c.l)}catch{}if(spiller)throw Error('TORN: spill');
