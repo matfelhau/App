@@ -8,6 +8,14 @@ const spillere=p=>p.e("(()=>{const K=kurser(),D=ldrTavle(K);return D.L.slice(1).
 // Bytter ut tiden på én dag, og beholder resten.
 const medDag=(d,k,f)=>{const x=structuredClone(d);f(x.days[k]??={a:{},h:Array(24).fill(0),ai:[]},x);return x};
 await Promise.all([
+async()=>{ // Tallene bak lønnen, regnet ut for hånd
+  const p=await apne(data('2027-01-20',{mynt:MY()}),T('2027-01-20','20:00'));
+  // 120 minutter Alfa til 40 og 180 minutter Beta til 100, målt med prisen dagen før: (120*40+180*100)/300
+  const pris=await p.e("loPris(new Map([['Alfa',[30,40,999]],['Beta',[100,100,999]]]),new Map([['Alfa',{M:[60,60,500]}],['Beta',{M:[0,180,0]}]]),2)");ok('snittprisen veier hvert spill med det du har spilt det',nær(pris,76,1e-9),pris);
+  // Du pleier ti timer i uken, og spilte to timer hver dag. Uken er på 14 timer, og det vanlige flyttes 1-2^(-7/30) av veien fra 10 mot 14
+  const h=await p.e("(()=>{const d=store.days,u=store.mynt.u;store.days=Object.fromEntries([4,5,6,7,8,9,10].map(n=>['2027-01-'+String(n).padStart(2,'0'),{a:{Alfa:120}}]));store.mynt.u={'2027-01-04':{h:10}};try{return loVanlig('2027-01-11','2027-01-11')}finally{store.days=d;store.mynt.u=u}})()");ok('det vanlige flytter seg litt mot uken som var',nær(h,10.5973,1e-4),h);
+  // 20 timer til 10 coins er 200 i uken, delt på fem dager. Kastet er tatt fra navnet og dagen med samme regnestykke som i borskurs-test.js: .26717, .81418 og .98416
+  const A=await p.e("(()=>{const u=store.mynt.u,f=store.nykurs.f;store.mynt.u={'2027-01-11':{b:10,h:20}};store.nykurs.f='prove';const g=(n,k)=>loAndre(LDRS.findIndex(x=>x.id===n),k);try{return[g('nova','2027-01-13'),g('nova','2027-01-15'),g('maya','2027-01-12'),g('nova','2027-01-13')]}finally{store.mynt.u=u;store.nykurs.f=f}})()");ok('lønnen til de andre på tre dager, og den samme når den regnes igjen',[40*(1-.4*.46566),40*(1+.4*.62836),44*(1+.1*.96832),A[0]].every((v,i)=>nær(A[i],v,.001)),A);await lukk(p)},
 async()=>{ // Musikken telles fra sangene fra dagen etter oppdateringen, og det du alt har tjent, står
   const f=(x,s)=>{s.lytt=[['Sang','Artist',0,'']];x.mus=30;x.ly=Array.from({length:20},(_,i)=>[0,600+i*200,180]).flat()},d=k=>['2027-01-08','2027-01-10','2027-01-11'].filter(q=>q<=k).reduce((D,q)=>medDag(D,q,f),data(k,{mynt:MY({ms:undefined})}));
   const p=await apne(d('2027-01-10'),T('2027-01-10','20:00')),m=p=>p.e("['2027-01-08','2027-01-10','2027-01-11'].map(k=>Math.round(loDeler(k).mus))");await p.tikk();ok('dagen merkes ved oppdateringen',await p.e('store.mynt.ms')==='2027-01-10');ok('dagene før regnes som før',(await m(p)).slice(0,2).join()==='30,30',await m(p));const før=await uke(p),st=await p.e('store.mynt');await lukk(p);
