@@ -14,7 +14,8 @@ for(const t of['click','keydown','change','drop'])addEventListener(t,e=>{glTid=g
   const b=e.target.closest?.('button,a'),s=e.target.closest?.('[data-spill]');glPil=b&&glRetning(b);glKilde=s?.dataset.spill||e.target.closest?.('.bpn')?.dataset.spill||''},true);
 addEventListener('popstate',()=>{glTid=glNaa();glPil=null});
 // Pilene som blar i dager, uker, måneder og år.
-const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
+// Bare piler på selve siden. Neste og forrige sang i musikklinjen bytter ikke side.
+const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&b.closest('#view,#head')&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
 /* ---------- Det som leses før tegningen ---------- */
 // Den valgte i en gruppe: plata i menyen og valgknappene, og streken under fanene.
 const GLGR='#nav,.ss,.fnr',GLPAA='[aria-pressed=true],[aria-current=page],[aria-current=true],[aria-selected=true]';
