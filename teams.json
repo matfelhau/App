@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:30:43Z",
+ "updated": "2027-01-02T01:36:07Z",
  "teams": [
   {
    "id": "development",
@@ -445,9 +445,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Trying clock changes, new year and a wrong clock on the game pages",
-   "updated": "2027-01-02T01:00:04Z",
+   "doing": "Looking at the game pages in narrow windows and with long names",
+   "updated": "2027-01-02T01:36:07Z",
    "log": [
+    [
+     "working",
+     "Trying clock changes, new year and a wrong clock on the game pages",
+     "2027-01-02T01:00:04Z"
+    ],
     [
      "working",
      "Running the tests three times to find the unsteady ones",
@@ -492,11 +497,6 @@
      "waiting",
      "Four chosen sketches built, with Test now",
      "2027-01-01T22:26:03Z"
-    ],
-    [
-     "working",
-     "Building the four sketches chosen tonight",
-     "2027-01-01T21:53:28Z"
     ]
    ]
   },
