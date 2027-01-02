@@ -12,4 +12,7 @@ for(const n of [100,99,0]){
 }
 const d={},p=lag(d);p.ta('steam:1');p.angre();a.equal(d.hentet,undefined);
 const ny={hentet:['steam:1']};p.ta('steam:1');p.bytt(ny);p.angre();a.deepEqual(ny.hentet,['steam:1']);
+// Det du har, har hentet eller har sagt nei til, er ikke ledig. Både beskjeden i bjella og Wishlist spør her.
+{const {setning}=require('./testhjelp.js'),ledige=new Function('store',"const likt=n=>n.toLowerCase(),bibliotek=()=>[{n:'Eid'}],navnene=x=>[likt(x.n)];"+setning(s,'gratisNei')+'\n'+setning(s,'gratisLedige')+';return gratisLedige')({hentet:['epic:hentet'],gratisnei:['epic:nei']});
+ a.deepEqual(ledige([['epic:hentet','A'],['epic:nei','B'],['epic:eid','eid'],['epic:ny','C']].map(([id,n])=>({id,n}))).map(x=>x.id),['epic:ny'])}
 console.log('OK: Got it, full liste, kortere lister, første spill og filbytte');

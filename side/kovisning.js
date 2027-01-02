@@ -25,7 +25,7 @@ function uvSpiller(B,SK){
 }
 let uvLater=false;const UVMAKS=8;
 function uvTavle(K,L,Q,B,SK){
-  const P=uvSpiller(B,SK),iP=x=>P.some(p=>p.id===x.id),V=slippVises().filter(s=>!SK.has(likt(s.n))&&iKo(medNavn(s.n))<0),F=synligFerdig().sort((a,b)=>b.d.localeCompare(a.d)),timer=store.kosort==='timer';for(const x of P)VIST.set(x.id,x);
+  const P=uvSpiller(B,SK),iP=x=>P.some(p=>p.id===x.id),V=slippVises().filter(s=>!SK.has(likt(s.n))&&iKo(medNavn(s.n))<0),F=synligFerdig().sort((a,b)=>b.d.localeCompare(a.d));for(const x of P)VIST.set(x.id,x);
   const grep=(kol,id,n,hvor)=>`<button class="uvg" data-uvg="${kol}" data-id="${esc(id)}" title="Drag to move" aria-label="${esc(n)}, in ${hvor}. Move it with the arrow keys">${ic('grip-vertical')}</button>`,
     kort=(kol,id,x,n,under,o={})=>`<article class="uvc" draggable="true" data-uv="${kol}" data-id="${esc(id)}" ${o.ki===undefined?'':`data-ko="${o.ki}"`} ${o.a||''} data-spill="${esc(x.id)}">${o.bilde||spillPynt(x)}<div><div><b class="el" title="${esc(n)}">${o.lenke||tilSpill(sideFor(x),esc(n))}</b><span class="m el">${under}</span></div>${grep(kol,id,n,o.hvor)}</div>${o.strek||''}</article>`,
     ko=x=>kort(x.l?'later':'ko',x.kn,x,x.n,manglerPlass(x)||(x.min>=1&&lengdeFor(x)?`${timerT(x.min)} of ${nf(lengdeFor(x))} h`:koUnder(x)),{ki:x.ki,strek:strekHtml(x),hvor:x.l?'Later':'Queue'}),

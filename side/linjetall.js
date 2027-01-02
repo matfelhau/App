@@ -3,7 +3,7 @@
 const LTMAKS=3,LTFAST=['t||d0','t|c:Spill|d0','t|c:AI|d0','rekke'],LTNAAR={...ETNAAR,alt:'In total'};
 const ltDel=id=>{const m=/^t\|(.*)\|(\w+)$/s.exec(id);return m?{hva:m[1],naar:m[2]}:null},ltGyldig=id=>{if(['rekke','lengst','kort','stopp'].includes(id))return true;const d=typeof id==='string'&&ltDel(id);return!!d&&has(LTNAAR,d.naar)&&(d.hva===''||/^[ac]:./s.test(d.hva))};
 const ltAlle=()=>(Array.isArray(store.linjetall)?store.linjetall:[]).filter(ltGyldig).slice(0,LTMAKS),ltPaa=()=>store.linje!==false;
-let ltMinne=new Map,ltTok=0;
+let ltMinne=new Map;
 // Navnet, tallet, ikonet og siden det åpner. null når det ikke finnes noe å vise.
 function ltLes(id){
   const d=ltDel(id);
