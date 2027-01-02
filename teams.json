@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:56:09Z",
+ "updated": "2027-01-02T05:59:30Z",
  "teams": [
   {
    "id": "development",
@@ -515,9 +515,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Building the next Clips ideas, starting with sharing a clip at the right size",
-   "updated": "2027-01-02T05:15:12Z",
+   "doing": "Testing two attempts side by side",
+   "updated": "2027-01-02T05:59:29Z",
+   "next": "Round 3 for Clips and Stats",
    "log": [
+    [
+     "working",
+     "Building the next Clips ideas, starting with sharing a clip at the right size",
+     "2027-01-02T05:15:12Z"
+    ],
     [
      "working",
      "Building the small Stats ideas from round two",
@@ -562,11 +568,6 @@
      "working",
      "Making pictures appear one by one when you check what was read",
      "2027-01-01T23:51:37Z"
-    ],
-    [
-     "waiting",
-     "Waiting to test locked files and the new recorder on Windows",
-     "2027-01-01T22:53:22Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
