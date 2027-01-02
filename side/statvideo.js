@@ -7,7 +7,7 @@ async function svLes(){
   if(!own||!loaded)return;svSist=Date.now();const nr=++svLaster,st=store,T=[];for(const k of['lestkamper:','lestrunder:','lestsider:','lestfolk:','bdnavn:'])T.push(await desk.fs.readFile(k,'utf8').catch(()=>''));if(nr!==svLaster||st!==store)return;
   if(svTekst?.st===st&&T.every((t,i)=>t===svTekst.T[i]))return svForut();svTekst={st,T};const les=(i,tom)=>{try{return JSON.parse(T[i])||tom}catch{return tom}},K=les(0,{}),R=les(1,[]),GL=les(2,[]),GF=les(3,{}),BN=les(4,{});
   const tall=Number.isFinite,k=erObj(K)&&Array.isArray(K.kamper)?K.kamper.filter(k=>erObj(k)&&tall(k.s)&&tall(k.e)&&tall(k.skade)&&Array.isArray(k.angrep)&&Array.isArray(k.lag)&&typeof k.n==='string'):[],f=erObj(K.folk)?K.folk:{},r=Array.isArray(R)?R.filter(x=>erObj(x)&&tall(x.kl)&&tall(x.v)&&tall(x.tak)&&typeof x.spill==='string'):[],foer=JSON.stringify([svK,svF,svR]),gkNy=gkTaImot(GL,GF,BN);
-  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill')){if(typeof alsM==='object')alsM.t=0;draw()}svForut();
+  svK=k;svF=f;svR=r;svM=null;if((gkNy||JSON.stringify([svK,svF,svR])!==foer)&&(page==='stats'||page==='spill'||page==='pc-tid'&&pcFane==='pckal')){if(typeof alsM==='object')alsM.t=0;draw()}svForut();
 }
 addEventListener('hashchange',()=>{if(/^#(stats|spill)\b/.test(location.hash)){svLes();svBHent()}});
 /* ---------- Bildene av karakterene ---------- */
