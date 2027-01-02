@@ -1,16 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:05:10Z",
+ "updated": "2027-01-02T08:05:58Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "A small fix so clips reach the cloud is being checked on Windows",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "Packing 0.216.0",
-   "version": "0.215.1",
+   "status": "idle",
+   "doing": "0.215.1 is out",
+   "updated": "2027-01-02T08:05:57Z",
    "log": [
+    [
+     "waiting",
+     "A small fix so clips reach the cloud is being checked on Windows",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "waiting",
      "Gathering the next update this afternoon",
@@ -55,11 +58,6 @@
      "waiting",
      "0.214.6 is tested, waiting for the go-ahead to release it",
      "2027-01-02T03:21:21Z"
-    ],
-    [
-     "working",
-     "Testing 0.214.6 on Windows, and merging the last fixes into 0.215.0",
-     "2027-01-02T03:08:24Z"
     ]
    ]
   },
