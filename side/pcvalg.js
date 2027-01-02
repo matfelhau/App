@@ -67,12 +67,12 @@ function pvGanger(){
   const dg=pcDagK(),e=dg<0?pB():dg,a=dg<0?Math.min(age(),e+len()-1,e+PVUKER-1):dg,S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
 }
 function pvGang(){
-  const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&!pcUt.has(catOf(n))&&(!pcBare||catOf(n)===pcBare)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
+  const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&pcMed(catOf(n))).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
   const M=Math.max(...R.map(r=>r.m));return`<div class="pvg" style="--n:${R.length}">${R.map(r=>`<a href="${progAdr(r.n)}" style="--q:${pkFarge(r.n)}" data-tip="${esc(`${vis(r.n)}\nEach time you open it\t${dur(r.m)}\nOpened\t${fl(r.g,'time')}`)}"><span>${dur(r.m)}</span><u style="height:${Math.max(4,r.m/M*190).toFixed(0)}px"></u>${ico(r.n)}</a>`).join('')}</div>`;
 }
 // Én linje når noe i dag er mest på lenge. Samme regel som What stands out: ikke oftere enn hver fjerde dag, og minst en måned målt.
 function pvStorst(){
-  if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&!pcUt.has(catOf(x.n))&&(!pcBare||catOf(x.n)===pcBare));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}
+  if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&pcMed(catOf(x.n)));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}
 }
 const PVDO={
   pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>['',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{valgt:k===pvRing}]),r.right-230,r.bottom+6)},

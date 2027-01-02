@@ -1,5 +1,6 @@
 /* Hvor mye AI-sjefen får bruke (sjefbruk.js). */
 .sjfb,.lt-nyi{--sjfbl:light-dark(#6a3ee0,#a98cff)}.sjfb{padding:0 0 4px}.sjfb>h3{margin:0 0 12px;font-size:16px;line-height:24px;font-weight:500}
+.sjfbna{display:flex;align-items:center;gap:12px;min-height:62px;box-sizing:border-box;padding:10px 18px;margin-bottom:14px;border:1px solid var(--edge);border-radius:8px;transition:border-color .2s}.sjfbna[data-paa=true]{border-color:var(--acc)}.sjfbna label{flex:1;min-width:0;font-size:16px;line-height:21px;font-weight:500}.sjfbna .bt svg.i{margin:0 -3px 0 6px}
 .sjfbai{border:1px solid var(--edge);border-radius:8px;padding:16px 18px 0;margin-bottom:14px;--sjfbq:light-dark(#d97757,#e08a6d)}.sjfbai[data-sjfbk=x]{--sjfbq:light-dark(#3f6fd8,#6f97ee)}
 .sjfbai>header{display:flex;align-items:center;gap:12px;margin-bottom:18px}.sjfbai>header>div:nth-child(2){flex:1;min-width:0}.sjfbai h3{margin:0;font-size:16px;line-height:21px;font-weight:500}.sjfbai>header>:is(img,svg,.ico){width:32px;height:32px;flex:none}
 .sjfbst{display:flex;align-items:center;gap:5px;color:var(--mid);font-size:13.5px;line-height:18px}.sjfbst svg.i{width:13px;height:13px;fill:currentColor;flex:none}.sjfbst.sjfbav{color:light-dark(#a84a06,#ffad70)}

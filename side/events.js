@@ -117,7 +117,10 @@ const evlIgjen=x=>x.a>Date.now()?`Starts ${evlOm(x.a)}`:x.b&&x.b<=Date.now()?'Ov
 // Det som slutter innen tre dager først, så bannere, nye versjoner, dine egne og resten. Hver boks får den første linjen med plass.
 function evlLinjer(L){
   const R={b:0,v:1,o:2,e:3},nå=Date.now(),haster=x=>x.b>nå&&until(key(x.b))<=3?0:1,dag=x=>x.b?until(key(x.b)):1e6,S=[...L].sort((p,q)=>(p.b&&p.b<nå)-(q.b&&q.b<nå)||haster(p)-haster(q)||(haster(p)?0:dag(p)-dag(q))||R[p.y]-R[q.y]||(p.b||1e15)-(q.b||1e15)),B=[];
-  for(const x of S){const a=evlX(x.a),b=Math.max(a+EVLDAG*(evlKan(x)?2:1),evlX(x.b||x.a+14*864e5));let l=B.findIndex(r=>r.every(q=>q.v>=b||q.h<=a));if(l<0){l=B.length;B.push([])}B[l].push({x,v:a,h:b})}return B;
+  // Et banner som starter samme dag som det forrige slutter, står rett etter det på samme rad, også når tidene går litt over hverandre.
+  const etter=(p,q)=>p.y==='b'&&q.y==='b'&&p.b&&p.a<q.a&&key(p.b)===key(q.a);
+  for(const x of S){let a=evlX(x.a),b=Math.max(a+EVLDAG*(evlKan(x)?2:1),evlX(x.b||x.a+14*864e5));let l=B.findIndex(r=>{const n=r.find(q=>etter(q.x,x)||etter(x,q.x));if(!n)return false;const[v,h]=etter(n.x,x)?[Math.max(a,n.h),b]:[a,Math.min(b,n.v)];if(h-v<EVLDAG||!r.every(q=>q.v>=h||q.h<=v))return false;a=v;b=h;return true});
+    if(l<0)l=B.findIndex(r=>r.every(q=>q.v>=b||q.h<=a));if(l<0){l=B.length;B.push([])}B[l].push({x,v:a,h:b})}return B;
 }
 const evlX=t=>Math.max(0,((t-evlMidt(Date.now()))/864e5+EVLFOR)*EVLDAG);
 // Hvert spill har sin egen farge her. Den vanlige fargen til spillet brukes. Har et annet spill på siden den fra før, får det som kom sist, en ledig. De som har stått lengst, beholder altså sin når et nytt spill kommer til.

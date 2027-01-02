@@ -1,20 +1,24 @@
 /* Visningen av sangteksten: et lite felt over bunnlinjen, eller hele høyresiden. Settes inn foran start.js av build.py. */
 // Skissene: alt-mulig/skisser/sangtekst. Teksten hentes i sangtekst.js, bare mens visningen er åpen, og lagres aldri. store.lyrside er satt når den skal stå på høyresiden.
 let lyrApen=false,lyrFri=false,lyrNaa=-2,lyrT=0,lyrVist='';
-const LYRB=368,lyrPlass=()=>innerWidth>=1200,lyrSide=()=>!!store.lyrside&&lyrPlass();
+const LYRB=368,lyrPlass=()=>innerWidth>=1200&&!document.body.classList.contains('medchat'),lyrSide=()=>!!store.lyrside&&lyrPlass();
 // Så bred siden er å regne med. Med sangteksten ved siden av er den smalere enn vinduet.
-const sideB=()=>innerWidth-(document.body.classList.contains('medlyr')?LYRB:0);
+let sideTatt=0;const sideB=()=>innerWidth-sideTatt;
 // Reglene for smale vinduer måler vinduet, ikke siden. Når teksten tar plass til høyre, flyttes grensene like mye. Rammen rundt siden har fortsatt hele vinduet, og får beholde sine.
 let lyrRegler=null;
-const LYRRAMME=/#(slin|top|side|where|app|brk|nav|mpop|mobk|srull|inng|quick|track|sf|dlg|lyrics|frad|bj)\b|\.(brand|mz|ly|gb|sl[vhr])|\[data-meny|dialog|::backdrop|\.medlyr/;
+const LYRRAMME=/#(slin|top|side|where|app|brk|nav|mpop|mobk|srull|inng|quick|track|sf|dlg|lyrics|frad|bj)\b|\.(brand|mz|ly|gb|sl[vhr])|\[data-meny|dialog|::backdrop|\.med(?:lyr|chat)|#aich|#npp|#nyo|#skp|#ltp/;
 function lyrFinn(){
   lyrRegler=[];for(const ark of document.styleSheets){let R;try{R=ark.cssRules}catch{continue}
     for(let i=0;i<R.length;i++){const r=R[i];if(!(r instanceof CSSMediaRule)||!/width/.test(r.media.mediaText))continue;const alle=[...r.cssRules],ut=alle.filter(x=>LYRRAMME.test(x.selectorText||'')),inn=alle.filter(x=>!ut.includes(x));if(!inn.length)continue;
       const m=r.media.mediaText;if(ut.length){ark.deleteRule(i);ark.insertRule(`@media ${m}{${ut.map(x=>x.cssText).join('')}}`,i);ark.insertRule(`@media ${m}{${inn.map(x=>x.cssText).join('')}}`,++i)}lyrRegler.push([R[i],m])}}
 }
 function lyrBredde(paa){
-  if(document.body.classList.contains('medlyr')===paa)return false;if(!lyrRegler)lyrFinn();
-  for(const[r,m]of lyrRegler)r.media.mediaText=paa?m.replace(/([\d.]+)px/g,(_,n)=>+n+LYRB+'px'):m;document.body.classList.toggle('medlyr',paa);return true;
+  if(document.body.classList.contains('medlyr')===paa)return false;document.body.classList.toggle('medlyr',paa);sideSett();return true;
+}
+// Det som tar plass ved siden av, er teksten eller en chat som står fast (chatfast.js).
+function sideSett(){
+  const C=document.body.classList,ny=(C.contains('medlyr')?LYRB:0)+(C.contains('medchat')?chfTatt():0);if(ny===sideTatt)return false;sideTatt=ny;if(!lyrRegler)lyrFinn();
+  for(const[r,m]of lyrRegler)r.media.mediaText=ny?m.replace(/([\d.]+)px/g,(_,n)=>+n+ny+'px'):m;return true;
 }
 const lyrKnapper=()=>`<span class="lyh">${lyrPlass()?`<button class="bt ikon" data-do="lyrbytt" aria-label="${store.lyrside?'Show in a small box':'Keep on the right side'}" title="${store.lyrside?'Show in a small box':'Keep on the right side'}">${ic(store.lyrside?'picture-in-picture-2':'panel-right')}</button>`:''}<button class="bt ikon" data-do="lyrlukk" aria-label="Close" title="Close">${ic('x')}</button></span>`;
 const lyrTom=(i,h,t,k='')=>`<div class="lyt">${ic(i)}<b>${h}</b>${t?`<span class="m">${t}</span>`:''}${k}</div>`,lyrKan=()=>!!MUS?.k[3]&&MUS.d>0;

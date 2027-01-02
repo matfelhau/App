@@ -1,0 +1,6 @@
+/* Dine egne talekommandoer i Settings (side/talemine.js) */
+.tmnl{list-style:none;margin:0;padding:0 0 0 24px}.tmnl li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr) auto;align-items:center;gap:8px 16px;min-height:62px;padding:12px 0;margin:0;border-bottom:1px solid var(--line)}.tmnl li:last-child{border-bottom:0}
+.tmns{display:flex;align-items:center;gap:12px;min-width:0}.tmns b{font-weight:400;font-size:16px;overflow-wrap:anywhere}.tmns svg.i{flex:none;width:18px;height:18px}
+.tmng{display:flex;flex-wrap:wrap;gap:8px 10px;min-width:0}.tmng>span{display:flex;align-items:center;gap:9px;min-height:30px;padding:3px 10px;border-radius:5px;background:var(--fill);font-size:15px;overflow-wrap:anywhere;min-width:0}.tmng svg.i{flex:none;width:16px;height:16px}.tmng .app{--s:18px;width:18px;height:18px;flex:none}.tmng .borte{color:var(--mid)}
+.tmnm{margin:0 0 12px 24px}#tmnf h3{margin:18px 0 8px;font-size:14px}#tmnv:not([hidden]){margin-bottom:10px}#tmnv[hidden]{display:none}
+@media(max-width:700px){.tmnl{padding-left:0}.tmnl li{grid-template-columns:minmax(0,1fr) auto}.tmng{grid-column:1/-1;grid-row:2}}

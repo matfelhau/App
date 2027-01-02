@@ -4,6 +4,8 @@ const ROSPILL=6e4;let roGammel=false,roMaalt=0,roLeser=null,roT=0;
 // Borte er lukket til skuffen eller minimert. Da står alt. Bak et spill står bare det som går i ring. Uten dette tegner nettleseren et lukket vindu like ofte som et åpent.
 // var og function, fordi bevegelse.js spør før denne filen er kjørt.
 var roFramme=true,roErBorte=false,roDekket=false;function roBorte(){return document.hidden||!!roErBorte}
+// Når et spill dekker hele vinduet, er det ingen som ser det heller.
+function roSkjult(){return roBorte()||roDekket&&!roHer()&&!!playing()}
 // Det som bare trengs når noen ser på, hentes ikke mens vinduet er borte. Det som står her, kjøres med en gang det er framme igjen, så du aldri venter på neste runde.
 var roKom;function roNaar(...F){(roKom||=[]).push(...F)}
 function roHer(){return roFramme!==false&&document.hasFocus()}
