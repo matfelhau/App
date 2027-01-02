@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:11:53Z",
+ "updated": "2027-01-02T03:14:28Z",
  "teams": [
   {
    "id": "development",
@@ -445,9 +445,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building the next five approved game ideas",
-   "updated": "2027-01-02T02:50:01Z",
+   "doing": "First round of chosen ideas is in testing, starting the next round",
+   "updated": "2027-01-02T03:14:28Z",
    "log": [
+    [
+     "working",
+     "Building the next five approved game ideas",
+     "2027-01-02T02:50:01Z"
+    ],
     [
      "working",
      "Building the first four approved ideas for Library, Wishlist and League",
@@ -492,11 +497,6 @@
      "working",
      "Making the Achievements wall ready the moment it opens",
      "2027-01-01T23:51:37Z"
-    ],
-    [
-     "waiting",
-     "Store answers and League layout are with testing",
-     "2027-01-01T23:01:23Z"
     ]
    ]
   },
