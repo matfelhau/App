@@ -40,5 +40,10 @@ const t=s=>+new Date(s),k='2026-12-28',m=(c,g,r)=>({c,g,r});
 { // Kontrollen av kopiene i bakgrunnen har sin egen utgave av de samme reglene. Kjør etter build.py
  const h=fs.readFileSync(__dirname+'/index.html','utf8'),i=h.indexOf('id="kopiarbeid">')+16,del=h.slice(i,h.indexOf('// Bare hovedprogrammet',i)),hel=new Function(del+';return helFil')(),d=yt=>({v:1,fra:0,apps:{},sess:[],days:{[k]:{a:{},h:Array(24).fill(0),ai:[],...(yt?{yt}:{})}}});
  ok('en kopi godkjennes med og uten tallene, og ikke når de er ødelagt',[hel(d()),hel(d({120:[20,1,-1,3]})),hel(d({120:[20,1]}))],[true,true,false]);
+ // Alt helFil kaller, må være med i listen kontroll i build.py. Ellers stopper sjekken av kopiene uten et ord den første dagen feltet finnes.
+ const felt=new Function(del+';return[loggFelt,loggRader].map(Object.keys)')(),verdier=[1,'2026-01-01',[],[1],[1,1],[1,1,1],[1,1,1,1],[1,1,1,1,1],[1,1,1,1,1,1,1],[[1,2]],['c','a',1,1],{x:1},{1:1},{s:[1,1]}],mangler=[];
+ for(const f of felt[0])for(const v of verdier)for(const n of['120','a','s','r','c|a'])try{const x=d();x.days[k][f]={[n]:v};hel(x)}catch(e){mangler.push(f+': '+e.message)}
+ for(const f of felt[1])for(const v of verdier)try{hel({...d(),[f]:[v]})}catch(e){mangler.push(f+': '+e.message)}
+ ok('kopikontrollen har alt den trenger, for hvert felt',[...new Set(mangler)],[]);ok('en kopi med tall fra det som ble lest i opptak',hel((x=>(x.days[k].lo={120:[60,3000,60,3000]},x))(d())),true);
  ok('kopikontrollen kjenner antall skjermkortmålinger',[3,0,-1,2.5,21].map(v=>hel(d({120:[20,1,5,3,v]}))),[true,false,false,false,false])}
 console.log(n,'ok 0 feil');
