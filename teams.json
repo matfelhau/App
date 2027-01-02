@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:51:22Z",
+ "updated": "2027-01-02T00:59:55Z",
  "teams": [
   {
    "id": "development",
@@ -445,9 +445,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Trying a thousand games in the real app on Windows",
-   "updated": "2027-01-02T00:41:17Z",
+   "doing": "Running the tests three times to find the unsteady ones",
+   "updated": "2027-01-02T00:59:54Z",
    "log": [
+    [
+     "working",
+     "Trying a thousand games in the real app on Windows",
+     "2027-01-02T00:41:17Z"
+    ],
     [
      "working",
      "Testing the whole app on Windows with a thousand games",
@@ -492,11 +497,6 @@
      "working",
      "Building the chosen changes to game pages, Library and League",
      "2027-01-01T21:51:27Z"
-    ],
-    [
-     "waiting",
-     "A full evening checked in the merged version. Fixes are with Test",
-     "2027-01-01T21:51:04Z"
     ]
    ]
   },
