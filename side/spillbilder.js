@@ -8,7 +8,7 @@ function sgBildene(x){hentSkjerm(3e5);SBT.clear();SBV=sbListe().L.filter(b=>b.n=
 const sgListerVent=()=>own&&!demo&&!playing()&&(SB===null||!OQL&&!oqFeil),sgSist=()=>{const o=sistTa('spillmed')?.[sideNavn];return sgListerVent()&&Array.isArray(o)?o:null},sgAntBilder=()=>SBV.length||+sgSist()?.[0]||0;
 function sgKlippRad(x){
   if(own)oqLes();const o=sgSist(),n=o&&/^[\d,]{1,9}$/.test(o[1])?o[1]:'';if(n)return`<section class="cls" aria-hidden="true">${hdr(`Clips and screenshots<small>${n}</small>`,'','<button class="bt" data-do="clalle" tabindex="-1">See all</button>')}<div class="oqgr">${'<div class="oqt"><div class="oqtb"><span class="oqb"></span></div><div class="oqtn"><b>&nbsp;</b></div></div>'.repeat(Math.min(+n.replace(/,/g,''),CLSTRIPE))}</div></section>`;
-  const h=clStripe(x);if(own&&!demo&&SB&&OQL&&!sgDatoInne){const ny=[SBV.length,/<small>([\d,]+)</.exec(h)?.[1]||''],{[sideNavn]:f,...R}=sistTa('spillmed')||{};if(f?.join()!==ny.join())sistGjem('spillmed',Object.fromEntries([...Object.entries(R).slice(-79),[sideNavn,ny]]))}return h;
+  let h;clEgen=true;try{h=clStripe(x)}finally{clEgen=false}if(own&&!demo&&SB&&OQL&&!sgDatoInne){const ny=[SBV.length,/<small>([\d,]+)</.exec(h)?.[1]||''],{[sideNavn]:f,...R}=sistTa('spillmed')||{};if(f?.join()!==ny.join())sistGjem('spillmed',Object.fromEntries([...Object.entries(R).slice(-79),[sideNavn,ny]]))}return h;
 }
 const sgSkifter=x=>sgInfo(sideFor(x)).skift??!egetBilde(x);
 // Toppbildet bytter bare mellom bilder som spillet selv, Steam eller Minecraft har lagret. Et bilde fra Windows vises aldri uten at du ber om det.
