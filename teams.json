@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:17:09Z",
+ "updated": "2027-01-02T08:17:16Z",
  "teams": [
   {
    "id": "development",
@@ -594,10 +594,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building three ideas from round three, starting with a jump to the next chat waiting for you",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "The rest of rounds three and four",
+   "doing": "Building the next AI page ideas",
+   "updated": "2027-01-02T08:17:15Z",
    "log": [
+    [
+     "working",
+     "Building three ideas from round three, starting with a jump to the next chat waiting for you",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "waiting",
      "AI page and Torn additions are built and waiting for the final check",
@@ -642,11 +646,6 @@
      "working",
      "Fixing cloud tasks that could not create a new file",
      "2027-01-02T02:51:24Z"
-    ],
-    [
-     "working",
-     "Running all page tests after a small fix",
-     "2027-01-02T02:27:41Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
