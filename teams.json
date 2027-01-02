@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:25:39Z",
+ "updated": "2027-01-02T00:25:42Z",
  "teams": [
   {
    "id": "development",
@@ -663,9 +663,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Running every check three times on Windows",
-   "updated": "2027-01-01T23:37:39Z",
+   "doing": "Writing suggestions for Music and voice",
+   "updated": "2027-01-02T00:25:42Z",
    "log": [
+    [
+     "working",
+     "Running every check three times on Windows",
+     "2027-01-01T23:37:39Z"
+    ],
     [
      "working",
      "Merging the music pages and running every test three times on Windows",
@@ -710,11 +715,6 @@
      "waiting",
      "Music page fixes are approved and wait for the next version",
      "2027-01-01T16:51:19Z"
-    ],
-    [
-     "waiting",
-     "Music pages reviewed against the design rules, waiting for testing",
-     "2027-01-01T15:16:17Z"
     ]
    ]
   },
