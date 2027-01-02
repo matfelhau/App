@@ -32,3 +32,5 @@
 /* Et langt spillnavn går over flere linjer. Tiden står igjen til høyre, innenfor kanten. */
 .lbg .hl>b.el,.lbg .hl .lgn.el,.lbg .hl .til,.lym td .el,.lym td .til{flex:0 1 auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;line-height:18px}.lbg .hl>b:last-child{flex:none}.lyk .hl>div{min-width:0;overflow-wrap:anywhere}.lyk .hl>b:last-child{flex:none}.lgt9 span{white-space:normal;overflow-wrap:anywhere}
 @media(min-width:901px) and (max-width:1010px){.lgta.lgta{min-width:0}}
+/* Årene og Games/Programs hver på sin linje i smale vinduer, så ingen knapper brytes inni feltet */
+@media(max-width:600px){#view>.lgv .lgv2{flex-wrap:wrap}#view>.lgv .lgv2>.ss{flex-shrink:0}}
