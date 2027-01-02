@@ -28,7 +28,7 @@ function ytGraf(){
   const T=[];for(let i=a;i<=b;i+=steg*12)T.push(`<s style="left:${x(i).toFixed(2)}%"${i===a?' class="f"':i===b?' class="s"':''}>${klok(m+i*YTBOLK)}</s>`);
   const c=ytSnitt(P,'c'),g=ytSnitt(P,'g');
   return`<section class="ytg">${hdr(t,'',`<div class="ytlg"><span><i style="--q:${YTF[0][1]}"></i>Processor<em>, ${ytPst(c)} on average</em></span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics<em>, ${ytPst(g)} on average</em></span>`}</div>`)}
-  <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:min(${x(s).toFixed(2)}%,100% - 24px);width:${(x(e)-x(s)).toFixed(2)}%" title="${esc(vis(n))}"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}<div class="ytpk" id="ytpk" hidden><span></span></div></div></section>`;
+  <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:min(${x(s).toFixed(2)}%,100% - 24px);width:${(x(e)-x(s)).toFixed(2)}%" title="${esc(vis(n))}"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}<div class="ytpk" id="ytpk" hidden><span><div class="yttx"></div></span></div></div></section>`;
 }
 // Snittet mens hvert spill var foran, alle dagene lagt sammen. Under fem minutter sier ingenting.
 function ytSpillTall(){
@@ -40,29 +40,54 @@ function ytSpillene(){
   return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b>${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
 }
 function ytside(){
-  const igaar=ytTall(1).length>1;if(!igaar)ytDag=0;queueMicrotask(ytVis);
+  if(own)oqLes();const igaar=ytTall(1).length>1;if(!igaar)ytDag=0;queueMicrotask(ytVis);
   return['Performance','',`<div class="ss" role="group" aria-label="Day">${['Today','Yesterday'].map((n,i)=>`<button data-do="ytdag" data-id="${i}" aria-pressed="${ytDag===i}"${i&&!igaar?' '+sperret(n,'Nothing tracked'):''}>${n}</button>`).join('')}</div>`,ytNaaTall()+ytGraf()+ytSpillene()];
 }
+/* ---------- Opptaket fra det du peker på (Mathias valgte A 2.1.2027) ---------- */
+// Opptaket som dekker de fem minuttene. En hel økt går foran et klipp. t er sekundet i opptaket der de fem minuttene begynner.
+function ytOpptak(i){
+  if(!ytG||!own)return null;const a=ytG.m+i*YTBOLK,b=a+YTBOLK,S=oqSkjult(),r=(OQL||[]).filter(o=>o.type!=='bilde'&&o.l>0&&S(o)&&o.s<b&&o.s+o.l*1e3>a+1e3).sort((p,q)=>(q.type==='okt')-(p.type==='okt')||q.l-p.l)[0];
+  return r?{r,t:Math.max(0,(a-r.s)/1e3)}:null;
+}
+// Bildet er ruten i selve opptaket. Den hentes når pekeren står stille, og aldri mens et spill er foran. Filen slippes når boksen går bort.
+let ytBi=null,ytBiT=0;
+function ytBildeSlutt(){clearTimeout(ytBiT);const v=ytBi?.querySelector('video');ytBi?.remove();ytBi=null;if(v){v.removeAttribute('src');v.load()}}
+function ytBilde(q,o){
+  if(!o||playing()||ytBi?.dataset.borte===o.r.id&&ytBi.hidden){if(!o||playing())ytBildeSlutt();return}
+  if(ytBi&&ytBi.dataset.id!==o.r.id)ytBildeSlutt();
+  if(!ytBi){
+    ytBi=document.createElement('div');ytBi.className='ytbi';ytBi.dataset.id=o.r.id;const W=ytBi,v=document.createElement('video');v.muted=true;v.preload='auto';v.disablePictureInPicture=true;W.append(v);
+    v.addEventListener('error',()=>{if(ytBi!==W||!v.getAttribute('src'))return;W.dataset.borte=o.r.id;W.hidden=true;ytPlass()});for(const h of['loadeddata','seeked'])v.addEventListener(h,()=>{if(v.readyState>1&&!v.seeking)v.classList.add('inn')});
+  }
+  if(ytBi.parentElement!==q)q.prepend(ytBi);if(+ytBi.dataset.t===o.t)return;ytBi.dataset.t=o.t;clearTimeout(ytBiT);const v=ytBi.firstChild;
+  ytBiT=setTimeout(()=>{if(!v.getAttribute('src'))v.src=`app://alt/opptak/${o.r.id}.mp4`;v.currentTime=Math.min(o.t,Math.max(0,o.r.l-.5))},120);
+}
+let ytValgt=null;
+function ytSe(){const o=ytValgt;if(!o)return;ytBildeSlutt();kvFra=o.t;oqVis(o.r.id)}
 /* ---------- Boksen når du peker på grafen ---------- */
+// Boksen holder seg innenfor grafen, også med et langt navn.
+function ytPlass(){const e=$('ytpk');if(!e||e.hidden)return;const q=e.firstChild,W=e.parentElement.clientWidth,x=e.offsetLeft;q.style.maxWidth=W+'px';q.style.translate='';const bak=e.classList.contains('ytbak'),v=bak?x-9-q.offsetWidth:x+9,ny=Math.max(0,Math.min(W-q.offsetWidth,v));if(ny!==v)q.style.translate=ny-v+'px';}
 // ytPek er plassen i grafen fra 0 til 1. Den står når siden tegnes på nytt med musa på samme sted.
 function ytVis(){
-  const e=$('ytpk'),G=ytG;if(!e)return;if(!G||ytPek===null){e.hidden=true;return}
+  const e=$('ytpk'),G=ytG;ytValgt=null;if(!e||!G||ytPek===null){if(e)e.hidden=true;$('ytb')?.classList.remove('ytse');return ytBildeSlutt()}
   const i=G.a+ytPek*(G.b-G.a),p=G.P.reduce((b,q)=>Math.abs(q.i+.5-i)<Math.abs(b.i+.5-i)?q:b),maalt=Math.abs(p.i+.5-i)<=1.5,s=G.S.find(r=>i>=r[1]&&i<=r[2]);
   e.hidden=false;e.style.left=(maalt?(p.i+.5-G.a)/(G.b-G.a):ytPek)*100+'%';e.classList.toggle('ytbak',ytPek>.68);
-  e.firstChild.innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}`;
-  // Boksen holder seg innenfor grafen, også med et langt navn.
-  const q=e.firstChild,W=e.parentElement.clientWidth,x=e.offsetLeft;q.style.maxWidth=W+'px';q.style.translate='';const bak=e.classList.contains('ytbak'),v=bak?x-9-q.offsetWidth:x+9,ny=Math.max(0,Math.min(W-q.offsetWidth,v));if(ny!==v)q.style.translate=ny-v+'px';
+  const o=ytValgt=maalt?ytOpptak(p.i):null;$('ytb').classList.toggle('ytse',!!o);ytBilde(e.firstChild,o);
+  e.querySelector('.yttx').innerHTML=`<b>${klok(G.m+(maalt?p.i:Math.floor(i))*YTBOLK)}${s?`, ${esc(vis(s[0]))}`:''}</b>${maalt?[['c',0],['g',1]].filter(([f])=>p[f]!==null).map(([f,j])=>`<span><i style="--q:${YTF[j][1]}"></i>${YTF[j][0]}<em>${p[f]}%</em></span>`).join(''):'<span>Not tracked</span>'}${o?`<strong>${ic('play')}Press to watch</strong>`:''}`;ytPlass();
   for(const u of e.querySelectorAll('u'))u.remove();if(maalt)for(const[f,j]of[['g',1],['c',0]])if(p[f]!==null)e.insertAdjacentHTML('beforeend',`<u style="--q:${YTF[j][1]};top:${250-p[f]*2.4}px"></u>`);
 }
 document.addEventListener('pointermove',e=>{
-  const b=page==='ytelse'&&e.target.closest?.('#ytb');if(!b){if(ytPek!==null&&document.activeElement?.id!=='ytb'){ytPek=null;ytVis()}return}
+  const b=page==='ytelse'&&e.target.closest?.('#ytb');if(!b){if(ytPek!==null&&!document.activeElement?.matches('#ytb:focus-visible')){ytPek=null;ytVis()}return}
   const r=b.getBoundingClientRect();ytPek=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));ytVis();
 },{passive:true});
 document.addEventListener('keydown',e=>{
   if(e.target.id!=='ytb'||!ytG||!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key))return;e.preventDefault();const G=ytG,P=G.P,n=q=>(q.i+.5-G.a)/(G.b-G.a);
   if(e.key==='Escape')ytPek=null;else{const her=ytPek===null?-1:P.reduce((b,q,j)=>Math.abs(n(q)-ytPek)<Math.abs(n(P[b])-ytPek)?j:b,0),j=e.key==='Home'?0:e.key==='End'||her<0?P.length-1:Math.max(0,Math.min(P.length-1,her+(e.key==='ArrowLeft'?-1:1)));ytPek=n(P[j])}ytVis();
 });
+// Et trykk, eller Enter med tastaturet, åpner opptaket der. Ved berøring viser det første trykket boksen.
+document.addEventListener('click',e=>{const b=e.target.closest?.('#ytb');if(!b||e.button)return;if(ytPek===null){const r=b.getBoundingClientRect();ytPek=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));return ytVis()}ytSe()});
+document.addEventListener('keydown',e=>{if(e.target.id==='ytb'&&e.key==='Enter'&&ytValgt){e.preventDefault();ytSe()}});
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
 const YTDO={ytdag:i=>{ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
 // Kommer du hit fra menyen, begynner siden på i dag. Går du tilbake hit, står dagen, listen og stedet som du forlot dem (sted.js).
-addEventListener('hashchange',()=>{ytDag=0;ytAlle=false;ytPek=null});
+addEventListener('hashchange',()=>{ytDag=0;ytAlle=false;ytPek=null;ytBildeSlutt()});
