@@ -9,7 +9,7 @@ for(const år of [1,3,5]){
     store.days[key(dag)]={get a(){lest++;return x}};
     for(let i=1;i<=3;i++)store.sess.push({n:'Alfa',e:+dag+i*60000});
   }
-  const h={store,key,dayAt,from,egneLag:()=>{},catOf:n=>store.apps[n].c,HIDE:'Ikke mål',vis:n=>store.apps[n].navn||n,navnEkte:n=>store.apps[n].navn||n,foer:()=>0,start:[],has:Object.hasOwn};
+  const h={store,key,dayAt,from,egneLag:()=>{},catOf:n=>store.apps[n].c,HIDE:'Ikke mål',vis:n=>store.apps[n].navn||n,navnEkte:n=>store.apps[n].navn||n,foer:()=>0,start:[],has:Object.hasOwn,spsNok:n=>String(n).toLowerCase()};
   const f=new Function(...Object.keys(h),'const bibBuf={};'+les('bibliotek')+';return {bibLag,tøm:()=>bibGlemTid()}')(...Object.values(h));
   const hent=()=>f.bibLag()[0],min=10*(365*år+1);
   a.equal(hent().min,min);lest=0;for(let i=0;i<20;i++)a.equal(hent().min,min);

@@ -62,7 +62,7 @@ async function rotasjon(){
   };
   const l=les('lagring'),s=les('sammen'),{kopier,flyttSpill,finnKopi,KOPIER,tilstand}=new Function('desk','Date',`
     const grunn=String,own=null,litenLest=false,helFil=()=>true,key=t=>new Date(t).toISOString().slice(0,10),add=L=>L.reduce((x,y)=>x+y,0);
-    const has=Object.hasOwn,bibGlemTid=()=>{},bossFlytt=bibGlemTid,krigFlytt=bibGlemTid,tpBytt=bibGlemTid,loggFlytt=bibGlemTid,pzFlytt=bibGlemTid,gqFlytt=bibGlemTid,drnNavn=bibGlemTid,sgFlytt=bibGlemTid,endrNavnBytt=()=>{},nyttSpillnavn=bibGlemTid,oqBytt=bibGlemTid,endrNavnBytt=bibGlemTid;
+    const has=Object.hasOwn,bibGlemTid=()=>{},bossFlytt=bibGlemTid,krigFlytt=bibGlemTid,tpBytt=bibGlemTid,loggFlytt=bibGlemTid,pzFlytt=bibGlemTid,gqFlytt=bibGlemTid,drnNavn=bibGlemTid,sgFlytt=bibGlemTid,nyttSpillnavn=bibGlemTid,oqBytt=bibGlemTid,endrNavnBytt=bibGlemTid;
     ${s.slice(s.indexOf('function flyttSpill'),s.indexOf('// Timene før'))}
     ${l.slice(0,l.indexOf('// Filen finnes'))}
     DIR='';FILE='data';
