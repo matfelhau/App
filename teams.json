@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:24:09Z",
+ "updated": "2027-01-02T02:24:16Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Testing odd dates and clock changes on a copy",
-   "updated": "2027-01-02T01:30:42Z",
+   "status": "waiting",
+   "doing": "Next: checking new research answers in the morning, then a full speed test",
+   "updated": "2027-01-02T02:24:15Z",
    "log": [
+    [
+     "working",
+     "Testing odd dates and clock changes on a copy",
+     "2027-01-02T01:30:42Z"
+    ],
     [
      "working",
      "Breaking a copy of the code on purpose to see if the tests notice",
@@ -313,11 +318,6 @@
      "waiting",
      "Waiting to measure the speed of the next version",
      "2027-01-01T22:10:11Z"
-    ],
-    [
-     "working",
-     "Checking how approvals work in the coding assistants",
-     "2027-01-01T21:59:09Z"
     ]
    ]
   },
