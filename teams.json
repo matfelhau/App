@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:00:29Z",
+ "updated": "2027-01-02T06:02:33Z",
  "teams": [
   {
    "id": "development",
@@ -152,11 +152,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Running the recording tests on Windows for 0.215.0",
-   "updated": "2027-01-02T05:52:17Z",
-   "next": "0.216.0 on Windows",
-   "version": "0.215.0",
+   "doing": "Testing the alert levels, undo list and bug reports",
+   "updated": "2027-01-02T06:02:33Z",
+   "next": "The final package of the next big update",
    "log": [
+    [
+     "working",
+     "Running the recording tests on Windows for 0.215.0",
+     "2027-01-02T05:52:17Z"
+    ],
     [
      "working",
      "Testing the third big update from tonight",
@@ -201,11 +205,6 @@
      "working",
      "Testing cloud tasks when the internet drops out",
      "2027-01-02T01:10:07Z"
-    ],
-    [
-     "working",
-     "Testing the new Gacha cards and darker menus",
-     "2027-01-02T00:47:12Z"
     ]
    ]
   },
