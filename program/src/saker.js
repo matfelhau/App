@@ -1,7 +1,7 @@
 // Sakene på GitHub i prosjektene dine, hentet i bakgrunnen, så de er klare når du åpner dem. Bare åpne lagre, uten innlogging.
 // GitHub svarer på 60 spørsmål i timen uten innlogging. Derfor hentes alt én gang i døgnet, og ellers bare det som er endret siden sist.
 // aisaker.json: {lager: listen siden viser}. aisaktekst.json: {lager: {full, siden, ks, vent, hull, T: {nr: [hvem, teksten]}, K: {nr: {id: [hvem, når, teksten]}}}}.
-module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date.now()})=>{
+module.exports=({fs,path,DIR,win32,spawn,finnProgram=()=>'',nettJson,tekst,spiller,foran=()=>false,nå=()=>Date.now()})=>{
   const REP=/^[a-z\d](?:[a-z\d-]{0,38})\/(?!\.{1,2}$)[\w.-]{1,100}$/i,LISTE=path.join(DIR,'aisaker.json'),TEKST=path.join(DIR,'aisaktekst.json'),VERT='api.github.com',DOGN=864e5;
   const fersk=(t,grense)=>{const alder=nå()-t;return alder>=0&&alder<grense};
   const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),liste=x=>Array.isArray(x)?x:[],tid=x=>Date.parse(x)||0,gaar=new Map;let H=null,B=null;
@@ -67,6 +67,17 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     const z=hode()[k]||y;if(JSON.stringify(z.prov||{})!==JSON.stringify(P)){z.prov=P;hode()[k]=z;try{skriv(LISTE,H)}catch{}}return JSON.stringify(P);
   }
   const aiprov=async r=>{if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase();if(spiller())return JSON.stringify(hode()[k]?.prov||{});if(!provG.has(k))provG.set(k,provHent(r,k).finally(()=>provG.delete(k)));return provG.get(k)};
+  // En ny sak (ai-nysak). Alt over leser uten innlogging. Skal noe skrives, gjør gh det: GitHubs eget program på PC-en, som selv holder innloggingen. MAYA ber aldri om nøkkelen og ser den aldri.
+  // Finnes ikke gh, eller er du ikke logget inn der, svares det 'uten', og siden åpner ny sak i nettleseren. Ingenting prøves om igjen av seg selv, for da kan saken bli lagt inn to ganger.
+  const gh=(a,inn)=>new Promise(ja=>{const m=finnProgram('gh'),f=m&&path.join(m,win32?'gh.exe':'gh');if(!f||!fs.existsSync(f))return ja({k:-1,t:'',e:''});let t='',e='',q,tid=false;
+    try{q=spawn(f,a,{cwd:DIR,windowsHide:true,stdio:['pipe',inn===undefined?'ignore':'pipe','pipe'],env:{...process.env,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1',NO_COLOR:'1',NoDefaultCurrentDirectoryInExePath:'1'}})}catch{return ja({k:-1,t:'',e:''})}
+    const k=setTimeout(()=>{tid=true;q.kill()},3e4);q.stdout?.setEncoding('utf8').on('data',b=>{if(t.length<4e3)t+=b});q.stderr.setEncoding('utf8').on('data',b=>{if(e.length<4e3)e+=b});q.on('error',()=>{clearTimeout(k);ja({k:-1,t:'',e:''})});q.on('close',c=>{clearTimeout(k);ja({k:c,t,e,tid})});q.stdin.on('error',()=>{});q.stdin.end(inn||'')});
+  let nyGaar=false;const nysak=async d=>{const o=JSON.parse(d),t=typeof o?.t==='string'?skjult(o.t).slice(0,250):'';if(!REP.test(o?.r||'')||!t)throw Error('EINVAL: issue');if(spiller())return'{"st":"spill"}';if(nyGaar)return'{"st":"opptatt"}';nyGaar=true;
+    try{if((await gh(['auth','token','--hostname','github.com'])).k!==0)return'{"st":"uten"}';
+      const x=await gh(['issue','create','--repo=github.com/'+o.r,'--title='+t,'--body-file=-'],''),nr=+(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/(\d{1,7})\s*$/m.exec(x.t)?.[1]||0);
+      if(!nr)return JSON.stringify({st:x.tid?'usikker':x.k===4||/auth|40[1347]|permission|not accessible|disabled|archived|Could not resolve to a Repository/i.test(x.e)?'uten':/could not resolve host|error connecting|dial tcp|timeout|no such host/i.test(x.e)?'nett':x.k===0?'usikker':'feil'});
+      // Den står i listen med en gang, og teksten leses når listen hentes neste gang.
+      const k=o.r.toLowerCase(),y=hode()[k];if(y&&!y.L.some(q=>q.nr===nr)){const n=nå();y.L=[rad({number:nr,title:t,created_at:n,updated_at:n}),...y.L];y.L[0].laget=y.L[0].endret=n;try{skriv(LISTE,H)}catch{}}return JSON.stringify({st:'ok',nr})}finally{nyGaar=false}};
   // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
   // Neste steg, utgaven, når det ble spurt om et svar, og de forrige meldingene. Alt er valgfritt.
   const STAND=['working','waiting','idle'],mer=x=>({neste:tekst(x.next,120),v:/^\d{1,3}(\.\d{1,4}){1,3}$/.test(x.version)?x.version:'',du:tid(x.you),L:liste(x.log).filter(r=>Array.isArray(r)&&STAND.includes(r[0])&&typeof r[1]==='string'&&r[1].trim()&&tid(r[2])).slice(0,10).map(r=>[r[0],tekst(r[1],160),tid(r[2])]),
@@ -79,5 +90,5 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
       // Oppgavene i skyen som går av seg selv: navn, minutter mellom hver gang, sist, neste, og om den er på. Aldri mer enn det.
       J:liste(o.jobs).slice(0,20).filter(x=>obj(x)&&typeof x.name==='string'&&x.name.trim()).map(x=>[tekst(x.name,60),x.every>=5&&x.every<=5e4?Math.round(x.every):0,tid(x.last),tid(x.next),x.off!==true]),jopp:tid(o.jobsAt)};return JSON.stringify(TM)};
   const glem=()=>{H=B=null;for(const f of[LISTE,TEKST])for(const n of[f,f+'.ny'])fs.rmSync(n,{force:true})};
-  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiprov:':aiprov,'aiteam:':aiteam},SKRIV:{}};
+  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiprov:':aiprov,'aiteam:':aiteam},SKRIV:{'nysak:':nysak}};
 };
