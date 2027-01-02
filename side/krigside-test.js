@@ -62,8 +62,39 @@ function krigPrøve(K){
   window.twTilbake=()=>{const nå=Date.now;try{const t=+from('2026-11-20');Date.now=()=>t;draw();return $('view').textContent}finally{Date.now=nå;draw()}};
   return krigVis.r.navn.length;
 }
+// Bevegelsene på kartet, med klokka i gang: zoomen glir, og tegningen stopper når den er framme.
+const TID='2026-12-31T12:00:00+01:00',kunBev=process.argv[2]==='bevegelse';
+async function bevegelser(b,feil){
+  for(const w of [1400,1000,760]){
+    const p=await(await b.newContext({timezoneId:'Europe/Oslo',viewport:{width:w,height:1000},reducedMotion:'no-preference'})).newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>feil.push(e.message));
+    const html=fs.readFileSync(__dirname+'/index.html','utf8').replace('</script></body>',()=>';window.krigPrøve='+krigPrøve+';window.__e=f=>eval(f);</script></body>');
+    await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));await p.clock.setFixedTime(new Date(TID));await p.goto('file://'+__dirname+'/index.html#challenges');
+    a.equal(await p.evaluate(()=>window.krigPrøve(36)),36);await p.evaluate(()=>window.twVelg(20));await p.waitForTimeout(900);
+    // Utsnittet i hvert bilde, hvor mange ganger øya er tegnet i det, og hvor lenge det varte.
+    await p.evaluate(()=>{window.twFølg=async(f,ms)=>{const c=()=>document.getElementById('twoy'),H=[],P=CanvasRenderingContext2D.prototype,tegn=P.drawImage;let n=0;P.drawImage=function(...a){if(this.canvas===c())n++;return tegn.apply(this,a)};const les=()=>__e('[krigUtsnitt.k,krigUtsnitt.x,krigUtsnitt.y]');H.push({u:les(),n:0,t:0,d:0});const t0=performance.now();let sist=t0;await f();for(let t=t0;t-t0<ms;){await new Promise(requestAnimationFrame);t=performance.now();H.push({u:les(),n,t:t-t0,d:t-sist});n=0;sist=t}P.drawImage=tegn;return H};window.twTrykk=i=>document.querySelectorAll('[data-zoom]')[i].click()});
+    const navn='zoom ved '+w,nær=(x,y,d=.01)=>Math.abs(x-y)<d,bredde=await p.evaluate(()=>document.getElementById('twoy').clientWidth);
+    let H=await p.evaluate(()=>twFølg(()=>twTrykk(0),700)),K=H.map(h=>h.u[0]);
+    a.ok(K[1]<1.2&&nær(K.at(-1),1.35)&&K.every((k,i)=>!i||k>=K[i-1])&&K.filter(k=>k>1.01&&k<1.34).length>4,navn+': glir '+K.slice(0,24).map(k=>k.toFixed(2)));
+    a.ok(H.every(h=>nær(h.u[1],bredde/2*(1-h.u[0]),1)),navn+': midten står');
+    a.ok(H.filter(h=>h.t>420).every(h=>!h.n)&&H.filter(h=>h.t<250).every(h=>h.n<=2),navn+': ett bilde om gangen, og stille når den er framme '+H.map(h=>h.n));
+    // To trykk fort: målet er begge, og det andre begynner der kartet er.
+    H=await p.evaluate(()=>twFølg(async()=>{twTrykk(0);await new Promise(r=>setTimeout(r,120));window.før=__e('krigUtsnitt.k');twTrykk(0);window.etter=__e('krigUtsnitt.k')},700));const[før,etter]=await p.evaluate(()=>[window.før,window.etter]);
+    a.ok(før>1.36&&før<1.82&&nær(før,etter,.03)&&nær(H.at(-1).u[0],1.35**3,.01),navn+': to trykk '+[før,etter,H.at(-1).u[0]]);
+    // Siden tegnes på nytt midt i, og dagen byttes midt i: kartet er et nytt, og zoomen går videre.
+    for(const f of ["draw()","krigVis.i++;krigOppdater()"]){
+      H=await p.evaluate(f=>twFølg(async()=>{twTrykk(1);await new Promise(r=>setTimeout(r,110));const k=__e('krigUtsnitt.k');__e(f);window.hopp=__e('krigUtsnitt.k')-k},700),f);K=H.map(h=>h.u[0]);
+      a.ok(K.every((k,i)=>!i||k<=K[i-1]+1e-9)&&K.at(-1)<K[0]-.2&&Math.abs(await p.evaluate(()=>window.hopp))<.2&&H.filter(h=>h.t>620).every(h=>!h.n),navn+': '+f+' '+K.slice(0,30).map(k=>k.toFixed(2)));
+    }
+    // Piltasten midt i flytter målet.
+    await p.evaluate(()=>{__e('krigUtsnitt.k=1;krigUtsnitt.x=krigUtsnitt.y=0;krigTegn()');twTrykk(0);document.getElementById('twoy').focus()});await p.keyboard.press('ArrowRight');await p.waitForTimeout(500);const P=await p.evaluate(()=>__e('[krigUtsnitt.k,krigUtsnitt.x]'));
+    a.ok(nær(P[0],1.35)&&nær(P[1],-bredde*.175-bredde/10,1),navn+': piltast '+P);
+    await p.evaluate(()=>__e('krigUtsnitt.k=4;krigTegn()'));H=await p.evaluate(()=>twFølg(()=>twTrykk(0),200));a.ok(H.every(h=>!h.n),navn+': helt inne skjer ingenting');
+    await p.emulateMedia({reducedMotion:'reduce'});await p.evaluate(()=>__e('krigUtsnitt.k=1;krigTegn()'));H=await p.evaluate(()=>twFølg(()=>twTrykk(0),200));a.ok(H.slice(1).every(h=>nær(h.u[0],1.35))&&H.slice(2).every(h=>!h.n),navn+': mindre bevegelse');
+    await p.context().close();console.log('bevegelse',w,'OK');
+  }
+}
 (async()=>{
-  const b=await chromium.launch(),feil=[];
+  const b=await chromium.launch(),feil=[];if(kunBev){try{await bevegelser(b,feil);a.deepEqual(feil,[])}finally{await b.close()}return}
   try{
     for(const tema of ['light','dark']){
       const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1400,height:1590}});
@@ -123,6 +154,7 @@ function krigPrøve(K){
       a.ok(await p.evaluate(()=>window.twStans()));console.log('40 spill, median ms (kart, dag, zoom)',await p.evaluate(()=>window.twMaal()));
       await p.close();
     }
+    await bevegelser(b,feil);
     a.deepEqual(feil,[]);
   }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

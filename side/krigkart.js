@@ -93,22 +93,30 @@ function krigKart(c,r,d,F,lite=false){
   const x=c.getContext('2d');x.scale(f,f);
   if(lite){x.drawImage(B,0,0,w,h);return}
   const z=krigUtsnitt,tip=rot.querySelector('.twb'),ikoner=[...rot.querySelectorAll('.twp')];
-  const vis=()=>{
-    if(!c.isConnected||document.hidden||!demo&&playing())return;
+  const vis=ferdig=>{
+    if(!c.isConnected||!ferdig&&(document.hidden||!demo&&playing()))return;
     z.x=Math.max(-w*(z.k-1),Math.min(0,z.x));z.y=Math.max(-h*(z.k-1),Math.min(0,z.y));
     x.clearRect(0,0,w,h);x.drawImage(B,z.x,z.y,w*z.k,h*z.k);
     for(const el of ikoner){const [a,b]=p[S[+el.dataset.land]];el.style.left=a*z.k+z.x+'px';el.style.top=b*z.k+z.y-sx*1.5*z.k+'px'}
   };
-  vis();
+  // Ved zoom glir kartet dit, like fort som globusen i World. Målet ligger i utsnittet, så et kart som tegnes på nytt midt i, går videre derfra. Ingenting tegnes når det er framme.
+  const fremme=()=>{const{k,x,y}=z.gli.til;Object.assign(z,{k,x,y});z.gli=null};
+  const steg=tid=>{
+    c.bilde=0;if(!c.isConnected)return;const G=z.gli,stille=glRolig();
+    if(G){const q=Math.min(1,(glNaa()-G.t)/320),e=1-(1-q)**3;if(q===1||stille||G.id!==id)fremme();else for(const n of['k','x','y'])z[n]=G.fra[n]+(G.til[n]-G.fra[n])*e}
+    vis(stille&&tid>0);if(z.gli)c.bilde=requestAnimationFrame(steg);
+  };
+  cancelAnimationFrame(c.bilde);if(z.gli)steg();else vis();
+  const gli=({k,x,y})=>{z.gli={id,t:glNaa(),fra:{k:z.k,x:z.x,y:z.y},til:{k,x:Math.max(-w*(k-1),Math.min(0,x)),y:Math.max(-h*(k-1),Math.min(0,y))}};cancelAnimationFrame(c.bilde);steg()};
   function zoom(k,a=w/2,b=h/2){
-    const ny=Math.max(1,Math.min(4,z.k*k));z.x=a+(z.x-a)*ny/z.k;z.y=b+(z.y-b)*ny/z.k;z.k=ny;tip.hidden=true;vis();
+    const m=z.gli?.til||z,ny=Math.max(1,Math.min(4,m.k*k));tip.hidden=true;if(ny!==m.k)gli({k:ny,x:a+(m.x-a)*ny/m.k,y:b+(m.y-b)*ny/m.k});
   }
   for(const el of rot.querySelectorAll('[data-zoom]'))el.onclick=()=>zoom(+el.dataset.zoom);
   c.tabIndex=0;
   c.onkeydown=e=>{
-    if(z.k<=1||e.altKey||e.ctrlKey||e.metaKey||!krigFri())return;
+    const m=z.gli?.til||z;if(m.k<=1||e.altKey||e.ctrlKey||e.metaKey||!krigFri())return;
     const d={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-    if(!d)return;e.preventDefault();z.x+=d[0]*w/10;z.y+=d[1]*h/10;tip.hidden=true;vis();
+    if(!d)return;e.preventDefault();const x=m.x+d[0]*w/10,y=m.y+d[1]*h/10;tip.hidden=true;if(z.gli)gli({k:m.k,x,y});else{z.x=x;z.y=y;vis()}
   };
   c.onwheel=e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY)}};
   let fra;
@@ -117,8 +125,8 @@ function krigKart(c,r,d,F,lite=false){
   c.onpointerleave=()=>tip.hidden=true;
   c.onpointermove=e=>{
     if(!demo&&playing())return;
-    if(fra&&z.k>1){z.x=e.clientX-fra[0];z.y=e.clientY-fra[1];tip.hidden=true;vis();return}
-    const a=e.offsetX,b=e.offsetY,l=(a-z.x)/z.k,m=(b-z.y)/z.k;
+    if(fra&&z.k>1){if(z.gli){z.gli=null;fra=[e.clientX-z.x,e.clientY-z.y]}z.x=e.clientX-fra[0];z.y=e.clientY-fra[1];tip.hidden=true;vis();return}
+    if(z.gli)return;const a=e.offsetX,b=e.offsetY,l=(a-z.x)/z.k,m=(b-z.y)/z.k;
     const i=p.findIndex(([x,y])=>{const dx=Math.abs(x-l)/sx,dy=Math.abs(y-m)/sy;return dx<=.8661&&dy+dx/Math.sqrt(3)<=1});
     tip.hidden=true;if(i<0||!r.navn[E[i]])return;
     tip.innerHTML=krigTips(E[i]);tip.hidden=false;
