@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:39:13Z",
+ "updated": "2027-01-02T12:39:31Z",
  "teams": [
   {
    "id": "development",
@@ -248,10 +248,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Speed checks are done, waiting for the next task",
-   "updated": "2027-01-02T12:39:12Z",
+   "status": "working",
+   "doing": "Checking the next version for speed, memory and dates",
+   "updated": "2027-01-02T12:39:31Z",
    "log": [
+    [
+     "waiting",
+     "Speed checks are done, waiting for the next task",
+     "2027-01-02T12:39:12Z"
+    ],
     [
      "working",
      "Checking new answers and picking the next speed task",
@@ -296,11 +301,6 @@
      "waiting",
      "Waiting for the next version to be ready for speed tests",
      "2027-01-02T08:25:15Z"
-    ],
-    [
-     "working",
-     "Checking the next round of ideas against the sources",
-     "2027-01-02T08:17:18Z"
     ]
    ]
   },
