@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:41:25Z",
+ "updated": "2027-01-02T05:42:12Z",
  "teams": [
   {
    "id": "development",
@@ -625,10 +625,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Eight fixes are ready for the next update, the Windows tests are running",
-   "updated": "2027-01-02T05:20:55Z",
-   "next": "Check the Windows results",
+   "doing": "Fixes are in the next update, waiting for it to go out",
+   "updated": "2027-01-02T05:42:11Z",
+   "next": "Test the fixed bugs again and close them on GitHub",
    "log": [
+    [
+     "waiting",
+     "Eight fixes are ready for the next update, the Windows tests are running",
+     "2027-01-02T05:20:55Z"
+    ],
     [
      "working",
      "Checking four possible bugs before the next update goes out",
@@ -673,11 +678,6 @@
      "waiting",
      "The next small fix passed every check here, waiting for the Windows tests",
      "2027-01-02T03:03:18Z"
-    ],
-    [
-     "working",
-     "Fixing a missing price on Wishlist while waiting for the next small fix",
-     "2027-01-02T02:59:22Z"
     ]
    ]
   },
