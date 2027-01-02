@@ -95,3 +95,12 @@ function plasserKal(){
     if(getComputedStyle(e).position==='fixed')continue;const[x,y]=e.matches('.opl')?oppPos:[0,0];e.style.translate=x||y?`${x}px ${y}px`:'';if(!e.getClientRects().length)continue;
     const r=e.getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=`${x+d}px ${y}px`}
 }
+// Når dagen skifter mens MAYA står åpen, følger sidene med: den som så på denne uken, måneden eller året, ser på den nye. Det du har valgt lenger tilbake, står.
+// Kalenderen teller måneder fra i dag, så den flyttes like langt den andre veien. f og n er dagen før og dagen nå.
+function periFolg(f,n){
+  const m=f.slice(0,7),d=(n.slice(0,4)-f.slice(0,4))*12+(n.slice(5,7)-f.slice(5,7));
+  if(d){if(mnd===m)mnd='';if(cmM[1]===m)cmM=[cmM[0]===mndFlytt(m,-1)?'':cmM[0],'']}
+  if(oaV===+f.slice(0,4))oaV=0;
+  if(uke&&uke===mandag(+from(f))&&uke!==mandag(+from(n))){uke='';ukdag=''}
+  if(!kalSteg&&(!kalDag||kalDag===f))kalDag='';else kalSteg-=d;
+}

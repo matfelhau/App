@@ -14,7 +14,8 @@ for(const t of['click','keydown','change','drop'])addEventListener(t,e=>{glTid=g
   const b=e.target.closest?.('button,a'),s=e.target.closest?.('[data-spill]');glPil=b&&glRetning(b);glKilde=s?.dataset.spill||e.target.closest?.('.bpn')?.dataset.spill||''},true);
 addEventListener('popstate',()=>{glTid=glNaa();glPil=null});
 // Pilene som blar i dager, uker, måneder og år.
-const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
+// Bare piler på selve siden. Neste og forrige sang i musikklinjen bytter ikke side.
+const glRetning=b=>{const m=/\b(before|previous|earlier)\b|\b(after|next|later)\b/i.exec(b.getAttribute('aria-label')||b.title||'');return m&&b.closest('#view,#head')&&!b.textContent.trim()?{d:m[1]?-1:1,s:b.closest('section')?0:1,gj:b.dataset.do}:null};
 /* ---------- Det som leses før tegningen ---------- */
 // Den valgte i en gruppe: plata i menyen og valgknappene, og streken under fanene.
 const GLGR='#nav,.ss,.fnr',GLPAA='[aria-pressed=true],[aria-current=page],[aria-current=true],[aria-selected=true]';
@@ -229,7 +230,7 @@ const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.d
 // Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
 let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;if(tgMaal!==null)return tgNed();scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{hbStopp();glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
 const glSlutt=r=>{glVar={h:glHer(),b:bpan};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
