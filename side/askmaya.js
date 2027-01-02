@@ -86,7 +86,7 @@ function askSist(n){
   const x=gameSess().findLast(s=>askMed(s.n)&&(!n||s.n===n)),navn=n?'':`${x?vis(x.n):''}, `;
   if(!x){const y=n&&medNavn(n),k=y&&y.sist?key(y.sist):'';return k?{stor:askStor(askDag(k)),bilde:n,p:`${askDato(k)}. MAYA doesn’t know the time of day.`,knapp:askSiden(n)}:{stor:'Not played yet',bilde:n,p:n?`MAYA hasn’t seen you play ${vis(n)}.`:'MAYA hasn’t seen you play a game.',knapp:n?askSiden(n):null}}
   const k=key(x.s),knapp=['Open Sessions',()=>svDagen(k)];if(pagar(x))return{stor:'Now',bilde:x.n,p:`${n?'You’re playing':`You’re playing ${vis(x.n)}`}. You started at ${klok(x.s)}.`,knapp};
-  return{stor:askStor(askDag(k)),bilde:x.n,p:`${navn}${askDato(k)}, ${klok(x.s)} to ${klokE(x)}. That is ${dur(x.m)}.`,side:askLinje(x),knapp};
+  return{stor:askStor(askDag(k)),kort:`${askStor(askDag(k))}, until ${klokE(x)}`,bilde:x.n,p:`${navn}${askDato(k)}, ${klok(x.s)} to ${klokE(x)}. That is ${dur(x.m)}.`,side:askLinje(x),knapp};
 }
 const askDag=k=>{const d=dagerSiden(k);return d===0?'today':d===1?'yesterday':d<7?fmt(from(k),{weekday:'long'}):askDato(k)};
 function askMest(t){
@@ -110,7 +110,7 @@ function askPc(t,f){
 }
 function askReset(n,uke){
   const I=gqValg(n),t=uke?I.uk===null?null:gqNyUke(I.nt,I.uk):gqNyDag(I.nt),knapp=['Open Gacha',gaaTil('gacha')];if(!I.vet||t===null)return{stor:'Not known',bilde:n,p:`MAYA doesn’t know when ${uke?'the week in ':''}${vis(n)} resets.`,knapp};
-  const k=key(t),d=-dagerSiden(k),kveld=new Date(t).getHours()<6&&(d===0||d===1);return uke?{stor:`${d===0?'Today':d===1?'Tomorrow':fmt(t,{weekday:'long'})} ${klok(t)}`,bilde:n,p:`The week in ${vis(n)} resets then.`,knapp}:{stor:klok(t),bilde:n,p:`${vis(n)} resets ${kveld?'tonight':d===0?'today':'tomorrow'}.`,knapp};
+  const k=key(t),d=-dagerSiden(k),kveld=new Date(t).getHours()<6&&(d===0||d===1);return uke?{stor:`${d===0?'Today':d===1?'Tomorrow':fmt(t,{weekday:'long'})} ${klok(t)}`,bilde:n,p:`The week in ${vis(n)} resets then.`,knapp}:{stor:klok(t),kort:`At ${klok(t)}`,bilde:n,p:`${vis(n)} resets ${kveld?'tonight':d===0?'today':'tomorrow'}.`,knapp};
 }
 /* ---------- Forstå spørsmålet ---------- */
 // Leser teksten: spillet, tiden og setningen, der § er spillet og ¤ er tiden.
@@ -272,7 +272,9 @@ function askSvar(tekst){
 function askForslag(){
   if(age()<0)return[];const n=gameSess().findLast(x=>svSpill(x.n))?.n,g=askGacha()[0];return[...(n?[askSpm('spilt','','this week'),askSpm('sist',n)]:[]),...(g?[askSpm('reset',g)]:[]),askSpm('pc','','today'),...(n?['What is my most played game this year?']:[])].slice(0,4);
 }
-const askHusk=q=>{const a=erAsk(q)&&mayaSvar(q);return a?.h?{h:esc(a.h),stor:esc(a.stor)}:null},askRad=q=>[sokSy('message-circle'),q,'',()=>sqbSok(q),{bli:true}],askRader=(q='',n=3)=>{const L=askForslag().filter(x=>askRen(x)!==askRen(q)).slice(0,n).map(askRad);return L.length?[['Ask Maya',L]]:[]};
+// Svaret står til høyre ved spørsmålet, når MAYA har ett.
+const askKort=q=>{const a=mayaSvar(q);return a&&!a.valg&&!a.vet?a.kort||a.stor:''};
+const askHusk=q=>{const a=erAsk(q)&&mayaSvar(q);return a?.h?{h:esc(a.h),stor:esc(a.stor)}:null},askRad=q=>[sokSy('message-circle'),q,askKort(q),()=>sqbSok(q),{bli:true,svar:true}],askRader=(q='',n=3)=>{const L=askForslag().filter(x=>askRen(x)!==askRen(q)).slice(0,n).map(askRad);return L.length?[['Ask Maya',L]]:[]};
 const ASKCUE=askOrd('how what when which who hvor hva når hvilken hvilket hvilke hvem did har show vis tell i jeg my min mitt mine'),erAsk=q=>/\?\s*$/.test(q)||askRen(q).split(' ').some(o=>ASKCUE.has(o));
 // Et spørsmål som ikke er skrevet ferdig: bare det siste ordet er ukjent.
 const askHalv=q=>!/\?\s*$/.test(q)&&askRen(q).split(' ').slice(0,-1).every(o=>ASKALLE.has(o));
@@ -291,7 +293,7 @@ function askSok(q,T){
   const navn=T.some(([t,H])=>t==='Your word'||H.some(h=>begynner(q.toLowerCase(),h[1])))||sosPasser(q,T);if(navn)return null;
   if(askUr&&(a||erSporsmaal(q)))return{G:[...askRader(q),...nettOgSpor(q,T).filter(g=>g[0]!=='Ask')]};
   if(a?.valg)return{A:{ask:a,stor:a.stor},G:[['',[]],['',a.valg.map(([n,v,s,x])=>[n?ico(n):sokSy('calendar-days'),v,x,()=>sqbSok(s),{bli:true}])]]};
-  if(a)return{A:{ask:a,stor:a.stor},G:[['',a.knapp?[[ic(a.knapp[2]||'arrow-right'),a.knapp[0],'',a.knapp[1]]]:[],'amk'],...askRader(q)]};if(!erSporsmaal(q))return null;
+  if(a)return{A:{ask:a,stor:a.stor},G:[['',a.knapp?[[ic(a.knapp[2]||'arrow-right'),a.knapp[0],'',a.knapp[1]]]:[],'amk'],...(videre=>videre.length?videre:askRader(q))(askVidere(q))]};if(!erSporsmaal(q))return null;
   const D=nettOgSpor(q,T).filter(g=>g[0]!=='Ask');if(askHalv(q))return{G:[...askRader(),...D]};
   const[C,G]=sporR(q);return{A:{ask:{stor:'That isn’t in your numbers',p:'Claude can try. It uses some of your Claude limit.',vet:true},stor:'?',ingen:true},F:[],G:[['',[[ic('sparkles'),'Ask Claude','',C[3]]],'amk'],...askRader(),...D,['Somewhere else',[G]]]};
 }

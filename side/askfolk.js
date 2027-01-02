@@ -12,7 +12,7 @@ ASKMAL.push(...(()=>{
   ...askMal('brukt',`
     (?:who|(?:what|which) ${KAR}) (?:do|did|have) i (?:use|used|play|played)(?: the)? most${G}
     (?:(?:what|who) is |hva er |hvem er )?(?:my |min |mitt |den |the )*(?:most used|most played|mest brukte|mest spilte) ${KAR}(?: min| mitt)?${G}
-    (?:hvem|hvilken ${KAR}) (?:bruker|brukte|har|spiller|spilte)(?: jeg)?(?: brukt| spilt)? mest${G}`)]})());
+    (?:hvem|hvilken ${KAR}) (?:bruker|brukte|har|spiller|spilte) jeg(?: brukt| spilt)? mest${G}`)]})());
 // Nivået leses for seg, før tiden og spillet: «March 7th» er en karakter, ikke en dag.
 const ASKNIV=askMal('nivaa',`
     (?:what|which) (?:level|lvl) (?:is|does|has)(?: my)? (?<navn>.+?)(?: have| at| on| now)?(?: in (?<spill>.+))?

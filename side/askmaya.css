@@ -21,3 +21,4 @@
 @keyframes askinn{from{opacity:0;translate:0 6px}}@keyframes askopp{from{transform:scaleY(0)}}
 /* Plassen til mikrofonen helt til høyre i feltet, så teksten aldri går under den. */
 #sf:has([data-do=tkmik]) label{padding-right:44px}
+#hits .svr>.m{color:var(--ink);max-width:45%;overflow:hidden;text-overflow:ellipsis}

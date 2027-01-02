@@ -1,10 +1,10 @@
 // Teksten på knappene: aldri kuttet, på noen side eller fane, i vanlige bredder. Kjør etter build.py: node side/knapptekst-test.js
 const{chromium}=require('playwright');let antall=0,feil=0;const ok=(n,v,x)=>{v?antall++:feil++;console.log((v?'ok   ':'FAIL ')+n+(v?'':' '+JSON.stringify(x)))};
 const SIDER=['oversikt','next','uka','snart','spill','okter','samlekort','challenges','pc-tid','ytelse','musikk','snarveier','ai','to','graf','innstillinger','versjoner','utenom','jakten','milepaeler','progkort','ferdig'];
-// Navn på spill, sanger og folk (.el) kan være hvor lange som helst og får tre prikker. Alt annet på en knapp skal vises helt.
+// Navn på spill, sanger og folk (.el) kan være hvor lange som helst og får tre prikker. Navnet på en avtale (.avb) vises helt eller ikke. Alt annet på en knapp skal vises helt.
 const kuttet=p=>p.evaluate(()=>{const U=new Set,rot=document.querySelector('dialog[open]')||document.body;
   for(const k of rot.querySelectorAll('button,.bt,[role=button],summary,label:has(input)')){if(!k.checkVisibility({visibilityProperty:true,opacityProperty:true})||k.closest('[inert]'))continue;const w=document.createTreeWalker(k,4);
-    for(let n;n=w.nextNode();){if(!n.data.trim()||n.parentElement.closest('.el,.skjul,svg'))continue;const r=document.createRange();r.selectNodeContents(n);const R=[...r.getClientRects()].filter(q=>q.width>1&&q.height>1);
+    for(let n;n=w.nextNode();){if(!n.data.trim()||n.parentElement.closest('.el,.skjul,.avb,svg'))continue;const r=document.createRange();r.selectNodeContents(n);const R=[...r.getClientRects()].filter(q=>q.width>1&&q.height>1);
       for(let e=n.parentElement;e;e=e===k?null:e.parentElement){const s=getComputedStyle(e);if(s.overflowX==='visible'&&s.overflowY==='visible')continue;const b=e.getBoundingClientRect();if(R.some(q=>q.right>b.right+1.5||q.left<b.left-1.5||q.bottom>b.bottom+4||q.top<b.top-4)){U.add(`${k.dataset.do||k.className}: ${n.data.trim().slice(0,50)}`);break}}}}
   return[...U]});
 // Demoen regner fra klokka, så den er fast: midt på en vanlig dag, og rett etter midnatt, når dagen i dag nesten er tom.

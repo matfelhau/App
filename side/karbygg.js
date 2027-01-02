@@ -5,11 +5,22 @@ const kabgIkon=k=>{if(!k)return'';tkTrengs.add(k);setTimeout(tkHent);return tkPr
 // En ting med bilde og navn, og en liste med nivåer. Er det flere ikoner, vises det første kilden har. De to står side om side når begge er lest.
 const kabgTing=(navn,hva,linje,ikon)=>({id:'vaapen',navn,rader:[],side:true,eget:()=>`<div class="kabgt">${[ikon].flat().reduce((u,k)=>u||kabgIkon(k),'')}<div><b>${esc(hva)}</b><span class="m">${linje.filter(Boolean).map(t=>t.html||esc(t)).join(', ')}</span></div></div>`});
 const kabgTrekk=(navn,L)=>({id:'talenter',navn,rader:[],side:true,eget:()=>`<dl class="kabgn${L.length%2?' en':''}">${L.map(([t,n,ikon,rett])=>`<div>${kabgIkon(ikon)}<dt>${esc(t)}</dt><dd>${kabgRettKn(rett,t,nf(n))}</dd></div>`).join('')}</dl>`});
+/* ---------- Hvor mye den har vokst, og tall MAYA er usikker på ---------- */
+// Alle de sikre lesingene av tallene til en karakter. Den forrige er den siste fra en tidligere dag der noe var annerledes, ellers tidligere samme dag.
+const KABGVOKST=['niva','hp','atk','def','spd','krit','kritskade','dmg','em','vennskap'],kabgHusk=(x,e)=>{if(e.type==='karakter'||e.type==='constellation')(x.foer||={karakter:[],constellation:[]})[e.type].push(e)};
+function kabgForrige(L=[]){const S=[...L].sort((a,b)=>b.kl-a.kl),n=S.shift(),ulik=q=>KABGVOKST.some(f=>Number.isFinite(q.d[f])&&Number.isFinite(n.d[f])&&q.d[f]!==n.d[f]);return n&&(S.find(q=>key(q.kl)!==key(n.kl)&&ulik(q))||S.find(ulik))||null}
+// Legger endringen og spørsmålene på de store tallene: vokst er forskjellen, og rett blir et spørsmål når et nyere tall bare ble sett én gang.
+function kabgVekst(x,spill,g){
+  const f=kabgForrige(x.foer?.karakter),n=x.karakter?.kl;if(f)g.kilde+=key(f.kl)===key(n)?', compared with earlier that day':', compared with '+fmt(new Date(f.kl),{day:'numeric',month:'long',...(new Date(f.kl).getFullYear()===new Date(n).getFullYear()?{}:{year:'numeric'})});
+  const C=f&&(x.foer.constellation||[]).filter(c=>c.kl<=f.kl).sort((a,b)=>b.kl-a.kl)[0],US=own&&!demo?gkUs.filter(u=>u.spill===spill&&gkLik(u.k)===gkLik(x.navn)):[];
+  for(const r of g.rader){const q=r.felt==='v'?C?.d.v:f?.d[r.felt];if(Number.isFinite(q)&&Number.isFinite(r.v)&&q!==r.v)r.vokst=r.v-q;
+    const type=r.felt==='v'?'constellation':'karakter',u=US.find(u=>u.type===type&&u.kl>(x[type]?.kl||0)),ny=u?.d[r.felt];if(r.rett&&Number.isFinite(ny)&&ny!==r.v&&!u.svart?.includes(r.felt))r.rett={...r.rett,id:u.id,k:u.k,t:u.t,v:ny,sp:{kl:u.kl,n:u.n,tekst:alsT(ny,r.f)}}}
+  return g}
 // Det nyeste som er lest om hver karakter i Honkai: Star Rail, med karakterens id. Relics ligger på hver sin plass.
 function kabgSr(){
   const M=new Map,id=new Map(Object.entries(svF).filter(x=>Array.isArray(x[1])&&typeof x[1][0]==='string').map(([i,x])=>[gkLik(x[0]),i]));
   for(const e of gkL){if(e.spill!=='Honkai: Star Rail'||e.type==='kamp')continue;const r=e.type==='relikk',i=id.get(gkLik(String(r?e.d.hvem:e.k)));if(!i||r&&!(KABGPLASS.includes(e.d.plass)&&Array.isArray(e.d.hoved)&&Array.isArray(e.d.del)))continue;
-    const x=M.get(i)||M.set(i,{sist:0,relics:{}}).get(i),o=r?x.relics:x,k=r?e.d.plass:e.type;if(!(o[k]?.kl>e.kl))o[k]={...e.d,kl:e.kl,fra:kabgFra(e)};x.sist=Math.max(x.sist,e.kl)}
+    const x=M.get(i)||M.set(i,{sist:0,relics:{}}).get(i),o=r?x.relics:x,k=r?e.d.plass:e.type;if(!(o[k]?.kl>e.kl))o[k]={...e.d,kl:e.kl,fra:kabgFra(e)};if(!r)kabgHusk(x,e);x.sist=Math.max(x.sist,e.kl)}
   return M;
 }
 let kabgApen=false;const kabgDel=()=>{kabgApen=!kabgApen;if(typeof alsM==='object')alsM.t=0;draw();document.querySelector('[data-do=kabgdel]')?.focus({preventScroll:true})};
@@ -30,7 +41,7 @@ function kabgArt(a){
 // Affinitive Eidolon står for seg, aldri som E7, og bare når den er lest som tatt i bruk.
 function kabgGrupper(x){
   const b=x.bygg,G=[];if(!b)return G;const k=b.karakter,v=b.vaapen,t=b.talenter,c=b.constellation?.v,T=[...(Number.isFinite(k?.niva)?[['niva','Level',k.niva,'tall']]:[]),...(Number.isInteger(c)?[['stjerner','Eidolon',c,'tall']]:[]),...(b.affinitiv?.v===1?[['affinitiv','Affinitive Eidolon','Active','tall']]:[]),...KABGTALL.filter(([f])=>Number.isFinite(k?.[f])).map(([f,n,s='tall'])=>[f,n,k[f],s])];
-  if(T.length)G.push({id:'naa',navn:'Stats',stor:true,kilde:svFra(k),rader:T.map(([id,navn,v,f])=>({id,navn,v,f,rett:id==='stjerner'?kabgRett(b.constellation,'v',v):id==='affinitiv'?null:kabgRett(k,id,v)}))});
+  if(T.length)G.push(kabgVekst({...b,navn:svFolk(x.id)},'Honkai: Star Rail',{id:'naa',navn:'Stats',stor:true,kilde:svFra(k),rader:T.map(([id,navn,v,f])=>({id,navn,v,f,felt:id==='stjerner'?'v':id,rett:id==='stjerner'?kabgRett(b.constellation,'v',v):id==='affinitiv'?null:kabgRett(k,id,v)}))}));
   if(v?.navn)G.push(kabgTing('Light cone',v.navn,[kabgNiva(v,'Light cone level'),`Superimposition ${v.rang}`],'sr|lys|'+kabgBokst(v.navn)));
   if(Array.isArray(t?.nivaer))G.push(kabgTrekk('Traces',t.nivaer.slice(0,4).map((n,i)=>[KABGTREKK[i][0],n,`sr|trekk|${x.id} ${KABGTREKK[i][1]}`,kabgRett(t,'nivaer',t.nivaer,i)])));
   return[...G,...kabgRelics(b.relics)];
@@ -40,10 +51,10 @@ function kabgGrupper(x){
 // fra er lesingen tallet kommer fra. Utsnittet lages av opptaket når feltet åpnes, og lagres aldri. Er opptaket borte eller et spill åpent, vises bare feltet.
 const kabgFra=e=>typeof e.id==='string'&&Number.isFinite(e.t)?{id:e.id,type:e.type,k:e.k0??e.k,t:e.t}:null;
 const kabgRett=(o,felt,v,i)=>own&&!demo&&o?.fra&&(Number.isFinite(v)||Array.isArray(v)&&Number.isFinite(v[i]))?{...o.fra,felt,v,...(i===undefined?{}:{i})}:null;
-const kabgRettKn=(r,navn,tekst)=>r?`<button type="button" class="trt" data-trt="${esc(JSON.stringify(r))}" data-navn="${esc(navn)}" aria-haspopup="dialog" aria-label="${esc(navn)}, ${tekst}. Correct it"><span>${tekst}</span>${ic('pencil')}</button>`:tekst;
+const kabgRettKn=(r,navn,tekst)=>r?.sp?`${tekst}<button type="button" class="svsp" data-trt="${esc(JSON.stringify(r))}" data-navn="${esc(navn)}" aria-haspopup="dialog" aria-label="${esc(navn)} may be ${esc(r.sp.tekst)} now">?</button>`:r?`<button type="button" class="trt" data-trt="${esc(JSON.stringify(r))}" data-navn="${esc(navn)}" aria-haspopup="dialog" aria-label="${esc(navn)}, ${tekst}. Correct it"><span>${tekst}</span>${ic('pencil')}</button>`:tekst;
 const kabgNiva=(v,navn)=>({html:`Level ${kabgRettKn(kabgRett(v,'niva',v.niva),navn,nf(v.niva))}`});
 // Knappen finnes igjen på det den gjelder, ikke på tallet, for det er nytt etterpå.
-let trtR=null,trtNr=0,trtBryter=null;const trtNokkel=r=>[r.type,r.k,r.felt,r.i??''].join('|'),trtKnapp=()=>trtR&&[...document.querySelectorAll('[data-trt]')].find(b=>{try{return trtNokkel(JSON.parse(b.dataset.trt))===trtNokkel(trtR)}catch{return false}});
+let trtR=null,trtNr=0,trtBryter=null;const trtNokkel=r=>[r.type,r.k,r.felt,r.i??'',r.sp?'?':''].join('|'),trtKnapp=()=>trtR&&[...document.querySelectorAll('[data-trt]')].find(b=>{try{return trtNokkel(JSON.parse(b.dataset.trt))===trtNokkel(trtR)}catch{return false}});
 const trtTall=r=>r.i===undefined?r.v:r.v[r.i],trtLukk=fokus=>{const k=trtKnapp();trtNr++;trtR=null;trtBryter?.abort();$('trett')?.remove();k?.setAttribute('aria-expanded','false');if(fokus)k?.focus({preventScroll:true})};
 function trtSted(){
   const b=$('trett'),k=trtKnapp();if(!b)return;if(!k||location.hash!==b.dataset.her)return trtLukk();const r=k.getBoundingClientRect(),B=b.offsetWidth,H=b.offsetHeight,bunn=boksBunn()-8,under=Math.max(r.bottom,k.parentNode.matches('b')&&k.parentNode.nextElementSibling?.getBoundingClientRect().bottom||0)+8;if(r.bottom<0||r.top>bunn)return trtLukk();k.setAttribute('aria-expanded','true');
@@ -51,7 +62,8 @@ function trtSted(){
 async function trtApne(knapp){
   const r=JSON.parse(knapp.dataset.trt),samme=trtR&&trtNokkel(trtR)===trtNokkel(r);trtLukk();if(samme)return;trtR=r;const nr=++trtNr,b=document.createElement('form'),navn=knapp.dataset.navn,C=trtBryter=new AbortController;
   b.id='trett';b.dataset.her=location.hash;b.noValidate=true;b.setAttribute('role','dialog');b.setAttribute('aria-label',`Correct ${navn}`);b.innerHTML=`${r.type==='constellation'?'':'<div class="knsu"></div>'}<div><input class="in" autocomplete="off" inputmode="decimal" aria-label="${esc(navn)}" value="${esc(Number.isInteger(trtTall(r))?nf(trtTall(r)):trtTall(r))}"><button class="bt bk">Save</button></div>`;document.body.append(b);trtSted();
-  const i=b.querySelector('input');i.focus({preventScroll:true});i.select();addEventListener('scroll',trtSted,{capture:true,signal:C.signal});addEventListener('resize',trtSted,{signal:C.signal});addEventListener('hashchange',()=>trtLukk(),{signal:C.signal});
+  if(r.sp){b.className='svspb';b.setAttribute('aria-label',`Is ${navn} now ${r.sp.tekst}?`);b.innerHTML=`<p>Is ${esc(navn)} now <b>${esc(r.sp.tekst)}</b>?<span class="m">${r.sp.n>1?'Not read clearly':'Read once'}, on ${fmt(new Date(r.sp.kl),{day:'numeric',month:'long'})}</span></p><div><button type="button" class="bt bk" data-trtsp="1">Yes</button><button type="button" class="bt" data-trtsp="">No</button>${OQL?.some(x=>x.id===r.id)?`<button type="button" class="bt" data-do="oqfra" data-id="${esc(r.id)}|${r.t+1}">${ic('play')}Watch</button>`:''}</div>`;trtSted()}
+  const i=b.querySelector('input,button');i.focus({preventScroll:true});i.select?.();addEventListener('scroll',trtSted,{capture:true,signal:C.signal});addEventListener('resize',trtSted,{signal:C.signal});addEventListener('hashchange',()=>trtLukk(),{signal:C.signal});
   const u=b.querySelector('.knsu');if(!u)return;let B=null;try{const{v,...q}=r;B=JSON.parse(await desk.fs.readFile('lesttall:'+JSON.stringify(q),'utf8'))}catch{}if(nr!==trtNr)return;
   if(!B?.b)u.remove();else u.innerHTML=`<img src="${esc(B.b)}" alt="">${Array.isArray(B.r)?`<i style="left:${B.r[0]*100-1.5}%;top:${B.r[1]*100-4}%;width:${B.r[2]*100+3}%;height:${B.r[3]*100+8}%"></i>`:''}`;trtSted()}
 async function trtLagre(f){
@@ -59,6 +71,10 @@ async function trtLagre(f){
   const kn=f.querySelector('button');kn.disabled=true;try{await desk.fs.writeFile('lestkontrollrett:',JSON.stringify({id:r.id,nr:`s|${r.type}|${r.k}|${r.t}`,felt:r.felt,v}));await svLes();const k=trtKnapp();if(trtR===r)trtLukk(true);lsNytt();
     if(k&&!blStille())k.firstElementChild.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,.8,.24,1)'})}
   catch(e){kn.disabled=false;say(/EINVAL/.test(e.message)?'That number doesn’t fit here.':'Couldn’t save it: '+grunn(e))}}
-document.addEventListener('click',e=>{const k=e.target.closest?.('[data-trt]');if(k){e.preventDefault();return trtApne(k)}if(trtR&&!e.target.closest?.('#trett'))trtLukk()});
+async function trtSvar(ja){
+  const r=trtR;if(!r)return;for(const b of document.querySelectorAll('#trett button'))b.disabled=true;
+  try{await desk.fs.writeFile('lestsvar:',JSON.stringify({id:r.id,type:r.type,k:r.k,t:r.t,felt:r.felt,...(ja?{ja:1}:{})}));gkUs=gkUs.map(u=>u.id===r.id&&u.type===r.type&&u.t===r.t?{...u,svart:[...(u.svart||[]),r.felt]}:u);if(typeof alsM==='object')alsM.t=0;gkM=new Map;const naa=svTekst;await svLes();if(svTekst===naa)draw();if(trtR===r)trtLukk();[...document.querySelectorAll('[data-trt]')].find(b=>{const q=JSON.parse(b.dataset.trt);return q.type===r.type&&q.felt===r.felt})?.focus({preventScroll:true});lsNytt()}
+  catch(e){for(const b of document.querySelectorAll('#trett button'))b.disabled=false;say('Couldn’t save it: '+grunn(e))}}
+document.addEventListener('click',e=>{const s=e.target.closest?.('[data-trtsp]');if(s)return trtSvar(s.dataset.trtsp);const k=e.target.closest?.('[data-trt]');if(k){e.preventDefault();return trtApne(k)}if(trtR&&!e.target.closest?.('#trett'))trtLukk()});
 document.addEventListener('submit',e=>{if(e.target.id==='trett'){e.preventDefault();trtLagre(e.target)}});
 document.addEventListener('keydown',e=>{if(trtR&&e.key==='Escape'){e.preventDefault();e.stopPropagation();trtLukk(true)}},true);

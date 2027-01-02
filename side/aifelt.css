@@ -1,0 +1,4 @@
+/* Feltet for en ny oppgave på AI, Now (aifelt.js) */
+.aifl{margin:0 0 24px}.aiflv{display:flex;gap:8px;min-width:0}.aiflv .bt{height:34px;min-width:0;padding:0 11px;gap:8px;font-weight:400}.aiflv .bt>.el{max-width:200px}.aiflv .aim{flex:none;width:21px;height:21px}.aiflv .aim svg.i{width:13px;height:13px;color:#fff}.aiflv small{color:var(--mid);font-size:inherit}.aiflv svg.i{flex:none;width:16px;height:16px}.aifl .sfr{gap:10px}
+.aifltom .sfe{display:flex;align-items:center;padding:5px 8px 5px 16px}.aifltom textarea{flex:1}.aifltom .sfr{margin:0}.aifltom :is(.aiflv,.sfs),.aifltom .sfv:not(.adv){display:none}
+@media(max-width:700px){.aifl .sfr{flex-wrap:wrap;height:auto}.aifl:not(.aifltom) .aiflv{flex:1 0 100%}.aiflv .bt{flex:0 1 auto}}
