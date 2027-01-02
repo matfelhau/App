@@ -27,7 +27,7 @@ const TGVAR={
   ai:[()=>[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer],v=>{[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer]=v}],
   events:[()=>[evlRull,evlValgt,evlAlt],v=>{[evlRull,evlValgt,evlAlt]=v}],
   clips:[()=>[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok],v=>{[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok]=v}],
-  spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle]=v}],
+  spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV]=v}],
   challenges:[()=>[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg],v=>{[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg]=v}],
   ytelse:[()=>[ytDag,ytAlle],v=>{[ytDag,ytAlle]=v}],
   versjoner:[()=>[vlVis,vlSok,vlAlle],v=>{[vlVis,vlSok,vlAlle]=v}],
