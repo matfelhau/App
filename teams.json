@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:28:45Z",
+ "updated": "2027-01-02T04:29:18Z",
  "teams": [
   {
    "id": "development",
@@ -565,10 +565,15 @@
   {
    "id": "pc-time",
    "name": "PC time",
-   "status": "waiting",
-   "doing": "Seven new AI and Torn features are with Test",
-   "updated": "2027-01-02T04:27:21Z",
+   "status": "working",
+   "doing": "Building five more AI and PC time features",
+   "updated": "2027-01-02T04:29:17Z",
    "log": [
+    [
+     "waiting",
+     "Seven new AI and Torn features are with Test",
+     "2027-01-02T04:27:21Z"
+    ],
     [
      "working",
      "Building seven chosen ideas for the AI page and Torn",
@@ -613,11 +618,6 @@
      "working",
      "Fixing small things on the AI pages and PC time",
      "2027-01-02T00:26:21Z"
-    ],
-    [
-     "working",
-     "Making Codex ask you less often",
-     "2027-01-01T23:22:21Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
