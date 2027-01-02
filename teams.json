@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:09:50Z",
+ "updated": "2027-01-02T14:17:43Z",
  "teams": [
   {
    "id": "development",
@@ -367,9 +367,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Making Game Market and the start of MAYA faster",
-   "updated": "2027-01-02T13:40:33Z",
+   "doing": "Playing a full year of Game Market with random trades to check the numbers",
+   "updated": "2027-01-02T14:17:43Z",
    "log": [
+    [
+     "working",
+     "Making Game Market and the start of MAYA faster",
+     "2027-01-02T13:40:33Z"
+    ],
     [
      "waiting",
      "Cleanup of Arcade, Game Market and Live is done, waiting for the Windows tests",
@@ -414,11 +419,6 @@
      "working",
      "Finishing round two for Cards, Achievements and Arcade",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "working",
-     "Running every Windows test for 0.216.0, and fixing five tests for 0.217.0",
-     "2027-01-02T06:51:40Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
