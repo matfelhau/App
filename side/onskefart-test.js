@@ -15,7 +15,7 @@ const HTML=os.tmpdir()+'/onskefart-'+process.pid+'.html';{const h=fs.readFileSyn
  // Farten, med bare det siden selv gjør
  const tid=js=>p.evaluate(js=>{const a=performance.now();INNE(js);void document.body.offsetHeight;return performance.now()-a},js);
  m=await tid('document.querySelector("[data-do=olnalle]").click()');await vent(400);let s=await mal(p);ok('Show all: alle radene er der, men bare de nær skjermen er fylt',s.rader===N&&s.fylt<80&&!s.tomme,[m,s]);ok('og bare bildene deres er hentet',await p.evaluate(()=>__vb.length)<120,await p.evaluate(()=>__vb.length));
- let k=0;m=await raskt(()=>tid(`document.querySelector('[data-do=olnsort][data-id=${k++%2?'navn':'pris'}]').click()`),v=>v<220);ok('sortering av 1000 er rask',m<220,m);
+ let k=0;m=await raskt(()=>tid(`DO.olnsort('${k++%2?'navn':'pris'}')`),v=>v<220);ok('sortering av 1000 er rask',m<220,m);
  // Rulling: radene og bildene kommer, de som er langt unna, slippes, og siden står der den sto når den tegnes på nytt
  const rull=async y=>{await p.evaluate(y=>{document.getElementById('main').scrollTop=y},y);await vent(700);/* Bildene kan bruke litt lenger på en travel maskin. */for(let i=0;i<40;i++){const s=await mal(p);if(!s.uten&&!s.tomme)break;await vent(100)}};
  await p.e(`DO.olnsort('navn')`);for(const y of[20000,48000,1e7,30000]){await rull(y);s=await mal(p);ok('rullet til '+y+': alt på skjermen er fylt, med bilde',s.synlige>5&&!s.tomme&&!s.uten&&s.fylt<80,s)}
