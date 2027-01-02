@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:51:36Z",
+ "updated": "2027-01-02T07:54:12Z",
  "teams": [
   {
    "id": "development",
@@ -215,11 +215,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing four cleaner designs for good substats",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "The page for round five",
+   "status": "waiting",
+   "doing": "New designs for good substats are ready to choose",
+   "updated": "2027-01-02T07:54:11Z",
    "log": [
+    [
+     "working",
+     "Drawing four cleaner designs for good substats",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "Reading the answers to round 4",
@@ -264,11 +268,6 @@
      "waiting",
      "190 new suggestions are ready for answers",
      "2027-01-02T02:56:12Z"
-    ],
-    [
-     "working",
-     "Reading the answers and drawing new suggestions",
-     "2027-01-02T02:29:21Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
