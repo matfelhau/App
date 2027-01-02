@@ -19,7 +19,13 @@ function pqTimer(x){
 // Det du har klart står først, eldst først, og så er det plass til resten. Et spill med flere hundre får en lenke til siden sin på slutten.
 function pqRuter({x,g,id}){
   const A=prFaatt(g).reverse(),B=prIgjen(g),V=A.slice(-PQTAK),W=B.slice(0,PQTAK-V.length),rest=A.length+B.length-V.length-W.length;
-  return V.map((o,i)=>`<button data-do="pqboks" data-id="${esc(id+'|'+o.id)}" tabindex="${i?-1:0}" aria-label="${esc(o.n)}, ${prNaar(o.t)}" data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}</button>`).join('')+W.map(o=>`<i class="pqtom" data-tip="${esc(o.n)}${o.d?'\n'+esc(o.d):''}"></i>`).join('')+(rest?`<a class="til pqrest" href="${sideAdr(sideFor(x))}">+${nf(rest)}</a>`:'');
+  return V.map((o,i)=>`<button data-do="pqboks" data-id="${esc(id+'|'+o.id)}" tabindex="${i?-1:0}" aria-label="${esc(o.n)}, ${prNaar(o.t)}" data-tip="${esc(o.n)}\n${prNaar(o.t)}">${prIkon(o)}</button>`).join('')+W.map(o=>`<i class="pqtom" data-tip="${esc(o.n)}${o.d?'\n'+esc(o.d):''}"></i>`).join('')+(rest?`<a class="til pqrest" href="${sideAdr(sideFor(x))}">+${nf(rest)}</a>`:'')+(B.length?`<button class="pqap" data-do="pqmangler" data-id="${esc(id)}" aria-expanded="${pqAapne.has(id)}" aria-label="${nf(B.length)} left in ${esc(x.n)}">${nf(B.length)} left${ic('chevron-down')}</button>`:'');
+}
+// Det som mangler i et spill, under raden: navnet og hva du må gjøre. Skjulte står samlet, for Steam sier ikke hva de er. pqAapne er spillene som er åpnet, og om alle vises.
+const pqAapne=new Map,PQMTAK=24;
+function pqMangler({g,id}){
+  const B=prIgjen(g),S=B.filter(o=>o.skjult).length,L=B.filter(o=>!o.skjult),V=pqAapne.get(id)?L:L.slice(0,PQMTAK),rute=(n,d)=>`<div role="listitem"><i>${ic('trophy')}</i><b>${n}</b>${d?`<span class="m">${d}</span>`:''}</div>`;
+  return`<div class="pqmg"><div role="list" aria-label="Left to get">${V.map(o=>rute(esc(o.n),esc(o.d))).join('')}${S&&V.length===L.length?rute(S>1?`${nf(S)} hidden achievements`:'Hidden achievement'):''}</div>${V.length<L.length?`<button class="bt" data-do="pqmalle" data-id="${esc(id)}">Show all ${nf(B.length)}</button>`:''}</div>`;
 }
 function pqVegg({G,L}){
   if(!G.length)return pqTom('No achievements yet',pqVenter());
@@ -28,17 +34,20 @@ function pqVegg({G,L}){
   // Ved en ny tegning er det radene ved skjermen som fylles. De andre holder av plassen til du kommer dit igjen.
   const E=[...document.querySelectorAll('.pqfelt')],H=innerHeight,inne=E.flatMap((e,i)=>{const r=e.getBoundingClientRect();return r.bottom>-400&&r.top<H+400?[i]:[]});
   pqFylt=new Set((inne.length?inne.map(i=>R[i]).filter(Boolean):R.slice(0,4)).map(q=>q.id));
-  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${Math.min(PQTAK+1,q.av)}${pqKol?`;min-height:${pqHoy(Math.min(PQTAK+1,q.av))}px`:''}"`}>${pqFylt.has(id)?pqRuter(q):''}</div></div>`}).join('')}</div></section>`;
+  return`<section>${hdr(`${nf(add(G.map(q=>q.n)))} of ${fl(add(G.map(q=>q.av)),'achievement')}`,`${fl(G.length,'game')}${eldst?`, since ${eldst}`:''}`,sel('pqsort',pqSort,PQSORT,'Order'))}<div class="pqvegg">${R.map(q=>{const id=q.id,full=q.n===q.av,k=s(q);return`<div class="pqrad">${pqBilde(q.x)}<div><b>${tilSpill(sideFor(q.x),esc(q.x.n))}</b><span class="m">${full?`All ${nf(q.av)}`:`${nf(q.n)} of ${nf(q.av)}`}</span>${k?`<span class="m">Newest ${lav(near(-until(k)))}</span>`:''}</div><div class="pqfelt" data-pqid="${esc(id)}" ${pqFylt.has(id)?'data-full':`style="--n:${q.av}${q.n<q.av?';--k:1':''}${pqKol?`;min-height:${pqHoy(q.av,q.n<q.av)}px`:''}"`}>${pqFylt.has(id)?pqRuter(q):''}</div>${pqAapne.has(id)?pqMangler(q):''}</div>`}).join('')}</div></section>`;
 }
 // Rader som ikke er tegnet, holder av plassen sin, så siden ikke hopper.
-const pqHoy=n=>Math.ceil(n/pqKol)*34-4;
+// n er antallet i spillet. Flere enn PQTAK blir en lenke på to ruter, og knappen for det som mangler (k), er tre.
+const pqHoy=(n,k)=>{let p=Math.min(n,PQTAK),rad=Math.ceil(p/pqKol)||1,i=p-(rad-1)*pqKol;for(const b of[n>PQTAK?2:0,k?3:0]){if(i+b>pqKol&&b){rad++;i=0}i+=b}return rad*34-4};
 function pqSynlig(){
-  pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=pqKol=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=pqHoy(+e.style.getPropertyValue('--n'))+'px';
+  pqSer?.disconnect();pqSer=null;const E=[...document.querySelectorAll('.pqfelt:not([data-full])')];if(!E.length)return;const w=E[0].clientWidth,k=pqKol=Math.max(1,Math.floor((w+4)/34));for(const e of E)e.style.minHeight=pqHoy(+e.style.getPropertyValue('--n'),+e.style.getPropertyValue('--k'))+'px';
   pqSer=new IntersectionObserver(L=>{
     const V=L.filter(o=>o.isIntersecting).map(o=>o.target);if(!V.length)return;const B=prSpill(bibliotek());
     for(const e of V){const id=e.dataset.pqid,x=B.get(id);pqSer?.unobserve(e);if(!x||!PR?.[id])continue;pqFylt.add(id);e.innerHTML=pqRuter({x,g:PR[id],id});e.dataset.full='';e.style.minHeight=''}prIkoner();
   },{root:document.body.classList.contains('own')?$('main'):null,rootMargin:'400px 0px'});for(const e of E)pqSer.observe(e);
 }
+// Et trykk på en tom rute gjør det samme som knappen bak dem, som er den tastaturet og skjermleseren bruker.
+document.addEventListener('click',e=>{const r=e.target.closest?.('.pqtom');if(r)PQVDO.pqmangler(r.closest('.pqfelt').dataset.pqid)});
 addEventListener('resize',()=>{if(pqAar&&pqVis==='vegg')pqSynlig()});
 // Én prestasjon: når, hvor langt inn i spillet, økta den kom i, og den før og etter.
 function pqBoks(id){
@@ -53,7 +62,7 @@ function pqBoks(id){
 document.addEventListener('keydown',e=>{
   const v={ArrowLeft:-1,ArrowRight:1}[e.key];if(!v||e.target.closest?.('input,select,textarea'))return;
   if($('dlg').open){const b=$('dlg').querySelector(`.pqbo [data-pqn="${v}"]`);if(b){e.preventDefault();b.click();($('dlg').querySelector(`[data-pqn="${v}"]`)||$('dlg').querySelector('[data-pqn]')).focus()}return}
-  const b=e.target.closest?.('.pqfelt button'),n=v>0?b?.nextElementSibling:b?.previousElementSibling;if(b&&n?.matches('button')){e.preventDefault();b.tabIndex=-1;n.tabIndex=0;n.focus()}
+  const b=e.target.closest?.('.pqfelt button:not(.pqap)'),n=v>0?b?.nextElementSibling:b?.previousElementSibling;if(b&&n?.matches('button')){e.preventDefault();b.tabIndex=-1;n.tabIndex=0;n.focus()}
 });
 /* ---------- Den beste dagen i hvert spill ---------- */
 function pqBeste({L}){
@@ -91,6 +100,9 @@ function pqDuell({G,L}){
   return`<section><div class="pqhode">${rad(a,'pqa',b,'First game')}<div class="pqpo"><strong>${nf(M.poeng[0])}<i>–</i>${nf(M.poeng[1])}</strong><span class="m">${M.under}</span></div>${rad(b,'pqb',a,'Second game')}</div></section><section>${hdr(v==='timer'?'The same number of hours':'Month by month',M.led,`<div class="ctl">${M.aar||''}<div class="ss" role="group" aria-label="Compare by">${[['timer','By hours'],['mnd','By month']].map(([k,t])=>`<button data-do="pqmotv" data-id="${k}" aria-pressed="${v===k}" ${k==='timer'&&!T?`disabled title="${uten?.length?`MAYA has not measured every hour in ${uten.join(' and ')}`:'Some of them have no date'}"`:''}>${t}</button>`).join('')}</div></div>`)}${M.h}</section>`;
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='pqsort')pqSort=t.value;else if(t.id==='pqmaar')pqMotAar=t.value;else return;draw();$(t.id)?.focus({preventScroll:true})});
-const pqNullV=()=>{pqVis='siste';pqMotAar='';pqAlleB=false;pqFylt.clear()};
+const pqNullV=()=>{pqVis='siste';pqMotAar='';pqAlleB=false;pqFylt.clear();pqAapne.clear()};
 const PQVDO={pqfane:k=>{pqVis=PQV.some(x=>x[0]===k)?k:'siste';pqFylt.clear();if(page==='prest')draw();else location.hash='prest'},pqboks:pqBoks,pqokt:a=>{$('dlg').close();location.hash=a},pqalleb:()=>{pqAlleB=true;draw()},pqmotv:k=>{pqMotV=k;draw()},
-  pqdag:id=>{const i=id.lastIndexOf('|'),k=id.slice(i+1);pqSp=id.slice(0,i);pqAar=k.slice(0,4);pqM=k.slice(0,7);pqVis='mnd';draw();$('main').scrollTo(0,0);document.querySelector(`[data-do=pqmnd][data-id="${pqM}"]`)?.focus()}};
+  // Bare raden endres, så resten av veggen står.
+  pqmangler:id=>{const E=[...document.querySelectorAll('.pqfelt')].find(e=>e.dataset.pqid===id),g=PR?.[id];if(!E||!g)return;const ny=!pqAapne.delete(id);if(ny)pqAapne.set(id,false);E.querySelector('.pqap')?.setAttribute('aria-expanded',ny);E.parentNode.querySelector('.pqmg')?.remove();if(ny)E.insertAdjacentHTML('afterend',pqMangler({g,id}))},
+  pqmalle:id=>{const videre=fmNeste(),E=[...document.querySelectorAll('.pqfelt')].find(e=>e.dataset.pqid===id);pqAapne.set(id,true);E.parentNode.querySelector('.pqmg').outerHTML=pqMangler({g:PR[id],id});videre(E.querySelector('.pqap'))},
+  pqdag:id=>{const i=id.lastIndexOf('|'),k=id.slice(i+1);pqSp=id.slice(0,i);pqAar=pqTolv(PQ12).includes(k.slice(0,7))&&pqData().L.some(q=>q.k.slice(0,4)!==iAar())?PQ12:k.slice(0,4);pqAuto='';pqM=k.slice(0,7);pqVis='mnd';draw();$('main').scrollTo(0,0);document.querySelector(`[data-do=pqmnd][data-id="${pqM}"]`)?.focus()}};

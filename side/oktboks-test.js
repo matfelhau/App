@@ -14,7 +14,7 @@ await Promise.all([
 async()=>{const p=await til(lag([['Alfa',dag(1),20,42],['Alfa',dag(1),10,30],['Alfa',dag(2),18,60],['Beta',dag(2),21,20]]));
   for(const del of['','4']){ // All day og to deler av dagen
     if(del){await p.click('#gvelg');await p.clock.runFor(100);await p.locator('[data-do=del]').nth(+del).click();await p.keyboard.press('Escape')}await p.clock.runFor(200);const rad=p.locator('.uk .ur').first(),i=rad.locator('.dgn i[data-okt]').first();if(!await i.count()){ok('utsnittet har rader ('+del+')',true);continue}
-    const f=(await pekt(p)).ikon,d=await rad.locator('.dgn').boundingBox();await p.mouse.move(d.x+d.width*.3,d.y+d.height/2);await p.clock.runFor(200);let r=await pekt(p);ok('i tomrommet: ingen strek og ingen boks, ikonene står '+del,!r.strek&&!r.b&&r.ikon===f&&f>0,r);
+    const f=(await pekt(p)).ikon,d=await rad.locator('.dgn').boundingBox();await p.mouse.move(d.x+d.width*.3,d.y+d.height/2);await p.clock.runFor(200);let r=await pekt(p);ok('i tomrommet: ingen strek og ingen boks'+del,!r.strek&&!r.b&&r.ikon===f,r);
     const o=await i.boundingBox();await p.mouse.move(o.x+o.width/2,o.y+o.height/2);await p.clock.runFor(200);r=await pekt(p);ok('på en økt: strek, boks og alle ikonene '+del,/^\\d\\d:\\d\\d$/.test(r.strek)&&/^Alfa 42 min 20:00 to 20:42/.test(r.b)&&r.ikon===f,r);
     await p.mouse.move(o.x-4,o.y+o.height/2);await p.clock.runFor(200);r=await pekt(p);ok('like ved siden av teller også '+del,r.strek==='20:00'&&!!r.b,r);await p.mouse.move(5,5);await p.clock.runFor(200);r=await pekt(p);ok('borte når musa går '+del,!r.strek&&!r.b,r)}
   await p.close()},

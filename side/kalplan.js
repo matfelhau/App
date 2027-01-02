@@ -80,9 +80,10 @@ document.addEventListener('keydown',e=>{
 
 /* Dra et spill fra raden til en dag, eller fra en dag til en annen. */
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-kpl]');if(!k)return;kalTatt=k.dataset.kpl;kalFlytt=k.dataset.fra||'';drar='plan';e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');k.classList.add('drar')});
-const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id]');
-document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&b.dataset.id>=key(Date.now());for(const o of document.querySelectorAll('.kru .kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
-document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(b.dataset.id,n,f)});
+const kalDagen=b=>b.dataset.id||b.dataset.kuxd;
+const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id],.kuxd');
+document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&kalDagen(b)>=key(Date.now());for(const o of document.querySelectorAll('.kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
+document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(kalDagen(b),n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
 const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
 const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';kalGli();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},

@@ -121,7 +121,7 @@ function krigKart(c,r,d,F,lite=false){
     const a=e.offsetX,b=e.offsetY,l=(a-z.x)/z.k,m=(b-z.y)/z.k;
     const i=p.findIndex(([x,y])=>{const dx=Math.abs(x-l)/sx,dy=Math.abs(y-m)/sy;return dx<=.8661&&dy+dx/Math.sqrt(3)<=1});
     tip.hidden=true;if(i<0||!r.navn[E[i]])return;
-    tip.innerHTML=krigTips(E[i]);tip.hidden=false;
+    tip.innerHTML=krigTips(E[i],i);tip.hidden=false;
     tip.style.left=Math.max(126,Math.min(w-126,a+(a<w/2?142:-142)))+'px';tip.style.top=Math.max(6,Math.min(h-tip.offsetHeight-6,b-55))+'px';
   };
 }

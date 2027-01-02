@@ -1,0 +1,32 @@
+// Sessions, Weeks: linjen begynner når dagen din begynner, og økta har ikonet og starten. Alt er oppdiktet. Kjør etter build.py: node side/oktakse-test.js
+// Verktøyene er de samme som i enokt-test.js, og oppsettet som i oktsider-test.js.
+const fs=require('fs'),felles=fs.readFileSync(__dirname+'/enokt-test.js','utf8'),i=felles.indexOf('\nawait Promise.all(['),j=felles.lastIndexOf('].map(f=>f().catch(');
+const for_=String.raw`
+const inne=(p,f,a)=>p.evaluate(([f,a])=>INNE('('+f+')')(a),[f.toString(),a]);
+const E=(n,a,m,o={})=>({n,s:+new Date(a),e:+new Date(a)+m*6e4,m,...o}),D0=(n,o)=>({a:o,h:Array(24).fill(0),ai:[]});
+const nå_=(L,nu,o={})=>({...lag(L,o),__nu:nu}),visn=async(p,k)=>{await inne(p,k=>{DO.oktvis2(k)},k);await vent(p)};
+`;
+const deler=String.raw`
+async()=>{ // Felles start, og uka som får hele døgnet
+  const nu='2027-01-10T23:00:00+01:00',L=[E('Alfa','2027-01-09T13:10+01:00',20),E('Beta','2027-01-08T18:30+01:00',180),E('Alfa','2027-01-02T20:00+01:00',60),E('Alfa','2027-01-01T01:00+01:00',45),E('Gamma','2026-10-01T07:00+02:00',60)],p=await apne(nå_(L,nu),'okter');await vent(p);
+  const H=()=>p.$$eval('.uk',E=>E.map(e=>e.querySelector('.akl')?.dataset.h)),lab=n=>p.locator('.uk >> nth='+n).locator('.akl s').allTextContents().then(a=>a.join()),sted=(q)=>inne(p,q=>{const e=document.querySelector(q),r=e.getBoundingClientRect(),d=e.closest('.dgn').getBoundingClientRect();return[(r.left-d.left)/d.width*100,r.width/d.width*100].map(x=>+x.toFixed(1))},q);
+  ok('13:10 gir start kl. 12, og uka med en økt om natten viser hele døgnet',(await H()).join()==='12,0',await H());ok('klokka over',await lab(0)==='12,15,18,21,24'&&await lab(1)==='00,06,12,18,24',[await lab(0),await lab(1)]);
+  const q='.dgn>i[data-n=Beta]';let r=await sted(q);ok('økta står på klokka',Math.abs(r[0]-54.2)<.3&&Math.abs(r[1]-25)<.3,r);ok('ikon og start i den brede',await inne(p,()=>{const e=document.querySelector('.dgn>i[data-n=Beta] .okin');return e.querySelector('.app').getClientRects().length+e.querySelector('span').textContent})==='118:30');
+  ok('bare fargen i den smale',await inne(p,()=>{const e=[...document.querySelectorAll('.dgn>i')].find(e=>e.clientWidth<30);return!!e&&!e.querySelector('.okin').getClientRects().length}));
+  // Streken under musa og draget bruker samme omregning
+  const b=await p.locator(q).boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.clock.runFor(100);ok('streken sier klokka der musa er',/^(19:5|20:0)/.test(await p.t('.ukst')),await p.t('.ukst'));
+  const dra=async(n,a,b)=>{const k=await p.locator('.akl >> nth='+n).boundingBox();await p.mouse.move(k.x+k.width*a,k.y+8);await p.mouse.down();await p.mouse.move(k.x+k.width*(a+b)/2,k.y+8);const t=await p.t('.akv');await p.mouse.move(k.x+k.width*b,k.y+8);await p.mouse.up();await vent(p);return[t,await inne(p,()=>delV)]};
+  r=await dra(0,.25,.75);ok('dra fra 15 til 21',r[1]==='900-1260',r);ok('linjen står stille når et tidsrom er valgt',(await H())[0]==='12',await H());await inne(p,()=>{delV='';draw()});r=await dra(1,.25,.5);ok('dra i uka med hele døgnet',r[1]==='6',r);await inne(p,()=>{delV='';draw()});
+  await inne(p,()=>{valgteS=['Gamma'];draw()});await inne(p,()=>{valgteS=['Alfa'];draw()});ok('et valgt spill flytter ikke starten',(await H()).join()==='12,0',await H());
+  for(const w of[1000,760,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(150);ok('plass på '+w,await inne(p,()=>document.querySelector('#main').scrollWidth<=document.querySelector('#main').clientWidth&&[...document.querySelectorAll('.okin')].every(e=>!e.getClientRects().length||e.scrollWidth<=e.parentElement.clientWidth+1)))}await p.context().close()},
+async()=>{ // Over midnatt fra søndag til mandag, og natten klokka stilles
+  const p=await apne(nå_([E('Alfa','2027-01-08T15:00+01:00',60),E('Alfa','2027-01-10T23:00+01:00',120),E('Alfa','2027-01-12T15:00+01:00',60)],'2027-01-12T21:00:00+01:00'),'okter');await vent(p);const H=await p.$$eval('.uk .akl',E=>E.map(e=>e.dataset.h)),R=await p.$$eval('.ur[data-k="2027-01-11"] .dgn>i,.ur[data-k="2027-01-10"] .dgn>i',E=>E.map(e=>[e.closest('.ur').dataset.k,parseFloat(e.style.left),parseFloat(e.style.width),e.textContent]));
+  ok('resten av økta står i uka etter, som viser hele døgnet',H.join()==='0,15'&&R.length===2,[H,R]);const m=R.find(r=>r[0].endsWith('11')),s=R.find(r=>r[0].endsWith('10'));ok('første time mandag, uten et klokkeslett som ikke er der',m&&m[1]===0&&Math.abs(m[2]-100/24)<.1&&!/23:00/.test(m[3]),m);ok('siste time søndag',s&&Math.abs(s[1]-800/9)<.1&&Math.abs(s[1]+s[2]-100)<.01,s);await p.context().close();
+  for(const[k,z,a,b]of[['2026-03-29','+02:00','2026-03-29T01:30+01:00',60],['2026-10-25','+01:00','2026-10-25T01:30+02:00',120]]){const q=await apne(nå_([E('Alfa',a,b),E('Beta',k+'T18:00'+z,180)],k+'T23:30:00'+z),'okter');await vent(q);const r=await q.$$eval('.dgn>i',E=>Object.fromEntries(E.map(e=>[e.dataset.n,[parseFloat(e.style.left),parseFloat(e.style.width)]])));ok(k+': hele døgnet, og kvelden står på 18 til 21',await q.getAttribute('.akl','data-h')==='0'&&Math.abs(r.Beta[0]-75)<.1&&Math.abs(r.Beta[1]-12.5)<.1&&Math.abs(r.Alfa[0]-6.25)<.1&&r.Alfa[1]>4,r);await q.context().close()}
+  const n=await apne(nå_([E('Alfa','2027-01-08T02:00+01:00',60)],'2027-01-08T21:00:00+01:00'),'okter');await vent(n);ok('bare en natt: hele døgnet',await n.getAttribute('.akl','data-h')==='0');await n.context().close()},
+async()=>{ // Hvit tekst på alle fargene et spill kan ha
+  const p=await apne(nå_([E('Alfa','2027-01-08T15:00+01:00',60)],'2027-01-08T21:00:00+01:00'),'okter');await vent(p);const r=await inne(p,()=>{const hvit=getComputedStyle(document.querySelector('.okin')).color,F=[...SPFARGE,...Object.values(SFARGER).map(x=>x[0])];return[hvit,F.length,F.filter(h=>!dklMork('rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join()+')'))]});ok('teksten er hvit og kan leses på alle',r[0]==='rgb(255, 255, 255)'&&r[1]>=14&&!r[2].length,r);await p.context().close()},
+`;
+// Sidens egne funksjoner, så tallene kan leses rett fra dem.
+const inn=k=>k.replace("felles.slice(0,i)","felles.slice(0,i).replace('body:SIDEN','body:(j=>SIDEN.slice(0,j)+\";globalThis.INNE=s=>eval(s);\"+SIDEN.slice(j))(SIDEN.lastIndexOf(\"</script>\"))')");
+new Function('require','__dirname','process',inn(felles.slice(0,i))+for_.replaceAll('`','\\`')+'\nawait Promise.all(['+deler+felles.slice(j))(require,__dirname,process);
