@@ -1,9 +1,10 @@
 // Månedskort samme dag som en lesing fra et opptak. Bare oppdiktede kjøp. Kjør med node side/kort319-test.js.
 process.env.TZ='Europe/Oslo';
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),i=les('innst'),kode=les('penger')+i.slice(i.indexOf('function tilFør('),i.indexOf('// Sletting beholder tomme'));
-const lag=new Function('Date','document',"const addEventListener=()=>{},iAar=()=>new Date().toLocaleDateString('sv-SE').slice(0,4),p2=n=>String(n).padStart(2,'0');"+kode+`
+const lag=new Function('Date','document','addEventListener',kode+`
   const store={},loaded=true,demo=false,venterPåFil=()=>false,save=()=>{},say=()=>{},draw=()=>{},$=()=>({close(){}}),
     has=Object.hasOwn,glBort=()=>{},erObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),uid=()=>'manuell'+ ++nr;
+  const p2=n=>String(n).padStart(2,'0'),mndFlytt=(m,d)=>{const[y,n]=m.split('-');return key(new Date(+y,n-1+d,1)).slice(0,7)},iAar=()=>key(Date.now()).slice(0,4);
   const key=t=>new Date(t).toLocaleDateString('sv-SE'),from=d=>new Date(d+'T00:00:00'),pluss=(d,n)=>{const x=from(d);x.setDate(x.getDate()+n);return key(x)};
   // Ett spill med ett navn, og en dag som begynner kl. 05. Navnene og dagene har egne prøver i gachagjennomgang-test.
   const gsNavn=n=>n,gsSamme=(a,b)=>a===b,gqValg=()=>({nt:240}),gqStart=(nt,t)=>key(t-5*36e5);
@@ -19,7 +20,7 @@ const lag=new Function('Date','document',"const addEventListener=()=>{},iAar=()=
 `);
 function ny(d){
   let t=+new Date(d+'T12:00:00');
-  return {...lag(class extends Date {static now(){return t}},{addEventListener(){}}),senere:()=>t+=36e5}
+  return {...lag(class extends Date {static now(){return t}},{addEventListener(){}},()=>{}),senere:()=>t+=36e5}
 }
 for(const d of ['2026-12-29','2026-12-31','2027-03-28','2027-10-31']){
   const x=ny(d);x.les(60);x.svar(true);x.senere();x.legg();x.last();x.senere();x.les(90);

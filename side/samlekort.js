@@ -73,7 +73,7 @@ function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','i
 const KORT=new Map;let skrift=false,valgt='';
 const kortSpor=x=>{const[i]=motiv(x.n);return[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),skjultSpill(x.n),x.nr||'',x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join()};
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,spor=kortSpor(x),s=spor+skrift;const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp())){const e=kortLag(x,stor?966:480,fx);e.kxl={id,s:spor};KORT.set(id,{s,e})};return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settOnsker();settEvents();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
+const settInn=()=>{settBilder();htKlar();settArtister();settAlbum();settGratis();settOnsker();settEvents();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
 // Et lite kort tegnes først når det er på vei inn i bildet, og slippes når det er langt unna. Et ferdig kort er over 1 MB, så med noen hundre spill ble det mye minne.
 const KORTNAER=1500;let kortSer=null,kortRot;
 // Klassen kx settes før kortet er på siden. Stilen til hele siden regnes på nytt når den endres, så det må ikke skje mens du ruller.

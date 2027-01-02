@@ -1,0 +1,4 @@
+/* Chatten fast til høyre (side/chatfast.js) */
+.medchat #main#main{margin-right:436px;border-radius:var(--d-hjorne) 0 0 var(--d-hjorne)}
+#aich.chfast{border:1px solid var(--edge);border-left:0;box-shadow:none}#aich.chfast>header{padding:16px}#aich.chfast>header>.bt:not(.ikon){display:none}#aich.chfast .acr{padding:20px}#aich.chfast>footer{padding-inline:16px}
+#aich .chfk[aria-pressed=true]{background:var(--fill)}

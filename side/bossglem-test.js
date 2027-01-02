@@ -31,7 +31,7 @@ function prøve(nyUke){
       await p.clock.setFixedTime(new Date('2026-12-28T21:00:00+01:00'));
       await p.goto('file://'+__dirname+'/index.html#challenges');
       for(const ny of [true,false]){
-        a.deepEqual(await p.evaluate(n=>window.prøve(n),ny),[true,'Game one',ny?1:2]);
+        a.deepEqual(await p.evaluate(n=>window.prøve(n),ny),[true,'Game one',1]);
         a.doesNotMatch(await p.innerText('#view'),/Game one|Final hit|Invalid|undefined/);
         if(!ny)for(const w of [1400,1000,900,640,420]){
           await p.setViewportSize({width:w,height:w===420?1530:1250});

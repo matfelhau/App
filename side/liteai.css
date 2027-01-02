@@ -1,0 +1,4 @@
+/* Spørsmålet øverst i det lille vinduet (liteai.js). Resten av vinduet ligger i core.js (LITE_CSS). */
+#lh .ltai>header{justify-content:space-between;padding:6px 10px 4px}.ltaib{display:flex;align-items:flex-start;gap:12px;padding:6px 10px 10px}.ltaib>div{flex:1;min-width:0;display:grid;gap:2px}.ltaib>div>b{font-weight:500;font-size:14px;line-height:19px}
+#lh .ltaib .m{white-space:normal;overflow-wrap:anywhere;line-height:18px}#lh .ltaib p{margin:0;padding:8px 0 0;font-size:14px;line-height:20px;overflow-wrap:anywhere}#lh .ltaib .bansk,#lh .ltaib .bansf{margin-top:8px}
+.ltaik{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:32px;padding-top:10px}.ltaik>span{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:32px;font-size:14px;overflow-wrap:anywhere}.ltaik>span svg.i{width:16px;height:16px;flex:none}.ltaik .bt{max-width:100%;white-space:normal;height:auto;min-height:32px;text-align:left}

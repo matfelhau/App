@@ -14,6 +14,19 @@ const a=require('node:assert/strict'),L=require('node:fs').readFileSync(__dirnam
 })().catch(e=>{console.error(e);process.exitCode=1});
 }
 {
+// Ikonet til et spill som var på vei da alt ble slettet: navnet på spillet skal ikke tilbake i lageret på PC-en.
+const a=require('node:assert/strict'),kode=require('node:fs').readFileSync(__dirname+'/ikonlager.js','utf8');
+(async()=>{
+  for(const slett of [false,true])for(const svar of ['','data:image/png;base64,AAAA']){
+    const L={},tid=[],lager={getItem:k=>L[k]??null,setItem:(k,v)=>L[k]=v},ICO=new Map;let slipp;
+    const A=new Function('ICO','localStorage','setTimeout','clearTimeout','Image','playing','bilIkoner','medBuf','soft',kode+'\nreturn{ikKilde,ikTom}')(ICO,lager,f=>tid.push(f),()=>{},class{async decode(){}},()=>false,()=>{},()=>{},()=>{});
+    A.ikKilde('startikon:GammeltSpill',()=>new Promise(r=>slipp=()=>r(svar)));if(slett)A.ikTom();slipp();await new Promise(r=>setTimeout(r,5));for(const f of tid.splice(0))f();
+    a.equal(JSON.stringify(L).includes('GammeltSpill'),!slett,'ikonet, slettet '+slett+' svar '+svar);a.equal(ICO.get('startikon:GammeltSpill'),svar,'ikonet vises fortsatt i vinduet')
+  }
+  console.log('OK: ikonet kommer ikke tilbake i lageret etter sletting')
+})().catch(e=>{console.error(e);process.exitCode=1});
+}
+{
 // Gamle svar skal ikke endre filen som er hentet inn mens forespørselen ventet.
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8');
 const fn=(n,f)=>{const s=les(n),i=s.indexOf('async function '+f+'(');return s.slice(i,s.indexOf('\n}',i)+2)};
@@ -23,7 +36,7 @@ const lag=new Function('bytt',`
  const spill={s:'123',n:'Spill',d:'2030'},own=true,loaded=true,demo=false,DOGN=1,DATO=/^20/,mcPaa=true,MC={},AGN={c:1},agSt={},agH={};
  const desk={fs:{readFile:async k=>{if(bytt)store=ny();return JSON.stringify(k==='aigrense:'?{c:{st:'ut'}}:k.startsWith('steamvare:')?{gb:4}:k==='grokfunn:'?{F:[{slag:'event',i:'e-1'}]}:[spill])}}};
  const tom=()=>{},save=tom,soft=tom,sistGjem=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
- const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[];
+ const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[],GNAT=0;const kgvHent=tom;
  ${/^async function gnInn.*$/m.exec(les('groknytt'))[0]}
  ${/^function gnForste.*$/m.exec(les('groknytt'))[0]}
  ${/^const alderNaa=.*$/m.exec(les('feil'))[0]}

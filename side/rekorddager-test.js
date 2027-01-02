@@ -5,7 +5,7 @@ const s=les('overtall'),start=les('start');
 let tid=+new Date('2026-12-31T23:59:59');
 class Klokke extends Date{constructor(...p){super(...(p.length?p:[tid]))}static now(){return tid}}
 const prøve=new Function('Date',`
-let store,bibBuf=null,pcPaa=false;const p2=x=>String(x).padStart(2,'0'),HIDE='Skjult',pcMed=()=>true,catOf=n=>store.apps[n]?.c||'Annet';
+let store,ntPaa=0,bibBuf=null,pcPaa=false;const p2=x=>String(x).padStart(2,'0'),HIDE='Skjult',pcMed=()=>true,catOf=n=>store.apps[n]?.c||'Annet';
 ${start.slice(start.indexOf('const dayAt='),start.indexOf('const PER='))}
 ${rad('regning','const med=')}
 ${rad('regning','const mins=')}
@@ -33,7 +33,7 @@ for(const år of [1,3,5]){
  for(const t of ['2027-01-01T00:00:01','2026-03-29T01:59:59+01:00','2026-03-29T03:00:01+02:00','2026-10-25T02:59:59+02:00','2026-10-25T02:00:01+01:00','2026-12-31T23:59:59']){tid=+new Date(t);lik(før)}
 }
 // Dagene på rad, og linjen under datoen: «Play tomorrow too» står dagen før et rundt tall, aldri på dagen selv. En dag på pause bryter ikke rekken og teller ikke.
-{const linje=(før,idag,pause=[])=>{const M=[idag,...Array.from({length:40},(_,i)=>i<før&&!pause.includes(i+1)?60:0)];return new Function('M','pause',`const mins=k=>M[k]||0,age=()=>40,pausedag=k=>pause.includes(k),iDag=()=>Math.floor(M[0]),like=()=>[],ukedag=()=>'Thursday',dur=m=>m+' min';${rad('regning','const streak=')}
+{const linje=(før,idag,pause=[])=>{const M=[idag,...Array.from({length:40},(_,i)=>i<før&&!pause.includes(i+1)?60:0)];return new Function('M','pause',`const mins=k=>M[k]||0,age=()=>40,ntPaa=0,pausedag=k=>pause.includes(k),iDag=()=>Math.floor(M[0]),like=()=>[],ukedag=()=>'Thursday',dur=m=>m+' min';${rad('regning','const streak=')}
 ${rad('dagen','function dagLinje')};return dagLinje()+'|'+streak()[0]`)(M,pause)};
 for(const[v,f]of[[linje(8,20),'Play tomorrow too, and it is 10 days in a row|9'],[linje(9,20),'20 min played so far|10'],[linje(7,20),'20 min played so far|8'],[linje(9,0),'No games played yet today|9'],[linje(9,20,[4]),'Play tomorrow too, and it is 10 days in a row|9'],[linje(18,20),'Play tomorrow too, and it is 20 days in a row|19']])a.equal(v,f)}
 console.log(ant,'like resultater for alle tre rekorder');

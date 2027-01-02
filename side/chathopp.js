@@ -14,7 +14,7 @@ const CHPDO={chpvis:()=>{
 // APK er {w: prosjektet, e: raden i menyen}. Det kommer etter et kort øyeblikk, og blir stående mens musa er på raden eller kortet.
 let APK=null,apkVent=0,apkBort=0;const APKMAKS=4;
 function apkRader(w){
-  const L=(AINAA?.L||[]).filter(r=>aiW2(r.id)===w&&!r.fast&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)),K=r=>rsAlle(r)||aiKol(r)==='vent'?0:aiKol(r)==='jobb'?1:2;return L.sort((a,b)=>K(a)-K(b)||(b.svart||b.e)-(a.svart||a.e)).map(r=>[r,K(r)]);
+  const L=(AINAA?.L||[]).filter(r=>aiW2(r.id)===w&&!r.fast&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)&&!ovsEr(r.id)),K=r=>rsAlle(r)||aiKol(r)==='vent'?0:aiKol(r)==='jobb'?1:2;return L.sort((a,b)=>K(a)-K(b)||(b.svart||b.e)-(a.svart||a.e)).map(r=>[r,K(r)]);
 }
 function apkHtml(w){
   let blaa=false;const L=apkRader(w);return L.slice(0,APKMAKS).map(([r,k])=>{const c=k?null:rsKort(r),u=k===1?`${aySpinn}<span class="el">${aiGjorNaa(r.naa)}</span>`:k?`<span class="el">${aiKol(r)==='tur'&&r.svart?`Answered ${lav0(aiNaarT(r.svart))}`:aiStatT(r,aiKol(r))}</span>`:`<span class="el">${c.html||rsVent(r)?c.q:esc(c.q)}</span>`,kn=k?'':`<em class="${blaa?'':'bk'}">Answer</em>`;if(!k)blaa=true;

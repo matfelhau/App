@@ -4,7 +4,7 @@ const ny=()=>({sess:[],lytt:[['Eksempel','A',180,''],['Kveld','B',180,'','TIDAL'
 const I=les('innst'),start=+new Date(k+'T00:00:00');
 for(const N of [['Spotify'],['TIDAL'],['Spotify','TIDAL']]){
 const før=ny(),store=structuredClone(før),h={store,sjNokkel:String,likt:String,moTom(){},key:()=>k,day:()=>store.days[k],from:()=>start,MUS:null,HIDE:'Ikke mål',catOf:()=>'',pauset:false};
-const f=new Function(...Object.keys(h),'let dirty=false;const likN=String,endrUtenMus=()=>{},endrMu=()=>{},endrLegg=()=>{},setInterval=()=>0;'+les('lagrelite')+les('lagrealt')+les('lytt')+I.slice(I.indexOf('function tilMed('),I.indexOf('const heleEl='))+';return {lySett,lyDag,slett:N=>{laSlett(store,N);musSlett(store,N)},medNytt,les:s=>{store=s;return lyDag("2026-12-26")}}')(...Object.values(h));
+const f=new Function(...Object.keys(h),'let dirty=false;const likN=String,setInterval=()=>0,endrUtenMus=()=>{};'+les('lagrelite')+les('lagrealt')+les('lytt')+I.slice(I.indexOf('function tilMed('),I.indexOf('const heleEl='))+';return {lySett,lyDag,slett:N=>{laSlett(store,N);musSlett(store,N)},medNytt,les:s=>{store=s;return lyDag("2026-12-26")}}')(...Object.values(h));
 f.slett(N);const etter=structuredClone(store);
 for(const p of [0,15,30,35])f.lySett({t:'Ny',a:'C',l:180,ap:'Spotify',p},start+(600+p)*1000);
 const d=f.medNytt(før,etter,store);

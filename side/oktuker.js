@@ -2,10 +2,17 @@
 // ukeVis er '' (dagene) eller 'spill', og ukedagV ukedagen som vises alene, fra 0 (mandag) til 6. dagN er hvor mange av dem.
 let ukeVis='',ukedagV=null,dagN=12;
 const ukevVelger=()=>`<div class="ss" role="group" aria-label="Show the weeks by">${[['','Days'],['spill','Games']].map(([k,t])=>`<button data-do="ukevis" data-id="${k}" aria-pressed="${ukeVis===k}">${t}</button>`).join('')}</div>`;
-// Øktene i uka på én linje, fra mandag til søndag.
-const ukeStripe=(u,S)=>`<i class="ust">${dklStykker(S,u,7).map(s=>`<u style="left:${((s.i+s.a/24)/7*100).toFixed(2)}%;width:${((s.e-s.a)/168*100).toFixed(2)}%;background:${spillfarge(s.x.n)}"></u>`).join('')}</i>`;
-// Økta bak en strek. Den finnes igjen på plassen i rekka når du peker, så hundre uker med streker ikke trenger hvert sitt navn.
-const ukeStrekOkt=e=>{const u=e.closest('[data-id]').dataset.id;return dklStykker(gameSess().filter(x=>mandag(x.s)===u&&(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse(),u,7)[[...e.parentElement.children].indexOf(e)]?.x};
+// En lukket uke: hver dag med spillet du spilte mest og tiden. Øktene hører til dagen de begynte, som i den åpne uka. Fargen er sterkere på dager med mye.
+const ukeDagKort=m=>dur(m).replace(/ min$/,m>=60?'':' min'),ukeDagSp=S=>{const M=new Map;for(const x of S)M.set(x.n,(M.get(x.n)||0)+delMin(x));return M};
+function ukeLukket(u,S){
+  const D=Array.from({length:7},()=>[]),nå=key(Date.now());for(const x of S)D[dklNr(u,tidDato(x.s))]?.push(x);
+  return`<i class="ukdg">${D.map((Q,i)=>{const M=ukeDagSp(Q);let n='',t=0,s=0;for(const[g,m]of M){s+=m;if(m>t){t=m;n=g}}return s<.5?`<span><span><small>${WD[i]}</small>${pluss(u,i)>nå?'':'–'}</span></span>`:`<span data-ukd="${i}" style="--s:${Math.min(30,8+s/10).toFixed(0)}%">${ico(n)}<span><small>${WD[i]}</small>${ukeDagKort(s)}</span></span>`}).join('')}</i>`;
+}
+// Alle spillene den dagen, i boksen du får når du peker. Den lages først da, så hundre uker ikke trenger hver sin.
+function ukeDagTitt(e){
+  const u=e.closest('[data-id]').dataset.id,k=pluss(u,+e.dataset.ukd),Q=gameSess().filter(x=>tidDato(x.s)===k&&(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)),R=rank(ukeDagSp(Q)).filter(x=>x[1]>=.5);if(!R.length)return'';const s=delSum(Q);
+  return boksTopp(ico(R[0][0]),fmt(from(k),{weekday:'long',day:'numeric',month:'long',...medAar(from(k))}),dur(s),fl(Q.length,'session'))+boksMerker(R.slice(0,6).map(([n,m])=>`${esc(vis(n))} ${dur(m)}`).concat(R.length>6?[`+${R.length-6}`]:[]));
+}
 /* ---------- Per spill ---------- */
 function ukeSpillene(u,S){
   const D=perDag(S),P=perSpill(S),nå=key(Date.now()),K=[0,1,2,3,4,5,6].map(i=>pluss(u,i)),M=new Map(P.map(([n])=>[n,K.map(k=>delSum((D.get(k)||[]).filter(x=>x.n===n)))])),top=Math.max(1,...[...M.values()].flat());if(!P.length)return'<p class="m ugt">No games this week.</p>';

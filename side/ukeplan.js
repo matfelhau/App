@@ -7,11 +7,20 @@ function renskSpilltid(s){
   if(upObj(s.spilltid))for(const k in s.spilltid)if(has(P,k)&&upObj(s.spilltid[k])){const T=Object.fromEntries(Object.entries(s.spilltid[k]).filter(([,m])=>Number.isInteger(m)&&m>=30&&m<=UPMAKS).slice(0,20));if(Object.keys(T).length)ut[k]=T}
   if(Object.keys(ut).length)s.spilltid=ut;else delete s.spilltid;
 }
+function renskSpillkl(s){
+  if(s.spillkl===undefined)return;const P=s.spilldag||{},ut={};
+  if(upObj(s.spillkl))for(const k in s.spillkl)if(has(P,k)&&upObj(s.spillkl[k])){const T=Object.fromEntries(Object.entries(s.spillkl[k]).filter(([,m])=>Number.isInteger(m)&&m>=0&&m<1440).slice(0,20));if(Object.keys(T).length)ut[k]=T}
+  if(Object.keys(ut).length)s.spillkl=ut;else delete s.spillkl;
+}
 const planTid=(k,n)=>{const T=store.spilltid?.[k];if(!T)return 0;const N=navnene(medNavn(n)),q=Object.keys(T).find(q=>N.includes(q));return q?T[q]:0};
 function planSettTid(k,n,m){const gml=store.spilltid,x=medNavn(n),N=navnene(x),T=Object.fromEntries(Object.entries(gml?.[k]||{}).filter(([q])=>!N.includes(q)));if(m)T[likt(navnEkte(x.m||x.n))]=m;const A={...gml,[k]:T};if(!Object.keys(T).length)delete A[k];store.spilltid=Object.keys(A).length?A:undefined;return tilFør({spilltid:gml})}
 // Flyttes et spill til en annen dag, følger tida med. Brukes av planPutt i kalplan.js.
 // En tid som lå igjen på dagen fra før, blir ikke med på en ny plan.
-function planTidFlytt(k,n,fra,ny){const gml=store.spilltid,m=fra?planTid(fra,n):0;if(m)planSettTid(fra,n,0);if(m||ny)planSettTid(k,n,m);return tilFør({spilltid:gml})}
+function planTidFlytt(k,n,fra,ny){const gml=store.spilltid,m=fra?planTid(fra,n):0;if(m)planSettTid(fra,n,0);if(m||ny)planSettTid(k,n,m);const u=planKlFlytt(k,n,fra,ny);return tilFør({spilltid:gml},u)}
+// store.spillkl={dag: {spill: minutter etter midnatt}}, når du har skrevet et klokkeslett i søket. Følger med når spillet flyttes.
+const planKl=(k,n)=>{const T=store.spillkl?.[k];if(!T)return null;const N=navnene(medNavn(n)),q=Object.keys(T).find(q=>N.includes(q));return q?T[q]:null};
+function planSettKl(k,n,m){const gml=store.spillkl,x=medNavn(n),N=navnene(x),T=Object.fromEntries(Object.entries(gml?.[k]||{}).filter(([q])=>!N.includes(q)));if(m!==null)T[likt(navnEkte(x.m||x.n))]=m;const A={...gml,[k]:T};if(!Object.keys(T).length)delete A[k];store.spillkl=Object.keys(A).length?A:undefined;return()=>{store.spillkl=gml}}
+function planKlFlytt(k,n,fra,ny){const gml=store.spillkl,m=fra?planKl(fra,n):null;if(m!==null)planSettKl(fra,n,null);if(m!==null||ny&&planKl(k,n)!==null)planSettKl(k,n,m);return()=>{store.spillkl=gml}}
 // En vanlig økt av spillet, rundet til en halvtime.
 function upVanlig(x){const A=gameSess().filter(s=>s.n===x.m&&s.m>=10).slice(-20).map(s=>s.m).sort((a,b)=>a-b);return A.length>=3?Math.max(30,Math.min(UPMAKS,Math.round(A[A.length>>1]/30)*30)):0}
 const upDager=u=>Array.from({length:7},(_,i)=>pluss(u,i)),upHar=u=>{const s=kalSkjult();return upDager(u).some(k=>planSynlig(k,s).length)};
