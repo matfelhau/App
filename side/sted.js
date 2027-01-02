@@ -19,7 +19,7 @@ const TGVAR={
   snart:[()=>[slippAlle,alleGratis,gratisApen],v=>{[slippAlle,alleGratis,gratisApen]=v}],
   stats:[()=>[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke],v=>{[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke]=v}],
   prest:[()=>[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer],v=>{[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer]=v}],
-  to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM]=v}],
+  to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm]=v}],
   graf:[()=>[eg,gfPer,gfValgt,gfT,gfMer],v=>{[eg,gfPer,gfValgt,gfT,gfMer]=v}],
   utenom:[()=>[utPer,utNavn,utAlle],v=>{[utPer,utNavn,utAlle]=v}],
   'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
