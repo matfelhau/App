@@ -20,8 +20,12 @@ async function cblLegg(k,filer){
 // Er det tekst på utklippstavlen også, for eksempel fra et regneark, er det teksten du vil ha.
 document.addEventListener('paste',e=>{const k=['nyf','acf'].includes(e.target.id)&&cblNokkel(e.target.id),D=e.clipboardData;if(!k||!D||D.getData('text/plain'))return;const F=[...D.items].filter(x=>x.kind==='file'&&/^image\//.test(x.type)).map(x=>x.getAsFile()).filter(Boolean);if(!F.length)return;e.preventDefault();cblLegg(k,F)});
 // Sendt: bildene huskes til vi vet at meldingen kom fram. Kommer den tilbake i feltet, gjør bildene det også.
-function cblTatt(k,id,t){const L=cblL(k);CBL.delete(k);if(L.length){cblSendt.set(id+'\n'+t,L);if(cblSendt.size>20)cblSendt.delete(cblSendt.keys().next().value)}}
-function cblTilbake(id,t,k=id){const n=id+'\n'+t,L=cblSendt.get(n);if(!L)return;cblSendt.delete(n);CBL.set(k,[...L,...cblL(k)].slice(0,CBLMAKS))}
+const cblHusk=(L,id,t)=>{if(L.length){cblSendt.set(id+'\n'+t,L);if(cblSendt.size>20)cblSendt.delete(cblSendt.keys().next().value)}};
+function cblTatt(k,id,t){cblHusk(cblL(k),id,t);CBL.delete(k)}
+// Filen kan være ryddet bort siden sist. Bildet ligger fortsatt her, så det lagres på nytt, og Send venter til det er gjort. Svaret er id-ene, eller null når det ikke gikk.
+async function cblNyFil(L){const ut=[];for(const b of L){let id='';try{id=await desk.fs.writeFile('aibilde:',b.url)}catch{}if(!/^[0-9a-f]{24}$/.test(id))return null;ut.push(id)}return ut}
+function cblIgjen(k){const L=cblL(k).map(b=>({...b,id:''}));if(!L.length)return;CBL.set(k,L);cblNyFil(L).then(I=>{if(cblL(k).some(b=>L.includes(b))){if(I)L.forEach((b,i)=>{b.id=I[i]});else{CBL.set(k,cblL(k).filter(b=>!L.includes(b)));say('The picture is gone. Paste it again.')}cblNytt(k)}})}
+function cblTilbake(id,t,k=id){const n=id+'\n'+t,L=cblSendt.get(n);if(!L)return;cblSendt.delete(n);CBL.set(k,[...L,...cblL(k)].slice(0,CBLMAKS));cblIgjen(k)}
 /* ---------- Flere prosjekter ---------- */
 // NY.fler er prosjektene du har lagt til med haken, [{fra, w}], ved siden av det som er valgt med et vanlig trykk.
 const FLRMAKS=4,flrAlle=N=>[{fra:N.fra,w:N.w},...(N.k==='b'?[]:N.fler||[])],flrN=()=>NY&&NY.k!=='b'&&NY.fra?flrAlle(NY).length:1;
@@ -35,8 +39,8 @@ function flrVelg(id){
 }
 // Den samme meldingen til hvert prosjekt, én etter én. De som ikke kom i gang, står igjen i feltet med grunnen.
 async function flrSend(N,t,b){
-  const A=flrAlle(N),klar=[];let feil=null;for(const x of A){if(playing())feil={x,st:'spill'};else{const r=await nyStart(N.k,x.fra,t,x.w,b);if(r.st==='sender'){klar.push(x);continue}feil={x,st:r.st}}break}N.sender=false;
+  const A=flrAlle(N),klar=[];let feil=null;for(const x of A){if(playing())feil={x,st:'spill'};else{const r=await nyStart(N.k,x.fra,t,x.w,b);if(r.st==='sender'){klar.push(x);cblHusk(cblL('ny'),r.id,t);continue}feil={x,st:r.st}}break}N.sender=false;
   if(klar.length){localStorage.setItem('maya-acsendt',1);avtHent()}if(!feil){CBL.delete('ny');if(NY===N){NY=null;nyTegn()}say(`Started in ${fl(klar.length,'project')}.`);return}
-  const R=A.slice(klar.length);N.fra=R[0].fra;N.w=R[0].w;N.fler=R.slice(1);N.feil=`${klar.length?`Started in ${klar.map(x=>aprNavn(x.w)).join(' and ')}. `:''}${aprNavn(feil.x.w)}: ${nyFeil(feil.st,N.k)}`;if(NY===N)nyTegn();
+  const R=A.slice(klar.length);N.fra=R[0].fra;N.w=R[0].w;N.fler=R.slice(1);cblIgjen('ny');N.feil=`${klar.length?`Started in ${klar.map(x=>aprNavn(x.w)).join(' and ')}. `:''}${aprNavn(feil.x.w)}: ${nyFeil(feil.st,N.k)}`;if(NY===N)nyTegn();
 }
 const CBLDO={cblbort:v=>{const[f,i]=v.split('|'),k=cblNokkel(f),L=cblL(k).filter((_,j)=>j!==+i);L.length?CBL.set(k,L):CBL.delete(k);cblNytt(k);$(f)?.focus()},flrhak:flrVelg};

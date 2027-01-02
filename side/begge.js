@@ -1,9 +1,9 @@
 /* Spørre Claude Code og Codex samtidig (Mathias valgte A, skisser/begge-ai-1): siden Two answers og raden på Now. Selve valget Both står i nyokt.js. Settes inn foran start.js av build.py.
    program/src/aichat.js husker hvilke to samtaler som hører sammen, bare med id-er. Ingen av dem kan endre filer før du har valgt. Id-ene, klassene og DO-navnene begynner med be. */
 // beP=[{c, x, t}]: id-ene til de to og når du spurte. Mangler den ene, startet den aldri.
-let beP=[],beHenter=false,beFane='c',beGaar=false;const beD=new Map,beTekst=new Map;
+let beP=[],beHenter=false,beFane='c',beGaar=false;const beD=new Map,beTekst=new Map,beBilde=new Map;
 const beId=/^[cx][0-9a-f]{12}$/,beAdr=t=>'ai/b'+t,beT=()=>page==='ai'?+(/^#ai\/b(\d{10,16})$/.exec(location.hash)?.[1]||0):0,beHer=()=>{const t=beT();return t?beP.find(p=>p.t===t)||null:null},beI=id=>beP.find(p=>p.c===id||p.x===id);
-function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id);for(const t of beTekst.keys())if(Date.now()-t>6e4&&!beP.some(p=>p.t===t))beTekst.delete(t)}
+function beTa(o){beP=(Array.isArray(o.P)?o.P:[]).filter(p=>p&&Number.isSafeInteger(p.t)&&['c','x'].every(k=>p[k]===''||beId.test(p[k])&&p[k][0]===k)&&(p.c||p.x));if(beT()&&!beHer()&&!beGaar)location.replace('#ai');const med=new Set(beP.flatMap(p=>[p.c,p.x]));for(const id of beD.keys())if(!med.has(id))beD.delete(id);for(const t of beTekst.keys())if(Date.now()-t>6e4&&!beP.some(p=>p.t===t)){beTekst.delete(t);beBilde.delete(t)}}
 /* ---------- Hvordan det går ---------- */
 const beSvar=d=>(d?.S||[]).filter(m=>m[0]==='c'),beOver=d=>['ferdig','feil','stoppet','angret'].includes(d?.send?.st),beTok=d=>{const a=d.S.find(m=>m[0]==='m')?.[2],b=beSvar(d).at(-1)?.[2],s=Math.round((b-a)/1e3);return!(a&&b&&s>0)?'Done':s<60?`Took ${s} s`:`Took ${Math.floor(s/60)} min${s%60?` ${s%60} s`:''}`};
 // les, skriv, spor, ferdig eller stopp. Det første som leses, kan mangle svaret på om den er i gang. Da venter vi.
@@ -44,7 +44,7 @@ const beSkriv=async(f,o)=>{let s='';try{s=await desk.fs.writeFile(f,JSON.stringi
 const beNy=()=>{acSporK=++acKall;acHenter=false;acSist=0},beVekk=id=>{if(id)aiMerkId('aivekk',id,Date.now()+15e3)};
 async function beStart(fra,tekst,w,b=[]){
   const r=beJson(await beSkriv('aibegge:',{fra,tekst,...(b.length?{b}:{})}));if(r.st!=='sender')return r;const p={c:beId.test(r.c)?r.c:'',x:beId.test(r.x)?r.x:'',t:r.t};if(!Number.isSafeInteger(p.t)||!p.c&&!p.x)return{st:'feil'};
-  for(const id of[p.c,p.x])if(id){nyW.set(id,w);acG.add(id)}beP=[...beP,p];beTekst.set(p.t,tekst);beNy();return{st:'sender',t:p.t};
+  for(const id of[p.c,p.x])if(id){nyW.set(id,w);acG.add(id)}if(b.length)p.b=1;beP=[...beP,p];beTekst.set(p.t,tekst);if(b.length)beBilde.set(p.t,cblL('ny'));beNy();return{st:'sender',t:p.t};
 }
 async function beVelg(k){
   const p=beHer();if(!p||beGaar||beSt(p,k)!=='ferdig'||venterPåFil())return;beGaar=true;beTegn();const s=await beSkriv('aibeggevalg:',{t:p.t,k});
@@ -54,7 +54,7 @@ async function beVelg(k){
 }
 async function beIgjen(k){
   const p=beHer(),tekst=beSpm(p||{});if(!p||beGaar||beSt(p,k)!=='stopp'||ncSpill()||venterPåFil())return;if(!beTekst.has(p.t)&&[p.c,p.x].some(id=>beD.get(id)?.S.find(m=>m[0]==='m')?.[3]))return say('The question is too long to send again from here. Copy it into a new chat.');
-  if(!tekst)return say('MAYA couldn’t read the question. Ask it again in a new chat.');beGaar=true;beTegn();const r=beJson(await beSkriv('aibegge:',{t:p.t,k,tekst}));beGaar=false;
+  if(!tekst)return say('MAYA couldn’t read the question. Ask it again in a new chat.');/* Bildet må følge med, ellers svarer de to på hver sin ting. */if(p.b&&!beBilde.has(p.t))return say('The picture in this question is gone. Ask it again in a new chat.');beGaar=true;beTegn();const b=p.b?await cblNyFil(beBilde.get(p.t)):[];if(!b){beGaar=false;beTegn();return say('The picture in this question is gone. Ask it again in a new chat.')}const r=beJson(await beSkriv('aibegge:',{t:p.t,k,tekst,...(b.length?{b}:{})}));beGaar=false;
   if(r.st==='sender'&&beId.test(r.id)){const g=p[k];beVekk(g);if(g&&nyW.has(g)||p[k==='c'?'x':'c'])nyW.set(r.id,aiW2(g||p[k==='c'?'x':'c']));beP=beP.map(q=>q.t===p.t?{...q,[k]:r.id}:q);beD.delete(g);acG.add(r.id);beNy();beHent()}else say(r.st==='borte'?'These two don’t belong together any more.':nyFeil(r.st,k));beTegn();
 }
 async function beBorte(){
