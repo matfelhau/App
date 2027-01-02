@@ -1,7 +1,7 @@
 // Library: det samme spillet under to navn blir ett, også det som alt er lagret. Alt er oppdiktet. Kjør etter build.py: node side/sammespill-test.js [mappe for bilder]
 const fs=require('fs'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
-const P=fs.readFileSync(__dirname+'/steamplass-test.js','utf8'),i=P.indexOf("{const p=await bib({},{},1400);ok('ingen venter");
-if(i<0)throw Error('steamplass-test.js er endret');
+const P=require('./testhjelp.js').les('bibpanel-test.js'),i=P.indexOf('\n// Panelet\n');
+if(i<0)throw Error('bibpanel-test.js er endret');
 // En kopi av siden der prøven kan lese tallene innenfra.
 const ROT=fs.mkdtempSync(require('path').join(require('os').tmpdir(),'sammespill-')),H=ROT+'/side/index.html',h=fs.readFileSync(__dirname+'/index.html','utf8'),sl=h.lastIndexOf('</script>');fs.mkdirSync(ROT+'/side');fs.cpSync(__dirname+'/../program/src/web',ROT+'/program/src/web',{recursive:true});fs.writeFileSync(H,h.slice(0,sl)+';globalThis.INNE=s=>eval(s);'+h.slice(sl));process.on('exit',()=>fs.rmSync(ROT,{recursive:true,force:true}));
 const NY=String.raw`
