@@ -36,11 +36,12 @@ function upLag(u){
   for(const k of upDager(u)){P[k]=[];if(store.pausedag?.includes(k)||rpPaa(k))continue;const D=[];for(let i=1;i<=10&&D.length<8;i++){const q=pluss(k,-7*i),n=dagerSiden(q);if(q<nå&&n<=age()&&store.days[q]&&!pausedag(n))D.push(n)}if(D.length<4)continue;
     const M=new Map;for(const n of D)for(const[g,m]of group(n,n,'c:Spill','a'))if(m>=15&&!S.has(likt(g))){M.has(g)||M.set(g,[]);M.get(g).push(m)}
     P[k]=[...M].filter(([,L])=>L.length>=Math.ceil(D.length*.75)).map(([g,L])=>[g,vaMidt(L)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,m])=>[g,Math.max(30,Math.min(UPMAKS,Math.round(m/30)*30))])}
-  return P;
+  return avHar(u)?upRundt(u,P):P;
 }
-function upForslag(u){if(upTom===u||u<=key(Date.now())||age()<28||upHar(u))return null;if(upF?.u!==u)upF={u,P:upLag(u)};return Object.values(upF.P).some(L=>L.length)?upF.P:null}
+// Kommer det en ny vakt eller avtale i uka, regnes forslaget på nytt, men ikke når du har endret det selv.
+function upForslag(u){if(upTom===u||u<=key(Date.now())||age()<28||upHar(u))return null;const av=avSpor(u);if(upF?.u!==u||upF.av!==av&&JSON.stringify(upF.P)===upF.o){const P=upLag(u);upF={u,P,av,o:JSON.stringify(P)}}return Object.values(upF.P).some(L=>L.length)?upF.P:null}
 const upFsum=P=>add(Object.values(P).flat().map(x=>x[1])),upFdag=k=>upF&&upDager(upF.u).includes(k)&&upForslag(upF.u)?upF.P[k]:null;
-const upFtopp=(u,forrige)=>`<div class="zbn upt upft"><i>${ic('calendar')}</i><div><b>A week the way you usually play</b><p class="m">Nothing is saved yet</p></div><div class="ctl">${forrige?`<button class="bt" data-do="upsom" data-id="${u}">Same as this week</button>`:''}<button class="bt" data-do="upftom">Start empty</button><button class="bt bk" data-do="upfbruk">Use this plan</button></div></div>`;
+const upFtopp=(u,forrige)=>`<div class="zbn upt upft"><i>${ic('calendar')}</i><div><b>${avHar(u)?`A week around your ${upDager(u).some(k=>avPaa(k).some(x=>x.s==='jobb'))?'work':'plans'}`:'A week the way you usually play'}</b><p class="m">Nothing is saved yet</p></div><div class="ctl">${forrige?`<button class="bt" data-do="upsom" data-id="${u}">Same as this week</button>`:''}<button class="bt" data-do="upftom">Start empty</button><button class="bt bk" data-do="upfbruk">Use this plan</button></div></div>`;
 const upFkort=(k,n,m)=>{const x=medNavn(n);VIST.set(x.id,x);return`<div class="upk upf"><button data-do="upfmeny" data-id="${esc(k+'|'+n)}" data-spill="${esc(x.id)}" aria-haspopup="menu">${upBilde(x)}<b class="el">${esc(visX(x))}</b><span class="m">${m?dur(m):'No limit'}</span></button></div>`};
 // Legger du et spill på en dag mens forslaget er oppe, kommer det i forslaget.
 function upFputt(k,n){const L=upFdag(k);if(!L)return false;const x=medNavn(n),g=x.m||x.n;if(L.some(q=>navnene(x).includes(likt(q[0]))))say(`${visX(x)} is there already.`);else if(L.length>=DAGMAKS)say(`That day has ${DAGMAKS} games already.`);else{L.push([g,upVanlig(x)]);draw()}return true}

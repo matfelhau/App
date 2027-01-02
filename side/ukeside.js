@@ -66,7 +66,7 @@ function ukeside(){
   // Uka som kommer, er bare planen.
   const topp=['Your week',`${fmt(a,a.getMonth()===b.getMonth()?{day:'numeric'}:{day:'numeric',month:'long',...(a.getFullYear()===b.getFullYear()?{}:{year:'numeric'})})} to ${fmt(b,{day:'numeric',month:'long',...aar})}`,
   `<div class="mk ukv"><div class="pil">${pil(-1,'Week before',uke===første)}${pil(1,'Week after',uke===neste)}</div></div>${ukeVelger(første,denne)}`];if(uke===neste)return[...topp,upPlan(uke)];
-  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&upHar(uke)?upPlan(uke):'')];
+  return[...topp,kpi(ukeTall(uke,k0,k1,nå,S))+two(ukeDager(k0,k1,uke>første&&(pluss(uke,-7)>første||!!store.days[første])),ukeListe(uke,k0,k1,nå))+ukOkter(uke,S)+ukBygd(uke,k0,k1)+ukeNytt(uke,k1,nå,S)+(nå&&(upHar(uke)||avHar(uke))?upPlan(uke):'')];
 }
 // Boksen med øktene kommer og går som de andre boksene ved en knapp, fra siden av søylen den hører til.
 function ukPanel(tegn){

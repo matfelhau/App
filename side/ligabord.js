@@ -61,7 +61,7 @@ function lgTopp(l,v){
 // Uka som sju ruter: spillet som vant hver dag, og tida. Den som har mest tid vinner dagen, som i «Days won», uansett hva som gir plassene. Et trykk viser tabellen slik den sto den dagen, og et trykk til viser hele uka.
 function lgDager(l,v){
   const idag=key(Date.now()),L=v.T.map(x=>x.n);if(!v.S.length&&!lgDag)return'';
-  return`<div class="lgd7" role="group" aria-label="Who won each day">${WD.map((t,i)=>{const k=pluss(v.uke,i);if(k>idag)return`<span class="lgd1 tom"><b>${t}</b></span>`;
+  return`<div class="lgd7" role="group" aria-label="Who won each day">${WD.map((t,i)=>{const k=pluss(v.uke,i);if(k>idag)return`<span class="lgd1 tom"><b>${t}</b><span aria-hidden="true">&nbsp;</span></span>`;
     const D=L.map(n=>[Math.floor(store.days[k]?.a?.[n]||0),n]).sort((a,b)=>b[0]-a[0]),[m,n]=D[0]||[0],V=D.filter(d=>m>=1&&d[0]===m).map(d=>vis(d[1])),nr=i+1,siste=nr===v.slutt,paa=lgDag===nr;
     return`<button class="lgd1${m>=1?'':' tom'}" data-do="lgdagen" data-id="${siste?0:nr}" aria-pressed="${paa}" aria-label="${esc(`${fmt(from(k),{weekday:'long'})}: ${m>=1?`${V.join(' and ')}, ${dur(m)}`:'No winner'}`)}"${m>=1?` data-eget data-tip="${esc(V.join(' and '))}"`:''}>${m>=1?lgBilde(l,n):''}<b>${t}</b><span>${m>=1?dur(m):'No winner'}</span></button>`}).join('')}</div>`}
 function ligaTabell(l,v,fare){
