@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:51:21Z",
+ "updated": "2027-01-02T01:51:27Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Even Gacha cards are with Test. Writing ideas for the night list",
-   "updated": "2027-01-02T00:46:30Z",
+   "doing": "Checking odd clocks and making averages match on Stats and Time and stats",
+   "updated": "2027-01-02T01:51:24Z",
    "log": [
+    [
+     "working",
+     "Even Gacha cards are with Test. Writing ideas for the night list",
+     "2027-01-02T00:46:30Z"
+    ],
     [
      "working",
      "Making the Gacha cards even, and fixing the close button on dialogs",
@@ -112,11 +117,6 @@
      "idle",
      "The page fixes are out in 0.214.0",
      "2027-01-01T15:51:12Z"
-    ],
-    [
-     "idle",
-     "Page fixes are approved and wait for the next version",
-     "2027-01-01T12:27:30Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -624,11 +624,15 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "Waiting for the next answers from Codex",
-   "updated": "2027-01-02T01:49:25Z",
-   "next": "Test the next big update again when it is out",
+   "status": "working",
+   "doing": "Reading the last new pages in the next big update",
+   "updated": "2027-01-02T01:51:26Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next answers from Codex",
+     "2027-01-02T01:49:25Z"
+    ],
     [
      "working",
      "Checking that our tests catch mistakes in the safety rules",
@@ -673,11 +677,6 @@
      "waiting",
      "Tested the new fix for approvals in Codex. It needs a few more changes before it goes out",
      "2027-01-01T23:25:10Z"
-    ],
-    [
-     "waiting",
-     "Checked the fix for approvals in Codex. It needs one more change before it goes out",
-     "2027-01-01T23:10:13Z"
     ]
    ]
   },
@@ -685,9 +684,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Testing Music by adding faults on purpose",
-   "updated": "2027-01-02T00:39:39Z",
+   "doing": "Making dictation of long messages more accurate, and an hour of Music on Windows",
+   "updated": "2027-01-02T01:51:24Z",
    "log": [
+    [
+     "working",
+     "Testing Music by adding faults on purpose",
+     "2027-01-02T00:39:39Z"
+    ],
     [
      "working",
      "Writing suggestions for Music and voice",
@@ -732,11 +736,6 @@
      "working",
      "Adding Play at the top of artist and song pages",
      "2027-01-01T18:51:10Z"
-    ],
-    [
-     "working",
-     "Making the way to a song shorter, and checking playback and voice",
-     "2027-01-01T17:51:22Z"
     ]
    ]
   },
