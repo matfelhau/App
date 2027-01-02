@@ -2,13 +2,13 @@
 // Den hentes bare mens et felt med data-musikk står på siden, MAYA er synlig, også mens du spiller. Ingenting lagres.
 // Feltet er hele bunnlinjen (tegnStatus i ramme.js). Spiller ingenting, står den siste sangen der. MUS er {s:'spiller'|'pause', t: sang, a: artist, p: sekund, d: lengde, k:[forrige, pause, neste, spole, tilfeldig, gjenta], sh: tilfeldig er på, re: 'None'|'List'|'Track', bilde: Image eller null}, eller null når ingenting spilles.
 let MUS=null,musGang=false,musN='',musVil={},musByttT=0,musSett=false;try{musSett=localStorage.getItem('altmulig-mussett')==='1'}catch{}
-const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks()};
+const musVed=()=>{if(MUS&&!musSett){musSett=true;try{localStorage.setItem('altmulig-mussett','1')}catch{}}tegnStatus();spFolg();sangSjekk();if(lstHer()&&lstKo())soft();omsStraks();liteSang()};
 const musTid=()=>MUS?Math.max(0,Math.min(MUS.d||1/0,MUS.p+(MUS.s==='spiller'?(Date.now()-MUS.at)/1e3:0))):0,musKlokke=s=>`${Math.floor(s/60)}:${p2(Math.floor(s%60))}`;
 const musNk=m=>[m.t,m.a,m.s,m.nr,m.k.join(),m.sh,m.re,m.n!=='',m.v===null,Math.round(m.d)].join('\n');
 // Det Windows sa sist, før noe ble rettet her: {t, a, p, d, s, at}. musTomT er når navnet ble borte, musVent når lesingen sist ikke var i gang, og musBak er hvor lenge plassen kan være den forrige sangens.
 let musRaa=null,musBak=0,musTomT=0,musVent=0;
 async function musHent(){
-  if(musGang||!own||!document.querySelector('[data-musikk]')||document.hidden)return;musGang=true;let straks=false;
+  if(musGang||!own||(!document.querySelector('[data-musikk]')||document.hidden)&&!liteSer())return;musGang=true;let straks=false;
   // Kjernen svarer når noe er nytt (n er nummeret på svaret), så da spør vi igjen med en gang. En eldre kjerne har ikke nummer, og spørres hvert andre sekund.
   try{const o=JSON.parse(await desk.fs.readFile('musikk:'+musN,'utf8'));musN=Number.isSafeInteger(o.n)?o.n:'';straks=musN!=='';if(o.s==='venter'){musVent=Date.now();return}const før=MUS&&musNk(MUS);
     // Midt i et bytte kan navnet være tomt et øyeblikk. Da står den forrige, så linjen ikke blinker. Er det borte i halvannet sekund, er sangen det også.
@@ -43,7 +43,7 @@ addEventListener('keydown',e=>{
 },true);
 const MUSDO={mussang:()=>musTilSang(),mussiste:()=>{const x=musSiste();if(x)lstSpill([[x.t,x.a,x.al]])},musapne:()=>apneProgram('Spotify'),mushjelp:()=>box('No music from Spotify','<p class="m">MAYA shows the song Spotify shares with Windows. If something is playing and you don’t see it here, open Settings in Spotify and turn on “Show desktop overlay when using media keys”.</p><p class="m">Music that plays on your phone or a speaker may not show up. You can turn this off in Settings, Music.</p>'),muspause:()=>{musNaa({s:MUS?.s==='spiller'?'pause':'spiller'});musTrykk('toggle')},musneste:()=>{if(lstKo())return void lstStyr('neste');musBytt();musTrykk('next')},musforrige:()=>{if(lstKo())return void lstStyr('forrige');musBytt();musTrykk('previous')},mustilf:()=>{if(lstKo())return void lstStyr('sh '+(LSTS.sh?0:1),{sh:!LSTS.sh});musNaa({sh:!MUS?.sh});musTrykk('shuffle')},musgjenta:()=>{const re={None:'List',List:'Track',Track:'None'}[MUS?.re]||'None';if(lstKo())return void lstStyr('re '+re,{re});musNaa({re});musTrykk('repeat')},musdemp:()=>{if(!MUS||MUS.v===null)return;if(MUS.vm||!MUS.v){const v=MUS.v||volSist;musNaa({vm:false,v});musTrykk('volum '+v)}else{musNaa({vm:true});musTrykk('demp 1')}}};
 // Linjen svarer med en gang du trykker, og rettes etterpå hvis Spotify sier noe annet.
-const musNaa=o=>{if(!MUS)return;const p=musTid();Object.assign(MUS,o,{p,at:Date.now()});for(const k in o)musVil[k]=[o[k],Date.now()+2500];tegnStatus();if('s'in o)sangSjekk()};
+const musNaa=o=>{if(!MUS)return;const p=musTid();Object.assign(MUS,o,{p,at:Date.now()});for(const k in o)musVil[k]=[o[k],Date.now()+2500];tegnStatus();if('s'in o)sangSjekk();liteSang()};
 // Neste og forrige: vi vet ikke hvilken sang som kommer, så tiden går til null og navnet blir svakere til den er her.
 const musBytt=()=>{if(!MUS)return;MUS.p=0;MUS.at=Date.now();musHold={til:Date.now()+3e3};musByttT=Date.now();musFyll();setTimeout(musFyll,3100)};
 const musTrykk=k=>desk.fs.writeFile('musikk:',k,'utf8').then(()=>{if(musN==='')setTimeout(musHent,700)}).catch(()=>{});
