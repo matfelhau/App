@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:14:56Z",
+ "updated": "2027-01-02T08:16:06Z",
  "teams": [
   {
    "id": "development",
@@ -655,10 +655,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Read the code for the next two updates, and wrote four new tasks for Codex",
-   "updated": "2027-01-02T07:50:45Z",
-   "next": "Read the fixes when they arrive",
+   "doing": "Read three fixes, all approved",
+   "updated": "2027-01-02T08:16:06Z",
+   "next": "Read the fixes for recordings",
    "log": [
+    [
+     "waiting",
+     "Read the code for the next two updates, and wrote four new tasks for Codex",
+     "2027-01-02T07:50:45Z"
+    ],
     [
      "working",
      "Reading the code for the next two updates",
@@ -703,11 +708,6 @@
      "waiting",
      "Eight fixes are ready for the next update, the Windows tests are running",
      "2027-01-02T05:20:55Z"
-    ],
-    [
-     "working",
-     "Checking four possible bugs before the next update goes out",
-     "2027-01-02T05:12:03Z"
     ]
    ]
   },
