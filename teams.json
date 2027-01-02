@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:19:48Z",
+ "updated": "2027-01-02T11:23:14Z",
  "teams": [
   {
    "id": "development",
@@ -487,10 +487,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Merged with 0.217 and the tighter Clips view, sent to Test",
-   "updated": "2027-01-02T10:59:19Z",
+   "status": "waiting",
+   "doing": "0.218.0 parts approved by Test, Windows runs still going",
+   "updated": "2027-01-02T11:23:13Z",
    "log": [
+    [
+     "working",
+     "Merged with 0.217 and the tighter Clips view, sent to Test",
+     "2027-01-02T10:59:19Z"
+    ],
     [
      "working",
      "Testing clips made of several parts together with the rest",
@@ -535,11 +540,6 @@
      "working",
      "Building Moments in Clips: every fight and pull in one place",
      "2027-01-02T08:28:17Z"
-    ],
-    [
-     "working",
-     "Fixing what the code review found, and reading several recordings at once",
-     "2027-01-02T07:51:33Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
