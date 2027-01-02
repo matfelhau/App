@@ -130,3 +130,17 @@ function lgtGli(f){
   const B=glAlle('tr[data-lhvem]',n.t).map(e=>[e,f.M.has(e.dataset.lhvem)?f.M.get(e.dataset.lhvem)-n.M.get(e.dataset.lhvem):null]);
   for(const[e,y]of B)if(y===null)glSpill(e,[{opacity:0},{opacity:1}],{duration:240});else if(Math.abs(y)>=1){const c=getComputedStyle(e).backgroundColor,background=/, 0\)$|transparent/.test(c)?'var(--card)':c;glSpill(e,[{transform:`translateY(${y}px)`,background},{transform:'none',background}],{duration:320,easing:GLSTOR})}
 }
+/* Pallen: spillene glir til den nye plassen sin, og tallene kommer når alle står (Mathias valgte A 2.1.2027, an-pall). */
+// Bildet måles for seg, for det er det som endrer høyde. Navnet over følger med det.
+const lgpDeler=d=>{const b=d.querySelector('.plb');return[d,b,b.querySelector('em')]},lgpLes=()=>glAlle('#view .pll>div:not(.plt)').map(d=>{const D=lgpDeler(d),r=D[1].getBoundingClientRect();return{D,n:d.querySelector('b,a').textContent,p:d.className,x:r.left,y:r.top,h:r.height}});
+const lgpFor=()=>{if(!document.querySelector('#view .pll'))return null;return{app:lgTab?.app,M:new Map(lgpLes().map(x=>[x.n,{...x,o:+getComputedStyle(x.D[0]).opacity,G:x.D.map(glGaar)}]))}};
+function lgpGli(f){
+  if(!f||f.app!==lgTab?.app)return;const fersk=glFersk(),T={duration:420,easing:GLSTOR};
+  // Den høyeste ligger øverst når to går forbi hverandre.
+  lgpLes().sort((a,b)=>a.y-b.y).forEach((x,i)=>{
+    const[d,b,em]=x.D,g=f.M.get(x.n);if(g?.p===x.p){if(g.D[0]!==d)x.D.forEach((e,j)=>glVidere(e,g.G[j]));return}if(!fersk)return;
+    if(!g)return void glSpill(d,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:380});
+    const zIndex=9-i;glSpill(d,[{transform:`translate(${g.x-x.x}px,${g.y-x.y}px)`,zIndex},{transform:'none',zIndex}],T);glSpill(b,[{height:g.h+'px'},{height:x.h+'px'}],T);glSpill(em,[{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:420,easing:'linear'});
+    if(g.o<1)glSpill(d,[{opacity:g.o},{opacity:1}],{duration:200});
+  });
+}

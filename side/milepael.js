@@ -51,4 +51,32 @@ function snartSide(){
     (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'')}${linje}</section>`:'')+
     (rest.length?`<section>${hdr(rest.some(x=>x.dager!==null&&x.dager<=dager)?'More coming up':'Further ahead')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
 }
+/* Bytter du mellom fem uker og hele året, zoomer tidslinjen (Mathias valgte A 2.1.2027, an-snart). */
+// Merkene måles der de er på skjermen, så et nytt trykk midt i går videre derfra. Et kort som finnes i begge, viser hvor mye linjen har krympet. Ellers sier dagene det.
+const milEnId=e=>e.querySelector('b').textContent+'|'+e.querySelector('.m').textContent,milPkt=(e,o)=>{const r=e.getBoundingClientRect();return(r.left+(e.matches('s')?0:r.width/2)-o.left)/o.width*100},milDel=m=>glAlle(':scope>:not(u):not(.milut)',m);
+function snartFor(){
+  if(page!=='snart')return null;const m=document.querySelector('.mil'),R=glAlle('.mlr'),d=document.querySelector('[data-do=milv][aria-pressed=true]')?.dataset.id;if(!d)return null;const o=m?.getBoundingClientRect();
+  const E=m?[m,...milDel(m),...R]:R;return{m,d,E,G:E.map(glGaar),ut:m?glAlle('.milut',m):[],rader:glKart(R.map(e=>[e.querySelector('b').textContent,e.getBoundingClientRect()])),
+    D:m?milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,tekst:kort?milEnId(e):'',l:parseFloat(p.style.left),x:milPkt(p,o),r:e.getBoundingClientRect(),o:getComputedStyle(e).opacity}}):[]};
+}
+function snartGli(F){
+  const valgt=F&&document.querySelector('[data-do=milv][aria-pressed=true]')?.dataset.id;if(!valgt)return;const m=document.querySelector('.mil'),R=glAlle('.mlr');
+  if(valgt===F.d){ // Den samme visningen tegnet på nytt: alt går videre, også det som er på vei ut.
+    const E=m?[m,...milDel(m),...R]:R;if(E[0]===F.E[0])return;if(E.length===F.E.length)E.forEach((e,i)=>glVidere(e,F.G[i]));if(m&&F.ut.length)m.append(...F.ut);return}
+  const T={duration:440,easing:GLSTOR},h=innerHeight/2,L=[];
+  for(const e of R){const f=F.rader.get(e.querySelector('b').textContent),r=e.getBoundingClientRect();if(f===null||!glSynlig(r)&&!(f&&glSynlig(f)))continue;
+    if(!f)L.push([e,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:440}]);else if(Math.abs(f.top-r.top)>1){const z={background:'var(--card)',position:'relative',zIndex:1};L.push([e,[{translate:`0 ${Math.max(-h,Math.min(h,f.top-r.top))}px`,...z},{translate:'0 0',...z}],T])}}
+  if(m&&F.m){
+    const o=m.getBoundingClientRect(),w=o.width/100,K=new Map(F.D.filter(x=>x.kort).map(x=>[x.tekst,x])),N=milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,l:parseFloat(p.style.left),f:kort&&K.get(milEnId(e))}});
+    const dager=v=>v==='5'?35:until(`${new Date().getFullYear()+(new Date().getMonth()===11?1:0)}-12-31`),felles=N.filter(x=>x.f?.x>1).at(-1),k=felles?felles.l/felles.f.x:dager(F.d)/dager(valgt),har=new Set(N.filter(x=>x.f).map(x=>x.f));
+    // Kortene som er i begge, glir. Streker og prikker begynner der de sto i den gamle målestokken, og resten kommer inn utenfra.
+    for(const{e,kort,l,f}of N){if(e.matches('s')&&!l)continue;if(f){const r=e.getBoundingClientRect();L.push([e,[{translate:f.r.left+f.r.width/2-r.left-r.width/2+'px 0',opacity:f.o},{translate:'0 0',opacity:1}],T]);continue}
+      const x=(l/k-l)*w,der=!kort&&!e.matches('s')&&l/k<=100?1:0;L.push([e,[{translate:x+'px 0',opacity:der},{opacity:der,offset:.35},{translate:'0 0',opacity:1}],T])}
+    for(const x of F.D){if(har.has(x)||!x.kort&&!x.e.matches('s')||x.e.matches('s')&&!x.l)continue;const e=x.e.cloneNode(true),fra=(x.x-x.l)*w;e.classList.add('milut');e.inert=true;e.setAttribute('aria-hidden','true');for(const q of[e,...e.querySelectorAll('[data-do]')])q.removeAttribute('data-do');
+      m.append(e);glSpill(e,[{translate:fra+'px 0',opacity:x.o},{opacity:0,offset:.5},{translate:(x.x*k-x.l)*w+'px 0',opacity:0}],{...T,fill:'forwards'}).finished.finally(()=>e.remove())}
+    // Det som er på vei inn eller ut, skal ikke gi siden et rullefelt.
+    const klipp={overflow:'clip',overflowClipMargin:'60px'};L.push([m,[klipp,klipp],T]);
+  }
+  for(const[e,K,t]of L)glSpill(e,K,t);
+}
 const MILDO={milv:k=>{milV=k;draw()}};

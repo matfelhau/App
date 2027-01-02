@@ -101,9 +101,9 @@ document.documentElement.addEventListener('pointerleave',oqBlaSlutt);
 const oqFrisk=()=>setTimeout(()=>{if(OQL&&oqPaaSiden()&&Math.abs(Date.now()-oqVent)>3e3){oqVent=0;oqLes()}});addEventListener('focus',oqFrisk);addEventListener('hashchange',oqFrisk);
 document.addEventListener('pointerdown',()=>oqStopp());document.addEventListener('visibilitychange',()=>document.hidden&&oqStopp());document.documentElement.addEventListener('pointerleave',()=>oqStopp());
 // Går du fra listen til et klipp, kommer du tilbake der du var, også når du har sett på flere klipp imens.
-let clRull=null;addEventListener('hashchange',e=>{
+let clRull=null,clNed=0;addEventListener('hashchange',e=>{
   const fra=new URL(e.oldURL||location.href).hash,til=location.hash,liste=h=>/^#clips(\/|$)/.test(h),r=clRull;if(liste(fra)&&til.startsWith('#klippvis/')){clRull=[fra,faRuller().scrollTop];return}
-  if(til.startsWith('#klippvis/')&&fra.startsWith('#klippvis/'))return;clRull=null;if(r?.[1]&&r[0]===til&&fra.startsWith('#klippvis/'))setTimeout(()=>{if(location.hash===til)faRuller().scrollTo({top:r[1],behavior:'instant'})})});
+  if(til.startsWith('#klippvis/')&&fra.startsWith('#klippvis/'))return;clRull=null;if(r?.[1]&&r[0]===til&&fra.startsWith('#klippvis/')){clNed=r[1];setTimeout(()=>{clNed=0;if(location.hash===til)faRuller().scrollTo({top:r[1],behavior:'instant'})})}});
 addEventListener('hashchange',()=>{oqStopp();oqValgt.clear();oqAnker='';if(!/^#(clips|klippvis)\b/.test(location.hash))oqSpill=oqSok=''});
 /* ---------- Å velge flere ---------- */
 document.addEventListener('click',e=>{oqShift=e.shiftKey},true);

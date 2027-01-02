@@ -3,7 +3,7 @@
 // Sanglistene, omslagene og bildene hentes i album.js.
 let arPer='',arBak=0,arFane='o',saFane='',alSort='nr';const ARPER={mnd:'Month',aar:'Year',alt:'All'},ARFANER={o:'Overview',s:'Songs',a:'Albums',l:'Listening',om:'About'},SAFANER={l:'Lyrics',p:'Your plays'};
 const muAdr=()=>{const[h,...R]=location.hash.slice(1).split('/');if(h!=='musikk'||!R[0])return{};try{const D=R.map(decodeURIComponent);return{a:D[0].trim(),hva:D[1]||'',n:D[2]||''}}catch{return{}}};
-const msArtist=()=>muAdr().a||'',muDyp=()=>msArtist()||lstSide()||sgHer();let arSist='';
+const msArtist=()=>muAdr().a||'',muDyp=()=>msArtist()||lstSide()||sgHer()||mpHer();let arSist='';
 // Kommer du fra Artists, begynner siden med perioden du så på der. Uke finnes ikke på en artist.
 addEventListener('hashchange',e=>{const a=msArtist();if(a!==arSist){arSist=a;const med=a&&muFane==='muart'&&abFor&&new URL(e.oldURL||location.href).hash==='#musikk'&&has(ARPER,msPer);arPer=med?msPer:'';arBak=med?msBak:0;arFane='o'}saFane='';msAntall=1;sangGlem()});
 const artNavnet=a=>{const k=sjNokkel(a);return msAlle().findLast(x=>x.ar===k)?.a||a},sangAdr=(a,t)=>artAdr(a)+'/song/'+encodeURIComponent(lyHel(t)),albAdr=(a,t)=>artAdr(a)+'/album/'+encodeURIComponent(lyHel(t));
@@ -44,6 +44,29 @@ function artistside(navn){
     inn=!om?.t&&!kred&&!g.length&&sett?`<section>${tomSide('music','Nothing to read','MAYA found nothing about this artist.')}</section>`:(om?.t?`<section>${hdr('About','')}<p class="sntx">${esc(om.t)}</p><p class="m snk"><a class="under" href="${esc(om.w)}" target="_blank" rel="noopener">From Wikipedia</a>${kred}</p></section>`:`<section>${hdr('About','')}${empty(sett?'MAYA found nothing to read about this artist.':feilet?'Couldn’t look up this artist. MAYA tries again by itself.':'Looking for this artist…')}${kred?`<p class="m snk">${kred}</p>`:''}</section>`)+(g.length?`<section>${hdr('Genres','')}<div class="arg">${g.map(x=>sjKnapp(x)).join('')}</div></section>`:'')+(lk.length?`<section>${hdr('More like this in your music','')}<div class="arl">${lk.map(x=>`<a class="bt" href="${artAdr(x.n)}">${artBolge(x.k)}<span class="el">${esc(x.n)}</span></a>`).join('')}</div></section>`:'')}
   return[n,'','',hode(under,plass)+muFn(F,fa,'arfane',['a','om'].includes(fa)?'':muPer(per,ny,arBla(per,p,første.k)))+inn];
 }
+/* Åpner du en artist fra Music, vokser bildet fra listen til toppen av siden, og resten toner inn rundt det (Mathias valgte A 2.1.2027, an-artist). */
+// Lenken til artisten er nøkkelen, for data-art er borte når bildet er satt inn. I en liste over sanger er bildet coveret, og lenken til artisten står i small. Står artisten flere steder, gjelder den du trykket på.
+function artRute(){
+  const a=document.activeElement,L=glAlle('#view a[href^="#musikk/"]').filter(e=>e.hash===location.hash&&!e.closest('small')).sort((x,y)=>(y===a)-(x===a));
+  for(const e of L){const b=e.querySelector('.mqb')||e.closest('li,.abk')?.querySelector('.mqb'),r=b?.getBoundingClientRect();if(r?.width&&glSynlig(r))return r}
+  return null;
+}
+// Delene som beveger seg: toppen, bildet, og så resten. Et foto fyller toppen (arbh), eller står lite ved navnet (arbl).
+const artDeler=()=>{
+  const e=page==='musikk'&&msArtist()&&document.querySelector('#view>.art,#view>.arbn'),b=e&&[...e.querySelectorAll('.mqb.kjempe,.arbh,.arbl')].find(x=>x.offsetWidth);if(!b)return[];
+  return[e,b,...glAlle('#view>*').filter(x=>x!==e),...glAlle(':scope>*',e).flatMap(x=>x===b?[]:x.contains(b)?[...x.children].filter(y=>y!==b):[x])];
+};
+const artReiseFor=()=>{const E=artDeler();return{E,G:E.map(glGaar),fra:page==='musikk'&&glVar.h.startsWith('musikk|')&&glVar.h!==glHer()&&msArtist()?artRute():null}};
+// Svaret er true når bildet kom fra listen. Ellers toner siden inn som før.
+function artReise(F){
+  const E=artDeler(),f=F?.fra;if(!f||!E.length)return false;for(const a of $('view').getAnimations())if(a.id==='glid')a.cancel();
+  const[e,b,...L]=E,r=b.getBoundingClientRect(),T={duration:420,easing:GLSTOR},z={transformOrigin:'0 0',position:b.matches('.arbh')?'absolute':'relative',zIndex:b.matches('.arbh')?0:5},q=Math.min(r.width,r.height),x=(r.width-q)/2,y=(r.height-q)/2,s=f.width/q,fra={transform:`translate(${f.left-r.left-x*s}px,${f.top-r.top-y*s}px) scale(${s})`},til={transform:'none'};
+  // Et bredt foto begynner som en firkant midt i bildet og åpner seg på veien. Toppen klipper det ellers, og bakgrunnen dens ville dekket listen med en gang.
+  if(b.matches('.arbh')){const k=getComputedStyle(e),o={overflow:'visible',zIndex:5};fra.clipPath=`inset(${y}px ${x}px round ${6/s}px)`;til.clipPath='inset(0px 0px round 0px)';glSpill(e,[o,o],{duration:420});glSpill(e,[{backgroundColor:'#0000'},{backgroundColor:k.backgroundColor}],{duration:420})}
+  glSpill(b,[z,z],{duration:420});glSpill(b,[fra,til],T);for(const x of L)glSpill(x,[{opacity:0},{opacity:0,offset:.1},{opacity:getComputedStyle(x).opacity}],{duration:420});return true;
+}
+// Tegnes siden på nytt imens, går det videre derfra.
+function artVidere(F){const E=artDeler();if(F&&E.length===F.E.length&&E[0]!==F.E[0]&&E[0].className===F.E[0].className)E.forEach((e,i)=>glVidere(e,F.G[i]))}
 function muHvor(I,f){const M=msImens(I),H=[...rank(M.G).map(([k,m])=>[ico(k),tilSpill(k),m]),[ic('terminal'),'While coding',M.kode],[ic('monitor'),'Everything else',M.annet]].filter(x=>x[2]>=60).sort((a,b)=>b[2]-a[2]).slice(0,6),mest=H[0]?.[2]||1;return H.length?msListe(H.map(([i,t,m])=>`<li class="arw">${i}<div class="el">${t}</div><span class="bar" style="--f:${f}"><i style="width:${(m/mest*100).toFixed(1)}%"></i></span><span>${msTid(m)}</span></li>`)):empty('Nothing in this period.')}
 /* ---------- Albumet ---------- */
 // Avspillingene lagt sammen på navnet, uten «(Deluxe)» og «(feat. …)», for samme sang kan ha flere navn.

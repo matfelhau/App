@@ -30,6 +30,15 @@ function utfSlett(s,alle){
   for(const k in s.ligpar||{})if(Array.isArray(s.ligpar[k]))s.ligpar[k]=s.ligpar[k].filter(p=>!L(p).some(bort));syvSlett(s,{has:bort});drnSlett(s,{has:bort});
   for(const x of L(s.fullfort))if(bort(x?.n))x.m=null;
 }
+// Boss, World og War: en samling som vises hel eller kort, folder seg i stedet for å hoppe. n er hvor mange som står igjen når den er kort.
+// Uten plassen fra før hopper siden når du står nederst, for den er kort i et øyeblikk mens høyden måles.
+const ufFold=(sel,n,gjor,rest=g=>[...g.children].slice(n))=>{
+  const m=faRuller(),y=m.scrollTop;gqFold(sel,()=>1,gjor,rest);
+  // Det som er på vei bort, stikker ut under samlingen. Det skal ikke holde siden lang til slutten.
+  const e=document.querySelector(sel),A=e?.getAnimations().filter(a=>a.id==='glid')||[];
+  if(A.length){e.style.overflowY='clip';const ferdig=()=>{e.style.overflowY=''};A.at(-1).finished.then(ferdig,ferdig)}
+  m.scrollTop=y;
+};
 /* ---------- Fanene ---------- */
 const UFREGLER={
   krig:['How War works',[['map','Up to 40 games with an hour played before the month, most recent first'],['gamepad-2','Play for 10 minutes in a day to earn soldiers. Playing more than usual helps'],['moon','Countries sleep after four active days away. Their land costs less to take'],['flag','A sleeping capital can fall at six tiles or fewer. Play again to come back'],['trophy','Most land at the end of the month wins. The last to gain land wins a tie']]],
