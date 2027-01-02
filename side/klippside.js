@@ -170,10 +170,10 @@ async function oqHold(L,v){
   for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }
 /* ---------- Free up space: de største øktene uten stjerne ---------- */
-// Ingenting er krysset av når vinduet åpnes. Økter som ikke er lest ennå, er ikke med.
+// Ingenting er krysset av når vinduet åpnes. Økter som ikke er lest ennå, også de MAYA ikke fikk til, er ikke med.
 let clRydd=null;const clRyddNytt=()=>{const V=clRydd.filter(x=>$('dlg').querySelector(`[data-ry="${x.id}"]`)?.checked),k=$('ryslett'),sky=!!$('skyogsaa')?.checked;k.disabled=!V.length;k.textContent=V.length?`Delete ${nf(V.length)}, free ${oqGB(add(V.map(x=>x.b)))}`:'Delete';$('dlg').querySelector('.skyha')?.remove();skyKryss(V.map(x=>x.id));if(sky&&$('skyogsaa'))$('skyogsaa').checked=true;return V};
 async function clRyddApne(){
-  let U;try{await oqLes();U=new Set(JSON.parse(await desk.fs.readFile('lestkontroll:','utf8')).filter(x=>x.st==='venter').map(x=>x.id))}catch(e){return say('The recordings can’t be read right now. '+stor1(grunn(e)))}
+  let U;try{await oqLes();U=new Set(JSON.parse(await desk.fs.readFile('lestkontroll:','utf8')).filter(x=>x.st==='venter'||x.st==='stopp').map(x=>x.id))}catch(e){return say('The recordings can’t be read right now. '+stor1(grunn(e)))}
   const S=oqSkjult();clRydd=(OQL||[]).filter(x=>x.type==='okt'&&!x.hold&&!U.has(x.id)&&S(x)).sort((a,b)=>b.b-a.b);if(!clRydd.length)return say('There are no sessions to delete. Starred ones, and those MAYA hasn’t read yet, aren’t listed.');
   $('dlg').innerHTML=`<div class="f clry"><h2>Free up space</h2>${kryss}<div class="clryl" tabindex="0">${clRydd.map(x=>`<label><input type="checkbox" data-ry="${x.id}"><span class="oqb" data-oq="${x.id}"><i>${ic('video')}</i></span><span class="clryn"><b class="el">${esc(x.navn||vis(medNavn(x.n).n))}</b><span class="m">${oqTid(x)}, ${x.l>59?dur(x.l/60):oqLen(x.l)}</span></span><b>${oqGB(x.b)}</b></label>`).join('')}</div><div class="end"><span class="m">Goes to the Recycle Bin</span><button type="button" class="bt" data-do="close">Cancel</button><button type="button" class="bt red" id="ryslett" data-do="clryddja" disabled>Delete</button></div></div>`;
   $('dlg').querySelector('.clryl').onchange=clRyddNytt;if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('[data-ry]').focus({preventScroll:true});
