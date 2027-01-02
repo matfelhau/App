@@ -109,7 +109,7 @@ function glPlater(G){
 }
 function glFlytt(F){
   const nye=[],P=[],m=innerHeight/2;for(const[s,d,o]of glRadene()){
-    if(o&&!glFersk()||F.tatt.has(s.split(' ')[0]))continue;const inn=[],n0=P.length;
+    if(o&&!glFersk()||F.tatt?.has(s.split(' ')[0]))continue;const inn=[],n0=P.length;
     for(const e of glAlle('#view '+s)){
       const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))inn.push(e);continue}
       let x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
