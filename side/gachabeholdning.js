@@ -23,10 +23,13 @@ function gbhGraf(R,navn){
 }
 // N er spillene i samme rekkefølge som kortene over, og k hvor mange kort det er i bredden der.
 function gbhDel(N,k){
-  if(!own||demo)return'';const fra=+dayAt(GBHDAGER),L=N.flatMap(n=>{const A=gbhLest(n);return A.length?[{n,A}]:[]});if(!L.length)return'';
-  return`<section class="gbh" aria-label="Saved up">${hdr('Saved up','')}<ul style="--k:${Math.max(k,Math.min(3,L.length))}">${L.map(({n,A})=>{
+  if(!own||demo)return'';const fra=+dayAt(GBHDAGER),L=N.flatMap(n=>{const A=gbhLest(n);/* Mora eller Credits alene gir ikke et kort. */const S=gskTing(n),T=S.length;return A.length||S.some(x=>x.ting)?[{n,A,T}]:[]});if(!L.length)return'';
+  return`<section class="gbh" aria-label="Saved up">${hdr('Saved up','')}<ul style="--k:${Math.max(k,Math.min(3,L.length))}">${L.map(({n,A,T})=>{
+    const aapen=T>0&&gskAapen===n,knapp=T?` data-do="gskaapne" data-id="${esc(n)}"`:'',hode=inn=>T?`<button class="gbhh gskk" aria-expanded="${aapen}" aria-label="${esc(vis(n))}, what you have">${inn}</button>`:`<div class="gbhh">${inn}</div>`,panel=aapen?`<li class="gskp">${gskDel(n)}</li>`:'';
+    // Er bare tingene lest, står navnet på spillet der tallet ellers står.
+    if(!A.length)return`<li data-gbh="${esc(n)}"${knapp}${aapen?' class="gska"':''}>${hode(`${ico(n)}<span><b>${esc(vis(n))}</b><span class="m">${fl(T,'item')}</span></span>`)}</li>${panel}`;
     const e=A.at(-1),navn=GBHVAL[e.spill][1],R=A.filter(x=>x.kl>=fra),graf=R.length>1;
-    return`<li data-gbh="${esc(n)}" aria-label="${esc(vis(n))}"><div class="gbhh">${ico(n)}<span><b>${nf(e.v)}</b><span class="m">${navn}</span></span>${graf?`<strong>${gbhFortegn(e.v-R[0].v)}</strong>`:''}</div>${graf?gbhGraf(R,navn):`<p class="m gbhe">Read ${fmt(e.kl,{day:'numeric',month:'long',...medAar(e.kl)})}</p>`}</li>`}).join('')}</ul></section>`;
+    return`<li data-gbh="${esc(n)}" aria-label="${esc(vis(n))}"${knapp}${aapen?' class="gska"':''}>${hode(`${ico(n)}<span><b>${nf(e.v)}</b><span class="m">${navn}</span></span>${graf?`<strong>${gbhFortegn(e.v-R[0].v)}</strong>`:''}`)}${graf?gbhGraf(R,navn):`<p class="m gbhe">Read ${fmt(e.kl,{day:'numeric',month:'long',...medAar(e.kl)})}</p>`}</li>${panel}`}).join('')}</ul></section>`;
 }
 // Piltastene går fra lesing til lesing i den samme grafen.
 document.addEventListener('keydown',e=>{
