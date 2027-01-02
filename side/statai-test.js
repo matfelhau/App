@@ -16,6 +16,10 @@ function haand(x={}){
 }
 b=await chromium.launch();
 await Promise.all([
+async()=>{const bm=(p,n)=>process.argv[2]&&p.screenshot({path:process.argv[2]+'/ai-'+n+'.png'}); // Måned for måned, delt på de to, og dagen bak rekorden
+  const p=await apne(haand(),{hash:'stats/ai'});await p.vent(400);const G=p.locator('[data-alsg=maaneder]');const T=await G.locator('.stmd>div').evaluateAll(L=>L.map(x=>[x.querySelector('b').textContent,x.querySelectorAll('i').length,x.dataset.tip]));ok('to måneder, og samtidig teller én gang',T.length===2&&T[0][0]==='3 h'&&T[1][0]==='5 h'&&T[1][1]===2&&/so far\\nClaude Code\\t4 h\\nCodex\\t1 h/.test(T[1][2]),T);ok('fargene er forklart',/Claude Code\\s*Codex/.test(await G.locator('.stml').innerText()));await bm(p,'mnd');
+  const r=p.locator('[data-alsr$="/mest"]').first();await r.click();await p.vent(200);ok('dagen med mest viser hvem som jobbet',await p.locator('.alsdb').count()===1&&/Claude Code/.test(await p.locator('.alsdb').innerText()),await p.locator('.alsR').innerText());await bm(p,'dag');
+  const C=await p.e("STATOMR.ai.regn('c')[0].eget()");ok('bare Claude Code: ingen Codex',!/Codex/.test(C),C);ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
 async()=>{ // AI, regnet for hånd
   const p=await apne(haand(),{hash:'spill'}),A=await rader(p);
   lik('timene: samtidig teller én gang, og økter fra før MAYA er med',[A.timer.v,A.timer.uke,A.timer.siden,A.timer.pluss],[450,90,dag(40),true]);lik('månedene',A.timer.m,[[dag(40).slice(0,7),180],['2026-12',270]]);lik('dager',[A.dager.v,A.dager.uke,A.snitt.v],[4,1,112.5]);

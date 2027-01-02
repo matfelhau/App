@@ -1,12 +1,12 @@
 /* Karakterene i gacha-spill som leses side for side fra opptakene. De får den samme siden Characters som Honkai: Star Rail (statvideo.js). Settes inn foran start.js av build.py. */
 // Bare det spillet selv viste, vises. En side som ikke er åpnet i et opptak, mangler, og regnes aldri ut. Alt er det siste som ble lest.
-let gkL=[],gkF={},gkM=new Map,gkUs=[];const GKTYPER=['kamp','karakter','talenter','constellation','affinitiv','vaapen','relikk','artifakter','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness'],[/^brown\s*dust\s*(?:2|ii)\b/i,'Brown Dust 2']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
+let gkE=[],gkL=[],gkF={},gkM=new Map,gkUs=[];const GKTYPER=['kamp','karakter','talenter','constellation','affinitiv','vaapen','relikk','artifakter','eier','fikk'],GKSPILL=[[/^genshin impact/i,'Genshin Impact'],[/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,'Neverness to Everness'],[/^brown\s*dust\s*(?:2|ii)\b/i,'Brown Dust 2']],gkSpill=n=>GKSPILL.find(x=>x[0].test(navnEkte(n)))?.[1]||'';
 // Det faste om en karakter finnes bare for Genshin. Bildene derfra har gi først i navnet, de fra Neverness to Everness, som klippes ut av opptakene, har nt, og de fra Brown Dust 2 (browndust.js) har bd. gkAlle er alle karakterene som er regnet ut, i alle spill.
 const gkAlle=()=>[...gkM.values()].flatMap(D=>D.P),gkId=k=>'gi'+(gkF[k]?.[0]||''),gkBildeId=/^(gi|nt|bd)[A-Za-z0-9]{2,40}$/;
 // Kalles når de andre tallene fra opptakene leses. Svarer om noe er nytt.
 function gkTaImot(L,F,N){
   const tall=Number.isFinite,l=Array.isArray(L)?L.filter(e=>erObj(e)&&(GKTYPER.includes(e.type)||e.spill===BRUSPILL&&BRUTYPER.includes(e.type))&&typeof e.k==='string'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[],f=erObj(F)?Object.fromEntries(Object.entries(F).filter(([,x])=>Array.isArray(x)&&typeof x[0]==='string'&&/^[A-Za-z0-9]{2,38}$/.test(x[0]))):{},ny=JSON.stringify([l,f])!==JSON.stringify([gkL,gkF]),bd=bruTaImot(N);
-  gkL=l;gkF=f;gkM=new Map;return ny||bd;
+  gkL=l;gkF=f;gkM=new Map;gkE=Array.isArray(L)?L.filter(e=>erObj(e)&&e.type==='endgame'&&typeof e.spill==='string'&&erObj(e.d)&&tall(e.kl)):[];return ny||bd;
 }
 const gkLik=k=>likt(k.normalize('NFD').replace(/\p{M}/gu,'')),gkC=x=>Number.isInteger(x.constellation?.v)?'C'+x.constellation.v:'';
 function gkData(n){
@@ -38,11 +38,18 @@ function gkKarakter(x,n){
 const GKKOLONNER=s=>[['niva','Level'],['vaapen','Weapon'],['talenter',s==='Genshin Impact'?'Talents':'Skills'],['atk','ATK'],['krit','CRIT Rate','pst2'],['kritskade','CRIT DMG','pst2']];
 const gkCeller=x=>{const k=x.karakter||{};return{under:x.element,niva:k.niva,vaapen:x.vaapen?.navn,talenter:svNiv(x.talenter?.nivaer),atk:k.atk,krit:k.krit,kritskade:k.kritskade}};
 const gkSml=x=>{const k=x.karakter||{};return[['Level',k.niva],['Constellation',x.constellation?.v],['ATK',k.atk],['Max HP',k.hp],['DEF',k.def],['CRIT Rate',k.krit,'pst2'],['CRIT DMG',k.kritskade,'pst2'],['Universal DMG Bonus',k.dmg,'pst2'],['Elemental Mastery',k.em],['Friendship',k.vennskap],['Talents',x.talenter?.nivaer?.join(', ')],['Weapon',x.vaapen?.navn],['Weapon level',x.vaapen?.niva]]};
+// Forsiden: hvor mange du har og hvor langt de er, de best bygde, og de siste kampene.
+function gkForside(n,D){
+  const P=D.P,topp=Math.max(0,...P.map(x=>x.niva)),paa=P.filter(x=>x.niva===topp),C=P.filter(x=>x.constellation?.v===6),A=gkE.filter(e=>e.spill===gkSpill(n)&&e.k==='Spiral Abyss'&&e.d.etasje>0).sort((a,b)=>b.kl-a.kl)[0],navn=L=>L.length<4?L.map(x=>x.navn).join(', '):'',hvem=L=>navn(L)?{naar:{tekst:navn(L)}}:{};
+  const sum=x=>add(x.talenter?.nivaer||[]),B=P.filter(x=>x.niva).sort((a,b)=>b.niva-a.niva||(b.vaapen?.niva||0)-(a.vaapen?.niva||0)||sum(b)-sum(a)||b.stj-a.stj).slice(0,4),K=D.K.slice(0,4);
+  return[{id:'folk',navn:'Your characters',stor:true,kilde:'From your recordings',rader:[{id:'antall',navn:P.length===1?'Character':'Characters',v:P.length,f:'tall'},...(topp?[{id:'topp',navn:`At level ${topp}`,v:paa.length,f:'tall',...hvem(paa)}]:[]),...(C.length?[{id:'c6',navn:'At C6',v:C.length,f:'tall',...hvem(C)}]:[]),...(A?[{id:'abyss',navn:'Spiral Abyss',v:`${A.d.etasje}-${A.d.kammer}`,naar:{k:key(A.kl)}}]:[])]},
+    ...(B.length?[{id:'best',navn:'Best built',rader:[],side:true,eget:()=>`<div class="gkfo">${B.map(x=>`<a href="#${esc(svAdr(n,'characters',x.id))}">${gkBilde(x,SVRAD)}<span><b class="el">${esc(x.navn)}</b><span class="m el">${esc([gkC(x),x.vaapen?.navn].filter(Boolean).join(', '))}</span></span><b>${x.niva}</b></a>`).join('')}</div>`}]:[]),
+    ...(K.length?[{id:'siste',navn:'Latest fights',rader:[],side:true,eget:()=>`<div class="gkfo">${K.map(k=>{const se=svSe(k)?.html||'';return`<div><span><b class="el">${esc(k.k)}</b><span class="m el">${[svDato(k.s),Number.isFinite(k.d.sek)?svVar(k.d.sek):''].filter(Boolean).join(', ')}</span></span>${k.lag.length?`<span class="svlag">${k.lag.map(x=>`<span role="img" aria-label="${esc(x.navn)}">${gkBilde(x,SVLITEN)}</span>`).join('')}</span>`:'<span></span>'}${se}</div>`}).join('')}</div>`}]:[])]}
 function gkSider(n){
   const D=gkData(n);if(!D)return null;if(D.drakter)return bruSider(n,D);const P=D.P,V=f=>[...new Set(P.map(f).filter(Boolean))].sort();
   const ut=[{id:'characters',navn:'Characters',antall:P.length,grupper:[{id:'alle',navn:'Characters',rader:[],kort:P.map(x=>({id:x.id,navn:x.navn,ikon:gkBilde(x),under:[x.niva?`Level ${x.niva}`:'',gkC(x)].filter(Boolean).join(', '),gaa:svAdr(n,'characters',x.id),f:{element:x.element,vaapen:x.vtype,arc:x.art,rolle:x.rolle,rarity:x.stj?x.stj+' stars':''},s:{niva:x.niva,sist:x.sist,navn:x.navn},c:gkCeller(x)})),kol:GKKOLONNER(gkSpill(n)),
     filtre:[['element','Element',V(x=>x.element)],['vaapen','Weapon',V(x=>x.vtype)],['arc','Arc',V(x=>x.art)],['rolle','Role',V(x=>x.rolle)],['rarity','Rarity',V(x=>x.stj&&x.stj+' stars')]].map(([id,navn,verdier])=>({id,navn,verdier:tkVerdier(n,id,verdier)})).filter(f=>f.verdier.length>1),sortering:[{id:'niva',navn:'Highest level'},{id:'sist',navn:'Last recorded',vis:v=>v?svDato(v):''},{id:'navn',navn:'Name'}]}],under:P.map(x=>gkKarakter(x,n))}];
-  if(!P.length)ut.pop();if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[{id:'kamper',navn:'All fights',rader:[],tabell:svKampliste(D.K,L=>gkKamper(L,true),GKKOL)}]});return ut;
+  if(!P.length)ut.pop();else ut.unshift({id:'overview',navn:'Overview',grupper:gkForside(n,D)});if(D.K.length)ut.push({id:'fights',navn:'Fights',antall:D.K.length,grupper:[{id:'kamper',navn:'All fights',rader:[],tabell:svKampliste(D.K,L=>gkKamper(L,true),GKKOL)}]});return ut;
 }
 function gkKort(n){
   const D=gkData(n);if(!D)return null;if(D.drakter)return bruKort(n,D);const kol=(navn,L,f)=>L.length?[{navn,kort:L.slice(0,3).map(x=>({navn:x.navn,ikon:svB[x.id]||'',verdi:f(x),til:svAdr(n,'characters',x.id)})),mer:{navn:fl(D.P.length,'character'),til:svAdr(n,'characters')}}]:[];

@@ -38,9 +38,22 @@ function alsNaar(r){
 /* ---------- Én rad, og tallet måned for måned ---------- */
 // Er tallet målt i bare én måned, sier månedene ikke mer enn raden selv, og da kan den ikke åpnes.
 const alsKan=r=>typeof r.mnd==='function'&&!!r.siden&&r.siden.slice(0,7)<key(Date.now()).slice(0,7);
+// Dagen bak en rekord: hva du spilte, hvilken AI som jobbet, eller hva som var foran, med klokkeslett. Uten klokkeslett er det ingenting å vise. Et trykk på en økt åpner den.
+const ALSDAG={
+  games:(k,v)=>gameSess().filter(x=>key(x.s)===k&&(!v||x.n===v)&&!skjultSpill(x.n)&&catOf(x.n)==='Spill').map(x=>({n:x.n,navn:vis(x.n),m:x.m,a:x.s,b:Math.max(x.e,x.s+6e4),til:'#'+eoAdr(x)})),
+  ai:(k,v)=>{const d=aiDag(-until(k));return Object.keys(STAI).filter(id=>!v||id===v).flatMap(id=>alsSlaa(stABiter(d,id),600).map(([a,b,m])=>({navn:STAI[id][0],ikon:ico(STAI[id][2]),farge:STAI[id][1],m:m/60,a:+from(k)+a*1e3,b:+from(k)+b*1e3})))},
+  pc:k=>{const f=store.days[k]?.f||{},skj=nSkjult(),L=Object.entries(f).filter(([n,x])=>Array.isArray(x)&&catOf(n)!==HIDE&&!skj(n)).map(([n,x])=>[n,loggSlaaI(x,1)]).map(([n,x])=>[n,x,add(x.map((t,i)=>i%2?t:-t))]).sort((a,b)=>b[2]-a[2]).slice(0,6);return L.flatMap(([n,x])=>alsSlaa(x,300).map(([a,b,m])=>({n,navn:vis(n),farge:spillfarge(n),m:m/60,a:+from(k)+a*1e3,b:+from(k)+b*1e3,til:progAdr(n)})))}
+};
+// Stykker med kort pause mellom seg blir ett: [fra, til, sekundene som er med].
+const alsSlaa=(L,pause)=>{const ut=[];for(let i=0;i+1<L.length;i+=2){const s=ut.at(-1);if(s&&L[i]-s[1]<pause){s[1]=Math.max(s[1],L[i+1]);s[2]+=L[i+1]-L[i]}else ut.push([L[i],L[i+1],L[i+1]-L[i]])}return ut.filter(x=>x[2]>=60)};
+const alsDagen=(o,v,r)=>{const k=r.naar?.k;if(!k||r.naar.slutt||!has(ALSDAG,o))return[];return alsHusk(`d${o}/${v}/${k}`,()=>{try{return ALSDAG[o](k,v)}catch(e){console.warn(e);return[]}})||[]};
+function alsDagBoks(o,v,r){
+  const L=alsDagen(o,v,r);if(!L.length)return'';const t0=+from(r.naar.k),h=t=>(t-t0)/36e5,H0=Math.floor(Math.min(...L.map(x=>h(x.a)))),H1=Math.max(H0+4,Math.ceil(Math.max(...L.map(x=>h(x.b))))),T=H1-H0,steg=T<=10?1:T<=16?2:3,p=t=>(h(t)-H0)/T*100,S=new Map;for(const x of L){const s=S.get(x.navn);s?s.m+=x.m:S.set(x.navn,{...x})}
+  const kl=t=>{const d=new Date(t);return`${p2(d.getHours())}:${p2(d.getMinutes())}`},timer=[];for(let i=0;i<=T;i+=steg)timer.push(i);
+  return`<div class="alsdb"><div>${timer.map(i=>`<s style="left:${i/T*100}%"></s>`).join('')}${L.map(x=>{const g=x.n&&o==='games'?medNavn(x.n):null,b=g&&spillBilde(g),tag=x.til?'a':'i';if(g)VIST.set(g.id,g);return`<${tag} ${x.til?`href="${esc(x.til)}" aria-label="${esc(x.navn)}, ${kl(x.a)} to ${kl(x.b)}, ${dur(x.m)}"`:''} style="left:${p(x.a).toFixed(2)}%;width:${Math.max(.4,p(x.b)-p(x.a)).toFixed(2)}%;--f:${x.farge||(x.n?spillfarge(x.n):'var(--acc)')}" data-tip="${esc(`${x.navn}\n${kl(x.a)} to ${kl(x.b)}\t${dur(x.m)}`)}">${b?`<span class="bi" data-pic="${esc(g.id)}"></span>`:''}</${tag}>`}).join('')}</div><div aria-hidden="true">${timer.map(i=>`<span style="left:${i/T*100}%">${p2((H0+i)%24)}</span>`).join('')}</div><p>${[...S.values()].sort((a,b)=>b.m-a.m).map(x=>`<span>${alsIko(x)}<span class="el">${esc(x.navn)}</span><b>${dur(x.m)}</b></span>`).join('')}</p></div>`}
 function alsRad(o,v,r){
-  const id=[o,v,r.id].join('/'),kan=alsKan(r),apen=kan&&alsApen===id,u=r.uke===undefined||r.uke===null?'':(r.pluss&&typeof r.uke==='number'&&r.uke>0?'+':'')+alsT(r.uke,r.f),t=kan?'button':'div',naar=alsNaar(r);
-  return`<${t} class="alsd${apen?' apen':''}${alsLys===id?' lys':''}" data-alsr="${esc(id)}" ${kan?`data-do="alsrad" data-id="${esc(id)}" aria-expanded="${apen}"`:''} ${r.tips?`data-tip="${esc(r.tips)}"`:''}><span class="el">${esc(r.navn)}</span><span class="alse m">${naar}</span><b>${esc(alsT(r.v,r.f))}</b><span class="m alsu">${esc(u)}</span></${t}>${apen?alsBoks(r):''}`;
+  const id=[o,v,r.id].join('/'),mnd=alsKan(r),kan=mnd||alsDagen(o,v,r).length>0,apen=kan&&alsApen===id,u=r.uke===undefined||r.uke===null?'':(r.pluss&&typeof r.uke==='number'&&r.uke>0?'+':'')+alsT(r.uke,r.f),t=kan?'button':'div',naar=alsNaar(r);
+  return`<${t} class="alsd${apen?' apen':''}${alsLys===id?' lys':''}" data-alsr="${esc(id)}" ${kan?`data-do="alsrad" data-id="${esc(id)}" aria-expanded="${apen}"`:''} ${r.tips?`data-tip="${esc(r.tips)}"`:''}><span class="el">${esc(r.navn)}</span><span class="alse m">${naar}</span><b>${esc(alsT(r.v,r.f))}</b><span class="m alsu">${esc(u)}</span></${t}>${apen?alsDagBoks(o,v,r)+(mnd?alsBoks(r):''):''}`;
 }
 function alsBoks(r){
   const nå=key(Date.now()).slice(0,7),M=alsHusk('m'+alsApen,r.mnd)||[],V=new Map(M.map(x=>[x[0],x])),f=M[0]?.[0]||nå,L=[];for(let m=nå;m>=f||L.length<12;m=mndFlytt(m,-1))L.push(m);L.reverse();
@@ -67,14 +80,14 @@ function alsAlt(g,L,n){
 }
 function alsLister(g){
   let H='',alle='',ned='';const rn=x=>`data-alsn="${esc(x.n?vis(x.n):x.navn||'')}"`,gaa=(x,i,k)=>k!==undefined?`<div class="alskn">${gaa(x,i)}<span>${k}</span></div>`:x.gaa?`<a ${rn(x)} href="#${esc(x.gaa)}">${i}</a>`:`<div ${rn(x)}>${i}</div>`;
-  if(g.soyler?.length){const[L,a,n,f]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=f+`<div class="alsmu">${L.map(x=>`<div${alsIko(x)?'':' class="alsui"'} ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></div>`).join('')}</div>`}
+  if(g.soyler?.length){const[L,a,n,f]=alsAlt(g,g.soyler,10),T=Math.max(1e-9,...g.soyler.map(x=>x.v));alle=a;ned=n;H+=f+`<div class="alsmu">${L.map(x=>`<${x.gaa?`a href="#${esc(x.gaa)}"`:'div'}${alsIko(x)?'':' class="alsui"'} ${rn(x)}>${alsIko(x)||'<i></i>'}<span class="el">${alsNavn(x)}</span><u><i style="width:${x.v/T*100}%"></i></u><b>${esc(alsT(x.v,x.f))}</b><span class="alsti">${x.til?`${x.til.ikon||''}<span class="el">${esc(x.til.navn)}</span>`:''}</span></${x.gaa?'a':'div'}>`).join('')}</div>`}
   if(g.bilder?.length){const[L,a,n,f]=alsAlt(g,g.bilder,5);alle=alle||a;ned=ned||n;H+=f+`<div class="alsar">${L.map(x=>gaa(x,`${x.bilde||''}<b class="el">${alsNavn(x)}</b><span class="m el">${[x.under?esc(x.under):'',esc(alsT(x.v,x.f))].filter(Boolean).join(', ')}</span>`)).join('')}</div>`}
   if(g.liste?.length){const[L,a,n,f]=alsAlt(g,g.liste,10);alle=alle||a;ned=ned||n;H+=f+`<div class="alsli">${L.map(x=>gaa(x,`<em class="m">${g.liste.indexOf(x)+1}</em>${alsIko(x)}<span class="el"><b>${alsNavn(x)}</b>${x.under?`<span class="m">${esc(x.under)}</span>`:''}</span><b>${esc(alsT(x.v,x.f))}</b>`,x.knapp)).join('')}</div>`}
   return[H+ned,alle];
 }
 function alsGruppe(o,v,g){
   const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a+(g.knapp||''); // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
-  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${g.aar||(s?'In all':'')}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.over||''}${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
+  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${g.aar||(s?'In all':'')}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}${g.mer||''}</div>${g.over||''}${g.eget?g.eget():''}${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Ett område ---------- */
 // Er ett spill valgt, står gruppene for alle fortsatt i menyen, så ett trykk går tilbake dit. En gruppe spillet ikke har tall i, står på siden og sier det.
@@ -91,7 +104,7 @@ const alsStor=(o,F,u='')=>`<a class="alsh" href="${alsAdr(o)}"><h2>${ALSNAVN[o]}
 // Den siste måneden er ikke ferdig, så den er en prikkete strek til en åpen prikk, i samme takt som de andre (naaVist).
 function alsKurve(M){
   const L=M.slice(-12),vist=naaVist(L.at(-1)[1],periodeGaatt('m')),T=Math.max(1,...L.map(x=>x[1]||0),vist||0)*1.12,n=L.length,x=i=>i/(n-1)*100,y=v=>60-v/T*60,P=L.map((m,i)=>[x(i),y((i===n-1?vist:m[1])||0)]),[q0,q1]=P.slice(-2),d=curve(P.slice(0,-1)),br=100/(n-1);
-  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L${q0[0]} 60L0 60Z"/><path class="li" d="${d}"/>${vist===null?'':`<path class="li naad" d="M${q0.join(' ')}L${q1.join(' ')}"/>`}</svg>${vist===null?'':`<i class="naap" style="--c:var(--acc);left:100%;top:${q1[1]/.6}%"></i>`}${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}${i===n-1?', so far':''}\t${m[1]===null?'Not measured':dur(m[1])}"></span>`).join('')}</div><div class="alsm">${L.map((m,i)=>`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
+  return`<div class="alsw"><div class="alsgw"><svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${d}L${q0[0]} 60L0 60Z"/><path class="li" d="${d}"/>${vist===null?'':`<path class="li naad" d="M${q0.join(' ')}L${q1.join(' ')}"/>`}</svg>${vist===null?'':`<i class="naap" style="--c:var(--acc);left:100%;top:${q1[1]/.6}%"></i>`}${L.map((m,i)=>`<span style="left:${i?x(i)-br/2:0}%;width:${i&&i<n-1?br:br/2}%" data-tip="${esc(fmt(from(m[0]+'-01'),{month:'long',year:'numeric'}))}${i===n-1?', so far':''}\t${m[1]===null?'Not measured':dur(m[1])}${m[2]?`\nMost played\t${esc(vis(m[2].n))}`:''}"></span>`).join('')}</div><div class="alsm${L.some(m=>m[2])?' alsmi':''}">${L.map((m,i)=>m.length>2?`<span style="left:${x(i)}%"${i===n-1?' class="na"':''}>${m[2]?ico(m[2].n):'<i></i>'}${fmt(from(m[0]+'-01'),{month:'short'})}</span>`:`<span>${n>6&&i%2?'':fmt(from(m[0]+'-01'),{month:'short'})}</span>`).join('')}</div></div>`;
 }
 // De første ukene er det for få måneder til en kurve. Da vises dagene, og i dag er den som går.
 function alsDagene(){

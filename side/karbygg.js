@@ -43,7 +43,7 @@ const KABGSUM=['CRIT Rate %','CRIT DMG %','SPD','ATK %','HP %','DEF %','Break Ef
 function kabgSum(L){
   const H=L.filter(([,r])=>r.del.length);if(H.length<KABGPLASS.length)return`<p class="kabgu tom">${H.length} of ${KABGPLASS.length} read</p>`;const M=new Map;for(const[,r]of H)for(const d of[r.hoved,...r.del]){const k=String(d[0]).replace(/ %$/,'')+(kabgPst(d)?' %':'');M.set(k,(M.get(k)||0)+d[1])}
   const plass=k=>{const i=KABGSUM.indexOf(k);return i<0?/DMG Boost/.test(k)?5.5:99:i};
-  return`<dl class="kabgu">${[...M].sort(([a,x],[b,y])=>plass(a)-plass(b)||y-x).map(([k,v])=>{const[n,t]=kabgEgen([k,v]);return`<div><dt>${esc(/^(HP|ATK|DEF) %$/.test(k)?k:n)}</dt><dd>+${t}</dd></div>`}).join('')}</dl>`}
+  return`<dl class="kabgu">${[...M].sort(([a,x],[b,y])=>plass(a)-plass(b)||y-x).map(([k,v])=>{const[n,t]=kabgEgen([k,v]);return`<div><dt>${esc(/^(HP|ATK|DEF) %$/.test(k)?k:n)}</dt><dd>+${t}</dd></div>`}).join('')}</dl><p class="m">Set bonuses not included</p>`}
 function kabgRelics(R){
   const L=KABGPLASS.filter(p=>R[p]).map(p=>[p,R[p]]);if(!L.length)return[];const S=new Map;for(const[,r]of L)if(Array.isArray(r.sett))S.set(r.sett[0],(S.get(r.sett[0])||0)+1);
   const sett=[...S].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]),del=L.some(([,r])=>r.del.length);

@@ -169,9 +169,11 @@ function stsRegn(n){
 }
 // Tallene for ett år. Uka og månedene gjelder alt, så de er ikke med her.
 function stsAarTall(y){stsI=y;try{const D=stsDager('').filter(d=>stsMed(d.k)),G=(id,navn,R)=>({id,navn,aar:y,rader:R.map(({uke,pluss,siden,mnd,...r})=>r)});return[G('tid','Time',stsTid('',D)),G('okter','Sessions',stsOkter('',D)),G('vaner','Habits',stsVaner('',D)),G('prest','Achievements',stsPrest('')),G('ko','Queue',stsKoen())]}finally{stsI=''}}
+// Spillet du spilte mest de dagene, aldri et skjult.
+function stsMest(D,S){const T=new Map;for(const d of D)for(const g of d.g)if(!S(g))T.set(g,(T.get(g)||0)+store.days[d.k].a[g]);const b=rank(T)[0];return b&&{n:b[0]}}
 function stsForside(){
   const D=stsDager(''),tot=add(D.map(d=>d.m));if(tot<1)return null;const u=stsUke(),U=D.filter(d=>d.k>=u),m=add(U.map(d=>d.m)),n=new Set(U.flatMap(d=>d.g)).size,S=nSkjult(),M=stsSamlet(D,d=>d.k);
-  return{v:tot,f:'tid',under:m>=1?`${dur(m)} this week${n?`, in ${fl(n,'game')}`:''}`:'Nothing this week',topp:rank(group(age(),0,'c:Spill','a')).filter(([g,t])=>t>=1&&!S(g)).slice(0,3).map(([n,m])=>({n,m})),mnd:stsMaaneder(D[0].k,m=>M.has(m)?add(M.get(m).map(d=>d.m)):null)};
+  return{v:tot,f:'tid',under:m>=1?`${dur(m)} this week${n?`, in ${fl(n,'game')}`:''}`:'Nothing this week',topp:rank(group(age(),0,'c:Spill','a')).filter(([g,t])=>t>=1&&!S(g)).slice(0,3).map(([n,m])=>({n,m})),mnd:stsMaaneder(D[0].k,m=>M.has(m)?[add(M.get(m).map(d=>d.m)),stsMest(M.get(m),S)]:null).map(x=>[x[0],x[1],x[2]||null])};
 }
 // liste og side: Games har sin egen liste til venstre og sin egen side for ett spill (statside.js).
 STATOMR.games={liste:(H,v,u)=>sttListe(H,v,u),side:(n,u)=>sttSide(n,u),sted:(n,g)=>sttSted(n,g),regn:v=>medBuf(()=>stsRegn(v||'')),aar:()=>medBuf(stsAar),aarValg:()=>medBuf(stsAarValg),aarTall:y=>medBuf(()=>stsAarTall(y)),hver:()=>medBuf(()=>({navn:'Each game',L:stsSpill().map(x=>({id:x.n,n:x.n,m:x.m}))})),forside:()=>medBuf(stsForside)};

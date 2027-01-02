@@ -3,7 +3,8 @@
 // Valgfritt: st størrelsen på kortet (m, l), se linjen nederst (n nytt denne uka, 0 ingen), f fargene {spill: '#rrggbb'}, mk én strek per merkelapp, an spillene i Others, de delt i flere små (g spill, u ukedag, m måned).
 // I n kan det også stå '>s' (spillet du spilte sist) og '>m' (det mest spilte denne måneden). De blir til et spill først når grafen tegnes.
 const ALLE='*',EV=[['t','Hours'],['o','Sessions'],['s','Session length']],EP=[['d','Day'],['u','Week'],['m','Month']],EL=[['4','4 weeks'],['12','12 weeks'],['aar','12 months']],EMAKS=6,GMAKS=12;
-let eg=null;
+let eg=null,egMeny=null;
+const EORD={v:EV,p:EP,l:EL,mk:[['','Game'],['1','Tag']],de:[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']]},ESPOR={v:'Show',p:'Per',l:'Last',mk:'One line per',de:'Split by'};
 // Det valgfrie, uten det som ikke gir mening.
 function eEkstra(g){
   const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
@@ -44,13 +45,15 @@ function egenSide(){
   const alle=toNavn(),fins=hvFinnes();eg=eGyldig(eg&&!eg.kl?eg:{n:alle.slice(0,3),v:'t',p:'u',l:'12'});eg.n=eg.n.filter(n=>n===ALLE||has(EFOLG,n)||fins(n));const bare=eBareSpill(eg);if(!bare)eg.v='t';
   const lagret=(store.grafer||[]).find(g=>g.id===eg.id),P=ePunkter(eg.p,eg.l),S=eSerier(eg,P),en=S.length&&eEtt(eg),folg=Object.keys(EFOLG).filter(n=>!eg.n.includes(n));
   const hvorfor=(k,id)=>k==='v'&&id!=='t'&&!bare?'Only games have sessions':k==='p'&&(eg.de==='u'||eg.de==='m')?eg.de==='u'?'Split by weekday already goes week by week':'Split by month already goes day by day':k==='p'&&!eLov(id,eg.l)||k==='l'&&!eLov(eg.p,id)?id==='m'||id==='4'?'Four weeks is too short to show months':'Too many days for 12 months. Use weeks or months':k==='mk'&&id&&!(en&&bare)?'Works with one game':'';
-  const valg=(t,k,L)=>`<div><span class="m">${t}</span><div class="ss" role="group" aria-label="${t}">${L.map(([id,n])=>{const h=hvorfor(k,id);return`<button data-do="gegen" data-id="${k}:${id}" aria-pressed="${String(k==='mk'?en&&eg.mk||'':eg[k]||'')===id}" ${h?sperret(n,h):''}>${n}</button>`}).join('')}</div></div>`;
+  // Valgene som en setning. Hvert ord åpner en meny med alt det kan byttes til.
+  const naa=k=>String(k==='mk'?en&&eg.mk||'':eg[k]||''),ord=k=>{const n=EORD[k].find(x=>x[0]===naa(k))?.[1]||'';return`<button class="ego" data-do="egord" data-id="${k}" aria-haspopup="menu" aria-label="${ESPOR[k]}: ${esc(n)}">${esc(lav0(n))}${ic('chevron-down')}</button>`};
+  egMeny=k=>EORD[k].map(([id,n])=>{const h=hvorfor(k,id);return['',n,()=>EGDO.gegen(k+':'+id),{valgt:naa(k)===id,...(h?{av:h}:{})}]});
   const kort=S.map(s=>{const D=s.D,m=Math.max(...D.map(x=>x||0)),j=D.lastIndexOf(m);return`<div>${s.ico}<div><b class="el">${esc(s.navn)}</b><span class="m">${m>=1?`Most ${P[j].når}, <span style="white-space:nowrap">${eg.v==='o'?nf(m):dur(m)}</span>`:'Nothing in this time'}</span></div><b class="ets">${s.sum===null?'–':eg.v==='o'?nf(s.sum):s.sum>=1?dur(s.sum):'–'}</b></div>`}).join('');
   return[lagret?lagret.navn:'Your graphs','',(lagret?`<button class="bt" data-do="gslett" data-id="${esc(lagret.id)}">Delete</button>`:'')+`<button class="bt" data-do="gny">New graph</button><button class="bt bk" data-do="glagre" ${eg.n.length||eg.an?'':'disabled'}>Save graph</button>`,
   !alle.length?`<section>${tomSide('gamepad-2','No games yet','Play a game, and you can build a graph of it.')}</section>`:
   `<section><div class="egc">${eBrikker(eg)}${eg.n.length<EMAKS?eLegg([...eg.n,...(eg.an||[])],folg):''}</div>
-  <div class="egv">${valg('Show','v',EV)}${valg('Per','p',EP)}${valg('Last','l',EL)}${valg('Lines','mk',[['','Games'],['1','Tags']])}${valg('Split by','de',[['','Nothing'],['g','Game'],['u','Weekday'],['m','Month']])}</div>
-  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s',naa:eNaaDel(eg)})}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
+  <p class="egs">Show ${ord('v')} per ${ord('p')} for the last ${ord('l')}<span>,</span> with one line per ${ord('mk')}<span>,</span> split by ${ord('de')}</p>
+  ${!S.length?empty('Add a game to see the graph.'):P.length<2?empty(`Shows up ${{d:'tomorrow',u:'next week',m:'next month'}[eg.p]}.`):eg.de?eDelt(eg,S,P):`<div class="egl">${linjer(S.map(s=>({n:s.navn,ico:s.ico,f:s.f,D:s.D,pk:s.pk})),P,{tid:eg.v!=='o',vis:m=>eVis(eg.v,m),tom:'No sessions',ende:true,bro:eg.v==='s',naa:eNaaDel(eg)})}</div>`}<div class="egt">${kort}</div></section>${mineGrafer()}${spillene()}`];
 }
 const eLegg=(U,folg)=>`<span class="bt sel medspill">${ic('plus')}<select id="gadd" aria-label="Add game or program"><button><selectedcontent></selectedcontent></button><option value="" hidden selected>Add game or program</option>${folg.map(n=>`<option value="${esc(n)}">${esc(EFOLG[n])}</option>`).join('')}${hvSpillene(U)}${hvAndre(U)}</select>${ic('chevron-down')}</span>`;
 function lagreGraf(){
@@ -60,7 +63,23 @@ function lagreGraf(){
     eg={...eg,id:g?.id||'g'+Date.now().toString(36),navn:v};store.grafer=g?(store.grafer||[]).map(x=>x.id===g.id?{...eg}:x):[...(store.grafer||[]),{...eg}];$('dlg').close();save();draw();say(`${v} is saved. You find it under Your graphs.`)});
   $('gnavn').select();
 }
+/* ---------- Øktene bak et punkt ---------- */
+// Trykket treffer den streken som er nærmest. Med tastaturet er det den høyeste. Bare spill har økter.
+const egLukk=()=>$('egtp')?.remove();
+function egTopp(c,y){
+  const P=ePunkter(eg.p,eg.l),i=[...c.parentElement.querySelectorAll('.col')].indexOf(c),p=P[i];if(!p||!eBareSpill(eg))return;
+  const S=eSerier(eg,P).filter(s=>s.D[i]>0),[,Y]=linjeAkse(Math.max(eg.v==='o'?1:20,...eSerier(eg,P).flatMap(s=>s.D.map(v=>v||0))),eg.v!=='o'),r=c.parentElement.getBoundingClientRect(),h=s=>r.bottom-s.D[i]/Y*r.height,s=S.sort((a,b)=>y===undefined?b.D[i]-a.D[i]:Math.abs(h(a)-y)-Math.abs(h(b)-y))[0];egLukk();if(!s)return;
+  const fra=+dayAt(p.a),til=+dayAt(p.b-1),ett=eEtt(eg),N=s.spill===ALLE?null:new Set(s.id===EREST&&!s.spill&&eg.an?.length?eg.an:[s.spill||ett]),K=s.spill||eg.an?.length?null:s.id===EREST?new Set(eSerier(eg,P).filter(q=>q!==s&&q.id!==EREST).map(q=>q.id)):s.id,skj=skjulteNavn(),L=gameSess().filter(x=>x.s>=fra&&x.s<til&&(!N||N.has(x.n))&&!skj.has(x.n)&&(K===null||(K instanceof Set?x.k&&!K.has(x.k):(x.k||'')===K))).sort((a,b)=>a.s-b.s);if(!L.length)return;
+  const kl=t=>fmt(new Date(t),{hour:'2-digit',minute:'2-digit'}),flere=!N||N.size>1,e=document.createElement('div');e.id='egtp';e.fra=c;e.setAttribute('role','dialog');e.setAttribute('aria-label',`${s.navn}, ${p.full}`);
+  e.innerHTML=`<header>${s.ico}<div><b>${eVis(eg.v,s.D[i])}</b><span class="m">${esc(p.full)}</span></div></header><div>${L.map(x=>`<a href="#${esc(eoAdr(x))}">${flere?ico(x.n):''}<span>${esc(fmt(new Date(x.s),eg.p==='d'?{weekday:'short'}:{weekday:'short',day:'numeric'}))}</span><span class="m">${kl(x.s)} to ${kl(x.e)}</span><b>${dur(x.m)}</b></a>`).join('')}</div>`;
+  document.body.append(e);tip.hidden=true;const k=c.getBoundingClientRect(),m=k.left+k.width/2,hoyre=m+22+e.offsetWidth<innerWidth-8;e.style.left=Math.max(8,hoyre?m+22:m-22-e.offsetWidth)+'px';e.style.top=Math.max(8,Math.min(r.top,innerHeight-e.offsetHeight-8))+'px';e.querySelector('a').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{const c=e.target.closest?.('.egl .col');if(c&&eg)egTopp(c,e.clientY)});
+document.addEventListener('pointerdown',e=>{if($('egtp')&&!e.target.closest?.('#egtp'))egLukk()});
+document.addEventListener('keydown',e=>{const c=e.target.closest?.('.egl .col');if(c&&eg&&(e.key==='Enter'||e.key===' ')){e.preventDefault();egTopp(c)}else if(e.key==='Escape'&&$('egtp')){e.preventDefault();e.stopPropagation();const f=$('egtp').fra;egLukk();f?.isConnected&&f.focus()}},true);
+addEventListener('hashchange',egLukk);document.addEventListener('scroll',e=>{if(!e.target.closest?.('#egtp'))egLukk()},true);
 const EGDO={
+  egord:k=>{const b=document.querySelector(`.ego[data-id="${k}"]`),r=b?.getBoundingClientRect();if(r&&egMeny)meny(egMeny(k),r.left,r.bottom+6)},
   gegen:id=>{const[k,v]=id.split(':');eg[k]=v;draw()},gbort:n=>{if(n===EREST)delete eg.an;else eg.n=eg.n.filter(x=>x!==n);draw()},glagre:lagreGraf,
   gny:()=>{location.hash='graf/ny'},
   gapnel:id=>{const g=(store.grafer||[]).find(x=>x.id===id);if(!g)return;if(g.kl){gfValgt='';location.hash='graf/'+g.kl;return}eg={...g,n:[...g.n]};if(page==='graf'&&!gfHer()){draw();$('main').scrollTo({top:0,behavior:'smooth'})}else location.hash='graf'},
