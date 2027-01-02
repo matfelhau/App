@@ -34,10 +34,10 @@ function beTegn(){
 }
 // De to leses så lenge siden vises. Er en av dem ferdig, leses den ikke igjen.
 async function beHent(){
-  const p=beHer();if(!p||beHenter||!own||demo||document.hidden||playing())return;beHenter=true;
+  const p=beHer();if(!p||beHenter||!own||demo||roBorte()||playing())return;beHenter=true;
   try{await 0;for(const k of['c','x']){const id=p[k],d=beD.get(id);if(!id||d&&d.kan!=='ser'&&['ferdig','stopp'].includes(beSt(p,k)))continue;const n=await acLes('aichat',id);if(beI(id)&&Array.isArray(n.S)){if(n.kan==='ser'&&d)n.kan=d.kan;beD.set(id,n)}}}catch{}finally{beHenter=false}beTegn();
 }
-setInterval(()=>{if(beT())beHent()},1200);
+setInterval(()=>{if(beT())beHent()},1200);roNaar(beHent);
 /* ---------- Å spørre, velge og prøve igjen ---------- */
 const beSkriv=async(f,o)=>{let s='';try{s=await desk.fs.writeFile(f,JSON.stringify(o))}catch{}return s},beJson=s=>{try{return JSON.parse(s)||{st:'feil'}}catch{return{st:'feil'}}};
 // Et oppslag startet før trykket, skal ikke legge seg over det som er nytt.

@@ -23,14 +23,14 @@ const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].s
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||document.hidden)return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
+  if(!own||demo||acHenter||roBorte())return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
     // Samtalen hentes samtidig med spørsmålene, ikke etter dem. Ellers står panelet tomt dobbelt så lenge.
     les=id&&!playing()?acLes('aichat',id+(acAlle===id?'|alle':'')).then(d=>[d],e=>[null,e]):null;
   try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);aiOmstart=o.A&&typeof o.A==='object'?o.A:{};ncTa(o);beTa(o);
     const vis=JSON.stringify([acQ,[...acG],...(Object.keys(aiOmstart).length?[aiOmstart]:[]),...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
     if(les&&!playing()){const[d,nei]=await les;if(!d)throw nei;if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();const hook=async()=>{if(!acHook)acHook=(await acLes('aihook')).st};if(!acSpor(id).length&&aiKolId(id)==='vent')await hook();if(id!==acId)return;acEtterSvar();acTegn();await hook()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
 }
-setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);
+setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);roNaar(acHent);
 // Teksten går ut av feltet med en gang du sender, og står bare i samtalen. Kom den ikke fram, legges den tilbake i feltet, foran det du har begynt på siden.
 function acTilbake(id,t){RSB.delete(id);const n=(acUtk.get(id)||'').trim();if(!t||n===t)return;acUtk.set(id,n?t+'\n\n'+n:t);utkSend();const f=id===acId&&$('acf');if(f){f.value=acUtk.get(id);acHoyde()}}
 function acTom(id,t){if((acUtk.get(id)||'').trim()!==t)return;acUtk.delete(id);const f=id===acId&&$('acf');if(f){f.value='';acHoyde()}}
