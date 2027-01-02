@@ -73,10 +73,10 @@ const u='2026-12-28',uke=n=>pluss(u,n*7),nær=(a,b)=>assert(Math.abs(a-b)<1e-6,a
 {
   const {store,spill,bossSjekk,renskBoss}=lag();
   spill(u,540);store.skjulte=['A'];assert.equal(bossSjekk(tid(u,18)),null);
-  store.skjulte=[];const r=bossSjekk(tid(u,19));assert.equal(r.hist.length,1);assert.equal(r.igjen,0);
+  store.skjulte=[];const r=bossSjekk(tid(u,19));assert.equal(r.hist.length,1);assert.equal(r.id,'bug');nær(r.igjen,r.liv-40*1.2);assert.equal(r.start,tid(u,8)+500*6e4);
   const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);
   assert.deepEqual(bossSjekk(tid(u,20)).hist,r.hist);
-  store.days[u].a.A=60;const s=bossSjekk(tid(u,21));assert.deepEqual(s.hist,r.hist);assert.equal(s.igjen,0); // en seier står
+  store.days[u].a.A=60;const s=bossSjekk(tid(u,21));assert.deepEqual(s.hist,r.hist);nær(s.igjen,r.igjen); // en seier står, og den nye bossen får ikke livet tilbake
   store.boss={...kopi,igjen:0};renskBoss(store);assert.deepEqual(store.boss,{hist:kopi.hist});
   assert.doesNotThrow(()=>bossSjekk(tid(u,22)));assert.deepEqual(store.boss.hist,kopi.hist);
 }
@@ -132,5 +132,33 @@ for(const k of ['2026-03-29','2026-10-25','2026-12-31']){
   const {store,spill,bossSjekk}=lag();for(let i=1095;i>=0;i--)spill(pluss(u,-i),60);
   const r=bossSjekk(tid(u));assert.equal(r.liv,420);assert.equal(r.igjen,276);assert.equal(bossSjekk(tid(u,12,1)),r);
   assert.equal(store.boss.hist.length,0);
+}
+{ // Den neste bossen kommer fra det siste slaget. Livet følger det du pleier i dagene som er igjen, og kampen fortsetter mandag
+  const {store,spill,bossSjekk,renskBoss,bossBytt}=lag();
+  for(let w=-4;w<0;w++){spill(pluss(uke(w),1),100);spill(pluss(uke(w),5),300,'B');} // 400 i uka, 300 av dem på lørdag
+  const fre=pluss(u,4),lør=pluss(u,5);spill(fre,400);const r=bossSjekk(tid(fre,18));
+  assert.equal(r.hist.length,1);assert.equal(r.hist[0].id,'lag');assert.equal(r.id,'bug');assert.equal(r.liv,480);assert.equal(r.start,r.hist[0].slag[1]);
+  assert.equal(r.dager+1+4,1); // første dag for den nye
+  const før=r.igjen;spill(lør,30,'B');const t=bossSjekk(tid(lør,12));assert(t.igjen<før);
+  const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);nær(bossSjekk(tid(lør,13)).igjen,t.igjen);
+  // Øktene før det siste slaget slettes: den nye bossen merker det ikke.
+  store.sess=store.sess.filter(x=>x.s!==tid(fre,8));delete store.days[fre];nær(bossSjekk(tid(lør,14)).igjen,t.igjen);assert.equal(store.boss.hist.length,1);
+  spill(uke(1),60);const m=bossSjekk(tid(uke(1),12));assert.equal(m.id,'bug');assert.equal(m.start,undefined);assert.equal(m.dager,3);assert(m.igjen<t.igjen);
+  renskBoss(store);assert.equal(store.boss.id,'bug');
+}
+{ // Spiller du jevnt, er det omtrent ett kort i uka. Flere kommer bare i en god uke.
+  const {store,spill,bossSjekk}=lag();for(let d=0;d<140;d++){const k=pluss(u,d);spill(k,70,'ABCD'[d%4],18);spill(k,50,'ABCD'[d%3],20);bossSjekk(tid(k,23,50))}
+  const n=store.boss.hist.length;assert(n>=18&&n<=26,n+' kort på 20 uker');
+}
+{ // To seire i samme uke gir to kort, også etter en omstart
+  const {store,spill,bossSjekk,renskBoss}=lag();for(let d=0;d<4;d++)spill(pluss(u,d),600,'A',8);
+  const r=bossSjekk(tid(pluss(u,3),20));assert(r.hist.length>=3,r.hist.length);assert(r.hist.every(x=>x.u===u));assert.equal(new Set(r.hist.map(x=>x.id)).size,r.hist.length);
+  for(let i=1;i<r.hist.length;i++)assert(r.hist[i].slag[1]>r.hist[i-1].slag[1]);
+  const kopi=JSON.parse(JSON.stringify(store.boss));renskBoss(store);assert.deepEqual(store.boss,kopi);assert.deepEqual(bossSjekk(tid(pluss(u,3),21)).hist,r.hist);
+}
+{ // En boss som var slått da den nye måten kom: den neste begynner der den forrige sluttet
+  const {store,spill,bossSjekk,renskBoss}=lag();spill(u,500);const slag=['A',tid(u,16,20)];spill(pluss(u,1),60,'B');
+  store.boss={nr:1,id:'lag',fro:5,liv:600,igjen:600,fra:u,sv:['',''],lag:['A'],valgt:false,topp:['A'],bytter:[],dager:0,naa:0,hist:[{id:'lag',u,dager:1,slag,sjelden:false}]};
+  renskBoss(store);const r=bossSjekk(tid(pluss(u,1),12));assert.equal(r.hist.length,1);assert.equal(r.id,'bug');assert.equal(r.start,slag[1]);assert(r.igjen<r.liv);
 }
 console.log('OK: ukeskifte, sommertid, årsskifte, tre år, lagbytte, skade, aktivitet, retting, kort og opprydding.');

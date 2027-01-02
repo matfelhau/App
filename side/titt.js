@@ -43,11 +43,11 @@ const TITT=[['.fnr [data-do=fane][aria-pressed=false]',500,e=>faneTitt(e.dataset
 function tittPek(m){
   const b=$('titt');if(b&&!b.hidden&&b.tabIndex===0&&(b.contains(m)||tittRad?.contains(m)))return;
   if(tittFast)return;const t=m?.closest?.('.lgt')?null:TITT.map(([v,ms,f,id,side])=>{const e=m?.closest?.(v);return e&&{e,ms,f,id:id(e),side}}).find(Boolean);
-  if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
+  if($('titt')&&pekHold($('titt'),m,t))return;if(!t)return tittVed&&tittBort();if(t.id===tittVed)return;tittBort();tittVed=t.id;const vis=()=>{if(tittVed===t.id&&t.e.isConnected)tittVis(t.e,t.id,medDato(()=>t.e.closest('.dgr,.kp')?medNatt(()=>t.f(t.e)):t.f(t.e)),false,t.side)};t.ms?tittOm=setTimeout(vis,t.ms):vis();
 }
 document.addEventListener('pointermove',e=>tittPek(e.target));document.addEventListener('focusin',e=>e.target.matches?.(':focus-visible')&&tittPek(e.target));
 document.addEventListener('scroll',e=>e.target.id!=='titt'&&tittBort(),true);addEventListener('hashchange',tittBort);addEventListener('resize',tittBort);document.documentElement.addEventListener('pointerleave',()=>!tittFast&&tittBort());
-document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass],[data-do=drnkoder]'))tittBort()});
+document.addEventListener('click',e=>{if(tittVed&&!e.target.closest('#titt,.lgt,.ufq,[data-do=lgtrone],[data-do=kplass],[data-do=drnkoder],[data-do=dlrkoder]'))tittBort()});
 // La tastaturet rulle boksen mens lenken i raden fortsatt har fokus.
 document.addEventListener('keydown',e=>{
   if(!tittVed||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!['PageDown','PageUp'].includes(e.key)||!tittRad?.contains(e.target)||!e.target.matches('a,button'))return;
@@ -61,5 +61,5 @@ function faneTitt(k){
   if(k==='league'){const l=liga();if(!l||l.lag.length<3)return topp('League')+tom('Starts when you have three games.');const h=lHva(l),T=stilling(l,l.uke);return topp('This week')+T.slice(0,3).map((x,i)=>sp(x.n,LHVA[h][4](x.val),i+1)).join('')}
   if(k==='market'){const K=kurser(),G=[...K.keys()].filter(g=>catOf(g)==='Spill'&&!mkSkjult(g)&&ktEgen(K,g));if(!G.length)return topp('Game Market')+tom('Prices appear when you have played.');const V=verdi(K),i=g=>knIgår(K.get(g)),b=[...G].sort((a,c)=>naa(K,c)/i(c)-naa(K,a)/i(a))[0];return topp('Your coins')+(o=>rad('To spend',nf(o.u))+rad(o.f>0?'In shares and Company':'In shares',nf(o.a+o.f))+rad('In all',nf(V)))(cnHar(K))+rad('Your place',(D=>`${ldrNr(D.plass)} of ${D.R.length}`)(ldrTavle(K)))+`<div class="ttr">${ico(b)}<span class="el">${esc(vis(b))}</span><b>${pst(naa(K,b),i(b))}</b></div>`}
   if(k==='fantasy'){const A=bibliotek(),f=fantasy(A);if(!f.lag.length)return topp('Fantasy')+tom('Pick five games to start.');const P=fPer(A,f.lag,f.uke);return topp('This week')+rad('Points',nf(add(P)))+f.lag.map((n,i)=>({n,p:P[i]})).sort((a,b)=>b.p-a.p).slice(0,3).map(x=>sp(x.n,nf(x.p))).join('')}
-  const m=veVei().m,r=reise(m);return topp('World')+rad(r.tur?'This trip':'Travelled',`${ned0(r.km)} of ${nf(r.P.at(-1)[1])} km`)+rad('Next stop',r.neste)+tom(`${opp0(r.igjen)} km away`);
+  const km=verdenKm(verdenReise().m),n=veNeste(km);return topp('World')+rad('Travelled',nf(km)+' km')+(n?rad('Next',n.n)+tom(veIgjen(n.igjen)+' left'):'');
 }

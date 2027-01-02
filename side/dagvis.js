@@ -9,8 +9,9 @@ function motDag(k,v){
 }
 const motNavn=(k,v,d)=>v==='v'?`A usual ${ukedag(k)}`:v==='i'?k?fmt(dayAt(d),{weekday:'long'})+' before':'Yesterday':v==='u'?`Last ${ukedag(k)}`.replace(/^Last/,k?'The':'Last')+(k?' before':''):v==='l'?`Longest in ${fmt(dayAt(k),{month:'long'})}`:fmt(dayAt(d),{day:'numeric',month:'long'});
 // Finnes ikke det du har valgt for denne dagen, brukes det vanlige.
-function motTimer(k,c){const d=dagMot==='v'?-1:motDag(k,dagMot),T=d>=0&&timerFor(d,c);return T?{v:dagMot,T,navn:motNavn(k,dagMot,d)}:(V=>V&&{v:'v',T:V,navn:motNavn(k,'v')})(vanligDag(k,c))}
-function motMeny(e){
+function motTimer(k,c){const d=dagMot==='v'?-1:motDag(k,dagMot),T=d>=0&&(k?timerFor:ntTimer)(d,c);return T?{v:dagMot,T,navn:motNavn(k,dagMot,d)}:(V=>V&&{v:'v',T:V,navn:motNavn(k,'v')})(vanligDag(k,c))}
+const motMeny=e=>medNatt(()=>motValget(e));
+function motValget(e){
   const k=dagK(),c=filt&&kjentTime(k)?filt:'',f=c?'c:'+c:'',r=e.getBoundingClientRect(),nå=motTimer(k,c)?.v,V=vanligDag(k,c),sett=v=>{dagMot=v;if(v.length===1)try{localStorage.setItem('altmulig-dagmot',v)}catch{}draw();document.querySelector('[data-do=dagmot]')?.focus({preventScroll:true})};
   meny([...(V?[['v',motNavn(k,'v'),add(V)]]:[]),...['i','u','l'].map(v=>[v,motDag(k,v)]).filter(([,d])=>d>=0&&timerFor(d,c)).map(([v,d])=>[v,motNavn(k,v,d),mins(d,f)])].map(([v,t,m])=>['',t,()=>sett(v),{h:dur(m),valgt:v===nå}]).concat([null,['calendar','Pick a day',()=>{kalMot=true;kal=key(dayAt(k)).slice(0,7);draw()}]]),r.left,r.bottom+4);
 }

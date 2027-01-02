@@ -48,18 +48,25 @@ function kortsiden(y){
 }
 /* ---------- Kortet du har åpnet ---------- */
 // valgt er kortet som er åpent, krVis rammen du ser det med, og kvFane det som er foldet ut under.
-let krVis='';const KVFANER=[['sti','Path'],['tall','Numbers'],['mnd','Months'],['mot','Compare with']];
+let krVis='';const KVFANER=[['sti','Path'],['tall','Numbers'],['mnd','Months'],['klipp','Clips'],['mot','Compare with']];
+// Klippene fra spillet i det året kortet gjelder, de med stjerne først. Kortet har bare knappen når det er noen.
+const KKVIS=6;let kkAlle=false;
+function kortKlipp(n,y){
+  if(!OQL?.length||skjultSpill(n))return[];const[fra,til]=kPeriode(y),N=clNavn(n);
+  return OQL.filter(x=>x.type==='klipp'&&x.s>=fra&&x.s<til&&(x.n===n||clNavn(x.n)===N)).sort((a,b)=>!!b.hold-!!a.hold||b.s-a.s);
+}
+const kortKlippene=(L,y)=>`<div class="kkl">${L.slice(0,kkAlle?1e4:KKVIS).map(x=>`<div>${oqBilde(x,x.hold?`<b class="kkst">${ic('star')}</b>`:'')}<span class="m">${y?fmt(x.s,{day:'numeric',month:'short'}):kvDag(key(x.s))}, ${sbKlokke(x.s)}</span></div>`).join('')}</div>${L.length>KKVIS&&!kkAlle?`<button class="bt kkb" data-do="kkalle">Show all ${nf(L.length)}</button>`:''}`;
 function kortAapent(K,V,B,y){
   const r=rang(B.m),v=RANG.find(q=>q[0]===krVis)||r,X=v===r?B:{...B,m:v[1]*60},å=y==='alle'?'':y,{nar}=kvLop(B.n,B.serie),q=nar[v[0]],laast=krLaast(y),C=kvFane==='mot'&&motN&&motN!==B.n?K.find(x=>x.n===motN):null,navn=esc(visX(B));
   const naar=v===TOM?'In progress':q?`${v[0]}, ${q[2]?'before MAYA':kvDag(q[0])}`:Math.round(B.m)>=v[1]*60?v[0]:`${v[0]} at ${nf(v[1])} h`,dag=q&&!q[2]&&rammeOkt(B.n,q[0]);
   const pil=(d,t,i)=>V.length>1?`<button class="ksp" data-do="kstbla" data-id="${d}" aria-label="${t}" title="${t}">${ic(i)}</button>`:'<span></span>';
-  const andre=krSorter(K,'alle').filter(x=>x!==B),mot=C?`<div class="t"><div class="kml"><span><i style="background:var(--acc)"></i><b>${navn}</b> ${dur(B.m)}</span><span><i style="background:${FARGE2}"></i><b>${esc(visX(C))}</b> ${dur(C.m)}</span></div><button class="bt" data-do="motstopp">Choose another</button></div>${kortSti(K,B,y,C)}`
+  const KL=kortKlipp(B.n,å),andre=krSorter(K,'alle').filter(x=>x!==B),mot=C?`<div class="t"><div class="kml"><span><i style="background:var(--acc)"></i><b>${navn}</b> ${dur(B.m)}</span><span><i style="background:${FARGE2}"></i><b>${esc(visX(C))}</b> ${dur(C.m)}</span></div><button class="bt" data-do="motstopp">Choose another</button></div>${kortSti(K,B,y,C)}`
     :`<div class="kzm">${andre.slice(0,24).map(x=>`<button data-do="motvelg" data-id="${esc(x.n)}">${ico(x.n)}<b class="el">${esc(visX(x))}</b><span class="m">${dur(x.m)}</span></button>`).join('')}</div>`;
-  const inn=kvFane==='sti'?kortSti(K,B,y)+(y==='alle'&&rang(B.m)!==TOM?mesterFelt(B.n):''):kvFane==='tall'?kortListe(B):kvFane==='mnd'?`<div class="kzh">${kmVelger()}</div>${kortMaaneder(B,å)}`:kvFane==='mot'?mot:'';
+  const inn=kvFane==='sti'?kortSti(K,B,y)+(y==='alle'&&rang(B.m)!==TOM?mesterFelt(B.n):''):kvFane==='tall'?kortListe(B):kvFane==='mnd'?`<div class="kzh">${kmVelger()}</div>${kortMaaneder(B,å)}`:kvFane==='klipp'&&KL.length?kortKlippene(KL,å):kvFane==='mot'?mot:'';
   return`<div class="kv" role="dialog" aria-modal="true" aria-label="${navn}" data-id="${esc(B.n)}" style="--g:${KGLOD[v[0]]||'#a9a9b4'}"><div class="kzi">${pil(-1,'Previous card','chevron-left')}${kortStor(X,B,å,'kz:'+kv0(y)+krVis+':')}
     <div class="kzt"><h2><a href="${sideAdr(B.n)}" title="Open game page">${navn}</a></h2><p>${dag?`<button data-do="rammedag" data-id="${esc(JSON.stringify([B.n,q[0]]))}" title="See the day in Sessions">${naar}</button>`:naar}</p>
     <div class="kzs" role="group" aria-label="Frames">${[...RANG].reverse().map(q=>`<button data-do="krvis" data-id="${q[0]}" class="${Math.round(B.m)>=q[1]*60?'har':''}" style="background:${krFarge(q)}" aria-pressed="${v===q}" aria-label="${q[0]}" title="${q[0]}"></button>`).join('')}</div>${laast?'':krMot(B,v)}</div>${pil(1,'Next card','chevron-right')}
-    <div class="kzv">${KVFANER.filter(([k])=>k!=='mot'||andre.length).map(([k,n])=>`<button class="bt" data-do="kvfane" data-id="${k}" aria-expanded="${kvFane===k}">${n}</button>`).join('')}<button class="bt ikon" data-do="kzmeny" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>
+    <div class="kzv">${KVFANER.filter(([k])=>k==='mot'?andre.length:k!=='klipp'||KL.length).map(([k,n])=>`<button class="bt" data-do="kvfane" data-id="${k}" aria-expanded="${kvFane===k}">${n}</button>`).join('')}<button class="bt ikon" data-do="kzmeny" aria-label="More" title="More" aria-haspopup="menu">${ic('ellipsis')}</button></div>
     ${inn?`<div class="kzp"><div><div>${inn}</div></div></div>`:''}</div><button class="lx" data-do="kstlukk" aria-label="Close" title="Close">${ic('x')}</button></div>`;
 }
 // Kjøres etter hver tegning. krFra er det som var på skjermen før trykket, så det nye kan gli derfra.
@@ -85,10 +92,10 @@ function krAapne(n){tittBort();const c=trykket?.closest?.('.ks [data-do=kort]')?
 const krLukk=()=>{if(serieFra!==null&&page==='samlekort')serie=serieFra;serieFra=null;valgt='';krVis='';kvFane='';motN='';ktApen=-1;kSnu='';draw()};
 function krVelg(k){const c=document.querySelector('.kv .ksf .kort>canvas');if(c&&!glRolig()){const g=document.createElement('canvas');g.width=c.width;g.height=c.height;try{g.getContext('2d').drawImage(c,0,0);krFra={bilde:g}}catch{}}kSnu='';krVis=krVis===k?'':k;const x=krKort(valgtSerie()).find(x=>x.n===valgt);if(x&&rang(x.m)[0]===krVis)krVis='';draw()}
 async function krFane(k){
-  if(kvFane!==k){krFra={fane:!kvFane};kvFane=k;motN='';return draw()}
+  if(kvFane!==k){krFra={fane:!kvFane};kvFane=k;kkAlle=false;motN='';return draw()}
   const p=document.querySelector('.kv .kzp');if(p&&!glRolig())try{await p.animate([{gridTemplateRows:'1fr',opacity:1},{gridTemplateRows:'0fr',opacity:0}],{duration:240,easing:GLSTOR,fill:'forwards'}).finished}catch{}if(kvFane===k){kvFane='';motN='';draw()}
 }
-const krBla=d=>{const V=krVises(valgtSerie()),i=V.findIndex(x=>x.n===valgt);if(V.length<2)return;valgt=V[(i+ +d+V.length)%V.length].n;krVis='';motN='';kSnu='';ktApen=-1;draw()};
+const krBla=d=>{const V=krVises(valgtSerie()),i=V.findIndex(x=>x.n===valgt);if(V.length<2)return;valgt=V[(i+ +d+V.length)%V.length].n;krVis='';motN='';kSnu='';ktApen=-1;kkAlle=false;draw()};
 // Kortet ligger over hele vinduet. Tab blir på kortet, pilene blar, og Escape lukker det som er øverst.
 document.addEventListener('keydown',e=>{
   const v=page==='samlekort'&&!$('dlg').open&&!$('smeny')&&document.querySelector('.kv');if(!v||e.defaultPrevented)return;
@@ -107,5 +114,5 @@ async function krLagre(){
   const T=document.createElement('canvas');try{V.forEach((x,i)=>c.drawImage(tegn(x,W*2,true,T),g+i%n*(W+g),70+g+Math.floor(i/n)*(H+g),W,H));await desk.fs.writeFile('bilde:Cards'+(y==='alle'?'':' '+y),e.toDataURL('image/png'));say('The picture is in Downloads.')}catch(f){say('Couldn’t save the picture: '+grunn(f))}
 }
 const krLagreKnapp=()=>own&&!demo&&krKort(valgtSerie()).length?`<button class="bt" data-do="krlagre">${ic('download')}<span>Save as picture</span></button>`:'';
-const KORTAPDO={kort:krAapne,kstlukk:krLukk,kstbla:krBla,krvis:krVelg,kvfane:krFane,krramme:k=>{krRamme=k;draw()},krsort:k=>{store.kortsort=k;if(loaded)save();draw()},krlagre:krLagre,
+const KORTAPDO={kort:krAapne,kstlukk:krLukk,kstbla:krBla,krvis:krVelg,kvfane:krFane,kkalle:()=>{const i=document.querySelectorAll('.kkl .oqb').length;kkAlle=true;draw();document.querySelectorAll('.kkl .oqb')[i]?.focus({preventScroll:true})},krramme:k=>{krRamme=k;draw()},krsort:k=>{store.kortsort=k;if(loaded)save();draw()},krlagre:krLagre,
   kzmeny:()=>{const r=trykket.getBoundingClientRect(),L=kortMeny(valgt);meny(L,r.right-240,r.bottom+4)}};

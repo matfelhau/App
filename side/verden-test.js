@@ -1,94 +1,69 @@
-// Bare oppdiktede dager. Kjør med node side/verden-test.js.
+// World: kilometerne, avstandene, hvem som får æren, og at Across Norway står urørt. Bare oppdiktede dager. Kjør med node side/verden-test.js.
 process.env.TZ='Europe/Oslo';
-const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
+const fs=require('node:fs'),a=require('node:assert/strict'),{setning}=require('./testhjelp.js'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
 const del=(n,fra,til)=>{const t=les(n),i=t.indexOf(fra),j=t.indexOf(til,i);a.ok(i>=0&&j>i);return t.slice(i,j)};
-const prøv=new Function('store',[
-  'let dirty=false;const demo=false,addEventListener=()=>{},document={addEventListener},playing=()=>store.spiller,sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,navnEkte=n=>n,HIDE="Ikke mål";',
-  'const pluss=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return key(d)};',del('start','const $=','// Datoene'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
-  del('norgemer','function renskNorge2','const NMDO'),require('./testhjelp.js').setning(les('norgekart'),'function renskAlbum'),
-  del('logg','function loggSlaaI','// Øktene'),del('musai','const maKutt','function maAktive'),del('musai','const maBiter','function maLedig'),
-  les('norge'),les('verden-byer'),les('verden'),
-  'return {verdenPass,verdenEtappe,B:VERDENBYER,reise,renskNorge:s=>{renskNorge(s);renskVerden(s)},verdenStart,verdenGrunn,verdenTall,skrevet:()=>dirty}'
+const prøv=new Function('store','bibBuf',[
+  'let dirty=false;const demo=false,addEventListener=()=>{},document={addEventListener},sammeSom=n=>store.samme?.[n]||n,catOf=n=>store.apps?.[n]?.c,likt=n=>n.toLowerCase(),vis=n=>n,navnEkte=n=>n,HIDE="Ikke mål",aktiv=(x,s,e)=>Math.max(0,e-s),clamp=x=>x;',
+  'const pluss=(k,n)=>{const d=new Date(k+"T12:00");d.setDate(d.getDate()+n);return key(d)};',del('start','const $=','// Datoene'),setning(les('rette'),'delAv'),les('kart'),del('norgemer','const nEgne','/* ---------- Etappene'),
+  del('norgemer','function renskNorge2','const NMDO'),setning(les('norgekart'),'function renskAlbum'),les('norge'),les('verden'),
+  'return {verdenKm,VESTEG,verdenReise,verdenTil,vePassert,verdenNaar,veTurer,veNeste,veIgjen,veIdag,reise,nVei,renskNorge,skittent:()=>dirty}'
 ].join('\n'));
-const D='2026-01-01',s={days:{},apps:{A:{c:'Spill'},B:{c:'AI'},C:{c:'Annet'},X:{c:'Ikke mål'}}};
-const {verdenPass,verdenEtappe,B,reise,renskNorge,verdenStart,verdenGrunn,verdenTall,skrevet}=prøv(s),nå=(k=D)=>verdenTall(verdenGrunn(k));
-a.equal(B.length,96);a.equal(new Set(B.map(x=>x.land)).size,59);a.equal(B.filter(x=>x.fly).length,17);
-const rad=x=>x*Math.PI/180;let km=0;
-for(let i=1;i<B.length;i++){
-  const p=B[i-1],q=B[i],b=rad(p.b),c=rad(q.b),l=rad(q.l-p.l);
-  const lengde=6371*Math.acos(Math.sin(b)*Math.sin(c)+Math.cos(b)*Math.cos(c)*Math.cos(l));
-  a.equal(q.km,q.fly?400:Math.round(lengde),q.n);km+=q.km;
-  if(Math.abs(l)>Math.PI)a.deepEqual([p.n,q.n],['Sapporo','Anchorage']);
-}
-a.equal(km,57993);
-s.spiller=true;verdenStart(D);a.equal(s.norge,undefined);a.equal(nå(),null);
-s.spiller=false;verdenStart(D);a.ok(skrevet());a.equal(nå().m,0);a.equal(nå().naar(0),undefined);
-s.days[D]={mus:590};a.equal(nå().r.P[nå().r.i][0],'Kristiansand');
-s.days[D].mus=19010;a.equal(nå().r.neste,'Rovaniemi');a.equal(nå().r.km,1901);
-const P=nå().r.P,ank=P.find(([n])=>n==='Anchorage')[1];s.days[D].mus=(ank-200)*10;
-a.equal(nå().r.neste,'Anchorage');a.equal(nå().r.igjen,200);
-const fly=verdenEtappe(nå());
-a.ok(fly.fly);a.equal(fly.andel,.5);a.ok(fly.fra[0]>140&&fly.til[0]<-140);
-s.days[D].mus=ank*10-1e-8;a.equal(nå().r.neste,'Vancouver');
-s.days[D].mus=598940;
-a.equal(verdenEtappe(nå()),null);a.equal(verdenPass(verdenGrunn(D),nå()).length,59);a.equal(nå().r.igjen,0);a.equal(nå().r.P.at(-1)[0],'Oslo');
-s.days[D].mus=598940-1e-9;a.equal(nå().r.igjen,0);a.equal(nå().r.km,59894);
-s.days[D].mus=598940+10;a.equal(nå().m,598950);a.equal(nå().r.km,59894);
-// Gammel fil, eget stopp, passert North Cape og halvveis hjem.
-const k1='2025-12-29',k2='2025-12-30',k3='2025-12-31';
-s.days={[k1]:{mus:1000,a:{A:120}},[k2]:{mus:18010},[k3]:{mus:9505,a:{A:100}},[D]:{mus:50,a:{A:60}}};
-s.norge={egne:[{n:'Egen',km:80}],sett:2000,maal:{n:'Alta',tur:1}};
-const gammel=structuredClone(s),N=reise(28515);a.equal(N.nord,false);a.ok(Math.abs(N.km-950.5)<1e-6);
-verdenStart(D);const g=verdenGrunn(D),t=verdenTall(g);
-a.deepEqual(s.days,gammel.days);a.deepEqual(s.norge.egne,gammel.norge.egne);
-a.deepEqual(s.norge.verden,{fra:D,snudd:955.5});a.equal(t.r.km,2916.5);
-a.deepEqual(t.r.P.slice(0,N.P.length),N.P.slice().reverse().map(([n,k])=>[n,1901-k]));a.deepEqual(t.r.P,reise(0).P);
-a.equal(t.naar(80),k1);a.equal(t.naar(1901),k2);a.equal(t.naar(1901+B[1].km),k3);
-a.equal(verdenTall(g,k3).r.km,2851.5);a.equal(verdenTall(g,k2).naar(1902),undefined);
-a.deepEqual(verdenPass(g,verdenTall(g,k2)),[{land:'Norway',by:'Lindesnes',k:k1,spill:'A'}]);
-a.deepEqual(verdenPass(g,t)[1],{land:'Finland',by:'Rovaniemi',k:k3,spill:'A'});
-s.days[k3].a={A:40,Tidligere:50,Z:70};s.apps.Z={c:'Spill'};s.samme={Tidligere:'A'};
-a.equal(verdenPass(g,t)[1].spill,'A');
-s.skjulte=['A'];a.equal(verdenPass(g,t)[1].spill,'Z');s.skjulte=[];
-s.days[k3].a={A:100};
-verdenStart('2026-01-02');a.equal(s.norge.verden.fra,D);
-// Feil klokke ved innføring. Bare faktisk oppstart/datoskifte retter datoen, aldri spoling.
+const nær=(x,y,t)=>a.ok(Math.abs(x-y)<1e-6,`${t||''} ${x} mot ${y}`),T=(d,kl)=>+new Date(d+'T'+kl),I='2026-01-31';
+const apps={A:{c:'Spill'},B:{c:'Spill'},Skjult:{c:'Spill'},Kode:{c:'AI'},Borte:{c:'Ikke mål'},constructor:{c:'Spill'}},tom=()=>({apps,days:{},sess:[],skjulte:['Skjult']});
+// Øktene legges etter hverandre, og dagen får de samme minuttene.
+const spilt=(s,d,...L)=>{let t=T(d,'10:00');const D=s.days[d]||={a:{}};for(const[n,m]of L){D.a[n]=(Object.hasOwn(D.a,n)?D.a[n]:0)+m;s.sess.push({n,s:t,e:t+m*6e4,m});t+=m*6e4}return s};
+// Regelen: én time er 10 000 km.
+const P=prøv(tom());a.equal(P.verdenKm(60),1e4);a.equal(P.verdenKm(0),0);nær(P.verdenKm(1),166.66666666666666);
+a.deepEqual(P.VESTEG.map(x=>x[1]),[40075,384400,449197,768800,1500000,4371000,38000000,54600000,149600000]);
+// Ingenting spilt.
+{const R=P.verdenReise(I);a.deepEqual([R.m,R.V.length,R.spill.size,P.vePassert(0),P.veTurer(0)],[0,0,0,0,'']);a.equal(P.verdenNaar(R,40075),null);a.deepEqual(P.veNeste(0),{n:'Around the Earth',igjen:40075,del:0})}
+// Teksten under tallet er den største avstanden, rundet ned.
+for(const[km,t]of[[40074,''],[40075,'Around the Earth'],[80149,'Around the Earth'],[80150,'2 times around the Earth'],[384399,'9 times around the Earth'],[384400,'To the Moon'],[768799,'To the Moon'],[768800,'To the Moon and back'],[1537599,'To the Moon and back'],[1537600,'Twice to the Moon and back'],[2306400,'3 times to the Moon and back']])a.equal(P.veTurer(km),t,String(km));
+a.equal(P.veTurer(1537600,'2 times'),'2 times to the Moon and back');a.equal(P.vePassert(2e8),9);a.equal(P.veNeste(2e8),null);
+// Akkurat på en avstand, også når minuttene er brøkdeler, og et halvt minutt før.
+for(const[,km]of P.VESTEG){const m=km*.006,s=spilt(tom(),'2026-01-02',['A',m*.3],['A',m*.7]),p=prøv(s),R=p.verdenReise(I);nær(p.verdenKm(R.m),km);a.equal(p.verdenNaar(R,km)?.n,'A',String(km));a.equal(p.vePassert(p.verdenKm(R.m)),P.VESTEG.findIndex(x=>x[1]===km)+1);
+  const q=prøv(spilt(tom(),'2026-01-02',['A',m-.5]));a.equal(q.verdenNaar(q.verdenReise(I),km),null)}
+// Dagen og spillet: 240,45 minutter er jorda rundt. Rekkefølgen på øktene avgjør, ikke hvem som har mest den dagen.
 {
-  const data={apps:s.apps,days:{[k3]:{a:{A:60}},[D]:{a:{A:300}},'2026-01-02':{a:{A:180}}}};
-  const feil=prøv(data);feil.verdenStart('2026-10-28');
-  const rett=prøv(data);rett.renskNorge(data);
-  a.equal(rett.verdenTall(rett.verdenGrunn(D)).m,0);
-  rett.verdenStart(D);a.equal(data.norge.verden.fra,D);a.ok(rett.skrevet());
-  const g=rett.verdenGrunn('2026-01-02');
-  a.equal(rett.verdenTall(g).r.km,480);a.equal(rett.verdenTall(g,k3).m,0);
-  a.equal(data.norge.verden.fra,D);
-  rett.verdenStart(k3);a.equal(data.norge.verden.fra,k3);
+  const s=spilt(spilt(tom(),'2026-01-01',['A',200]),'2026-01-02',['B',30],['A',20],['B',300]),p=prøv(s),R=p.verdenReise(I);
+  a.deepEqual(p.verdenNaar(R,40075),{k:'2026-01-02',n:'A'});a.equal(p.verdenTil(R,'2026-01-01'),200);a.equal(p.verdenTil(R,'2025-12-31'),0);a.equal(p.verdenTil(R,''),550);
+  // En økt slettes, og avstanden er ikke lenger nådd.
+  s.sess=s.sess.filter(x=>x.s<T('2026-01-02','10:50'));s.days['2026-01-02'].a={A:20,B:5};a.equal(p.verdenNaar(p.verdenReise(I),40075),null);
+  // Et helt spill slettes.
+  const u=spilt(spilt(tom(),'2026-01-01',['A',300]),'2026-01-03',['B',250]),q=prøv(u);a.equal(q.verdenNaar(q.verdenReise(I),40075).k,'2026-01-01');
+  delete u.days['2026-01-01'].a.A;u.sess=u.sess.filter(x=>x.n!=='A');a.deepEqual(q.verdenNaar(q.verdenReise(I),40075),{k:'2026-01-03',n:'B'});
 }
-const kopiert=JSON.parse(JSON.stringify(s)),ny=prøv(kopiert);ny.renskNorge(kopiert);ny.verdenStart('2027-01-01');
-a.ok(!ny.skrevet());a.deepEqual(ny.verdenTall(ny.verdenGrunn(D)).r,t.r);
-s.norge.verden.snudd='feil';s.norge.verden.tid=[1,'x'];renskNorge(s);a.deepEqual(s.norge.verden,{fra:D,snudd:0});
-s.norge.verden.fra='2026-02-29';renskNorge(s);a.equal(s.norge.verden,undefined);a.equal(s.norge.sett,2000);
-// Slettes, skjules eller byttes et spill, står reisen og stemplene der de var.
+// Skjulte spill, koding og det som ikke måles, er i ingen tall. Musa og kodingen flytter deg ikke.
 {
-  const d=i=>'2026-01-'+String(i).padStart(2,'0'),data={apps:structuredClone(s.apps),days:Object.fromEntries([1,2,3].map(i=>[d(i),{mus:7000,a:{A:200,Z:20}}]))};
-  const p=prøv(data),tall=()=>{const g=p.verdenGrunn(d(3)),t=p.verdenTall(g);return[t.m,p.verdenPass(g,t).map(x=>x.land+x.k)]};
-  p.verdenStart(d(1));p.verdenStart(d(3));const før=tall();a.equal(før[0],27600);a.deepEqual(data.norge.verden.tid,[220,220,220]);
-  data.skjulte=['A'];a.deepEqual(tall(),før);data.skjulte=[];data.apps.A.c='Ikke mål';a.deepEqual(tall(),før);data.apps.A.c='Spill';
-  for(const x of Object.values(data.days))delete x.a.A;a.deepEqual(tall(),før);
-  const q=prøv(data);q.renskNorge(data);q.verdenStart(d(3));a.deepEqual(data.norge.verden.tid,[220,220,220]);
-  data.days[d(3)].a.Z=300;q.verdenStart(d(3));a.equal(q.verdenTall(q.verdenGrunn(d(3))).m,28400);
-  // MAYA ble lukket før dagen var ferdig, og åpnet igjen flere dager senere.
-  data.days[d(3)].a.Z=320;data.days[d(5)]={a:{Z:30}};prøv(data).verdenStart(d(9));a.deepEqual(data.norge.verden.tid,[220,220,320,0,30]);
+  const s=spilt(tom(),'2026-01-02',['Skjult',500],['Kode',500],['Borte',500],['constructor',60]);s.days['2026-01-02'].mus=5e4;const p=prøv(s),R=p.verdenReise(I);
+  a.equal(R.m,60);a.deepEqual([...R.spill.keys()],['constructor']);s.skjulte.push('constructor');a.equal(p.verdenReise(I).m,0);
 }
-s.days={};verdenStart(D);s.days[D]={mus:80,a:{A:90,B:30,'VS Code':60,X:30,C:30},akt:{a:[0,3600],b:[0,3600]},t:{C:{0:20,1:10}}};
-const h=verdenGrunn(D);a.equal(verdenTall(h).r.km,208);
-s.days[D].a.A=420;a.equal(verdenTall(h).r.km,368);
-s.skjulte=['A'];a.equal(nå().r.km,118);s.skjulte=[];
-s.days[D]={a:{C:60},akt:{a:[0,3600]},t:{C:{18:60}}};a.equal(nå().m,0);
-// Vår og høst. To klokketimer med samme nummer deler én pott.
-const vår='2026-03-29',høst='2026-10-25';
-s.days={[vår]:{a:{C:60},t:{C:{3:60}},akt:{a:[7200,10800]}},[høst]:{a:{C:90},t:{C:{2:90}},akt:{a:[7200,14400]}}};
-a.equal(nå(vår).r.km,60);a.equal(nå(høst).r.km,150);
-s.days={};for(let i=0;i<1095;i++){const k=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);s.days[k]={mus:20,a:{A:10}}}
-const lang=verdenGrunn('2029-01-01');a.equal(lang.V.length,1095);a.equal(verdenTall(lang).r.km,1095*12);
-console.log('OK: 96 byer, 59 steder, 17 fly, 57 993 km, gammel fil, spoling, sommertid og tre år.');
+// To navn på samme spill er ett spill.
+{const s=spilt(tom(),'2026-01-02',['Gammelt',60],['A',60]);s.samme={Gammelt:'A'};const R=prøv(s).verdenReise(I);a.deepEqual([...R.spill],[['A',120]])}
+// Bare timer fra før MAYA: de har ingen dag. Med mer spill etterpå får det neste en dag.
+{
+  const s=tom();s.foer={A:300,Skjult:9e5};const p=prøv(s),R=p.verdenReise(I);a.deepEqual(p.verdenNaar(R,40075),{});a.equal(R.V.length,0);a.equal(p.verdenNaar(R,384400),null);
+  spilt(s,'2026-01-05',['B',2100]);a.deepEqual(p.verdenNaar(p.verdenReise(I),384400),{k:'2026-01-05',n:'B'});a.equal(p.verdenTil(p.verdenReise(I),'2026-01-01'),300);
+}
+// En økt over midnatt deles på dagene. Uten økter får spillet med mest tid æren.
+{
+  const s=tom();s.days={'2026-01-01':{a:{A:60}},'2026-01-02':{a:{A:200,B:10}}};s.sess=[{n:'A',s:T('2026-01-01','23:00'),e:T('2026-01-02','03:20'),m:260},{n:'B',s:T('2026-01-02','04:00'),e:T('2026-01-02','04:10'),m:10}];
+  const p=prøv(s);a.deepEqual(p.verdenNaar(p.verdenReise(I),40075),{k:'2026-01-02',n:'A'});s.sess=[];s.days={'2026-01-01':{a:{A:100,B:200}}};a.equal(p.verdenNaar(p.verdenReise(I),40075).n,'B');
+}
+// Dager fram i tid, og det ødelagte, teller ikke.
+{const s=spilt(tom(),'2026-02-09',['A',60]);s.days.tull={a:{A:60}};s.days['2026-01-09']={a:{A:NaN,B:-4}};a.equal(prøv(s).verdenReise(I).m,0)}
+// Ingenting skrives: World leser bare, og store.norge med verden står som den var.
+{
+  const s=spilt(tom(),'2026-01-02',['A',500]);s.days['2026-01-02'].mus=1000;s.norge={sett:20,verden:{fra:'2026-01-02',snudd:0,vist:7,tid:[220,90]},egne:[{n:'Egen',km:80}]};const før=structuredClone(s),p=prøv(s);
+  p.renskNorge(s);p.verdenReise(I);a.deepEqual(s,før);a.ok(!p.skittent());
+  // Across Norway beholder det som alt var låst, og går videre bare med musa.
+  a.equal(p.nVei().m,1000+2200);s.days['2026-01-03']={a:{A:600},mus:50};a.equal(p.nVei().m,1000+2200+900+50);a.deepEqual(s.norge,før.norge);
+  for(const[ut,inn]of[[{fra:'2026-01-02',snudd:0},{fra:'2026-01-02',snudd:'feil',tid:[1,'x']}],[undefined,{fra:'2026-02-29'}]]){s.norge.verden=inn;p.renskNorge(s);a.deepEqual(s.norge.verden,ut)}
+}
+a.deepEqual([P.reise(0).neste,P.reise(590).P[P.reise(590).i][0],P.reise(19010).igjen,P.reise(9e9).km],['Kristiansand','Kristiansand',0,1901]);
+// Tre år med tusenvis av økter.
+{
+  const s=tom();for(let i=0;i<1095;i++){const k=new Date(Date.UTC(2023,1,i+1)).toISOString().slice(0,10);spilt(s,k,['A',70],['B',50],['A',30],['Skjult',20])}
+  const p=prøv(s),t0=performance.now(),R=p.verdenReise(I);a.equal(R.m,1095*150);nær([...R.spill.values()].reduce((x,y)=>x+y),R.m);for(const[,km]of P.VESTEG)p.verdenNaar(R,km);const t=performance.now()-t0;a.ok(t<150,t+' ms');console.log('tre år:',t.toFixed(1),'ms')
+}
+console.log('OK: regelen, avstandene, økt for økt, skjult, slettet, før MAYA, midnatt, Across Norway urørt og tre år.');

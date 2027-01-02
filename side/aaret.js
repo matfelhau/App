@@ -17,7 +17,7 @@ function yData(y){
   const ok=ySynlig(),maalt=maalteDager().filter(k=>Object.values(store.days[k].a).some(m=>m>=1)).sort(),forst=maalt[0]||y+'-01-01',start=forst>y?forst:y+'-01-01',slutt=y===iAar()?key(Date.now()):y+'-12-31',D=new Map,M=new Map(YMND(y).map(m=>[m,{m:0,G:new Map}])),G=new Map;
   for(const k of maalt)if(k.startsWith(y)){let s=0,a=0;for(const n in store.days[k].a){const m=store.days[k].a[n];if(!(m>0)||!ok(n))continue;s+=m;const b=M.get(k.slice(0,7)),q=b.G.get(n)||{n,m:0,d:0,sist:''};b.m+=m;q.m+=m;if(m>=1){a++;q.d++;q.sist=k}b.G.set(n,q);G.set(n,(G.get(n)||0)+m)}if(a)D.set(k,{m:s,a})}
   // En økt over nyttår deles ved midnatt, som på kortene.
-  const fra=+from(y+'-01-01'),til=+new Date(+y+1,0,1),S=[];for(const s of gameSess())if(ok(s.n)&&s.e>fra&&s.s<til){const a=Math.max(s.s,fra),e=Math.min(s.e,til),m=s.s>=fra&&s.e<=til?s.m:(e-a)/Math.max(1,s.e-s.s)*s.m;if(m>=1)S.push({n:s.n,s:a,e,m})}
+  const fra=+from(y+'-01-01'),til=+new Date(+y+1,0,1),S=[];for(const s of gameSess())if(ok(s.n)&&s.e>fra&&s.s<til){const a=Math.max(s.s,fra),e=Math.min(s.e,til),m=delAv(s,fra,til);if(m>=1)S.push({n:s.n,s:a,e,m})}
   const M1=new Set(maalt.filter(k=>k.startsWith(y)).map(k=>k.slice(0,7))),dager=until(slutt)-until(start)+1;
   return{y,D,M,S,start,slutt,dager,maalt:M1,sen:forst>y+'-01-07',kort:M1.size<3,iAar:y===iAar(),sum:add([...G.values()]),G:[...G].filter(q=>q[1]>=1).sort((a,b)=>b[1]-a[1]).map(([n,m])=>({n,m,x:medNavn(n)}))};
 }

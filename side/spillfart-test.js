@@ -19,15 +19,17 @@ const jpg='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP////////////
  await p.e("(()=>{const f=kursGang;globalThis.__kg=0;kursGang=function(v){if(!v)__kg++;return f(v)}})()");const ganger=async f=>{await p.e('__kg=0');await f();return p.e('__kg')};
  // Det som regnes i bakgrunnen, skal ikke telles med.
  await p.e('roligSjekk=()=>{};1');
+ // Prisen står på About.
+ const om=v=>p.e(`sgFane='${v?'om':''}';draw()`);
  // 1. Like etter start gjøres kursene klare litt om gangen. Siden venter ikke på dem.
  await p.e("clearTimeout(lmVarmT);lmHusk=null;lmEgen.clear();lmVarmFra=performance.now();sgKursM={};sistGlem('sgpris');sistGjem('sgpris',{'Aurora Keep':[123.4,100]});1");
- let n=await ganger(()=>til(A));ok('rett etter start: kursene regnes ikke ut når siden åpnes',n===0,n);ok('prisen fra sist står der imens',/123\.4/.test(await pris()),await pris());
- n=await ganger(()=>til(B));ok('et spill uten pris fra sist: en strek',n===0&&/–/.test(await pris()),[n,await pris()]);await til(A);
+ let n=await ganger(()=>til(A));ok('rett etter start: kursene regnes ikke ut når siden åpnes',n===0,n);n=await ganger(()=>om(1));await vent(50);ok('heller ikke på About',n===0,n);ok('prisen fra sist står der imens',/123\.4/.test(await pris()),await pris());
+ n=await ganger(async()=>{await til(B);await om(1);await vent(50)});ok('et spill uten pris fra sist: en strek',n===0&&/–/.test(await pris()),[n,await pris()]);await til(A);await om(1);
  await p.e("(()=>{const G=kursGang(true);while(!G.next().done);lmVarmet()})()");await vent(400);const ekte=await p.e("ett(naa(kurser(),'Aurora Keep'))");ok('den nye prisen kommer av seg selv når den er klar',(await pris()).includes(ekte),[ekte,await pris()]);{const h=await p.e("[sistTa('sgpris')?.['Aurora Keep'],naa(kurser(),'Aurora Keep'),sgPrisT,Date.now()]");ok('og huskes til neste gang',h[0]&&Math.abs(h[0][0]-h[1])<.05,h)}
  // 2. Ikke ved hvert trykk.
- await p.e('draw()');n=await ganger(async()=>{for(const k of['okter','hist','bilder','prest','om','']){await p.e(`FANEDO.sgfane('${k}')`);await vent(50)}await p.e("SGMERDO.sgaarv('aar')");await p.e("SGMERDO.sgaarv('')");await til(B);await til(A)});ok('kursene regnes ikke ut på nytt når du bytter fane, visning eller spill',n<=1,n);
+ await om(0); await p.e('draw()');n=await ganger(async()=>{for(const k of['okter','hist','bilder','prest','om','']){await p.e(`FANEDO.sgfane('${k}')`);await vent(50)}await p.e("SGMERDO.sgaarv('aar')");await p.e("SGMERDO.sgaarv('')");await til(B);await til(A)});ok('kursene regnes ikke ut på nytt når du bytter fane, visning eller spill',n<=1,n);
  // 3. En gammel dag: prisen fra den kvelden, og kursene fra i dag blir stående.
- await p.e("globalThis.__h=lmHusk;sgDato=key(dayAt(20));draw()");await vent();const P=await p.e("ett(Math.round(kurser().get('Aurora Keep').at(-21)*1000)/1000)");ok('en gammel dag: prisen er den fra den kvelden',(await pris()).includes(P),[P,await pris()]);ok('en gammel dag: kursene for i dag er ikke kastet',await p.e('lmHusk===__h'));await p.e("sgDato='';draw()");await vent();
+ await p.e("globalThis.__h=lmHusk;sgFane='om';sgDato=key(dayAt(20));draw()");await vent();const P=await p.e("ett(Math.round(kurser().get('Aurora Keep').at(-21)*1000)/1000)");ok('en gammel dag: prisen er den fra den kvelden',(await pris()).includes(P),[P,await pris()]);ok('en gammel dag: kursene for i dag er ikke kastet',await p.e('lmHusk===__h'));await p.e("sgDato='';sgFane='';draw()");await vent();
  // 4. Det samme svaret som før, uten å lete gjennom alt for hver rad.
  ok('spillene å måle mot er de samme',await p.e("(()=>{const n='Aurora Keep',u=mandag(Date.now()),kan=sgKanMot(),F=Object.keys(store.apps).filter(k=>k!==n&&kan(k)).map(k=>[k,minutter(k,u,7),span(89,0,'a:'+k)]).filter(q=>q[2]>=1);return F.length>20&&JSON.stringify(F)===JSON.stringify(sgMotKan(n))})()"));
  ok('dagene på klokka er riktige over nyttår, skuddår og begge klokkestillingene',await p.e("[['2024-02-27','2024-03-01',3],['2025-03-29','2025-03-31',2],['2025-10-25','2025-10-27',2],['2025-12-31','2026-01-01',1],['2026-01-01','2025-12-31',-1]].every(([a,b,d])=>dklNr(a,b)===d)"));

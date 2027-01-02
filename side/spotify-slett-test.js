@@ -2,7 +2,7 @@
 const fs=require('node:fs'),a=require('node:assert/strict'),les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8'),k='2026-12-26';
 const ny=()=>({sess:[],lytt:[['Eksempel','A',180,''],['Kveld','B',180,'','TIDAL']],days:{[k]:{a:{Spotify:1,TIDAL:1},ly:[0,30,50,1,300,60],hs:{0:1,1:1},tf:[1,1]}}});
 const h={sjNokkel:String,store:{},moTom(){},likt:String},I=les('innst');
-const {slett,medNytt}=new Function(...Object.keys(h),'const setInterval=()=>0;'+les('lagrealt')+les('lytt')+I.slice(I.indexOf('function tilMed('),I.indexOf('const heleEl='))+';return {slett:(s,N)=>{laSlett(s,N);musSlett(s,N)},medNytt}')(...Object.values(h));
+const {slett,medNytt}=new Function(...Object.keys(h),'const setInterval=()=>0,endrUtenMus=()=>{};'+les('lagrealt')+les('lytt')+I.slice(I.indexOf('function tilMed('),I.indexOf('const heleEl='))+';return {slett:(s,N)=>{laSlett(s,N);musSlett(s,N)},medNytt}')(...Object.values(h));
 for(const N of [['Spotify'],['TIDAL'],['Spotify','TIDAL']]){
   const før=ny(),s=structuredClone(før),b=N.includes('Spotify');slett(s,N);
   const d=s.days[k];a.deepEqual(d.tf,b?undefined:[1,1]);

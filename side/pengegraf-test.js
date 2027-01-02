@@ -1,0 +1,24 @@
+// Spending: timene i spillet måned for måned, med kjøpene over. Alt er oppdiktet. Kjør etter build.py: node side/pengegraf-test.js [mappe for bilder]
+const kilde=require('fs').readFileSync(__dirname+'/veiene-test.js','utf8').replace(/\r/g,''),slutt=kilde.indexOf('\n',kilde.indexOf('const lukk='))+1,AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
+const kode=kilde.slice(0,slutt)+`
+const A='Honkai: Star Rail',G='Genshin Impact',V='Valheim',H='Hemmelig Spill';
+const S=(n,k,t,m,x={})=>({n,s:kl(k,t),e:kl(k,t)+m*6e4,m,...x});
+const lag=(L,x={})=>{const days={};for(let k=40;k>=0;k--)days[dag(k)]={a:{Discord:40,Code:95},h:Array(24).fill(0),ai:[]};for(const s of L){const d=days[dag(Math.round((NÅ-s.s)/864e5))]||days[dag(0)];d.a[s.n]=(d.a[s.n]||0)+s.m}return data({days,sess:[...L].sort((a,b)=>a.s-b.s),ko:[],fullfort:[],gacha:[],pass:[],slipp:[],foer:{},apps:{Discord:{c:'Prat'},Code:{c:'Lage'},...Object.fromEntries([A,G,V,H].map(n=>[n,{c:'Spill',p:'C:\\\\g\\\\'+n.replace(/\\W/g,'')+'.exe'}]))},...x})};
+const til=async(p,v)=>{await p.e("(DO.oktvis2('"+v+"'),1)");await p.vent(300)},T=(p,s)=>p.locator(s).innerText().then(t=>t.replace(/\\s+/g,' ').trim()),ut=s=>process.argv[2]&&process.argv[2]!=='alt'?process.argv[2]+'/'+s+'.png':'';
+const B=async(p,s,w=1400)=>{if(ut(s)){await p.mouse.move(3,3);await p.addStyleTag({content:'#msg{display:none!important}'});await p.screenshot({path:ut(s)})}};
+const plass=(p)=>p.evaluate(()=>{const M=document.querySelector('#main');return M.scrollWidth-M.clientWidth});
+const synlig=p=>p.evaluate(()=>document.querySelector('#view').innerText+[...document.querySelectorAll('#view *')].map(e=>[e.ariaLabel,e.title,e.dataset.tip,e.getAttribute('alt')].join(' ')).join(' '));
+b=await chromium.launch();
+{const kj=[[0,'kort',59],[90,'topp',179],[95,'topp',1290],[96,'topp',379],[97,'pass',119],[230,'topp',379],[310,'topp',99.5]].map(([k,t,b],i)=>({id:'g'+i,d:dag(k),n:G,t,p:'Pakke '+i,b,k:'selv'})),d=lag([]);kj.push({id:'s',d:dag(3),n:H,t:'annet',p:'Noe',b:20,k:'selv'});
+ for(let k=200;k>=0;k--)d.days[dag(k)]={a:{[G]:30},h:Array(24).fill(0),ai:[]};d.skjulte=[H];d.penger={val:'kr',kj,ab:[{id:'c',n:'ChatGPT',p:'Plus',pr:[['2026-03-01',249]],h:'mnd'}]};
+ const p=await apne(d,{hash:'spending',w:1400}),m=()=>p.evaluate(()=>[...document.querySelectorAll('.kgm')].map(e=>[e.querySelector('.m').innerText,e.querySelector('.kgt').innerText,[...e.querySelectorAll('.kgk')].map(b=>b.innerText.trim()).join('+'),!!e.querySelector('i')].join('|')));
+ ok('ingen graf før du velger et spill',!await p.locator('.kgr').count());await p.click('.pzvg:has-text("ChatGPT")');await p.vent(300);ok('ingen under et abonnement',!await p.locator('.kgr').count());
+ await p.click('.pzvg:has-text("Genshin")');await p.vent(300);const R=await m();
+ ok('tolv måneder',R.length===12&&/^Jan/.test(R[0])&&/^Dec/.test(R[11]),R);ok('måneder før MAYA telte står uten søyle og tall, men med kjøpet',R[1]==='Feb||99.50 kr|false'&&R[0]==='Jan|||false',R);ok('timene over søylen',/^Aug\\|15 h\\|\\|true$/.test(R[7]),R);
+ ok('mange kjøp i én måned: to, og resten som et tall',R[8]==='Sep|15 h|+2+179 kr+1,290 kr|true',R);ok('grafen står rett under raden',await p.evaluate(()=>document.querySelector('.kgr').previousElementSibling.matches('.pzvg[aria-pressed=true]')));
+ ok('ingen beløp er kuttet, og hvit tekst kan leses',await p.evaluate(()=>[...document.querySelectorAll('.kgk')].every(e=>{const c=document.createElement('canvas').getContext('2d');c.fillStyle=getComputedStyle(e).backgroundColor;c.fillRect(0,0,1,1);const q=[...c.getImageData(0,0,1,1).data].slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4),L=.2126*q[0]+.7152*q[1]+.0722*q[2];return e.scrollWidth<=e.clientWidth&&1.05/(L+.05)>=4.5})));await B(p,'kjopgraf');
+ await p.click('.kgk:has-text("+2")');await p.vent(300);ok('tallet åpner måneden',/September/.test(await T(p,'.pzned'))&&await p.locator('.kgr').count()===1,await T(p,'.pzned'));
+ await p.locator('.kgk[data-id=g5]').focus();await p.keyboard.press('Enter');await p.vent(300);await p.click('[data-do=kjfrett]');await p.vent(200);ok('et kjøp åpnes med Enter',await p.inputValue('#pzp')==='Pakke 5'&&await p.inputValue('#pzb')==='379');await p.keyboard.press('Escape');await p.vent(300);
+ ok('ingen feil',!p.feil.length,p.feil);for(const w of[1000,760,420]){await p.setViewportSize({width:w,height:900});await p.vent(300);ok('plass på '+w+', og måneden som går synes først',await plass(p)<=0&&await p.evaluate(()=>{const a=document.querySelector('.kgr').getBoundingClientRect(),b=document.querySelector('.kgm:last-child').getBoundingClientRect();return b.right<=a.right+1&&b.left>=a.left}))}await p.context().close()}
+await b.close();fs.unlinkSync(HTML);console.log(pass+' ok '+feil+' feil');process.exit(feil?1:0);
+`;new AsyncF('require','__dirname','process',kode)(require,__dirname,process).catch(e=>{console.error(e);process.exit(1)});

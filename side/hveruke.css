@@ -1,0 +1,1 @@
+.ukefast{flex:none;white-space:nowrap}.ukefast svg.i{width:16px;height:16px}.ukefast[aria-pressed=true]{color:var(--acc);background:var(--d-peker)}@media(max-width:560px){.krad:has(>.ukefast){flex-wrap:wrap}.krad>.ukefast{order:1;margin-left:46px}.krad:has(>.ukefast)>span{flex:1 1 calc(100% - 100px)}}

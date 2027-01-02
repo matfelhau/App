@@ -41,6 +41,6 @@ function ukeVeggDel(){
 /* ---------- Økta som går ---------- */
 // Feltet mens du spiller åpner siden for økta. Er den ikke lagret ennå, åpnes Sessions.
 const naaOkt=()=>{const G=aapentSpill(),x=G&&store.sess.findLast(x=>x.s<=Date.now()&&x.n===G.n);return x&&x.m>=1&&pagar(x)?x:null};
-document.addEventListener('click',e=>{if(!e.target.closest?.('#head.hbs')||e.target.closest('button,a,.nmr,.ctl')||getSelection()?.toString())return;const x=naaOkt();x?eoGaa(x):location.hash='okter'});
+document.addEventListener('click',e=>{if(!e.target.closest?.('#head.hbs')||e.target.closest('button,a,.nmr,.ctl,.htd')||getSelection()?.toString())return;const x=naaOkt();x?eoGaa(x):location.hash='okter'});
 const DPDO={nyhvis:()=>{nyhAapen=!nyhAapen;draw()},
   typeher:n=>{const b=[...document.querySelectorAll('[data-do=typeher]')].find(x=>x.dataset.id===n)?.getBoundingClientRect();if(b){tittBort();typeMeny(n,b.left,b.bottom+4)}}};

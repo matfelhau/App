@@ -1,5 +1,5 @@
 /* Challenges: det som skjer mens du spiller, og dagens kamper, lagret når det skjer. Vises senere. Settes inn foran start.js av build.py. */
-// store.utlogg={dag:[[tid, type, navn, ny, før]]}: l er ny plass i ligaen, r er lengste økt (minutter), p er prisen etter og før en økt, n er et sted passert i World (km).
+// store.utlogg={dag:[[tid, type, navn, ny, før]]}: l er ny plass i ligaen, r er lengste økt (minutter), p er prisen etter og før en økt, n er et sted passert på den gamle reisen i World (km), og lages ikke lenger.
 // store.ligpar={dag:[[spill, spill]]}: hvem som møter hvem, så en gammel kamp aldri bytter motstander.
 const ULTYPE='lrpn',ULMELLOM=6e5,ULDAG=60;
 // Ligaen spiller alle mot alle, én runde om dagen. Er det et oddetall, hviler ett spill.
@@ -19,17 +19,16 @@ function utflogg(nå=Date.now()){
   // Ukene i Fantasy gjøres opp her, for ingen side gjør det mens den er lagt bort. Litt etter midnatt, så minuttene fra søndag er kommet.
   if(fDag(store.fantasy?.uke)&&store.fantasy.uke<mandag(nå-GAP))fantasy();
   if(l&&!has(store.ligpar||{},i)){(store.ligpar||={})[i]=ulPar(l.lag.filter(n=>catOf(n)!==HIDE),i);dirty=true}
-  const v=playing()?.n||'',r=reise(veVei().m),R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+x.s)),pris:null}:ulMin;
+  const v=playing()?.n||'',R=l?stilling(l,l.uke).filter(x=>x.min>=1).map(x=>x.n):[],F=ulFerdig(nå),ny=!ulMin||ulMin.for_!==store,m=ny?{for_:store,F:new Set(F.map(x=>x.n+'|'+osmSiste(x))),pris:null}:ulMin;
   if(!ny){
     if(l&&m.uke===l.uke)R.forEach((n,p)=>{const f=m.R.indexOf(n);if(f>p||f<0&&R.length>1&&p<R.length-1)ulLegg(nå,'l',n,p+1,f+1)});
-    const forbi=r.tur===m.r.tur?r.P.filter(([,k])=>k>m.r.km+1e-9&&k<=r.km+1e-9):[...m.r.P.filter(([,k])=>k>m.r.km+1e-9),...r.P.filter(([,k])=>k>0&&k<=r.km+1e-9)];for(const[n,k]of forbi.slice(-6))ulLegg(nå,'n',n,Math.round(k*10)/10,0);
-    for(const x of F){const id=x.n+'|'+x.s;if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,visMin(x.m),visMin(N.best));
+    for(const x of F){const id=x.n+'|'+osmSiste(x);if(m.F.has(id))continue;m.F.add(id);const N=nyttIOkta(x);if(N.rekord)ulLegg(x.e,'r',x.n,visMin(x.m),visMin(N.best));
       if(m.pris?.n===x.n){const p=m.pris.etter,f=m.pris.p;if(p!==undefined&&Math.abs(p-f)>2)ulLegg(x.e,'p',x.n,p,f)}}
   }
   // Prisen regnes bare ut når du begynner og når du slutter, aldri mens du spiller. En ny økt i samme spill innen ti minutter er den samme økta.
   const P=n=>{const K=kurser();return K.has(n)?ul1(naa(K,n)):undefined};if(m.pris&&m.pris.n!==v&&m.pris.gaar){m.pris.etter=P(m.pris.n);m.pris.gaar=false}
   if(v&&omsettes(v)){if(m.pris?.n!==v||nå-m.pris.t>=GAP){const p=P(v);m.pris=p===undefined?null:{n:v,p}}if(m.pris){m.pris.t=nå;m.pris.gaar=true}}
-  m.uke=l?.uke;m.R=R;m.r={tur:r.tur,km:r.km,P:r.P};ulMin=m;
+  m.uke=l?.uke;m.R=R;ulMin=m;
 }
 const ul1=x=>Math.round(x*10)/10;
 function renskUtlogg(s){

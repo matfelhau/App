@@ -19,7 +19,7 @@ function dagRader(k,S,rad,naa){
 // En side uten innhold: ikon, overskrift, hva som skal til, og en knapp til neste steg. farge 'tmok' gir grønt merke, når tomt er bra.
 // Er en hel side tom, står beskjeden midt på den, både bortover og nedover, med baner rundt merket. En overskrift, faner og valg over den blir stående øverst. Banene står stille, for siden tegnes ofte på nytt.
 function midtTom(){
-  const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',U='.skjul,[hidden],.aprfn,.aikr',barn=e=>[...e.children].filter(e=>!e.matches('.t,.sktopp,.iqtopp,.iqhv,.skf[aria-expanded=false],.skjul,[hidden]')),S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches(U));let s=S.length===1&&S[0].matches('section,.aprch')?S[0]:null,K=s?s.matches(T)?[s]:barn(s):[];
+  const T='.tms,.sbtom,.pasm,.empty:not([aria-busy])',U='.skjul,[hidden],.aprfn,.aikr',barn=e=>[...e.children].filter(e=>!e.matches('.t,.nsk,.sktopp,.nsk,.iqtopp,.iqhv,.skf[aria-expanded=false],.skjul,[hidden]')),S=[...$('view').children].filter(e=>e.childElementCount&&!e.matches(U));let s=S.length===1&&S[0].matches('section,.aprch')?S[0]:null,K=s?s.matches(T)?[s]:barn(s):[];
   if(K.length===1&&K[0].matches('.iqr,.aprch')){s=K[0];K=barn(s)}
   // Står det noe over beskjeden, som faner eller en topp, får den resten av siden.
   const e=S.at(-1),sist=S.length>1&&e.tagName==='SECTION'&&e.lastElementChild?.matches('.tms')&&barn(e).length===1;

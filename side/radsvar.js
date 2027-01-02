@@ -1,6 +1,6 @@
 /* Spørsmålet på raden under AI, Now, og svaret rett der (Mathias valgte A 1.1.2027 kl. 18.44 UTC, skisser/forbedringer-1). Settes inn foran start.js av build.py.
    r.sp er {q: spørsmålet, V: valgene når svaret har en nummerert liste, l: svaret er langt} fra core.js. Det ligger bare i minnet, og vises bare når setningen har spørsmålstegn. */
-// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet, pan: den står i panelet i Team (laget.js), ikke på en rad}. Listen står stille så lenge den er åpen.
+// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet, pan: den står i Team (laget.js), ikke på en rad, hjul: og da rett ved hjulet, ikke i panelet}. Listen står stille så lenge den er åpen.
 let RS=null,rsSender='';
 // Spørsmålet kjennes på teksten og når det kom. Et som er besvart, kommer ikke tilbake før AI-en har svart på nytt.
 const RSB=new Map,rsNr=r=>r?.sp?r.sp.q+'\n'+r.svart:'',rsBesvart=id=>{const n=rsNr(AINAA?.L.find(r=>r.id===id));if(n)RSB.set(id,n)};
@@ -11,7 +11,7 @@ const rsVent=r=>!rsAlle(r)&&aiKol(r)==='vent';
 const rsKort=r=>{const q=rsQ(r);if(rsVent(r))return{q:aiStatT(r,'vent'),n:0};if(!q)return{q:r.sp.q,n:(r.sp.V||[]).length};if(!q.V)return{q:acTit(q),n:0,html:true};return{q:q.b?.T?`${q.b.T.replace(/[.!]$/,'')}. ${q.V[0].q}`:q.V.length>1?`${q.V.length} questions for you`:aspKort(q.V[0].q,240),n:q.V.length>1?0:q.V[0].o.length}};
 // De som spør, står først, og de nyeste øverst. Er en rad åpen, holder alle plassen sin, og nye kommer nederst.
 function rsRekke(L){
-  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;rsNyttNr(S.find(r=>r.id===RS.id));
+  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&(RS.hjul||!S.some(r=>r.id===RS.id&&rsAlle(r))))RS=null;if(!RS)return S;rsNyttNr(S.find(r=>r.id===RS.id));
   const n=id=>{const i=RS.R.indexOf(id);return i<0?1e6:i};return S.sort((a,b)=>n(a.id)-n(b.id));
 }
 // Det du har valgt eller skrevet her og ikke sendt: hvilket spørsmål det gjaldt, og valgene. Huskes også når raden lukkes.
@@ -29,12 +29,13 @@ function rsTekst(r){
   const L=t.split('\n'),ut=L.filter(l=>{const m=/^\s*(?:\*\*)?\d[.)](?:\*\*)?\s+(.+)$/.exec(l);return!(m&&V.has(ren(m[1])))});for(let j=ut.length-1;j>=0;j--)if(ut[j].trim()){if(ren(ut[j])===r.sp.q)ut.splice(j,1);break}
   return ut.join('\n').trim();
 }
-function rsInni(r){
-  const q=rsQ(r),apne=`<button class="rsap" data-do="acapne" data-id="${r.id}">Open the chat</button>`;
-  if(q)return`${acFelt(q)}${acHvor(q)}${acKnapper(q)}${apne}`;if(!RS.d)return'<p class="m" role="status">Reading the answer…</p>';
-  const t=(acUtk.get(r.id)||''),V=r.sp.V||[],x=rsTekst(r),kan=rsKan(),vent=!RS.d.kan||RS.d.kan==='ser';
+// kort er ved hjulet: bare spørsmålet og knappene. De står der før chatten er lest, så ingenting vokser etterpå, men de kan ikke trykkes før.
+function rsInni(r,kort){
+  const q=rsQ(r),apne=kort?'':`<button class="rsap" data-do="acapne" data-id="${r.id}">Open the chat</button>`;
+  if(q)return`${acFelt(q)}${acHvor(q)}${acKnapper(q)}${apne}`;const d=RS.d||{};if(!RS.d&&!kort)return'<p class="m" role="status">Reading the answer…</p>';
+  const t=(acUtk.get(r.id)||''),V=r.sp.V||[],x=kort?'':rsTekst(r),kan=rsKan(),vent=!d.kan||d.kan==='ser';
   return`${x?`<div class="rstx">${acTekst(skIChat(x,r.id))}</div>`:''}${kan||vent?`${V.length?`<div class="rsvg" role="group" aria-label="Choices">${V.map((v,i)=>`<button data-do="rsvalg" data-id="${i}" aria-pressed="${t.trim()===v}"><i>${i+1}</i><span>${esc(v)}</span></button>`).join('')}</div>`:''}${rsJaNei(r)?`<div class="rsjn" role="group" aria-label="Quick answers">${RSJN.map((v,i)=>`<button class="bt${i?'':' bk'}" data-do="rsja" data-id="${i}"${t.trim()?' disabled':''}>${v}</button>`).join('')}</div>`:''}<div class="rsin"><input type="text" class="in" id="rsf" maxlength="8000" autocomplete="off" placeholder="Write to ${aiProg(r.id)}" aria-label="Your answer"><button class="bt bk" id="rss" data-do="rssend" data-id="${r.id}" disabled>${ic('arrow-up')}Send</button></div>${apne}`
-    :`<div class="aqk rsut">${RS.d.kan==='vindu'?`<button class="bt" data-do="aivindu" data-id="${r.id}">Go to the window</button>`:`<button class="bt" data-do="acapne" data-id="${r.id}">Open the chat</button>`}</div>`}`;
+    :`<div class="aqk rsut">${d.kan==='vindu'?`<button class="bt" data-do="aivindu" data-id="${r.id}">Go to the window</button>`:`<button class="bt" data-do="acapne" data-id="${r.id}">Open the chat</button>`}</div>`}`;
 }
 // Et spørsmål som kan svares med ja eller nei, får tre ferdige svar. Har det flere valg i seg («this or that»), eller gjelder det sletting, penger eller noe som sendes ut, skriver du svaret selv.
 const RSJN=['Yes','No','You choose'],RSJNQ=/^(?:(?:and|so|also|ok|okay|then|og|så)[,\s]+)?(?:should|shall|do|does|did|is|are|was|were|can|could|would|will|may|have|has|want|ready|skal|vil|kan|bør|er|har|må|ønsker|trenger)(?!\p{L})/iu,
@@ -68,18 +69,20 @@ function rsRad(r){
 }
 // Etter hver tegning: teksten din og knappen, og fokus første gang raden åpnes.
 function rsEtter(){
-  if(RS&&!document.querySelector(RS.pan?'.lt-rsqp':'#view .rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
+  if(RS&&(RS.hjul?!pjsI()||pjsFane!=='lag':!document.querySelector(RS.pan?'.lt-rsqp':'#view .rsq.rsut')))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
   if(RS&&!RS.fokus&&(RS.d||acSpor(RS.id).length)){RS.fokus=true;const m=RS;
     // Tegningen setter fokus tilbake der det var, så dette må komme etterpå.
     queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector(':is(#view,.lt-rsqp) :is(.rsvg button,.rsi .aqf input)')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
 }
-const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t);for(const b of document.querySelectorAll('.rsjn button'))b.disabled=!!t||rsSender===RS.id||!rsKan()};
+// Et valg som står stille bak et åpent panel (inert, laget.js), er ikke med.
+const rsValgK=()=>[...document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button')].filter(b=>!b.closest('[inert]'));
+const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of rsValgK())b.setAttribute('aria-pressed',b.textContent.slice(1)===t);for(const b of document.querySelectorAll('.rsjn button'))b.disabled=!!t||rsSender===RS.id||!rsKan()};
 const rsSyn=()=>{const e=document.querySelector('#view .rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),y=glSkyv(e)/* Glir den opp, er det plassen den får som teller. */,n=Math.min(r.bottom-y-h.bottom+16,r.top-y-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function rsLes(){
   const m=RS;if(!m||playing()||acSpor(m.id).length)return;let d=null;try{d=await acLes('aichat',m.id)}catch{}if(RS!==m)return;
   // Står det et annet spørsmål i chatten enn på raden, åpnes chatten, så du alltid ser det du svarer på.
-  const r=AINAA?.L.find(r=>r.id===m.id);if(d&&Array.isArray(d.S)&&r?.sp&&!acSpor(m.id).length&&!rsRen(d.S.filter(x=>x[0]==='c').at(-1)?.[1]||'').includes(r.sp.q))d=null;
-  if(d&&Array.isArray(d.S)){const ny=!m.d||m.d.kan!==d.kan||JSON.stringify(m.d.S.at(-1))!==JSON.stringify(d.S.at(-1));m.d=d;if(ny&&page==='ai')draw();if(d.kan==='ser'&&(m.n=(m.n||0)+1)<20)setTimeout(rsLes,400)}else{RS=null;if(page==='ai')draw();acApne(m.id)}
+  const r=AINAA?.L.find(r=>r.id===m.id);if(d&&Array.isArray(d.S)&&r?.sp&&!acSpor(m.id).length&&!rsRen(d.S.filter(x=>x[0]==='c').at(-1)?.[1]||'').includes(r.sp.q)){if(m.hjul){m.nei=true;if(page==='ai')draw();return}d=null}
+  if(d&&Array.isArray(d.S)){const ny=!m.d||m.d.kan!==d.kan||JSON.stringify(m.d.S.at(-1))!==JSON.stringify(d.S.at(-1));m.d=d;if(ny&&page==='ai')draw();if(d.kan==='ser'&&(m.n=(m.n||0)+1)<20)setTimeout(rsLes,400)}else if(!m.hjul){RS=null;if(page==='ai')draw();acApne(m.id)}
 }
 function rsAapne(id){
   if(!id||RS?.id===id){id=RS?.id;RS=null;draw();document.querySelector(`.rsq [data-do=rsaapne][data-id="${id}"]`)?.focus({preventScroll:true});return}
@@ -121,7 +124,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.s
 document.addEventListener('keydown',e=>{
   if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut,.lt-rsqp')))return;
   if(e.key==='Escape'&&!RS.pan&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
-  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
+  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=rsValgK()[e.key-1];if(b){e.preventDefault();b.click()}}
 },true);
 addEventListener('hashchange',()=>{if(RS&&location.hash!=='#ai')RS=null});
 const RSDO={rsja:i=>rsHurtig(i),rsvid:id=>rsStopp(id,true),rsstopp:id=>rsStopp(id),rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);rsHusk();utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};

@@ -5,6 +5,8 @@ const lag=new Function('store',`
   const has=Object.hasOwn,own=true,loaded=true,lyPaa=()=>false,venterPåFil=()=>false,skjultSpill=()=>false,HIDE='-';
   const draw=()=>{},save=()=>{},say=()=>{},oktFraFoer=()=>[],catOf=n=>store.apps[n].c,playing=()=>({n:navn});
   let navn,melding,V,endre,pcSkriv,undone;
+  ${require('./testhjelp.js').setning(klipp,'const oqHvaV=')}
+  const gachaInfo=n=>/Genshin/.test(n)?['Genshin Impact']:null;
   const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:'){V=JSON.parse(t);V.ute=(V.ute||[]).map(norm)}}}};
   const dokument={},document={querySelector:()=>null,addEventListener:(k,f)=>{if(k!=='change')return;const før=endre;endre=før?e=>{før(e);f(e)}:f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
   const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;
@@ -14,7 +16,7 @@ const lag=new Function('store',`
   ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
   ${del(klipp,'const OQSEK=','const oqIgjen=')}
   ${del(klipp,'// topp er de to bryterne','/* Der kameraet')}
-  ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
+  ${del(klipp,"document.addEventListener('change',e=>{\n","const oqGjor=")}
   ${require('./testhjelp.js').setning(motor,'const NEI=')}
   ${del(motor,'  // ute er navn','let rekke=')}
   const KVAL={liten:1,vanlig:2,stor:3};
@@ -22,9 +24,9 @@ const lag=new Function('store',`
   return {
     flytt(g,n){oqBytt(store,g,n);if(!store.apps[n])store.apps[n]=store.apps[g];delete store.apps[g]},valgt:()=>V.spill,
     bytt(n,v){settType(n,'Annet');pcNavnSett(n,v);settType(n,'Spill')},
-    sett(n,value){endre({target:{id:'oqp-'+n,value}})},
+    sett(n,value){oqPValg(n,value)},
     ute(n,ut=true){oqPUte(n,ut);return store.opptak.ute},egenFor(n,sek,kval){if(sek!==undefined)endre({target:{id:'oqps-'+n,value:sek}});if(kval!==undefined)endre({target:{id:'oqpk-'+n,value:kval}});return[sekFor({n}),kvalFor({n})]},V:()=>V,
-    meny(n){oqPer();return dokument['oqp-'+n].v},
+    meny(n){oqPer();return/data-id="(\\w+)\\|[^"]*" aria-pressed="true"/.exec(oqRad(n))[1]},
     maal(n,exe){navn=n;oqMaal({k:'t',n:exe});return [melding.n,modus(melding)]}
   }
 `);

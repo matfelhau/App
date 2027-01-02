@@ -1,16 +1,7 @@
-/* Your week: øktene med bilder, prosjektene du bygde, det sjeldneste i uka, og et ferdig forslag til neste uke. Settes inn foran start.js av build.py. */
-// ukAlle er uka der alle øktene vises. upF={u, P: {dag: [[spill, minutter]]}} er forslaget. Det lagres ikke før Use this plan. upTom er uka du ville begynne tom.
-let ukAlle='',upF=null,upTom='';
+/* Your week: raden for en økt, det sjeldneste i uka, og et ferdig forslag til neste uke. Settes inn foran start.js av build.py. */
+// upF={u, P: {dag: [[spill, minutter]]}} er forslaget. Det lagres ikke før Use this plan. upTom er uka du ville begynne tom.
+let upF=null,upTom='';
 const ukRad=(x,nr,naar)=>{const g=medNavn(x.n);VIST.set(g.id,g);return`<li><button data-do="eogaa" data-id="${mid(x)}"><em>${nr}</em>${upBilde(g)}<b class="el" title="${esc(vis(x.n))}">${esc(vis(x.n))}</b><span class="m">${naar}</span><b>${dur(x.m)}</b></button></li>`};
-function ukOkter(u,S){
-  const L=S.filter(x=>x.m>=1).sort((a,b)=>b.m-a.m||b.s-a.s);if(!L.length)return'';const alle=ukAlle===u,V=alle?L:L.slice(0,6);
-  return`<section>${hdr('Sessions this week',fl(L.length,'session'),L.length>6?`<button class="bt" data-do="ukalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<ol class="uwo">${V.map((x,i)=>ukRad(x,i+1,`${fmt(x.s,{weekday:'long'})} ${klok(x.s)}`)).join('')}</ol></section>`;
-}
-// Mandag til søndag. AI-siden viser de siste sju dagene, så datoene står her.
-function ukBygd(u,k0,k1){
-  const O=aiOkter(Math.min(k0,Math.max(0,age())),k1),P=aiProsjekter(Math.min(k0,Math.max(0,age())),k1,O).filter(p=>p.m>=1);if(!P.length)return'';
-  return`<section>${hdr('Built this week',ukeSpenn(u))}<div class="uwb">${P.slice(0,6).map(p=>`<button data-do="ukpros" data-id="${esc(p.w)}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(p.w?'folder':'terminal')}<strong>${dur(p.m)}</strong><b class="el">${aiNavn(p.w)}</b><span>${fl(p.O.length,'session')}</span></button>`).join('')}</div></section>`;
-}
 /* ---------- Det sjeldneste i uka ---------- */
 // Det som ikke har skjedd på minst fire uker, og det som slo flest andre ganger først. Dagene deles ved midnatt, som resten av siden. Har det aldri skjedd før, må det være mye å måle mot.
 function ukSjelden(u,S){
@@ -28,7 +19,7 @@ function ukSjelden(u,S){
   }
   return K.sort((a,b)=>b.slo-a.slo)[0]||null;
 }
-const ukSjLinje=r=>r?`<button class="uwr" data-do="${r.gjor[0]}" data-id="${esc(r.gjor[1])}">${ic('sparkles')}<b>${r.t}</b><span class="m">${r.i}</span></button>`:'';
+const ukSjLinje=r=>`<button data-do="${r.gjor[0]}" data-id="${esc(r.gjor[1])}"><b class="el" title="${r.t}">${r.t}</b><strong>${r.i}</strong></button>`;
 /* ---------- Forslaget til neste uke ---------- */
 // Spillene du hadde den ukedagen i minst tre av fire av de siste ukene, opp til åtte, med det som var vanlig lengde de dagene.
 function upLag(u){
@@ -52,4 +43,4 @@ function upFmeny(id){
 function upFbruk(){
   const P=upF&&upForslag(upF.u);if(!P)return;upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k in P)for(const[n,m]of P[k])if(planPutt(k,n))planSettTid(k,n,m);return()=>{store.spilldag=g;store.spilltid=t}},'The plan for next week is saved.');
 }
-const UKNDO={ukalle:u=>{ukAlle=ukAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=aiVId(w);if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};
+const UKNDO={uknalle:u=>{uknAlle=uknAlle===u?'':u;draw()},ukballe:u=>{ukbAlle=ukbAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=aiVId(w);if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};

@@ -31,9 +31,9 @@ async function oktVarsel(n){
   winVarsel({id:'okt',T:`${vis(n)}, ${dur(o.m)}`,s:`${nytt}${dur(Math.max(denneUka(n),o.m))} this week.${L.length?' What did you do?':''}`,v:L,d:o.k?0:-1,k:[...(L.length?['Save']:[]),'Open session'],p:skj?'':store.apps[n]?.p||'',b:skj?'':s,h:skj?'':await storBilde(x,s)},(a,v)=>oktSvar(o,L,a,v));
   store.varselMinne={...store.varselMinne,okt:{s:o.s,L}};dirty=true;
 }
-const oktSvar=(o,L,a,v)=>{if(L.length&&!a){const t=L[+v],y=merkOkt(JSON.stringify([o.s,o.n]));if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(o);desk.window.show()};
+const oktSvar=(o,L,a,v)=>{if(L.length&&!a){const t=L[+v],y=osmFinn(o.s,o.n);if(v!==''&&t&&y)settMerk(y,t);return}eoGaa(osmFinn(o.s,o.n)||o);desk.window.show()};
 // Varselet kan stå i Windows etter at MAYA er startet på nytt, for eksempel for en ny utgave. Merkelappen du velger da, skal også lagres.
-function oktSvarSent(a,v){const m=obj2(store.varselMinne?.okt),o=loaded&&!venterPåFil()&&store.sess.find(x=>x.s===m.s);if(!o||!Array.isArray(m.L))return false;oktSvar(o,m.L,a,v);return true}
+function oktSvarSent(a,v){const m=obj2(store.varselMinne?.okt),o=loaded&&!venterPåFil()&&(store.sess.find(x=>x.s===m.s)||store.sess.find(x=>x.j?.some(p=>p[0]===m.s)));if(!o||!Array.isArray(m.L))return false;oktSvar(o,m.L,a,v);return true}
 
 /* Lukk alt etter spillkvelden */
 const kveldStart=L=>{if(own)spillkveld={L:[...new Map([...(spillkveld&&Date.now()-spillkveld.t<12*36e5?spillkveld.L:[]),...L].map(l=>[l.id,l])).values()],t:Date.now()}};

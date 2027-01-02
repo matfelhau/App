@@ -16,6 +16,8 @@ async function nyApne(fra){
 }
 // sak: «Fix it» fra en sak (sakfiks.js). Da er teksten i feltet saken, og egen det du selv holdt på å skrive. Den står der neste gang.
 let nyUtkast='';const nyEget=()=>NY?.sak?NY.egen:$('nyf')?$('nyf').value:nyUtkast,nyFyll=t=>{const f=$('nyf');f.value=t;f.dispatchEvent(new Event('input',{bubbles:true}));if(NY?.sak){f.setSelectionRange(0,0);f.scrollTop=0}f.focus()};
+// Meldingen er tatt imot. Var den fra en sak, kommer det du selv holdt på å skrive, tilbake neste gang.
+const nyLevert=N=>{if(N.sak)nyUtkast=N.egen||'';NY=null};
 function nyLukk(){if(!NY)return;const s=NY.sak;if(s)skfUtk.set(skfK(s.r,s.nr),$('nyf')?.value||'');nyUtkast=nyEget()||'';NY=null;nyTegn();(s&&document.querySelector(`[data-do=sakfiks][data-id="${s.nr}"]`)||$('aiveny'))?.focus({preventScroll:true})}
 function nyTegn(){
   let e=plEl('nyo',NY);if(!NY){e?.remove();return}

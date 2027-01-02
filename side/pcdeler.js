@@ -30,8 +30,8 @@ const PCDDO={pdtype:c=>{pdTy=pdTy===c?'':c;pdR=null;draw();[...document.querySel
 addEventListener('hashchange',e=>{if(pcNy(e)){pdTy='';sorAlle=false}});
 /* ---------- Opptaket i Calendar ---------- */
 // Opptaket som dekker mest av blokka. En hel økt går foran et klipp. Øyeblikkene er de samme som ved videoen (kvOy i klippvis.js), og bare de som skjedde i blokka.
-function pkOpptak(k,b){if(b.g||!own||catOf(b.n)!=='Spill'||skjultSpill(b.n))return null;oqLes();const{s,e}=pkHel(k,b),d=x=>Math.min(x.s+x.l*1e3,e)-Math.max(x.s,s);return(OQL||[]).filter(x=>(x.type==='okt'||x.type==='klipp')&&!x.u&&x.l>0&&x.n===b.n&&d(x)>0).sort((p,q)=>(q.type==='okt')-(p.type==='okt')||d(q)-d(p))[0]||null}
+function pkOpptak(k,b){if(b.g||!own||catOf(b.n)!=='Spill'||skjultSpill(b.n))return null;oqLes();const{s,e}=pkHel(k,b),d=x=>Math.min(x.s+oqHel(x)*1e3,e)-Math.max(x.s,s);return(OQL||[]).filter(x=>(x.type==='okt'||x.type==='klipp')&&!x.u&&x.l>0&&x.n===b.n&&d(x)>0).sort((p,q)=>(q.type==='okt')-(p.type==='okt')||d(q)-d(p))[0]||null}
 function pkVideo(k,b,x){
-  const{s,e}=pkHel(k,b),O=typeof kvOy==='function'?kvOy(x).filter(o=>o.k!=='e'&&x.s+o.t*1e3>=s-6e4&&x.s+o.t*1e3<=e+6e4):[],L=O.length>4?O.filter((_,i)=>i%Math.ceil(O.length/4)===0).slice(0,4):O,fra=Math.max(0,(s-x.s)/1e3),start=fra>30?`oqfra" data-id="${x.id}|${Math.round(fra+3)}`:`oqvis" data-id="${x.id}`;
+  const{s,e}=pkHel(k,b),O=typeof kvOy==='function'?kvOy(x,true).filter(o=>o.k!=='e'&&x.s+o.t*1e3>=s-6e4&&x.s+o.t*1e3<=e+6e4):[],L=O.length>4?O.filter((_,i)=>i%Math.ceil(O.length/4)===0).slice(0,4):O,fra=Math.max(0,(s-x.s)/1e3),start=fra>30?`oqfra" data-id="${x.id}|${Math.round(fra+3)}`:`oqvis" data-id="${x.id}`;
   return{bilde:`<button class="oqb pkvi" data-do="${start}" data-oq="${x.id}" aria-label="Watch ${esc(vis(b.n))}"><i>${ic('video')}</i><s class="pkvs">${ic('play')}</s></button>`,liste:L.length?`<ol class="pkvo">${L.map(o=>`<li><button data-do="oqfra" data-id="${x.id}|${o.t}"><time>${pkT(x.s+o.t*1e3)}</time><span class="el">${esc(o.n)}</span></button></li>`).join('')}</ol>`:'',knapp:`<button class="bt" data-do="${start}">Watch</button>`};
 }

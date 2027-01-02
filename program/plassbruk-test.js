@@ -1,0 +1,18 @@
+// Hva MAYA bruker på disken (src/plassbruk.js), med ekte mapper. Leser aldri mens et spill er foran, og sier fra om det som ikke kan leses. Kjør: node program/plassbruk-test.js
+const fs=require('fs'),path=require('path'),os=require('os');let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+n,c?'':JSON.stringify(x))};
+(async()=>{const H=fs.mkdtempSync(path.join(os.tmpdir(),'plassbruk-')),DIR=path.join(H,'AltMulig'),VID=path.join(H,'Videos'),SK=path.join(H,'Pictures','MAYA Screenshots'),fil=(f,n)=>{fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,Buffer.alloc(n));return f};
+  const L=[{id:'a',type:'okt',f:fil(path.join(VID,'a.mp4'),5000),k:fil(path.join(VID,'a camera.mp4'),500)},{id:'b',type:'klipp',f:fil(path.join(VID,'b.mp4'),700)},{id:'c',type:'klipp',f:path.join(VID,'slettet.mp4')}];
+  fil(path.join(DIR,'omslag','x.jpg'),30);fil(path.join(DIR,'opptak','bilder','a.jpg'),20);fil(path.join(SK,'Valheim','1.png'),40);fil(path.join(SK,'2.png'),2);fil(path.join(DIR,'app','data.json'),9);fil(path.join(DIR,'app','data-kopi-0.json'),8);fil(path.join(DIR,'app','data-for-0.1.json'),7);fil(path.join(DIR,'tale','m.bin'),100);fil(path.join(VID,'andres.mp4'),9999);
+  let spill=false,liste=()=>L,ekte=fs,lest=[];const ny=(x={})=>require('./src/plassbruk.js')({fs:x.fs||ekte,path,DIR,iSpill:()=>spill,liste:()=>liste(),skjerm:()=>SK}).LES['plassbruk:'],les=async f=>JSON.parse(await f()).deler,tall=D=>Object.entries(D).map(([k,x])=>k+x.b+(x.feil?'!':'')).join(' ');
+  let D=await les(ny());ok('hver del har sin størrelse, og bare opptakene MAYA har laget, telles',tall(D)==='okt5500 klipp700 bilder50 skjerm42 kopier15 resten109',tall(D));
+  // Mens et spill er foran
+  const teller={...fs,promises:{...fs.promises,readdir:(...a)=>{lest.push(a[0]);return fs.promises.readdir(...a)},stat:(...a)=>{lest.push(a[0]);return fs.promises.stat(...a)}}};spill=true;let e='';await ny({fs:teller})().catch(x=>e=x.message);ok('ingenting leses mens et spill er foran',e==='SPILL'&&!lest.length,[e,lest]);
+  spill=false;const p=ny({fs:{...teller,promises:{...teller.promises,readdir:async(...a)=>{spill=true;return teller.promises.readdir(...a)}}}})();e='';await p.catch(x=>e=x.message);ok('åpnes et spill underveis, stopper det',e==='SPILL'&&lest.length<8,[e,lest.length]);spill=false;
+  // Det som ikke kan leses
+  const nekt=f=>Object.assign(Error('EPERM'),{code:'EPERM'}),laast={...fs,promises:{...fs.promises,stat:f=>f.endsWith('b.mp4')?Promise.reject(nekt()):fs.promises.stat(f),readdir:(f,o)=>f===SK?Promise.reject(nekt()):fs.promises.readdir(f,o),access:f=>fs.promises.access(f)}};
+  D=await les(ny({fs:laast}));ok('en fil eller mappe som er låst, sier fra på sin del',tall(D)==='okt5500 klipp0! bilder50 skjerm0! kopier15 resten109',tall(D));
+  D=await les(ny({fs:{...fs,promises:{...fs.promises,access:()=>Promise.reject(nekt())}}}));ok('en disk som er koblet fra, er ikke det samme som tom',D.okt.feil&&D.klipp.feil&&!D.kopier.feil,D);
+  liste=()=>{throw Error('locked')};D=await les(ny());ok('kan ikke listen over opptak leses, sies det',D.okt.feil&&D.klipp.feil&&D.bilder.b===50,D);liste=()=>L;
+  const f=ny({fs:teller});lest=[];await Promise.all([f(),f()]);ok('to spørsmål samtidig er én måling',lest.filter(x=>x===DIR).length===1,lest.length);
+  const core=fs.readFileSync(__dirname+'/src/core.js','utf8'),pakk=fs.readFileSync(__dirname+'/pakk.js','utf8');ok('filen er med i utgaven, og en endring i den krever omstart',/annenKode=\(\)=>\[[^\]]*'plassbruk\.js'/.test(core)&&pakk.includes("'plassbruk.js':"));
+  fs.rmSync(H,{recursive:true,force:true});console.log(feil+' feil');process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});

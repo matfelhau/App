@@ -1,0 +1,5 @@
+/* Sessions, All: merkene i tabellen, og gruppene når øktene samles på Tag (selvmerke.js). */
+.smktd>button{display:inline-block;max-width:100%;padding:3px 8px;margin-left:-8px;vertical-align:middle;line-height:20px;text-align:left;color:inherit;border-radius:var(--d-hjorne)}.smktd>button:hover{background:var(--d-peker);color:var(--ink)}
+.smkg b{min-width:0}.smkg .smki{display:flex;flex:none;gap:6px;margin-left:auto}.smkg .smki .app{width:23px;height:23px;margin:0}.smkg .smki+svg.i{margin-left:12px}
+@media(max-width:1000px){.smkg .smki .app:nth-child(n+6){display:none}}@media(max-width:600px){.smkg .smki .app:nth-child(n+4){display:none}.smkg .smki{gap:4px}.smkg .smki+svg.i{margin-left:2px}}
+.bpi .smkg .smki .app:nth-child(n+5){display:none}

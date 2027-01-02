@@ -2,7 +2,7 @@
 const fs=require('node:fs'),a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT||'playwright'),{rolig,til}=require('./testhjelp');
 const les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),mock=les('test.js').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,'').replace('onQuit(){}','onQuit(f){window.slutt=f}');
 const F='~/AppData/Local/AltMulig/app/data.json',K=F.replace('data.json','data-kopi.json'),adr='https://maya.invalid/';
-const fil=JSON.stringify({days:{},sess:[],apps:{},imported:true,v:1,utg:'0.6.3'});
+const fil=JSON.stringify({days:{},sess:[],apps:{},imported:true,v:1,utg:'0.6.3',planfl:{d:'2026-12-31',f:{}}});
 const html=les('index.html').replaceAll("location.protocol==='app:'","location.protocol=='https:'").replace('if(!t&&fast&&!undo)',"if(t?.startsWith?.('Updated to '))window.oppdatert=t;if(!t&&fast&&!undo)").replace('</script></body>',()=>`
 window.klar=()=>loaded&&!!child;
 window.mål=()=>__send({k:'t',n:'notepad',d:'Notepad',p:'C:/notepad.exe',t:'',i:0,m:0});
@@ -22,7 +22,7 @@ window.minutter=()=>store.days[key(Date.now())]?.a?.Notepad;
      await p.goto(adr);
      a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));
      a.equal(await p.evaluate(k=>__F[k],K),fil);
-     a.match(await p.evaluate(()=>window.oppdatert),/Updated to 0.6.4.*new in Settings/);
+     a.match(await p.evaluate(()=>window.oppdatert),/^Updated to 0\.6\.4$/);
      await p.evaluate(()=>mål());
      if(ms===60000){
        // Brå stopp uten onQuit. Første minutt skal allerede være på disken.

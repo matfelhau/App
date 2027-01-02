@@ -290,7 +290,7 @@ function reddOkter(d,K){
     else for(const [n,t] of Object.entries(x.ap))if(!Number.isFinite(t)||t<0){if(ap&&Object.hasOwn(ap,n))x.ap[n]=ap[n];else delete x.ap[n]}
   }
   const L=[];let borte=0;for(const x of d.sess){if(erObj(x)&&!helOkt(x)&&Number.isFinite(x.s))reddOkt(x,k.find(y=>y.s===x.s&&y.n===x.n));helOkt(x)?L.push(x):borte++}
-  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n)).slice(-borte).map(hent));d.sess=L.sort((a,b)=>a.s-b.s);
+  if(borte)L.push(...k.filter(x=>!L.some(y=>y.s===x.s&&y.n===x.n||osmInni(x,y))).slice(-borte).map(hent));d.sess=L.sort((a,b)=>a.s-b.s);
 }
 // Kopien kan selv være skadet. Ved ukjent form beholder vi både lister, kart og tilsiktet null.
 const feltForm=v=>Array.isArray(v)?'L':erObj(v)?'O':'';
@@ -309,13 +309,13 @@ function feltSkadet(d,K){
 }
 // Manglende valg betyr ofte at brukeren har fjernet dem. En kopi er ingen liste over obligatoriske felt.
 const feltGrupper={
-  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
+  tall:'kasett samle oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
   ja:'avSagt brikke chatfast faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige snarny',
   tekst:'aisyn aivis dagfest diskkopi farge idepanel kmnd kortsort kosort lagvis meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall voksen mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause settnei skjulte slettdisk slippnei spurt steam talord topp',
   liste:'aistopp diskforr diskmer egettall endret egnekom fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'koaar pauser soner',
-  kart:'aipro aisakc aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'fastuke rpreise aipro aisakc aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planfl planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spillkl spilltid steamda steamliste steamtype sptype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
 const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
@@ -349,8 +349,8 @@ const feltVerdi=new Map;
 for(const [test,navn] of [
   [Number.isFinite,'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb'],
   [feltNavn,'aisam aiunder bilder bildetype butikk sjegen sfarge spillik tfarge mndvalg'],
-  [Array.isArray,'aisakc klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag'],
-  [erObj,'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall']
+  [Array.isArray,'aisakc klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag rpreise'],
+  [erObj,'fastuke aipro aigrense bild gaa grp koi merke mnd musbild plan sider spillkl spilltid varsel bildeform sgtall']
 ])for(const k of navn.split(' '))feltVerdi.set(k,test);
 // Opprinnelig tidssone er ikke lagret. Et døgn på 25 timer må også kunne leses i UTC.
 const feltDato=n=>typeof n==='string'&&/^\d{4}-\d\d-\d\d$/.test(n)&&Number.isFinite(Date.parse(n))&&new Date(n).toISOString().startsWith(n);
@@ -590,16 +590,17 @@ async function load(){
     else if(own)try{t=await desk.fs.readFile(OLD,'utf8');d=tolk(t);if(d)say('Brought along everything tracked before.')}catch(e){if(!gone(e))throw e} // første gang: ta med data fra utgaven i Claude
   }
   const s={...fresh(),...d};for(const x of['sess','links','hide'])if(!Array.isArray(s[x]))s[x]=[];for(const x in s)if(!['days','sess','lytt'].includes(x))tryggId(s[x]);s.links=s.links.filter(l=>l&&typeof l.u==='string'&&typeof l.n==='string').map(l=>typeof l.g==='string'&&l.id&&/^[\w-]{1,40}$/.test(l.id)?l:{...l,id:l.id&&/^[\w-]{1,40}$/.test(l.id)?l.id:uid(),g:typeof l.g==='string'?l.g:''});if(!s.apps||typeof s.apps!=='object')s.apps={};for(const k in s.days)if(!s.days[k]||typeof s.days[k]!=='object')delete s.days[k];else if(!s.days[k].a||typeof s.days[k].a!=='object')s.days[k].a={};
-  reddDekning(s);renskAibort(s);renskAipro(s);renskNsdel(s);renskAisam(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);renskEndret(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskDagrunde(s);renskEvdato(s);renskItide(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskKrig(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskOnsker(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskSjegen(s);renskOpptak(s);renskKort(s);renskKortMer(s);renskSnar(s);
+  reddDekning(s);renskAibort(s);renskAipro(s);renskNsdel(s);renskAisam(s);if(s.skyteam!==undefined&&typeof s.skyteam!=='boolean')delete s.skyteam;if(s.dagfest!==undefined&&(typeof s.dagfest!=='string'||!s.dagfest))delete s.dagfest;renskNavn(s);osmRens(s);renskEndret(s);renskSptype(s);renskTorn(s);renskStrom(s);renskPenger(s);renskGacha(s);renskDagrunde(s);renskEvdato(s);renskItide(s);renskUtfordringer(s);renskAuto(s);renskCoins(s);renskLdr(s);renskFond(s);renskMynt(s);renskUtf(s);renskBoss(s);renskKrig(s);renskNxt(s);renskCup(s);renskBibliotek(s);renskKo(s);renskKo2(s);renskGaa(s);renskPause(s);renskReise(s);renskSpillkl(s);renskPlanfl(s);renskFastuke(s);renskTall(s);renskLooks(s);renskMnd(s);renskSlipp(s);renskOnsker(s);renskPlan(s);renskSpilldag(s);renskSpilltid(s);renskPlanlengde(s);renskMester(s);renskWindows(s);renskLite(s);renskSider(s);renskBild(s);renskTyper(s);renskTfarge(s);renskNettsted(s);renskGrafer(s);renskPar(s);renskVarsler(s);renskNorge(s);renskInnst(s);renskLogg(s);renskMusokt(s);renskLytt(s);renskLister(s);renskMusbild(s);renskSjanger(s);renskSjegen(s);renskOpptak(s);renskKort(s);renskKortMer(s);renskSnar(s);
   for(const g in NAVN)flyttSpill(s,g,NAVN[g]);
   // Et kjent spill som ble målt under navnet på programfilen før MAYA kjente det igjen, får tiden sin på det riktige navnet.
   for(const g of Object.keys(s.apps)){const a=s.apps[g],n=has(GAMES,g.toLowerCase())?GAMES[g.toLowerCase()]:'';if(a?.c==='Annet'&&!a.u&&n&&n!==g){flyttSpill(s,g,n);if(s.apps[n]&&!s.apps[n].u)s.apps[n].c='Spill'}}
-  ksRens(s);store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();spsRydd();oktMangler();prLes();sistInn();klarStart();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;verdenStart();
+  ksRens(s);store=s;loaded=true;lesFeil=0;lesNeste=6;if($('dlg').open&&$('dlg').querySelector('.lsh'))$('dlg').close();demo=false;bibHent();spsRydd();oktMangler();prLes();sistInn();klarStart();look();cur=null;perf=null;PCL.length=0;info=null;ais=[];last=0;
   setTimeout(()=>hverFor(stTikk,tnTikk)); // Tilkoblingene leses med en gang. Ellers sto de som ikke koblet til i opptil ti sekunder, til den første runden.
   if(!store.imported)try{ // henter gamle spilløkter fra Spilldagbok én gang, uten å endre filen der
     const o=JSON.parse(await desk.fs.readFile('~/AppData/Local/Spilldagbok/okter.json','utf8'));let c=0;
     for(const x of o.sessions||[]){if(!x.n||!(x.m>0)||!x.s)continue;c++;store.sess.push({n:x.n,s:x.s,e:x.s+x.m*6e4,m:x.m});if(!has(store.apps,x.n))store.apps[x.n]={c:'Spill'};for(let t=x.s,slutt=x.s+x.m*6e4;t<slutt;){const neste=Math.min(slutt,new Date(t).setMinutes(60,0,0)),d=day(t),m=(neste-t)/6e4;d.a[x.n]=(has(d.a,x.n)?d.a[x.n]:0)+m;d.h[new Date(t).getHours()]+=m;t=neste}}
     store.sess.sort((a,b)=>a.s-b.s);store.imported=true;if(c)say(`Imported ${fl(c,'session')} from Spilldagbok.`)}catch(e){if(gone(e))store.imported=true;else console.warn(e)}
+  osmStart();
   if(kopier.venter){
     const ant=vent?.ant===1||vent?.ant===2?2:1,tvil=!!(vent?.tvil||skade?.tvil);
     try{await desk.fs.writeFile(kopiLaas(),JSON.stringify({ant,felt:F,tvil}),'utf8')}catch(e){kopiFeil=grunn(e)}
@@ -615,7 +616,7 @@ let startKø=null;
 // Andelene i et fond lagres nøyaktig. Ellers ville kursen flyttet seg litt hver gang fila leses inn.
 // Lister, dager og sanger der alle tall alt er runde, skrives uten å spørre for hvert tall. Teksten blir nøyaktig den samme.
 function lagreTekst(s){s=utenLive(s);const NØY=new Set(fnAlle().flatMap(f=>f.S.map(x=>x.u))),rund=function(k,v){if(NØY.has(this))return v;const d=k==='3'&&typeof this[1]==='string'?1e3:k==='2'&&typeof this[1]==='string'?1e6:100;return typeof v==='number'?Math.round(v*d)/d:v},hel=(v,maks)=>{if(typeof v==='number')return Number.isInteger(v)&&v<maks&&v>-maks;if(!v||typeof v!=='object')return true;if(Array.isArray(v)){for(let i=0;i<v.length;i++)if(!hel(v[i],9e9))return false;return true}for(const k in v)if(!hel(v[k],k==='2'||k==='3'?9e9:9e13))return false;return true},tekst=v=>hel(v,9e13)?JSON.stringify(v):JSON.stringify(v,rund),R=[];for(const k of Object.keys(s)){const v=s[k],delt=v&&typeof v==='object'&&!v.toJSON,t=delt&&k==='days'&&!Array.isArray(v)?'{'+Object.keys(v).flatMap(d=>{const t=tekst(v[d]);return t===undefined?[]:[JSON.stringify(d)+':'+t]}).join(',')+'}':delt&&k==='lister'&&Array.isArray(v)?'['+v.map(l=>tekst(l)??'null').join(',')+']':tekst(v);if(t!==undefined)R.push(JSON.stringify(k)+':'+t)}return'{'+R.join(',')+'}'}
-function save(slag){veGrunn=null;if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();
+function save(slag){if(bibBuf)bibBuf.P=null;if(!loaded)return saving.then(()=>false);linje();laasSerier();laasMaaneder();laasMester();if(own)store.utg=own.version;dirty=false;lastSave=Date.now();
   if(startKø){
     startKø.klar();
     if(startKø.s===store)return saving;

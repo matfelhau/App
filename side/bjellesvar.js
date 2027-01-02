@@ -25,14 +25,14 @@ function bansInn(q){
 }
 const bansSi=(t,neste,id)=>`<span class="bansu"><span>${ic('check')}${esc(t)}</span>${neste?`<button class="bt liten" data-do="bansneste" data-id="${esc(id)}">Next question</button>`:''}</span>`;
 function bansRad(e,q){
-  const v=e.v,nr=bansNr(q),svart=e.slutt||bansSvart.get(nr)||'',open=`<button class="bt liten uten" data-do="vgjor" data-id="${esc(v.id)}">Open</button>`;let inn='';
+  const v=e.v,nr=bansNr(q),svart=e.slutt||bansSvart.get(nr)||'',open=`<button class="bt liten uten" data-do="vgjor" data-id="${esc(v.id)}">Open</button>`,svar=`<button class="bt liten" data-do="vgjor" data-id="${esc(v.id)}">Answer</button>`;let inn='';
   if(svart)inn=bansSi(svart,e.neste,v.id);
   else if(nr){const d=bansInn(q),ro=bansGaar?' aria-disabled="true"':'',fare=d.obs?.length;
-    inn=`${d.s?`<code class="bansk">${esc(d.s)}</code>`:''}${d.q?`<span class="bansq">${esc(d.q)}</span>`:''}${d.m?`<span class="m bansm">${esc(d.m)}</span>`:''}${fare?`<span class="bansf">${ic('triangle-alert')}${d.obs.map(esc).join('. ')}</span>`:''}<span class="vkn bansv">${d.K.map(([i,t,b])=>`<button class="bt liten${i==='j'&&d.trygg&&!fare?' bk':''}" data-do="bansvar" data-id="${esc(nr+'|'+i)}"${b?` data-tip="${esc(b)}"`:''}${ro}>${esc(t)}</button>`).join('')}${open}</span>`}
-  return`<div class="var bansr ${v.l?'':'ulest'}" data-vr="${esc(v.id)}" tabindex="-1"${svart&&e.h?` style="min-height:${e.h}px"`:''}>${vIkon(v)}<span class="vtx"><span class="bansh"><b>${esc(v.T)}</b>${inn?vKl(v)+vPrikk(v.l):''}</span>${v.s?`<span class="m">${esc(v.s)}</span>`:''}${inn}</span>${inn?'':open+vPrikk(v.l)}</div>`;
+    inn=`${d.s?`<code class="bansk">${esc(d.s)}</code>`:''}${d.q?`<span class="bansq">${esc(d.q)}</span>`:''}${d.m?`<span class="m bansm">${esc(d.m)}</span>`:''}${fare?`<span class="bansf">${ic('triangle-alert')}${d.obs.map(esc).join('. ')}</span>`:''}<span class="vkn bansv">${d.K.map(([i,t,b])=>`<button class="bt liten${i==='j'&&d.trygg&&!fare?' bk':''}" data-do="bansvar" data-id="${esc(nr+'|'+i)}"${b?` data-tip="${esc(b)}"`:''}${ro}>${esc(t)}</button>`).join('')}${d.K.length?open:svar}</span>`}
+  return`<div class="var bansr ${v.l?'':'ulest'}" data-vr="${esc(v.id)}" tabindex="-1"${svart&&e.h?` style="min-height:${e.h}px"`:''}>${vIkon(v)}<span class="vtx"><span class="bansh"><b>${esc(v.T)}</b>${inn?vKl(v)+vPrikk(v.l):''}</span>${v.s?`<span class="m">${esc(v.s)}</span>`:''}${inn}</span>${inn?'':svar+vPrikk(v.l)}</div>`;
 }
 /* ---------- Listen står stille ---------- */
-const bansDag=v=>v.t==='feil'||v.t==='disk'?'Needs you':near(until(key(v.at))*-1);
+const bansDag=v=>vMaa(v)?'Needs you':near(until(key(v.at))*-1);
 // Radene i rekkefølge. Peker du på listen, beholder alle plassen og høyden sin: en rad som er borte, blir stående, og en ny venter til musa er ute.
 function bansFlett(L,M){
   const fast=vOver(),nå=Date.now(),F=bansVist,ny=v=>({id:v.id,v,g:bansDag(v),q:v.t==='aispor'?bansNr(M.get(v.id.slice(6))):''});bansVent=false;if(!F)return bansVist=L.map(ny);

@@ -13,7 +13,7 @@ function klarStart(){
 }
 const klarSenere=()=>{klarT=setTimeout(klarStart,6e4)};
 const klarIkoner=()=>{if(loaded&&PR&&!playing())prLager(prKlarte(),PRTAK).then(()=>prVarm(medBuf(()=>pqData().L.slice(0,PVIVIS).map(q=>q.o.i))))};
-async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner();await klarDisk();await klarOm()}
+async function klarPrest(){if(!loaded)return;if(playing())return klarSenere();await pqHent(false,true);klarIkoner();await klarDisk();await klarOm();await sptHent()}
 async function klarSaker(){try{if(!SKR?.length)await skRep();for(const r of[...new Set([skVelg()?.r,...skAlle().map(x=>x.r)].filter(Boolean))].slice(0,4))if(!SKD.has(r))await skLes(r,'')}catch{}}
 // Artistene og albumene du har hørt mest på, leses inn fra PC-en, så bildene står der når Music åpnes. Nye hentes ikke her.
 let klarMusT=false;

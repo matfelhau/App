@@ -29,7 +29,7 @@ const rek=await p.e("JSON.stringify(['Netflix','Fortnite'].map(g=>[kurser().fra.
 await p.e("draw();1");await p.clock.runFor(300);const rader=()=>p.locator('.gmsi .gmsr').evaluateAll(E=>E.map(e=>e.dataset.id));let R=await rader();
 t('spillene dine står først',R.slice(0,5).every(g=>g in SP),R.slice(0,6).join());t('noen få til vises, og en knapp for resten',R.length===11&&/^Show all \d+$/.test(await p.locator('.ktb').innerText()),R.length);
 await p.click('.ktb');await p.clock.runFor(300);R=await rader();t('alle vises når du ber om det',R.length>50,R.length);t('og kan legges sammen igjen',await p.locator('.ktb').innerText()==='Show fewer');
-await p.fill('#gmsq','disney');await p.clock.runFor(200);t('søket finner Disney+ fra listen med spill',(await rader()).join()==='Disney+');await p.click('.gmsr[data-id="Disney+"]');await p.clock.runFor(400);t('og siden for den åpnes',/Disney\+/.test(await p.locator('.gmsh').innerText()));
+await p.fill('#gmsq','disney');await p.clock.runFor(200);t('søket finner Disney+ fra listen med spill',(await rader()).join()==='Disney+');await p.click('.gmsr[data-id="Disney+"]');await p.clock.runFor(400);t('og siden for den åpnes',/Disney\+/.test(await p.locator('.gmsh:not(.glut)').innerText()));
 await p.fill('#gmsq','');await p.e("DO.mvis('p');1");await p.clock.runFor(300);const H=await p.locator('.gmsi .kth').allInnerTexts();t('programmene er delt i grupper',H.join()==='Entertainment,AI,Other programs',H.join());
 t('alle strømmetjenester og AI har sitt eget merke',await p.e("[...KTPROG.keys()].filter(n=>!merkeBilde(n)).join()")==='' );
 // Kjøp, og første gang noe brukes

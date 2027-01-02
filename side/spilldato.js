@@ -4,7 +4,7 @@ let sgDato='',sgDatoK=null,sgDatoTegn=0,sgDatoInne=false;
 const SGDATOMIN=14,sgDatoSlutt=()=>+from(pluss(sgDato,1))-1,sgDatoNavn=(k=sgDato)=>fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 // En økt som gikk over midnatt, slik den var da dagen var slutt. Bare i kopien: økta i store røres aldri.
 function sgDatoKutt(o,t){
-  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
+  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m,j:undefined};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
   if(o.mu)ut.mu=moRaa(o).filter(p=>p[1]*1e3<t).flat();if(o.ap)ut.ap=Object.fromEntries(Object.entries(o.ap).map(([n,x])=>[n,o.m>0?x*m/o.m:0]));return ut;
 }
 // Alt som er lagret med dato, uten det som kom etterpå. Timene fra før MAYA har ingen dato, så de er ikke med her.
@@ -36,7 +36,7 @@ function sgDatoFast(){
   const M=Math.max(1,...B.map(q=>q[1])),P=B.map(([p,m])=>[p,96-m/M*88]);P[0][0]=0;P.at(-1)[0]=100;const L=[];let sist=-9;for(let k=fra.slice(0,7);k<=key(dayAt(1)).slice(0,7);k=mndFlytt(k,1)){const p=Math.max(0,until(k+'-01')+A)/N*100;if(p-sist<8||p>95)continue;sist=p;L.push(`<span style="left:${p.toFixed(2)}%">${fmt(from(k+'-01'),{month:'short'})}${k.endsWith('-01')?' '+k.slice(0,4):''}</span>`)}
   sgDatoK={n,F,fra,N,foer:foer(n),kurve:`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${curve(P)}L100 100L0 100Z"/><path class="c" d="${curve(P)}"/></svg>`,mnd:L.join('')};if(sgDato<fra)sgDato=fra;
 }
-const sgDatoNr=()=>until(sgDato)-until(sgDatoK.fra),sgDatoKnapp=n=>!sgDato&&sgForst(n)>=SGDATOMIN?`<span class="sgmv sgdtk"><button class="bt" data-do="sgdato" id="sgdatok">${ic('history')}See the page as it was</button></span>`:'';
+const sgDatoNr=()=>until(sgDato)-until(sgDatoK.fra),sgDatoKnapp=n=>!sgDato&&sgForst(n)>=SGDATOMIN?`<span class="sgmv sgdtk"><button class="bt" data-do="sgdato" id="sgdatok" aria-label="See the page as it was" title="See the page as it was">${ic('history')}See the page as it was</button></span>`:'';
 const sgDatoLinje=()=>sgDato?`<section class="sgdl"><div role="status">${ic('history')}<b id="sgdtn">${sgDatoNavn()}</b></div><button class="bt" data-do="sgdatoslutt" id="sgdatos">${ic('rotate-ccw')}Back to today</button></section>`:'';
 /* ---------- Tallene, kortet og øktene den dagen ---------- */
 function sgDatoTall(x,S){
