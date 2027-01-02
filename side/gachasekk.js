@@ -13,8 +13,8 @@ function gskTing(n){
 }
 function gskDel(n){
   const T=gskTing(n);if(!T.length)return'';const sr=KGVS.test(n);if(sr){for(const x of T)tkTrengs.add(kgvNk(x.navn));setTimeout(tkHent)}
-  return`<div class="gsk" id="gsk" role="group" aria-label="What you have in ${esc(vis(n))}"><ul>${(gskAlle?T:T.slice(0,GSKVIS)).map(x=>`<li>${sr?tkIkon(kgvNk(x.navn)):''}<div><b>${nf(x.v)}</b><span class="m">${esc(x.navn)}</span></div>${x.endret===null?'':`<span class="m">${gbhFortegn(x.endret)}</span>`}</li>`).join('')}</ul>${T.length>GSKVIS?`<button class="bt" data-do="gskalle">${gskAlle?'Show fewer':`Show all ${nf(T.length)}`}</button>`:''}</div>`;
+  return`<div class="gskx" id="gskx" role="group" aria-label="What you have in ${esc(vis(n))}"><ul>${(gskAlle?T:T.slice(0,GSKVIS)).map(x=>`<li>${sr?tkIkon(kgvNk(x.navn)):''}<div><b>${nf(x.v)}</b><span class="m">${esc(x.navn)}</span></div>${x.endret===null?'':`<span class="m">${gbhFortegn(x.endret)}</span>`}</li>`).join('')}</ul>${T.length>GSKVIS?`<button class="bt" data-do="gskalle">${gskAlle?'Show fewer':`Show all ${nf(T.length)}`}</button>`:''}</div>`;
 }
 const GSKDO={
-  gskaapne:n=>{gskAapen=gskAapen===n?'':n;gskAlle=false;draw();[...document.querySelectorAll('.gskk')].find(e=>e.closest('li').dataset.gbh===n)?.focus({preventScroll:true});if(gskAapen)$('gsk')?.scrollIntoView({block:'nearest',behavior:glRolig()?'auto':'smooth'})},
+  gskaapne:n=>{gskAapen=gskAapen===n?'':n;gskAlle=false;draw();[...document.querySelectorAll('.gskk')].find(e=>e.closest('li').dataset.gbh===n)?.focus({preventScroll:true});if(gskAapen)$('gskx')?.scrollIntoView({block:'nearest',behavior:glRolig()?'auto':'smooth'})},
   gskalle:()=>{gskAlle=!gskAlle;draw();document.querySelector('[data-do=gskalle]')?.focus({preventScroll:true})}};

@@ -35,7 +35,7 @@ const gtbAntall=({e})=>gtbA.find(x=>x.spill===e.spill&&gkLik(x.navn)===gkLik(e.k
 // Søylene, for de samme karakterene som New characters. Er ikke ett eneste antall lest, står karakterene som før.
 function gtbDel(L){
   const V=L.map(x=>({...x,antall:x.antall??null}));if(!V.some(x=>x.antall))return'';const topp=Math.max(...V.map(x=>x.antall||0));
-  return`<section class="gtb" aria-label="Pulls for each new character">${hdr('Pulls for each new character','')}<ul>${V.map(({g,e,antall})=>{
+  return`<section class="gtbx" aria-label="Pulls for each new character">${hdr('Pulls for each new character','')}<ul>${V.map(({g,e,antall})=>{
     const x=gtrPerson(g,e.k),v=gtrVideo(e),dag=gtrDag(e.d.dag),tall=antall===null?'Not read':fl(antall,'pull'),inn=`<span class="gtbs">${antall===null?'<em>Not read</em>':`<strong>${nf(antall)}</strong><i style="--h:${(antall/topp).toFixed(3)}"></i>`}</span>${gkBilde(x,48)}<b>${esc(x.navn)}</b><span class="m">${dag}</span>`;
     return`<li>${v?`<button data-do="oqfra" data-id="${v}" aria-label="${esc(x.navn)}, ${tall}, ${dag}. Watch in the recording">${inn}</button>`:`<div>${inn}</div>`}</li>`}).join('')}</ul></section>`;
 }
