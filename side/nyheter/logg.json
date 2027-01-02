@@ -1,7 +1,7 @@
 [
  {
   "v": "0.215.0",
-  "d": "2027-01-02T05:00Z",
+  "d": "2027-01-02T05:17Z",
   "n": [
    "MAYA opens much faster, and the pages stand still while the last things load",
    "Codes, under Play: codes for your gacha games, with Redeem and Copy, and a check for the ones you have used",
@@ -41,7 +41,8 @@
    "Achievements: the wall is ready at once",
    "New, calmer movement on many pages",
    "Wishlist: a game you add while prices load gets its price right away",
-   "Streamers: one streamer that fails no longer stops the others, and a long pause costs a little less in Game Market"
+   "Streamers: one streamer that fails no longer stops the others, and a long pause costs a little less in Game Market",
+   "Undo and Delete are safer: a file that appears after you looked at a project folder stops the delete, and Undo keeps a game you have played since"
   ]
  },
  {
