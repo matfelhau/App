@@ -1,5 +1,8 @@
 /* Øya i War. Flatene tegnes én gang ved ny dag eller størrelse. Ved zoom flyttes bare bildet og merkene. */
 let krigLag=null; // Havet og rutenettet er like hele måneden, og tar mest tid. De tegnes bare ved ny øy eller størrelse.
+// Kartet som står der nå, og fargen som brer seg på det. Trengs til neste dag tegnes.
+let krigStaar=null;
+const KRIGBRER=440;
 function krigKart(c,r,d,F,lite=false){
   const {L}=r.kart,{E,S}=d,rot=c.parentElement,w=rot.clientWidth,h=lite?Math.round(w*.71):rot.clientHeight;
   if(!w||!h||document.hidden||!demo&&playing())return;
@@ -93,20 +96,53 @@ function krigKart(c,r,d,F,lite=false){
   const x=c.getContext('2d');x.scale(f,f);
   if(lite){x.drawImage(B,0,0,w,h);return}
   const z=krigUtsnitt,tip=rot.querySelector('.twb'),ikoner=[...rot.querySelectorAll('.twp')];
+  // Skifter et område eier, fyller den nye eieren det utover fra sin egen grense, én rekke ruter om gangen. Rutene ligger i R: rekken, hjørnene, og midten fargen vokser fra.
+  // Bare de rutene er gamle imens. Alt annet på kartet er det nye med en gang.
+  const rute=(i,borg)=>{
+    const[a,b]=p[i],sor=r.kart.NB[i].filter(n=>L[n].y>L[i].y).length<2?sy*(bunnen+.05):0; // Ytterst mot sør er sidene under også med, og over en borg tårnene.
+    return hj.map(([l,m],n)=>[a+l*sx*1.16,n?b+m*sy*1.16+(n>1&&n<5?sor:0):b-(borg?sx*2.05:sy*1.16)]);
+  };
+  const flate=(G,T)=>{
+    const P=new Path2D;
+    for(const{n,H,o,s}of G.R){
+      const q=Math.min(1,(T-(n-1)*G.en)/(G.en*2.2)),e=q*(2-q)*.5+q*.5;if(e<=0)continue;
+      // Sirkelen klippet til ruten, hjørne for hjørne. Da er hele flaten én sti, og kartet tegnes bare to ganger i hvert bilde.
+      let V=H;if(q<1){V=Array.from({length:24},(_,j)=>[o[0]+Math.cos(j*Math.PI/12)*sx*s*e,o[1]+Math.sin(j*Math.PI/12)*sy*s*e]);
+        for(let j=0;j<6&&V.length;j++){const[a,b]=H[j],[l,m]=H[(j+1)%6],inne=([u,v])=>(l-a)*(v-b)-(m-b)*(u-a),N=[];V.forEach((k,t)=>{const f=V[(t||V.length)-1],g=inne(f),h=inne(k);if(g<0!==h<0){const c=g/(g-h);N.push([f[0]+(k[0]-f[0])*c,f[1]+(k[1]-f[1])*c])}if(h>=0)N.push(k)});V=N}}
+      V.forEach(([a,b],j)=>P[j?'lineTo':'moveTo'](a,b)); // Uten closePath: clip lukker selv, og med seks hundre ruter tok den 40 ms.
+    }
+    return P;
+  };
+  const G0=krigStaar?.kart===r.kart&&krigStaar.id===id&&!glRolig()?krigStaar:null;let brer=G0?.brer||null;
+  if(G0&&E.some((e,i)=>e!==G0.E[i])){
+    // Er fargen ikke ferdig med forrige dag, begynner den nye der den er.
+    const igjen=new Set(brer?.R.map(x=>x.i)),D=E.map((e,i)=>e!==G0.E[i]||igjen.has(i)?0:-1),R=[],[bunn,bg]=nyttLag();let kant=[...D.keys()].filter(i=>D[i]<0);
+    const borg=i=>S[E[i]]===i||G0.S[G0.E[i]]===i,ta=(i,n,fra)=>{D[i]=n;const[a,b]=p[i],m=k=>fra.length?fra.reduce((t,j)=>t+p[j][k],0)/fra.length-p[i][k]:0;R.push({i,n,H:rute(i,borg(i)),o:[a+m(0)*.55,b+m(1)*.55],s:borg(i)?2.9:2})};
+    for(let n=1;kant.length;n++){const nye=new Map;for(const j of kant)for(const i of r.kart.NB[j])if(!D[i]&&E[i]===E[j])nye.set(i,[...nye.get(i)||[],j]);for(const[i,fra]of nye)ta(i,n,fra);kant=[...nye.keys()]}
+    D.forEach((d,i)=>{if(!d)ta(i,1,[])}); // Uten egen grense ved siden av: fra midten av ruten.
+    const ny={R,bunn,en:KRIGBRER/(Math.max(...R.map(x=>x.n))+1.2)};
+    // Å klippe flere hundre ruter tar 40 ms. Skifter så mye på en gang, ligger hele det gamle kartet under, og en farge som ikke rakk å bli ferdig, blir det.
+    const mange=x=>x.R.length>150,gammelt=g=>{if(!brer||mange(brer))return g.drawImage(G0.B,0,0,w,h);g.drawImage(brer.bunn,0,0,w,h);g.clip(flate(brer,glNaa()-brer.t));g.drawImage(G0.B,0,0,w,h)};
+    bg.save();if(!mange(ny)){bg.drawImage(B,0,0,w,h);bg.clip(flate(ny,1e9))}gammelt(bg);bg.restore();
+    ny.t=glNaa();brer=ny;
+  }
+  krigStaar={kart:r.kart,id,E,S,B,brer};
   const vis=ferdig=>{
     if(!c.isConnected||!ferdig&&(document.hidden||!demo&&playing()))return;
     z.x=Math.max(-w*(z.k-1),Math.min(0,z.x));z.y=Math.max(-h*(z.k-1),Math.min(0,z.y));
-    x.clearRect(0,0,w,h);x.drawImage(B,z.x,z.y,w*z.k,h*z.k);
+    x.clearRect(0,0,w,h);
+    if(brer){x.save();x.translate(z.x,z.y);x.scale(z.k,z.k);x.drawImage(brer.bunn,0,0,w,h);x.clip(flate(brer,glNaa()-brer.t));x.drawImage(B,0,0,w,h);x.restore()}else x.drawImage(B,z.x,z.y,w*z.k,h*z.k);
     for(const el of ikoner){const [a,b]=p[S[+el.dataset.land]];el.style.left=a*z.k+z.x+'px';el.style.top=b*z.k+z.y-sx*1.5*z.k+'px'}
   };
   // Ved zoom glir kartet dit, like fort som globusen i World. Målet ligger i utsnittet, så et kart som tegnes på nytt midt i, går videre derfra. Ingenting tegnes når det er framme.
   const fremme=()=>{const{k,x,y}=z.gli.til;Object.assign(z,{k,x,y});z.gli=null};
   const steg=tid=>{
-    c.bilde=0;if(!c.isConnected)return;const G=z.gli,stille=glRolig();
+    c.bilde=0;if(!c.isConnected)return;const G=z.gli,stille=glRolig()||!krigFri(); // Kommer et spill foran, gjøres kartet ferdig i ett siste bilde.
     if(G){const q=Math.min(1,(glNaa()-G.t)/320),e=1-(1-q)**3;if(q===1||stille||G.id!==id)fremme();else for(const n of['k','x','y'])z[n]=G.fra[n]+(G.til[n]-G.fra[n])*e}
-    vis(stille&&tid>0);if(z.gli)c.bilde=requestAnimationFrame(steg);
+    if(brer&&(stille||glNaa()-brer.t>=KRIGBRER)){brer=null;if(krigStaar?.B===B)krigStaar.brer=null}
+    vis(stille&&tid>0);if(z.gli||brer)c.bilde=requestAnimationFrame(steg);
   };
-  cancelAnimationFrame(c.bilde);if(z.gli)steg();else vis();
+  cancelAnimationFrame(c.bilde);if(z.gli||brer)steg();else vis();
   const gli=({k,x,y})=>{z.gli={id,t:glNaa(),fra:{k:z.k,x:z.x,y:z.y},til:{k,x:Math.max(-w*(k-1),Math.min(0,x)),y:Math.max(-h*(k-1),Math.min(0,y))}};cancelAnimationFrame(c.bilde);steg()};
   function zoom(k,a=w/2,b=h/2){
     const m=z.gli?.til||z,ny=Math.max(1,Math.min(4,m.k*k));tip.hidden=true;if(ny!==m.k)gli({k:ny,x:a+(m.x-a)*ny/m.k,y:b+(m.y-b)*ny/m.k});
