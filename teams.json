@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:45:44Z",
+ "updated": "2027-01-02T14:47:44Z",
  "teams": [
   {
    "id": "development",
@@ -249,9 +249,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Checking that the tests catch mistakes in the next version",
-   "updated": "2027-01-02T13:51:52Z",
+   "doing": "Handing over new tests for the next version",
+   "updated": "2027-01-02T14:47:43Z",
    "log": [
+    [
+     "working",
+     "Checking that the tests catch mistakes in the next version",
+     "2027-01-02T13:51:52Z"
+    ],
     [
      "waiting",
      "Ready to measure the version after next when it is put together",
@@ -296,11 +301,6 @@
      "working",
      "Measuring how fast the next version opens its pages",
      "2027-01-02T09:15:54Z"
-    ],
-    [
-     "working",
-     "Checking which weapon belongs to which character",
-     "2027-01-02T09:09:57Z"
     ]
    ]
   },
