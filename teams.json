@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:49:46Z",
+ "updated": "2027-01-02T00:51:22Z",
  "teams": [
   {
    "id": "development",
@@ -504,9 +504,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Making pictures appear one by one when you check what was read",
-   "updated": "2027-01-01T23:51:37Z",
+   "doing": "Testing faster reading of recordings on Windows",
+   "updated": "2027-01-02T00:51:18Z",
+   "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Making pictures appear one by one when you check what was read",
+     "2027-01-01T23:51:37Z"
+    ],
     [
      "waiting",
      "Waiting to test locked files and the new recorder on Windows",
@@ -551,11 +557,6 @@
      "waiting",
      "Recordings that were never read are kept, now with the testers",
      "2027-01-01T13:51:09Z"
-    ],
-    [
-     "idle",
-     "The song on each clip is out in 0.212.0",
-     "2027-01-01T09:51:09Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -743,9 +744,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Smoothing Arcade and narrow windows",
-   "updated": "2027-01-01T23:51:34Z",
+   "doing": "Merging and testing Arcade and narrow windows",
+   "updated": "2027-01-02T00:51:19Z",
+   "next": "New ideas for motion",
    "log": [
+    [
+     "working",
+     "Smoothing Arcade and narrow windows",
+     "2027-01-01T23:51:34Z"
+    ],
     [
      "working",
      "Merging and testing five new motions on AI, Overview, League and Game Market",
@@ -790,11 +797,6 @@
      "waiting",
      "Small windows say what a slow start waits for, now with the testers",
      "2027-01-01T13:51:09Z"
-    ],
-    [
-     "idle",
-     "The nicer empty project pages are out in 0.212.0",
-     "2027-01-01T09:51:09Z"
     ]
    ],
    "helpers": [
