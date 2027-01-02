@@ -35,7 +35,8 @@ function whoProg(m){
   return[n,m.u&&!NOT.test(k)&&!HJELP.test(k)&&!VERKTOY.has(likt(m.d||m.n))||KJENT.has(p.toLowerCase())?'Spill':'Annet'];
 }
 // En type som er borte, teller som «Annet».
-const catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?ktType(n)||'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
+// Mens siden tegnes, slås hvert navn opp én gang (bibBuf i ko.js). Med fem år spørres det over hundre tusen ganger i én tegning.
+const catOf=n=>{if(!bibBuf)return catLag(n);const M=bibBuf.C||=new Map;let c=M.get(n);if(c===undefined)M.set(n,c=catLag(n));return c},catLag=n=>{const c=has(store.apps,n)?store.apps[n].c:ntHar(n)?ktType(n)||'Spill':'Annet';return c===HIDE||CATS.includes(c)||store.typer?.some?.(t=>t.n===c)?c:'Annet'};
 const day=(t=Date.now())=>{const k=key(t);litenDag(k);return store.days[k]||={a:{},h:Array(24).fill(0),ai:[]}};
 const GAP=6e5; // er du borte fra spillet lenger enn dette, blir det en ny økt
 const AWAY=(n,k)=>borteEtter(n,k); // så mange sekunder uten mus og tastatur før vi regner deg som borte
