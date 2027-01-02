@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:53:52Z",
+ "updated": "2027-01-02T06:56:19Z",
  "teams": [
   {
    "id": "development",
@@ -634,10 +634,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Found two problems in the next updates before they went out. The other teams are fixing them",
-   "updated": "2027-01-02T06:53:19Z",
-   "next": "Read the fixes, then test the new version when it is out",
+   "doing": "Nine reports from Codex are out in 0.215.0, tested again and closed",
+   "updated": "2027-01-02T06:56:18Z",
+   "next": "Read the fixes for the next updates",
    "log": [
+    [
+     "waiting",
+     "Found two problems in the next updates before they went out. The other teams are fixing them",
+     "2027-01-02T06:53:19Z"
+    ],
     [
      "working",
      "Reading the newest changes to chats and game pages before they go out",
@@ -682,11 +687,6 @@
      "working",
      "Reading more code for the coming update, looking for lost data and wrong numbers",
      "2027-01-02T04:51:26Z"
-    ],
-    [
-     "waiting",
-     "Codex has three new tasks running, answers get checked here",
-     "2027-01-02T04:40:19Z"
     ]
    ]
   },
