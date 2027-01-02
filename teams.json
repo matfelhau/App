@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:19:11Z",
+ "updated": "2027-01-02T12:21:40Z",
  "teams": [
   {
    "id": "development",
@@ -248,10 +248,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Testing simpler style rules that make every page draw faster",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "AI, Torn and Codes with a lot in them",
+   "doing": "Checking new answers and picking the next speed task",
+   "updated": "2027-01-02T12:21:39Z",
    "log": [
+    [
+     "working",
+     "Testing simpler style rules that make every page draw faster",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Looking for what slows down every page",
@@ -296,11 +300,6 @@
      "waiting",
      "Waiting for the next version to be ready for speed tests",
      "2027-01-02T08:17:08Z"
-    ],
-    [
-     "working",
-     "Testing web lookups against the real sources",
-     "2027-01-02T08:08:54Z"
     ]
    ]
   },
