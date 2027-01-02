@@ -39,13 +39,13 @@ function rsRad(r){
 }
 // Etter hver tegning: teksten din og knappen, og fokus første gang raden åpnes.
 function rsEtter(){
-  if(RS&&!document.querySelector('.rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
+  if(RS&&!document.querySelector('#view .rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
   if(RS&&!RS.fokus&&(RS.d||acSpor(RS.id).length)){RS.fokus=true;const m=RS;
     // Tegningen setter fokus tilbake der det var, så dette må komme etterpå.
-    queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector('.rsvg button,.rsi .aqf input')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
+    queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector('#view :is(.rsvg button,.rsi .aqf input)')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
 }
-const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll('.rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t)};
-const rsSyn=()=>{const e=document.querySelector('.rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),n=Math.min(r.bottom-h.bottom+16,r.top-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll('#view .rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t)};
+const rsSyn=()=>{const e=document.querySelector('#view .rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),y=glSkyv(e)/* Glir den opp, er det plassen den får som teller. */,n=Math.min(r.bottom-y-h.bottom+16,r.top-y-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function rsLes(){
   const m=RS;if(!m||playing()||acSpor(m.id).length)return;let d=null;try{d=await acLes('aichat',m.id)}catch{}if(RS!==m)return;
   // Står det et annet spørsmål i chatten enn på raden, åpnes chatten, så du alltid ser det du svarer på.
@@ -54,12 +54,26 @@ async function rsLes(){
 }
 function rsAapne(id){
   if(!id||RS?.id===id){id=RS?.id;RS=null;draw();document.querySelector(`.rsq [data-do=rsaapne][data-id="${id}"]`)?.focus({preventScroll:true});return}
-  RS={id,t:Date.now(),d:null,R:RS?.R||[...document.querySelectorAll('.apr-tur>ul>li')].map(e=>e.dataset.ay)};draw();rsLes();
+  RS={id,t:Date.now(),d:null,R:RS?.R||[...document.querySelectorAll('#view .apr-tur>ul>li')].map(e=>e.dataset.ay)};rsTil=glNaa()+1500;draw();rsLes();
 }
 // Neste som spør, åpnes når svaret er kommet fram. Har den samme chatten et spørsmål til, blir du der. Etter et nei, eller når noe gikk galt, skjer ingenting.
 function rsNeste(id,m=RS){
   if(m?.id!==id||RS&&RS!==m||page!=='ai')return;if(acSpor(id).length){RS=m;m.fokus=false;draw();return}const R=m.R,i=R.indexOf(id),L=[...R.slice(i+1),...R.slice(0,i)],ny=L.find(x=>{const r=AINAA?.L.find(r=>r.id===x);return r&&rsAlle(r)&&!r.sp?.l&&!rsQ(r)?.lang});
-  RS=ny?{id:ny,t:Date.now(),d:null,R}:null;draw();rsLes();
+  RS=ny?{id:ny,t:Date.now(),d:null,R}:null;rsGlir(id);rsLes();
+}
+// rsTil: så lenge folder en rad seg ut.
+// Kortet du svarte på, glir over til Working, og det neste kommer opp på plassen. Radene leses rett før tegningen, for den åpne raden har vokst siden den forrige. ayEtter flytter dem.
+let rsFra=null,rsTil=-1e4;
+function rsGlir(id){
+  const R=ayRot(),e=R&&!glRolig()&&[...R.querySelectorAll('.rsq.rsut')].find(e=>e.dataset.ay===id);if(!e)return draw();
+  const o=R.getBoundingClientRect(),r=e.getBoundingClientRect(),m=$('main'),h=m.getBoundingClientRect(),s=e.closest('section')?.className,k=e.cloneNode(true),p=[['section',s],['ul','']].map(([n,c])=>{const x=document.createElement(n);x.className=c||'';x.style.display='contents';return x});
+  rsFra=new Map(ayRader(R).map(([k,e])=>{const r=e.getBoundingClientRect();return[k,[r.left-o.left,r.top-o.top,r.bottom>h.top&&r.top<h.bottom]]}));rsTil=glNaa()+1500;try{draw()}finally{rsFra=null}
+  // Står kortet der fortsatt, er det ikke noe å tone ut. Det gamle blir liggende bak der det sto, og følger med når siden ruller.
+  const ny=ayRot()?.querySelector(`[data-ay="${CSS.escape(id)}"]`);if(!ayRot()||ny&&ny.closest('section')?.className===s)return;document.querySelector('.rsgml')?.remove();
+  for(const x of[k,...k.querySelectorAll('[id],[data-do],[name]')])for(const n of['id','data-do','data-ay','name'])x.removeAttribute(n);k.querySelector('.rsfo').style.animation='none';k.inert=true;k.setAttribute('aria-hidden','true');
+  k.style.cssText=`position:fixed;margin:0;box-sizing:border-box;list-style:none;pointer-events:none;z-index:2;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;p[0].classList.add('rsgml');p[0].append(p[1]);p[1].append(k);$('app').append(p[0]);
+  const t=Math.max(0,h.top-r.top),n=Math.max(0,r.bottom-h.bottom),y=m.scrollTop,f=()=>k.style.translate=`0 ${y-m.scrollTop}px`;f();m.addEventListener('scroll',f,{passive:true});
+  glSpill(k,[{clipPath:`inset(${t}px 0 ${n}px)`,opacity:1},{clipPath:`inset(${t}px 0 ${Math.max(n,r.height*.85)}px)`,opacity:0}],{duration:240,easing:GLSTOR,fill:'forwards'}).finished.finally(()=>{m.removeEventListener('scroll',f);p[0].remove()});
 }
 async function rsSend(id){
   const m=RS,t=(acUtk.get(id)||'').trim();if(!m||m.id!==id||!t||rsSender||acSend||m.sperr||!rsKan()||acKlikk>1||Date.now()-m.t<700||venterPåFil())return;if(playing())return void say(ACNEI.spill);rsSender=id;rsKnapp();let s='feil';
@@ -78,7 +92,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.s
 document.addEventListener('keydown',e=>{
   if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut')))return;
   if(e.key==='Escape'&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
-  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll('.rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
+  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll('#view .rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
 },true);
 addEventListener('hashchange',()=>{if(RS&&location.hash!=='#ai')RS=null});
 const RSDO={rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};
