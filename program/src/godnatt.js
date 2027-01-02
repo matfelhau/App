@@ -11,7 +11,7 @@ module.exports=d=>{
   // Er noe i gang, eller starter noe i natt? Kan noe ikke leses, regnes det som i gang, så PC-en aldri sovner fra en AI.
   const iGang=async()=>{
     for(const v of vent?.vis()||[])if(!v.st||v.st==='grense'){if(v.i||v.st==='grense'||v.kl&&v.kl<N.til)return true;if(v.e&&(!v.E||!v.a))return true}
-    if(d.sjef?.())return true;const I=new Set([...N.I,...A.gang()]);for(const id of I){let s='jobb';try{s=await A.ro(id)}catch{}if(s==='jobb'){if(!N)return true;if(!N.I.includes(id)){N.I=[...N.I,id].slice(-60);lagre()}return true}}
+    if(d.sjef?.()||d.sky?.())return true;const I=new Set([...N.I,...A.gang()]);for(const id of I){let s='jobb';try{s=await A.ro(id)}catch{}if(s==='jobb'){if(!N)return true;if(!N.I.includes(id)){N.I=[...N.I,id].slice(-60);lagre()}return true}}
     return!!(await d.status().catch(()=>null))?.some(a=>a.status==='busy')};
   async function runde(){
     if(!N||går)return;går=true;try{

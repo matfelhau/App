@@ -35,12 +35,16 @@ async function cvdSkriv(){
   const S=CVD;if(!S||S.st)return;S.st='skriver';S.t=Date.now();acTegn();const s=await flgTil(S.id,CVDBE);if(CVD!==S||s==='sender'||s==='koe')return;if(s==='spill'){S.st='';S.vil=null;if(acId===S.id)acTegn();return void say(ACNEI.spill)}
   let d=null;try{d=await acLes('aichat',S.id)}catch{}cvdFaatt(S,cvdSelv(d),'selv');
 }
+// Leser chatten og ser om svaret på be er kommet. null: ikke ennå. Tekst: svaret. false: det kom ikke noe svar, og d er samtalen.
+async function cvdLes(S,be){
+  const d=await acLes('aichat',S.id),L=Array.isArray(d.S)?d.S:[],r=AINAA?.L.find(r=>r.id===S.id),i=L.findLastIndex(m=>m[0]==='m'&&acLik(m[1],be)&&(!m[2]||m[2]>S.t-6e4)),c=i<0?null:L.slice(i+1).findLast(m=>m[0]==='c');S.d=d;
+  if(['sender','ko','ser'].includes(d.kan)||d.iGang||(d.koe||[]).some(x=>acLik(x.tekst,be)&&['venter','sendes','prover','styres'].includes(x.st))||(d.spor||[]).length){S.stille=0;return null}
+  // Loggen kan være et øyeblikk etter, så et manglende svar tror vi på først når det har vært stille litt.
+  if(c&&String(c[1]).trim())return skIChat(String(c[1]),S.id);if(['feil','stoppet','angret'].includes(d.send?.st))return false;S.stille=(S.stille||0)+1;return S.stille>=8?false:null;
+}
 async function cvdSe(){
   const S=CVD;if(!S||S.st!=='skriver'||!S.t||cvdTikker||playing()||Date.now()-S.t<1500)return;cvdTikker=true;
-  try{const d=await acLes('aichat',S.id),L=Array.isArray(d.S)?d.S:[],r=AINAA?.L.find(r=>r.id===S.id),i=L.findLastIndex(m=>m[0]==='m'&&acLik(m[1],CVDBE)&&(!m[2]||m[2]>S.t-6e4)),c=i<0?null:L.slice(i+1).findLast(m=>m[0]==='c');
-    if(CVD!==S||S.st!=='skriver'||['sender','ko','ser'].includes(d.kan)||d.iGang||(d.koe||[]).some(x=>acLik(x.tekst,CVDBE)&&['venter','sender'].includes(x.st))||r&&['jobb','vent'].includes(aiKol(r))&&Date.now()-(S.sist||0)<2e4)return;
-    // Loggen kan være et øyeblikk etter, så et manglende svar tror vi på først når det har vært stille litt.
-    if(c&&String(c[1]).trim())return cvdFaatt(S,skIChat(String(c[1]),S.id),'ok');S.stille=(S.stille||0)+1;if(S.stille>=8||['feil','stoppet','angret'].includes(d.send?.st))cvdFaatt(S,cvdSelv(d),'selv')}catch{}finally{cvdTikker=false}
+  try{const t=await cvdLes(S,CVDBE);if(CVD!==S||S.st!=='skriver'||t===null)return;t?cvdFaatt(S,t,'ok'):cvdFaatt(S,cvdSelv(S.d),'selv')}catch{}finally{cvdTikker=false}
 }
 setInterval(cvdSe,1500);
 function cvdVis(){const S=CVD;if(!S)return;$('dlg').innerHTML=`<div class="f cvdd"><h2>Summary of this chat</h2><textarea class="in" id="cvdt" maxlength="20000" aria-label="Summary of this chat">${esc(S.sum)}</textarea><div class="end"><button class="bt bk" data-do="close">Done</button></div>${kryss}</div>`;$('dlg').showModal()}

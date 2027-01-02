@@ -1158,7 +1158,7 @@ while($true){
   const sjef=aichat?.SJEF?last('sjef.js',{sky:skysjef,A:aichat.SJEF,kopi:prosjektkopi,tilbake:gaatilbake,spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const venteliste=aichat?.SJEF?last('ventestart.js',{A:aichat.SJEF,spiller:()=>spiller||spillApent,mappe:id=>ideMappe(id),grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;if(venteliste)aichat.SJEF.krok.vent=venteliste.vis;
   // Dvale ber Windows om det samme som Sleep i Start-menyen, uten å tvinge noe.
-  const godnatt=venteliste?last('godnatt.js',{A:aichat.SJEF,vent:venteliste,status:async()=>aiStatus(true),sjef:()=>!!sjef?.iGang?.(),hold:()=>{const n=powerSaveBlocker.start('prevent-app-suspension');return()=>{try{powerSaveBlocker.stop(n)}catch{}}},borte:()=>powerMonitor.getSystemIdleTime(),opptatt:()=>spiller||spillApent||spillBak||!!opptak?.opptatt()||mus?.siste?.s==='spiller'||!!sangko?.paa(),
+  const godnatt=venteliste?last('godnatt.js',{A:aichat.SJEF,vent:venteliste,status:async()=>aiStatus(true),sjef:()=>!!sjef?.iGang?.(),sky:()=>!!skychat?.iGang(),hold:()=>{const n=powerSaveBlocker.start('prevent-app-suspension');return()=>{try{powerSaveBlocker.stop(n)}catch{}}},borte:()=>powerMonitor.getSystemIdleTime(),opptatt:()=>spiller||spillApent||spillBak||!!opptak?.opptatt()||mus?.siste?.s==='spiller'||!!sangko?.paa(),
     sov:async()=>{if(win32&&!dev)spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',"Add-Type -AssemblyName System.Windows.Forms;[void][System.Windows.Forms.Application]::SetSuspendState('Suspend',$false,$false)"],{windowsHide:true,stdio:'ignore'}).on('error',()=>{})}}):null;if(godnatt)aichat.SJEF.krok.natt=godnatt.vis;
   const deling=venteliste?last('deling.js',{A:aichat.SJEF,vent:venteliste,spiller:()=>spiller||spillApent,mappe:id=>ideMappe(id)}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
@@ -1166,7 +1166,7 @@ while($true){
   const ideMappe=async id=>{await flyttLest();if(!/^[cx][0-9a-f]{12}$/.test(id))return prosjekt?.mappe(id)||'';const m=aiHuskM(id);return m&&erMappe(m)?m:(await aiLogg(id[0],id.slice(1)))?.mappe||m};
   const aisok=last('aisok.js',{filer:aiFiler,logg:aiLogg,hode:aiHode,spiller:()=>spiller,linje:aichat?._.linje,lesbar:aichat?._.lesbar});
   const utkast=last('utkast.js',{uferdig:()=>aichat?.uferdig()||[]});
-  const skychat=last('skychat.js',{https:require('https'),crypto:require('crypto'),laas,tekst,nettJson,mappeTil:id=>ideMappe(id),spiller:()=>spiller||spillApent,...(dev?global.__skychat||{}:{})});
+  const skychat=last('skychat.js',{vent:venteliste,https:require('https'),crypto:require('crypto'),laas,tekst,nettJson,mappeTil:id=>ideMappe(id),spiller:()=>spiller||spillApent,...(dev?global.__skychat||{}:{})});
   const felles=last('felles.js',{mappeTil:id=>ideMappe(id),spiller:()=>spiller||spillApent});
   const minide=last('minide.js',{spiller:()=>spiller,
     // Bildet til en feil du melder: bare det MAYA selv tegner i sitt eget vindu, aldri skjermen, og bare når vinduet er foran. Siden har dekket det private først.
