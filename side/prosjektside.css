@@ -12,3 +12,5 @@
 /* Med Pause er det tre knapper på kortet, så tegnene viker for tiden tidligere */
 .ayrk .ayk>footer{flex-wrap:nowrap;container-type:inline-size}@container (max-width:285px){.ayk>footer>span:has(>[data-do=aipause])>.bt:not(.aimr) svg.i{display:none}}
 @container (max-width:235px){.ayk>footer>span:has(>[data-do=aimer])>[data-do=aipause]{display:none}}
+@media(min-width:641px) and (max-width:900px){.ayi.ayi{--l:158px}.ayir>div:first-child .ayh.ayh>div{display:grid}}
+.ay2.ayen{grid-template-columns:minmax(0,1fr)}
