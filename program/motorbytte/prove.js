@@ -33,7 +33,9 @@ const klarNy=()=>finnes(APP+'.ny\\klar.txt');
 // Slutten på hvert tilfelle: MAYA går, tallene er like, og ingenting ligger igjen.
 async function helt(n,v,o={}){const g=await til(()=>hoved(),o.s||60,1e3);ok(`${n}: MAYA går igjen av seg selv`,g,mapper());if(!g){start('--skjult');await til(()=>hoved(),30)}ok(`${n}: motoren er ${v}`,er(v),motor());ok(`${n}: tallene er de samme`,await til(()=>data()===S.data,20),data());
   if(!o.rot){ok(`${n}: ingenting ligger igjen`,await til(()=>!runonce()&&mapper().every(x=>x==='alt-mulig'||x==='alt-mulig.ny'&&v===FRA),60,1e3),[mapper(),runonce()])}}
-const frem=async(del=1)=>{start('--skjult');const s=await side();await til(()=>data(),20);S.data=data();s.sjekk();return s};
+// MAYA henter ikke en motor før den har sett etter spill, og på en treg maskin tar det opptil et minutt. Spør derfor igjen til den er i gang, som når MAYA går videre av seg selv.
+const spør=s=>{(async()=>{for(let i=0;i<5;i++){await vent(1e4);if(T.hentet||klarNy())return;await s.sjekk()}})().catch(()=>{});return s.sjekk()};
+const frem=async(del=1)=>{start('--skjult');const s=await side();await til(()=>data(),20);S.data=data();spør(s);return s};
 // Et forsøk som ikke gikk, prøves igjen dagen etter.
 const nesteDag=async()=>{await avslutt();const st=state();if(st.skallBytte)st.skallBytte.t-=864e5+6e4;if(st.skallForsøk)st.skallForsøk-=864e5+6e4;fs.writeFileSync(PROG+'\\state.json',JSON.stringify(st));start('--skjult');const s=await side();await til(()=>data(),20);s.sjekk();s.lukk()};
 const D={
@@ -57,7 +59,7 @@ async vanlig(){
   let k=0;try{execFileSync(F+'/ny.exe',['/S'],{timeout:18e4})}catch(e){k=e.status||1}ok('samme fil virker som en vanlig installasjon mens MAYA er åpen',k===0&&nyMotor(),[k,mapper()]);ok('tallene er de samme etterpå',data()===S.data);
 },
 async synlig(){
-  await gammel('ny.json');start();const s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);await s.sjekk();ok('filen er hentet og pakket ut mens vinduet er åpent',await til(klarNy,240),[T,mapper(),state()]);await vent(7e4);ok('MAYA bytter ikke mens vinduet er åpent',er(FRA)&&!!hoved());
+  await gammel('ny.json');start();const s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);await spør(s);ok('filen er hentet og pakket ut mens vinduet er åpent',await til(klarNy,240),[T,mapper(),state()]);await vent(7e4);ok('MAYA bytter ikke mens vinduet er åpent',er(FRA)&&!!hoved());
   s.bruk();ok('trykk på Update bytter',await til(nyMotor,120),[mapper(),state()]);await helt('synlig bytte',TIL);ok('vinduet kommer tilbake åpent',!/--skjult/.test(hoved()?.c||'--skjult')&&await til(()=>ps(`@(Get-Process -Name 'Alt mulig' | ? { $_.MainWindowHandle -ne 0 }).Count`)!=='0',30,1e3),hoved()?.c);
 },
 async nett(){
@@ -66,7 +68,7 @@ async nett(){
   await gammel('ny.json');T.kutt=3e7;s=await frem();await til(()=>T.hentet,60);await vent(25e3);ok('brutt nedlasting: ingen halv fil ligger igjen',T.hentet===1&&!finnes(PROG+'\\motor.exe')&&!finnes(PROG+'\\motor.exe.tmp')&&er(FRA)&&!!hoved(),[T,fs.readdirSync(PROG)]);
   T.kutt=0;await s.sjekk();await vent(2e4);ok('den prøver ikke igjen samme dag',T.hentet===1,T);s.lukk();await avslutt();const st=state();st.skallForsøk-=864e5+6e4;fs.writeFileSync(PROG+'\\state.json',JSON.stringify(st));await vent(1e3);s=await frem();ok('dagen etter går det',await til(nyMotor,240),[T,mapper()]);await helt('etter brutt nedlasting',TIL);s.lukk();
   // Filen byttes ut etter at den er kontrollert, men før den kjøres.
-  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();await til(klarNy,240);await vent(5e3);fs.appendFileSync(PROG+'\\motor.exe','x');s.bruk();await vent(15e3);ok('en fil som er endret etter kontrollen, kjøres ikke',er(FRA)&&!!hoved()&&!finnes(PROG+'\\motor.exe')&&!runonce(),[mapper(),runonce()]);s.lukk();
+  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);spør(s);await til(klarNy,240);await vent(5e3);fs.appendFileSync(PROG+'\\motor.exe','x');s.bruk();await vent(15e3);ok('en fil som er endret etter kontrollen, kjøres ikke',er(FRA)&&!!hoved()&&!finnes(PROG+'\\motor.exe')&&!runonce(),[mapper(),runonce()]);s.lukk();
 },
 async spill(){
   // MAYA regner spillet som åpent i ti minutter etter at det sist ble sett, i tilfelle det bare krasjet eller startes på nytt.
@@ -75,7 +77,7 @@ async spill(){
   T.melding=F+'/ny.json';const nå=async s=>JSON.stringify([/cs2/.test(execFileSync('tasklist.exe',{encoding:'utf8'})),await s.kjor(`document.body.innerText.match(/.{0,40}Counter-Strike 2.{0,60}/s)?.[0]||''`),await s.les('synlig:')]);
   await gammel('ny.json');let p=spill();let s=await frem();ok('siden ser spillet',await sett(s));await s.sjekk();await vent(6e4);ok('spill åpent: ingenting hentes',T.hentet===0,T);stopp(p);await vent(3e4);si('30 s etter spillet: '+await nå(s));ok('når spillet er lukket, hentes den av seg selv',await til(()=>T.hentet,1080,1e3),T);ok('og byttet kommer',await til(nyMotor,240),mapper());await helt('etter et spill',TIL);s.lukk();
   await gammel('ny.json');T.hastighet=4e6;s=await frem();await til(()=>T.hentet,60);p=spill();ok('et spill starter under henting: filen legges bort',await til(()=>T.hentet&&!T.ferdig&&fs.existsSync(PROG)&&!finnes(PROG+'\\motor.exe.tmp'),60)&&!finnes(PROG+'\\motor.exe'),[T,fs.readdirSync(PROG)]);await vent(5e3);ok('MAYA går videre',!!hoved()&&er(FRA));ok('spillet bruker ikke opp dagens forsøk',await til(()=>!state().skallForsøk,10),state());stopp(p);s.lukk();
-  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();ok('klar til bytte',await til(klarNy,240));await vent(5e3);p=spill();await sett(s);await s.skriv('gjem:','');s.bruk();await vent(75e3);ok('et spill starter før byttet: MAYA venter',er(FRA)&&!!hoved()&&!runonce(),[mapper(),runonce()]);stopp(p);await vent(3e4);si('30 s etter spillet: '+(er(FRA)?await nå(s):'byttet'));ok('og bytter når spillet er lukket',await til(nyMotor,900,1e3),[mapper(),state()]);await helt('etter å ha ventet',TIL);s.lukk();
+  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);spør(s);ok('klar til bytte',await til(klarNy,240));await vent(5e3);p=spill();await sett(s);await s.skriv('gjem:','');s.bruk();await vent(75e3);ok('et spill starter før byttet: MAYA venter',er(FRA)&&!!hoved()&&!runonce(),[mapper(),runonce()]);stopp(p);await vent(3e4);si('30 s etter spillet: '+(er(FRA)?await nå(s):'byttet'));ok('og bytter når spillet er lukket',await til(nyMotor,900,1e3),[mapper(),state()]);await helt('etter å ha ventet',TIL);s.lukk();
 },
 // Spillet er åpent før MAYA starter, men bak et annet vindu. MAYA kan ikke vite om det av det som er foran.
 async bak(){
@@ -97,11 +99,11 @@ async disk(){
   try{
   await gammel('ny.json');fyll(8e8);let s=await frem();await vent(5e4);ok('under 1 GB ledig: ingenting hentes',T.hentet===0,[T,ledig()/1e6|0]);s.lukk();tom();
   await gammel('ny.json');s=await frem();ok('utpakkingen starter',await til(()=>finnes(APP+'.ny'),180,100));fyll(3e7);await til(()=>!finnes(APP+'.ny'),120);ok('disken fylles under utpakking: bare den nye mappen ryddes',er(FRA)&&!!hoved()&&!klarNy(),[mapper(),ledig()/1e6|0]);tom();s.lukk();
-  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();await til(klarNy,240);await vent(6e3);fyll(6e7);s.bruk();await vent(6e4);console.log('     ledig',ledig()/1e6|0,'MB');await helt('disken er nesten full når den skal bytte',er(TIL)?TIL:FRA);tom();s.lukk();
+  await gammel('ny.json');start();s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);spør(s);await til(klarNy,240);await vent(6e3);fyll(6e7);s.bruk();await vent(6e4);console.log('     ledig',ledig()/1e6|0,'MB');await helt('disken er nesten full når den skal bytte',er(TIL)?TIL:FRA);tom();s.lukk();
   }finally{tom()}
 },
 async laast(){
-  const hold=f=>new Promise((ja,nei)=>{const c=spawn('powershell.exe',['-NoProfile','-Command',`$f=[IO.File]::Open('${f}','Open','Read','None');'holder';Start-Sleep 3600`]);c.stdout.once('data',()=>ja(()=>c.kill()));c.on('exit',()=>nei(Error('fikk ikke låst '+f)))}),klar=async()=>{await gammel('ny.json');start();const s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);s.sjekk();if(!await til(klarNy,240))throw Error('ikke klar');await vent(5e3);return s};
+  const hold=f=>new Promise((ja,nei)=>{const c=spawn('powershell.exe',['-NoProfile','-Command',`$f=[IO.File]::Open('${f}','Open','Read','None');'holder';Start-Sleep 3600`]);c.stdout.once('data',()=>ja(()=>c.kill()));c.on('exit',()=>nei(Error('fikk ikke låst '+f)))}),klar=async()=>{await gammel('ny.json');start();const s=await side();await til(()=>data(),20);S.data=data();await vent(3e3);spør(s);if(!await til(klarNy,240))throw Error('ikke klar');await vent(5e3);return s};
   let s=await klar(),slipp=await hold(APP+'\\LICENSES.chromium.html'),id=hoved().id;s.bruk();await til(()=>hoved()&&hoved().id!==id,120,1e3);await helt('en fil i MAYA er låst',FRA);s.lukk();
   // Vinduet er lukket og filen fortsatt låst. MAYA skal ikke starte på nytt om og om igjen.
   await avslutt();start('--skjult');await til(()=>hoved(),30);const sett=new Set;const t0=Date.now();while(Date.now()-t0<48e4){const h=hoved();if(h)sett.add(h.id);await vent(1500)}ok('MAYA prøver ikke igjen og igjen mens filen er låst',sett.size<=2,`${sett.size-1} omstarter på 8 minutter`);slipp();ok('motoren er ikke valgt bort',!state().skallFeil?.includes(TIL),state());await nesteDag();ok('byttet kommer dagen etter, når filen er ledig',await til(nyMotor,300,1e3),[mapper(),state()]);await helt('dagen etter en låst fil',TIL);
