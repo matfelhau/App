@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:02:37Z",
+ "updated": "2027-01-02T06:08:46Z",
  "teams": [
   {
    "id": "development",
@@ -453,11 +453,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Testing the fix for games that show up twice in Library",
-   "updated": "2027-01-02T05:52:17Z",
-   "next": "The second round of chosen improvements",
-   "version": "0.216.0",
+   "doing": "Testing a mature mark and filter for Library",
+   "updated": "2027-01-02T06:08:45Z",
    "log": [
+    [
+     "working",
+     "Testing the fix for games that show up twice in Library",
+     "2027-01-02T05:52:17Z"
+    ],
     [
      "working",
      "Building the second round of chosen improvements",
@@ -502,11 +505,6 @@
      "working",
      "Trying clock changes, new year and a wrong clock on the game pages",
      "2027-01-02T01:00:04Z"
-    ],
-    [
-     "working",
-     "Running the tests three times to find the unsteady ones",
-     "2027-01-02T00:59:54Z"
     ]
    ]
   },
