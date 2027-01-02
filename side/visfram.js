@@ -15,8 +15,8 @@ function vfMaal(t){
 let vfGang=0;
 function vfRamme(t){
   $('vfr')?.remove();const gang=++vfGang,e=document.createElement('i');e.id='vfr';e.setAttribute('aria-hidden','true');document.body.append(e);vfMaal(t).scrollIntoView({block:'nearest'});
-  // Siden kan bli tegnet på nytt eller rulle imens, så rammen følger stedet, og holder seg innenfor det du ser.
-  const plass=()=>{if(gang!==vfGang||!e.isConnected)return;const r=vfMaal(t).getBoundingClientRect(),m=$('main').getBoundingClientRect(),x=Math.max(r.left-8,m.left+2),y=Math.max(r.top,m.top+2),b=Math.min(r.right+8,m.right-2,innerWidth-2),n=Math.min(r.bottom,m.bottom-2,innerHeight-2);e.hidden=b<=x||n<=y;e.style.cssText=`left:${x}px;top:${y}px;width:${b-x}px;height:${n-y}px`;requestAnimationFrame(plass)};
+  // Siden kan bli tegnet på nytt eller rulle til toppen imens. Da rulles det fram igjen, og rammen følger stedet, og holder seg innenfor det du ser.
+  const t0=performance.now(),plass=()=>{if(gang!==vfGang||!e.isConnected)return;const r=vfMaal(t).getBoundingClientRect(),m=$('main').getBoundingClientRect(),x=Math.max(r.left-8,m.left+2),y=Math.max(r.top,m.top+2),b=Math.min(r.right+8,m.right-2,innerWidth-2),n=Math.min(r.bottom,m.bottom-2,innerHeight-2);e.hidden=b<=x||n<=y;if(e.hidden&&performance.now()-t0<900)vfMaal(t).scrollIntoView({block:'nearest',behavior:'instant'});e.style.cssText=`left:${x}px;top:${y}px;width:${b-x}px;height:${n-y}px`;requestAnimationFrame(plass)};
   plass();setTimeout(()=>e.remove(),2e3);
 }
 addEventListener('hashchange',()=>{if(!vfVent)$('vfr')?.remove()});
