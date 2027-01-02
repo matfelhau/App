@@ -20,7 +20,7 @@ function tomVinduet(){
 const beholdes=k=>SLETTIKKE.some(r=>r.test(k));
 function tomStore(s,nå=Date.now()){
   const ny={};for(const k in s)if(beholdes(k)&&s[k]!==undefined)ny[k]=s[k];
-  if(Array.isArray(ny.topptall))ny.topptall=ny.topptall.filter(x=>!String(x).startsWith('g:'));if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n}if(ny.avT)ny.avT=nå;
+  if(Array.isArray(ny.topptall))ny.topptall=ny.topptall.filter(x=>!String(x).startsWith('g:'));if(ny.valg)ny.valg=Object.fromEntries(Object.entries(ny.valg).filter(([k])=>!SLETTVALG.has(k)));if(ny.mynt)ny.mynt={...ny.mynt,u:{},ug:undefined};if(ny.nykurs){ny.nykurs={...ny.nykurs};delete ny.nykurs.n;delete ny.nykurs.vl}if(ny.avT)ny.avT=nå;
   const bild=bareSkjult(s.bild);if(bild)ny.bild=bild;
   return{...ny,days:{},sess:[],apps:{},market:[],league:null,fantasy:null,pass:[],jakt:null,jaktmer:undefined,merker:{},ikkespor:[],serier:{},mnd:{},mester:{},mesterSett:[],foer:{},fullfort:[],imported:true,tilbake:nå,/* Ellers gikk en gammel kopi med et høyere nummer foran det som er slettet. */...(tilbakeNr(s)?{tilbakeNr:tilbakeNr(s)}:{}),fra:nå};
 }
