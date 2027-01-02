@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:03:15Z",
+ "updated": "2027-01-02T12:03:22Z",
  "teams": [
   {
    "id": "development",
@@ -431,11 +431,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "working",
-   "doing": "Making search in Library faster with a thousand games",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "Keyboard and screen reader on every page",
+   "status": "waiting",
+   "doing": "Library speed and keyboard fixes are being tested",
+   "updated": "2027-01-02T12:03:18Z",
    "log": [
+    [
+     "working",
+     "Making search in Library faster with a thousand games",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "waiting",
      "Gacha inventory and pull history are being tested",
@@ -480,11 +484,6 @@
      "working",
      "Testing all 23 choices from round three together",
      "2027-01-02T07:51:33Z"
-    ],
-    [
-     "working",
-     "Starting the third round for games, Gacha and search",
-     "2027-01-02T06:34:21Z"
     ]
    ]
   },
