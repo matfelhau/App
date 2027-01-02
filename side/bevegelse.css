@@ -8,7 +8,7 @@
 .glvalgt{background:none!important;box-shadow:none!important;border-color:#0000!important}
 .glut,.glreise{pointer-events:none}
 .glreise{position:fixed;z-index:20;overflow:hidden;border-radius:var(--d-hjorne);contain:strict}.glreise img{display:block;width:100%;height:100%;object-fit:cover}
-.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
+.spopp{left:0;top:0;border-radius:0;transform-origin:0 0;will-change:transform}.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
 /* Bak det store skjermbildet blir det mørkt, uten uskarphet: den halverte antall bilder i sekundet mens bildet vokser. Dialogen står stille, for bildet skal treffe den. */
 dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv):not([open]){pointer-events:none}
 #head>.glbak{pointer-events:none}

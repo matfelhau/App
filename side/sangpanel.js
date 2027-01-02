@@ -22,5 +22,28 @@ let spFulgt='';const spNk=()=>MUS?.a?MUS.t+'\n'+MUS.a:spFulgt;
 function spNy(){if(!spSang||spNk()===spFulgt)return'';const id=spListe.find(k=>{const[t,a]=JSON.parse(k);return sangNaa(a,t)}),x=!id&&msAlle().findLast(q=>q.a&&sangNaa(q.a,q.t)),ny=id||x&&spId(x);if(!ny)return'';spFulgt=spNk();const[t,a]=JSON.parse(spSang);return sangNaa(a,t)?'':ny}
 function spFolg(){if(!SANGPAN.o.aapen())return;const id=spNy();if(id)sipFlytt('bytt',SANGPAN,id,()=>{spSang=id;soft()})}
 function spMed(liste,R){spListe=R.filter(s=>s.a).map(spId);spSang=spNy()||spSang;const p=spSang&&sangpanel(liste);if(p)return p;spSang='';return liste}
+// Neste sang fra køen: coveret i den øverste raden vokser opp på plassen øverst i panelet, og køen rykker opp under (GLRAD i bevegelse.js). tegn tegner siden med den nye køen, og før er LSTS slik den var.
+// Køen er ny før Windows sier hvilken sang som spiller, så coveret blir liggende til panelet har byttet. Går du videre imens, ligger det gamle under til det nye er framme. Følger panelet ikke etter, står alt som før.
+const spDen=(t,a,n)=>!!a&&sjNokkel(a)===sjNokkel(n[1])&&likN(t)===likN(n[0]),spValgt=n=>{if(!spSang)return false;const[t,a]=JSON.parse(spSang);return spDen(t,a,n)};let spOppe=[];
+function spOpp(før,tegn){
+  const li=glRolig()?null:document.querySelector('#view .spnx li'),i=li?.querySelector('.omsl img'),fra=i?.getBoundingClientRect(),k=li?.dataset.kq,n=før.ko?.[0]?.slice(1)||før.nx?.[0];tegn();
+  if(!fra?.width||!n?.[0]||LSTS.t!==n[0]||LSTS.a!==n[1]||!SANGPAN.o.aapen()||spValgt(n)||document.querySelector(`#view .spnx [data-kq="${CSS.escape(k)}"]`)||!msAlle().findLast(q=>spDen(q.t,q.a,n)))return;
+  // Bare når både raden og plassen er helt framme, så coveret aldri flyr over toppen eller musikklinjen.
+  const m=document.querySelector('#view .spst')?.getBoundingClientRect(),R=document.querySelector('.bpn').getBoundingClientRect(),H=$('main').getBoundingClientRect(),o=Math.max(R.top,H.top)-1,u=Math.min(R.bottom,H.bottom,$('slin').getBoundingClientRect().top||1/0)+1;if(!m?.width||m.top<o||m.bottom>u||fra.top<o||fra.bottom>u)return;
+  const b=document.createElement('div'),W=m.width,N=12;b.className='glreise spopp';b.setAttribute('aria-hidden','true');b.style.cssText=`width:${W}px;height:${W}px`;b.append(i.cloneNode());document.body.append(b);
+  // Bredden og høyden går jevnt hver for seg, men bildet strekkes aldri: det er en firkant som vokser, og klippes oppe og nede.
+  const K=Array.from({length:N+1},(_,j)=>{const g=(x,y)=>x+(y-x)*j/N,w=g(fra.width,m.width),h=g(fra.height,m.height),s=w/W,c=Math.max(0,(w-h)/2);return{transform:`translate(${g(fra.left,m.left)}px,${g(fra.top,m.top)-c}px) scale(${s})`,clipPath:`inset(${c/s}px 0px round ${g(4,0)/s}px)`}});
+  const x={b,n,m,inne:false,byttet:0},gaar=spOppe.length;spOppe.push(x);glSpill(b,K,{duration:420,easing:GLSTOR,fill:'forwards'}).finished.then(()=>x.inne=true,()=>{});if(!gaar)spPass();
+}
+// Går så lenge et cover ligger der. Det følger med når panelet ruller, og er borte med en gang når plassen er det.
+function spPass(){
+  const x=spOppe.at(-1),e=SANGPAN.o.aapen()&&document.querySelector('#view .spst'),r=e&&e.getBoundingClientRect(),nå=performance.now(),bort=L=>{for(const y of L)y.b.remove()};if(!x)return;x.t||=nå;
+  if(!r||Math.abs(r.width-x.m.width)>1||r.top<Math.max(document.querySelector('.bpn').getBoundingClientRect().top,$('main').getBoundingClientRect().top)-1){bort(spOppe);spOppe=[];return}
+  for(const y of spOppe)y.b.style.translate=`${r.left-y.m.left}px ${r.top-y.m.top}px`;if(x.inne&&spOppe.length>1)bort(spOppe.splice(0,spOppe.length-1));if(!x.byttet&&spValgt(x.n))x.byttet=nå;
+  // Det nye coveret under er tonet inn 300 ms etter byttet. Kom sangen aldri, toner coveret bort igjen.
+  if(x.inne&&x.byttet&&nå-x.byttet>=300){bort(spOppe);spOppe=[];return}
+  if(!x.byttet&&nå-x.t>(['finner','aapnet'].includes(LSTS.s)?8e3:3e3)){for(const y of spOppe){const d=()=>y.b.remove();glSpill(y.b,[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).finished.then(d,d)}spOppe=[];return}
+  requestAnimationFrame(spPass);
+}
 const spCover=id=>`.spcv[data-id="${CSS.escape(id)}"]`,SANGPAN=sipLag({valgt:()=>spSang,sett:id=>{spSang=id;if(!id)spLyr=false;spFulgt=spNk()},rekke:()=>spListe,aapen:()=>page==='musikk'&&muFane==='musang'&&!muAdr().a,rad:id=>`.mql>li:has(${spCover(id)})`,fokus:spCover,deler:'#view .mql>li[data-sipd]'});
 Object.assign(ARDO,{spapne:SANGPAN.veksle,splyr:()=>{spLyr=!spLyr;draw()}});
