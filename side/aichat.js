@@ -23,7 +23,7 @@ const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].s
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||roBorte())return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
+  if(!own||demo||acHenter||roSkjult())return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
     // Samtalen hentes samtidig med spørsmålene, ikke etter dem. Ellers står panelet tomt dobbelt så lenge.
     les=id&&!playing()?acLes('aichat',id+(acAlle===id?'|alle':'')).then(d=>[d],e=>[null,e]):null;
   try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);aiOmstart=o.A&&typeof o.A==='object'?o.A:{};ncTa(o);beTa(o);
