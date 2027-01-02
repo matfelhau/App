@@ -46,3 +46,10 @@
 .gfsum{margin-top:16px}
 /* Compare, Weeks won: er den klareste uken under streken, får tallet sin egen plass over ukene. */
 .cseu{--cseu:24px}.cseu button>span{margin-bottom:24px}
+
+/* Compare, Two periods: fargen på vinduet står på knappen med datoene. */
+.dpkw>.bt>i{width:14px;height:3px;border-radius:2px;flex:none}
+@media(max-width:600px){.kalw.dpkw{position:relative}.dpkw+.dpkw .dpkl{left:auto;right:0}}
+@media(max-width:700px){.t:has(>.ctl>.dpkw){flex-wrap:wrap}.t>.ctl:has(>.dpkw){flex:1 0 100%;justify-content:flex-start;flex-wrap:nowrap}}
+/* Year på Time and stats: alle tolv månedene og summen får plass ved siden av menyen, uten å rulle bortover. */
+@media(min-width:801px) and (max-width:1180px){.ham{grid-template-columns:minmax(96px,168px) repeat(var(--n,12),minmax(31px,1fr)) 54px;min-width:600px}}
