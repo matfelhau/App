@@ -18,7 +18,7 @@ const askOpptatt=k=>avRorer(k,avT(k,18)),askFriKveld=k=>!avBorte(k)&&!askOpptatt
 // Søylen er dagen fra åtte til midnatt. Dagene du har fri om kvelden, er sterke.
 function askFriSoyler(D){
   return`<div class="amfr">${D.map(k=>{const a=avT(k,8),b=avT(k,24),fri=askFriKveld(k),T=avRorer(k,a,b),o=fri?null:askOpptatt(k)[0]||avPaa(k).find(x=>x.d&&x.s!=='fri'),l=avKjent(k)?fri?'Free':avNavn(o):'Not known';
-    return`<div data-tip="${esc(`${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}\t${T.length?T.map(x=>`${avNavn(x)} ${avTid(x)}`).join(', '):l}`)}"><u class="${!avKjent(k)?'ukj':fri?'fri':''}">${T.map(x=>`<i class="${x.s==='jobb'?'j':''}" style="top:${((Math.max(a,x.a)-a)/(b-a)*100).toFixed(1)}%;height:${((Math.min(b,x.b)-Math.max(a,x.a))/(b-a)*100).toFixed(1)}%"></i>`).join('')}</u><span>${WD[(from(k).getDay()+6)%7]}</span><small>${esc(l)}</small></div>`}).join('')}</div>`;
+    return`<div data-tip="${esc(`${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}\t${T.length?T.map(x=>`${avNavn(x)} ${avTid(x)}`).join(', '):l}`)}"><u class="${!avKjent(k)?'ukj':fri?'fri':''}">${T.map(x=>`<i class="${x.s==='jobb'?'amfj':''}" style="top:${((Math.max(a,x.a)-a)/(b-a)*100).toFixed(1)}%;height:${((Math.min(b,x.b)-Math.max(a,x.a))/(b-a)*100).toFixed(1)}%"></i>`).join('')}</u><span>${WD[(from(k).getDay()+6)%7]}</span><small>${esc(l)}</small></div>`}).join('')}</div>`;
 }
 function askFri(tekst){
   let t=askRen(tekst).replace(ASKFORAN,'').replace(ASKBAK,'');t=askNol(t);if(!/fri|free|off|ledig|tid|time/.test(t))return null;let v=null;
