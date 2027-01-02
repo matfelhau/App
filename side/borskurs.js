@@ -51,11 +51,12 @@ const bkTeller=(x,U)=>Math.min(x,2*U)+.5*Math.max(0,Math.min(x-2*U,2*U)); // ful
 // s.ny er dager med den nye balansen (mynt.js): ingen rett linje over 100 coins, og w er minuttene så langt denne uken, fra mandag, akkurat som for coins.
 // s er spillet da dagen begynte: L grunnverdien, E minutter i en vanlig uke, topp det høyeste L har vært, w og w14 minuttene de siste 6 og 13 dagene, alder i dager, S svingningen.
 function bkGrunn(s,m,f=1,pause=false){
+  const ff=s.fra?knFra(s.fra,f):f; // så mye av dagens fall som er kommet
   const U=Math.max(BK.MINUKE,s.E),opp=BK.K*(s.alder<BK.NYDAGER&&!s.mm?BK.NYGANG:1)*(s.ny?s.L:Math.min(s.L,BK.TAK))*(s.o?lmVane(s,m,f,U):bkTeller(s.w+m,U)-bkTeller(s.w,U))/U;
   const gulv=Math.min(s.L,Math.max(10,BK.GULV*s.topp)),savn=pause||s.alder<14||s.E<=0?0:Math.max(0,1-(s.w14+m)/s.E);
-  return(s.L+opp-(s.L-gulv)*BK.FALL*savn*f)*(s.o?Math.exp(lmNytt(s.o,m)):1)*(s.fall&&!pause?knFall(s,m,f):1);
+  return(s.L+opp-(s.L-gulv)*BK.FALL*savn*ff)*(s.o?Math.exp(lmNytt(s.o,m)):1)*(s.fall&&!pause?knFall(s,m,ff):1);
 }
-const bkPris=(s,m,f,fro,pause)=>Math.max(s.r?RT.BUNN:1,bkGrunn(s,m,f,pause)*Math.exp(bkSving(s.S,fro,f,s.o))),bkSum=(Z,n)=>{let s=0;for(let i=Math.max(0,Z.length-n);i<Z.length;i++)s+=Z[i];return s};
+const bkPris=(s,m,f,fro,pause)=>Math.max(s.r?RT.BUNN:1,bkGrunn(s,m,f,pause)*Math.exp(s.fra<1&&s.r?knSving(s,fro,f):bkSving(s.S,fro,f,s.o))),bkSum=(Z,n)=>{let s=0;for(let i=Math.max(0,Z.length-n);i<Z.length;i++)s+=Z[i];return s};
 // PC-en var aldri på: alt står stille. Dager i rad på pause uten spilling: bare fallet venter.
 const bkAv=k=>typeof store.hvile==='string'&&k>=store.hvile&&k<key(Date.now())&&!has(store.days,k)&&!store.pausedag?.includes(k),bkPause=k=>rpPaa(k)&&mins(-until(k),'c:Spill')<1;
 // Prisene for ett spill fra dag i0, som er den første med den nye regelen. M er minuttene hver dag, P prisene før, og fra dagen spillet kom på børsen.
@@ -66,7 +67,7 @@ function bkGang(g,M,P,i0,fra,D,del){
     const x=G.kon.at(-1);if(x&&x[1]===null){if(!(i>x[0]&&(mxEr(g)?mxNok(g,D[x[0]].k,D[i-1].k):M[i]>=1))){P[i]=0;return}x[1]=i;Z.length=0;G.s={L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
     if(!G.s){if(fra<0||i<fra){P[i]=BK.NY;return}G.s=fra<i0?{L:P[i0-1],E:add(M.slice(Math.max(0,i0-28),i0))/4,topp:P[i0-1],alder:99,S:0}:{L:BK.NY,E:0,topp:BK.NY,alder:0,S:0}}
     const s=G.s={...G.s,w:bkSum(Z,6),w14:bkSum(Z,13)};if(mxEr(g))s.mm=true; // ny musikk vokser ikke dobbelt, som nye spill gjør
-    if(D[i].ny){s.ny=true;s.w=0;for(let j=i-D[i].ud;j<i;j++)s.w+=M[j]||0}if(D[i].liv)s.o=lmDag(g,D[i].k,s,kast);else delete s.o;s.kts||=0;s.fall=knPaa(D[i].k)&&s.tom>=KN.KORT&&s.tom>=knVent(M,i);if(D[i].tr){s.r=rtNeste(g,D[i].k,s.r,s);s.o.r=rtDrag(s.r);if(s.fall)s.o.u*=RT.FALLURO}T[i]=s;
+    if(D[i].ny){s.ny=true;s.w=0;for(let j=i-D[i].ud;j<i;j++)s.w+=M[j]||0}if(D[i].liv)s.o=lmDag(g,D[i].k,s,kast);else delete s.o;s.kts||=0;s.fall=knPaa(D[i].k)&&s.tom>=KN.KORT&&s.tom>=knVent(M,i);const vent=s.fall&&D[i].st?D[i].av?1:D[i].fra:0;if(vent)s.fra=vent;else delete s.fra;if(D[i].tr){s.r=rtNeste(g,D[i].k,s.r,s);s.o.r=rtDrag(s.r);if(s.fall&&vent!==1)s.o.u*=RT.FALLURO}T[i]=s;
   };
   G.lukk=i=>{
     let s=G.s;if(!T[i])return;const m=M[i],{k,av,pause}=D[i];
@@ -77,7 +78,7 @@ function bkGang(g,M,P,i0,fra,D,del){
     // Dager PC-en var av, regnes som en dag uten bruk, men vanen din står. Da er kursen den samme før og etter at dagen er over.
     else if(av&&s.r){const L=bkGrunn(s,m,1,pause);s={...s,L,topp:Math.max(s.topp,L),S:neste()}}
     else if(!av){const L=bkGrunn(s,m,1,pause);Z.push(m);s={L,E:s.alder<14?bkSum(Z,13)/Math.min(13,Z.length)*7:s.E+a*((s.ny?Math.min(bkSum(Z,7),GM.VANE*Math.max(BK.MINUKE,s.E)):7*m)-s.E),topp:Math.max(s.topp,L),alder:s.alder+1,S:neste(),...(s.r?{r:s.r}:{}),...knTell(s,m,k,pause)}}
-    G.s=s;P[i]=Math.max(s.r?RT.BUNN:1,s.L*Math.exp(s.S));const k1=D[i+1].k,lås=knLaast(g);if(lås.includes(k1)||s.L<=KN.BUNN&&T[i].fall&&k1>(lås.at(-1)||''))G.kon.push([i+1,null]);
+    G.s=s;P[i]=Math.max(s.r?RT.BUNN:1,s.L*Math.exp(s.S));const k1=D[i+1].k,lås=knLaast(g);if(lås.includes(k1)||s.L<=KN.BUNN&&T[i].fall&&T[i].fra!==1&&k1>(lås.at(-1)||''))G.kon.push([i+1,null]);
   };
   for(let i=0;fra>=i0&&i<fra;i++)P[i]=BK.NY; // før det kom på børsen, står det på startprisen
   return G;
@@ -85,7 +86,7 @@ function bkGang(g,M,P,i0,fra,D,del){
 // Dagene med den nye regelen, regnet én gang for alle spillene. i0 er den første av dem.
 function bkDager(n){
   const N=Array.from({length:n},(_,i)=>dagNk(n-1-i)),i0=store.nykurs?N.findIndex(nyKurs):-1;if(i0<0)return null;
-  return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),tr:rtPaa(k),ny:myPaa(k)&&levende(k),ud:(from(k).getDay()+6)%7})};
+  return{i0,D:N.map((k,i)=>i<i0?null:{k,av:bkAv(k),pause:bkPause(k),liv:levende(k),tr:rtPaa(k),ny:myPaa(k)&&levende(k),st:knStille(k),ud:(from(k).getDay()+6)%7})};
 }
 // Den ekte prisen på et klokkeslett den dagen.
 function bkBane(K,g,k,S,graf){
@@ -100,7 +101,7 @@ function bkStart(nå=Date.now()){if(demo||!loaded||store.nykurs?.m)return;store.
 function bkStartApen(nå=Date.now()){if(demo||!loaded||!store.nykurs?.m||store.nykurs.o)return;store.nykurs={...store.nykurs,o:key(nå)};dirty=true}
 function bkRensk(s){
   const o=s.nykurs;if(o===undefined)return;if(!o||typeof o!=='object'||typeof o.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(o.d)||typeof o.f!=='string'||!o.f){delete s.nykurs;return}
-  const N=o.n&&typeof o.n==='object'&&!Array.isArray(o.n)?Object.fromEntries(Object.entries(o.n).filter(([,v])=>typeof v==='string')):{};s.nykurs={d:o.d,f:o.f,...(typeof o.m==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.m)?{m:o.m}:{}),...(typeof o.o==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.o)?{o:o.o}:{}),...knRensk(o),...rtRensk(o),...(Object.keys(N).length?{n:N}:{})};
+  const N=o.n&&typeof o.n==='object'&&!Array.isArray(o.n)?Object.fromEntries(Object.entries(o.n).filter(([,v])=>typeof v==='string')):{};s.nykurs={d:o.d,f:o.f,...(typeof o.m==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.m)?{m:o.m}:{}),...(typeof o.o==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.o)?{o:o.o}:{}),...knRensk(o),...rtRensk(o),...stRensk(o),...(Object.keys(N).length?{n:N}:{})};
 }
 // Et spill som får nytt navn, beholder svingningen sin. Slås det sammen med et som finnes, gjelder den til det som finnes.
 function bkNavn(s,g,n){const o=s.nykurs;if(!o||has(s.apps,n))return;o.n={...o.n,[n]:o.n?.[g]??g};if(o.kn?.[g]){o.kn[n]=o.kn[g];delete o.kn[g]}}

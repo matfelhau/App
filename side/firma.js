@@ -27,9 +27,10 @@ function fiInnt(K,b,uke){
 }
 const fiVanlig=b=>fiKost(b.l)*GM.FI.UKE,fiLonn=a=>a.m*GM.FI.LONN;
 // Kalles når utbyttet kommer, for uken før mon. Lønnen blir aldri mer enn du har.
-function fiUke(mon,nå){
+// Med pause er det bare bedriftene, for uken før en pause (utbPause).
+function fiUke(mon,nå,pause){
   if(!store.firma)return[];const K=kurser(),uke=pluss(mon,-7),R=[];
-  for(const b of fiL('b')){if(has(b.i||{},mon))continue;const c=myRund(fiInnt(K,b,uke));if(c>=.01){(b.i||={})[mon]=[nå,c];R.push({b,c})}}
+  for(const b of fiL('b')){if(has(b.i||{},mon))continue;const c=myRund(fiInnt(K,b,uke));if(c>=.01){(b.i||={})[mon]=[nå,c];R.push({b,c})}}if(pause)return R;
   for(const a of fiFolk()){if(has(a.l||{},mon))continue;let n=0;for(let j=0;j<7;j++)if(pluss(uke,j)>key(a.t))n++;const c=Math.min(myRund(fiLonn(a)*n/7),myNed(Math.max(0,ubrukt())));if(c>=.01){(a.l||={})[mon]=[nå,c];R.push({a,c:-c})}}
   return R;
 }

@@ -35,6 +35,8 @@ function mxLaas(i){
 }
 // Musikk på mobilen ses ikke, og loggen kan være slått av. En dag helt uten musikk regnes derfor som en dag PC-en var av.
 const mxStille=k=>k<key(Date.now())&&!mxDag(store,k)?.A.length;
+// Når på dagen den første sangen begynte, som en del av dagen, eller 1 når ingenting er hørt.
+const mxForste=k=>{const A=mxDag(store,k)?.A;return A?.length?Math.min(...A.map(x=>x[1]))/mxLengde(k):1};
 const mxTid=(k,g)=>{const r=mxRad(g)[0];return r&&k>=r&&(mxDag(store,k)?.T.get(g)?.[0]||0)/60||0}; // minuttene du hørte, fra den dagen det kom på børsen
 // Minuttene for spill, programmer og musikk på samme måte: mkMin er det prisen regner med, og mkTid det du ser.
 const mkTid=(k,g)=>mxEr(g)?mxTid(k,g):store.days[k]?.a?.[g]||0,mkMin=(k,g)=>mxEr(g)?mxTid(k,g)*MX.MIN[mxSlag(g)]:store.days[k]?.a?.[g]||0;
