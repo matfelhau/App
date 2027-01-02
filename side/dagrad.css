@@ -16,3 +16,6 @@
 /* Dailies og weeklies for samme spill på én linje. Ringene har navn når det er to. */
 .dlrto{display:flex;align-items:center;gap:7px;height:44px;padding-left:7px;margin-right:16px;font-weight:500;font-size:14px;white-space:nowrap;min-width:0}.dlrgr .dlrto>button{display:flex;align-items:center;gap:6px;height:36px;padding:0 7px 0 6px;border-radius:var(--d-hjorne);font-weight:400;color:var(--mut);flex:none}.dlrgr .dlrto>button:first-of-type{margin-left:4px}.dlrto>button+button{margin-left:-3px}.dlrgr .dlrto>button:hover{background:var(--d-peker)}
 @media(max-width:760px){.dlrgr>div>div:has(.dlrto){grid-template-columns:minmax(0,1fr)}.dlrto{margin:0;font-size:13px}.dlrto>.el{flex:1;white-space:normal}.dlrgr .dlrto>button{font-size:13px}}
+/* Your week: bildet av spillet i søylen. Høyden er den samme som uten bilde. */
+.ukk>.ukbi{padding:0;box-shadow:none}.ukbi>.bi{display:block;position:relative;width:100%;height:100%;min-width:0;aspect-ratio:auto;border-radius:0}
+.ukli .app{width:var(--u);height:var(--u)}.ukli .app svg.i{width:80%;height:80%}
