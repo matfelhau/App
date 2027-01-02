@@ -3,7 +3,7 @@
 // Sanglistene, omslagene og bildene hentes i album.js.
 let arPer='',arBak=0,arFane='o',saFane='',alSort='nr';const ARPER={mnd:'Month',aar:'Year',alt:'All'},ARFANER={o:'Overview',s:'Songs',a:'Albums',l:'Listening',om:'About'},SAFANER={l:'Lyrics',p:'Your plays'};
 const muAdr=()=>{const[h,...R]=location.hash.slice(1).split('/');if(h!=='musikk'||!R[0])return{};try{const D=R.map(decodeURIComponent);return{a:D[0].trim(),hva:D[1]||'',n:D[2]||''}}catch{return{}}};
-const msArtist=()=>muAdr().a||'',muDyp=()=>msArtist()||lstSide()||sgHer();let arSist='';
+const msArtist=()=>muAdr().a||'',muDyp=()=>msArtist()||lstSide()||sgHer()||mpHer();let arSist='';
 // Kommer du fra Artists, begynner siden med perioden du så på der. Uke finnes ikke på en artist.
 addEventListener('hashchange',e=>{const a=msArtist();if(a!==arSist){arSist=a;const med=a&&muFane==='muart'&&abFor&&new URL(e.oldURL||location.href).hash==='#musikk'&&has(ARPER,msPer);arPer=med?msPer:'';arBak=med?msBak:0;arFane='o'}saFane='';msAntall=1;sangGlem()});
 const artNavnet=a=>{const k=sjNokkel(a);return msAlle().findLast(x=>x.ar===k)?.a||a},sangAdr=(a,t)=>artAdr(a)+'/song/'+encodeURIComponent(lyHel(t)),albAdr=(a,t)=>artAdr(a)+'/album/'+encodeURIComponent(lyHel(t));
