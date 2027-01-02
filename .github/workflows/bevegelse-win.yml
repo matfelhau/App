@@ -24,4 +24,23 @@ jobs:
         env: { PYTHONUTF8: '1', DEL: '${{ matrix.del }}' }
         run: |
           export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
-          node side/alle.js --del "$DEL/4" bevegelse-test stille-test torn-test aichat-test bilder-test hodebilde coins-test ligny sidepanel innst-test bossside krigside verdenside sporc-verden bibpanel oktpanel sangpanel events-test undermeny forside
+          node side/alle.js --del "$DEL/4" bevegelse-test stille-test torn-test aichat-test bilder-test hodebilde coins-test ligny sidepanel innst-test bossside krigside verdenside sporc-verden bibpanel oktpanel sangpanel events-test undermeny forside statside statvideo klipp-test koder-test onskeliste radsvar cards-test fembedre rammer sang-test dagrunde borslive rolig-test sok-test
+  # Bilder i sekundet og prosessor i hele appen.
+  jevnhet:
+    strategy: { fail-fast: false, matrix: { maskin: [1, 2] } }
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: program } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: npm ci
+      - shell: bash
+        env: { PYTHONUTF8: '1' }
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          ls node_modules/electron/dist/electron.exe || node node_modules/electron/install.js
+          node jevnhet-app.js
