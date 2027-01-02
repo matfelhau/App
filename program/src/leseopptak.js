@@ -105,8 +105,9 @@ module.exports=d=>{
   const merker=()=>{const M={};for(const[id,f]of funn()){if(f.slettet)continue;const m={};if(medSider(id,f.e).some(e=>e.felt==='daglig'&&e.sikker&&e.tak>0&&e.v>=e.tak))m.d=1;
       const G=new Map;for(const e of KS?.ett(id)||[])if(e.type==='garanti'&&e.sikker&&Number.isFinite(e.d.v))(G.get(e.k)||G.set(e.k,[]).get(e.k)).push(e);let n=0,ukjent=false;for(const L of G.values()){L.sort((a,b)=>a.t-b.t);for(let i=1;i<L.length;i++){const d=L[i].d.v-L[i-1].d.v;if(d<0)ukjent=true;else n+=d}}if(ukjent||n)m.p=ukjent?0:n;if(m.d||m.p!==undefined)M[id]=m}return M};
   async function rett(t){
-    const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');if(o.v===null){x.e=x.e.filter(y=>y!==e);x.bort=[...(x.bort||[]),{felt:e.felt,t:e.t,til:e.til,v:e.v}]}else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
-    skriv(fil(o.id),x);d.si?.();
+    const o=JSON.parse(t),x=funn().get(erId(o.id)?o.id:''),e=x?.e.find(e=>e.felt===o.felt&&e.t===o.t);if(!e)throw Error('ENOENT: no such reading');const før=structuredClone(x);if(o.v===null){x.e=x.e.filter(y=>y!==e);x.bort=[...(x.bort||[]),{felt:e.felt,t:e.t,til:e.til,v:e.v}]}else{if(!Number.isInteger(o.v)||o.v<0||o.v>2400)throw Error('EINVAL: number');Object.assign(e,{v:o.v,sikker:true,rettet:1})}
+    // Gikk det ikke å lagre, er tallet som før også i minnet. Ellers ble det med neste gang noe lagres.
+    try{skriv(fil(o.id),x)}catch(f){funn().set(o.id,før);throw f}d.si?.();
     // Det øverste av bildet blir et prøvebilde på denne PC-en. Er videoen borte, gjelder rettelsen likevel.
     const f=opptak.liste().find(y=>y.id===o.id)?.f;if(o.v!==null&&f)try{const n=`${o.id}-${e.felt}-${e.t}.png`,{h}=await opptak.stripe(f,e.t,path.join(PROVE,n),(e.felt==='energi'||e.felt==='pass'?O.BAND:O.HEL)/1080),B=bilder();skriv(PROVFIL,{...B,b:[...B.b.filter(b=>b.f!==n),{f:n,n:x.n,felt:e.felt,v:o.v,h}].slice(-300)})}catch(e){logg('test picture: '+e.message)}
     return true}
