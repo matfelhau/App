@@ -1,7 +1,7 @@
 /* Overview for uka og måneden: samme side, med tallene, grafen og listen for hele perioden. Settes inn foran start.js av build.py. */
 // heVis er '', 'uke' eller 'mnd'. Bryteren står på samme sted i alle tre, og alt til høyre for den er likt.
 let heVis='';
-const heBryter=()=>`<div class="ss" role="group" aria-label="Show">${[['','Today'],['uke','Week'],['mnd','Month']].map(([k,n])=>`<button data-do="hevis" data-id="${k}" aria-pressed="${heVis===k}">${n}</button>`).join('')}</div>`;
+const heBryter=()=>`<div class="ss" role="group" aria-label="Show">${[['','Today'],['uke','Week'],['mnd','Month']].map(([k,n])=>`<button data-do="hevis" data-id="${k}" aria-pressed="${heVis===k&&(!!k||!dagK())}">${n}</button>`).join('')}</div>`;
 // Alle dagene i perioden, også dem som ikke har vært. før er samme dag uka eller måneden før.
 function heDager(){
   const nå=new Date(),y=nå.getFullYear(),m=nå.getMonth(),uke=heVis==='uke',N=uke?7:new Date(y,m+1,0).getDate(),a=uke?(nå.getDay()+6)%7:nå.getDate()-1,forrige=new Date(y,m,0).getDate();

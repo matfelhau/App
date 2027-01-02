@@ -23,7 +23,8 @@ function dagTall(){
   const ny=age()<1;
   const F=(i,h,n,c)=>{const f=c?'c:'+c:'',d=iDag(f)-visMin(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),j=['','Spill','AI'].indexOf(c),s=sidenTekst(j),r=til||s?null:(rek??=rekordDager())[j];
     return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(c==='AI'&&(borteLinje()||agLinje()))||(s?s:P&&P.p===1&&!rekordTekst(f,r).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f,r)||(ny?c?'&nbsp;':'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
-  return`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),etSpesFlis('s:rekke')])}</div>`;
+  const V=`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),etSpesFlis('s:rekke')])}</div>`;
+  const dag=dagK();return dag?hdTall(dag,V):V;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */
 const mndFlytt=(m,d)=>{const[y,n]=m.split('-');return key(new Date(+y,n-1+d,1)).slice(0,7)};
@@ -88,7 +89,7 @@ let bliSted=null,bliSlag='',bliNaa='';const BLIDEL={oversikt:'#view>*,#view .dgr
 const bliDeler=()=>glAlle(BLIDEL[page]||'.ingen').map(e=>[e.dataset.mest||e.dataset.okt||e.dataset.k||e.dataset.uke||e.querySelector('h2')?.textContent||e.className.split(' ')[0],e]),bliRuller=()=>{const m=faRuller();return m&&[m,m===document.scrollingElement?0:m.getBoundingClientRect().top]};
 const bliTrykk=()=>{const f=document.activeElement,a=f?.matches('#view :is(select,input)')?f:trykket;if(!glFersk()||!a?.isConnected||!a.closest('#view')||a.closest('.kal,.bpn'))return'';return a.dataset.do?`#view [data-do="${a.dataset.do}"]${a.dataset.id===undefined?'':`[data-id="${CSS.escape(a.dataset.id)}"]`}`:a.id?'#'+CSS.escape(a.id):''},bliFinn=s=>glAlle(s).find(e=>!e.closest('.kal,.bpn')&&e.getClientRects().length);
 function bliMerk(slag,egen){
-  const samme=bliSlag===(bliNaa=page+'|'+slag);bliSted=null;if(egen||!samme||tegnSist?.page!==page)return;const[m,o]=bliRuller()||[];if(!(m?.scrollTop>0))return;
+  const samme=bliSlag===(bliNaa=page+'|'+slag),bytt=hdBytter();bliSted=null;if(egen||!samme||tegnSist?.page!==page)return;const[m,o]=bliRuller()||[];if(!(m?.scrollTop>0)&&!(m&&bytt))return;
   const s=bliTrykk(),b=s&&bliFinn(s),D=bliDeler().map(([k,e])=>[k,e.getBoundingClientRect()]).filter(([,r])=>r.height&&r.bottom>o+8&&r.top<innerHeight).map(([k,r])=>[k,r.top]).sort((x,y)=>(x[1]<o)-(y[1]<o)||x[1]-y[1]);bliSted={m,s:b?s:'',y:b?b.getBoundingClientRect().top:0,D,f:glFersk()};
 }
 function bliTilbake(){
@@ -103,5 +104,6 @@ function forsiden(){
   bliMerk(heVis,oppRed&&bliRed);bliRed=oppRed; // I Edit flytter du delene selv, og da følger ikke siden etter.
   if(heVis&&!oppRed){const u=helhet();return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),u.h,u.t,u.u]}
   const h=dlrRad()+nxtFelt()+oppBygg();
-  return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),h,fmt(Date.now(),{weekday:'long',day:'numeric',month:'long'}),`<span class="dli">${esc(dagLinje())}</span>`];
+  const k=dagK();
+  return['Overview','',heBryter()+nyhKnapp()+oppKnapp(),h,fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()||k<200?{}:{year:'numeric'})}),`<span class="dli">${esc(k?hdLinje(k):dagLinje())}</span>`];
 }
