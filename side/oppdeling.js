@@ -14,12 +14,12 @@ function dltHer(){
 const dltNei=()=>dltLav('c')&&dltLav('x')?`Both have less than ${DLTLAV}% left`:'';
 const dltHvem=(d,i)=>`<div class="dltk" role="group" aria-label="Who does it">${['c','x'].map(k=>`<button data-do="dlthvem" data-id="${i}|${k}" class="dlt${k}" aria-pressed="${d.k===k}" aria-label="${AGN[k]}" title="${AGN[k]}">${ic(k==='c'?'logo-claude':'logo-codex')}</button>`).join('')}</div>`;
 // Har to deler den samme filen, må den siste vente.
-const dltDeler=(a,b)=>a.F.some(f=>b.F.some(g=>{const x=f.toLowerCase(),y=g.toLowerCase();return x===y||x.startsWith(y+'/')||y.startsWith(x+'/')}));
+const dltDeler=(a,b)=>!!a.a||!!b.a||a.F.some(f=>b.F.some(g=>{const x=f.toLowerCase(),y=g.toLowerCase();return x===y||x.startsWith(y+'/')||y.startsWith(x+'/')}));
 function dltRett(d){let n=0;for(const[i,a]of d.L.entries()){a.maa=i>0&&d.L.some((b,j)=>j<i&&!b.e&&dltDeler(a,b));if(a.maa)a.e=true;if(!a.e)n++}if(!n&&d.L[0])d.L[0].e=false}
 function dltHtml(){
   const d=dltHer();if(!d)return'';if(d.st==='les')return`<section><h3>Splitting it</h3><div class="dltv" role="status">${aySpinn}<span>${AGN[d.k]} is reading the project</span><button class="bt" data-do="dltav">Cancel</button></div></section>`;
   const n=d.L.length,F=a=>a.F.length?` title="${esc((a.F.length>6?[...a.F.slice(0,6),`and ${a.F.length-6} more`]:a.F).join('\n'))}"`:'',en=d.lite&&d.L.every(a=>a.k!==d.lite),p=d.lite&&dltIgjen(d.lite);
-  return`<section><h3>${n>1?`Split into ${n}`:'One part'}</h3><div class="dltl" role="list">${d.L.map((a,i)=>d.apen===i?`<div role="listitem" class="dltaa"><div><textarea id="dltt" class="in" rows="2" maxlength="500" aria-label="What this part does"></textarea><div class="dltf">${n>1?`<label${a.maa?' title="It changes the same files as another part"':''}><input type="checkbox" id="dlte"${a.e?' checked':''}${a.maa?' disabled':''}>Wait for the others</label><button data-do="dltbort" data-id="${i}">Remove part</button>`:''}</div></div>${dltHvem(a,i)}</div>`
+  return`<section><h3>${n>1?`Split into ${n}`:'One part'}</h3><div class="dltl" role="list">${d.L.map((a,i)=>d.apen===i?`<div role="listitem" class="dltaa"><div><textarea id="dltt" class="in" rows="2" maxlength="500" aria-label="What this part does"></textarea><div class="dltf">${n>1?`<label${a.maa?` title="${a.a||d.L.some((b,j)=>j<i&&!b.e&&b.a)?'MAYA can’t tell which files will change':'It changes the same files as another part'}"`:''}><input type="checkbox" id="dlte"${a.e?' checked':''}${a.maa?' disabled':''}>Wait for the others</label><button data-do="dltbort" data-id="${i}">Remove part</button>`:''}</div></div>${dltHvem(a,i)}</div>`
     :`<div role="listitem"><button class="dltr" data-do="dltap" data-id="${i}"${F(a)}><b>${esc(a.t)}</b><small>${a.e?'When the others are done':'First'}</small></button>${dltHvem(a,i)}</div>`).join('')}</div>${en?`<p class="m dltm">${AGN[d.lite]} has ${p}% left, so ${AGN[d.lite==='c'?'x':'c']} takes ${dltNavn[n]||'it'}.</p>`:''}</section>`;
 }
 // Etter at panelet er tegnet: teksten i den åpne delen, og knappen ved siden av Ask both.
@@ -38,13 +38,13 @@ async function dltDel(){
   const r=await dltGjor({gjor:'del',fra:N.fra,w:N.w,tekst:t,k,mest,igjen,b:cblIds('ny')});if(r.st!=='les'||!Number.isSafeInteger(r.nr))return slutt(['spill','flyttet','uten'].includes(r.st)?nyFeil(r.st,r.k||k):'Couldn’t split it. Ask both instead, or try again.');d.nr=r.nr;
   for(let ute=0;gjelder();){
     await new Promise(r=>setTimeout(r,1200));if(!gjelder())break;const h=await dltGjor({gjor:'hent',nr:d.nr});if(!gjelder())break;if(h.st==='les'){ute=0;continue}if(h.st==='feil'&&h.nr===undefined&&++ute<5)continue;
-    const L=h.st==='klar'&&Array.isArray(h.L)?h.L.filter(a=>a&&typeof a.t==='string'&&(a.k==='c'||a.k==='x')).slice(0,4).map(a=>({t:a.t,k:lite?mest:a.k,F:(Array.isArray(a.F)?a.F:[]).filter(f=>typeof f==='string'),e:a.e===true})):[];
+    const L=h.st==='klar'&&Array.isArray(h.L)?h.L.filter(a=>a&&typeof a.t==='string'&&(a.k==='c'||a.k==='x')).slice(0,4).map(a=>({t:a.t,k:lite?mest:a.k,F:(Array.isArray(a.F)?a.F:[]).filter(f=>typeof f==='string'),e:a.e===true,...(a.a===true?{a:true}:{})})):[];
     if(!L.length)return slutt('Couldn’t split it. Ask both instead, or try again.');d.L=L;dltRett(d);d.st='klar';dltSist=d;nyTegn();document.querySelector('.dltl')?.parentElement.scrollIntoView({block:'nearest'});return}
   if(d.nr)dltGjor({gjor:'avbryt',nr:d.nr});
 }
 async function dltStart(N,t,bi){
   const d=N.dl;if(d.st!=='klar'||N.sender)return;if(t!==d.tekst)return dltDel();if(dltSend0().av)return;N.sender=true;N.feil='';d.apen=-1;nyTegn();
-  const r=await dltGjor({gjor:'start',nr:d.nr,L:d.L.map(({t,k,F,e})=>({t:t.trim(),k,F,e}))}),S=(Array.isArray(r.N)?r.N:[]).filter(s=>s&&beId.test(s.id)&&typeof s.t==='string');N.sender=false;
+  const r=await dltGjor({gjor:'start',nr:d.nr,L:d.L.map(({t,k,F,e,a})=>({t:t.trim(),k,F,e,...(a?{a}:{})}))}),S=(Array.isArray(r.N)?r.N:[]).filter(s=>s&&beId.test(s.id)&&typeof s.t==='string');N.sender=false;
   for(const s of S){nyW.set(s.id,N.w);nyFra.set(s.id,{fra:N.fra,w:N.w,k:s.k});acFor.set(s.id,s.t);acG.add(s.id)}
   if(r.st==='sender'){if(dltSist===d)dltSist=null;CBL.delete('ny');localStorage.setItem('maya-acsendt',1);if(NY===N){NY=null;nyTegn();if(page==='ai'&&location.hash!=='#ai')location.hash='ai'}say(`Started ${fl(S.length,'chat')}.${r.v?` ${r.v===1?'The last one starts':'The rest start'} when the others are done.`:''}`);avtHent();return}
   if(r.st==='borte'){if(dltSist===d)dltSist=null;if(N.dl===d)N.dl=null}else if(Array.isArray(r.L)&&r.L.length){d.L=r.L.map(a=>({...a}));dltRett(d)}

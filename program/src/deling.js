@@ -5,11 +5,12 @@ const MAKS=4,TMAKS=500,FMAKS=30,NAVN={c:'Claude Code',x:'Codex'};
 const ren=(t,n)=>typeof t==='string'?t.replace(/[\x00-\x1f\x7f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
 // Bare stier inne i prosjektet, med vanlige tegn.
 const filnavn=f=>{const s=ren(f,200).replace(/\\/g,'/').replace(/^(?:\.\/)+/,'').replace(/\/(?:\*\*?)?$/,'');return s&&/^[\p{L}\p{N} ._()@+&,'#\[\]\/-]+$/u.test(s)&&!s.startsWith('/')&&!s.split('/').some(d=>d===''||d==='..'||d==='.')?s:''};
-const del=(o,annen)=>{if(!o||typeof o!=='object')return null;const t=ren(o.t,TMAKS);return t.length<3?null:{t,k:o.k==='c'||o.k==='x'?o.k:annen,F:[...new Set((Array.isArray(o.F)?o.F:[]).slice(0,60).map(filnavn).filter(Boolean))].slice(0,FMAKS),e:o.e===true}};
+// a: MAYA vet ikke alle filene, fordi listen er tom eller noe i den ikke lot seg lese. Da kan delen røre hva som helst.
+const del=(o,annen)=>{if(!o||typeof o!=='object')return null;const t=ren(o.t,TMAKS);const R=Array.isArray(o.F)?o.F:[],G=R.slice(0,200).map(filnavn),F=[...new Set(G.filter(Boolean))];return t.length<3?null:{t,k:o.k==='c'||o.k==='x'?o.k:annen,F:F.slice(0,FMAKS),e:o.e===true,...(o.a===true||!F.length||R.length>G.length||G.includes('')||F.length>FMAKS?{a:true}:{})}};
 // To deler deler fil når stien er den samme, eller når den ene er en mappe den andre ligger i.
-const deler2=(a,b)=>a.F.some(f=>b.F.some(g=>{const x=f.toLowerCase(),y=g.toLowerCase();return x===y||x.startsWith(y+'/')||y.startsWith(x+'/')}));
-// De som starter først, kan aldri ha samme fil. Den som kommer sist i listen, settes til å vente. Uten filer vet ingen hva den rører, så den venter også. Minst én starter først.
-function ordne(D,streng=true){const først=[],etter=[];for(const d of D)(d.e||streng&&!d.F.length&&først.length||først.some(a=>deler2(a,d))?etter:først).push(d);if(!først.length)først.push(etter.shift());return[...først.map(d=>({...d,e:false})),...etter.map(d=>({...d,e:true}))]}
+const deler2=(a,b)=>!!a.a||!!b.a||a.F.some(f=>b.F.some(g=>{const x=f.toLowerCase(),y=g.toLowerCase();return x===y||x.startsWith(y+'/')||y.startsWith(x+'/')}));
+// De som starter først, kan aldri ha samme fil. Den som kommer sist i listen, settes til å vente. Vet ingen hva en del rører, starter den aldri sammen med en annen. Minst én starter først.
+function ordne(D){const først=[],etter=[];for(const d of D)(d.e||først.some(a=>deler2(a,d))?etter:først).push(d);if(!først.length)først.push(etter.shift());return[...først.map(d=>({...d,e:false})),...etter.map(d=>({...d,e:true}))]}
 // Svaret skal være JSON, men kan ha tekst rundt. null når det ikke kan brukes.
 function les(svar,annen='c'){
   const t=String(svar||'').slice(0,1e5),K=[...t.matchAll(/```(?:json)?\s*\n([\s\S]*?)\n\s*```/g)].map(m=>m[1]).reverse(),a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)K.push(t.slice(a,b+1));
@@ -35,8 +36,8 @@ Answer with only this JSON, and nothing else:
 {"parts":[{"task":"…","who":"claude","files":["src/a.js"],"wait":false}]}`;
 // Meldingen til én del: hva den skal gjøre, og hva de andre tar.
 function melding(hel,d,andre){
-  const F=L=>L.length?` (${L.join(', ')})`:'';
-  return`${d.t}\n\nThis is one part of a bigger task:\n"""\n${hel}\n"""\n${andre.length?d.e?`\nThe other parts were done by other chats in this folder just now:\n${andre.map(a=>`- ${a.t}${F(a.F)}`).join('\n')}\nLook at what they did first, and then do only your part.`:`\nOther chats work in the same folder at the same time, and take the other parts:\n${andre.map(a=>`- ${a.t}${F(a.F)}`).join('\n')}\nDo only your part, and don’t change the files of the others.`:'\nDo only this part.'}${d.F.length?`\nYour files: ${d.F.join(', ')}`:''}`;
+  const F=a=>a.F.length?` (${a.F.join(', ')}${a.a?' and more':''})`:'';
+  return`${d.t}\n\nThis is one part of a bigger task:\n"""\n${hel}\n"""\n${andre.length?d.e?`\nThe other parts were done by other chats in this folder just now:\n${andre.map(a=>`- ${a.t}${F(a)}`).join('\n')}\nLook at what they did first, and then do only your part.`:`\nOther chats work in the same folder at the same time, and take the other parts:\n${andre.map(a=>`- ${a.t}${F(a)}`).join('\n')}\nDo only your part, and don’t change the files of the others.`:'\nDo only this part.'}${d.F.length&&!d.a?`\nYour files: ${d.F.join(', ')}`:''}`;
 }
 module.exports=d=>{
   const{A,vent}=d,FRIST=d.frist||9e5,HVERT=d.hvert||1200,pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -55,7 +56,7 @@ module.exports=d=>{
     const x=D;if(!x||x.nr!==o.nr||x.st!=='klar')return'{"st":"borte"}';if(starter)return'{"st":"opptatt"}';if(!Array.isArray(o.L)||!o.L.length||o.L.length>MAKS)throw Error('EINVAL: parts');const R=o.L.map(p=>del(p,''));if(R.some(p=>!p||!p.k))throw Error('EINVAL: parts');
     if(d.spiller())return'{"st":"spill"}';if(!d.erMappe(x.m))return'{"st":"flyttet"}';for(const k of new Set(R.map(p=>p.k)))if(!finnes(k))return JSON.stringify({st:'uten',k});
     // Er noen alt startet, kan resten vente på dem uten at en ny går først.
-    const L=x.S.length&&R.every(p=>p.e)?R:ordne(R,false).map(p=>!p.e&&x.S.some(s=>deler2(s.p,p))?{...p,e:true}:p),sist=L.filter(p=>p.e),b=x.b;if(sist.length>vent.plass())return'{"st":"full"}';
+    const L=x.S.length&&R.every(p=>p.e)?R:ordne(R).map(p=>!p.e&&x.S.some(s=>deler2(s.p,p))?{...p,e:true}:p),sist=L.filter(p=>p.e),b=x.b;if(sist.length>vent.plass())return'{"st":"full"}';
     starter=true;try{
       const alle=[...x.S.map(s=>s.p),...L],uten=p=>alle.filter(a=>a!==p),nye=[];let feil='';
       for(const p of L.filter(p=>!p.e)){if(d.spiller()){feil='spill';break}const r=await A.start(p.k,x.m,melding(x.hel,p,uten(p)),b).catch(()=>({st:'feil'}));if(r.st!=='sender'||!r.id){feil=r.st==='sender'?'feil':r.st;break}x.S.push({id:r.id,p});nye.push({id:r.id,k:p.k,t:p.t})}

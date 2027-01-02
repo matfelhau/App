@@ -9,7 +9,8 @@ module.exports=d=>{
   // Er filen låst når MAYA starter, prøves den igjen, og den skrives aldri over før den er lest.
   let V=[],lest=false,går=false,borte=null,sist='[]';const les=()=>{if(lest)return true;let t;try{t=fs.readFileSync(F,'utf8')}catch(e){if(e.code!=='ENOENT')return false;lest=true;return true}
     try{const L=JSON.parse(t);if(!Array.isArray(L))throw 0;const gml=L.filter(gyldig).slice(0,MAKS),N=new Set(V.map(v=>v.nr));for(const v of gml){if(N.has(v.nr)){const g='v'+v.nr;v.nr=Math.max(...N,...gml.map(x=>x.nr))+1;for(const x of gml)if(x.E)x.E=x.E.map(e=>e===g?'v'+v.nr:e)}N.add(v.nr);if(v.kl&&nå()-v.kl>SENT)v.st='sent'}V=[...gml,...V]}catch{try{fs.copyFileSync(F,F+'.skadet')}catch{return false}}lest=true;return true};
-  const lagre=()=>{if(!les())return false;const t=JSON.stringify(V.map(({i,tving,a,...v})=>v));if(t===sist)return true;try{if(!V.length)fs.rmSync(F,{force:true});else{fs.writeFileSync(F+'.tmp',t,{mode:0o600,flush:true});fs.renameSync(F+'.tmp',F)}sist=t;return true}catch{return false}};
+  // Den som er på vei ut, står aldri i filen.
+  const lagre=()=>{if(!les())return false;const L=V.filter(v=>!v.i),t=JSON.stringify(L.map(({i,tving,a,...v})=>v));if(t===sist)return true;try{if(!L.length)fs.rmSync(F,{force:true});else{fs.writeFileSync(F+'.tmp',t,{mode:0o600,flush:true});fs.renameSync(F+'.tmp',F)}sist=t;return true}catch{return false}};
   // En kvote som er brukt opp, starter ingenting. Kan den ikke leses, sier programmet fra selv når det starter.
   const tomTil=async k=>{let o;try{o=(await d.grense())?.[k]}catch{return 0}if(o?.st!=='ok'||!Array.isArray(o.w))return 0;return Math.max(0,...o.w.filter(w=>Array.isArray(w)&&!w[3]&&w[1]>=99.5).map(w=>w[2]>nå()?w[2]:0))};
   const sett=(v,st)=>{if(v.st!==st){v.st=st;lagre()}},bort=v=>{V=V.filter(x=>x!==v);lagre()};
