@@ -1,6 +1,6 @@
 // Rydder en økt når den er lest (valgt av Mathias 2.1.2027, kl-ryddlest): det du har krysset av, blir igjen i en kortere video, og resten slettes helt. Av til den slås på i Settings.
 // Den gamle filen er hel helt til den nye er laget, sjekket og står i listen. rydd.json sier hva som er i gang, så et strømbrudd kan gjøres ferdig eller tas tilbake ved neste start.
-// Tidene i lesingene røres aldri. Raden får `ku`: hvilke deler av den opprinnelige videoen som er igjen, i sekunder, og `l0`: hvor lang den var. Resten av MAYA regner om med naa() i opptak.js.
+// Tidene i lesingene røres aldri. Raden får `ku`: hvilke deler av den opprinnelige videoen som er igjen, i sekunder, `l0`: hvor lang den var, og `b0`: hvor stor den var. Resten av MAYA regner om med naa() i opptak.js.
 const DOGN=864e5,FOR=.0005,tall=Number.isFinite;
 // Slår sammen biter som overlapper, og holder dem innenfor 0 til l.
 const samle=(L,l)=>{const ut=[];for(const[a,b]of L.map(([a,b])=>[Math.max(0,a),Math.min(l,b)]).filter(([a,b])=>b-a>=1).sort((p,q)=>p[0]-q[0])){const f=ut.at(-1);if(f&&a<=f[1]+1)f[1]=Math.max(f[1],b);else ut.push([a,b])}return ut},
@@ -88,7 +88,7 @@ module.exports=o=>{
         const b=(await P.stat(ny)).size+(harKam?(await P.stat(nyk)).size:0);if(b>=x.b)throw Error('the new file isn’t smaller');
         gaar();Object.assign(n,{fritt:x.b-b,borte:borte(ku)});lagre({naa:n});
         // Fra denne linjen gjelder den nye filen. Alt før den lar seg ta tilbake, og alt etter den gjøres ferdig.
-        skriv(liste().map(y=>{if(y.id!==x.id)return y;const r={...y,...flytt(y,B),f:ny,l:Math.round(lengde(ku)*100)/100,l0:y.l0||y.l,b,ku,kv:[...K].join('')};if(harKam){r.k=nyk;r.ka=KB.ka}else for(const k of['k','ka','ks','kb','kp'])delete r[k];return r}));ferdig=true;ved?.('rad');
+        skriv(liste().map(y=>{if(y.id!==x.id)return y;const r={...y,...flytt(y,B),f:ny,l:Math.round(lengde(ku)*100)/100,l0:y.l0||y.l,b0:y.b0||y.b,b,ku,kv:[...K].join('')};if(harKam){r.k=nyk;r.ka=KB.ka}else for(const k of['k','ka','ks','kb','kp'])delete r[k];return r}));ferdig=true;ved?.('rad');
       }catch(e){if(!ferdig&&!e.strom){for(const f of[ny,nyk])await P.rm(f,{force:true,maxRetries:3}).catch(()=>{});lagre({naa:null})}/* Fikk økta en stjerne, eller ble den åpnet imens, er det ikke en feil. */if(e.message==='AVBRUTT'&&!stopp.aborted)return;throw e}
       await borteBiter(x.id);await slutt(n)}
   return{jobb,rest,info,bildefil,glem:id=>P.rm(path.join(BILDER,id),{recursive:true,force:true}).catch(()=>{}),samle}};

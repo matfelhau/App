@@ -2,7 +2,7 @@
 // Adressen er #klippvis/<id>. Videoen flyttes med når siden tegnes på nytt, så den aldri begynner forfra.
 // kvFra er sekundet videoen skal begynne på, når du kommer fra et bestemt sted i den. kvStopp er biten du valgte på Moments: {id,a,b}. Videoen stopper der den slutter, én gang.
 let kvFra=0,kvStopp=null,oqX=null,kvEl=null,kvKutt=null,kvMer=false,kvKam=true,kvRo=0,kvDrar=false,kvBilder='',kvFart=1,kvLyd=(()=>{try{const v=JSON.parse(localStorage.getItem('altmulig-klipplyd'));return{v:v.v>=0&&v.v<=1?v.v:1,m:v.m===true}}catch{return{v:1,m:false}}})();
-const kvHer=()=>page==='klippvis'?location.hash.split('/')[1]||'':'',oqVis=id=>{location.hash='klippvis/'+id},oqV=()=>$('oqv'),kvNavn=x=>x.navn||oqAuto(x)||vis(x.n),kvLen=x=>oqV()?.duration||x.l;
+const kvHer=()=>page==='klippvis'?location.hash.split('/')[1]||'':'',oqVis=id=>{location.hash='klippvis/'+id+(kvFra&&oqFinn(id)?.ku?'/play':'')},oqV=()=>$('oqv'),kvNavn=x=>x.navn||oqAuto(x)||vis(x.n),kvLen=x=>oqV()?.duration||x.l;
 const kvRolig=()=>page==='klippvis'&&kvtPaa()?$('kvtm')?.dataset.t===kvtTegn():page==='klippvis'&&!!oqX&&oqX.id===kvHer()&&!!$('oqw')&&(y=>!y||!y.u===!oqX.u)(oqFinn(oqX.id));
 // Ligger videoen bare i skyen, står bildet der den pleier å være, med knappen som henter den. Framdriften står i knappen.
 const skyB=x=>OQS?.ub?.[x.id]||x.b,skyHent=id=>desk.fs.writeFile('skyhent:',id).then(()=>desk.fs.readFile('sky:','utf8')).then(skyStatus).catch(e=>say(SKYFEIL[skyKode(e)]||SKYFEIL.nett)),skyAvbryt=id=>desk.fs.writeFile('skyhent:',id+'|0').then(()=>desk.fs.readFile('sky:','utf8')).then(skyStatus).catch(e=>say(grunn(e))),
@@ -148,16 +148,18 @@ const kvNeste=x=>{const L=oqUtvalg(),i=L.findIndex(y=>y.id===x.id),A=i<0?[x,...L
 function klippvisside(){
   if(kvtPaa()){if(kvEl)kvSlutt();oqX=null;return kvtSide()}
   oqLes();const id=kvHer(),x=oqFinn(id);if(oqX?.id!==id||x&&!x.u!==!oqX.u){kvPekUt();if(kvEl)kvHuskSted();kvBiBort();kvStartet=x&&!kvFra&&kvStedFor(x)?id:'';kvEkstraUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre=''}oqX=x||null;
+  if(x?.ku&&kvFra&&!kvtaSpill())history.replaceState(history.state,'','#klippvis/'+x.id+'/play');if(kvtaPaa(x))return kvtaSide(x);
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${oqAlleHold(klDelene(x))}"`):''}<span class="klvdl">${kvKnapp('klvdel','download','Share',`${x.u?'disabled ':''}id="klvdb" aria-haspopup="dialog" aria-expanded="false"`)}</span>${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2||x.u?' disabled':''}>${ic('scissors')}Cut</button>`;
   return[kvNavn(x),'',kn,`<div class="klv${kvSL.length&&!x.u?' mus':''}${x.u?' sky':''}"><div class="klvm" id="klvm"><div class="klvp2" id="klvp2"><div id="klvp"></div></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvFraOkt(x)}<div class="klvsvar" id="klvsvar"></div>${x.u?'':kvSangRad()+kvOm(x)}</div>${kvSide(x)}</div>`];
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
+const kvTittel=x=>{const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn${kvNavn(x).length>28?' langt':''}" data-do="klvnavn" title="Change the name"><span>${esc(kvNavn(x))}</span></button>`};
 function settKlippvis(){
-  if(kvtSett())return;
+  if(kvtSett())return;if(oqX&&$('kvta')){kvTittel(oqX);return kvtaBilder()}
   if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
   if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(kvKilde());kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
-  const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn${kvNavn(x).length>28?' langt':''}" data-do="klvnavn" title="Change the name"><span>${esc(kvNavn(x))}</span></button>`;
+  kvTittel(x);
   if(x.u){oqSettBilde(kvEl.querySelector('.oqb'));kvEl.querySelector('.klvhent').dataset.h=kvHent(x);$('klvtid').innerHTML=`0:00 <em>/ ${oqLen(x.l)}</em>`;for(const e of document.querySelectorAll('.klvc button,.klvc input'))e.disabled=true;const t=$('klvt');t.removeAttribute('tabindex');t.setAttribute('aria-disabled','true');t.querySelectorAll('button').forEach(b=>b.disabled=true);$('klvsp').innerHTML=ic('play');kvFra=0;return}
   if(ny){if(!kvKutt?.mor)adSpilt(x.id);v.addEventListener('timeupdate',()=>{const s=kvStopp;if(!s)return;if(s.id!==oqX?.id||kvKutt||v.currentTime<s.a-2)kvStopp=null;else if(v.currentTime>=s.b){kvStopp=null;if(v.currentTime<s.b+2)v.pause()}});if(kvKutt?.mor)v.currentTime=kvKutt.a;else if(kvFra)v.currentTime=kvFra;else if(kvStartet===x.id)v.currentTime=kvStedFor(x);kvFra=0;kvStedSist=Date.now();v.addEventListener('pause',kvHuskSted);v.addEventListener('timeupdate',()=>{if(Date.now()-kvStedSist>1e4){kvStedSist=Date.now();kvHuskSted()}});
     // Er økta delt på flere filer, går videoen videre til den neste.
@@ -264,6 +266,39 @@ async function kvForleng(x,K){
     if(OQS?.ids?.includes(x.id)){bekreft('Delete the old clip?','The longer one is saved. The old file goes to the Recycle Bin.','Delete','oqslettja',x.id);skyKryss([x.id]);return}
     await desk.fs.writeFile('opptakslett:',x.id).then(()=>{OQL=OQL.filter(y=>y.id!==x.id);oqNr=-1;oqVent=0;draw();say('The longer clip is saved. The old one is in the Recycle Bin.')},()=>say('The longer clip is saved. The old one is still here too.'))}catch{}
 }
+/* ---------- En ryddet økt: det MAYA tok vare på ---------- */
+// Valgt av Mathias 2.1.2027 (kl-tattvare A): kampene, trekkene, klippene dine og karaktersidene, hver med sitt bilde. #klippvis/<id> viser alt samlet, og #klippvis/<id>/play spiller filen, som bare har disse delene, etter hverandre.
+// Kommer du fra et bestemt sted i økta (kvFra), går det rett til videoen.
+const kvtaSpill=()=>location.hash.split('/')[2]==='play',kvtaPaa=x=>!!x?.ku&&!x.u&&!kvtaSpill();
+// Delene i filen: {a,b: sekunder i filen, n, i, kl: klokka, m: sekundet bildet er fra}. Trekk og dagens oppgaver varer fra forrige del til den neste, for resten der imellom er klippet bort.
+function kvtaDeler(x){
+  let p=0;const S=x.ku.map(([a,b])=>{const s=[p,p+b-a];p+=b-a;return s}),biten=t=>S.find(s=>t>=s[0]-.05&&t<=s[1]+.05)||[0,x.l],kl=t=>x.s+oqFra(x,t)*1e3,K=kvKampene(x).map(k=>({...k,i:'swords',kl:kl(k.a),m:(k.a+k.b)/2})),O=kvOy(x).filter(o=>o.k==='p'||o.k==='d'),ut={k:K,p:[],d:[]};
+  for(const o of O){const[s0,s1]=biten(o.t),andre=[...K,...O.filter(q=>q.k!==o.k).map(q=>({a:q.t,b:q.til}))],a=Math.max(s0,...andre.filter(q=>q.b<=o.t).map(q=>q.b)),b=Math.min(s1,...andre.filter(q=>q.a>=o.til).map(q=>q.a)),f=ut[o.k].at(-1);
+    if(f&&f.a===a&&f.b===b){f.v=f.v&&o.v?f.v+o.v:0;if(o.k==='p')f.n=f.v?fl(f.v,'pull'):'Pulls';continue}ut[o.k].push({a,b:Math.max(a+1,b),v:o.v||0,n:o.n,i:o.i,kl:kl(o.t),m:o.t})}
+  return ut}
+// Karaktersidene som ble åpnet i økta: den siste av hver. {n, t: sekundet i den opprinnelige videoen}
+function kvtaFolk(x){const M=new Map;for(const e of gkL){if(e.id!==x.id||!/^(karakter|artifakter|vaapen|talenter|constellation)$/.test(e.type)||typeof e.k!=='string'||!Number.isFinite(e.t)||!Number.isFinite(e.kl))continue;const f=M.get(e.k),d=e.type==='karakter';if(!f||d&&!f.d||d===f.d&&e.kl>f.kl)M.set(e.k,{n:e.k,t:(e.t+(e.kl-x.s)/1e3)/2,kl:e.kl,d})}return[...M.values()].filter(f=>kvtaB.get(kvtaN(x,f))!=='').sort((a,b)=>a.kl-b.kl)}
+const kvtaB=new Map,kvtaN=(x,f)=>x.id+'|'+f.t.toFixed(2);let kvtaGang=false,kvtaAlle='',kvtaF=null;
+const KVTAMAKS=6;
+function kvtaSide(x){
+  if(kvEl)kvSlutt();oqX=x;const D=kvtaDeler(x),F=kvtaFolk(x),C=(OQL||[]).filter(y=>y.type==='klipp'&&!y.u&&(y.fra?y.fra[0]===x.id:kvMor(y)===x)).sort((a,b)=>a.s-b.s),r=s=>Math.round(s*10)/10;
+  const under=(i,n,t,c='')=>`<div class="kvtan">${c||ic(i)}<b class="el">${esc(n)}</b><span class="m">${sbKlokke(t)}</span></div>`,del=d=>`<div><button class="oqb" data-do="momspill" data-id="${x.id}|${r(d.a)}|${r(d.b)}" data-oq="${x.id}|${r(d.m)}" aria-label="Watch ${esc(d.n)}, ${sbKlokke(d.kl)}, ${oqLen(d.b-d.a)}"><i>${ic('video')}</i><span>${oqLen(d.b-d.a)}</span></button>${under(d.i,d.n,d.kl)}</div>`;
+  const gr=(id,navn,L)=>{if(!L.length)return'';const alle=kvtaAlle===x.id+id,n=Math.min(3,L.length);return`<section style="--n:${n};--m:${Math.min(2,n)}"><h2>${navn}</h2><div>${(alle?L:L.slice(0,KVTAMAKS)).join('')}</div>${L.length>KVTAMAKS&&!alle?`<button class="lnk" data-do="kvtaalle" data-id="${id}">Show all ${nf(L.length)}</button>`:''}</section>`};
+  const folk=F.length?[`<div><div class="kvtaf">${F.slice(0,3).map((f,i)=>`<button data-do="kvtafolk" data-id="${i}" data-kvta="${esc(kvtaN(x,f))}" aria-label="Open the page of ${esc(f.n)}">${kvtaB.get(kvtaN(x,f))?`<img src="${esc(kvtaB.get(kvtaN(x,f)))}" alt="">`:''}</button>`).join('')}</div>${under('image',fl(F.length,'character page'),F.at(-1).kl)}</div>`]:[];
+  return[kvNavn(x),'',`${kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`)}<span class="klvdl">${kvKnapp('klvdel','download','Share','id="klvdb" aria-haspopup="dialog" aria-expanded="false"')}</span>${kvKnapp('oqslett','trash-2','Delete')}`,
+    `<div class="kvta" id="kvta"><div class="kvtat"><button class="bt bk" data-do="kvtaspill">${ic('play')}Play all, ${x.l>59?dur(x.l/60):oqLen(x.l)}</button><div><b>${oqTid(x)}</b><span class="m">${dur(oqHel(x)/60)} played</span></div>${x.b0>x.b?`<div class="kvtab"><span><b>${oqGB(x.b)}</b> now</span><span>${oqGB(x.b0)} before</span><u><i style="width:${Math.max(1,x.b/x.b0*100).toFixed(1)}%"></i></u></div>`:`<div class="kvtab"><span><b>${oqGB(x.b)}</b></span></div>`}</div>
+  <div class="kvtag">${gr('k','Fights',D.k.map(del))}${gr('p','Pulls',D.p.map(del))}${gr('d','Dailies',D.d.map(del))}${gr('c',C.length>1?'Your clips':'Your clip',C.map(y=>`<div>${oqBilde(y)}${under('star',kvNavn(y),y.s,ic('star').replace('<svg','<svg data-gul'))}</div>`))}${gr('f','Characters',folk)}</div></div>`]}
+// Bildene av karaktersidene hentes ett om gangen. Finnes ikke et av dem lenger, er det ikke med.
+async function kvtaBilder(){
+  if(kvtaGang||!own||demo)return;kvtaGang=true;let borte=false;try{for(;;){const e=!playing()&&$('kvta')&&[...document.querySelectorAll('[data-kvta]')].find(e=>!kvtaB.has(e.dataset.kvta));if(!e)break;const k=e.dataset.kvta,b=await kvtaHent(k);if(b===null)break;if(!b){borte=true;continue}for(const q of document.querySelectorAll(`[data-kvta="${CSS.escape(k)}"]`))q.innerHTML=`<img src="${esc(b)}" alt="">`}}finally{kvtaGang=false}if(borte&&$('kvta'))draw()}
+// Bildet, '' når det ikke finnes mer, og null når det ikke lar seg hente akkurat nå.
+async function kvtaHent(k){if(kvtaB.has(k))return kvtaB.get(k);try{const b=await desk.fs.readFile('lestside:'+k,'utf8');if(!/^data:image\/jpeg;base64,/.test(b))return null;if(kvtaB.size>60)kvtaB.clear();kvtaB.set(k,b);return b}catch(e){if(/KLIPPET|ENOENT|no picture/.test(e.message)){kvtaB.set(k,'');return''}return null}}
+// Siden stor. Pilene går til den neste.
+async function kvtaVis(i){
+  const x=oqX,F=kvtaFolk(x),f=F[i];if(!f)return;const N=kvtaF={i,n:F.length};$('dlg').innerHTML=`<div class="f kvtad"><h2>${esc(f.n)}</h2>${kryss}<div class="kvtads"></div><div class="end"><span class="m">${oqTid({s:f.kl})}</span>${F.length>1?`<button type="button" class="bt ikon" data-do="kvtasteg" data-id="-1" aria-label="The page before"${i?'':' disabled'}>${ic('chevron-left')}</button><button type="button" class="bt ikon" data-do="kvtasteg" data-id="1" aria-label="The next page"${i<F.length-1?'':' disabled'}>${ic('chevron-right')}</button>`:''}</div></div>`;
+  if(!$('dlg').open)$('dlg').showModal();const b=await kvtaHent(kvtaN(x,f));if(kvtaF!==N||!$('dlg').open)return;const e=$('dlg').querySelector('.kvtads');if(e)e.innerHTML=b?`<img src="${esc(b)}" alt="The page of ${esc(f.n)}">`:`<p class="m">${playing()?'The picture can be opened when the game is closed.':'The picture isn’t here any more.'}</p>`}
+document.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&$('dlg').open&&$('dlg').querySelector('.kvtad')&&kvtaF?.i+d>=0&&kvtaF.i+d<kvtaF.n){e.preventDefault();kvtaVis(kvtaF.i+d)}});
+const KVTADO={kvtaspill:()=>{kvFra=.001;location.hash='klippvis/'+oqX.id+'/play'},kvtaalle:id=>{kvtaAlle=oqX.id+id;draw()},kvtafolk:i=>kvtaVis(+i),kvtasteg:d=>{const i=kvtaF.i+ +d;kvtaVis(i).catch(()=>{});$('dlg').querySelector(`[data-do=kvtasteg][data-id="${d}"]:not(:disabled)`)?.focus()}};
 /* ---------- To forsøk side om side ---------- */
 // #klippvis/to/<id>,<sekund>~<id>,<sekund>: begge begynner på sitt sekund og styres av de samme knappene. Det eldste står til venstre, og lyden er fra den du peker på.
 let kvT=null;const kvtPaa=()=>kvHer()==='to',kvtAdr=P=>'klippvis/to/'+P.map(([id,t])=>id+','+Math.round(t*10)/10).join('~'),kvtVis=P=>{location.hash=kvtAdr(P)};
@@ -323,7 +358,7 @@ const KVTDO={kvtspill:()=>kvtGaa(!kvT.gaar),kvtlyd:()=>{kvLyd=kvLyd.m||!kvLyd.v?
   kvtto:id=>{const P=id.split('~').map(p=>p.split(','));kvtVis(P.map(([i,t])=>[i,+t]))},kvtvalgte:()=>{const V=oqValgte();if(!kvtValgt(V))return;const P=V.map(kvtStart);oqValgt.clear();kvtVis(P)}};
 // Knappen fra forsøkene i Endgame og fra to kamper mot hverandre. Tom når en av dem ikke kan ses.
 const kvtKnapp=(a,b)=>{const P=[a,b].map(k=>k&&oqStedI(k.id,k.t));return OQL&&P.every(Boolean)&&P.every(([id])=>!oqFinn(id)?.u)?`<button class="bt" data-do="kvtto" data-id="${esc(P.map(p=>p[0]+','+Math.round(p[1]*10)/10).join('~'))}">${ic('play')}Watch side by side</button>`:''};
-const KVDO={...KVTDO,skyhent:()=>{const b=document.querySelector('#klvhent button');if(b)b.disabled=true;skyHent(oqX.id).finally(()=>{if(b?.isConnected)b.disabled=false})},skyavbryt:()=>skyAvbryt(oqX.id),klvtilbake:()=>clGaa(oqType,oqSpill,oqSok,oqMer),
+const KVDO={...KVTDO,...KVTADO,skyhent:()=>{const b=document.querySelector('#klvhent button');if(b)b.disabled=true;skyHent(oqX.id).finally(()=>{if(b?.isConnected)b.disabled=false})},skyavbryt:()=>skyAvbryt(oqX.id),klvtilbake:()=>clGaa(oqType,oqSpill,oqSok,oqMer),
   klvspill:()=>{const v=oqV();if(!v)return;if(v.paused){if(kvKutt&&(v.currentTime<kvKutt.a||v.currentTime>=kvKutt.b-.1))v.currentTime=kvKutt.a;v.play().catch(()=>{})}else v.pause()},
   // Har klippet flere kilder, åpner knappen valget av lyd. Er lyden av, slår den på, som før. M demper alltid.
   klvlyd:()=>{const v=oqV();if(v&&(v.muted||!v.volume)||!kvHarSpor(oqX))return kvStum();if(!kvSporLukk()){$('klvspor').hidden=false;$('klvly').setAttribute('aria-expanded','true')}},
