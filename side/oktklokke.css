@@ -83,7 +83,7 @@ section:has(>.oar){position:relative}#view .oar{grid-template-columns:58px repea
 /* Søket i menyen bak All games. Menyen er like høy hele tiden. */
 .gvl:has(.gvq){height:min(420px,60vh);align-content:start;padding-top:0}.gvq{position:sticky;top:0;z-index:1;margin:0 -6px;background:var(--card)}.gvl.sokt>:not(.gvq,.gvtom,[data-do=gta]){display:none}.gvtom{margin:0;padding:10px}.gvl button[hidden]{display:none}
 /* All: dagen har plass til året, så den aldri havner under ikonet, og bordet er aldri bredere enn siden. */
-@media(max-width:1250px){.oat thead th:nth-child(1){width:130px}.oat thead th:nth-child(2){width:auto}.oat thead th:nth-child(3),.oat thead th:nth-child(4){width:54px}.oat thead th:nth-child(6){width:56px}}
+@media(max-width:1250px){.oat thead th:nth-child(1){width:158px}.oat thead th:nth-child(2){width:auto}.oat thead th:nth-child(3),.oat thead th:nth-child(4){width:54px}.oat thead th:nth-child(6){width:56px}}
 @media(max-width:1300px){.bpi .oadu{display:none}}
 /* Tiden står midt i raden også ved siden av et merke. */
 .okx>span:last-of-type{display:flex;align-items:center}

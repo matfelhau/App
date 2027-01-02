@@ -7,8 +7,8 @@
 .opnb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .okx.opnv,.oat tr.opnv td{background:color-mix(in srgb,var(--bl) 9%,var(--card))}.oat tr.opnv td:first-child{border-radius:var(--d-hjorne) 0 0 var(--d-hjorne)}
 /* Med panelet åpent er det ikke plass til søylene og merkelappene i tabellen. De står i panelet eller på siden for økta. */
-.bpi .oat table{min-width:0}.bpi .oat :is(td:nth-child(6),td:nth-child(7),th:nth-child(6)){display:none}.bpi .oat thead th:nth-child(1){width:24%}.bpi .oat thead th:nth-child(2){width:auto}.bpi .oat thead th:nth-child(3),.bpi .oat thead th:nth-child(4){width:13%}.bpi .oat thead th:nth-child(5){width:19%}
-@media(max-width:1180px){.bpi .oat :is(td,th):nth-child(4){display:none}.bpi .oat thead th:nth-child(1){width:30%}.bpi .oat thead th:nth-child(5){width:24%}}
+.bpi .oat table{min-width:0}.bpi .oat :is(td:nth-child(6),td:nth-child(7),th:nth-child(6)){display:none}.bpi .oat thead th:nth-child(1){width:158px}.bpi .oat thead th:nth-child(2){width:auto}.bpi .oat thead th:nth-child(3),.bpi .oat thead th:nth-child(4){width:13%}.bpi .oat thead th:nth-child(5){width:19%}
+@media(max-width:1180px){.bpi .oat :is(td,th):nth-child(4){display:none}.bpi .oat:not(:has(.osmb :checked)) .osmb{display:none}.bpi .oat thead th:nth-child(1){width:104px}.bpi .oat:has(.osmb :checked) thead th:nth-child(1){width:128px}.bpi .oat thead th:nth-child(5){width:24%}}
 /* Raden under musa har samme bakgrunn som i Library, uten strek. */
 .oat tbody tr[data-okt]:hover td:first-child{box-shadow:none}
 /* Slutten rettes der tiden står i panelet. */
