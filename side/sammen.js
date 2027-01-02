@@ -2,7 +2,9 @@
 // store.samme={navnet som måles: spillet det hører til}. Timer som måles senere, havner på det samme spillet.
 const sammeSom=n=>has(store.samme||{},n)?store.samme[n]:n;
 // Flytter alt som er målt på ett navn, over til et annet. Brukes også når appen lærer det riktige navnet på et spill.
-function flyttSpill(s,g,n){bibGlemTid();
+function flyttSpill(s,g,n){
+  if(g===n)return;bibGlemTid();// Spill som alt er slått sammen med g, hører nå til n. Ellers gikk nye timer til et navn som ikke finnes.
+  if(s.samme)for(const k in s.samme)if(s.samme[k]===g){if(k===n)delete s.samme[k];else s.samme[k]=n}
   for(const k in s.days){const a=s.days[k]?.a;if(a&&has(a,g)){a[n]=(has(a,n)?a[n]:0)+a[g];delete a[g]}const t=s.days[k]?.t;if(t&&has(t,g)){const u=t[n]||={};for(const h in t[g])u[h]=(u[h]||0)+t[g][h];delete t[g]}const q=s.days[k]?.mp;if(q&&has(q,g)){q[n]=(has(q,n)?q[n]:0)+q[g];delete q[g]}}
   bossFlytt(s,g,n);krigFlytt(s,g,n);loggFlytt(s,g,n);pzFlytt(s,g,n);gqFlytt(s,g,n);drnNavn(s,g,n);sgFlytt(s,g,n);for(const x of s.sess)if(x?.n===g)x.n=n;nyttSpillnavn(s,g,n);endrNavnBytt(s,g,n);for(const x of s.egettall||[])if(x?.hva==='a:'+g)x.hva='a:'+n;tpBytt(s,g,n);oqBytt(s,g,n);if(Array.isArray(s.linjetall))s.linjetall=s.linjetall.map(x=>String(x).startsWith(`t|a:${g}|`)?x.replace(`t|a:${g}|`,()=>`t|a:${n}|`):x);if(has(s.apps,g)){const a=s.apps[g],b=s.apps[n]||=a;if(b!==a&&a&&b){if(b.sf===undefined&&a.sf!==undefined)b.sf=a.sf;if(Array.isArray(a.bid))b.bid=[...new Set([...(Array.isArray(b.bid)?b.bid:[]),...a.bid])]}delete s.apps[g]}if(s.mestbort&&has(s.mestbort,g)){s.mestbort={...s.mestbort,[n]:s.mestbort[g]};delete s.mestbort[g]}
 }
