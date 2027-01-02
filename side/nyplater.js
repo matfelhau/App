@@ -1,7 +1,7 @@
 /* Music, Overview: nye plater fra artistene du hører mest på. Valgt av Mathias 2.1.2027. Settes inn etter autoliste.js av build.py. */
 // NYPL={t: når det ble spurt, L:[[nummeret på artisten, navnet, Album|Single|EP, dagen]]}, null før det er lest. Hovedprogrammet lagrer svaret på PC-en, så raden er der med en gang neste gang. Det spørres én gang i døgnet, aldri mens et spill er foran.
 const NYPDAGER=30,NYPMEST=50;let NYPL=null,nypLest=false,nypGang=false,nypVent=0,nypPause=0,nypLaster='';
-const nypSett=s=>{const x=s?JSON.parse(s):null;if(!x||!Array.isArray(x.L)||!Number.isFinite(x.t))return;NYPL={t:x.t,L:x.L.filter(q=>Array.isArray(q)&&q.length===4&&q.every(v=>typeof v==='string'&&v)&&feltDato(q[3]))};if(page==='musikk'&&muFane==='muover'&&!muAdr().a)soft()};
+const nypSett=s=>{const x=s?JSON.parse(s):null;if(!x||!Array.isArray(x.L)||!Number.isFinite(x.t))return;NYPL={t:x.t,L:x.L.filter(q=>Array.isArray(q)&&q.length===4&&q.every(v=>typeof v==='string'&&v)&&feltDato(q[3]))};if(page==='musikk'&&muFane==='muover'&&!muDyp())soft()};
 const nypArtister=()=>new Map(msSum(msAlle()).A.toSorted((a,b)=>b.m-a.m).slice(0,NYPMEST).map(x=>[artId(x.k),x.n]).filter(x=>x[0]));
 async function nypHent(){
   if(nypGang||!own||demo||!loaded||!lyPaa()||!store.lytt?.length)return;if(!nypLest){nypLest=true;nypGang=true;try{nypSett(await desk.fs.readFile('nyplater:{"lager":true}','utf8'))}catch{}finally{nypGang=false}}

@@ -17,7 +17,7 @@ function mpopInn(p,n){
     return topp+(L.length?`<div class="mpg">${L.map(x=>`<a href="${sideAdr(sideFor(x))}">${spillPynt(x)}<span class="el">${esc(visX(x))}</span></a>`).join('')}</div>`:'')+`<div class="mpl">${[['bib','layout-grid'],['ko','list'],['tid','chart-line']].map(([k,i])=>rad(k,FANENAVN[k],i,'undertil')).join('')}</div>`}
   if(p==='challenges')return topp+`<div class="mpl">${utfRekke().map(k=>rad(k,UTFNAVN[k],UFIKON[k],'slgaa')).join('')}</div>`;
   if(p==='oversikt')return topp+`<div class="mpl">${rad('next','Next','circle-check','slgaa')}${rad('uka','Your week','calendar','slgaa')}${rad('utenom','What stands out','sparkles','slgaa')}</div>`;
-  if(p==='samlekort')return topp+`<div class="mpl">${rad('progkort','Programs','monitor','slgaa')}${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('veien','Road','route','slgaa')}${rad('albumet','Album','book-open','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;
+  if(p==='samlekort')return topp+`<div class="mpl">${rad('progkort','Programs','monitor','slgaa')}${rad('artkort','Artists','mic-vocal','slgaa')}${rad('jakten','Frames','layers','slgaa')}${rad('milepaeler','Milestones','flag','slgaa')}${rad('veien','Road','route','slgaa')}${rad('albumet','Album','book-open','slgaa')}${rad('snart','Coming up','calendar-days','slgaa')}</div>`;
   if(p==='snarveier'){const F=festede().slice(0,8);return topp+(F.length?`<div class="hjpn">${F.map(l=>`<button data-do="open" data-id="${l.id}" title="${esc(snNavn(l))}" aria-label="${esc(snNavn(l))}">${lenkeIko(l)}</button>`).join('')}</div>`:'')}
   return topp;
 }
