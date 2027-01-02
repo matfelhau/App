@@ -41,8 +41,9 @@ function dagplott(f,k){
   if(spill)for(const x of S)for(let t=Math.max(a,x.s),e=Math.min(x.e,+dayAt(k-1));t<e;){const d=new Date(t),n=Math.min(e,+d+36e5-(d.getMinutes()*60+d.getSeconds())*1e3-d.getMilliseconds());T[d.getHours()]+=aktiv(x,t,n)/Math.max(1,aktiv(x,x.s,x.e))*x.m;t=n}
   if(add(T)<1)return empty(spill?'No games that day.':'The PC wasn’t used that day.');
   // I dag slutter kurven nå. Timene som ikke har vært, er tomme, og timen som går, vises i samme takt som de andre (dagNaa).
-  const nå=k?24:new Date().getHours(),f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,Math.min(nå,T.findLastIndex(x=>x>0)+1))),B=Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i]),no:f0+i>nå,nt:'Not yet'}));
-  if(!k&&til>=nå)dagNaa(B,f0,nå);return plot(B,'');
+  // Er klokken stilt tilbake, kan noe være målt senere i dag enn klokken er nå. Det er målt, så kurven går til dit.
+  const kl=new Date().getHours(),nå=k?24:Math.max(kl,T.findLastIndex(x=>x>0)),f0=Math.max(0,T.findIndex(x=>x>0)-1),til=Math.min(23,Math.max(f0+5,Math.min(nå,T.findLastIndex(x=>x>0)+1))),B=Array.from({length:til-f0+1},(_,i)=>({l:p2(f0+i),full:`${p2(f0+i)}:00–${p2((f0+i+1)%24)}:00`,m:Math.min(60,T[f0+i]),no:f0+i>nå,nt:'Not yet'}));
+  if(!k&&til>=nå&&nå===kl)dagNaa(B,f0,nå);return plot(B,'');
 }
 /* ---------- Hvor måneden ender ---------- */
 // Det som er spilt, pluss snittet av de hele dagene i måneden ganger dagene som er igjen. Den siste dagen er det det samme som er målt.
