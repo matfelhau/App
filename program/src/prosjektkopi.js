@@ -45,7 +45,7 @@ module.exports=d=>{
     const ix=path.join(L,'maya.index');await P.rm(ix,{force:true});await git(L,['update-index','-z','--index-info'],{mer:{GIT_INDEX_FILE:ix},inn:[...S].map(([f,h])=>`${F.get(f)[2]} ${h}\t${f}\0`).join('')});
     const tre=(await git(L,['write-tree'],{mer:{GIT_INDEX_FILE:ix}})).toString().trim(),har=(await git(L,['ls-tree','-r','-z','--name-only',tre])).toString().split('\0').length-1;if(har!==S.size)throw Error('ufullstendig');
     const R=await refs(L);let id=Date.now();if(R[0]&&id<=+R[0])id=+R[0]+1;const c=(await git(L,['commit-tree',tre],{inn:JSON.stringify({slag,n:S.size,U,T})})).toString().trim();await git(L,['update-ref','refs/maya/kopi/'+id,c]);
-    const o=path.join(L,'maya.json');await P.writeFile(o+'.ny',JSON.stringify({t:t0,mappe:m,F:Object.fromEntries([...S].map(([f,h])=>[f,[F.get(f)[0],F.get(f)[1],h,F.get(f)[3]]]))}),{mode:0o600});await P.rename(o+'.ny',o);
+    const o=path.join(L,'maya.json');await P.writeFile(o+'.ny',JSON.stringify({t:t0,mappe:m,F:Object.fromEntries([...S].map(([f,h])=>[f,[F.get(f)[0],F.get(f)[1],h,F.get(f)[3]]]))}),{mode:0o600,flush:true});await P.rename(o+'.ny',o);
     for(const r of R.slice(HOLD-1))if(!vernet(r))await git(L,['update-ref','-d','refs/maya/kopi/'+r]);return{id:String(id),n:S.size,U}};
   // Gjør kopiene mindre. Kjøres i ro, aldri mens et spill er åpent.
   const pakk=m=>iKoe(m,async()=>{const L=lager(m);if(d.spiller?.()||!fs.existsSync(L))return;const n=/^count: (\d+)/m.exec((await git(L,['count-objects','-v'])).toString())?.[1]|0;if(n>2e3)await git(L,['-c','pack.threads=2','-c','pack.windowMemory=100m','gc','-q','--prune=1.day.ago'],{tid:18e5})});
