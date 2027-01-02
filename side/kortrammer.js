@@ -10,12 +10,19 @@ function aaretsRammer(y){
   return L.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.r[1]-a.r[1]);
 }
 const kfDagKnapp=(n,k)=>rammeOkt(n,k)?`data-do="rammedag" data-id="${esc(JSON.stringify([n,k]))}"`:'';
+// Den neste rammen til hvert spill i år, der den trolig kommer hvis du spiller som nå: {n, r, k: dagen}. Den som kommer først, står først. Spill uten en fart, eller som ikke rekker det i år, er ikke med.
+const kfVenter=()=>{const SK=skjulteNavn();return kortSynlig(aarets()).filter(x=>!SK.has(likt(x.n))).flatMap(x=>{const q=nesteRamme(x);return q?.dato&&!q.ny&&q.dato.startsWith(iAar())?[{n:x.n,r:q.r,k:q.dato}]:[]}).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0)};
+// Stiplet og med «Around», for dagen er et anslag. Datoen står til høyre, og til venstre når det ikke er plass.
+function kfStiplet(f,y,L){
+  const p=kfDag(f.k,y),t=`${esc(vis(f.n))} in ${f.r[0].toLowerCase()}`,d='Around '+fmt(from(f.k),SH),tett=L.some(q=>q.n===f.n&&p-kfDag(q.k,y)<22);
+  return`<span class="kfve${p>86?' v':p>60?' h':''}${tett?' tett':''}" style="left:${p.toFixed(2)}%;--q:${f.r[2]}" tabindex="0" role="img" aria-label="${t}, around ${jDag(f.k)}" data-tip="${t}\n${d}"><i></i><span class="m">${d}</span></span>`;
+}
 function kfAaret(){
-  const Y=serieAar().filter(y=>/^\d{4}$/.test(y)),nå=iAar();if(!Y.includes(nå))Y.unshift(nå);const y=Y.includes(kfAar)?kfAar:nå,L=aaretsRammer(y),N=[...new Set(serieKort(y).map(x=>x.n))].filter(n=>L.some(f=>f.n===n)),best=RANG.find(r=>L.some(f=>f.r===r)),b=best&&L.filter(f=>f.r===best).length,id=f=>f.n+'|'+f.r[0];
+  const Y=serieAar().filter(y=>/^\d{4}$/.test(y)),nå=iAar();if(!Y.includes(nå))Y.unshift(nå);const y=Y.includes(kfAar)?kfAar:nå,L=aaretsRammer(y),N=[...new Set(serieKort(y).map(x=>x.n))].filter(n=>L.some(f=>f.n===n)),V=y===nå?kfVenter():[],alle=[...N,...V.map(f=>f.n).filter(n=>!N.includes(n))],best=RANG.find(r=>L.some(f=>f.r===r)),b=best&&L.filter(f=>f.r===best).length,id=f=>f.n+'|'+f.r[0];
   const valg=Y.length>1?`<div class="ss" role="group" aria-label="Year">${Y.slice(0,4).map(v=>`<button data-do="kfaar" data-id="${v}" aria-pressed="${v===y}">${v}</button>`).join('')}</div>`:'';
-  if(!L.length)return`<section>${hdr('Frames in '+y,'',valg)}${tomSide('layers',`No frames in ${y} yet`,'Play a game for 10 hours, and its first frame shows up here.')}</section>`;
-  return`<section>${hdr('Frames in '+y,`${L.length}${y===nå?' so far':''}, ${b} in ${best[0].toLowerCase()}`,valg)}<div class="kfl1">${N.map(n=>`<div>${ico(n)}<div class="kfs">${L.filter(f=>f.n===n).reverse().map(f=>`<button data-do="kfmerk" data-id="${esc(id(f))}" aria-pressed="${kfMerk===id(f)}" style="left:${kfDag(f.k,y).toFixed(2)}%" aria-label="${esc(vis(n))} in ${f.r[0].toLowerCase()}, ${jDag(f.k)}" data-tip="${esc(vis(n))} in ${f.r[0].toLowerCase()}\n${jDag(f.k)}">${kfIkon(f.r)}</button>`).join('')}</div></div>`).join('')}<div><span></span>${kfAkse(y)}</div></div></section>
-  <section>${hdr('Newest first','')}<div class="kfr">${L.map(f=>{const d=kfDagKnapp(f.n,f.k),t=`${kfIkon(f.r)}<b class="el">${esc(vis(f.n))} in ${f.r[0].toLowerCase()}</b><span class="m">${jDag(f.k)}</span>`,a=`id="kf-${esc(id(f).replace(/\s/g,'_'))}" ${kfMerk===id(f)?'aria-current="true"':''}`;return d?`<button ${a} ${d} title="See the day in Sessions">${t}</button>`:`<div ${a}>${t}</div>`}).join('')}</div></section>`;
+  if(!alle.length)return`<section>${hdr('Frames in '+y,'',valg)}${tomSide('layers',`No frames in ${y} yet`,'Play a game for 10 hours, and its first frame shows up here.')}</section>`;
+  return`<section>${hdr('Frames in '+y,L.length?`${L.length}${y===nå?' so far':''}, ${b} in ${best[0].toLowerCase()}`:'',valg)}<div class="kfl1">${alle.map(n=>`<div>${ico(n)}<div class="kfs">${L.filter(f=>f.n===n).reverse().map(f=>`<button data-do="kfmerk" data-id="${esc(id(f))}" aria-pressed="${kfMerk===id(f)}" style="left:${kfDag(f.k,y).toFixed(2)}%" aria-label="${esc(vis(n))} in ${f.r[0].toLowerCase()}, ${jDag(f.k)}" data-tip="${esc(vis(n))} in ${f.r[0].toLowerCase()}\n${jDag(f.k)}">${kfIkon(f.r)}</button>`).join('')}${V.filter(f=>f.n===n).map(f=>kfStiplet(f,y,L)).join('')}</div></div>`).join('')}<div><span></span>${kfAkse(y)}</div></div></section>${L.length?`
+  <section>${hdr('Newest first','')}<div class="kfr">${L.map(f=>{const d=kfDagKnapp(f.n,f.k),t=`${kfIkon(f.r)}<b class="el">${esc(vis(f.n))} in ${f.r[0].toLowerCase()}</b><span class="m">${jDag(f.k)}</span>`,a=`id="kf-${esc(id(f).replace(/\s/g,'_'))}" ${kfMerk===id(f)?'aria-current="true"':''}`;return d?`<button ${a} ${d} title="See the day in Sessions">${t}</button>`:`<div ${a}>${t}</div>`}).join('')}</div></section>`:''}`;
 }
 /* Kappløpet: hvem som nådde rammen først i år, og hvor langt de andre har igjen. */
 function kfLop(){
@@ -27,7 +34,7 @@ function kfLop(){
 }
 function rammeside(){
   const velg=`<div class="ss" role="group" aria-label="Show">${[['hunt','Hunt'],['aar','This year'],['race','Race']].map(([k,n])=>`<button data-do="kfvis" data-id="${k}" aria-pressed="${kfVis===k}">${n}</button>`).join('')}</div>`;
-  return['Cards',{hunt:'Press a card to follow it to the next frame.',aar:'Every frame your cards have earned.',race:'The same frame, all your games.'}[kfVis],velg+kortVelger('jakten'),kfVis==='hunt'?jaktside():kfVis==='aar'?kfAaret():kfLop()];
+  return['Cards','',velg+kortVelger('jakten'),kfVis==='hunt'?jaktside():kfVis==='aar'?kfAaret():kfLop()];
 }
 const tilRamme=(v,r='')=>{kfVis=v;kfRamme=r;kfMerk='';if(page==='jakten')draw();else location.hash='jakten'};
 // Høyreklikk på en ramme på streken.

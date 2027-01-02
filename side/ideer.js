@@ -60,7 +60,8 @@ function ideHent(){
 
 setInterval(()=>{ideMapSe();ideHent()},8e3);roNaar(ideMapSe,ideHent);
 /* ---------- Økten som lager idéer ---------- */
-const ideJobbNokkel=x=>x.id+'|'+x.nr,ideJobbSpor=()=>[...IDEJOBB.values()].some(j=>!j.slutt);
+// acHent i aichat.js spør ideJobbSpor om spørsmålene fra chattene skal leses. Kortene på Projects viser dem også.
+const ideJobbNokkel=x=>x.id+'|'+x.nr,ideJobbSpor=()=>[...IDEJOBB.values()].some(j=>!j.slutt)||aprKortVises();
 // vent = økten spør deg om noe, jobb = den jobber, ferdig = den har svart eller stoppet.
 function ideJobbKol(j){if(acSpor(j.id).length)return'vent';if(acG.has(j.id))return'jobb';const r=AINAA?.L.find(r=>r.id===j.id);if(!r)return Date.now()-j.t<18e4?'jobb':'ferdig';const k=aiKol0(r);return k==='vent'||k==='jobb'?k:Date.now()-j.t<15e3?'jobb':'ferdig'}
 function ideJobbSe(){for(const j of IDEJOBB.values()){const k=ideJobbKol(j);if(k!=='ferdig')j.slutt=0,j.tom=false;else if(!j.slutt)j.slutt=Date.now()}}

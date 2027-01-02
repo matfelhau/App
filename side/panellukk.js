@@ -20,6 +20,9 @@ const plKlipp=()=>{plHylle.style.clipPath=`inset(-99px ${Math.max(0,document.doc
 function plGli(e,fra,til,ms,slutt){plKlipp();const a=glSpill(e,[{transform:`translateX(${fra}px)`},{transform:til?`translateX(${til}px)`:'none'}],{duration:ms,easing:SIPGLID,fill:til?'forwards':'none'});a.finished.then(()=>{slutt?.();plFerdig()},()=>{})}
 // Hvor mye av et panel som synes nå.
 const plSyn=e=>Math.max(0,e.offsetWidth-sipX(e)),plMork=(b,til,ms)=>{const fra=+getComputedStyle(b).opacity;for(const a of b.getAnimations())a.cancel();return glSpill(b,[{opacity:til&&!b.plHer?0:fra},{opacity:til}],{duration:ms,easing:SIPGLID,fill:til?'none':'forwards'})};
+// Det mørke ligger nøyaktig over siden, også når vinduet endrer bredde eller menyen bytter form mens et panel er åpent.
+function plMorkPlass(){const b=$('plb');if(!b)return;const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top);Object.assign(b.style,{top:t+'px',left:m.left+'px',width:m.width+'px',height:Math.min(innerHeight,m.bottom)-t+'px'})}
+new ResizeObserver(plMorkPlass).observe(document.getElementById('main'));
 function plBytt(){
   const e=plApent(),foer=plNaa;if(e===foer)return;plNaa=e;const stille=plStille();let b=$('plb'),ut=plHylle.querySelector(':scope>.plut:not(.ayz)'),syn=plRest;plRest=0;
   // Det som nettopp ble fjernet, settes inn igjen et øyeblikk. Da står det der det var, også midt i en bevegelse.
@@ -29,7 +32,7 @@ function plBytt(){
     if(stille||!ut){ut?.remove();b?.remove();return}
     plGli(ut,ut.offsetWidth-syn,ut.offsetWidth+1,SIPUT,()=>ut.remove());if(b){b.style.pointerEvents='none';plMork(b,0,SIPUT).finished.then(()=>b.remove(),()=>{})}return}
   ut?.remove();if(!b){b=document.createElement('div');b.id='plb';document.body.append(b)}b.style.pointerEvents='';
-  const m=$('main').getBoundingClientRect(),t=Math.max(0,m.top);Object.assign(b.style,{top:t+'px',left:m.left+'px',width:m.width+'px',height:Math.min(innerHeight,m.bottom)-t+'px'});
+  plMorkPlass();
   // Flyttingen beholder fokus, rulleplass og teksten i feltet. Kan nettleseren det ikke, blir panelet der det er, og glir uten å klippes.
   if(!stille&&e.parentNode!==plHylle&&plHylle.moveBefore)plHylle.moveBefore(e,null);
   const x=e.offsetWidth-syn;if(!stille&&x>1)plGli(e,x,0,SIPINN);if(!stille&&(!b.plHer||+getComputedStyle(b).opacity<1))plMork(b,1,SIPINN);else for(const a of b.getAnimations())a.cancel();b.plHer=true;

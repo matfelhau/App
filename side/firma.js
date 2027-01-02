@@ -27,9 +27,10 @@ function fiInnt(K,b,uke){
 }
 const fiVanlig=b=>fiKost(b.l)*GM.FI.UKE,fiLonn=a=>a.m*GM.FI.LONN;
 // Kalles når utbyttet kommer, for uken før mon. Lønnen blir aldri mer enn du har.
-function fiUke(mon,nå){
+// Med pause er det bare bedriftene, for uken før en pause (utbPause).
+function fiUke(mon,nå,pause){
   if(!store.firma)return[];const K=kurser(),uke=pluss(mon,-7),R=[];
-  for(const b of fiL('b')){if(has(b.i||{},mon))continue;const c=myRund(fiInnt(K,b,uke));if(c>=.01){(b.i||={})[mon]=[nå,c];R.push({b,c})}}
+  for(const b of fiL('b')){if(has(b.i||{},mon))continue;const c=myRund(fiInnt(K,b,uke));if(c>=.01){(b.i||={})[mon]=[nå,c];R.push({b,c})}}if(pause)return R;
   for(const a of fiFolk()){if(has(a.l||{},mon))continue;let n=0;for(let j=0;j<7;j++)if(pluss(uke,j)>key(a.t))n++;const c=Math.min(myRund(fiLonn(a)*n/7),myNed(Math.max(0,ubrukt())));if(c>=.01){(a.l||={})[mon]=[nå,c];R.push({a,c:-c})}}
   return R;
 }
@@ -41,15 +42,20 @@ function fiSiden(sist){
 }
 /* ---------- De som handler for deg ---------- */
 // De følger de samme reglene som på Leaderboard, fra de begynte og med det de fikk. Handlene lagres ikke, de regnes ut av prisene.
+// Dagene som er ferdige, beholdes så lenge de andre spillernes dager gjør det (rot i lmHusk), så etter midnatt regnes bare den nye.
 let fiMinne={};
 function fiJobb(K,a){
-  const M=K.fi||=new Map;if(M.has(a))return M.get(a);
+  const M=K.fi||=new Map;if(M.has(a))return M.get(a);const G=fiGang(K,a);for(;;){const r=G.next();if(r.done){M.set(a,r.value);return r.value}}
+}
+// Stopper ved hver yield, så det kan gjøres i små biter når MAYA starter (lmVarm i markedet.js). Er noe endret imens, gjelder ikke K lenger.
+function* fiGang(K,a){
   const nr=LDRS.findIndex(B=>B.id===a.id),d0=Math.min(Math.max(0,dgSiden(key(a.t))),Math.max(0,age())),d1=a.ut?dgSiden(key(a.ut[0])):0,id=[a.id,a.t,a.m,a.ut?.[0]].join('|'),merke=(lmHusk?.merke||'')+key(Date.now()),Sp=[...K.keys()].filter(g=>catOf(g)==='Spill'&&ntSpilt(K)(g)),øk=new Map;
   const økt=g=>{if(!øk.size){øk.set('',[]);for(const x of store.sess){let L=øk.get(x.n);if(!L)øk.set(x.n,L=[]);L.push(x)}}return øk.get(g)||[]},spilt=(g,d,m)=>{const L=K.min.get(g);if(!L)return 0;let s=0;for(let j=1;j<=m;j++)s+=L[L.length-1-d-j]||0;return s};
   const dag=(S,d)=>{knTom(K,[S],d);const k=key(dayAt(d));if(nyKurs(k)&&(!bkAv(k)||rtPaa(k))&&lmHusk){const x=+from(k),l=+from(pluss(k,1))-x,R=lmRuter(k).filter(([f,i])=>i===nr&&x+f*l>a.t&&(!a.ut||x+f*l<a.ut[0])).map(([f,,ny])=>[f,0,ny]);lmHandle(K,Sp,[S],d,R,økt,spilt,null,true)}S.V.push(S.c+add([...S.E].map(([g,n])=>n*(d?K.get(g)?.at(-1-d)??BK.NY:naa(K,g)))))};
-  if(fiMinne.merke!==merke)fiMinne={merke,S:{}};let f=fiMinne.S[id];
-  if(!f){f={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t),fi:a.id};for(let d=d0;d>Math.max(0,d1-1)&&d>=d1;d--)dag(f,d);fiMinne.S[id]=f}
-  const S={c:f.c,E:new Map(f.E),kost:{...f.kost},N:[...f.N],V:[...f.V],ut:f.ut,fi:a.id};if(!d1)dag(S,0);if(a.ut)S.V[S.V.length-1]=a.ut[1];M.set(a,S);return S;
+  if(fiMinne.merke!==merke)fiMinne={merke,rot:lmHusk?.rot,S:lmHusk&&fiMinne.rot===lmHusk.rot?fiMinne.S:{}};else fiMinne.rot=lmHusk?.rot;const H=fiMinne;let f=H.S[id];
+  if(!f)f=H.S[id]={c:a.m,E:new Map,kost:{},N:[],V:[],ut:mandag(a.t),fi:a.id,til:pluss(key(dayAt(d0)),-1)};
+  for(let d=dgSiden(f.til)-1;d>Math.max(0,d1-1)&&d>=d1;d--){dag(f,d);f.til=key(dayAt(d));yield;if(fiMinne!==H)return}
+  const S={c:f.c,E:new Map(f.E),kost:{...f.kost},N:[...f.N],V:[...f.V],ut:f.ut,fi:a.id};if(!d1)dag(S,0);if(a.ut)S.V[S.V.length-1]=a.ut[1];return S;
 }
 const fiHvem=id=>LDRS.find(B=>B.id===id),fiNaa=(K,a)=>fiJobb(K,a).V.at(-1);
 // Siden månedsskiftet, eller siden hun begynte.
@@ -83,7 +89,18 @@ const fiKnapp=(gjor,id,t,pris,av)=>`<button class="bt" data-do="${gjor}" data-id
 function fiSide(K){
   const B=fiLev().sort((a,b)=>a.p-b.p),h=fiHk(),F=fiFolk(),lonn=add(F.map(fiLonn)),rad=(i,t,m,s,k)=>`<div class="fzr">${i}<div>${t}<small>${m}</small></div><strong>${s}</strong>${k||'<span class="m">Top level</span>'}</div>`,mer=[...(GM.FI.FOLK[h]>GM.FI.FOLK[h-1]?['1 more person']:[]),`${GM.FI.TOMT[h]-GM.FI.TOMT[h-1]} more ${GM.FI.TOMT[h]-GM.FI.TOMT[h-1]===1?'plot':'plots'}`].join(' and ');
   return`${fiBy()}<div class="r fzg"><section>${hdr('Businesses','',`<span class="m">${mtFl(Math.floor(ubrukt()+1e-6))} to spend</span>`)}${B.map(b=>{const n=b.l.length;return rad(mkIko(b.g),`<button class="el" data-do="fiaapne" data-id="${b.id}">${esc(fiNavn(b))}</button>`,fiAapen(b)?`Level ${n}`:'Opens tomorrow',`+${fiKort(fiVanlig(b))}`,n<GM.FI.MAKS?fiKnapp('fiopp',b.id,'Upgrade',fiPris(n+1),!fiAapen(b)):'')}).join('')}${rad(`<span class="fzq">${ic('layers')}</span>`,'<b>Headquarters</b>',h<GM.FI.HK.length?`Level ${h}. The next gives ${mer}`:`Level ${h}`,'',h<GM.FI.HK.length?fiKnapp('fihk','','Upgrade',GM.FI.HK[h]):'')}</section>
-  <section>${hdr('Your team','',lonn?`<span class="m">${utbTall(lonn)} coins a week in pay</span>`:'')}<div class="fzf">${F.map(a=>{const o=fiHvem(a.id),d=fiMnd(K,a);return`<button class="fzk" data-do="fihun" data-id="${a.id}">${fiBilde(o)}<span><b>${o.n}</b><small>${o.s}</small><i><s>Manages</s><u>${mtal(fiNaa(K,a))}</u></i><i><s>This month</s><u class="${fkl(d)}">${Math.abs(d)<.5?'0':fmynt(d)}</u></i></span></button>`}).join('')}${F.length<GM.FI.FOLK[h-1]?`<button class="fzk fzn" data-do="fifolk">${ic('plus')}<b>Hire</b></button>`:''}</div></section></div>`;
+  <section>${hdr('Your team','',lonn?`<span class="m">${utbTall(lonn)} coins a week in pay</span>`:'')}<div class="fzf">${F.map(a=>{const o=fiHvem(a.id),d=fiMnd(K,a);return`<button class="fzk" data-do="fihun" data-id="${a.id}">${fiBilde(o)}<span><b>${o.n}</b><small>${o.s}</small><i><s>Manages</s><u>${mtal(fiNaa(K,a))}</u></i><i><s>This month</s><u class="${fkl(d)}">${Math.abs(d)<.5?'0':fmynt(d)}</u></i></span></button>`}).join('')}${F.length<GM.FI.FOLK[h-1]?`<button class="fzk fzn" data-do="fifolk">${ic('plus')}<b>Hire</b></button>`:''}</div></section></div>${fiUker()}`;
+}
+/* ---------- Ukene ---------- */
+// Det bedriftene har gitt hver mandag, det siste året. De som er solgt, er med for ukene de hadde. To bedrifter får aldri samme farge før fargene er brukt opp.
+function fiUker(){
+  const br=$('main').clientWidth||900,N=fiL('b').flatMap(b=>Object.keys(b.i||{}));if(!N.length)return'';
+  const fra=N.reduce((a,k)=>k<a?k:a),til=N.reduce((a,k)=>k>a?k:a);
+  const først=pluss(til,-7*(br<620?25:51)),U=[];for(let k=fra>først?fra:først;k<=til;k=pluss(k,7))U.push(k);
+  const B=fiL('b').filter(b=>U.some(k=>b.i?.[k])).sort((a,b)=>a.l[0][0]-b.l[0][0]),F=[...FIFARGE.map(f=>f[1]),'#8b6f5a','#7d8594','#7fae4a'],tatt=new Set,M=new Map;
+  for(const b of[...B.filter(b=>!b.s),...B.filter(b=>b.s)]){const f=[fiHex(b.f),...F].find(f=>!tatt.has(f))||fiHex(b.f);tatt.add(f);M.set(b,`color-mix(in srgb,${f} 88%,#000)`)}
+  const sum=U.map(k=>add(B.map(b=>b.i?.[k]?.[1]||0))),topp=Math.max(1,...sum),st=[.5,1,2,5,10,20,25,50,100,200,250,500].find(s=>topp/s<=3.6)||myTrinn(topp/3.6),w=(br-110)/U.length,ev=Math.ceil(54/w),tall=w>=34;
+  return`<section class="fzuk"><div class="t"><div><h2>Week by week</h2></div><div class="gsol">${B.map(b=>`<span><i style="background:${M.get(b)}"></i>${esc(fiNavn(b))}</span>`).join('')}</div></div>${gmSoyler(U.map((k,i)=>({l:(U.length-1-i)%ev?'':fmt(from(k),SH),b:tall&&sum[i]?sum[i]<1?ett(sum[i]):mtal(sum[i]):'',tip:sum[i]?`Paid ${fmt(from(k),dMnd)}${tall?'':`\t${loTall(sum[i])}`}${B.filter(b=>b.i?.[k]).map(b=>`\n${fiNavn(b)}\t${loTall(b.i[k][1])}`).join('')}`:'',D:B.map(b=>[b.i?.[k]?.[1]||0,M.get(b)])})),Math.ceil(topp/st)*st,st)}</section>`;
 }
 const fiBilde=o=>`<span class="fzb1"><i class="ldrp ldrp-${o.id}"></i></span>`;
 /* ---------- Vinduene ---------- */

@@ -17,7 +17,7 @@ function linje(){
 // Går det ikke, må vinduet fram, ellers står beskjeden der ingen ser den. Går spillet alt, blir MAYA der den er.
 const fraLinje=id=>{const x=synlige().find(x=>x.id===id);if(x?.v&&x.s==='ok'){if(!startSpill(x,x.v,()=>desk.window.show())&&!kjorer(x))desk.window.show()}else{desk.window.show();say(x?.v&&bibKlar?ikkeSi(x):bibKlar?'That game isn’t in your library any more.':spillVenter())}};
 let startLest=false;const hentStart=async()=>{if(!own||startLest)return;startLest=true;const id=await desk.fs.readFile('startspill:','utf8').catch(()=>'');if(id)fraLinje(id)};
-globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes()}else if(n==='sky')skyStatus(v);else if(n==='utsnitt')lsUt(v);else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='oppvent')sayFast('MAYA updates when your AI chats are done.','Update now anyway',()=>desk.fs.writeFile('oppdater:','trass').catch(()=>say('Couldn’t update. Try again.')));else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
+globalThis.MAYAKALL=(n,v)=>{if(!own||!loaded)return;if(n==='spill')fraLinje(v);else if(n==='pause')settPause(!pauset);else if(n==='varsel')varselSvar(v);else if(n==='opptak')oqStatus(v);else if(n==='jobber'){bjStatus(v);gqLes();drnLes()}else if(n==='sky')skyStatus(v);else if(n==='utsnitt')lsUt(v);else if(n==='tale')taMeldt(v);else if(n==='torn')location.hash='torn';else if(n==='oppvent')sayFast('MAYA updates when your AI chats are done.','Update now anyway',()=>desk.fs.writeFile('oppdater:','trass').catch(()=>say('Couldn’t update. Try again.')));else if(n==='melding')vTrykk(v)};globalThis.MAYALITE=v=>{if(own)liteKall(v)};
 /* Et spill startes eller avsluttes */
 let sistStartet=null,spillerSendt='',sistSpill=null,venterKopi=null;
 // Pausen slutter av seg selv når et spill starter. Når spillet er lukket, kan du si at det ikke var deg.
@@ -130,7 +130,7 @@ function settSteder(L){
 const kopiTil=d=>{d=stedRen(d);if(!kopiSted().some(x=>x.toLowerCase()===d.toLowerCase()))return settSteder([...kopiSted(),d]);draw();say('MAYA already copies to that place.')};
 function kopiFra(d){
   const V=kopiSted();if(V.length<2)return say('This is the only place left. Use the switch to turn the copy off.');
-  settSteder(V.filter(x=>x!==d));undone=()=>{if(!kopiSted().includes(d))settSteder(kopiSted().length?V.filter(x=>x===d||kopiSted().includes(x)):[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
+  settSteder(V.filter(x=>x!==d));undone=()=>{const N=kopiSted();if(!N.includes(d))settSteder(N.length?[...V.filter(x=>x===d||N.includes(x)),...N.filter(x=>!V.includes(x))]:[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
 }
 async function velgMappe(){let m;try{const t=await desk.fs.readFile('kopimappe:','utf8');if(!t)return draw();m=JSON.parse(t)}catch(e){draw();return say(/own folder/.test(e.message)?'That is MAYA’s own folder. Choose another one.':'Couldn’t use that folder: '+grunn(e))}if(venterPåFil())return draw();kopiSky.set(m.sti,m.sky);return kopiTil(m.sti)}
 /* Gå tilbake til en kopi */
@@ -194,7 +194,7 @@ async function gaaTilbake(x){
   // Undo tar også bort sletteordren som kom med det som angres. Ellers ville tallene fra opptakene gå likevel. En ordre fra før det står.
   if(x.f===FOER&&Array.isArray(s.lestVenter)){s.lestVenter=x.d.lestVenter==='alt'?s.lestVenter:s.lestVenter.filter(n=>x.d.lestVenter?.includes(n));if(!s.lestVenter.length)delete s.lestVenter}
   try{
-    const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
+    const t=JSON.stringify(utenLive(s)),tmp=FILE+'.tmp',f=DIR+foerNy;
     await desk.fs.writeFile(tmp,t,'utf8');
     if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: restore');
     await desk.fs.copyFile(FILE,f);
@@ -225,7 +225,7 @@ const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:as
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${visX(x)} disappears from Installed when it’s gone.`}};
 const STED=/^(?:[A-Z]:|(?:[A-Z]:\\|\\\\)[^"<>|?*\x00-\x1f:]{1,400})$/i;
 function renskWindows(s){
-  renskNp(s);renskSak(s);renskIde(s);renskRing(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s);if(s.diskforr!==undefined){const L=(Array.isArray(s.diskforr)?s.diskforr:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(stedRen(x.d))).map(x=>({d:stedRen(x.d),T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskforr=L;else delete s.diskforr} // Er det første stedet skadet, rykker det neste opp. Tomt er av.
+  renskNp(s);renskSak(s);renskSakfiks(s);renskIde(s);renskRing(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s);if(s.diskforr!==undefined){const L=(Array.isArray(s.diskforr)?s.diskforr:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(stedRen(x.d))).map(x=>({d:stedRen(x.d),T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskforr=L;else delete s.diskforr} // Er det første stedet skadet, rykker det neste opp. Tomt er av.
  if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>STED.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>dekDato(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
   if(m!==undefined)s.medspill=m&&typeof m==='object'&&!Array.isArray(m)?Object.fromEntries(Object.entries(m).filter(([,L])=>Array.isArray(L)).map(([g,L])=>[g,L.filter(n=>typeof n==='string'&&n)])):{};
 }

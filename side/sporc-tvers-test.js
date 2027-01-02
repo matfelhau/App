@@ -36,11 +36,11 @@ function sjekk(){
   if(!e.getClientRects().length||e.closest('[inert]')||e.matches(':disabled'))continue;
   const c=getComputedStyle(e);if(c.visibility!=='visible')continue;
   if(e.matches('a[href],button,input,select,textarea,summary,[data-do],[onclick],[role=button],[role=link],[role=slider],[role=tab]')&&e.tabIndex<0){
-   // Liste over deler i Settings bruker piltaster fra valgt del. En etikett aktiverer feltet sitt.
-   const gruppe=e.closest('.idl'),felt=e.closest('label')?.control;
+   // Liste over deler i Settings og dagene i History bruker piltaster fra den valgte. En etikett aktiverer feltet sitt.
+   const gruppe=e.closest('.idl,.hist'),felt=e.closest('label')?.control;
    const kopi=e.matches('[aria-hidden=true][data-do]')&&[...e.parentElement.querySelectorAll('button')].some(b=>b.dataset.do===e.dataset.do&&b.dataset.id===e.dataset.id&&b.tabIndex>=0&&!b.disabled&&b.getClientRects().length);
    if(kopi||ruter.has(e))continue;
-   if(!(gruppe?.querySelector('button[aria-current=true]')?.tabIndex===0||felt?.tabIndex>=0||e.parentElement?.closest('button,a[href]')?.tabIndex>=0))feil.add('tastatur '+navn(e));
+   if(!(gruppe?.querySelector('button:is([aria-current=true],[aria-pressed=true])')?.tabIndex===0||felt?.tabIndex>=0||e.parentElement?.closest('button,a[href]')?.tabIndex>=0))feil.add('tastatur '+navn(e));
   }
   if(e.clientWidth&&/auto|scroll/.test(c.overflowX)&&e.scrollWidth>e.clientWidth+1)feil.add('rulling '+navn(e));
   // Tekst kun for skjermleser har ingen synlig flate å måle.

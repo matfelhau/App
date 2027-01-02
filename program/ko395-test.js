@@ -11,6 +11,14 @@ test('Spill før første runde, mellom jobbsøk og mens Windows svarer',async t=
   spill=false;await K.runde();a.deepEqual([les,søk,start],[1,3,0]);
   a.equal(JSON.parse(K.LES['jobber:']()).hvorfor,'spill')
 });
+test('Pause eller et opptak som starter mens Windows svarer, stopper jobben før den begynner',async t=>{
+  for(const hva of ['pause','opptak']){
+    let start=0,tar=false,K;const fs={readFileSync:()=>'{}',mkdirSync(){},writeFileSync(){},renameSync(){},openSync:()=>1,writeSync(){},fsyncSync(){},closeSync(){},promises:{readFile:async()=>'{}'}};
+    K=lag(t,{fs,opptatt:()=>tar,apent:async()=>{if(hva==='pause')K.SKRIV['jobberpause:']('1');else tar=true;return false}});
+    K.type({navn:'a',finn:async()=>[{for:'x'}],kjor:()=>{start++}});await K.runde();
+    a.equal(start,0,hva);a.equal(JSON.parse(K.LES['jobber:']()).hvorfor,hva)
+  }
+});
 test('Begge låsene slipper gjennom tidsuret mellom forsøkene',async t=>{
   const sett=new Map,logg=[];
   const les=f=>{

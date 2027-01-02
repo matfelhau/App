@@ -44,10 +44,10 @@ const typer={
   tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
   ja:'avSagt brikke chatfast faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aisyn aivis dagfest diskkopi farge idepanel kmnd kortsort kosort lagvis meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
-  navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam talord topp',
-  liste:'aistopp diskforr diskmer egettall egnekom fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
+  navn:'ktall varselav linjetall topptall voksen mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause settnei skjulte slettdisk slippnei spurt steam talord topp',
+  liste:'aistopp diskforr diskmer egettall endret egnekom fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'aipro aisakc aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks laan kjopregel kjopved ldr mandag market maya mayahist musbors mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -58,8 +58,8 @@ for(const [type,L] of Object.entries(typer))for(const k of L.split(' ')){
 }
 const verdirader={
   tall:'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb',
-  navn:'aisam aiunder bilder bildetype butikk sfarge spillik tfarge mndvalg',
-  liste:'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
+  navn:'aisam aiunder bilder bildetype butikk sfarge sjegen spillik tfarge mndvalg',
+  liste:'aisakc klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
   kart:'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
 };
 for(const [t,L] of Object.entries(verdirader))for(const k of L.split(' '))K[k]={a:({tall:1,navn:'Test',liste:['A'],kart:{n:'A'}})[t]};
@@ -215,7 +215,7 @@ globalThis.feltStart=async(d,K)=>{
     const t=Date.parse('2026-10-25T23:15:00+01:00');
     const høst={til:'2026-11-01',d:{'2026-10-25':{ak:{[id]:['x','Test',t,t+900000]},akt:{[id]:[87300,88200]},ax:{[id]:[1,2,3,4,5,6]}}}};
     await helHistorikk(høst);
-    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
+    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},lo:{A:[2,90,1,40]},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
     for(const f of Object.keys(måling)){
       const hel={days:{[dag]:måling}};
       for(const feil of ['type','rad','mangler']){

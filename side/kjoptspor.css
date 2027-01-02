@@ -1,0 +1,3 @@
+/* Linjen for et spill som er kommet i Library, og spørsmålet om slutten (kjoptspor.js). */
+.kspl{display:flex;align-items:center;gap:14px;padding:11px 15px;border:1px solid var(--edge);border-radius:var(--d-hjorne)}.olns .kspl{margin-block:14px}.kspl>.bi,.kspb{flex:none;width:112px;aspect-ratio:1.78;border-radius:var(--d-hjorne);overflow:hidden;display:grid;place-items:center;background:var(--fill)}.kspb{aspect-ratio:2.14}.kspb img{width:100%;height:100%;object-fit:cover}.kspl>div{flex:1;min-width:0;display:grid;justify-items:start;line-height:1.45;overflow-wrap:anywhere}.kspl b{font-weight:500}.ksps{margin-top:20px}.kspl .lnk{padding:0}.kspl .stor{width:34px;height:34px}
+@media(max-width:700px){.kspl{flex-wrap:wrap}.kspl>div{flex:1 1 calc(100% - 130px)}}

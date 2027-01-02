@@ -9,6 +9,8 @@ const glRolig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||roBorte
 let glTid=-1e4,glPil=null,glKilde=null,glVar={h:'',b:null},glMin=0,glBja=0,glTopp=null;
 const glNaa=()=>performance.now(),glFersk=()=>glNaa()-glTid<900,glSpill=(e,k,o={})=>e.animate(k,{id:'glid',duration:GLID,easing:GLK,...o});
 const glAlle=(s,rot=document)=>[...rot.querySelectorAll(s)],glSynlig=r=>r.width>0&&r.bottom>0&&r.top<innerHeight;
+// Tegnes siden på nytt midt i en bevegelse, går den samme bevegelsen videre på det nye elementet, akkurat der den var. Starttiden settes, for med currentTime står den stille i et par bilder mens nettleseren gjør den klar. Har den ikke rukket å starte ennå, venter den nye også på det første bildet, ellers var den ferdig før du så den når tegningen tok tid.
+const glGaar=e=>e.getAnimations().filter(a=>a.id==='glid'&&a.playState==='running').map(a=>[a.effect.getKeyframes(),a.effect.getTiming(),a.startTime===null&&!a.currentTime?null:a.currentTime]),glVidere=(e,L)=>{for(const[k,t,n]of L){const a=glSpill(e,k,t);if(n!==null)a.startTime=document.timeline.currentTime-n}};
 // Det siste du gjorde. Lister og sider glir bare når det var du som endret dem.
 for(const t of['click','keydown','change','drop'])addEventListener(t,e=>{glTid=glNaa();if(t!=='click')return;
   const b=e.target.closest?.('button,a'),s=e.target.closest?.('[data-spill]');glPil=b&&glRetning(b);glKilde=s?.dataset.spill||e.target.closest?.('.bpn')?.dataset.spill||''},true);
@@ -25,7 +27,13 @@ function glGrupper(){
   return M;
 }
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
-const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq']];
+const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq'],
+  // Lister som bare glir når du har trykket, ikke når tiden løper og to rader bytter plass. ms er hvor lenge.
+  ['#pgl tr[data-prog]','prog',{ms:360}],
+  // Den som går opp, ligger øverst.
+  ['.rl[data-do=ringtype]','id',{ms:400,stil:y=>({position:'relative',zIndex:y>0?2:1})}],
+  // Kampene i Stats, når du sorterer fra overskriften (Mathias valgte A 2.1.2027, an-kamp).
+  ['.stttb tr[data-kid]','kid',{ms:380,stil:y=>({position:'relative',zIndex:y>0?2:1})}]];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
 const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
@@ -33,6 +41,28 @@ let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()
 const glSkyv=e=>{const t=e.closest('[data-rute]')||e;return parseFloat(getComputedStyle(t).translate.split(' ')[1])||0};
 function glRader(){
   return glKart(glRadene().flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
+}
+// Lister du kan samle i grupper: radene gjør plass, og overskriftene kommer fram i mellomrommet (Mathias valgte A 2.1.2027, an-allgr). [lista, nøkkelen til en rad, hva den er samlet på].
+const GLSAM=[['.oat','okt',()=>document.querySelector('[data-do=oasam][aria-pressed=true]')?.dataset.id],
+  // PC time: programmer som skal lenger enn 110 piksler, toner inn, så de ikke krysser de andre (an-pcgr).
+  ['#pgl','prog',()=>document.querySelector('[data-do=pcgrp]')?.ariaPressed,110]];
+const glSamRader=(l,d)=>glAlle('tbody tr',l).map(e=>[e.dataset[d]||'g'+e.textContent,e]);
+const glSamFor=()=>GLSAM.map(([s,d,paa])=>{const l=document.querySelector('#view '+s);if(!l)return null;const gaar=l.getAnimations({subtree:true}).some(a=>a.id==='glid'),R=glSamRader(l,d);return{v:paa(),n:R.map(r=>r[0]).join('\n'),gaar,M:glKart(R.map(([k,e])=>[k,{r:e.getBoundingClientRect(),G:gaar?glGaar(e):[]}]))}});
+// Svarer med listene den har tatt seg av, så radene ikke også glir som i GLRAD.
+function glSamGli(F){
+  const tatt=new Set,P=[],m=innerHeight/2;GLSAM.forEach(([s,d,paa,fjern],i)=>{
+    const f=F[i],l=document.querySelector('#view '+s);if(!f||!l)return;const ny=f.v!==paa();if(!ny&&!f.gaar)return;const R=glSamRader(l,d);
+    if(!ny){if(R.map(r=>r[0]).join('\n')!==f.n)return;tatt.add(s);for(const[k,e]of R)P.push([e,f.M.get(k)?.G]);return}
+    if(!glFersk())return;tatt.add(s);const b=(l.querySelector('table')||l).getBoundingClientRect();
+    for(const[k,e]of R){
+      const g=f.M.get(k),r=e.getBoundingClientRect(),y=g&&g.r.top-r.top;if(!glSynlig(r)&&!(g&&glSynlig(g.r)))continue;
+      // Det som er nytt, eller skulle krysset mange andre på veien, toner inn når radene har gjort plass.
+      if(!g||fjern&&Math.abs(y)>fjern){P.push([e,[[[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:400,easing:'linear'},null]]]);continue}if(Math.abs(y)<1)continue;
+      // Aldri utenfor lista, som i glFlytt.
+      const z={background:'var(--card)',position:'relative',zIndex:y>0?3:1},y1=Math.max(b.top-r.top,Math.min(b.bottom-r.bottom,Math.max(-m,Math.min(m,y))));P.push([e,[[[{transform:`translateY(${y1}px)`,...z},{transform:'none',...z}],{duration:420,easing:GLSTOR},null]]]);
+    }
+  });
+  for(const[e,G]of P)if(G)glVidere(e,G);return tatt;
 }
 // Et tall som bare går et hårstrå mens tiden løper, er ingen endring.
 const glUlik=(a,b)=>{const A=a.match(/-?[\d.]+/g)||[],B=b.match(/-?[\d.]+/g)||[];return A.length!==B.length||A.some((v,i)=>Math.abs(v-B[i])>.15)};
@@ -43,7 +73,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),pzso:pzsoFor(),cmku:cmkuFor(),msku:mskuFor(),gmsg:gmsgFor(),drnp:drnpFor(),boss:bossFor(),str:stFor(),vei:veiFor(),snart:snartFor(),mm:mmFor(),kser:kserFor(),art:artReiseFor(),oar:oarFor(),pvk:pvkFor(),idl:idFor(),bibf:bibfFor(),sam:glSamFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -54,6 +84,7 @@ function glFor(){
   F.kort=glBildeFra(glKilde);F.he=glVar.h.startsWith('spill|')&&document.querySelector('.he[data-spill]');if(F.he)F.he={id:F.he.dataset.spill,r:F.he.getBoundingClientRect(),i:F.he.querySelector('.bi img')};
   return F;
 }
+const glForm=()=>menyForm()+undMeny();
 // Hvor du er: siden, spillet og fanen.
 const glHer=()=>[page,sideNavn,page==='okter'?'':faHer(),faSubNaa(),document.querySelector('#head .fnr '+GLPAA)?.dataset.id||''].join('|');
 const glBildeFra=id=>{if(!id)return null;const e=glAlle(`#view [data-spill="${CSS.escape(id)}"]`).map(e=>e.querySelector('.bi img')).find(i=>i&&glSynlig(i.getBoundingClientRect()));return e?{id,i:e,r:e.parentElement.getBoundingClientRect()}:null};
@@ -77,13 +108,20 @@ function glPlater(G){
   for(const[g,a,p,K,duration]of L){g.append(p);a.classList.add('glvalgt');glSpill(p,K,{duration}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{})}
 }
 function glFlytt(F){
-  const nye=[];for(const[s,d]of glRadene())for(const e of glAlle('#view '+s)){
-    const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))nye.push(e);continue}
-    const x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
-    // Langt unna: gli inn fra kanten av det du ser, ikke gjennom hele siden.
-    const m=innerHeight/2;const B=s[1]==='u'?{}:{background:'var(--card)'};glSpill(e,[{translate:`${x}px ${Math.max(-m,Math.min(m,y))}px`,...B},{translate:'0 0',...B}],{duration:300,easing:GLSTOR});
+  const nye=[],P=[],m=innerHeight/2;for(const[s,d,o]of glRadene()){
+    if(o&&!glFersk()||F.tatt?.has(s.split(' ')[0]))continue;const inn=[],n0=P.length;
+    for(const e of glAlle('#view '+s)){
+      const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))inn.push(e);continue}
+      let x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
+      // Aldri utenfor lista si, ellers får boksen den ruller i, et rullefelt mens raden glir.
+      if(o){const l=e.parentElement.getBoundingClientRect();y=Math.max(l.top-r.top,Math.min(l.bottom-r.bottom,y))}
+      // Langt unna: gli inn fra kanten av det du ser, ikke gjennom hele siden.
+      const B=s[1]==='u'?{}:{background:'var(--card)',...o?.stil?.(y)};P.push([e,[{translate:`${x}px ${Math.max(-m,Math.min(m,y))}px`,...B},{translate:'0 0',...B}],o?.ms||300]);
+    }
+    // Står alle de andre stille, er det bare vist flere rader, og da toner ingenting inn.
+    if(!o||P.length>n0)nye.push(...inn);
   }
-  return nye;
+  for(const[e,K,duration]of P)glSpill(e,K,{duration,easing:GLSTOR});return nye;
 }
 function glSoyler(S){
   glAlle(GLSOY).forEach((p,j)=>{const G=S[j]||[],B=new Map(G);[...p.children].forEach((i,n)=>{const h=i.getBoundingClientRect().height,f=B.get(i.style.background)??0;if(Math.abs(h-f)>=1)glSpill(i,[{height:f+'px',minHeight:0},{height:h+'px',minHeight:0}],{duration:320})})});
@@ -149,10 +187,12 @@ function glVoks(i,S,rute,hjem,slutt){
   let v=glVokser;const C=glHele(S,rute?.a||i.naturalWidth/i.naturalHeight);
   // Midt i en bevegelse går den videre derfra den er.
   const c=v&&getComputedStyle(v.b),naa=v&&{transform:c.transform,clipPath:c.clipPath==='none'?'inset(0px round 0px)':c.clipPath};
+  // Den gamle bevegelsen slippes, ellers ble kopien usynlig når den alt var på vei bort.
+  if(v)for(const a of v.b.getAnimations())a.cancel();
   if(!v){const b=document.createElement('div');b.className='glreise glvoks';b.popover='manual';b.setAttribute('aria-hidden','true');b.style.cssText=`width:${C.w}px;height:${C.h}px;border-radius:${C.r}px`;b.append(i);document.body.append(b);b.showPopover();v={b,w:C.w}}
   glVokser=v={...v,slutt};const b=v.b,ut=()=>{if(glVokser===v)glVoksSlutt()};
   if(!rute)return void glSpill(b,[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).finished.then(ut,()=>{});
-  const K=q=>{const s=q.w/v.w;return{transform:`translate(${q.x}px,${q.y}px) scale(${s})`,clipPath:`inset(${q.k.map(n=>Math.max(0,n/s).toFixed(2)+'px').join(' ')} round ${(q.r/s).toFixed(2)}px)`}},F=[hjem?naa||K(C):K(rute),K(hjem?rute:C)];
+  const K=q=>{const s=q.w/v.w;return{transform:`translate(${q.x}px,${q.y}px) scale(${s})`,clipPath:`inset(${q.k.map(n=>Math.max(0,n/s).toFixed(2)+'px').join(' ')} round ${(q.r/s).toFixed(2)}px)`}},F=[naa||K(hjem?C:rute),K(hjem?rute:C)];
   // Er ikke noe av bildet skjult i ruta, trengs ikke klippet, og nettleseren flytter bildet uten å tegne det på nytt.
   if(!naa&&rute.k.every(n=>n<.5))for(const f of F)delete f.clipPath;
   const A=glSpill(b,F,{duration:320,easing:GLSTOR,fill:'forwards'});
@@ -170,9 +210,12 @@ function glUt(e,inni,o={}){
 const glInn=(e,x=null)=>{const r=e.getBoundingClientRect();e.style.transformOrigin=x===null?'100% 0':`${Math.max(0,Math.min(r.width,x-r.left))}px 0`;glSpill(e,[{opacity:0,transform:'translateY(-5px) scale(.95)'},{opacity:1,transform:'none'}],{duration:170})};
 function glInnSide(){glSpill($('view'),[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:190});const m=document.querySelector('#view .tms>i');if(m)glSpill(m,[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'none'}],{duration:400,easing:'cubic-bezier(.22,.8,.24,1)'})}
 function glEtter(F){
-  glPlater(F.gr);glMinutt();const h=glHer();
+  const h=glHer();
+  // Menyen byttet form fordi vinduet ble smalere eller bredere. Da er fanene øverst nye, men siden er den samme, og skal ikke tone inn på nytt.
+  if(F.form&&F.form!==glForm()&&F.side.split('|',2).join()===h.split('|',2).join()){glMinutt();glPil=null;return}
+  glPlater(F.gr);glMinutt();
   if(h!==F.side){
-    glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
+    kvReise(F.klv);if(!sttGli(F.stt)&&!mmGli(F.mm)&&!artReise(F.art))glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
     if(he&&F.kort?.id===he.dataset.spill)glReise(F.kort.i,F.kort.r,he.getBoundingClientRect());else if(F.he?.i&&!he){const k=glBildeFra(F.he.id);if(k)glReise(F.he.i,F.he.r,k.r)}
     // Bildene i Library kommer ett og ett. Det som reiser fra eller til, venter ikke.
     glAlle('#view .bib .spk .bi img').filter(i=>glSynlig(i.getBoundingClientRect())).slice(0,24).forEach((i,n)=>glSpill(i,[{opacity:0},{opacity:1}],{duration:220,delay:Math.min(n*18,260),fill:'backwards'}));
@@ -181,11 +224,11 @@ function glEtter(F){
   hbGli(F.hode); // Før radene måles, så de følger toppen og ikke glir en gang til.
   for(const e of glAlle('#view .sw')){const f=F.bryt.get(glBryt(e));if(!f)continue;const t=glStil(e,'::after'),b=glStil(e);if(f[1]!==t||f[2]!==b){glSpill(e,[{translate:f[1]},{translate:t}],{duration:180,pseudoElement:'::after'});glSpill(e,[{backgroundColor:f[2]},{backgroundColor:b}],{duration:180})}}
   const fersk=glFersk(),pil=fersk&&glPil;glPil=null;
-  const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
+  kserGli(F);F.tatt=glSamGli(F.sam);const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
   // Det som er nytt i en liste du nettopp endret, toner inn mens resten gjør plass. Er alt nytt, er det en annen liste.
-  glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov'))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
+  const bibf=bibfGli(F.bibf);glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov')&&!bibf.has(e))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
   if(fersk&&!pil)for(const e of glAlle('#view .uk .ud'))if(!F.ud?.has(glUd(e)))glSpill(e,[{clipPath:'inset(0 0 100% 0)',opacity:.3},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:280,easing:GLSTOR});
-  lgtGli(F.liga);
+  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);bossGli(F.boss);stGli(F.str);sttVidere(F.stt);kvVidere(F.klv);mndbGli(F.mnd);pzsoGli(F.pzso);cmkuGli(F.cmku);mskuGli(F.msku);gmsgGli(F.gmsg);drnpGli(F.drnp);veiGli(F.vei);snartGli(F.snart);mmVidere(F.mm);artVidere(F.art);oarGli(F.oar);pvkGli(F.pvk);idGli(F.idl);
   for(const e of glAlle('#view .mu>[data-mest]')){const i=e.querySelector('.bar>i'),f=F.bar.get(e.dataset.mest),w=i?.getBoundingClientRect().width;if(f!=null&&w&&Math.abs(f-w)>1)glSpill(i,[{width:f+'px'},{width:w+'px'}],{duration:320})}
   glSoyler(F.soy);glKurver(F.kurve);
   for(const e of glAlle(GLBUE)){const f=F.bue.get(glBueId(e));if(!f)continue;const c=getComputedStyle(e);if(glUlik(f[0],c.strokeDasharray)||glUlik(f[1],c.strokeDashoffset))glSpill(e,[{strokeDasharray:f[0],strokeDashoffset:f[1]},{strokeDasharray:c.strokeDasharray,strokeDashoffset:c.strokeDashoffset}],{duration:420})}
@@ -230,8 +273,8 @@ const glUd=e=>(e.previousElementSibling?.dataset.k||'')+'|'+(e.closest('.uk')?.d
 // Menyen, valgene på Compare og siden ruller på plass etter tegningen, når alt er byttet, og før noe leses. Da regnes siden ut én gang, ikke fire.
 // glNed settes når du går til en ny adresse. Er det den samme siden, ruller den til slutt, så radene ikke ser ut til å ha flyttet seg.
 let glTegner=false,glNed=false;const glOpp=()=>{glNed=false;if(tgMaal!==null)return tgNed();scrollTo(0,0);$('main').scrollTo(0,0)};
-function glTegn(tegn){glTegner=true;try{return tegn()}finally{hbStopp();glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn();cmSynlig()}}
-const glSlutt=r=>{glVar={h:glHer(),b:bpan};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
+function glTegn(tegn){glTegner=true;try{return tegn()}finally{hbStopp();glTegner=false;if((glNed||tgMaal!==null)&&glHer()!==glVar.h)glOpp();alsStaa();undSyn()}}
+const glSlutt=r=>{glVar={h:glHer(),b:bpan,f:glForm()};if(glNed)glOpp();tgNed();try{tgEtter()}catch{}return r};
 // En feil her skal aldri stoppe siden.
 function glid(tegn){
   if(glRolig()){const r=glTegn(tegn);return glSlutt(r)}let F=null;try{F=glFor();F.ud=new Set(glAlle('#view .uk .ud').map(glUd));for(const k of F.kal)k.glGjor=glKnapp(k.parentElement)}catch{F=null}
@@ -248,6 +291,11 @@ let glVp=false;new MutationObserver(M=>{
   const v=$('vp'),sto=glVp;glVp=!v.hidden;if(glVp===sto||glRolig())return;if(glVp)return void glInn(v);
   const k=v.cloneNode();k.hidden=false;for(const m of M)for(const e of m.removedNodes)k.append(e.cloneNode(true));glUt(k,v.parentElement);
 }).observe($('vp'),{childList:true,attributes:true,attributeFilter:['hidden']});
+// Menyen bak navnet på siden i et smalt vindu. Den er display:none når den er lukket, så den holdes framme til den har tonet ut, uten å ta trykk.
+let glSm=false;new MutationObserver(()=>{
+  const s=$('side'),sto=glSm,paa={display:'flex',pointerEvents:'none'};glSm=s.classList.contains('aapen');if(glSm===sto||glRolig()||menyForm()!=='mob')return;for(const a of s.getAnimations())if(a.id==='glid')a.cancel();
+  if(glSm)glInn(s,($('mobk')?.getBoundingClientRect().left||0)+20);else glSpill(s,[{...paa,opacity:1},{...paa,opacity:0,scale:.97}],{duration:130,easing:'ease-in'});
+}).observe($('side'),{attributes:true,attributeFilter:['class']});
 // Beskjeden nederst glir inn fra høyre, og en kopi av den glir ut igjen.
 let glMsg=false;new MutationObserver(()=>{const m=$('msg'),sto=glMsg;glMsg=!m.hidden;if(glMsg===sto||glRolig())return;const K=[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],easing='cubic-bezier(.32,.72,0,1)';if(glMsg)return void glSpill(m,K,{duration:340,easing});const k=m.cloneNode(true);k.hidden=false;glUt(k,m.parentElement,{k:K.reverse(),tid:240})}).observe($('msg'),{attributes:true,attributeFilter:['hidden']});
 // Bjella nikker én gang når det kommer noe nytt.
@@ -256,4 +304,10 @@ new MutationObserver(()=>{const n=$('bja').hidden?0:parseInt($('bja').textConten
 let glSang=null;function glNySang(){const n=glCover();if(!n)return void(glSang=null);const f=glSang;glSang=n;if(!f||f.k===n.k||!n.k||glRolig())return;const b=document.querySelector('#slin .mzb'),t=document.querySelector('#slin .mzt');if(f.e&&f.e!==b.firstElementChild&&!f.e.isConnected){f.e.classList.add('glcover');glUt(f.e,b,{k:[{opacity:1},{opacity:0}],tid:320})}glSpill(t,[{opacity:0,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:320})}
 new MutationObserver(glNySang).observe($('slin'),{childList:true,characterData:true,subtree:true});
 // Lyst og mørkt går over i hverandre. Uten bevegelse byttes det med en gang, som før.
-function glTema(bytt){if(glRolig()||!document.startViewTransition)return bytt();const v=document.startViewTransition(bytt);v.ready?.catch(()=>{});v.finished?.catch(()=>{})}
+// Knapper og felt toner ellers inn den nye fargen selv, og henger igjen etter resten av siden. Derfor er de overgangene av akkurat mens det byttes. Lerretene har fargene malt inn og må males på nytt.
+function glTema(bytt){
+  const gjor=()=>{const R=document.documentElement;R.classList.add('gltema');try{bytt();if($('nklode'))settKlode();if($('dklf'))dklEtter()}finally{void R.offsetHeight;R.classList.remove('gltema')}};
+  if(glRolig()||!document.startViewTransition)return gjor();const v=document.startViewTransition(gjor);v.ready?.catch(()=>{});v.finished?.catch(()=>{})
+}
+// Når Windows bytter selv, får siden vite det ett bilde for sent, og da er det nye utseendet alt vist. Derfor står det i data-win hva siden skal følge, så den også da glir over. Det samme gjelder når du går fra Dark til Windows, for programmet svarer litt etter trykket.
+{const M=matchMedia('(prefers-color-scheme:dark)'),R=document.documentElement,sett=()=>{R.dataset.win=M.matches?'dark':'light'};sett();M.addEventListener('change',()=>R.dataset.theme?sett():glTema(sett))}

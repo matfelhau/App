@@ -1,14 +1,22 @@
 /* Køen ved siden av Lyrics (Mathias valgte mu-ko A 2.1.2027): knappen Queue i musikklinjen åpner en boks med det som kommer, og der flytter og fjerner du sanger. Settes inn etter spilleliste.js av build.py. */
 // Knappen vises bare når MAYA styrer køen. Raden er den samme som i sangpanelet (lstKoRad i spilleliste.js). KVID er den du drar: {i: raden, y: der du tok tak, til: plassen, eller null til du har flyttet den}.
 let kviApen=false,kviVist='',KVID=null;
+// Under Played ligger de siste sangene, også når MAYA ikke styrer køen. Da er det alt boksen viser.
+let kviPlayed=false,kviFraKo=false;const KVISISTE=20,kviSpilt=()=>!lstKo()||kviPlayed;
+const kviSiste=()=>{const P=hiFull(msAlle().slice(-KVISISTE*12)).filter(x=>x.t&&x.a),R=hiRader(P);if(R.length&&MUS&&MUS.s!=='stopp'&&sangNaa(R.at(-1).x.a,R.at(-1).x.t))R.pop();return R.slice(-KVISISTE).reverse().map(r=>r.x)};
+const kviSRad=x=>{const d=lstData(x),n=esc(x.t);return`<li>${omsl(x.a,x.al||x.t)}<div>${sangL(x,true)}<small class="el">${artLenke(x.a)}</small></div><span class="m">${klok(x.s*1e3)}</span><button class="bt ikon" data-do="lstpluss" data-id="${d}" aria-haspopup="menu" aria-label="Add ${n} to a playlist" title="Add to playlist">${lstI([x.t,x.a]).length?lstHakeI():ic('plus')}</button>${lstKan()?`<button class="bt ikon" data-do="lstsang" data-id="${d}" aria-label="Play ${n} again" title="Play again">${ic('play')}</button>`:''}</li>`};
+// Sangene fra en tidligere dag står under navnet på dagen, så klokkeslettet ikke ser ut som i dag.
+const kviDager=S=>{const D=new Map;for(const x of S){const d=nearT(x.s*1e3);D.has(d)?D.get(d).push(x):D.set(d,[x])}return[...D].map(([d,L])=>`${d==='Today'?'':`<h4 class="el">${d}</h4>`}<ul>${L.map(kviSRad).join('')}</ul>`).join('')};
+const kviHode=(h,kn='')=>`<div class="kvih">${lstKo()?`<div class="ss" role="group" aria-label="Show">${[['','Next'],['1','Played']].map(([k,t])=>`<button data-do="kvivis" data-id="${k}" aria-pressed="${kviPlayed===!!k}">${t}</button>`).join('')}</div>`:h?`<h3>${h}</h3>`:''}${kn}</div>`;
+const kviKan=()=>lstKo()||!!kviSiste().length;
 const kviAlle=()=>[...(LSTS.ko||[]).map(([q,t,a,al,fra])=>({q,s:[t,a,al],fra})),...(LSTS.nx||[]).map(s=>({s}))];
 function kviTegn(){
-  let e=$('kobo');const vis=kviApen&&lstKo();if(!vis){if(kviApen&&!lstGaar())kviApen=false;if(e&&!e.hidden){const f=e.contains(document.activeElement);e.hidden=true;e.replaceChildren();kviVist='';KVID=null;if(f)$('kok')?.focus({preventScroll:true})}return}
-  if(KVID)return;if(!e){e=document.createElement('div');e.id='kobo';e.tabIndex=-1;e.setAttribute('role','dialog');e.setAttribute('aria-label','Queue');e.hidden=true;document.body.append(e);toppSe.observe(e)}
-  const ko=LSTS.ko||[],nx=LSTS.nx||[],l=store.lister?.find(l=>l.id===LSTS.liste),nk=JSON.stringify([ko,nx,l?.n,LSTS.re==='Track']);kviPlass(e);if(nk===kviVist&&!e.hidden)return;kviVist=nk;
+  let e=$('kobo');if(kviApen&&kviFraKo&&!lstKo()&&!kviPlayed)kviApen=false;kviFraKo=lstKo();const vis=kviApen&&kviKan();if(!vis){if(kviApen&&!lstGaar())kviApen=false;if(e&&!e.hidden){const f=e.contains(document.activeElement);e.hidden=true;e.replaceChildren();kviVist='';KVID=null;if(f)$('kok')?.focus({preventScroll:true})}return}
+  if(KVID)return;if(!e){e=document.createElement('div');e.id='kobo';e.tabIndex=-1;e.setAttribute('role','dialog');e.hidden=true;document.body.append(e);toppSe.observe(e)}
+  const ko=LSTS.ko||[],nx=LSTS.nx||[],l=lstMed(LSTS.liste),sp=kviSpilt(),S=sp?kviSiste():[],nk=JSON.stringify(sp?[lstKo(),S.map(x=>[x.i,x.s,lstI([x.t,x.a]).length>0])]:[ko,nx,l?.n,LSTS.re==='Track']);kviPlass(e);e.setAttribute('aria-label',sp?'Just played':'Queue');if(nk===kviVist&&!e.hidden)return;kviVist=nk;
   const b=document.activeElement?.closest?.('#kobo [data-kvd]')?.dataset.kvd,i0=ko.length,rad=(x,i,q)=>lstKoRad(x,q||'n'+lstNk(x),q,`<button class="kvd" data-kvd="${i}" aria-label="Move ${esc(x[0]||'the song')}" title="Drag to move">${ic('grip-vertical')}</button>`),y=e.scrollTop;
-  e.innerHTML=`<div class="spnx">${ko.length||nx.length?`<h3>${ko.length||!l?'Next':'Next from '+esc(l.n)}</h3>`:''}${ko.length?`<ul>${ko.map(([q,...x],i)=>rad(x,i,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map((x,i)=>rad(x,i0+i)).join('')}</ul>`:''}${ko.length||nx.length?'':`<h3>${LSTS.re==='Track'?'This song plays again':'Nothing is next'}</h3>`}</div>`;
-  e.hidden=false;e.scrollTop=y;if(b!==undefined)kviFokus(b);
+  e.innerHTML=sp?`<div class="spnx">${kviHode('Just played','<button class="bt" data-do="kvihist">Open History</button>')}${kviDager(S)}</div>`:`<div class="spnx">${kviHode('')}${ko.length||nx.length?`<h3>${ko.length||!l?'Next':'Next from '+esc(l.n)}</h3>`:''}${ko.length?`<ul>${ko.map(([q,...x],i)=>rad(x,i,q)).join('')}</ul>`:''}${ko.length&&nx.length?`<h4 class="el">${l?'From '+esc(l.n):'After that'}</h4>`:''}${nx.length?`<ul>${nx.map((x,i)=>rad(x,i0+i)).join('')}</ul>`:''}${ko.length||nx.length?'':`<h3>${LSTS.re==='Track'?'This song plays again':'Nothing is next'}</h3>`}</div>`;
+  e.hidden=false;e.scrollTop=y;settAlbum();if(b!==undefined)kviFokus(b);
 }
 // Boksen står over linjen, med høyre kant der knappene slutter.
 function kviPlass(e=$('kobo')){if(!e)return;const l=$('slin');e.style.bottom=(l.hidden?0:l.offsetHeight)+12+'px'}
@@ -41,5 +49,5 @@ document.addEventListener('keydown',e=>{
   if(!b||!d)return;e.preventDefault();const i=+b.dataset.kvd,K=(LSTS.ko||[]).length,n=d<0&&i===K&&K?kviFlytt(i,K,true):kviFlytt(i,d<0?i-1:i+2);if(n>=0){kviTegn();kviFokus(n)}
 },true);
 addEventListener('resize',()=>kviPlass());
-const kviKnapp=()=>lstKo()?`<button class="mzy" id="kok" data-do="kviapne" aria-pressed="${kviApen}" aria-label="Queue" title="Queue">${ic('list')}<span>Queue</span></button>`:'';
-const KVIDO={kviapne:()=>{if(kviApen)return kviLukk();kviApen=true;tegnStatus();kviTegn();$('kobo')?.focus({preventScroll:true})}};
+const kviKnapp=()=>{const k=lstKo(),n=k?'Queue':'Played';return kviKan()?`<button class="mzy" id="kok" data-do="kviapne" aria-pressed="${kviApen}" aria-label="${n}" title="${n}">${ic(k?'list':'history')}<span>${n}</span></button>`:''};
+const KVIDO={kvivis:k=>{kviPlayed=!!k;kviTegn();document.querySelector('#kobo .ss [aria-pressed=true]')?.focus({preventScroll:true})},kvihist:()=>{const x=kviSiste()[0];kviLukk();muFane='muhist';if(x)HIDO.hitil(x.k+'|'+x.s);if(page!=='musikk'||muDyp())location.hash='musikk'},kviapne:()=>{if(kviApen)return kviLukk();kviApen=true;kviPlayed=false;tegnStatus();kviTegn();$('kobo')?.focus({preventScroll:true})}};

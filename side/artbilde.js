@@ -43,6 +43,6 @@ function artNeste(){
 }
 async function hentArtist(){
   if(artGang||!own||demo||!loaded||!lyPaa()||playing()||!store.lytt?.length||iVente(artVent,3e5))return;const id=artNeste();if(!id){artVent=Date.now()+6e4;artLedig=true;return}artLedig=false;artGang=true;const runde=artRunde;if(!ARTB.has(id))ARTB.set(id,null);
-  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(page==='musikk')soft()}ARTFEIL.delete(id);artPause=0}catch{if(runde!==artRunde)return;if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
+  try{const f=await artLes(id,true);if(!f||f.gml){await artLes(id);FOTO.delete(id);artVent=Date.now()+3e3;if(['musikk','artkort'].includes(page))soft()}ARTFEIL.delete(id);artPause=0}catch{if(runde!==artRunde)return;if(!ARTB.get(id))ARTB.delete(id);else ARTKO.push(id);if(!playing())koFeil(ARTFEIL,id);artVent=Date.now()+(playing()?0:Math.min(3e5,nettPause(artPause++)))}finally{artGang=false}
 }
 const artGlem=()=>{artRunde++;ARTB.clear();ARTKO.length=0;ARTFEIL.clear();ALBFEIL.clear();OMSFEIL.clear();ALBUM.clear();ALBKO.length=0;FOTO.clear();KOPI.clear();desk?.fs.writeFile('artistbilder:','','utf8').catch(()=>{})};

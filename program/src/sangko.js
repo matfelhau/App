@@ -21,9 +21,10 @@ module.exports=d=>{
 
   /* ---------- Fra navn til lenke ---------- */
   // Husk={nøkkel: {i:[id, …], d: når, m: hvor grundig det ble lett, n: ganger uten treff, eg: 1 når du limte inn lenken selv}}. En lenke glemmes aldri. En tom liste betyr at sangen ikke fantes noe sted, og da letes det igjen etter én dag, så to, så fire. Ligger sammen med artistbildene og slettes med dem.
-  let runde=0,Husk=null,neste=0,kø=Promise.resolve();
-  const husk=()=>{if(!Husk){try{Husk=JSON.parse(fs.readFileSync(FIL(),'utf8'))}catch{}if(!Husk||typeof Husk!=='object'||Array.isArray(Husk))Husk={}}return Husk};
-  const lagre=()=>{try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
+  let runde=0,Husk=null,laast=0,neste=0,kø=Promise.resolve();
+  // Er filen låst av et annet program, sier laast når det ble prøvd. Da leses den på nytt før noe lagres, så lenkene i den ikke blir skrevet over.
+  const husk=()=>{const n=Date.now();if(!Husk||laast&&Math.abs(n-laast)>=1e3)hentHusk(n);return Husk},hentHusk=n=>{let t='',o;try{t=fs.readFileSync(FIL(),'utf8');laast=0}catch(e){laast=e.code==='ENOENT'?0:n||1}try{o=JSON.parse(t)}catch{}Husk||={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in o)if(!Object.hasOwn(Husk,k))Husk[k]=o[k]};
+  const lagre=()=>{if(laast)hentHusk(Date.now());if(laast)return;try{fs.mkdirSync(ARTDIR,{recursive:true});fs.writeFileSync(FIL()+'.tmp',JSON.stringify(Husk));fs.renameSync(FIL()+'.tmp',FIL())}catch{}};
   // Et tomt svar fra før 0.142.0 teller ikke, for da ble det lett med feil navn. Trykker du på sangen, letes det på nytt etter noen minutter.
   // m:1 kunne gi treff på deler av et artistnavn. Sjekk disse lenkene igjen, men behold det du limte inn selv.
   const GRUNDIG=2,kjent=(s,trykk=false)=>{if(s.id)return[s.id];const x=husk()[nokkel(s)];return x&&Array.isArray(x.i)&&(x.i.length&&(x.eg||x.m!==1)||x.m===GRUNDIG&&x.d<=Date.now()&&Date.now()-x.d<(trykk?6e5:Math.min(MND,2**((x.n||1)-1)*864e5)))?x.i:null};
@@ -211,7 +212,7 @@ module.exports=d=>{
     k.kø.splice(Number.isInteger(o.i)?Math.max(0,o.i):k.kø.length,0,...N);if(k.hørt)neste1(k);return true;
   }
   // Det som kommer etter køen, slik lista er nå. Blandes den på nytt når den er slutt, vet ingen hva som kommer da.
-  const kommer=(k,n=12)=>{if(k.re==='Track')return[];const R=k.O.slice(k.j+1).map(i=>k.L[i]);if(k.re==='None')R.push(...k.etter);else if(!k.sh)R.push(...k.O.slice(0,k.j).map(i=>k.L[i]));return R.filter(s=>!s.ute).slice(0,n)},visKø=()=>K?{...status,liste:K.id,ko:K.kø.map(s=>[s.q,s.t,s.a,s.al,...(s.fra===undefined?[]:[1])]),nx:kommer(K).map(s=>[s.t,s.a,s.al])}:status;
+  const kommer=(k,n=12)=>{if(k.re==='Track')return[];const R=k.O.slice(k.j+1).map(i=>k.L[i]);if(k.re==='None')R.push(...k.etter);else if(!k.sh)R.push(...k.O.slice(0,k.j).map(i=>k.L[i]));return R.filter(s=>!s.ute).slice(0,n)},visKø=()=>K?{...status,liste:K.id,ko:K.kø.map(s=>[s.q,s.t,s.a,s.al,...(s.fra!==undefined?[1]:s.id?[0,s.d,s.id]:[])]),nx:kommer(K).map(s=>[s.t,s.a,s.al])}:status;
   function styr(c){
     // Rett etter at sangen ble spolt til starten, svarer Windows med det gamle stedet en stund.
     const k=K;if(!k||d.spiller())return false;if(c.startsWith('liste ')){let o=null;try{o=JSON.parse(c.slice(6))}catch{}return nyListe(k,o)}if(c.startsWith('ko ')){let o=null;try{o=JSON.parse(c.slice(3))}catch{}return køEndre(k,o)}const m=d.mus(),p=Date.now()-k.null<T.stille?0:m?.t&&k.hørt?(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0):0;
@@ -324,7 +325,7 @@ module.exports=d=>{
     // Navnene er borte når musikkhistorikken slettes.
     glem:()=>{
       // Oppslag kan vente i kø, på neste tillatte forespørsel eller på svar.
-      runde++;clearTimeout(roligT);roligN=0;Husk={};Vent=[];Lister=[];Uten=new Set;Kjente=[];navnH='';clearTimeout(navnT);
+      runde++;clearTimeout(roligT);roligN=0;Husk={};laast=0;Vent=[];Lister=[];Uten=new Set;Kjente=[];navnH='';clearTimeout(navnT);
       if(K)slutt('stoppet');
       status={s:''}
     }};

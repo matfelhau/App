@@ -144,7 +144,7 @@ while($true){ $i++;
 function take(line){
   const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(line.replace(/[^A-Za-z0-9+/=]/g,'')),c=>c.charCodeAt()))),L=x=>Array.isArray(x)?x:x?[x]:[];
   if(m.k==='mt'){dekMaal('mt');return}mvLinjer++;hverFor(()=>dekMaal(m.k),()=>{if(m.k==='t')hverFor(()=>rammeSett(m),()=>nsSett(m),()=>seen(m),()=>varselBorte(x=>x==='maaling'))},()=>musFri(m),()=>{if(m.k==='mu')hverFor(()=>lySett(m),()=>moSett(m),()=>oqLytt(m))},()=>taImot(m,L),
-    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),
+    ()=>{if(loaded&&!demo){bossSjekk();verdenStart()}},()=>krigVakt(m),()=>pauseVakt(m),()=>oqMaal(m),()=>loggMaal(m),()=>trayTekst(),()=>moSkriv(),()=>maalSpill(m),()=>etterVakt(),()=>diskKopi(),()=>forhent(),()=>hentSjanger(),()=>hentHoyo(),()=>ikForvarm(),()=>hentArtist(),()=>hentAlbum(),()=>nypHent(),()=>ljsSend(),
     ()=>{if((dirty||litenFinnes&&litenFrist(Date.now()))&&Math.abs(Date.now()-lastSave)>55e3)save('minutt')},()=>drnMaal(m),()=>roMaling());
 }
 // Hvert steg for seg: en feil ett sted skal aldri hindre at resten måles og lagres. Den første feilen meldes når alle er ferdige.
@@ -156,7 +156,7 @@ function taImot(m,L){
   else if(m.k==='a'){ais=L(m.l).filter(x=>x.t>=aiSlettT(x.a+x.id)).sort((a,b)=>b.t-a.t);for(const x of ais){const k=key(x.t),d=store.days[k]||day(x.t),id=x.a+x.id;if(!(d.ai||=[]).includes(id)){litenDag(k);d.ai.push(id);dirty=true}}aiHusk();auHent()}
   else if(m.k==='p'){STIER=L(m.l).map(String);L(m.g).forEach(p=>KJENT.add(String(p).toLowerCase()));for(const p of L(m.l)){ // spill som mangler ikon, fra Windows sine egne lister over installerte programmer
     const f=String(p).split('\\').pop().replace(/\.exe$/i,'');if(/unins|crash(report|pad|handler|sender|dump)|setup|install|launcher|helper|redist|report/i.test(f))continue;const w=who({n:f,p});if(w&&has(store.apps,w[0])&&!store.apps[w[0]].p){store.apps[w[0]].p=p;dirty=true}}}
-  else if(m.k==='b'){bibSett(bibRaa=L(m.l));linje()}
+  else if(m.k==='b'){bibSett(bibRaa=L(m.l));kspRydd();linje()}
   else if(m.k==='x'&&!(m.f&&(egRaa||EGNE.length)))egneSett(...(egRaa=[L(m.l),L(m.r),L(m.i)]));
   else if(m.k==='e'){mvFeil=true;say('Time can’t be tracked on this PC: '+grunn(m.m));varsle('feil',{id:'maaling',T:'Time can’t be tracked right now',s:'Windows didn’t let MAYA see which program is open',k:['Try again','maal']})};
 }

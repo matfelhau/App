@@ -31,7 +31,7 @@ async function aspTrykk(q,svar,a,v){
   let s=a<0?null:svar[a];if(s==='send')s=/^\d$/.test(v)&&q.V[0].o[+v]?+v:null;if(s===null||s===undefined)return void(venterPåFil()||aspAapne(q.id));
   let r='feil';try{r=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:q.nr,h:q.h,ja:s!==false,...(Number.isInteger(s)?{v:[{i:[s]}]}:{})}))}catch{}
   if(r==='ok'){laSvar(q,s!==false);hkgSvart(q,s!==false);acQ=acQ.filter(x=>x.nr!==q.nr);if(acD)acD.spor=(acD.spor||[]).filter(x=>x.nr!==q.nr);if(page==='ai')draw();acTegn()}else if(r!=='borte'){aspAapne(q.id);say('The answer didn’t get through. Answer it here.')}
-  aspHent();
+  aspHent();return r;
 }
 // Kalles av varselSvar. Er det et varsel vi ikke kjenner igjen, åpnes MAYA der.
 function aspSvar(o){if(aspPaa?.o.id!==o.id)return false;const{q,svar}=aspPaa;aspPaa=null;aspTrykk(q,svar,+o.a,typeof o.v==='string'?o.v:'');return true}

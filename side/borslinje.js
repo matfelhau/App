@@ -37,6 +37,7 @@ function bljGli(tegn){
   const les=()=>new Map([...document.querySelectorAll('.bsg:not(.bll)>svg>path:is(.blf,.c)')].map(e=>[e.classList[0]+e.style.stroke,e])),F=glRolig()?[]:[...les()].map(([k,e])=>[k,e.getAttribute('d')]);tegn();if(!F.length)return;
   const N=les(),L=[];for(const[k,fra]of F){const e=N.get(k),d=e?.getAttribute('d');if(!d||d===fra)continue;const a=glPunkter(fra),b=glPunkter(d);if(a&&b&&a.bunn===b.bunn)L.push([e,a,b])}
   for(const[e,a,b]of L)glSpill(e,[{d:`path("${glSti(a)}")`},{d:`path("${glSti(b)}")`}],{duration:380});
+  if(L.length)for(const e of document.querySelectorAll('.bsti'))glSpill(e,[{scale:'1 0'},{scale:'1 1'}],{duration:380});
   if(L.length)for(const e of document.querySelectorAll('.bsg:not(.bll)>:is(.hpk,.lvans,.cnpr),.bsg.blj>.bsl>i'))glSpill(e,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:480,easing:'linear'});
 }
 const BLJDO={blform:k=>{blForm=k;bsHusk('prisform',k);draw()}};

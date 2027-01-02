@@ -55,7 +55,7 @@ function jaktside(){
   jAarSjekk();
   const L=jakter(),H=kortSynlig(aarets()).filter(x=>x.alt>=1||jFolger(x.n)),N=H.filter(x=>x.m>=1||jFolger(x.n)),A=N.length>5?N:[...N,...H.filter(x=>!N.includes(x)).sort((a,b)=>b.alt-a.alt).slice(0,12-N.length)],aapen=L.find(j=>j.n===jApen);
   if(!A.length)return`<section>${tomSide('layers','No cards yet','Play a game, and its card shows up here.')}</section>`;
-  return`${L.length?`<section class="kzo">${L.map(jRad).join('')}</section>`:''}${aapen?jMer(aapen):''}<section class="kzl"><span class="m">Press a card to follow it</span>${krValg('alle')}</section>
+  return`${L.length?`<section class="kzo">${L.map(jRad).join('')}</section>`:''}${aapen?jMer(aapen):''}<section class="kzl">${krValg('alle')}</section>
   <section><div class="kg ks kzk">${krSorter(A,'alle').map(x=>{const f=!!jFolger(x.n),o=over(x.m);return`<button data-do="jfolg" data-id="${esc(x.n)}" aria-pressed="${f}"${o||f?'':' disabled'} aria-label="${esc(visX(x))}, ${o?`${kvIgjen(x)} to ${o[0].toLowerCase()}`:'every frame'}">${kort({...x,serie:iAar()},false,'jakt:',`<span class="kzn1">${ic('pin')}</span>`)}${krStrek(x)}${krIgjen(x)}</button>`}).join('')}</div></section>`;
 }
 // Trykk på et kort følger det, og et trykk til slutter. Det nye kortet flyr opp til plassen sin.

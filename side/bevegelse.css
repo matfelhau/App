@@ -1,26 +1,41 @@
 /* Bevegelse, se bevegelse.js. */
 /* Lukket eller minimert står alt. Bak et spill står bare det som går i ring, for MAYA kan synes på en annen skjerm: klokka og det som toner inn, må gå. Se rotegn.js. Ny bevegelse med infinite: legg den til her, borte-test.js sier fra. */
 [data-stille=borte] *,[data-stille=borte] ::before,[data-stille=borte] ::after,
-[data-stille=spill] :is(.aprk .tkpj,.knsu.ven,.oyn u,.graa,.lvp,.lgt s,.stg .stn i,.snnaa i,.aysp,.ayl,.ayf.paa g,.ayf.paa .e,.ayr .gaar){animation-play-state:paused!important}
+[data-stille=spill] :is(.aprk .tkpj,.knsu.ven,.oyn u,.graa,.lvp,.lgt s,.stg .stn i,.snnaa i,.aysp,.ayl,.ayf.paa g,.ayf.paa .e,.ayr .gaar,.lt-hj){animation-play-state:paused!important}
 #nav,#skinne,.ss,.fnr{position:relative}
 :is(#nav,#skinne,.ss,.fnr):has(>.glplate){isolation:isolate}
 .glplate{position:absolute;z-index:-1;pointer-events:none;box-sizing:border-box}
 .glvalgt{background:none!important;box-shadow:none!important;border-color:#0000!important}
 .glut,.glreise{pointer-events:none}
 .glreise{position:fixed;z-index:20;overflow:hidden;border-radius:var(--d-hjorne);contain:strict}.glreise img{display:block;width:100%;height:100%;object-fit:cover}
-.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
+/* Bildet på vei tilbake fra ruten til raden i Library. */
+.blr{position:relative}.osb.bibfk{position:absolute;left:0;top:0;z-index:4;transform-origin:0 0;margin:0}.bibfk>.bi{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-width:none}
+/* Merket i søket mens det glir, under radene. */
+#hits>.sokpl{position:absolute;z-index:-1;background:var(--fill);pointer-events:none}#hits:has(>.sokpl) .on{background:none}
+.spopp{left:0;top:0;border-radius:0;transform-origin:0 0;will-change:transform}.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
+/* En sang du drar i en spilleliste, løftes opp, og de andre gjør plass. Flere valgte henger sammen, så skyggen går bare rundt. */
+.lstl.lstgp>li{transition:translate .22s cubic-bezier(.22,.8,.24,1)}.lstl.lstgp>li.dras{transition:box-shadow .18s;content-visibility:visible;position:relative;z-index:3;opacity:1;background:var(--card);box-shadow:0 8px 26px #0000002e;border-radius:6px}.lstl.lstgp>li.dras.lvgv{background:var(--lvg);box-shadow:-12px 0 0 var(--lvg),12px 0 0 var(--lvg),0 8px 26px #0000002e}.lstl.lstro>li{transition:none!important}
+.lstl>li.lstfo{clip-path:inset(-40px -40px 0);border-radius:6px 6px 0 0!important}.lstl>li.lstmd{clip-path:inset(0 -40px);border-radius:0!important}.lstl>li.lstsi{clip-path:inset(0 -40px -40px);border-radius:0 0 6px 6px!important}
 /* Bak det store skjermbildet blir det mørkt, uten uskarphet: den halverte antall bilder i sekundet mens bildet vokser. Dialogen står stille, for bildet skal treffe den. */
 dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv):not([open]){pointer-events:none}
 #head>.glbak{pointer-events:none}
 #head:not(.hbi):has(>.glbak){position:relative;isolation:isolate;overflow:hidden}#head:not(.hbi)>.glbak{position:absolute;inset:0;z-index:-1}
+:root[data-win=light]:not([data-theme]){color-scheme:light}:root[data-win=dark]:not([data-theme]){color-scheme:dark}
+.gltema,.gltema *,.gltema ::before,.gltema ::after{transition:none!important}
 .mzb{position:relative}.mzb>.glcover{position:absolute;inset:0}
-.glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}
+.glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}.ukbossliv .glrull::before,.ukbossliv .glrull::after{color:#fff}
 /* Uten kerning er tallet like bredt mens det ruller og etterpå, så det ikke rykker til. */
-#view :is(.kp .v b,.hlv>div>b,.aiog s),.gmsv b{font-kerning:none}
+#view :is(.kp .v b,.hlv>div>b,.aiog s,.ukbossliv p b),.gmsv b{font-kerning:none}
 .lvt.glteller{position:relative}.lvt.glteller::before{color:#0000}.gllive{position:absolute;left:0;top:0}
+/* Lista bak et sidepanel som glir inn i et smalt vindu, se sipBak i sidepanel.js. */
+.sipbak{position:relative;overflow:clip}.sipbak>.bpi{display:block;position:absolute;left:0;right:0;border:0}.sipbak>.bpn{position:relative;z-index:1}
 @media(prefers-reduced-motion:no-preference){
   dialog:has(#sbv){transition:opacity .16s,overlay .28s allow-discrete,display .28s allow-discrete}dialog:has(#sbv):not([open]){translate:none}dialog::backdrop{transition:background-color .28s,opacity .28s}dialog:has(#sbv):not([open])::backdrop{opacity:0}
   @starting-style{dialog[open]:has(#sbv){opacity:0;translate:none}dialog[open]:has(#sbv)::backdrop{opacity:0}}
   .bt{transition:scale .12s}.bt:active:not(:disabled,[aria-disabled=true]){scale:.96}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 }
+/* Game Market: feltet i listen ligger bak radene mens det glir, og flaten under grafen går fra én farge til en annen. */
+.gmsi:has(>.glplate),.drnrad ul:has(>.glplate){position:relative;isolation:isolate}@property --glf{syntax:"<color>";inherits:false;initial-value:#0000}.bsg.blj .blf.glflate{fill:var(--glf)!important}
+/* Daily run: rammen er på vei, og raden har den vanlige kanten så lenge. */
+.drnrad li.glvalgt{border-color:var(--line)!important}

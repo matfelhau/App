@@ -6,10 +6,10 @@ const undMeny=()=>{const F=menyForm();return F==='mob'||F==='liste'&&innerWidth>
 const UNDER={
   spill:{gjor:'sfane',L:()=>[['bib','Library'],['ko','Up next'],['tid','Time and stats']],forst:()=>BIB.length?'bib':'tid',naa:()=>page==='hylle'?'bib':page!=='spill'?null:!sideNavn?spillFane():undSpill()?null:komHer()?'ko':'bib'},
   okter:{gjor:'oktvis2',L:()=>[['','Weeks'],['mnd','Month'],['aar','Year'],['lengst','Longest'],['vaner','Habits'],['alle','All']],forst:()=>'',naa:()=>page==='okter'?oktV:null},
-  samlekort:{gjor:'kortside',over:'samlekort',L:()=>[['samlekort','Cards'],['progkort','Programs'],['jakten','Frames'],['milepaeler','Milestones'],['veien','Road'],['albumet','Album'],['snart','Coming up']],naa:()=>page==='ferdig'?null:page},
+  samlekort:{gjor:'kortside',over:'samlekort',L:()=>[['samlekort','Cards'],['progkort','Programs'],['artkort','Artists'],['jakten','Frames'],['milepaeler','Milestones'],['veien','Road'],['albumet','Album'],['snart','Coming up']],naa:()=>page==='ferdig'?null:page},
   challenges:{gjor:'fane',over:'alt',L:()=>{const T=utfTeller(),R=utfRekke();return['alt',...R,...(page==='challenges'&&fane!=='alt'&&!R.includes(fane)?[fane]:[])].map(k=>[k,UTFNAVN[k],0,T.has(k)])},naa:()=>fane},
   'pc-tid':{gjor:'pcfane',over:'pcover',L:()=>Object.entries(PCFANER),naa:()=>pcProg()?null:pcFane},
-  musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstHer()?'mulister':msArtist()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
+  musikk:{gjor:'msfane',over:'muover',L:()=>msSider().map(k=>[k,MUFANER[k]]),naa:()=>lstSide()?'mulister':muDyp()?muSti(location.hash).findLast(x=>x[2])?.[2]||null:muFane},
   ai:{gjor:'aifane',L:()=>AIMENY.map(k=>[k,AIFANER[k][0]]),forst:()=>'ainaa',naa:()=>{const w=aprPaaW();return w!==null&&menyForm()==='liste'&&aprIMeny(w)?null:aiHer()||beT()?'ainaa':aiFane==='aiaar'?'aitid':AIMENY.includes(aiFane)?aiFane:'aipro'}},
   to:{gjor:'cmvis',L:()=>CMSIDER,forst:()=>'spill',naa:()=>cmVis},
   prest:{gjor:'pqfane',L:()=>PQV,forst:()=>'siste',naa:()=>pqVis},
@@ -49,8 +49,8 @@ function undRad([p,n,i],{tall='',merk=true}={}){
   return`<div class="ml${L.length?' undp':''}"><a href="#${p}" data-nk="${p}" ${her&&!barn?'aria-current="page"':''} ${barn?'class="undher"':''}>${ic(i)}<span>${n}</span>${tall?`<small>${tall}</small>`:''}${gkfMerke(p)}</a>${L.length?`<button class="undpil" data-do="undpil" data-id="${p}" data-nk="pil-${p}" aria-expanded="${!!ut}" aria-label="Pages in ${n}">${ic('chevron-right')}</button><div class="undl${ut?' undut':''}"><div role="group" aria-label="${n}">${L.map(x=>undKnapp(p,x)).join('')}</div></div>`:''}</div>`;
 }
 // AI og Music er alene i sin del, så der står undersidene rett i kolonnen, med ikoner. Oversikten er den første av dem.
-const UNDIKON={ai:k=>AIFANER[k][1],musikk:k=>({muover:'layout-dashboard',muart:'mic-vocal',musang:'music',musjang:'tag',muhist:'history',mulister:'list'})[k]};
-const undAlene=p=>has(UNDIKON,p)?UNDER[p].L().map(x=>`<div class="ml unda">${undKnapp(p,x,ic(UNDIKON[p](x[0])),tkHer()===p?UNDER[p].naa():null)}</div>`).join(''):'';
+const UNDIKON={ai:k=>AIFANER[k][1],musikk:k=>({muover:'layout-dashboard',muart:'mic-vocal',mualb:'layers',musang:'music',musjang:'tag',muhist:'history',mulister:'list'})[k]};
+const undAlene=p=>has(UNDIKON,p)?UNDER[p].L().map(x=>`<div class="ml unda">${undKnapp(p,x,ic(UNDIKON[p](x[0])),tkHer()===p?UNDER[p].naa():null)}</div>`).join('')+(p==='musikk'?lmyRader():''):'';
 /* ---------- Sidehodet ---------- */
 // Fanene øverst faller bort når undersidene står i menyen. Hjelpeknappen i Arcade blir stående sammen med de andre knappene.
 const UNDGJOR=new Set(Object.values(UNDER).map(u=>u.gjor));
@@ -59,7 +59,7 @@ function undHode(h,c){
 }
 // Undersiden som er åpen, eller null når du er lenger inne, som i et spill eller et prosjekt.
 // «Sessions / Habits»: siden foran, og undersiden som navn. Er du på siden selv, eller lenger inne, er navnet som før.
-function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||beT()||aiFane==='aipro'&&aiValgt||!AIMENY.includes(aiFane))||page==='musikk'&&(msArtist()||lstHer())||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
+function undPaa(p){return!has(UNDER,p)||tkHer()!==p||page!==p&&p!=='samlekort'||page==='spill'&&sideNavn||page==='ai'&&(aiHer()||beT()||aiFane==='aipro'&&aiValgt||!AIMENY.includes(aiFane))||page==='musikk'&&muDyp()||page==='stats'&&alsHer().v||page==='milepaeler'&&location.hash.includes('/')?null:undNaa(p)??(UNDER[p].over!==undefined&&UNDER[p].naa()===UNDER[p].over?UNDER[p].over:null)}
 function undTittel(){const p=tkHer(),k=undMeny()?undPaa(p):null;return k===null||k===UNDER[p].over?null:[undListe(p).find(x=>x[0]===k)[1],UNDER[p].navn||mrAlle().find(x=>x[0]===p)[1],p]}
 /* ---------- Trykk ---------- */
 // Har siden en egen oversikt, åpner navnet den. Ellers åpner det undersiden du sist var på.

@@ -8,7 +8,7 @@ const alsAdr=(o,v='')=>'#stats'+(o?'/'+o:'')+(v?'/'+encodeURIComponent(v):'');
 // Det som er regnet ut, kastes når du går til siden, når det er en ny dag, og når økter eller skjulte spill er endret. Mens du søker, står tallene i ro, ellers ville radene for hvert spill falt ut av listen.
 function alsMinne(){
   const nå=Date.now(),k=[key(nå),demo,store.sess.length,(store.skjulte||[]).join('\n')].join();
-  if(alsM.k!==k||alsM.s!==store||(nå-alsM.t>6e4||nå<alsM.t)&&document.activeElement?.id!=='alsok')alsM={k,t:nå,s:store,M:new Map};return alsM.M;
+  if(alsM.k!==k||alsM.s!==store||(nå-alsM.t>6e4||nå<alsM.t)&&!['alsok','q'].includes(document.activeElement?.id))alsM={k,t:nå,s:store,M:new Map};return alsM.M;
 }
 // Feiler ett område, skal de andre fortsatt vises.
 const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{return f()}catch(e){console.error(e);return null}}));return M.get(k)};
@@ -178,18 +178,19 @@ function alsFyll(){
     for(const o of Object.keys(ALSNAVN))for(const x of alsHver(o)?.L||[])if(!M.has('r'+o+'/'+x.id)){alsRegn(o,x.id);ny=true;if(performance.now()-t>12){alsFyllT=setTimeout(f,16);return}}
     if(ny&&$('alssk'))alsTegnSok()};alsFyllT=setTimeout(f,60);
 }
-function alsTreff(q){
+// klar: bare områdene som alt er regnet ut, til søket øverst (sokalt.js). ord: navnet på tallet har ordene selv, ikke bare spillet eller gruppen.
+function alsTreff(q,klar){
   const O=q.toLowerCase().split(/\s+/).filter(Boolean),T=[],M=alsMinne();if(!O.length)return T;const har=t=>O.every(w=>t.includes(w)),rang=n=>n.startsWith(O[0])?0:har(n)?1:3;
-  const ta=(o,v,vn)=>{for(const g of alsRegn(o,v)){
+  const ta=(o,v,vn)=>{if(klar&&!M.has('r'+o+'/'+v))return;for(const g of alsRegn(o,v)){
     let sted;const til=()=>alsAdr(o,v)+(sted??=v&&STATOMR[o].sted?STATOMR[o].sted(v,g.id):'');
     for(const r of g.rader){
       const n=r.navn.toLowerCase(),a=r.naar,sp=a?.n?vis(a.n):'';if(!har([n,g.navn,ALSNAVN[o],r.sok||'',sp,a?.tekst||'',vn].join(' ').toLowerCase()))continue;
-      T.push({r:rang(n)+(v?.5:0),navn:r.navn,under:vn||(a?[sp||a.tekst||'',a.k?(a.slutt?'Ended ':'')+alsDato(a.k):''].filter(Boolean).join(', '):g.navn===r.navn?'':g.navn),o,v:alsT(r.v,r.f),id:[o,v,r.id].join('/'),til:til()});
+      T.push({r:rang(n)+(v?.5:0),navn:r.navn,under:vn||(a?[sp||a.tekst||'',a.k?(a.slutt?'Ended ':'')+alsDato(a.k):''].filter(Boolean).join(', '):g.navn===r.navn?'':g.navn),o,v:alsT(r.v,r.f),id:[o,v,r.id].join('/'),til:til(),rad:r,ord:har(n+' '+(r.sok||'').toLowerCase())});
     }
     for(const f of['soyler','bilder','liste','kort'])for(const[i,x]of(g[f]||[]).entries()){const n=(x.n?vis(x.n):x.navn)||'',l=n.toLowerCase();if(har(l)||har([l,g.navn,vn].join(' ').toLowerCase()))T.push({r:rang(l)+(v?.7:.3),navn:n,under:[vn,g.navn].filter(Boolean).join(', '),o,v:x.v===undefined?'':alsT(x.v,x.f),til:x.gaa?'#'+x.gaa:til(),gr:x.gaa?'':g.id,nr:i,rute:n})}
   }};
-  for(const o of Object.keys(ALSNAVN)){ta(o,'','');for(const x of alsHver(o)?.L||[]){const n=x.n?vis(x.n):x.navn;if(har(n.toLowerCase()))T.push({r:rang(n.toLowerCase())-.5,navn:n,under:'',o,v:'',til:alsAdr(o,x.id)});if(M.has('r'+o+'/'+x.id))ta(o,x.id,n)}}
-  return T.map((t,i)=>[t,i]).sort((a,b)=>a[0].r-b[0].r||a[1]-b[1]).map(x=>x[0]).slice(0,10);
+  for(const o of Object.keys(ALSNAVN)){ta(o,'','');for(const x of klar?[]:alsHver(o)?.L||[]){const n=x.n?vis(x.n):x.navn;if(har(n.toLowerCase()))T.push({r:rang(n.toLowerCase())-.5,navn:n,under:'',o,v:'',til:alsAdr(o,x.id)});if(M.has('r'+o+'/'+x.id))ta(o,x.id,n)}}
+  return T.map((t,i)=>[t,i]).sort((a,b)=>a[0].r-b[0].r||a[1]-b[1]).map(x=>x[0]).slice(0,klar?60:10);
 }
 const alsMerk=(t,q)=>{const O=q.toLowerCase().split(/\s+/).filter(Boolean),l=t.toLowerCase(),w=O.find(w=>l.includes(w));if(!w||l.length!==t.length)return esc(t);const i=l.indexOf(w);return`${esc(t.slice(0,i))}<mark>${esc(t.slice(i,i+w.length))}</mark>${esc(t.slice(i+w.length))}`};
 let alsL=[];

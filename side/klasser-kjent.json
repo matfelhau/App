@@ -266,6 +266,66 @@
     {
       "id": "absk|artistbib.js|musang.js",
       "grunn": "samme menyknapp for sjanger i Artists og Songs"
+    },
+    {
+      "id": "fg",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "hr",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "hb",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "hf",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "td",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "om",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "bs",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "tw",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "oy",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "kr",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "kA",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "hw",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "tl",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "tf",
+      "grunn": "får lt- foran i X() i laget.js"
+    },
+    {
+      "id": "absk|artistbib.js|musang.js",
+      "grunn": "samme menyknapp for sjanger i Artists og Songs"
     }
   ]
 }
