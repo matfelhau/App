@@ -66,9 +66,11 @@ function prSe(x){
   if(!own||demo)return null;if(!PR){prLes();return null}const id=prId(x),g=id&&PR[id];if(!id)return null;const gammel=alderNaa(g?.t||0)>(g?.ingen?30:g?.nekt?7:1)*864e5;
   if(prPaa&&gammel&&!playing()&&alderNaa(PRTID.get(id)||0)>6e5){PRTID.set(id,Date.now());prHent(id)}return g||null;
 }
-// Et halvt minutt etter at spillet er lukket, og en gang til etter fem minutter hvis ingenting var nytt.
+// Noen sekunder etter at spillet er lukket, så siden for det stemmer når du åpner den. Så en gang til etter trekvart minutt, for det siste du klarte kan komme litt sent fram til Steam, og etter fem minutter hvis ingenting var nytt.
+const PRETTER=[4e3,45e3,3e5];
 function prEtter(e,nå){
-  if(!prPaa||!PR)return;const n=nå-e.lukket,id=prId(medNavn(e.n));if(!id)return;if(!e.pr&&n>=3e4){e.pr=1;prHent(id).then(k=>{if(k)e.pr=2})}else if(e.pr===1&&n>=3e5){e.pr=2;prHent(id)}
+  if(!prPaa||!PR)return;const i=e.pr||0,id=prId(medNavn(e.n));if(!id||i>2||nå-e.lukket<PRETTER[i])return;
+  e.pr=i+1;if(i===2&&e.prNy)return;prHent(id).then(k=>{if(k)e.prNy=true});
 }
 const prHar=g=>!!g&&!g.ingen&&g.s.length>0,prAntall=g=>{const K=prKlar(g);return g.s.filter(q=>K.has(q[0])).length},prKlar=g=>new Map(g.p);
 // Klart, det nyeste først. Uten dato sist.

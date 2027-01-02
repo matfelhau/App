@@ -13,7 +13,7 @@ function doAlt(){
 }
 // Alle ordene må finnes, og hvert av dem må begynne et ord. Nyeste dag først.
 function doTreff(q){
-  const O=q.toLowerCase().replace(/[’']/g,'').split(/\s+/).filter(Boolean);if(q.trim().length<3||!O.some(o=>/\p{L}/u.test(o)))return[];const sett=new Set;
+  const O=q.toLowerCase().replace(/[’']/g,'').split(/\s+/).filter(Boolean);if(q.trim().length<3||lesUkedag(q)||!O.some(o=>/\p{L}/u.test(o)))return[];const sett=new Set;
   return doAlt().filter(x=>O.every(o=>x[3].split(/[\s:,–-]+/).some(w=>w.startsWith(o)))).sort((a,b)=>a[0]<b[0]?1:-1).filter(x=>{const i=x[0]+x[1];return!sett.has(i)&&sett.add(i)});
 }
 const doDager=T=>new Set(T.map(x=>x[0])).size;

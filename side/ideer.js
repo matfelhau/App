@@ -22,7 +22,7 @@ const aiMapOkter=p=>{const E=aiEgne(p.O),s=aiSisteOkt(E);return[s,...E.filter(o=
 const aiProSti=w=>own&&!demo&&IDEDOBLE.get(w)||'',aiStiHint=w=>aiProSti(w)?` title="${esc(aiProSti(w))}"`:'';
 const ideHusk=()=>{const w=[...IDEMAPPE].filter(x=>x[1]==='').map(x=>x[0]).sort();if(w.join('\n')!==(sistTa('utenmappe')?.w||[]).join('\n'))sistGjem('utenmappe',{w})};
 async function ideMapper(){
-  if(!own||demo||!loaded||ideMapG||document.hidden||playing())return;
+  if(!own||demo||!loaded||ideMapG||roBorte()||playing())return;
   const P=aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).slice(0,400);if(!P.length)return;ideMapG=true;ideMapT=Date.now();
   try{
     const Q=P.map(p=>aiMapOkter(p).join()).join(';'),R=JSON.parse(await desk.fs.readFile('idemapper:'+Q));
@@ -40,7 +40,7 @@ const ideUten=w=>!!w&&own&&!demo&&IDEMAPPE.get(w)==='',ideMapSe=()=>{if(Date.now
 /* ---------- Hentingen ---------- */
 const ideVises=()=>pjsI()&&pjsF()==='ideer';
 // Ett oppslag per prosjekt. Bare lesingen av det valgte prosjektet kan tegne siden på nytt.
-const ideHenter=new Map,ideFeil=new Set,ideSkriver=new Map,ideKanLese=()=>own&&!demo&&ideVises()&&!document.hidden&&!playing();
+const ideHenter=new Map,ideFeil=new Set,ideSkriver=new Map,ideKanLese=()=>own&&!demo&&ideVises()&&!roBorte()&&!playing();
 async function ideLes({w,id}){
   if(ideHenter.has(w)||ideSkriver.has(w))return;
   const start=Date.now(),les={};ideHenter.set(w,les);let nytt=false;
@@ -58,7 +58,7 @@ function ideHent(){
   if(!ideKanLese()||miPaa())return;const p=ideP();if(!p)return;ideJobbSe();ideLes(p);ideJobbAndre(p.w);
 }
 
-setInterval(()=>{ideMapSe();ideHent()},8e3);
+setInterval(()=>{ideMapSe();ideHent()},8e3);roNaar(ideMapSe,ideHent);
 /* ---------- Økten som lager idéer ---------- */
 const ideJobbNokkel=x=>x.id+'|'+x.nr,ideJobbSpor=()=>[...IDEJOBB.values()].some(j=>!j.slutt);
 // vent = økten spør deg om noe, jobb = den jobber, ferdig = den har svart eller stoppet.

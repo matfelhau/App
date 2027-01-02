@@ -47,13 +47,24 @@ const dpDager=(a,b,f)=>Array.from({length:a-b+1},(_,i)=>mins(a-i,f)),dpHvaValg=(
 const dpLengde=(id,l,maks,L=DPL)=>{const V=L.filter(x=>x[0]<=maks);if(!V.some(x=>x[0]===l))V.push([l,fl(l,'day')]);return sel(id,l,V.sort((a,b)=>a[0]-b[0]),'How long')};
 const dpTo2=(a,b)=>`<div class="r lik"><section>${a}</section><section>${b}</section></div>`;
 /* ---------- To perioder ---------- */
+// Datoene er knapper med en kalender. Dagen du trykker, blir den første i perioden, og lengden er den samme. Er det ikke nok dager igjen, slutter perioden i dag. dpKal er 'nr|ÅÅÅÅ-MM' når kalenderen er åpen.
+let dpKal='';
+function dpDato(w,navn){
+  const åpen=dpKal[0]===String(w.nr),ym=dpKal.slice(2),l=w.a-w.b+1,a=dpFra(w.a),b=dpFra(w.b),nå=dpFra(0),først=dpFra(dpN()-1);
+  return`<span class="kalw dpkw"><button class="bt" data-do="dpkal" data-id="${w.nr}" aria-label="${w.navn}, ${esc(navn)}" aria-haspopup="dialog" aria-expanded="${åpen}"><i style="background:${w.f}"></i><span id="dpn${w.nr}">${esc(navn)}</span>${ic('chevron-down')}</button>${åpen?`<div class="kal dpkl" role="dialog" aria-label="${w.navn}"><div class="kat"><b>${fmt(from(ym+'-01'),{month:'long',year:'numeric'})}</b>${pilKnapp('dpkbla',-1,'Month before',ym<=først.slice(0,7))}${pilKnapp('dpkbla',1,'Month after',ym>=nå.slice(0,7))}</div>${kalRuter(ym,'dpkdag',k=>k>nå||k<først,k=>k===a||k===b?`vd ${k===a?'vf':'vt'}`:k>a&&k<b?'vm':'')}<p class="m">First of the ${fl(l,'day')}</p></div>`:''}</span>`;
+}
+const dpKalFokus=q=>document.querySelector(q)?.focus({preventScroll:true});
+// composedPath, for knappen du trykket på, kan alt være byttet ut når klikket kommer hit.
+document.addEventListener('click',e=>{if(dpKal&&!e.composedPath().some(x=>x.classList?.contains('dpkw'))){dpKal='';if(page==='to')draw()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!dpKal)return;const nr=dpKal[0];dpKal='';draw();dpKalFokus(`[data-do=dpkal][data-id="${nr}"]`)});
+addEventListener('hashchange',()=>{dpKal=''});
 function dpTo(){
   const n=dpN();if(n<14)return['',dpKlar('Two weeks are needed',14)];if(dpS.l>Math.floor(n/2)&&!dpS.a)dpS.l=[...DPL].reverse().find(x=>x[0]<=n/2)?.[0]||7;
   const W=dpVinduer(),l=W[0].a-W[0].b+1,f=toFilter(dpHva),D=W.map(w=>dpDager(w.a,w.b,f)),S=D.map(add),pc=W.map(w=>span(w.a,w.b,'')),del=i=>pc[i]?Math.min(100,S[i]/pc[i]*100):0,F=[DPA,DPG],d=visDiff(S[0],S[1]),navn=W.map(w=>dpNavn(w.a,w.b));
   const g=Math.max(1,Math.ceil(l/60)),I=[];for(let i=l-1;i>=0;i-=g)I.unshift(i);if(I[0])I.unshift(0);const sum=D.map(L=>{let s=0;const T=L.map(m=>s+=m);return I.map(i=>T[i])}),L=I.map(i=>({l:String(i+1),full:`Day ${i+1}`}));
   // Spillene hver for seg, og resten av typene samlet, så listen er kort.
   const G=W.map(w=>{const M=new Map;for(const[a,m]of dpApper(w.a,w.b)){const c=catOf(a),k=c==='Spill'?a:'c:'+c;M.set(k,(M.get(k)||0)+m)}return M}),R=[...new Set(G.flatMap(M=>[...M.keys()]))].map(k=>[k,G[0].get(k)||0,G[1].get(k)||0]).filter(r=>r[1]+r[2]>=1).sort((a,b)=>b[1]+b[2]-a[1]-a[2]).slice(0,6),mx=Math.max(1,...R.flatMap(r=>[r[1],r[2]]));
-  return[dpHvaValg()+dpLengde('dpl',l,Math.floor(n/2)),`<section>${hdr('Drag the two windows','',`<div class="lg2 dplg">${W.map((w,i)=>`<span><i style="border-color:${F[i]}"></i><span id="dpn${i}">${esc(navn[i])}</span></span>`).join('')}</div>`)}${dpStripe(W,f)}</section>
+  return[dpHvaValg()+dpLengde('dpl',l,Math.floor(n/2)),`<section>${hdr('Both periods','',`<div class="ctl">${W.map((w,i)=>dpDato(w,navn[i])).join('')}</div>`)}${dpStripe(W,f)}</section>
   <div class="tkr">${cmKort(hvOkt(dpHva)?'Played':'Time',S[0],S[1],dpT,F)}${cmKort('Per day',S[0]/l,S[1]/l,dpT,F)}${cmKort('Biggest day',Math.max(...D[0]),Math.max(...D[1]),dpT,F)}${cmKort('Part of PC time',del(0),del(1),v=>Math.round(v)+'%',F)}</div>`+
   dpTo2(hdr('Added up, day by day',!d?'The same':`The ${d>0?'first':'second'} had ${dur(cmSkiller(S[0],S[1]))} more`)+linjer(sum.map((D,i)=>({n:navn[i],f:F[i],D,pk:'dppk'+i})),L,{flate:true}),
     hdr('Where the time went','')+(R.length?`<div class="dphv">${R.map(([k,a,b])=>`<div tabindex="0" data-tip="${esc(`${hvNavn(k)}\n${navn[0]}\t${dpT(a)}\n${navn[1]}\t${dpT(b)}`)}"><span>${dpT(a)}</span><u><i style="width:${a/mx*100}%;background:${F[0]}"></i></u>${hvIko(k)}<u><i style="width:${b/mx*100}%;background:${F[1]}"></i></u><span>${dpT(b)}</span></div>`).join('')}</div>`:empty('Nothing in these days.')))];
@@ -120,7 +131,10 @@ function dpSide(){
 }
 // Fra Time and stats, med dagene du har dratt over der.
 const dpFraStripe=()=>{const b=pB(),n=dpN(),l=Math.min(len(),n-b);dpS.e=dpFra(b+l-1);dpS.el=l;dpAapen='';dpVis='en';cmVis='dato';location.hash='to'};
-const DPEDO={dpvis:k=>{dpVis=DPV.some(x=>x[0]===k)?k:'to';gfValgt='';dpAapen='';draw()},dpaapne:k=>{dpAapen=dpAapen===k?'':k;draw();[...document.querySelectorAll('.dpdg [data-do=dpaapne]')].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},dpstripe:dpFraStripe,
+const DPEDO={dpkal:nr=>{dpKal=dpKal[0]===nr?'':`${nr}|${dpFra(dpVinduer()[+nr].a).slice(0,7)}`;draw();dpKalFokus(`[data-do=dpkal][data-id="${nr}"]`)},
+  dpkbla:d=>{const nå=dpFra(0).slice(0,7),f=dpFra(dpN()-1).slice(0,7),ny=mndFlytt(dpKal.slice(2),+d);dpKal=dpKal.slice(0,2)+(ny<f?f:ny>nå?nå:ny);draw();if(!document.activeElement?.closest?.('.dpkl')||document.activeElement.disabled)dpKalFokus('.dpkl .kpl:enabled')},
+  dpkdag:k=>{const nr=dpKal[0],w=dpVinduer()[+nr],l=w.a-w.b+1;dpSett(+nr,dpKlem(dpK(k),l-1,dpN()-1),l);dpKal='';dpAapen='';draw();dpKalFokus(`[data-do=dpkal][data-id="${nr}"]`)},
+  dpvis:k=>{dpVis=DPV.some(x=>x[0]===k)?k:'to';gfValgt='';dpAapen='';draw()},dpaapne:k=>{dpAapen=dpAapen===k?'':k;draw();[...document.querySelectorAll('.dpdg [data-do=dpaapne]')].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},dpstripe:dpFraStripe,
   dpdag:()=>{const r=trykket.getBoundingClientRect();meny([...dpHendelser().filter(h=>dpNok(h.k)>=7).map(h=>[h.ik,h.t,()=>{dpDag=h.id;draw()},{h:dpD(h.k)+(h.s?`, ${h.s}`:''),valgt:h.id===dpDag}]),null,['calendar','Pick any day',dpVelgDag]],r.left,r.bottom+6)}};
 document.addEventListener('change',e=>{
   const t=e.target,v=t.value;if(t.id==='dphva')dpHva=v;else if(t.id==='dpl'){const W=dpVinduer(),l=+v,n=dpN(),slutt=dpKlem(W[1].b,0,n-l);dpS.l=l;dpS.b=dpFra(slutt+l-1);dpS.a=dpFra(dpKlem(W[0].b+l-1,l-1,n-1))}else if(t.id==='dpdl')dpDagL=+v;else if(/^dpm[01]$/.test(t.id)){const i=+t.id[3];if(dpM[1-i]===v)dpM[1-i]=dpM[i];dpM[i]=v;gfValgt=''}else return;draw();

@@ -10,7 +10,7 @@ function oppdateringer(d,omstart=false,oppe=999){
  return new Function('d','omstart','process',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
    const p='spiller:',jobber=null,opptak=null,aichat=null,tale=null,utkast=null,quitting=false,annenKode=()=>omstart,state={},asked=0,win={isVisible:()=>false},
-     apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{};
+     apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{},nyesteProgram=async()=>{};
    ${kode}
    ${motor}
    sideKlar=true;
