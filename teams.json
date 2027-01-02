@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:29:37Z",
+ "updated": "2027-01-02T10:32:16Z",
  "teams": [
   {
    "id": "development",
@@ -189,10 +189,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "idle",
-   "doing": "Build sheet for AI in the cloud is ready",
-   "updated": "2027-01-02T09:59:54Z",
+   "status": "working",
+   "doing": "Drawing round 6: 20 to 30 new proposals",
+   "updated": "2027-01-02T10:32:15Z",
    "log": [
+    [
+     "idle",
+     "Build sheet for AI in the cloud is ready",
+     "2027-01-02T09:59:54Z"
+    ],
     [
      "idle",
      "Looked through the next version page by page and sent the fixes to the teams",
@@ -237,11 +242,6 @@
      "working",
      "Reading the answers to round 4",
      "2027-01-02T07:44:02Z"
-    ],
-    [
-     "waiting",
-     "29 new suggestions are ready for answers",
-     "2027-01-02T05:43:43Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
