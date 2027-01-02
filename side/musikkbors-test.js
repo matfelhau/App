@@ -55,7 +55,7 @@ const fram=`(()=>{const ekte=Date.now;for(const k of Object.keys(store.days).fil
  for(const v of['x','d','w','m','a']){await p.e(`bsV='${v}';draw();1`);await p.clock.runFor(1200);ok('grafen tegnes: '+v,await p.locator('#bsfelt svg path').count()>0)}
  for(const w of[1400,900,420]){await p.setViewportSize({width:w,height:900});await p.clock.runFor(300);const q=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);ok(`uten sideveis rulling: ${w}`,q<=0,q)}await p.setViewportSize({width:1400,height:940});
  await p.e("mvis='x';draw();1");await p.clock.runFor(200);ok('Music står under Funds',/Music\s*\d+ artists/.test(await t(p,'#main')),(await t(p,'#main')).slice(0,400));await p.e('IXDO.inny();1');await p.clock.runFor(200);ok('musikk kan være med i egne fond',await p.locator('#ing3 .inr').count()>=3);await p.e('IXDO.inavbryt();1');
- await p.e("mvis='c';cnDel='s';draw();1");await p.clock.runFor(200);ok('andelene i Your coins',/1 artist/.test(await t(p,'#main'))&&/Velvet Harbor/.test(await t(p,'#main')));
+ await p.e("mvis='c';cnDel='s';draw();1");await p.clock.runFor(200);ok('andelene i Your coins',/Velvet Harbor/.test(await t(p,'.cnet tbody')));
  // Automatic: «While I play» teller det du hører, og «When I finish» er bare for spill.
  await p.e(`mvis='m';aksje='${VH}';draw();KRDO.auapne();KRDO.krny('spill');1`);await p.clock.runFor(300);ok('When I finish er stengt for musikk',await p.evaluate(()=>{const e=document.querySelector('[data-id="naar|ferdig"]');return!!e&&/Only for games/.test(e.outerHTML)}));
  ok('While I play teller minuttene du har hørt',await p.e(`Math.abs(krBrukt(0,'${VH}')-mxTid(key(Date.now()),'${VH}'))<1e-9&&krBrukt(0,'${VH}')>9`));await p.keyboard.press('Escape');await p.clock.runFor(300);

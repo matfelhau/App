@@ -50,12 +50,12 @@ async function beVelg(k){
   const p=beHer();if(!p||beGaar||beSt(p,k)!=='ferdig'||venterPåFil())return;beGaar=true;beTegn();const s=await beSkriv('aibeggevalg:',{t:p.t,k});
   if(s!=='ok'&&s!=='borte'){beGaar=false;beTegn();return say('That didn’t work. Try again in a moment.')}
   const b=document.querySelector(`.besv[data-be=${k==='c'?'x':'c'}]`);if(s==='ok'&&b?.offsetWidth&&!glRolig())await b.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${k==='c'?40:-40}px)`}],{duration:240,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.catch(()=>{});
-  const d=beD.get(p[k]);beP=beP.filter(q=>q!==p);beNy();if(s==='ok')beVekk(p[k==='c'?'x':'c']);if(d)acHusk.set(p[k],d.S);beGaar=false;aiFane='ainaa';aiValgt='';location.hash='ai';acApne(p[k]);
+  const d=beD.get(p[k]);beP=beP.filter(q=>q!==p);beNy();if(s==='ok'){beVekk(p[k==='c'?'x':'c']);skfBytt(p[k==='c'?'x':'c'])}if(d)acHusk.set(p[k],d.S);beGaar=false;aiFane='ainaa';aiValgt='';location.hash='ai';acApne(p[k]);
 }
 async function beIgjen(k){
   const p=beHer(),tekst=beSpm(p||{});if(!p||beGaar||beSt(p,k)!=='stopp'||ncSpill()||venterPåFil())return;if(!beTekst.has(p.t)&&[p.c,p.x].some(id=>beD.get(id)?.S.find(m=>m[0]==='m')?.[3]))return say('The question is too long to send again from here. Copy it into a new chat.');
   if(!tekst)return say('MAYA couldn’t read the question. Ask it again in a new chat.');/* Bildet må følge med, ellers svarer de to på hver sin ting. */if(p.b&&!beBilde.has(p.t))return say('The picture in this question is gone. Ask it again in a new chat.');beGaar=true;beTegn();const b=p.b?await cblNyFil(beBilde.get(p.t)):[];if(!b){beGaar=false;beTegn();return say('The picture in this question is gone. Ask it again in a new chat.')}const r=beJson(await beSkriv('aibegge:',{t:p.t,k,tekst,...(b.length?{b}:{})}));beGaar=false;
-  if(r.st==='sender'&&beId.test(r.id)){const g=p[k];beVekk(g);if(g&&nyW.has(g)||p[k==='c'?'x':'c'])nyW.set(r.id,aiW2(g||p[k==='c'?'x':'c']));beP=beP.map(q=>q.t===p.t?{...q,[k]:r.id}:q);beD.delete(g);acG.add(r.id);beNy();beHent()}else say(r.st==='borte'?'These two don’t belong together any more.':nyFeil(r.st,k));beTegn();
+  if(r.st==='sender'&&beId.test(r.id)){const g=p[k];beVekk(g);skfBytt(g,r.id,p[k==='c'?'x':'c']);if(g&&nyW.has(g)||p[k==='c'?'x':'c'])nyW.set(r.id,aiW2(g||p[k==='c'?'x':'c']));beP=beP.map(q=>q.t===p.t?{...q,[k]:r.id}:q);beD.delete(g);acG.add(r.id);beNy();beHent()}else say(r.st==='borte'?'These two don’t belong together any more.':nyFeil(r.st,k));beTegn();
 }
 async function beBorte(){
   const p=beHer();if(!p||beGaar||venterPåFil())return;const s=await beSkriv('aibeggevalg:',{t:p.t,k:''});if(s==='jobber')return say('One of them is still working. Stop it first.');if(s!=='ok'&&s!=='borte')return say('That didn’t work. Try again in a moment.');

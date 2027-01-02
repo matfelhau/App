@@ -46,7 +46,7 @@ async function dltStart(N,t,bi){
   const d=N.dl;if(d.st!=='klar'||N.sender)return;if(t!==d.tekst)return dltDel();if(dltSend0().av)return;N.sender=true;N.feil='';d.apen=-1;nyTegn();
   const r=await dltGjor({gjor:'start',nr:d.nr,L:d.L.map(({t,k,F,e,a})=>({t:t.trim(),k,F,e,...(a?{a}:{})}))}),S=(Array.isArray(r.N)?r.N:[]).filter(s=>s&&beId.test(s.id)&&typeof s.t==='string');N.sender=false;
   for(const s of S){nyW.set(s.id,N.w);nyFra.set(s.id,{fra:N.fra,w:N.w,k:s.k});acFor.set(s.id,s.t);acG.add(s.id)}
-  if(r.st==='sender'){if(dltSist===d)dltSist=null;CBL.delete('ny');localStorage.setItem('maya-acsendt',1);if(NY===N){NY=null;nyTegn();if(page==='ai'&&location.hash!=='#ai')location.hash='ai'}say(`Started ${fl(S.length,'chat')}.${r.v?` ${r.v===1?'The last one starts':'The rest start'} when the others are done.`:''}`);avtHent();return}
+  if(r.st==='sender'){if(dltSist===d)dltSist=null;CBL.delete('ny');localStorage.setItem('maya-acsendt',1);if(NY===N){nyLevert(N);nyTegn();if(page==='ai'&&location.hash!=='#ai')location.hash='ai'}say(`Started ${fl(S.length,'chat')}.${r.v?` ${r.v===1?'The last one starts':'The rest start'} when the others are done.`:''}`);avtHent();return}
   if(r.st==='borte'){if(dltSist===d)dltSist=null;if(N.dl===d)N.dl=null}else if(Array.isArray(r.L)&&r.L.length){d.L=r.L.map(a=>({...a}));dltRett(d)}
   N.feil=(S.length?`${fl(S.length,'part')} started, and the rest is still here. `:'')+(r.st==='full'?'Ten chats are waiting already. Remove one first.':r.st==='borte'?'This was split a while ago. Split it again.':r.st==='opptatt'?'It is starting already.':nyFeil(r.st,r.k||d.L[0].k));if(S.length)avtHent();if(NY===N)nyTegn();
 }

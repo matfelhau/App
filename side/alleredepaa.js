@@ -19,7 +19,7 @@ function apaTegn(){
 }
 async function apaLegg(id){
   const N=NY,t=$('nyf')?.value.trim();if(!N||!t||N.sender||apaVent||acKlikk>1)return;if(playing())return void nyTegn();apaVent=true;N.feil='';nyTegn();const s=await flgTil(id,t);apaVent=false;
-  if(s==='sender'||s==='koe'){if(NY===N&&$('nyf').value.trim()===t){$('nyf').value='';nyUtkast='';NY=null;nyTegn();if(page==='ai')acApne(id)}say(s==='koe'?`In the queue until ${aiProg(id)} is done.`:`Sent to “${aiTitRen(id)}”.`);return}
+  if(s==='sender'||s==='koe'){if(NY===N&&$('nyf').value.trim()===t){$('nyf').value='';nyUtkast='';nyLevert(N);nyTegn();if(page==='ai')acApne(id)}say(s==='koe'?`In the queue until ${aiProg(id)} is done.`:`Sent to “${aiTitRen(id)}”.`);return}
   N.feil=flgNei(s);if(NY===N)nyTegn();
 }
 const APADO={apalegg:id=>apaLegg(id)};

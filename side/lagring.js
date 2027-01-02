@@ -315,7 +315,7 @@ const feltGrupper={
   navn:'ktall varselav linjetall topptall voksen mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause settnei skjulte slettdisk slippnei spurt steam talord topp',
   liste:'aistopp diskforr diskmer egettall endret egnekom fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'koaar pauser soner',
-  kart:'rpreise aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planfl planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spillkl spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'rpreise aipro aisakc aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nsdel nxt onsker oppsett opptak plan planfl planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spillkl spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav gpunaa lestVenter oktrute rad',
 };
 const feltSlag=new Map(Object.entries(feltGrupper).flatMap(([t,L])=>L.split(' ').map(k=>[k,t])));
@@ -349,7 +349,7 @@ const feltVerdi=new Map;
 for(const [test,navn] of [
   [Number.isFinite,'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb'],
   [feltNavn,'aisam aiunder bilder bildetype butikk sjegen sfarge spillik tfarge mndvalg'],
-  [Array.isArray,'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag rpreise'],
+  [Array.isArray,'aisakc klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag rpreise'],
   [erObj,'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spillkl spilltid varsel bildeform sgtall']
 ])for(const k of navn.split(' '))feltVerdi.set(k,test);
 // Opprinnelig tidssone er ikke lagret. Et døgn på 25 timer må også kunne leses i UTC.

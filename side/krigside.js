@@ -49,9 +49,11 @@ function krigDager(r){
     return{...d,i,land:krig.tell(d.E,K),siste:[...siste],tatt:tatt.map(v=>v.slice()),sterk,F:r.navn.map((n,j)=>!n?'#989da7':sterk[j]?krigPalett[j%12]:`hsl(${j*137.5},20%,60%)`)};
   });
 }
-function krigTips(j){
-  const {r,d}=krigVis;
-  return `<b>${krigNavn(r.navn[j])}</b><p>Land <b>${d.land[j]}</b></p><p>Last played <b>${krigSist(d,j)}</b></p>`;
+// i er ruta. Har den skiftet eier denne måneden, står det hvem den ble tatt fra, dagen, og hvor lenge du spilte da.
+function krigTips(j,i){
+  const {r,d,L}=krigVis;let k=d.i;while(k>0&&L[k-1].E[i]===j)k--;
+  const fra=k>0&&r.navn[L[k-1].E[i]],dag=krigDag(r.m,k);
+  return `<b>${krigNavn(r.navn[j])}</b><p>Land <b>${d.land[j]}</b></p><p>Last played <b>${krigSist(d,j)}</b></p>`+(k>0?`<p class="twfra">${fra?ico(fra):skjultIko()}<span>Taken from <b>${krigNavn(fra)}</b></span></p><p>On <b>${fmt(from(dag),{day:'numeric',month:'long'})}</b></p><p>Played that day <b>${dur(store.days[dag]?.a?.[r.navn[j]]||0)}</b></p>`:'');
 }
 // Kort under tallene, for der er det bare plass til dagen. Den får bruke luften til høyre også.
 const krigSist=(d,j,kort)=>d.siste[j]?(kort?'Played ':'')+fmt(from(d.siste[j]),{day:'numeric',month:kort?'short':'long'}):kort?'Not played':'–';
