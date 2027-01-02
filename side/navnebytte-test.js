@@ -13,12 +13,12 @@ const last=del('lagring','async function load()', '// Den første hele');
 const nå=Date.UTC(2026,10,20,12);
 class Klokke extends Date{constructor(...a){super(...(a.length?a:[nå]))}static now(){return nå}}
 // Tilleggsmoduler uten data i prøven og tjenester utenfor minnet.
-const uten=new Set('endrNavnBytt endrFlyttet endrSlett bibGlemTid krigFlytt krPrisBytt fiBytt oqSend draw save say vsPaa vsAv mkSaldo utfSlett bossSlett krSlett fnSlett inSlett ulSlett syvSlett drnSlett ksSlett vaSlett fiSlett musSlett laSlett plSlett stmSlett prøvAngre kopier reddDekning ksRens bibHent spsRydd oktMangler prLes sistInn klarStart look verdenStart osmRens osmStart setTimeout clearTimeout'.split(' '));
+const uten=new Set('endrNavnBytt endrFlyttet endrSlett bibGlemTid krigFlytt krPrisBytt fiBytt oqSend draw save say vsPaa vsAv mkSaldo utfSlett bossSlett krSlett fnSlett inSlett ulSlett syvSlett drnSlett ksSlett vaSlett fiSlett musSlett laSlett plSlett stmSlett prøvAngre kopier reddDekning ksRens bibHent spsRydd oktMangler osmStart prLes sistInn klarStart look verdenStart osmRens osmStart setTimeout clearTimeout'.split(' '));
 for(const [n] of last.matchAll(/\brensk\w+/g))if(!['renskBibliotek','renskKo','renskKo2'].includes(n))uten.add(n);
 const kode=[
   les('sammen'),del('bibliotek','const liktM='),del('bibliotek','const navnene='),
   fn('bibliotek','renskBibliotek'),del('start','const EN='),
-  del('ko','const foer='),fn('ko','renskKo'),del('steamtimer','const haand='),
+  fn('oktsamle','osmRens'),  del('ko','const foer='),fn('ko','renskKo'),del('steamtimer','const haand='),
   fn('kodel','renskKo2'),del('kodel','const koQ='),fn('kodel','koSammen'),
   del('innst','function tilMed(','// Sletting beholder'),fn('innst','slettMaalt'),
   del('logg','const loggObj='),fn('logg','loggSlaaI'),fn('logg','loggFlytt'),
@@ -89,9 +89,9 @@ const vurdert=new Set([
   'koaar pauser soner',
   'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
   'aiforav gpunaa lestVenter oktrute rad',
-  'endret talord sjegen',
+  'endret talord sjegen kasett samle sptype',
   // Lister med flere navn i samme rad, eller navn som leses gjennom navnene() som hyllene og ukeplanen.
-  'chatfast voksen settnei egnekom rpreise aisakc nsdel planfl spillkl fastuke',
+  'fastuke chatfast voksen settnei egnekom rpreise aisakc nsdel planfl spillkl fastuke',
   // Tall, og sjangeren etter id-en på Steam. Ingen spillnavn.
   'kasett samle sptype',
 ].join(' ').split(' '));

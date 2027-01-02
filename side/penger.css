@@ -5,17 +5,17 @@
 .pzg .pzso>i+i{border-top:2px solid var(--card)}.pzs{background:var(--bl)}.pza{background:var(--li)}.pzg .pzso>i:nth-child(2){border-radius:3px 3px 0 0}
 .pzn{display:flex;gap:18px;font-size:13px;color:var(--mid)}.pzn span{display:flex;align-items:center;gap:8px}.pzn i{width:11px;height:11px;border-radius:2px}
 .pzl{list-style:none;margin:6px 0 0;padding:0}.pzl>li{display:flex;align-items:center;gap:14px;min-height:58px;border-top:1px solid var(--line)}.pzl>li:first-child{border-top:0}.pzl+.bt{margin-top:12px}.pzl .app{width:32px;height:32px;flex:none}.pzl div{flex:1;min-width:0}.pzl b{display:block;font-weight:500}.pzl>li{padding-block:6px;box-sizing:border-box}.pzl :is(b,small).el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.pzl small{display:block;font-size:13px;color:var(--mut)}.pzl strong{font-weight:500;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.pzl .m{font-size:13px;white-space:nowrap}
-.pzl1 strong{min-width:76px}.pzl1 .app{width:36px;height:36px}.pzl1 .pzr>div{flex:0 0 36%}.pzl1 .bar{flex:1;height:8px}.pzh{min-width:104px;text-align:right}.pzh small{display:block}
+.pzl1 strong{min-width:76px}.pzl1 .app{width:36px;height:36px}.pzl1 .pzr>div{flex:0 0 36%}.pzl1 .bar{flex:1;height:8px}.pzh{min-width:104px;text-align:right}
 .pzr{flex:1;min-width:0;display:flex;align-items:center;gap:14px;min-height:48px;padding:0 8px;margin:0 -8px;border-radius:var(--d-hjorne);text-align:left}.pzr:hover{background:var(--d-peker)}.pzr>svg.i{width:16px;height:16px;color:var(--mut);flex:none}
 dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{display:grid;gap:6px;font-size:13px;color:var(--mid)}.pzf [hidden]{display:none}.pzf .pzv1{margin-right:auto}
 .pzv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pzv button{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;border-radius:var(--d-hjorne);background:var(--fill);font-size:13px;text-align:left}.pzv button:hover{background:var(--sel)}.pzv .app,.pzpl{width:28px;height:28px;flex:none}.pzpl{display:grid;place-items:center;color:var(--mut)}.pzpl svg.i{width:16px;height:16px}.pzv [aria-pressed=true]{background:color-mix(in srgb,var(--d-valgt) 12%,var(--card));box-shadow:inset 0 0 0 2px var(--d-valgt)}
 .pzp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pzp>div{display:flex;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:var(--d-hjorne);padding-right:10px;min-width:0}.pzp button{flex:1;min-width:0;display:flex;align-items:center;gap:12px;height:54px;padding:0 6px 0 12px;border-radius:var(--d-hjorne);text-align:left}.pzp button:hover{background:var(--d-peker)}.pzp svg.i{width:18px;height:18px;color:var(--mut);flex:none}.pzp span{flex:1;min-width:0;display:grid}.pzp b{font-weight:500;font-size:14px}.pzp small{font-size:12px;color:var(--mut)}.pzp .in{width:62px;height:var(--d-liten);padding:0 8px;text-align:right}.pzp em{font-style:normal;font-size:13px;color:var(--mut)}
 .pz2{display:grid;grid-template-columns:2fr 1fr;gap:12px}.pzty{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pzbn .in{width:170px}
 @media(max-width:700px){.pzl .bar,.pzh{display:none}.pzl1 .pzr>div{flex:1}.pzg{margin-left:42px}.pzg>div{gap:2%}.pzg .pzso>b,.pzso:nth-child(even)>span{display:none}.pzv{grid-template-columns:repeat(2,minmax(0,1fr))}.pzp{grid-template-columns:minmax(0,1fr)}.pzty{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
-/* Til du har spilt en time i et spill du har betalt for, er det tre bokser. */
 .pzv .el{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:17px}
 .pzg .pzso>b{align-self:center;white-space:nowrap}
-@media(min-width:1181px){.kp.pzk3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1180px){.kp.pzk3>div:nth-child(3){grid-column:1/-1}}
+/* Én sum over grafen, delt på spill og abonnementer (ga-pengero, valgt av Mathias 2.1.2027). */
+.pzro .t{align-items:flex-start}#view .pzsm{font-size:36px;line-height:44px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pzsm b{font-weight:inherit}.pzro .pzn{gap:10px 34px;flex-wrap:wrap;font-size:14px}.pzro .pzn span{display:grid;grid-template-columns:11px auto;gap:2px 9px}.pzro .pzn b{grid-column:2;color:var(--ink);font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}@media(max-width:500px){.pzro section:first-child>.t{flex-wrap:wrap}}
 /* Et år uten kjøp: teksten står midt i feltet til grafen, uten akser. Like høyt som med. */
 .pzgu{display:grid;place-items:center;margin-left:0}.pzgu>.pztom{margin:0;padding:0}
 /* De du kjøper oftest, over Latest. */
@@ -23,7 +23,7 @@ dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{dis
 
 /* Måneden og spillet du har trykket på. */
 .pzg button.pzso{padding:0;border-radius:3px;cursor:pointer;min-width:0}.pzg button.pzso:focus-visible{outline-offset:4px}.pzgv .pzso{opacity:.36}.pzgv button.pzso:hover{opacity:.7}.pzgv .pzso[aria-pressed=true]{opacity:1}.pzg .pzso[aria-pressed=true]:is(*)>:is(b,span){color:var(--ink);font-weight:500}.pzgv .pzso.na[aria-pressed=false]>:is(b,span){color:var(--mid);font-weight:400}
-.pzvg[aria-pressed=true]{background:var(--sel)}.pzvs{display:flex;align-items:center;gap:10px;flex:none;margin-block:-4px}.pzvs b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}.pzl>.pzab{padding-right:46px}
+.pzvg[aria-pressed=true]{background:var(--sel)}.pzvs{display:flex;align-items:center;gap:10px;flex:none;margin-block:-4px}.pzvs b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.pzg .pzso[aria-pressed=true]>span{display:block}}
 /* Linjen for hvert abonnement */
 .pzal>li{display:block;padding-block:14px 16px}.pzal>li:first-child{padding-top:4px}.pzal .pzr{width:100%}.pzal .pzr>div{flex:1}

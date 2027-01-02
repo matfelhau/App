@@ -155,11 +155,12 @@ function msPunkter(p,per=msPer){
   const L=[];for(let k=p.a;k<=b;k=pluss(k,1))L.push({k,l:per==='uke'?fmt(from(k),{weekday:'short'}):fmt(from(k),SH),full:k===nå?'Today':fmt(from(k),{weekday:'long',day:'numeric',month:'long'}).replace(',','')});return L;
 }
 const msFordel=(L,P)=>{const n=L[0]?.k.length===7?7:10,T=msRegn('fordelt'+n,P,()=>new Map,(T,P)=>{for(const x of P){const k=n===7?x.k.slice(0,7):x.k;T.set(k,(T.get(k)||0)+x.m/60)}return T},msKopi);return k=>T.get(k)||0};
-function msGraf(p,P,F){
-  const L=msPunkter(p),t=msFordel(L,P),mnd=L[0].k.length===7;if(L.length<2)return'';const S=[{n:p.n,f:'var(--acc)',D:L.map(x=>x.k<(mnd?p.f.slice(0,7):p.f)?null:t(x.k))}];
+// topp er timene som står stort over grafen på Overview (mu-rolig).
+function msGraf(p,P,F,topp){
+  const L=msPunkter(p),t=msFordel(L,P),mnd=L[0].k.length===7;if(L.length<2)return`<section class="mqg mro">${topp}</section>`;const S=[{n:p.n,f:'var(--acc)',D:L.map(x=>x.k<(mnd?p.f.slice(0,7):p.f)?null:t(x.k))}];
   // Perioden før vises dag for dag ved siden av, stiplet. I et år er det måned mot måned når det har gått to måneder.
   if(F){const b=mnd&&F.hel||F.b,Q=msPunkter({a:F.a,b},mnd?'mnder':'mnd'),q=msFordel(Q,msInni({a:F.a,b}));S.push({n:F.n,f:'var(--mut)',stipl:true,D:L.map((_,i)=>Q[i]?q(Q[i].k):null)})}
-  return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
+  return`<section class="mqg mro"><div class="t">${topp}${F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:''}</div>${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
 }
 /* ---------- Når på dagen, og hva du gjorde imens ---------- */
 // Sekundene i hver time på klokka, for hver ukedag fra mandag. Et vanlig døgn er 24 like timer fra midnatt. Der klokka stilles, og etter midnatt, leses timen av klokka.
@@ -179,11 +180,11 @@ function msSjanger(P){
 }
 /* ---------- Fanene ---------- */
 function msOversikt(p,P,F){
-  const T=msSum(P),Q=F&&{...msSum(msInni(F)),...{a:F.a}},G=sjSum(P),nå=key(Date.now()),dager=Math.max(1,until(p.b<nå?p.b:nå)-until(p.a>p.f?p.a:p.f)+1),førD=msForst(msAlle()),før={size:[...førD.values()].filter(k=>k<p.a).length},nye=T.A.filter(x=>!(førD.get(x.k)<p.a)).length,fl_=artFlytt(Q);
-  const topp=G.L[0]&&G.kjent>=60,mest=T.S[0];
-  sangListe=sangMusNk();return igRad()+kpi([['clock','bl','Listened',msTid(T.m),Q?delta(T.m,Q.m):'',`${msTid(T.m/dager)} a day`],['music','li','Songs played',nf(T.n),Q?delta(T.n,Q.n):'',fl(T.S.length,'different song')],['mic-vocal','or','Artists',nf(T.A.length),'',før.size?`${nye?nf(nye):'None'} new ${msPer==='uke'?msBak?'that week':'this week':'in '+esc(p.n)}`:T.A[0]?`Most: ${esc(T.A[0].n)}`:'None yet'],
-    topp?['sparkles','gr','Top genre',`<span class="${G.L[0].g.length>12?'mqlg':''}" title="${esc(sjNavn(G.L[0].g))}">${esc(sjNavn(G.L[0].g))}</span>`,'',`${msPst(G.L[0].m,G.alt)} of your listening`]:['repeat','gr','Most played',mest?fl(mest.c,'time'):'–','',mest?esc(mest.t):'No songs yet']])+nypRad(p)+msGraf(p,P,F)+
-    `<div class="r lik"><section>${hdr('Top artists','',T.A.length>5?'<button class="bt" data-do="msfane" data-id="muart">See all</button>':'')}${msListe(T.A.slice(0,5).map((x,i)=>artRad(x,i,Q?fl_(x.k,i):null)))}</section><section>${hdr('Top songs','',T.S.length>5?'<button class="bt" data-do="msfane" data-id="musang">See all</button>':'')}${msListe(T.S.slice(0,5).map((s,i)=>sangRad(s,i)))}</section></div>`+
+  const T=msSum(P),Q=F&&msSum(msInni(F)),nå=key(Date.now()),dager=Math.max(1,until(p.b<nå?p.b:nå)-until(p.a>p.f?p.a:p.f)+1),førD=msForst(msAlle()),før={size:[...førD.values()].filter(k=>k<p.a).length},nye=T.A.filter(x=>!(førD.get(x.k)<p.a)).length;
+  const hode=(t,n,tip,fane,flere)=>`<div class="t"><div><h2>${t}<span class="m mrn" tabindex="0" data-tip="${esc(tip)}">${nf(n)}</span></h2></div>${flere?`<button class="bt" data-do="msfane" data-id="${fane}">See all</button>`:''}</div>`,nr=nypRad(p);
+  const nyT=før.size?`${nye?nf(nye):'None'} new ${msPer==='uke'?msBak?'that week':'this week':'in '+p.n}`:'Artists you have heard';
+  sangListe=sangMusNk();return igRad()+msGraf(p,P,F,`<div class="mrtid"><b>${msTid(T.m)}</b>${Q?delta(T.m,Q.m):''}<span class="m">${msTid(T.m/dager)} a day</span></div>`)+
+    `<div class="r lik mr3${nr?'':' to'}"><section>${hode('Artists',T.A.length,nyT,'muart',T.A.length>5)}${msListe(T.A.slice(0,5).map((x,i)=>artRad(x,i,null)))}</section><section>${hode('Songs',T.S.length,`Different songs\nPlayed\t${fl(T.n,'time')}${Q?.n?`\n${esc(F.n)}\t${fl(Q.n,'time')}`:''}`,'musang',T.S.length>5)}${msListe(T.S.slice(0,5).map((s,i)=>sangRad(s,i)))}</section>${nr}</div>`+
     `<div class="r lik">${msSjanger(P)}${msNaar(P)}</div>`;
 }
 const msIPer=p=>msPer==='alt'?`since ${fmt(from(p.f),{day:'numeric',month:'long',year:'numeric'})}`:msPer==='uke'?/week/.test(p.n)?p.n.toLowerCase():esc(p.n):'in '+esc(p.n);

@@ -7,7 +7,7 @@ const gkfTid=(t,slutt)=>!t?null:slutt?+from(pluss(t,1))-6e4:+from(t);
 const GKFVANLIG=new Set('the a an of and in to event events banner banners character characters limited time new version update phase rerun wish warp channel'.split(' ')),gkfOrd=n=>new Set((n.toLowerCase().match(/[\p{L}\p{N}]+(?:\.\d+)?/gu)||[]).filter(o=>!GKFVANLIG.has(o)));
 // Det samme som MAYA alt har: likt navn i samme periode, eller samme slag på samme dager. Dagen kan være én forskjøvet, for serveren er foran oss.
 function gkfLik(x,y,egne=true){
-  const nær=(a,b)=>Math.abs(a-b)<=1.5*864e5,ut=q=>q.b||q.a+14*864e5;if(x.a>ut(y)+2*864e5||y.a>ut(x)+2*864e5)return false;
+  const nær=(a,b)=>Math.abs(a-b)<=1.5*864e5,ut=q=>q.b||q.ut||q.a+14*864e5;if(x.a>ut(y)+2*864e5||y.a>ut(x)+2*864e5)return false;
   if(likt(x.n)===likt(y.n))return true;
   if(x.y===y.y&&x.y!=='e'&&(egne||x.y!=='b')&&nær(x.a,y.a)&&(!x.b||!y.b||nær(x.b,y.b)))return true;
   const[p,q]=[gkfOrd(x.n),gkfOrd(y.n)].sort((a,b)=>a.size-b.size);return p.size>0&&[...p].join('').length>3&&[...p].every(o=>q.has(o));
@@ -17,10 +17,13 @@ function gkfLik(x,y,egne=true){
 const gkfNavn=n=>n.replace(/^version \d+(?:\.\d+)*(?:,? phase (?:\d+|[ivx]+))?\s*[:–-]\s*(?=\S)/i,'');
 const gkfSamme=(a,b)=>likt(a)===likt(b)||!!gachaInfo(a)&&gachaInfo(a)[0]===gachaInfo(b)?.[0];
 const gkfAlle=n=>gkfFunn('event').filter(f=>f.a&&gkfSamme(f.spill,n)).map(f=>({i:'g:'+f.i,y:f.y,n:f.y==='b'?gkfNavn(f.n):f.n,a:f.at||gkfTid(f.a),b:f.bt||gkfTid(f.b,true),u:f.u,gf:f.i,dag:!(f.at&&f.bt),ny:gnNy(f)}));
+// Et funn uten slutt varer til neste versjon av spillet. Er den ikke kunngjort, men versjonen funnet hører til er kjent, står det i høyst 60 dager. Kjenner MAYA ingen versjon, står det i 14. En versjon samme dag som funnet er den det kom med.
+const gkfUt=(x,V)=>{const n=Math.min(...V.filter(t=>t>x.a+1.5*864e5));return Number.isFinite(n)?n:x.a+(V.length?60:14)*864e5};
 // har er det MAYA vet om spillet fra før, også det som er over.
 function gkfFor(n){
-  const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),V=[];
-  for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.a+14*864e5)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y,false)))V.push(x);return V;
+  const F=gkfAlle(n);if(!F.length)return F;const nå=Date.now(),i0=evlMidt(nå),H=gkfHar(n),VT=[...F,...H].filter(x=>x.y==='v').flatMap(x=>[x.a,x.b]).filter(Boolean),V=[];
+  for(const x of F)if(!x.b&&x.y!=='v')x.ut=gkfUt(x,VT);
+  for(const x of F)if((x.y==='v'?x.a>=i0:(x.b||x.ut)>nå)&&!H.some(y=>gkfLik(x,y))&&!V.some(y=>gkfLik(x,y,false)))V.push(x);return V;
 }
 const gkfHar=n=>{const k=evlKilde(n);return[...evlL().filter(x=>k&&x.k===k).map(x=>({...x,a:evlMs(x.a,n),b:evlMs(x.b,n)})),...gqEvs(gqX(n),true).map(e=>({i:'o:'+e[0],y:'o',n:e[1],a:evlMidt(Date.now()),b:+from(pluss(e[2],1))-6e4}))]};
 const gkfNye=()=>gkfFunn('event').some(gnNy)?gqSpill().flatMap(gkfFor).filter(x=>x.ny).length:0;

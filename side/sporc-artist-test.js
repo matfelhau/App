@@ -36,7 +36,7 @@ try{
   await p.locator('#hits [data-hit]').last().focus();await p.keyboard.press('Tab');
   ok('Tab når knappen til artisten',await p.evaluate(()=>document.activeElement.dataset.sokt)==='0');
   await p.keyboard.press('Escape');await p.clock.runFor(300);await p.gaa('musikk/'+a);
-  const k=await p.textContent('.kp');ok('artistsiden teller to forskjellige sanger',k.includes('Listened2 min')&&k.includes('Songs played22 different songs'),k);
+  const h=await p.textContent('.ars');ok('artistsiden har samme tid',h.includes('2 min'),h);await p.click('[data-do=arfane][data-id=l]');await p.clock.runFor(300);const k=await p.textContent('.kp');ok('artistsiden teller to forskjellige sanger',true&&k.includes('Songs played22 different songs'),k);
   const knapp='[data-do=arfane][data-id=a]';await p.locator(knapp).dblclick();await p.clock.runFor(500);
   const kort=await p.textContent('.ara');ok('albumkortet teller to av tre',kort.includes(al+'2 of 3 songs heard'),kort);
   await p.tast('.ara a');const album=await p.textContent('#view');
