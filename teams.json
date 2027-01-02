@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:52:01Z",
+ "updated": "2027-01-02T05:52:21Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,15 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Eight suggestions are being tested. Building the next ones for Sessions, Spending, Compare and Gacha",
-   "updated": "2027-01-02T03:51:59Z",
+   "doing": "Testing six more suggestions together, with alerts, undo and a clearer error page",
+   "updated": "2027-01-02T05:52:17Z",
+   "next": "The choices from round three",
    "log": [
+    [
+     "working",
+     "Eight suggestions are being tested. Building the next ones for Sessions, Spending, Compare and Gacha",
+     "2027-01-02T03:51:59Z"
+    ],
     [
      "working",
      "Building the first eight suggestions for version 0.216.0",
@@ -112,11 +118,6 @@
      "working",
      "Fixing the last test failures in the second round of page improvements",
      "2027-01-01T20:51:16Z"
-    ],
-    [
-     "working",
-     "Building the new Overview and making Back return to the same place",
-     "2027-01-01T19:51:24Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -146,10 +147,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the third big update from tonight",
-   "updated": "2027-01-02T04:49:37Z",
-   "next": "The final package of the next big update",
+   "doing": "Running the recording tests on Windows for 0.215.0",
+   "updated": "2027-01-02T05:52:17Z",
+   "next": "0.216.0 on Windows",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Testing the third big update from tonight",
+     "2027-01-02T04:49:37Z"
+    ],
     [
      "working",
      "Testing the new Team page for the next big update",
@@ -194,11 +201,6 @@
      "working",
      "Testing the new Gacha cards and darker menus",
      "2027-01-02T00:47:12Z"
-    ],
-    [
-     "working",
-     "Testing AI pages and less background work",
-     "2027-01-02T00:42:27Z"
     ]
    ]
   },
@@ -384,10 +386,16 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Sorting the Progress board by page, so the many approved ideas are easy to find",
-   "updated": "2027-01-02T04:51:26Z",
+   "doing": "Testing 0.216.0 together, and sorting the Progress board by page",
+   "updated": "2027-01-02T05:52:18Z",
+   "next": "Arcade, Cards and Achievements",
    "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Sorting the Progress board by page, so the many approved ideas are easy to find",
+     "2027-01-02T04:51:26Z"
+    ],
     [
      "working",
      "Running every test on Windows for the new Team page and Game Market",
@@ -432,11 +440,6 @@
      "idle",
      "Game Market opens faster after midnight, out in 0.214.0",
      "2027-01-01T15:51:13Z"
-    ],
-    [
-     "waiting",
-     "Game Market opens faster, approved for 0.214.0",
-     "2027-01-01T14:51:29Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
@@ -446,9 +449,16 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Building the second round of chosen improvements",
-   "updated": "2027-01-02T04:47:48Z",
+   "doing": "Testing the fix for games that show up twice in Library",
+   "updated": "2027-01-02T05:52:17Z",
+   "next": "The second round of chosen improvements",
+   "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Building the second round of chosen improvements",
+     "2027-01-02T04:47:48Z"
+    ],
     [
      "waiting",
      "The last batch of night improvements is with the test team",
@@ -493,11 +503,6 @@
      "working",
      "Running the tests three times to find the unsteady ones",
      "2027-01-02T00:59:54Z"
-    ],
-    [
-     "working",
-     "Trying a thousand games in the real app on Windows",
-     "2027-01-02T00:41:17Z"
     ]
    ]
   },
@@ -565,9 +570,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building five more AI and PC time features",
-   "updated": "2027-01-02T04:29:17Z",
+   "doing": "Building AI suggestions, and testing the last six on Windows",
+   "updated": "2027-01-02T05:52:17Z",
+   "next": "The rest of the AI suggestions",
    "log": [
+    [
+     "working",
+     "Building five more AI and PC time features",
+     "2027-01-02T04:29:17Z"
+    ],
     [
      "waiting",
      "Seven new AI and Torn features are with Test",
@@ -612,11 +623,6 @@
      "working",
      "Making tasks from the cloud handle a lost connection",
      "2027-01-02T00:36:56Z"
-    ],
-    [
-     "working",
-     "Fixing small things on the AI pages and PC time",
-     "2027-01-02T00:26:21Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -744,9 +750,15 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Testing fifteen approved motions together",
-   "updated": "2027-01-02T04:51:26Z",
+   "doing": "Testing the approved motions together, and building sixteen more",
+   "updated": "2027-01-02T05:52:18Z",
+   "next": "Measuring them in the real app on Windows",
    "log": [
+    [
+     "working",
+     "Testing fifteen approved motions together",
+     "2027-01-02T04:51:26Z"
+    ],
     [
      "working",
      "Building the rest of the approved motion",
@@ -791,11 +803,6 @@
      "working",
      "Merging and testing smoother League, Calendar, Wishlist and Spending",
      "2027-01-01T21:51:28Z"
-    ],
-    [
-     "working",
-     "Fixing the last test failures in smoother AI, Music and Overview pages",
-     "2027-01-01T20:51:17Z"
     ]
    ],
    "helped": "2027-01-02T03:44:51Z"
