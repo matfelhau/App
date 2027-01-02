@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:40:02Z",
+ "updated": "2027-01-02T02:43:30Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Merging the last approved parts and running every test again",
-   "updated": "2027-01-02T01:38:24Z",
+   "doing": "All approved parts are merged, now checking every number in MAYA",
+   "updated": "2027-01-02T02:43:29Z",
    "log": [
+    [
+     "working",
+     "Merging the last approved parts and running every test again",
+     "2027-01-02T01:38:24Z"
+    ],
     [
      "working",
      "Merging the last parts of the next big version and running every test",
@@ -53,11 +58,6 @@
      "working",
      "Merging finished parts into the next big release",
      "2027-01-01T20:08:50Z"
-    ],
-    [
-     "idle",
-     "0.214.4 is out",
-     "2027-01-01T20:08:44Z"
     ]
    ]
   },
