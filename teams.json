@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:03:22Z",
+ "updated": "2027-01-02T12:07:05Z",
  "teams": [
   {
    "id": "development",
@@ -67,11 +67,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Making Compare name the leader once, and The evening fit narrow windows",
-   "updated": "2027-01-02T11:52:45Z",
-   "next": "A full round on Windows",
-   "version": "0.219.0",
+   "doing": "Checking every page at three window sizes and fixing what is off",
+   "updated": "2027-01-02T12:07:04Z",
    "log": [
+    [
+     "working",
+     "Making Compare name the leader once, and The evening fit narrow windows",
+     "2027-01-02T11:52:45Z"
+    ],
     [
      "working",
      "Fixing what broke when the last ideas were joined together",
@@ -116,11 +119,6 @@
      "working",
      "Building the first eight suggestions for version 0.216.0",
      "2027-01-02T03:06:40Z"
-    ],
-    [
-     "working",
-     "Checking that the tests catch mistakes, and removing code nobody uses",
-     "2027-01-02T02:13:32Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
