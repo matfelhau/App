@@ -14,7 +14,9 @@ function rsRekke(L){
   const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;rsNyttNr(S.find(r=>r.id===RS.id));
   const n=id=>{const i=RS.R.indexOf(id);return i<0?1e6:i};return S.sort((a,b)=>n(a.id)-n(b.id));
 }
-const rsNyttNr=aa=>{const nr=rsQ(aa)?'':rsNr(aa);if(nr){if(RS.nr&&RS.nr!==nr)rsNytt(aa);RS.nr=nr;RS.V=aa.sp.V||[]}};
+// Det du har valgt eller skrevet her og ikke sendt: hvilket spørsmål det gjaldt, og valgene. Huskes også når raden lukkes.
+const RSU=new Map,rsHusk=()=>{if(RS?.nr)RSU.set(RS.id,{nr:RS.nr,V:RS.V,t:(acUtk.get(RS.id)||'').trim()})};
+const rsNyttNr=aa=>{const nr=rsQ(aa)?'':rsNr(aa);if(nr){const u=RSU.get(aa.id);if(RS.nr?RS.nr!==nr:u&&u.nr!==nr&&u.t&&u.t===(acUtk.get(aa.id)||'').trim()){RS.V||=u.V;rsNytt(aa)}RS.nr=nr;RS.V=aa.sp.V||[];if(!RS.sperr)rsHusk()}};
 const rsKan=()=>['skriv','bak','felles'].includes(RS?.d?.kan);
 // Chatten spør om noe nytt mens raden er åpen: det du valgte, gjaldt det forrige. Har du skrevet selv, står teksten, men den sendes ikke før du har rørt den igjen.
 function rsNytt(){
@@ -101,11 +103,11 @@ async function rsFolg(id,t,n=0){
   do await new Promise(r=>setTimeout(r,2e3));while(playing());if(acFor.get(id)!==t||acId===id||n>30)return;let s=null;try{s=(await acLes('aichat',id)).send}catch{}
   if(s?.st==='ferdig'||s?.st==='jobber'||s?.st==='stoppet'&&s.fram)return void acFor.delete(id);if(s?.st==='feil'||s?.st==='stoppet'){acFor.delete(id);acTilbake(id,t);acG.delete(id);say('It didn’t get through. Your answer is still there.');if(page==='ai')draw();return}rsFolg(id,t,n+1);
 }
-document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.set(RS.id,e.target.value);RS.sperr=false;utkSend();rsKnapp()});
+document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.set(RS.id,e.target.value);RS.sperr=false;rsHusk();utkSend();rsKnapp()});
 document.addEventListener('keydown',e=>{
   if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut,.lt-rsqp')))return;
   if(e.key==='Escape'&&!RS.pan&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
   else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll('.rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
 },true);
 addEventListener('hashchange',()=>{if(RS&&location.hash!=='#ai')RS=null});
-const RSDO={rsja:i=>rsHurtig(i),rsvid:id=>rsStopp(id,true),rsstopp:id=>rsStopp(id),rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};
+const RSDO={rsja:i=>rsHurtig(i),rsvid:id=>rsStopp(id,true),rsstopp:id=>rsStopp(id),rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);rsHusk();utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};
