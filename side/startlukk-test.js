@@ -22,7 +22,7 @@ window.minutter=()=>store.days[key(Date.now())]?.a?.Notepad;
      await p.goto(adr);
      a.ok(await til(p,()=>p.evaluate(()=>window.klar?.())));
      a.equal(await p.evaluate(k=>__F[k],K),fil);
-     a.match(await p.evaluate(()=>window.oppdatert),/Updated to 0.6.4.*new in Settings/);
+     a.match(await p.evaluate(()=>window.oppdatert),/^Updated to 0\.6\.4$/);
      await p.evaluate(()=>mål());
      if(ms===60000){
        // Brå stopp uten onQuit. Første minutt skal allerede være på disken.

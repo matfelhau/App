@@ -140,7 +140,7 @@ function gyldig(rad,K){
 const lengde=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 function rensk(s){
   if(s.krig===undefined)return;
-  const b=s.krig,maaned=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[012])$/.test(m);
+  const b=s.krig,ferdig=b?.fylt===1?{fylt:1}:{},maaned=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[012])$/.test(m);
   const liste=x=>Array.isArray(x)&&x.length>=8&&x.length<=40&&x.every(n=>n===null||typeof n==='string'&&n.trim());
   const gyldigSpill=x=>maaned(x?.m)&&Number.isSafeInteger(x.fro)&&liste(x.navn);
   const hist=[],sett=new Set;
@@ -151,9 +151,9 @@ function rensk(s){
     sett.add(x.m);hist.push({m:x.m,fro:x.fro,navn:x.navn,kart:x.kart,land,vinner:x.vinner});
   }
   hist.sort((a,b)=>a.m<b.m?-1:1);
-  if(hist.length)s.krig={hist};else delete s.krig;
+  if(hist.length)s.krig={hist,...ferdig};else delete s.krig;
   if(!maaned(b?.m)||b.m<=hist.at(-1)?.m)return;
-  if(Number.isInteger(b.ant)&&b.ant>=0&&b.ant<8){s.krig={hist,m:b.m,ant:b.ant};return}
+  if(Number.isInteger(b.ant)&&b.ant>=0&&b.ant<8){s.krig={hist,m:b.m,ant:b.ant,...ferdig};return}
   if(!gyldigSpill(b)||!Array.isArray(b.dager)||!b.dager.length||b.dager.length>lengde(b.m)+1)return;
   const K=b.navn.length,serie=(L,ok)=>Array.isArray(L)&&L.length===K&&L.every(ok);
   const tall=n=>Number.isFinite(n)&&n>=0;
@@ -166,7 +166,7 @@ function rensk(s){
     dager[dager.length-1]=pakk({...les(siste,K),tatt:[]});
   }
   const rekkefolge=[...new Set(Array.isArray(b.rekkefolge)?b.rekkefolge:[])].filter(k=>Number.isInteger(k)&&k>=0&&k<K);
-  s.krig={...b,hist,dager,rekkefolge};
+  s.krig={...b,hist,dager,rekkefolge};if(b.fylt!==1)delete s.krig.fylt;
 }
 // Behold kartene. Tomme plasser tegnes grått på samme måte som skjulte spill.
 function slett(s,S){
@@ -277,7 +277,7 @@ function sjekk(naa=Date.now()){
       }
     }
     if(vent?.fra!==b||vent?.ny.m!==m)vent={fra:b,ny:nyMaaned(m,hist,skj)};
-    b={...vent.ny,hist};
+    b={...vent.ny,hist,...(b?.fylt&&{fylt:1})};
     if(b.navn)b.dager=[...b.dager];
     if(lagre){store.krig=b;dirty=true;vent=null}
   }else vent=null;
@@ -290,8 +290,27 @@ function sjekk(naa=Date.now()){
   r.hist=hist.map(x=>({...x,navn:x.navn.map(n=>synlig(n,skj))}));
   sistSvar={b,id,r};sistVist={store,skjult:JSON.stringify([...skj]),r};return r;
 }
+const forrigeMaaned=m=>key(new Date(+m.slice(0,4),+m.slice(5)-1,0)).slice(0,7);
+// Krigene fra før War kom, regnet med timene fra den gangen. Én måned om gangen bakover, og bare én gang. Svarer om det er mer å gjøre.
+function fyll(){
+  const b=store.krig;if(!b||b.fylt||!b.hist||playing())return false;
+  const skj=skjulteNavn(),dager=Object.keys(store.days).filter(k=>store.days[k]?.a).sort(),forst=dager[0]?.slice(0,7)||'9999';
+  let m=forrigeMaaned(b.hist[0]?.m||b.m);while(m>=forst&&!spiltIMaaneden(m,31))m=forrigeMaaned(m);
+  const ny=m>=forst?nyMaaned(m,[],skj):null;
+  // Har én måned for få spill, har alle før den det også.
+  if(!ny?.navn)b.fylt=1;
+  else{const r=beregn(ny,lengde(m)+1,skj,false);b.hist.unshift({m,navn:ny.navn,fro:ny.fro,kart:ny.dager.at(-1),land:r.land,vinner:r.vinner});vent=null;sistSvar=null}
+  dirty=true;return!b.fylt;
+}
+// En måned som er over, dag for dag. Dagene lagres ikke, så de regnes ut på nytt. Passer de ikke med kartet som er lagret, står bare det.
+function spol(x){
+  const skj=skjulteNavn(),navn=x.navn.map(n=>synlig(n,skj)),K=navn.length,siste=les(x.kart,K),ny=nyMaaned(x.m,[],skj),n=lengde(x.m),kart=oy(x.fro,K);
+  let dager=null;
+  if(ny.navn&&ny.fro===x.fro&&JSON.stringify(ny.navn)===JSON.stringify(x.navn)){beregn(ny,n+1,skj,false);if(ny.dager[n]===x.kart)dager=ny.dager.slice(0,n)}
+  return{m:x.m,kart,navn,land:x.land,vinner:x.vinner,dager:dager||Array(n).fill(pakk({...siste,tatt:[]})),bare:!dager,idag:dager?siste:{...siste,tatt:[]},hist:[],over:true};
+}
 // Siden mens et spill er foran: kartet slik det sto sist, hvis ingenting er skjult siden.
 const forrige=()=>sistVist?.store===store&&sistVist.skjult===JSON.stringify([...skjulteNavn()])?sistVist.r:null;
-return{ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,forrige,flytt,rensk,les,visDager,slett};
+return{fyll,spol,ran,oy,dag,startDag,tell,leder,vaner,soldat,sjekk,forrige,flytt,rensk,les,visDager,slett};
 })();
 const krigSjekk=krig.sjekk,krigFlytt=krig.flytt,renskKrig=krig.rensk;

@@ -70,7 +70,7 @@ function marked(){
   if(mvis==='f')return[under,fiSide(K),topp];if(led&&ldrApen){const D=ldrTavle(K),o=ldrDen(D);if(o)return[under,ldrEn(K,D,o),topp]}
   if(!ix&&!side&&!led){
     if(!G.includes(aksje)&&!(K.has(aksje)&&knBorte(K,aksje)&&mkSlag(aksje)===(mu?'m':pr?'p':'t')&&catOf(aksje)!==HIDE&&!mkSkjult(aksje)))aksje=pr&&G.find(g=>ktType(g)&&ktEgen(K,g))||G[0]||'';if(bsMed&&!K.has(bsMed))bsMed='';
-    if(aksje){if(loaded&&!demo&&!document.hidden)bsHusk('prissett',key(Date.now()));prisStart()}return[under,bnkSide()||gmsSide(K,G),topp];
+    if(aksje)prisStart();return[under,bnkSide()||gmsSide(K,G),topp];
   }
   // Hva coins har gjort siden midnatt.
   const før=ubrukt(+dayAt(0))+fiVerdi(K,1)-bnkGjeld(+dayAt(0))+[...new Set(H.map(h=>h[1]))].reduce((s,g)=>s+eier(g,+dayAt(0))*igår(g),0),iDag=V-før;

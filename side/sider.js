@@ -14,7 +14,7 @@ spill(){
   return['Games',G?`${G.n} is on screen now, for ${dur(nowMin())}.`:today>=1?`You have played ${dur(today)} today.`:'You haven’t played today.',period()+pqKnapp()+aarKnapp()+spillFaner(),
   kpi([['clock','bl','Played',dur(tot),tot>=1?hvfKnapp(delta(tot,was),'t'):'',was?`${dur(was)} ${før}`:fl(g.size,'game'),(tallV?tallKnapp('','hours'):'')+hvfBoks('t',f,tot,was)],['calendar','li','Daily average',dur(snT/(days-utenNå)),snT>=1?delta(snT,snW):'',bm>=1?`Most ${lav(near(bk))}, ${dur(bm)}`:'No games yet',tallKnapp('snitt','the daily average')],['timer','or',`${TLEN[tallL][0]} session${tallPil()}`,L?dur(L.m):'–',L&&LP?delta(L.m,LP.m):'',L?`${esc(vis(L.n))}, ${lav(nearT(L.s))}`:tot?'No session started then':'No sessions yet',tallKnapp('lengst','the '+TLEN[tallL][1])],['flame','gr','Days in a row',st,st>1&&st===best?'<span class="d up">Record</span>':'',best?haAarene().length?`<button class="lnk" data-do="harekorder">Your record is ${fl(best,'day')}</button>`:`Your record is ${fl(best,'day')}`:'Play today to start',tallKnapp('rekka','days in a row')]])+
   (M=>two(tallGraf(f,'Game time over time',M),M))(mestSpilt(I,tot))+
-  (trPaa&&gameSess().length?timeruter():age()<7?`<section>${doegnet()}</section>`:`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+dagen1()+mineGrafer()+merkdel()];
+  sptDel()+(trPaa&&gameSess().length?timeruter():age()<7?`<section>${doegnet()}</section>`:`<div class="r lik"><section>${ukedager(f)}</section><section>${doegnet()}</section></div>`)+dagen1()+mineGrafer()+merkdel()];
 },
 'pc-tid'(){
   const pn=pcProg();if(pn)return progside(pn);if(pcFane==='pckal')return pckalside();if(pcFane==='pcdogn')return pcdognside();if(pcFane==='kapplop')return kapplopside();
@@ -31,7 +31,7 @@ clips:()=>klippside(),ytelse:()=>ytside(),
 torn:()=>tnSide(),spending:()=>pengeside(),wishlist:()=>onskeside(),events:()=>eventside(),gacha:()=>gachaside(),koder:()=>kodeside(),
 okter:()=>oktside(),
 samlekort(){
-  const y=valgtSerie(),n=krKort(y).length;return['Cards',n?`${fl(n,'card')} ${y==='alle'?'in all':'in '+y}.`:'Every game gets its own card.',serieValg()+aarKnapp(y==='alle'?undefined:y)+krLagreKnapp()+kortVelger('samlekort'),serieNytt(y)+kortsiden(y)+kortFjor(y)+kortBunn(y)];
+  const y=valgtSerie(),n=krKort(y).length;return['Cards',n?`${fl(n,'card')} ${y==='alle'?'in all':'in '+y}.`:'Every game gets its own card.',serieValg()+aarKnapp(y==='alle'?undefined:y)+krLagreKnapp()+kortVelger('samlekort'),kortsiden(y)+kortFjor(y)+kortBunn(y)];
 },
 snarveier(){return['Shortcuts','',`<button class="bt" data-do="nysett">${ic('plus')}New set</button>`,snarSide()]},
 innstillinger(){return innstSide()}};

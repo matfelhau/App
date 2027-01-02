@@ -1,0 +1,18 @@
+/* Sessions, Month: dagen eller dagene du har valgt, i feltet til høyre. */
+.odmt{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.odmt .m,.odmt strong{display:block}.odmt .bt{flex:none}
+.odmd>.odmt+.m{margin-top:2px}
+.odmd .ud{margin:14px 0 22px;border:0;border-radius:0;background:none;border-top:1px solid var(--line)}
+#view .odmd .ok{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;height:auto;min-height:60px;margin:0;padding:9px 0 9px 46px;align-content:center;border-top:0;border-bottom:1px solid var(--line);font-size:13px}
+.odmd .okx>.n{display:block;min-width:0;font-size:14px}.odmd .okx>.n>:is(.osp,.app){position:absolute;left:0;top:50%;translate:0 -50%;width:34px;height:34px}.odmd .okx .osp .app{width:34px;height:34px}.odmd .okx>.n b{display:block;font-weight:500}
+#view .odmd .okx>:is(.rtk,span:nth-of-type(1)){grid-column:1;grid-row:2;justify-self:start}.odmd .okx>.rtk{margin:0 0 0 -6px;padding:0 6px;height:22px;color:var(--mut)}
+#view .odmd .okx>span:last-of-type{display:contents}.odmd .okl2{grid-column:2;grid-row:1;justify-self:end;min-width:0}.odmd .okm2{grid-column:2;grid-row:2;justify-self:end}.odmd .okx .tag{grid-column:2;grid-row:2;justify-self:end}
+#view .odmd .okx>.rtk{display:block}#view .odmd .okx:has(.tag)>.mkn.har,#view .odmd .okx:has(.okm2)>.mkn.har{grid-column:1;grid-row:3;justify-self:start}#view .odmd .okx:has(.tag,.okm2)>.slb{display:none}
+#view .odmd .okx>.mkn{display:none}#view .odmd .okx>.mkn.har{display:block;grid-column:2;grid-row:2;justify-self:end;max-width:90px;height:22px;line-height:20px;padding:0 8px}
+#view .odmd .okx>.slb{grid-column:2;grid-row:2;justify-self:end;width:24px;height:22px}#view .odmd .okx>.mkn.har~.slb{display:none}
+#view .odmd .okx>.rtf{grid-column:1/-1;grid-row:3;justify-self:start}
+#view .odmd .ok.kte{width:100%;padding-left:0;grid-template-columns:minmax(0,1fr) auto}.odmd .ok.kte>:last-child{grid-column:2}.odmd .ok.kte>span:empty{display:none}.odmd .ok.kte .n{gap:12px}.odmd .ok.kte .app{width:34px;height:34px}
+.odmd .kvo{padding:16px 0}
+.odmu{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;font-size:15px}.odmu b{font-weight:500}.odmu:hover b{color:var(--acc)}
+.odms{display:flex;gap:2px;height:12px;margin:12px 0 14px;border-radius:4px;overflow:hidden}.odms i{min-width:2px}
+.odmf{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px}.odmf i{width:10px;height:10px;border-radius:3px}.odmf .m{text-align:right}
+.odr{user-select:none}.odr.odmv>[data-odm]:not(.med){opacity:.42}#view .odr.odmv>.med{box-shadow:0 0 0 2px var(--d-valgt)}

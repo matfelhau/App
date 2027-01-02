@@ -94,7 +94,7 @@ async function evlHent(){
     if(st!==store||!loaded)return;if(!Array.isArray(N)||!N.length){evlFeil(k,true);continue}evlFeil(k,false);N=N.filter(x=>/^\d{1,20}$/.test(x?.i)&&typeof x.n==='string'&&typeof x.x==='string'&&Number.isFinite(x.t));
     const o=store.evdato||={t:{},l:[],f:{}},I=new Set(N.map(x=>x.i)),ny=evlLes(k,N),har=new Set(ny.map(x=>x.i));
     evlFlyttVarsel(o,k,ny,har);if(o.h)evlFlyttVarsel(o,k,ny,har,o.h,(_,y)=>[y.a.slice(0,10),y.b.slice(0,10)]);
-    o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n===EVLNESTE&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-(x.y==='v'&&x.n!==EVLNESTE?1100:EVLGJEM)*864e5);o.t[k]=nå;evlHakRydd();save();soft()}}
+    o.l=[...o.l.filter(x=>x.k!==k||!I.has(x.u)&&!har.has(x.i)&&!(x.n===EVLNESTE&&ny.some(y=>y.y==='v'))),...ny].filter(x=>evlUtc(x.b||x.a)>nå-(x.y==='v'&&x.n!==EVLNESTE?1100:x.y==='v'&&x.n!==EVLNESTE?1100:EVLGJEM)*864e5);o.t[k]=nå;evlHakRydd();save();soft()}}
   // Er et spill foran, spørres det igjen om et minutt. Tegnes siden på nytt her, spør den seg selv uten stans.
   finally{evlGang=false;if(!opptatt&&page==='events'&&K.some(evlGammel))soft()}
 }
@@ -119,7 +119,7 @@ function evlLinjer(L){
   const R={b:0,v:1,o:2,e:3},nå=Date.now(),haster=x=>x.b>nå&&until(key(x.b))<=3?0:1,dag=x=>x.b?until(key(x.b)):1e6,S=[...L].sort((p,q)=>(p.b&&p.b<nå)-(q.b&&q.b<nå)||haster(p)-haster(q)||(haster(p)?0:dag(p)-dag(q))||R[p.y]-R[q.y]||(p.b||1e15)-(q.b||1e15)),B=[];
   // Et banner som starter samme dag som det forrige slutter, står rett etter det på samme rad, også når tidene går litt over hverandre.
   const etter=(p,q)=>p.y==='b'&&q.y==='b'&&p.b&&p.a<q.a&&key(p.b)===key(q.a);
-  for(const x of S){let a=evlX(x.a),b=Math.max(a+EVLDAG*(evlKan(x)?2:1),evlX(x.b||x.a+14*864e5));let l=B.findIndex(r=>{const n=r.find(q=>etter(q.x,x)||etter(x,q.x));if(!n)return false;const[v,h]=etter(n.x,x)?[Math.max(a,n.h),b]:[a,Math.min(b,n.v)];if(h-v<EVLDAG||!r.every(q=>q.v>=h||q.h<=v))return false;a=v;b=h;return true});
+  for(const x of S){let a=evlX(x.a),b=Math.max(a+EVLDAG*(evlKan(x)?2:1),evlX(x.b||x.ut||x.a+14*864e5));let l=B.findIndex(r=>{const n=r.find(q=>etter(q.x,x)||etter(x,q.x));if(!n)return false;const[v,h]=etter(n.x,x)?[Math.max(a,n.h),b]:[a,Math.min(b,n.v)];if(h-v<EVLDAG||!r.every(q=>q.v>=h||q.h<=v))return false;a=v;b=h;return true});
     if(l<0)l=B.findIndex(r=>r.every(q=>q.v>=b||q.h<=a));if(l<0){l=B.length;B.push([])}B[l].push({x,v:a,h:b})}return B;
 }
 const evlX=t=>Math.max(0,((t-evlMidt(Date.now()))/864e5+EVLFOR)*EVLDAG);
@@ -209,7 +209,7 @@ function eventside(){
   EVLFOR=Math.max(EVLMINST,...A.filter(x=>x.y==='b').map(x=>Math.min(EVLGJEM,Math.ceil((nå-x.a)/864e5)+3)));if(evlRull!==null)evlRull+=(EVLFOR-før)*EVLDAG;
   // Tidslinjen er like lang uansett hva du velger, så den står der du dro den. Med et slag valgt er spillene uten det borte.
   const V=A.filter(evlMed),x=V.find(x=>x.i===evlValgt),S0=N.filter(n=>!evlSpill||n===evlSpill),S=S0.filter(n=>V.some(x=>x.g===n)||!evlSlag&&evlVenter(n)),uten=evlSlag?[]:S0.filter(n=>!S.includes(n));evlValgt=x?.i||'';evlRekke=V.map(x=>x.i);
-  const slutt=Math.min(75,Math.max(49,...A.map(x=>Math.ceil(((x.b||x.a+14*864e5)-nå)/864e5)+2))),bak=Math.floor((EVLFOR-3)/7),U=Array.from({length:Math.floor((slutt+EVLFOR)/7)+1},(_,i)=>(i-bak)*7).filter(d=>d<slutt-1);
+  const slutt=Math.min(75,Math.max(49,...A.map(x=>Math.ceil(((x.b||x.ut||x.a+14*864e5)-nå)/864e5)+2))),bak=Math.floor((EVLFOR-3)/7),U=Array.from({length:Math.floor((slutt+EVLFOR)/7)+1},(_,i)=>(i-bak)*7).filter(d=>d<slutt-1);
   const R=S.map(n=>evlRad(n,F.get(n))),feilet=uten.find(n=>evlKilde(n)&&!store.evdato?.t?.[evlKilde(n)]),tom=evlSlag?EVLINGEN[evlSlag]:uten.length===1?evlTomT(uten[0]):feilet&&!demo?evlTomT(feilet):'No dates right now';
   const liste=`${evvDel()}<section class="evls0">${evlValgH(N)}<div class="evlgr${R.length?'':' evlig'}">${R.length?`<div class="evlnk">${R.map(r=>r[0]).join('')}</div>`:''}<div class="evlt" id="evlt"><div class="evli" style="width:${(slutt+EVLFOR)*EVLDAG}px">${U.map(d=>`<span class="evlu" style="left:${(d+EVLFOR)*EVLDAG}px">${d?fmt(dayAt(-d),SH):''}</span>`).join('')}<i class="evln" style="left:${EVLFOR*EVLDAG}px"></i>${avSkygge(slutt)}${R.map(r=>r[1]).join('')||`<div class="evlr evltm" style="height:96px"><p class="m">${tom}</p></div>`}</div></div></div>${uten.length&&(R.length||uten.length>1)?evlUten(uten):''}</section>`;
   return['Events','',`${gkfKnapp(A.filter(x=>x.ny).length,'gkfevent')}<button class="bt" data-do="gqev" data-id="|${x?esc(x.g):''}">${ic('plus')}Add event</button><button class="bt" data-do="evlidag">Today</button>`,x?evlPanel(x,V,F.get(x.g),liste):liste];

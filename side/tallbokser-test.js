@@ -12,7 +12,7 @@ await Promise.all([
   const p=await apne(data(D,{apps,sess}),'pc-tid',w);
   for(const[s,n]of[['pc-tid',3],['spill',1],['uka',0]]){
     await p.gå(s);if(s==='spill')await tid(p);await p.clock.runFor(200);const R=await ruter(p),v=s+' '+w+': ';
-    ok(v+'fire bokser',R.length===4&&R.filter(r=>r.pros).length>=n,R);ok(v+'prosenten står i overskriften, ikke ved tallet',R.every(r=>!r.ved&&r.inni),R);
+    ok(v+'fire bokser',R.length===(v.startsWith('uka')?3:4)&&R.filter(r=>r.pros).length>=n,R);ok(v+'prosenten står i overskriften, ikke ved tallet',R.every(r=>!r.ved&&r.inni),R);
     ok(v+'strekene er på linje',R.every(r=>R.every(q=>q.topp!==r.topp||Math.abs(q.strek-r.strek)<=2)),R);ok(v+'ingen linje kuttes',!R.some(r=>r.kutt),R);
   }
   await p.context().close()}),

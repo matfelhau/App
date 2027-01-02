@@ -20,7 +20,7 @@
 #titt:has(.mpb){padding:0;overflow:hidden}.mpb{width:288px}.mpb>.mqb{width:100%;height:288px;margin:0;border-radius:var(--d-hjorne) var(--d-hjorne) 0 0}.mpb>.mqf2 img{width:100%;height:100%;object-fit:cover}.mpb>div{padding:14px 16px 16px;display:grid}.mpb b{font-size:16px;font-weight:500;line-height:22px}.mpb .m{font-size:14px;line-height:20px}.mpb dl{display:flex;gap:22px;margin:12px 0 0}.mpb dl div{display:grid}.mpb dd{margin:0;font-weight:500;font-size:15px}.mpb dt{font-size:13px;color:var(--mut)}.mpb p{margin:12px 0 0}.mpb .mpls{margin-top:14px;display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:20px}.mpls svg.i{width:16px;height:16px;flex:none;margin-top:2px;color:light-dark(#168a40,#3ddc74)}
 /* Artists: tre linjer på alle kortene */
 .abn .abt{-webkit-line-clamp:1;overflow-wrap:anywhere;word-break:break-all}.abn .m{min-height:18px}
-@media(max-width:700px){.lfs>:first-child{flex-wrap:wrap}.lfs .lstto{width:100%}}
+.lfs>.t{flex-wrap:wrap;margin-bottom:16px}.lfs>.t>div{flex:1 0 auto;max-width:100%}.lfs .lstto .sfl{flex:0 1 auto;width:min(100%,220px)}@media(max-width:1100px){.lfs .lstto .sfl{width:138px;flex-grow:1;max-width:220px}}@media(max-width:700px){.lfs .lstto{width:100%}}
 /* Albums */
 .mal>div>.lstp{z-index:1}.mal>div>.m a{display:block;color:inherit}.mal .abp{margin:0 0 0 4px}
 /* Én sjanger */

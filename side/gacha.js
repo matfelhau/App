@@ -67,7 +67,7 @@ function gqPauseSett(n,på){if(!!gqPause(n)===på||!gqEndre(n,x=>{if(på)x.ps=ke
 /* Alt som gjenstår, for den som viser det andre steder (Next): én rad per spill du har åpnet de siste 14 dagene.
    {n, dag: {ferdig, slutt}, uke: {ferdig, slutt} eller null, energi: {navn, naa, tak, full, sikker} eller null, spilt: minutter siden ny dag}. Hak av med gqHak(n,'d') eller gqHak(n,'u'). */
 const gqOppgaver=()=>gqSpill().filter(n=>!gqPause(n)&&Date.now()-gqSist(n)<14*GQDAG).map(n=>{const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),e=gqEnergi(n,x,I),ny=gqNyDag(I.nt),fra=ny-GQDAG;
-  return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,ca:e.ca,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>Math.min(s.m,(s.e-Math.max(s.s,fra))/6e4)))}});
+  return{n,dag:{ferdig:F.d,slutt:ny,vet:I.vet},uke:I.uk===null?null:{ferdig:F.u,slutt:gqNyUke(I.nt,I.uk)},energi:e&&e.v!==null?{navn:e.navn,ca:e.ca,naa:e.naa,tak:e.tak,full:e.full,sikker:!e.tvil&&!e.spilt&&!e.gammel}:null,spilt:add(gameSess().filter(s=>s.n===n&&s.e>fra).map(s=>delAv(s,fra,1/0)))}});
 // Et pass uten kjent fart er nytt, og da vet ingen om det rekkes før den siste dagen.
 const gqPassSen=(p,t=passTall(p))=>!t.klarer&&(t.fart!==null||!until(p.slutt)),gqSnart=e=>!e.gammel&&e.full-Date.now()<144e5;
 // Haster, i denne rekkefølgen: energien er full innen fire timer, passet rekkes ikke, noe slutter innen tre dager. Gir [hvor mye, når]. Dailies alene haster ikke, ellers hastet alle hver morgen.
@@ -95,7 +95,7 @@ async function gqLes(){
 // Det som ble lest sist, står der med en gang etter omstart (sistInn). Ellers er energien tom et øyeblikk, og kortene bytter plass når den kommer. Ingenting føres før det er lest på nytt.
 function gqLestInn(){if(!gqiN)gqRad=[];const v=sistTa('gachalest');if(v&&!Object.keys(gqLest).length&&!gqHend.length)try{gqTaImot(v.L,v.H)}catch{gqLest={};gqHend=[];sistGlem('gachalest')}if(['gacha','next','oversikt'].includes(page))gqLes()}
 function gqTaImot(L,H){
-  gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x)||laVenter(n)||laVenter(gsNavn(n)))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass={...x.pass,max:x.pass.max||x.pass.tak};for(const k of['daglig','kort','passkjop','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)&&!laVenter(h.spill)&&!laVenter(gsNavn(h.spill||''))):[];
+  gqLest={};for(const n in erObj(L)?L:{}){const x=L[n],g={},tall=y=>erObj(y)&&Number.isFinite(y.v)&&Number.isFinite(y.kl);if(!erObj(x)||laVenter(n)||laVenter(gsNavn(n)))continue;if(tall(x.energi)){g.energi={...x.energi};if(!tall(x.energi.forrige))delete g.energi.forrige}if(tall(x.pass))g.pass={...x.pass,max:x.pass.max||x.pass.tak};for(const k of['daglig','kort','passkjop','hall','fiksjon','skygge'])if(tall(x[k])&&x[k].sikker!==false)g[k]=x[k];if(erObj(x.eksp))g.eksp=x.eksp;if(Array.isArray(x.kvitt))g.kvitt=x.kvitt.filter(y=>erObj(y)&&Number.isFinite(y.kl));gqLest[n]=g}gqHend=Array.isArray(H)?H.filter(h=>erObj(h)&&typeof h.nokkel==='string'&&Number.isFinite(h.kl)&&!laVenter(h.spill)&&!laVenter(gsNavn(h.spill||''))):[];
 }
 /* ---------- Kortet ---------- */
 function gqRing(e,liten='',tall=''){const o=2*Math.PI*42,d=Math.min(1,e.naa/e.tak);return`<div class="gqr ${liten} ${d>=1?'full':e.full-Date.now()<144e5?'snart':''}" ${liten?`data-tip="${esc(`${e.navn}\t${nf(e.naa)} of ${nf(e.tak)}`)}"`:''}><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/>${d?`<circle class="f" cx="50" cy="50" r="42" stroke-dasharray="${o*d} ${o}"/>`:''}</svg>${tall||`<b>${nf(e.naa)}</b>`}${liten?'':`<span>of ${nf(e.tak)}</span>`}</div>`}
@@ -216,7 +216,7 @@ function gachaside(){
   if(!N.length)return['Gacha','',legg,`<section>${tomSide('star','No gacha games yet','Play one MAYA knows, like Genshin Impact, or choose your own.','<button class="bt bk" data-do="gqvelg">Choose games</button>')}</section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),M=gqSum(key(nå).slice(0,7));
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`;
-  return['Gacha','',inn+legg,drnDel()+(gsmPaa()?A.length?gsmListe(A,M):'':gkrPaa(A)?gkrDel(A,M):A.length?`<section class="gqs3"><div class="gq" style="--k:${A.length}">${A.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+gtrDel()+
+  return['Gacha','',inn+legg,drnDel()+(gsmPaa()?A.length?gsmListe(A,M):'':gkrPaa(A)?gkrDel(A,M):A.length?`<section class="gqs3"><div class="gq" style="--k:${A.length}">${A.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+gbhDel([...A,...S],gkrPaa(A)?3:A.length)+gtrDel()+
     (S.length?`<section class="gqS"><button data-do="gqliten" aria-expanded="${gqLiten}"><b>Not played lately</b><span class="m">${fl(S.length,'game')}</span>${ic('chevron-down')}</button>${gqLiten?liste(S):''}</section>`:'')+
     passDel1(N)];
 }

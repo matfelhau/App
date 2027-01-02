@@ -48,13 +48,13 @@ async function svBNte(k,id,s,navn){
   try{const u=await desk.fs.readFile(svBFil(id,s),'utf8');if(svBOk(u)){svB[k]=u;return true}}catch{}return false;
 }
 // Bildene gjøres klare når MAYA starter og når et opptak er lest, så de står der når du åpner siden.
-function svForut(){if(!own||demo||!loaded)return;for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent();svIkoner()}
+function svForut(){if(!own||demo||!loaded)return;setTimeout(smkSe);for(const n in store.apps)if(catOf(n)==='Spill')if(SVSPILL.test(n))svData(n);else if(gkSpill(n))gkData(n);svBHent();svIkoner()}
 // Ikonene til filtrene, våpen, talenter og relics også: delene regnes ut én gang, og da melder hvert ikon seg selv. De hentes bare én gang, og aldri mens et spill er foran.
 function svIkoner(){
   for(const[n,D]of gkM)if(D)for(const x of D.P){for(const[f,v]of[['element',x.element],['vaapen',x.vtype],['arc',x.art]])if(v)tkVerdier(n,f,[v]);for(const g of[x.vaapen,x.talenter,x.artifakter].some(Boolean)?gkKarakter(x,n).grupper:[])if(g.eget)g.eget()}
   if(svM)for(const x of svM.P){const F=svF[x.id];if(F){tkVerdier(svM.n,'element',[F[1]].filter(Boolean));tkVerdier(svM.n,'path',[F[2]].filter(Boolean))}for(const g of kabgGrupper(x))if(g.eget)g.eget();kabgUtSr(x.bygg)?.lys()}
 }
-const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(['stats','spill','events','gacha','utenom','uka','kveld'].includes(page))soft()};
+const svBTegn=()=>{if(typeof alsM==='object')alsM.t=0;if(['stats','spill','events','gacha','utenom','uka','kveld','okter'].includes(page))soft()};
 /* ---------- Kampene ---------- */
 const svFolk=id=>svF[id]?.[0]||'';
 // Runden får navnet på utfordringen fra en annen kamp i samme runde når den ikke sto på skjermen.

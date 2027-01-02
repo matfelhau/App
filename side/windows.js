@@ -33,9 +33,9 @@ function pauseBeskjed(){
 // Tar bort alt som er målt på et spill siden et tidspunkt. før er økten som var der fra før: ble den fortsatt, er det bare det nye som tas bort.
 function fjernTid(n,s,før){
   for(const x of store.sess.filter(x=>x.n===n&&x.e>s)){
-    if(før&&x.s===før.s){const m=Math.max(0,x.m-før.m);trekk(n,Math.max(før.e,s-12e3),x.e,m,x.b);x.m=før.m;x.e=før.e;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<før.e);continue}
+    if(før&&x.s===før.s){const m=Math.max(0,x.m-før.m);trekk(n,Math.max(før.e,s-12e3),x.e,m,x.b);x.m=før.m;x.e=før.e;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<før.e);osmKutt(x);continue}
     if(x.s>=s-12e4){trekk(n,x.s,Math.max(x.e,x.s+1),x.m,x.b);store.sess.splice(store.sess.indexOf(x),1);continue}
-    const m=x.m*aktiv(x,s,x.e)/Math.max(1,aktiv(x,x.s,x.e));trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);
+    const m=delAv(x,s,x.e);trekk(n,s,x.e,m,x.b);x.m-=m;x.e=s;if(Array.isArray(x.b))x.b=x.b.filter(b=>b[0]<s).map(([a,b])=>[a,Math.min(b,s)]);osmKutt(x);
   }cur=null}
 const startetHer=x=>{sistStartet={id:x.id,t:Date.now()};medStart(x.m||x.n)};
 // 1 er foran, 2 er de ti minuttene etterpå. 3 holder bare motoren igjen.
@@ -225,7 +225,7 @@ const WDO={hentkopi:()=>kopiSkjema(),angrekopi:()=>kopiSkjema(true),slettdisk:as
   fjern:id=>{const x=finnSpill(id);if(!x)return;iButikk(x,true);const s=$('fjs');if(s)s.textContent=(SLIK[x.v.b]||'')+`. ${visX(x)} disappears from Installed when it’s gone.`}};
 const STED=/^(?:[A-Z]:|(?:[A-Z]:\\|\\\\)[^"<>|?*\x00-\x1f:]{1,400})$/i;
 function renskWindows(s){
-  renskNp(s);renskSak(s);renskIde(s);renskRing(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s);if(s.diskforr!==undefined){const L=(Array.isArray(s.diskforr)?s.diskforr:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(stedRen(x.d))).map(x=>({d:stedRen(x.d),T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskforr=L;else delete s.diskforr} // Er det første stedet skadet, rykker det neste opp. Tomt er av.
+  renskNp(s);renskSak(s);renskSakfiks(s);renskIde(s);renskRing(s);  if(s.diskkopi)s.diskkopi=stedRen(s.diskkopi);if(Array.isArray(s.diskmer))s.diskmer=s.diskmer.map(x=>x&&typeof x==='object'?{...x,d:stedRen(x.d)}:x);if(Array.isArray(s.kopidisk))s.kopidisk=[...new Set(s.kopidisk.map(stedRen))];if(s.diskkopi!==undefined&&!STED.test(s.diskkopi)){const x=s.diskkopi&&Array.isArray(s.diskmer)&&s.diskmer.find(x=>x&&typeof x.d==='string'&&STED.test(x.d));s.diskkopi=x?x.d:'';s.diskkopiT=x&&Number.isFinite(x.T)?x.T:0}renskDiskmer(s);if(s.diskforr!==undefined){const L=(Array.isArray(s.diskforr)?s.diskforr:[]).filter(x=>x&&typeof x.d==='string'&&STED.test(stedRen(x.d))).map(x=>({d:stedRen(x.d),T:Number.isFinite(x.T)?x.T:0}));if(L.length)s.diskforr=L;else delete s.diskforr} // Er det første stedet skadet, rykker det neste opp. Tomt er av.
  if(s.utg!==undefined&&typeof s.utg!=='string')delete s.utg;for(const k of['slettdisk','kopidisk'])if(s[k]!==undefined)s[k]=Array.isArray(s[k])?s[k].filter(d=>STED.test(d)):[];for(const k of['tilbake','tilbakeT','tilbakeM'])if(s[k]!==undefined&&!Number.isFinite(s[k]))delete s[k];if(s.pausedag!==undefined)s.pausedag=Array.isArray(s.pausedag)?s.pausedag.filter(x=>dekDato(x)):[];if(s.diskkopiT!==undefined&&!Number.isFinite(s.diskkopiT))s.diskkopiT=0;const m=s.medspill;
   if(m!==undefined)s.medspill=m&&typeof m==='object'&&!Array.isArray(m)?Object.fromEntries(Object.entries(m).filter(([,L])=>Array.isArray(L)).map(([g,L])=>[g,L.filter(n=>typeof n==='string'&&n)])):{};
 }

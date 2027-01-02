@@ -23,7 +23,7 @@ function bvFlytt(id,form='s'){
   for(const b of $('dlg').querySelectorAll('[data-bvf]'))b.onclick=()=>{nå=b.dataset.bvf;tegn()};const r=$('bvr'),mot=(dx,dy)=>{const v=V[nå];v[0]=Math.max(0,Math.min(100,v[0]-dx));v[1]=Math.max(0,Math.min(100,v[1]-dy));vis()};let d=null;
   r.onpointerdown=e=>{d=[e.clientX,e.clientY];r.setPointerCapture(e.pointerId)};r.onpointermove=e=>{if(!d)return;const w=r.getBoundingClientRect(),z=V[nå][2];mot((e.clientX-d[0])/w.width*100/z*1.6,(e.clientY-d[1])/w.height*100/z*1.6);d=[e.clientX,e.clientY]};r.onpointerup=r.onpointercancel=()=>d=null;
   r.onkeydown=e=>{const p={ArrowLeft:[4,0],ArrowRight:[-4,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(p){e.preventDefault();mot(...p)}};$('bvz').oninput=e=>{V[nå][2]=e.target.value/100;vis()};
-  $('bvn').onclick=()=>{V[nå]=[50,50,1];vis()};$('bva').onclick=()=>bvVindu(id);$('bvo').onclick=()=>{if(venterPåFil())return;const y=finnSpill(id)||x,N={};for(const k of['s','l'])if(V[k].join()!=='50,50,1')N[k]=V[k].map(v=>Math.round(v*100)/100);bvSett('bildeform',y,Object.keys(N).length?N:undefined);save();draw();bvVindu(id)};tegn();if(!$('dlg').open)$('dlg').showModal();
+  $('bvn').onclick=()=>{V[nå]=[50,50,1];vis()};$('bva').onclick=()=>bvVindu(id);$('bvo').onclick=()=>{if(venterPåFil())return;const y=finnSpill(id)||x,N=O.t?{t:O.t}:{};for(const k of['s','l'])if(V[k].join()!=='50,50,1')N[k]=V[k].map(v=>Math.round(v*100)/100);bvSett('bildeform',y,Object.keys(N).length?N:undefined);save();draw();bvVindu(id)};tegn();if(!$('dlg').open)$('dlg').showModal();
 }
 /* Snarveien. Bildet er omslaget, beskåret til en firkant. */
 async function lsIkon(x){

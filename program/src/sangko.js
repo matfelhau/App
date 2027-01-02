@@ -2,7 +2,7 @@
 // Lenken til en sang finnes hos ListenBrainz ut fra artist, album og navn, og ellers hos MusicBrainz. Når du hørte på den, sendes aldri.
 // MAYA åpner én sang om gangen og ser på det Windows sier om musikken for å vite når den neste skal i gang. Ingenting åpnes mens et spill er foran.
 module.exports=d=>{
-  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,artist:12e3,igang:1e4,navn:6e4,dvale:3e4,...d.tid};
+  const{fs,path,ARTDIR,nettJson,mb,tekst}=d,FIL=()=>path.join(ARTDIR,'lenker.json'),MND=30*864e5,T={takt:1e3,tikk:250,vent:12e3,sen:35e3,kald:35e3,igjen:3e3,rolig:1500,lenge:3e4,stille:2500,vekk:2500,venter:4e3,titt:40,klar:150,nett:2500,midt:600,sakte:8e3,artist:12e3,igang:1e4,navn:6e4,dvale:3e4,...d.tid};
   const vask=s=>String(s||'').replace(/[\r\n]+/g,' ').trim(),lik=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')||String(s||'').toLowerCase().trim();
   const GJEST=/\s*[([](?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]|\s+(?:feat\.|ft\.|featuring)\s+(.+?)(?=\s+[-–]\s|\s*[([]|$)/i,gjestI=t=>{const g=GJEST.exec(t);return g?(g[1]||g[2]).split(/\s*(?:,|&|\sand\s)\s*/).filter(Boolean):[]},ren=t=>t.replace(GJEST,'').trim();
   // Spotify legger ofte til hvor sangen er fra, som «(From F1® The Movie)» og «- 2018 Remaster». Det er fortsatt samme innspilling, og oppslaget kjenner den oftest uten.
@@ -261,7 +261,8 @@ module.exports=d=>{
     else if(!foran&&k.gang<3&&(!her||m.s!=='spiller'||`${m.t}\n${m.a}`===k.før)&&Date.now()-k.sist>(k.kald?T.igjen*3:T.igjen))return void lenken(k);
     // Feil sang ble åpnet: prøv den neste lenken. Er det fortsatt den gamle, venter vi til fristen.
     if(her&&m.s==='spiller'&&`${m.t}\n${m.a}`!==k.før&&Date.now()>k.fra+T.vent/6&&!foran){if(k.prøvd+1<Math.min(3,k.I.length)){k.prøvd++;return void aapne(k)}return slutt('trykk')}
-    if(Date.now()>k.til)slutt('trykk');
+    // Midt i en liste kan Spotify være treg. Da får sangen lengre tid, så musikken ikke stopper om den begynner litt sent.
+    if(Date.now()>k.til+(k.spilt?T.sen:0))slutt('trykk');
   }
   // Hvor som helst i lista, men helst en sang der lenken er kjent, så den kommer med en gang. En som ikke finnes, begynner den ikke på.
   const hvor=L=>{const I=L.map(s=>kjent(s)),A=L.map((_,i)=>i),V=[A.filter(i=>I[i]?.length),A.filter(i=>!I[i]),A].find(x=>x.length);return V[Math.random()*V.length|0]};

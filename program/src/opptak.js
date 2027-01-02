@@ -368,7 +368,8 @@ module.exports=d=>{
       // Behold plassen i regnestykket ved avbrudd. Ingen nyere økt skal slettes i stedet.
       sum-=valgt.b;
       const hent=()=>lesListe().find(x=>x.id===valgt.id&&x.f===valgt.f&&x.type==='okt');
-      const fri=x=>x&&!x.hold&&!d.venter?.(x);
+      // Startet ikke delen som leser opptakene, vet vi ikke hva som er lest. Da slettes ingenting av seg selv.
+      const fri=x=>x&&!x.hold&&!!d.venter&&!d.venter(x);
       let x=hent();if(!fri(x))continue;
       const kamera=x.k;let kam=0;
       if(kamera){

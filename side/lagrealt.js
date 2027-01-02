@@ -64,7 +64,7 @@ function laRens(s){
 }
 /* ---------- Valgene ---------- */
 // Lagre og lister som hentes på nytt, og det som bare gjelder akkurat nå på denne PC-en, er ikke valg. En ny nøkkel blir med av seg selv.
-const LAIKKE=/^(altmulig-(sist|spill|egne|eide|logg|versjon|okt|side|faner|pause|pausespill|steamikoner|hoyobilde|bilde.*|ikon.*|nyikon.*)|maya-(acsendt|ikon.*|steam.*|bilde.*))$/;
+const LAIKKE=/^(altmulig-(sist|spill|egne|eide|logg|versjon|okt|side|faner|pause|pausespill|steamikoner|hoyobilde|bilde.*|ikon.*|nyikon.*)|maya-(acsendt|mensborte|ikon.*|steam.*|bilde.*))$/;
 const laValgOk=(k,v)=>/^(altmulig|maya)-[\w-]{1,60}$/.test(k)&&!LAIKKE.test(k)&&k!==IKL&&k!==IKDAG&&k!==BILN&&typeof v==='string'&&v.length<=4e3;
 function laValg(){
   if(!own||!loaded||demo)return;const V={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(laValgOk(k,v))V[k]=v}}catch{return}

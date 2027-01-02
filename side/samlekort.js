@@ -5,9 +5,9 @@ const samling=(y='')=>{if(!bibBuf)return samlingLag(y);const T=bibBuf.K||=new Ma
 // Datoene i rekkefølge, sortert én gang per tegning. Med y bare de som begynner på y.
 const datoRekke=(y='')=>{const F=()=>maalteDager().slice().sort(),D=bibBuf?bibBuf.KN||=F():F();if(!y)return D;const plass=v=>{let a=0,b=D.length;while(a<b){const m=a+b>>1;if(D[m]<v)a=m+1;else b=m}return a};return D.slice(plass(y),plass(y+'\uffff'))};
 // Året eller måneden fra og til, og minuttene av en økt som ligger der. En økt over nyttår deles ved midnatt.
-const kPeriode=y=>{const[Å,M]=y.split('-');return y?[+new Date(+Å,M?M-1:0,1),+new Date(M?+Å:+Å+1,M?+M:0,1)]:[0,1/0]},kDel=(s,fra,til)=>s.s>=fra&&s.e<=til?s.m:Math.max(0,Math.min(s.e,til)-Math.max(s.s,fra))/Math.max(1,s.e-s.s)*s.m;
+const kPeriode=y=>{const[Å,M]=y.split('-');return y?[+new Date(+Å,M?M-1:0,1),+new Date(M?+Å:+Å+1,M?+M:0,1)]:[0,1/0]},kDel=(s,fra,til)=>delAv(s,fra,til);
 // Øktene til et spill slik kortet teller dem: bare det som ble spilt i perioden, minst ett minutt.
-const kOkter=(n,y='')=>{const[fra,til]=kPeriode(y);return gameSess().flatMap(s=>{if(s.n!==n||s.e<=fra||s.s>=til)return[];const m=kDel(s,fra,til);return m<1?[]:s.s>=fra&&s.e<=til?[s]:[{...s,s:Math.max(s.s,fra),e:Math.min(s.e,til),m}]})};
+const kOkter=(n,y='')=>{const[fra,til]=kPeriode(y);return gameSess().flatMap(s=>{if(s.n!==n||s.e<=fra||s.s>=til)return[];const m=kDel(s,fra,til);return m<1?[]:s.s>=fra&&s.e<=til?[s]:[{...s,s:Math.max(s.s,fra),e:Math.min(s.e,til),m,j:undefined}]})};
 function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for alt som er målt
   // Typen slås opp én gang per navn, og bare dagene i perioden leses.
   const T=Object.create(null),C=new Map,nytt=n=>({n,m:0,run:0,best:0,at:null,long:0,dg:0,ok:0,os:0}),spill=n=>{let c=C.get(n);if(c===undefined)C.set(n,c=catOf(n)==='Spill');return c};
@@ -73,7 +73,7 @@ function kortTekst(e,x){const r=(x.ramme||rang(x.m))[0];e.setAttribute('role','i
 const KORT=new Map;let skrift=false,valgt='';
 const kortSpor=x=>{const[i]=motiv(x.n);return[Math.floor(x.m),x.best,Math.round(x.long),i?i.src.length:'-',kortBildeNr(x.n),kortVenter(x.n),skjultSpill(x.n),x.nr||'',x.st||'',x.ramme?'':kValg().join()+x.dg+x.ok+Math.round(x.os||0)].join()};
 const kort=(x,stor,v='',inni='')=>{const id=(stor?'S':'L')+v+x.n,spor=kortSpor(x),s=spor+skrift;const f=KORT.get(id),fx=f?.e.kx?.ferdig;if(f?.s!==s&&!(fx&&kxStopp())){const e=kortLag(x,stor?966:480,fx);e.kxl={id,s:spor};KORT.set(id,{s,e})};return`<span class="kort" data-kort="${esc(id)}">${inni}</span>`};
-const settInn=()=>{settBilder();settArtister();settAlbum();settGratis();settOnsker();settEvents();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
+const settInn=()=>{settBilder();htKlar();settArtister();settAlbum();settGratis();settOnsker();settEvents();settSkjerm();settOpptak();settKlode();settSkift();prIkoner();pqSynlig();yTegn();kortInn(document);kxSnart()};
 // Et lite kort tegnes først når det er på vei inn i bildet, og slippes når det er langt unna. Et ferdig kort er over 1 MB, så med noen hundre spill ble det mye minne.
 const KORTNAER=1500;let kortSer=null,kortRot;
 // Klassen kx settes før kortet er på siden. Stilen til hele siden regnes på nytt når den endres, så det må ikke skje mens du ruller.

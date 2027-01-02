@@ -3,7 +3,9 @@
 let kviApen=false,kviVist='',KVID=null;
 // Under Played ligger de siste sangene, også når MAYA ikke styrer køen. Da er det alt boksen viser.
 let kviPlayed=false,kviFraKo=false;const KVISISTE=20,kviSpilt=()=>!lstKo()||kviPlayed;
-const kviSiste=()=>{const P=hiFull(msAlle().slice(-KVISISTE*12)).filter(x=>x.t&&x.a),R=hiRader(P);if(R.length&&MUS&&MUS.s!=='stopp'&&sangNaa(R.at(-1).x.a,R.at(-1).x.t))R.pop();return R.slice(-KVISISTE).reverse().map(r=>r.x)};
+// De nyeste avspillingene, uten å lage hele listen med alle sangene (msAlle). Knappen tegnes alt ved start.
+const kviNyeste=n=>{const S=store.lytt||[],D=store.days,t=Date.now(),nå=key(t);let R=[];for(const k of Object.keys(D).sort().reverse()){if(k>nå||!D[k].ly)continue;R=[...lyDag(k,Infinity).filter(x=>S[x.i][0]&&x.s*1e3<=t).map(x=>({...x,k,t:S[x.i][0],a:S[x.i][1],al:S[x.opprinnelig]?.[3]||S[x.i][3]})),...R];if(R.length>=n)break}return R.slice(-n)};
+const kviSiste=()=>{const P=hiFull(kviNyeste(KVISISTE*12)).filter(x=>x.t&&x.a),R=hiRader(P);if(R.length&&MUS&&MUS.s!=='stopp'&&sangNaa(R.at(-1).x.a,R.at(-1).x.t))R.pop();return R.slice(-KVISISTE).reverse().map(r=>r.x)};
 const kviSRad=x=>{const d=lstData(x),n=esc(x.t);return`<li>${omsl(x.a,x.al||x.t)}<div>${sangL(x,true)}<small class="el">${artLenke(x.a)}</small></div><span class="m">${klok(x.s*1e3)}</span><button class="bt ikon" data-do="lstpluss" data-id="${d}" aria-haspopup="menu" aria-label="Add ${n} to a playlist" title="Add to playlist">${lstI([x.t,x.a]).length?lstHakeI():ic('plus')}</button>${lstKan()?`<button class="bt ikon" data-do="lstsang" data-id="${d}" aria-label="Play ${n} again" title="Play again">${ic('play')}</button>`:''}</li>`};
 // Sangene fra en tidligere dag står under navnet på dagen, så klokkeslettet ikke ser ut som i dag.
 const kviDager=S=>{const D=new Map;for(const x of S){const d=nearT(x.s*1e3);D.has(d)?D.get(d).push(x):D.set(d,[x])}return[...D].map(([d,L])=>`${d==='Today'?'':`<h4 class="el">${d}</h4>`}<ul>${L.map(kviSRad).join('')}</ul>`).join('')};
@@ -28,7 +30,7 @@ const kviBryter=()=>`<input type="checkbox" class="sw" role="switch" id="kvetter
 // Bryteren er den samme som «Keep the music going» i Settings. Slås den på eller av mens noe spiller, følger køen med en gang.
 function kviEtter(){
   if(!lstKo())return;const nx=(LSTS.nx||[]).filter(x=>!x[3]).map(x=>x.slice(0,3)),l=lstMed(LSTS.liste),S=lstEtter(l?.s?.length?l.s:[[LSTS.t,LSTS.a,LSTS.al||''],...nx].filter(x=>x[0]&&x[1]));
-  if(LSTS.re&&LSTS.re!=='None')return;lstNr0++;LSTS={...LSTS,nx:[...nx,...S.slice(0,Math.max(4,12-nx.length)).map(x=>[...x.slice(0,3),1])],gjemt:S.length?LSTS.gjemt||0:0};kviTegn();if(page==='musikk')draw();desk.fs.writeFile('sangkostyr:','etter '+JSON.stringify(S),'utf8').catch(()=>{}).then(()=>{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)});
+  /* Med repeat på vises de ikke, men sangko.js må vite det til den slås av. */lstNr0++;if(!LSTS.re||LSTS.re==='None')LSTS={...LSTS,nx:[...nx,...S.slice(0,Math.max(4,12-nx.length)).map(x=>[...x.slice(0,3),1])],gjemt:S.length?LSTS.gjemt||0:0};kviTegn();if(page==='musikk')draw();desk.fs.writeFile('sangkostyr:','etter '+JSON.stringify(S),'utf8').catch(()=>{}).then(()=>{clearTimeout(lstT);lstT=setTimeout(lstSjekk,150)});
 }
 document.addEventListener('change',e=>{
   const i=e.target.id;if(i==='lstetter')return queueMicrotask(kviEtter);if(i!=='kvetter')return;if(venterPåFil()){kviVist='';return kviTegn()}

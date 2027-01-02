@@ -32,7 +32,7 @@ function opnTall(x){
 }
 function opnInnhold(x){
   const S=opnSanger(x),K=opnKlipp(x),P=eoPrest(x),B=own?eoBilder(x):[],flere=(n,vist)=>n>vist?`<span class="m">${nf(n)} in all</span>`:'';
-  return`<div class="bpt">${opnTall(x).map(([v,t,s])=>`<div><b${s?` data-siltall="${s}"`:''}>${v}</b><span class="m">${t}</span></div>`).join('')}</div><div class="bpg opnd"><h3>${pagar(x)?`${klok(x.s)} to now`:tidFelt(x,true)}</h3>${opnLinje(x,K)}</div>`+opnKlDel(x,K)
+  return`<div class="bpt">${opnTall(x).map(([v,t,s])=>`<div><b${s?` data-siltall="${s}"`:''}>${v}</b><span class="m">${t}</span></div>`).join('')}</div>${aabDelen(x)||`<div class="bpg opnd"><h3>${pagar(x)?`${klok(x.s)} to now`:tidFelt(x,true)}</h3>${opnLinje(x,K)}</div>`}`+opnKlDel(x,K)
     +(S.length?`<div class="bpg opnd"><h3>Songs${flere(S.length,3)}</h3>${S.slice(0,3).map(s=>`<a class="opnr" href="${artAdr(s.a)}" data-artist="${esc(s.a)}">${s.al?omsl(s.a,s.al,'app'):artBolge(sjNokkel(s.a),'app')}<span class="el" title="${esc(s.t)}">${esc(s.t)}</span><span class="m">${fl(s.n,'play')}</span></a>`).join('')}</div>`:'')
     +(P.length?`<div class="bpg opnd"><h3>Achievements${flere(P.length,3)}</h3>${P.slice(0,3).map(o=>`<div class="opnr">${prIkon(o)}<span class="el" title="${esc(o.n)}">${esc(o.n)}</span><span class="m">${klok(o.t)}</span></div>`).join('')}</div>`:'')
     +(B.length?`<div class="bpg opnd"><h3>Screenshots${flere(B.length,4)}</h3><div class="opnb">${B.slice(0,4).map(b=>`<button class="sbk" data-do="sbapne" data-id="${b.id}" data-sb="${b.id}" aria-label="Open the picture from ${klok(b.t)}"><i>${ic('image')}</i></button>`).join('')}</div></div>`:'');
@@ -44,7 +44,7 @@ const OPNVIS=['','mnd','alle'],opnRader=()=>[...document.querySelectorAll('#view
 const opnSynes=()=>!!opnId&&opnV===oktV,opnApen=id=>opnId===id&&opnV===oktV;
 const OPAN=sipLag({valgt:()=>opnV===oktV?opnId:'',sett:id=>{if(rettV!==id)rettV='';opnId=id;opnV=oktV},rekke:()=>oktV==='alle'?opnRekke:opnRader().map(r=>r.dataset.okt),sperret:e=>e.target.id==='rett',aapen:()=>page==='okter'&&OPNVIS.includes(oktV),
   rad:opnVelger,fokus:id=>`${opnVelger(id)}:is(.okx),${opnVelger(id)} button`,
-  trykk:{rad:'#view .oat tr[data-okt]',id:s=>s.dataset.okt,unntatt:e=>!!e.target.closest('a,.ofor button'),dobbel:id=>eoGaa(merkOkt(id))}});
+  trykk:{rad:'#view .oat tr[data-okt]',id:s=>s.dataset.okt,unntatt:e=>!!e.target.closest('a,.ofor button,.smktd button,.osmb,.osmn'),dobbel:id=>eoGaa(merkOkt(id))}});
 // Slutten rettes i panelet når det er åpent, og i All åpnes det. Da står lista der den sto. I Weeks og Month uten panel rettes den på raden.
 function opnRett(x){
   const id=oktId(x);if(page!=='okter'||!opnApen(id)&&oktV!=='alle')return false;rettV=id;if(opnApen(id))draw();else OPAN.apne(id);$('rett')?.focus({preventScroll:true});$('rett')?.select();return true;
@@ -58,7 +58,7 @@ function opnMed(liste,L){
 }
 // Mellomrom åpner og lukker, på raden du står på eller peker på. Pil opp og ned går til neste rad, og panelet følger med.
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||page!=='okter'||$('dlg').open)return;const t=e.target,i=t.matches?.('.okx,.oat tr[data-okt] button')?t.closest('[data-okt]'):null;
+  if(e.ctrlKey||e.altKey||e.metaKey||page!=='okter'||$('dlg').open)return;const t=e.target,i=t.matches?.('.okx,.oat tr[data-okt] button:not(.osmn)')?t.closest('[data-okt]'):null;
   if(e.key===' '){const r=i||(t===document.body||t.id==='main')&&opnRader().find(r=>r.matches(':hover'));if(r){e.preventDefault();OPAN.veksle(r.dataset.okt)}}
   else if(i&&e.key==='Enter'&&i.matches('.okx')){e.preventDefault();eoGaa(merkOkt(i.dataset.okt))}
   else if(i&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const R=opnRader(),n=R[R.indexOf(i)+(e.key==='ArrowDown'?1:-1)];if(!n)return;e.preventDefault();const id=n.dataset.okt;if(OPAN.o.valgt())OPAN.apne(id);const r=document.querySelector(opnVelger(id));(r?.matches('.okx')?r:r?.querySelector('button'))?.focus()}
