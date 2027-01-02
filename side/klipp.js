@@ -153,7 +153,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='bjflere')return;const p
 const OQDELER=[['tid','When you play',/^(Save the last|Start and stop|Games$)/],['bilde','Picture and sound',/^(Quality|Microphone|Sound from|Camera$)/],['plass','Space',/^(Where it|Space to|Copy to|Cloud space|Camera in)/],['les','Reading',/^(Read numbers|Read several|Background|Recording log)/]];
 const oqDelNaa=()=>{let v='';try{v=localStorage.getItem('altmulig-oqdel')}catch{}return OQDELER.some(d=>d[0]===v)?v:'tid'};
 function oqDelt(R){
-  if(idSokt()||valgtDel()==='alle')return R;const sett=new Set,naa=oqDelNaa(),navn=h=>/<(?:label|b)\b[^>]*>([^<]*)/.exec(h)?.[1]||'';
+  if(!R.length||idSokt()||valgtDel()==='alle')return R;const sett=new Set,naa=oqDelNaa(),navn=h=>/<(?:label|b)\b[^>]*>([^<]*)/.exec(h)?.[1]||'';
   return[`<div class="ss oqdl" data-alltid role="group" aria-label="Parts of Recording settings">${OQDELER.map(([k,n])=>`<button data-do="oqinndel" data-id="${k}" aria-pressed="${k===naa}">${n}</button>`).join('')}</div>`,...R.map((h,i)=>{const d=(i&&OQDELER.find(d=>d[2].test(navn(h)))||OQDELER[0])[0];const f=!sett.has(d);sett.add(d);return h.replace('<div',`<div data-oqd="${d}"${f?' data-oqf':''}${d===naa?'':' hidden'}`)})];
 }
 // Byttes uten å tegne siden på nytt, så knappene står der de sto. Søket øverst bruker den også.
