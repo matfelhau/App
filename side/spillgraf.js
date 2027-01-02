@@ -95,7 +95,7 @@ function sgHode(){
   const dt=sgErSpill(x)&&sgDagTip(n);if(dt&&p.firstChild?.nodeType===3){const f=p.firstChild,e=document.createElement('span');e.className='sgdt0';e.tabIndex=0;e.dataset.tip=dt;e.textContent=f.textContent;f.replaceWith(e)}
 }
 // Perioden de fire tallene gjelder. Den står i raden med fanene, til venstre for Against.
-const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Choose which months the numbers are for">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
+const sgTidKnapp=(x,n)=>{const P=sgPerioder(n),T=P.find(q=>q[0]===sgTid)?.[1]||'All time';return P.length>1&&sgErSpill(x)?`<button class="sgmk${T==='All time'?'':' sgper'}" data-do="sgtid" id="sgtid" aria-haspopup="menu" aria-label="Numbers for: ${T}" title="Numbers for: ${T}">${ic('calendar')}<span>${T}</span>${ic('chevron-down')}</button>`:''};
 const sgMeny=(id,V)=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)meny(V,r.left,r.bottom+6)},sgMenySok=(id,V,hale=[])=>{const r=($(id)||$('sgmer'))?.getBoundingClientRect();if(r)menySok(V,hale,r.left,r.bottom+6)};
 function sgLenke(l=null){
   const n=sgHvem(),L=sgInfo(n).lenker||[];
