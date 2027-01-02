@@ -2,12 +2,14 @@
 // Et modus går foran dagens oppgaver, og de foran et sted. Var det flere av samme slag, gjelder det som skjedde flest ganger. Regnes ut på nytt bare når noe er nytt.
 const OFORANG={modus:0,dag:1,sted:2};let oforM={};
 function oforAlle(){
-  const N=[...new Set(gameSess().map(x=>x.n))],A=gameSess();for(const n of N)SVSPILL.test(n)?svData(n):gkSpill(n)&&gkData(n);
-  if(oforM.L===OQL&&oforM.sv===svK&&oforM.gk===gkL&&oforM.n===A.length&&oforM.e===A.at(-1)?.e)return oforM.M;
+  // Én tegning spør for hver økt i listen, og får den samme listen over økter hver gang. Da er svaret klart fra det første spørsmålet.
+  const A=gameSess();if(oforM.A===A&&oforM.L===OQL&&oforM.sv===svK&&oforM.gk===gkL)return oforM.M;
+  const N=[...new Set(A.map(x=>x.n))];for(const n of N)SVSPILL.test(n)?svData(n):gkSpill(n)&&gkData(n);
+  if(oforM.L===OQL&&oforM.sv===svK&&oforM.gk===gkL&&oforM.n===A.length&&oforM.e===A.at(-1)?.e){oforM.A=A;return oforM.M}
   const P=new Map,M=new Map;for(const x of A){const k=khlSpill(x.n);(P.get(k)||P.set(k,[]).get(k)).push(x)}
   const T=new Map;for(const h of khlAlle(N)){const x=P.get(h.k)?.find(x=>khlInne(h,x));if(!x||!h.merke||h.merke.length>MLANG)continue;const t=T.get(x)||T.set(x,new Map).get(x),q=t.get(h.merke)||t.set(h.merke,{r:OFORANG[h.hva],ant:0}).get(h.merke);q.ant++}
   for(const[x,t]of T)M.set(x,[...t].sort((a,b)=>a[1].r-b[1].r||b[1].ant-a[1].ant)[0][0]);
-  oforM={L:OQL,sv:svK,gk:gkL,n:A.length,e:A.at(-1)?.e,M,T};return M;
+  oforM={A,L:OQL,sv:svK,gk:gkL,n:A.length,e:A.at(-1)?.e,M,T};return M;
 }
 const oforTil=x=>x.k||x.mnei||x.ka?.[0]===0||pagar(x)?'':oforAlle().get(x)||'';
 const oforRute=x=>{const t=oforTil(x);return t&&`<td class="ofor"><span><button data-do="oforja" data-id="${mid(x)}" aria-label="Use tag ${esc(t)} for ${esc(vis(x.n))}, ${oaDagTekst(x)}">${ic('check')}${esc(t)}</button><button class="lukk" data-do="ofornei" data-id="${mid(x)}" data-tip="Don’t use this tag" aria-label="Don’t use tag ${esc(t)}">${ic('x')}</button></span></td>`};
