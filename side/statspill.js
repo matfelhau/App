@@ -164,6 +164,7 @@ function stsMer(n,D){
 // Spillene til venstre: de med tid, mest først, og aldri et skjult.
 const stsSpill=()=>{const S=nSkjult();return samling().filter(x=>x.m>=1&&!S(x.n))};
 function stsRegn(n){
+  if(n===STTALLE)return sttAlle();
   if(n&&!stsSpill().some(x=>x.n===n))return[];const D=stsDager(n),G=(id,navn,rader)=>({id,navn,rader});
   return[G('tid','Time',stsTid(n,D)),G('okter','Sessions',stsOkter(n,D)),G('vaner','Habits',stsVaner(n,D)),G('prest','Achievements',stsPrest(n)),...(n?[G('musikk','Music',kryMusikk(n))]:[]),...(n?[...(n==='Minecraft'?stsMc():[]),...sttKarriere(n),...sttSteam(n,stsSteam(n)),...(typeof statVideo==='function'?(statVideo(n)||[]).flatMap(f=>f.grupper.map(g=>({...g,...(g.kort?{kort:g.kort.map(k=>({...k,gaa:k.gaa||alsAdr('games',n).slice(1)+`/${encodeURIComponent(f.id)}/${encodeURIComponent(k.id)}`}))}:{}),fane:{id:f.id,navn:f.navn,antall:f.antall,under:f.under}}))):[]),G('mer','More',stsMer(n,D))]:[G('ko','Queue',stsKoen())])].map(g=>g.rader?.length?{...g,rader:g.rader.filter(r=>r.v!==null&&r.v!==undefined)}:g).filter(g=>['rader','liste','soyler','punkter','bilder','kort'].some(f=>g[f]?.length)||g.tabell||g.eget);
 }

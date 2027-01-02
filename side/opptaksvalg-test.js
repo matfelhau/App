@@ -5,6 +5,8 @@ const lag=new Function('store',`
   const has=Object.hasOwn,own=true,loaded=true,lyPaa=()=>false,venterPåFil=()=>false,skjultSpill=()=>false,HIDE='-';
   const draw=()=>{},save=()=>{},say=()=>{},oktFraFoer=()=>[],catOf=n=>store.apps[n].c,playing=()=>({n:navn});
   let navn,melding,V,endre,pcSkriv,undone;
+  ${require('./testhjelp.js').setning(klipp,'const oqHvaV=')}
+  const gachaInfo=n=>/Genshin/.test(n)?['Genshin Impact']:null;
   const desk={fs:{writeFile:async(k,t)=>{if(k==='opptakspill:')melding=JSON.parse(t);if(k==='opptakvalg:'){V=JSON.parse(t);V.ute=(V.ute||[]).map(norm)}}}};
   const dokument={},document={querySelector:()=>null,addEventListener:(k,f)=>{if(k!=='change')return;const før=endre;endre=før?e=>{før(e);f(e)}:f}},$=()=>({open:true,close(){}}),sel=(id,v,L)=>{dokument[id]={v,L};return ''};
   const esc=String,ic=()=>'',ico=ic,empty=ic,kryss='',maaltPaa=()=>1;

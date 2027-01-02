@@ -98,6 +98,13 @@ const kvDelLag=(x,kam,hva)=>{const v=KVDELMB[hva]&&!kvDelPlan(KVDELMB[hva],x.l)|
 /* ---------- Økta et klipp kom fra ---------- */
 // Samme spill, og hele klippet ligger inni økta. Økta må ligge på PC-en.
 const kvMor=x=>x.type!=='klipp'||x.u?null:(OQL||[]).find(y=>y.type==='okt'&&clNavn(y.n)===clNavn(x.n)&&y.s<=x.s+1500&&y.s+y.l*1e3>=x.s+x.l*1e3-2500)||null;
+// Rett over til økta klippet er fra (valgt av Mathias 2.1.2027, kl-rettfra): bildet av den, en linje med alle klippene derfra, og «Watch from here» på samme sekund. Er økta borte, står ingenting.
+const kvOkt=x=>{const o=x.fra&&!x.u&&(OQL||[]).find(y=>y.id===x.fra[0]&&!y.u);return o?[o,x.fra[1]]:(o=>o&&[o,Math.max(0,(x.s-o.s)/1e3)])(kvMor(x))};
+function kvFraOkt(x){
+  const o=!kvKutt&&x.type==='klipp'&&kvOkt(x);if(!o)return'';const[m,d]=o,K=(OQL||[]).filter(y=>y.type==='klipp'&&!y.u&&clNavn(y.n)===clNavn(m.n)).map(y=>[y,y.id===x.id?o:kvOkt(y)]).filter(([,q])=>q?.[0]===m).map(([y,q])=>({y,p:Math.min(100,(q[1]+y.l/2)/m.l*100)})).sort((a,b)=>a.p-b.p);
+  // Klipp tett ved siden av hverandre får hver sin plass på linjen.
+  if(K.length<17){K.forEach((k,i)=>{if(i)k.p=Math.max(k.p,K[i-1].p+6)});for(let i=K.length-1,t=100;i>=0;i--,t-=6)K[i].p=Math.min(K[i].p,t)}
+  return`<section class="klvfo" aria-label="From this session">${oqBilde(m)}<div><p><b>From this session</b><span class="m">${oqTid(m)}, ${m.l>59?dur(m.l/60):oqLen(m.l)}</span></p><div class="klvfl">${K.map(({y,p})=>y.id===x.id?`<span style="left:${p.toFixed(2)}%" aria-current="true" role="img" aria-label="This clip">${ic('scissors')}</span>`:`<button data-do="oqvis" data-id="${y.id}" style="left:${p.toFixed(2)}%" aria-label="${esc(kvNavn(y))}" title="${esc(kvNavn(y))}">${ic('scissors')}</button>`).join('')}</div></div><button class="bt" data-do="klvfraher" data-id="${m.id}|${d}">${ic('play')}Watch from here</button></section>`}
 const kvKilde=()=>kvKutt?.mor||oqX,kvDagtid=t=>new Date(t).toLocaleTimeString('en-GB');
 // Kampene i det du ser i stripen, med to sekunder ekstra på hver side.
 const kvKampene=x=>x.type!=='okt'?[]:[...(SVSPILL.test(x.n)?svData(x.n)?.K||[]:[]).filter(k=>k.id===x.id&&Number.isFinite(k.t)&&k.sekunder>=5).map(k=>({a:k.t,b:k.t+k.sekunder,n:k.hva})),...gkL.filter(e=>e.type==='kamp'&&e.id===x.id&&Number.isFinite(e.t)&&e.d?.sek>=5).map(e=>({a:Math.max(0,e.t-e.d.sek),b:e.t,n:e.d.hva||'Fight'}))].filter(k=>k.a<x.l).sort((a,b)=>a.a-b.a);
@@ -143,7 +150,7 @@ function klippvisside(){
   oqLes();const id=kvHer(),x=oqFinn(id);if(oqX?.id!==id||x&&!x.u!==!oqX.u){kvPekUt();if(kvEl)kvHuskSted();kvBiBort();kvStartet=x&&!kvFra&&kvStedFor(x)?id:'';kvEkstraUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre=''}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}<span class="klvdl">${kvKnapp('klvdel','download','Share',`${x.u?'disabled ':''}id="klvdb" aria-haspopup="dialog" aria-expanded="false"`)}</span>${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2||x.u?' disabled':''}>${ic('scissors')}Cut</button>`;
-  return[kvNavn(x),'',kn,`<div class="klv${kvSL.length&&!x.u?' mus':''}${x.u?' sky':''}"><div class="klvm" id="klvm"><div class="klvp2" id="klvp2"><div id="klvp"></div></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2"><div class="klvsvar" id="klvsvar"></div>${x.u?'':kvSangRad()+kvOm(x)}</div>${kvSide(x)}</div>`];
+  return[kvNavn(x),'',kn,`<div class="klv${kvSL.length&&!x.u?' mus':''}${x.u?' sky':''}"><div class="klvm" id="klvm"><div class="klvp2" id="klvp2"><div id="klvp"></div></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvFraOkt(x)}<div class="klvsvar" id="klvsvar"></div>${x.u?'':kvSangRad()+kvOm(x)}</div>${kvSide(x)}</div>`];
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
 function settKlippvis(){
@@ -293,6 +300,7 @@ const KVDO={...KVTDO,skyhent:()=>{const b=document.querySelector('#klvhent butto
   klvdelja:()=>{const v=kvDelValgt(kvDelRader(oqX));kvDelLukk(true);kvDelLag(oqX,kvKam,v)},
   klvkrymp:()=>kvkApne(oqX),klvkrympja:()=>kvkJa(),
   klvkamp:k=>{const[a,b]=k.split('|').map(Number),K=kvKutt,[fra,til]=kvKampUt({a,b});K.a=Math.max(0,fra);K.b=til;if(K.a<K.r0||K.b>K.r1){K.r0=Math.min(K.r0,K.a);K.r1=Math.max(K.r1,K.b);K.film=null;K.henter=false;draw()}kvHopp(K.a);oqV()?.play().catch(()=>{})},
+  klvfraher:id=>{const[i,d]=id.split('|'),t=Number(d)+(oqV()?.currentTime||0);kvFra=Math.max(.01,t);oqVis(i)},
   klvkutt:()=>{const x=oqX,mor=kvMor(x);if(mor){const d=Math.max(0,(x.s-mor.s)/1e3),e=Math.min(mor.l,d+x.l),g=Math.max(30,Math.min(300,x.l));kvBytt({mor,d,r0:Math.max(0,d-g),r1:Math.min(mor.l,e+g),a:d,b:e});return}const L=kvLen(x),t=oqV()?.currentTime||0,r0=L<=600?0:Math.max(0,Math.min(L-600,t-300)),r1=Math.min(L,r0+600),b=Math.min(r1,Math.max(t+Math.min(15,L/4),r0+Math.min(30,L/2)));kvKutt={r0,r1,a:Math.max(r0,b-Math.min(30,L/2)),b};draw();kvHopp(kvKutt.a)},
   klvavbryt:()=>{if(kvKutt?.mor)return kvBytt(null);kvKutt=null;draw()},
   oqlag:()=>{const x=oqX,K=kvKutt;if(K.mor)return kvForleng(x,K);kvKutt=null;draw();say('Saving the clip…');oqGjor('opptaksnitt:',JSON.stringify({id:x.id,a:Math.round(K.a*100)/100,b:Math.round(K.b*100)/100}),'Couldn’t save the clip').then(()=>{oqNr=-1;oqVent=0;say('The clip is saved.')}).catch(()=>{})},
