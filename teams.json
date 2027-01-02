@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:54:06Z",
+ "updated": "2027-01-02T03:57:14Z",
  "teams": [
   {
    "id": "development",
@@ -205,10 +205,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Checking new pages against the chosen sketches",
-   "updated": "2027-01-02T03:51:31Z",
+   "status": "waiting",
+   "doing": "206 new suggestions are ready for answers",
+   "updated": "2027-01-02T03:57:13Z",
    "log": [
+    [
+     "working",
+     "Checking new pages against the chosen sketches",
+     "2027-01-02T03:51:31Z"
+    ],
     [
      "waiting",
      "190 new suggestions are ready for answers",
@@ -253,11 +258,6 @@
      "idle",
      "Checked tonight's design fixes. Five small choices are ready for tomorrow.",
      "2027-01-01T23:56:49Z"
-    ],
-    [
-     "working",
-     "Checking that tonight's design fixes are in",
-     "2027-01-01T23:51:20Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
