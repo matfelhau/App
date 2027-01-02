@@ -26,6 +26,13 @@ async()=>{ // Et trykk som varer over et minuttskifte
  const tip=()=>p.getAttribute('.gqe [data-tip^="In "]','data-tip'),t0=await tip();await p.clock.runFor(125e3);ok('og siden følger fortsatt klokken',await tip()!==t0,[t0,await tip()]);await p.context().close()},
 async()=>{ // Beskjeden om dailies, når du haker av og angrer
  const p=await apne(data([G,S,Z]),'gacha');await T.til(p,async()=>/Left in/.test(await p.t('#itk')),{steg:5000});const a=await p.t('#itk');await p.trykk(`[data-id="d|${S}"]`);const c=await p.t('#itk');await p.trykk('#undo');const d=await p.t('#itk');ok('beskjeden om dailies følger haken, også når du angrer',/Star Rail/.test(a)&&!/Star Rail/.test(c)&&/Star Rail/.test(d),[a,c,d]);await p.context().close()},
+async()=>{ // Et lavere nivå enn før er en retting: det for høye er borte, og farten regnes ikke bakover
+ const p=await apne(data([G],{pass:[{id:'p1',n:G,s:'',max:50,slutt:dag(-10),L:[[NAA-4*864e5,10],[NAA-864e5,40]]}]}),'gacha');await p.i('passSettNiva(passer()[0],20)');await p.clock.runFor(200);
+ const f=async()=>JSON.stringify(await p.i('passer()[0].L.map(x=>x[1]).concat(Math.round(passTall(passer()[0]).fart*10)/10)'));ok('feil nivå er borte når det rettes',await f()==='[10,20,2.5]',await f());await p.trykk('#undo');ok('og Undo gir det tilbake',await f()==='[10,40,10]',await f());await p.context().close()},
+async()=>{ // Et skjult gacha-spill har ikke noe kort, og nevnes ikke
+ const p=await apne(data([G,S,Z],{skjulte:[S],penger:{val:'kr',ab:[],kj:[{id:'k1',d:dag(5),n:S,t:'kort',p:'Supply',b:59,k:'selv'}]}}),'gacha');const f=()=>p.evaluate(()=>[document.querySelectorAll('#view .gqk').length,/Hidden game|Star Rail/.test(document.querySelector('#view').innerHTML)].join());ok('et skjult spill har ikke noe kort på Gacha',await f()==='2,false',await f());await p.context().close()},
+async()=>{ // Klokka stilles i Los Angeles natt til 14. mars: den neste dagen kl. 04.00 der begynner en time før
+ const p=await apne(data([G]),'gacha');const f=async t=>{await p.clock.setFixedTime(new Date(t));return p.i("new Date(gqNyDag(gqNt(['America/Los_Angeles',240]))).toISOString().slice(0,16)")},a=[await f('2027-03-12T20:00Z'),await f('2027-03-13T20:00Z'),await f('2027-03-14T20:00Z')];ok('ny dag til rett tid også natten klokka stilles',a.join()==='2027-03-13T12:00,2027-03-14T11:00,2027-03-15T11:00',a);await p.context().close()},
 async()=>{ // Energi fra i går: navnet står helt ut, og kortene er like høye
  const les={'lestsiste:':JSON.stringify({[S]:{energi:{v:10,kl:NAA-24.5*H,sikker:true,tak:300,res:1240}}})};
  for(const w of[1400,1390,1250,1101,1000,420])for(const F of[{},les]){const p=await apne(data([G,S,Z],{gacha:[G,S,Z].map((n,i)=>({n,e:{v:10,t:NAA-24.6*H+i*6e4}}))}),'gacha',{w,F});
