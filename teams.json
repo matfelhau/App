@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:28:17Z",
+ "updated": "2027-01-02T08:30:41Z",
  "teams": [
   {
    "id": "development",
@@ -773,9 +773,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Building eight new motions you said yes to",
-   "updated": "2027-01-02T07:47:38Z",
+   "doing": "Seven new motions are with testing, the boss one is waiting for the new Boss page",
+   "updated": "2027-01-02T08:30:41Z",
    "log": [
+    [
+     "working",
+     "Building eight new motions you said yes to",
+     "2027-01-02T07:47:38Z"
+    ],
     [
      "idle",
      "34 motions are with testing, 15 measured on Windows at about 60 frames a second",
@@ -820,14 +825,9 @@
      "working",
      "Starting on the approved motions, and drawing new ones",
      "2027-01-02T02:51:24Z"
-    ],
-    [
-     "working",
-     "Checking that motion is smooth on Windows",
-     "2027-01-02T02:11:51Z"
     ]
    ],
-   "helped": "2027-01-02T07:47:38Z"
+   "helped": "2027-01-02T08:30:41Z"
   }
  ],
  "jobs": [
