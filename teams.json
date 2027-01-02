@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:47:49Z",
+ "updated": "2027-01-02T04:49:38Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the new Team page for the next big update",
-   "updated": "2027-01-02T04:32:06Z",
-   "next": "Pictures of the two updates after that",
+   "doing": "Testing the third big update from tonight",
+   "updated": "2027-01-02T04:49:37Z",
+   "next": "The final package of the next big update",
    "log": [
+    [
+     "working",
+     "Testing the new Team page for the next big update",
+     "2027-01-02T04:32:06Z"
+    ],
     [
      "working",
      "Testing recording in the next big update",
@@ -194,11 +199,6 @@
      "working",
      "Testing AI pages and less background work",
      "2027-01-02T00:42:27Z"
-    ],
-    [
-     "working",
-     "Testing cloud copies of starred clips",
-     "2027-01-02T00:32:01Z"
     ]
    ]
   },
