@@ -187,8 +187,9 @@ function innstDeler(){
   const tid=(f,g,m)=>{const a=store.tidsform,b=store.tidstor;store.tidsform=f;store.tidstor=g;const r=dur(m);store.tidsform=a;store.tidstor=b;if(a===undefined)delete store.tidsform;if(b===undefined)delete store.tidstor;return r};
   const K=kobRader(row,btn),O=own?oqRader(row,sw,btn):null,B=bibButikker(row,sw),F=foerRader(row,btn,sw),tall=tpAlle().length+(ltPaa()?ltAlle().length:0),gacha=gqRader(row);
   return[
-  P('General','settings',[own?row('Start with Windows','',sw('login',auto),'login'):'',row('Track my time',own?'':'Leave the app open or minimised',sw('measure',!!child),'measure'),gjemRad(row,sw),tastRad(row,sw),row('Calendars','Google Calendar and work shifts',til('Calendars','Choose')),own?autoRad(row,sw):'']),
+  P('General','settings',[own?row('Start with Windows','',sw('login',auto),'login'):'',row('Track my time',own?'':'Leave the app open or minimised',sw('measure',!!child),'measure'),gjemRad(row,sw),tastRad(row,sw),own?row('Keyboard','',til('Keyboard')):'',row('Calendars','Google Calendar and work shifts',til('Calendars','Choose')),own?autoRad(row,sw):'']),
   P('Calendars','',avDel(row,sw,btn),'General'),
+  ...(own?[P('Keyboard','',tslRader(),'General')]:[]),
   P('Look','sun',[row('Appearance','',temaValg(M.paa?'kveld':store.theme||'system')),M.paa?row('Dark in the evening',lik?'Pick two different times':'',`${sel('morktfra',morktFra(),TIMER24.map(t=>[t,t]),'Dark from')}<span class="m">to</span>${sel('morkttil',morktSlutt(),TIMER24.map(t=>[t,t]),'Dark until')}`):'',
     row('Your look','Colour, corners, text and picture size',btn('Change','ylapne')),
     row('How time is written',`${t0>=1?'Today':'For example'}: ${dur(eks)}`,sel('tidsform',store.tidsform||'',[['',tid('','',105)],...Object.keys(TIDF).map(k=>[k,tid(k,'',105)])],'How time is written')),store.tidstor?row('Large numbers',`${mest?.m>=1440?esc(vis(mest.n))+' in total':'For example'}: ${dur(stor)}`,sel('tidstor',store.tidstor,[['','Same as the rest'],...Object.keys(TIDS).map(k=>[k,tid('',k,19404)])],'Large numbers')):'',
