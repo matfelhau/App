@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:41:18Z",
+ "updated": "2027-01-02T00:41:30Z",
  "teams": [
   {
    "id": "development",
@@ -246,9 +246,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Reading Chrome's change lists for the next engine update",
-   "updated": "2027-01-02T00:31:08Z",
+   "doing": "Breaking a copy of the code on purpose to see if the tests notice",
+   "updated": "2027-01-02T00:41:29Z",
    "log": [
+    [
+     "working",
+     "Reading Chrome's change lists for the next engine update",
+     "2027-01-02T00:31:08Z"
+    ],
     [
      "working",
      "Finding good examples from other apps for new suggestions",
@@ -293,11 +298,6 @@
      "waiting",
      "Ready to measure the next version as soon as it is put together",
      "2027-01-01T21:58:54Z"
-    ],
-    [
-     "working",
-     "Proofreading every text in the app",
-     "2027-01-01T21:35:19Z"
     ]
    ]
   },
