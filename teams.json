@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:18:35Z",
+ "updated": "2027-01-02T03:20:37Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing speed with five years of data",
-   "updated": "2027-01-02T02:24:08Z",
-   "next": "Testing the next big update",
+   "doing": "Testing the next big update",
+   "updated": "2027-01-02T03:20:37Z",
+   "next": "Pictures of the one after that",
    "log": [
+    [
+     "working",
+     "Testing speed with five years of data",
+     "2027-01-02T02:24:08Z"
+    ],
     [
      "working",
      "Looking for bugs across all pages",
@@ -194,11 +199,6 @@
      "working",
      "Testing dictation, backup messages and lighter background work",
      "2027-01-01T22:52:28Z"
-    ],
-    [
-     "working",
-     "Testing the new Overview, AI answers and Music for the next big version",
-     "2027-01-01T21:51:27Z"
     ]
    ]
   },
