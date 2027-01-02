@@ -1,5 +1,5 @@
 /* Artistene i Music som et bibliotek (artistbib.js). Skallet til panelet er .bpv, som i Library. */
-.abv>.t{flex-wrap:wrap;row-gap:12px;margin-bottom:18px}.abv>.t>:first-child{flex:1 1 150px;min-width:0}.abv>.t>.ctl{flex:0 1 auto;flex-wrap:nowrap}.abv .sfl .in{width:190px}.absk{white-space:nowrap}
+:is(.abv,.mss)>.t{flex-wrap:wrap;row-gap:12px;margin-bottom:18px}:is(.abv,.mss)>.t>:first-child{flex:1 1 150px;min-width:0}:is(.abv,.mss)>.t>.ctl{flex:0 1 auto;flex-wrap:nowrap}:is(.abv,.mss) .sfl .in{width:190px}.absk{white-space:nowrap}
 .abg{display:grid}.abv:has(.abg){container-type:inline-size}.abg{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px}
 .bpi .abg{grid-template-columns:repeat(4,minmax(0,1fr))}
 @container(max-width:900px){.abg{grid-template-columns:repeat(4,minmax(0,1fr))}}@container(max-width:620px){.abg,.bpi .abg{grid-template-columns:repeat(3,minmax(0,1fr))}}@container(max-width:480px){.abg,.bpi .abg{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}}
@@ -12,7 +12,11 @@
 .absr{display:flex;flex-wrap:wrap;gap:2px 14px}.absr .absj{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.absr .absj:hover{text-decoration-color:currentColor}
 .bpb>.abst{width:100%;height:auto;aspect-ratio:1.45;border-radius:0}.bpb>.abst:not(.mqf2){gap:2%;padding:0 30%}.bpb>.abst:not(.mqf2) i{flex:1 1 0;max-height:62%}.bpb>.abst.omsl{padding:0}.bpb>.abst.omsl img{object-fit:cover;border-radius:0}
 .abs{padding-top:18px}.abs h3{font-size:14px;font-weight:500;margin:0 0 4px}.abs .mql>li{min-height:44px;gap:10px}#abmere{display:block;height:1px}
-@media(max-width:1340px){.bpi .abv>.t>:first-child{flex-basis:100%}.bpi .abv>.t>.ctl{flex:1}.bpi .abv .sfl{flex:1;min-width:90px}.bpi .abv .sfl .in{width:100%}}
-@media(max-width:1000px){.abv>.t>:first-child{flex-basis:100%}.abv>.t>.ctl{flex:1}.abv .sfl{flex:1;min-width:120px}.abv .sfl .in{width:100%}}@media(max-width:600px){.abv>.t>.ctl{flex-wrap:wrap}.abv .sfl{flex:1 0 100%}}
-#view .abv>.t .ikk{order:3;position:static}@media(max-width:1100px){.bpi .abv>.t>.ctl{flex-wrap:wrap}.bpi .abv .sfl{flex:1 0 100%}}
+@media(max-width:1340px){.bpi :is(.abv,.mss)>.t>:first-child{flex-basis:100%}.bpi :is(.abv,.mss)>.t>.ctl{flex:1}.bpi :is(.abv,.mss) .sfl{flex:1;min-width:90px}.bpi :is(.abv,.mss) .sfl .in{width:100%}}
+@media(max-width:1000px){:is(.abv,.mss)>.t>:first-child{flex-basis:100%}:is(.abv,.mss)>.t>.ctl{flex:1}:is(.abv,.mss) .sfl{flex:1;min-width:120px}:is(.abv,.mss) .sfl .in{width:100%}}@media(max-width:600px){:is(.abv,.mss)>.t>.ctl{flex-wrap:wrap}:is(.abv,.mss) .sfl{flex:1 0 100%}}
+#view .abv>.t .ikk{order:3;position:static}@media(max-width:1100px){.bpi :is(.abv,.mss)>.t>.ctl{flex-wrap:wrap}.bpi :is(.abv,.mss) .sfl{flex:1 0 100%}}
 @media(max-width:1180px){.abl>li.bred>.bar{display:none}}.abl>li.bred>div{min-width:120px}.abl small{white-space:nowrap}
+/* Music, Songs: topplisten. Genres: Play og den øverste sangen. */
+.mss .absk{max-width:170px}.mss .absk .el{min-width:0}.mql>li.bred>span.tpflytt.tpflytt{flex:none;width:72px;min-width:0;text-align:left;white-space:nowrap}.mql>li.bred>span.tpbest.tpbest,.mql>li.bred>span.tpuker.tpuker{width:96px}
+.mql>li.sj>.abp{margin:0;flex:none}@media(max-width:1100px){.mql>li.sj{gap:10px}.mql>li.sj>div{flex-basis:132px}.mql>li.sj>.sja{gap:12px}.mql>li.sj .sja a{gap:7px}}.sjtom{width:32px;flex:none}.sjb>a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}.sjb>a>span:last-child{display:grid;min-width:0;line-height:18px}.sjb>a:hover b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1180px){.mql>li.bred>span.tpuker.tpuker{display:none}}@media(max-width:1060px){.mql>li.bred>span.tpbest.tpbest{display:none}}@media(max-width:600px){.mql>li.bred>span.tpflytt.tpflytt{width:52px}}

@@ -34,7 +34,6 @@ function chart(f,title){
 const klok=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
 // Når en økt sluttet. Varte den et døgn eller mer, står datoen også, ellers ser den ut som noen timer.
 const klokE=x=>klok(x.e)+(x.e-x.s>=864e5?' on '+fmt(x.e,SH):'');
-const since=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<1440?dur(m)+' ago':fmt(t,SH)};
 // Året står bare når dagen er fra et annet år og mer enn rundt tre måneder unna. «31 Dec» er tydelig i januar.
 const medAar=t=>{const d=new Date(t);return d.getFullYear()===new Date().getFullYear()||Math.abs(d-Date.now())<100*864e5?{}:{year:'numeric'}};
 const near=k=>k<=0?'Today':k===1?'Yesterday':fmt(dayAt(k),{...SH,...medAar(dayAt(k))}),nearT=t=>near(-until(key(t)));
