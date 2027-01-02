@@ -41,7 +41,9 @@ function glRader(){
   return glKart(glRadene().flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
 }
 // Lister du kan samle i grupper: radene gjør plass, og overskriftene kommer fram i mellomrommet (Mathias valgte A 2.1.2027, an-allgr). [lista, nøkkelen til en rad, hva den er samlet på].
-const GLSAM=[['.oat','okt',()=>document.querySelector('[data-do=oasam][aria-pressed=true]')?.dataset.id]];
+const GLSAM=[['.oat','okt',()=>document.querySelector('[data-do=oasam][aria-pressed=true]')?.dataset.id],
+  // PC time: programmer som skal lenger enn 110 piksler, toner inn, så de ikke krysser de andre (an-pcgr).
+  ['#pgl','prog',()=>document.querySelector('[data-do=pcgrp]')?.ariaPressed,110]];
 const glSamRader=(l,d)=>glAlle('tbody tr',l).map(e=>[e.dataset[d]||'g'+e.textContent,e]);
 const glSamFor=()=>GLSAM.map(([s,d,paa])=>{const l=document.querySelector('#view '+s);if(!l)return null;const gaar=l.getAnimations({subtree:true}).some(a=>a.id==='glid'),R=glSamRader(l,d);return{v:paa(),n:R.map(r=>r[0]).join('\n'),gaar,M:glKart(R.map(([k,e])=>[k,{r:e.getBoundingClientRect(),G:gaar?glGaar(e):[]}]))}});
 // Svarer med listene den har tatt seg av, så radene ikke også glir som i GLRAD.
@@ -105,7 +107,7 @@ function glPlater(G){
 }
 function glFlytt(F){
   const nye=[],P=[],m=innerHeight/2;for(const[s,d,o]of glRadene()){
-    if(o&&!glFersk())continue;const inn=[],n0=P.length;
+    if(o&&!glFersk()||F.tatt.has(s.split(' ')[0]))continue;const inn=[],n0=P.length;
     for(const e of glAlle('#view '+s)){
       const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))inn.push(e);continue}
       let x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;

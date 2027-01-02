@@ -37,6 +37,7 @@ const samles=async(id,side,w,{forst,boks,nokkel,paa,av,fjern,sorter})=>{const p=
  ok(n('tegnes siden på nytt midt i, går de videre'),r.nd[0]===r.nd[1]&&r.nd[0]>2&&rad.every(k=>r.d[k].n<2),r.nd);ok(n('angrer du midt i, går de tilbake derfra'),glir.filter(k=>r.snu[1][k]?.syn&&r.snu[1][k].o===1).every(k=>nær(r.snu[0][k].y,r.snu[1][k].y,fjern?400:1.5))&&Object.keys(r.f).every(k=>nær(r.h[k].y,r.f[k].y,.5)),r.snu);
  ok(n('ikke noe rullefelt underveis, og alt er ryddet'),r.r1<=Math.max(0,r.r0)&&r.r2<=Math.max(0,r.r0)&&!r.rest,[r.r0,r.r1,r.r2,r.rest]);ok(n('en vanlig tegning gjør ingenting'),!r.ro,r.ro);if(sorter)ok(n('og sortering er som før'),r.sort===0,r.sort);
  await p.emulateMedia({reducedMotion:'reduce'});await p.e(av);ok(n('med mindre bevegelse byttes det med en gang'),await p.evaluate(()=>!__A().length));await p.context().close()};
+const PCMANGE="for(let i=0;i<9;i++){store.apps['Prog '+i]={c:['AI','Nett','Lage'][i%3]};for(const k in store.days)store.days[k].a['Prog '+i]=40-i*3}draw()";
 const prover=[
 // Menyer og kalendere som plasserKal har flyttet inn på siden, skal være inne på den hele veien, også mens de vokser fram og toner ut.
 ...[760,1000,1300,1920].map(w=>async()=>{let sett=0;for(const side of['samlekort','pc-tid','okter','statistikk','uka','musikk']){const p=await apne(side,{w});
@@ -144,6 +145,7 @@ await p.context().close()},
  ok(n('helt inne er det sju hele dager'),r.inne.d===7&&r.kant.every(x=>x==='hidden'),[r.inne,r.kant]);ok(n('hjulet og en vanlig tegning glir ikke'),!r.hjul&&!r.ro,[r.hjul,r.ro]);
  await p.emulateMedia({reducedMotion:'reduce'});const t=await p.evaluate(()=>{document.querySelector('[data-do=dklalt]').click();return[parseFloat(document.querySelector('.dklk>i').style.width),__A().length]});ok(n('med mindre bevegelse byttes det med en gang'),t.join()==='100,0',t);await p.context().close()}),
 ...[1400,1000,760].map(w=>()=>samles('an-allgr','okter',w,{forst:"DO.oktvis2('alle')",boks:'.oat',nokkel:'okt',paa:"DO.oasam('mnd')",av:"DO.oasam('')",sorter:"DO.oasort('tid')"})),
+...[1400,1000,760].map(w=>()=>samles('an-pcgr','pc-tid',w,{boks:'#pgl',nokkel:'prog',paa:"DO.pcgrp()",av:"DO.pcgrp()",fjern:110,forst:PCMANGE})),
 // Coins: sifrene i To spend ruller når du kjøper og selger, og knappen øverst hopper ikke i bredden.
 ...[1400,760].map(w=>async()=>{const p=await apne('oversikt',{w}),n=x=>x+' ved '+w,vent=()=>p.waitForTimeout(700);await p.e("velgFane('market');location.hash='challenges'");await p.waitForSelector('[data-do=mkjop]');await p.waitForTimeout(2200);
  const folg=f=>p.evaluate(async f=>{const B=()=>document.querySelector('#main .gmsv').getBoundingClientRect().width,T=()=>document.querySelector('#main .gmsv b'),fra=T().textContent,w=[B()],t=performance.now();let rull=[],r=0,n=0;__e(f);while(performance.now()-t<750){w.push(B());if(performance.now()-t<300)n++;const R=[...document.querySelectorAll('.glrull')];if(R.length>r){r=R.length;rull=R.map(e=>[e.closest('.gmsv')?'knapp':'boks',e.dataset.fra,e.dataset.til])}await new Promise(requestAnimationFrame)}return{n,fra,til:T().textContent,rull,w:w.map(x=>+x.toFixed(1))}},f);
