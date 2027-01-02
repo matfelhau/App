@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:58:10Z",
+ "updated": "2027-01-02T09:58:55Z",
  "teams": [
   {
    "id": "development",
@@ -490,10 +490,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Testing the clean-up of recordings, and the same hours everywhere on Stats",
-   "updated": "2027-01-02T09:52:49Z",
-   "next": "New relics side by side",
+   "doing": "Building new relics side by side",
+   "updated": "2027-01-02T09:58:55Z",
+   "next": "Gathering the best of a session",
    "log": [
+    [
+     "working",
+     "Testing the clean-up of recordings, and the same hours everywhere on Stats",
+     "2027-01-02T09:52:49Z"
+    ],
     [
      "working",
      "Building the character page with big pictures",
@@ -538,11 +543,6 @@
      "working",
      "Building the next Clips ideas, starting with sharing a clip at the right size",
      "2027-01-02T05:15:12Z"
-    ],
-    [
-     "working",
-     "Building the small Stats ideas from round two",
-     "2027-01-02T04:45:50Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
