@@ -4,7 +4,7 @@
 const KXLV=1,KXLMAKS=700,KXLKO=new Map;let kxlT=0,kxlVarmT=0,kxlM=null;
 const kxlTall=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)},kxlVersjon=()=>kxlVersjon.v||=KXLV+kxlTall(KXFS);
 const kxlDel=(x,id)=>`kort:${x.n}\n${id}\n${x.serie||''}\n${rang(x.m)[0]}\n`;
-const kxlMerke=(x,s)=>kxlTall(JSON.stringify([kxlVersjon(),s,kortTall(x),vis(x.n)]));
+const kxlMerke=(x,s)=>kxlTall(JSON.stringify([kxlVersjon(),s,kortTall(x),kortNavn(x)]));
 // Det siste kortet for hver plass. Nøklene er kjent før siden tegnes første gang. Er bildet ikke lest ennå, tegnes kortet som vanlig.
 const kxlAlle=()=>{if(!kxlM||kxlM.B!==BILI.size&&!kxlM.M.size){const M=new Map;for(const k of[...BILI.keys(),...BILK])if(k.startsWith('kort:'))M.set(k.slice(0,k.lastIndexOf('\n')+1),k);kxlM={B:BILI.size,M}}return kxlM.M};
 const kxlHar=(x,id,s)=>kxlAlle().get(kxlDel(x,id))===kxlDel(x,id)+kxlMerke(x,s);
@@ -38,4 +38,4 @@ function kxlVarmNaa(){
   };neste();
 }
 // Det som ikke skal ligge i lageret lenger: kort av spill som er slettet eller skjult, eldre utgaver av et kort, og de som er brukt for lengst siden når det er mange.
-function kxlUt(){const N=new Set(samling().map(x=>x.n)),K=[...BILX].filter(x=>x[0].startsWith('kort:')).sort((a,b)=>b[1][1]-a[1][1]);return new Set(K.filter(([k],i)=>{const n=k.slice(5,k.indexOf('\n'));return i>=KXLMAKS||!BILI.has(k)||!N.has(n)&&!has(store.apps,n)||skjultSpill(n)}).map(x=>x[0]))}
+function kxlUt(){const N=new Set(samling().map(x=>x.n)),K=[...BILX].filter(x=>x[0].startsWith('kort:')).sort((a,b)=>b[1][1]-a[1][1]);return new Set(K.filter(([k],i)=>{const n=k.slice(5,k.indexOf('\n'));return i>=KXLMAKS||!BILI.has(k)||!N.has(n)&&!has(store.apps,n)&&!kaFinnes(n)||skjultSpill(n)}).map(x=>x[0]))}

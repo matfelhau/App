@@ -78,7 +78,8 @@ const ENDRSE={
   lenke:(F,S)=>{const R=Object.keys(obj2(F.sider)).map(n=>[n,endrUt(F.sider[n]?.lenker,S.sider?.[n]?.lenker,['sider',n,'lenker'])]).filter(([,x])=>x.r.length);if(R.length===1&&R[0][1].r.length===1&&!R[0][1].til)return{g:R[0][0],u:R[0][1].r[0].n||'Link',o:R[0][1].o}},
   type:(F,S)=>{const x=endrUt(F.typer,S.typer,['typer']);if(x.r.length!==1||x.til)return;const t=x.r[0].n,P=Object.keys(F.ap).filter(n=>F.ap[n]===t&&has(S.apps,n)&&S.apps[n].c==='Annet');return{T:t,q:P.length,o:[...x.o,...P.map(n=>['B',['apps',n],'c',t,'Annet'])]}},
   steam:(F,S)=>{if(!F.steam?.length||S.steam?.length)return;const K=Object.keys(obj2(F.foer)).filter(n=>F.foer[n]!==S.foer?.[n]);return{q:F.steam.length,o:[['b',[],'steam',F.steam,S.steam],['b',[],'steamda',F.steamda,S.steamda],...K.map(n=>['b',['foer'],n,F.foer[n],S.foer?.[n]])]}},
-  haand:(F,S)=>{const o=endrNavn(F.foer,S.foer,['foer']);if(o.length!==1||endrJ(F.steam)!==endrJ(S.steam)&&endrUt(F.steam,S.steam).r.length!==1)return;return{g:o[0][2],o:[...o,...endrNavn(F.haand,S.haand,['haand'],'M'),...endrUt(F.steam,S.steam,['steam']).o]}},
+  // Har et annet spill fått flere timer samtidig, er timene flyttet dit, ikke slettet.
+  haand:(F,S)=>{const o=endrNavn(F.foer,S.foer,['foer']);if(o.length!==1||Object.keys(obj2(S.foer)).some(n=>S.foer[n]>(obj2(F.foer)[n]||0))||endrJ(F.steam)!==endrJ(S.steam)&&endrUt(F.steam,S.steam).r.length!==1)return;return{g:o[0][2],o:[...o,...endrNavn(F.haand,S.haand,['haand'],'M'),...endrUt(F.steam,S.steam,['steam']).o]}},
   jakt:(F,S)=>{const J=s=>[s.jakt,...endrL(s.jaktmer)].filter(jGyldig),x=endrUt(J(F),J(S),[],j=>j.n);if(x.r.length===1&&!x.til)return{g:x.r[0].n,o:[['j',x.r[0],J(F).indexOf(x.r[0])]]}}
 };
 const endrSang=x=>x[0]?x[0]+'\n'+x[1]:'id\n'+x[4];
@@ -92,6 +93,15 @@ function endrMeld(undo){
   const F=endrFoer;endrSiste='';if(!undo||demo||!loaded||!F||F.s!==store)return;
   for(const k in ENDRSE){let x=null;try{x=ENDRSE[k](F,store)}catch(e){console.warn(e)}if(x){const{s=k,...r}=x;endrSiste=endrLegg(s,r);break}}
   endrHusk();
+}
+// Det som flyttes til et annet spill, er ikke slettet. Kalles rett før beskjeden.
+const endrFlyttet=()=>{endrFoer=null};
+// Spillet har fått et nytt navn, så linjene og det som skal tilbake, følger med.
+const ENDRRADER=new Set(['ko','alltid','slipp','ferdig','pass','kjop','egne','hyspill','plan']);
+function endrNavnBytt(s,g,n){
+  for(const e of endrL(s.endret)){if(e?.g===g)e.g=n;
+    for(const o of endrL(e?.o)){if(!Array.isArray(o))continue;if(o[0]==='o'&&o[1]?.n===g)o[1].n=n;if(o[0]==='k'){if(o[1]===g)o[1]=n;if(o[5]?.n===g)o[5].n=n}
+      if(o[0]==='r'&&ENDRRADER.has(e.k)){if(o[2]===g)o[2]=n;else if(o[2]?.n===g)o[2].n=n}}}
 }
 const endrBort=id=>{if(!id||!store.endret)return;const L=store.endret.filter(e=>e.id!==id);if(L.length)store.endret=L;else delete store.endret;dirty=true},endrAngret=()=>{endrBort(endrSiste);endrSiste=''};
 // Slettes tiden til et spill, går også øktene og timene herfra. De skal ikke kunne hentes tilbake hver for seg.

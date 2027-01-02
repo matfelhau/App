@@ -3,7 +3,7 @@
 // NY={fra: id-en til en økt i prosjektet eller mappen du nettopp valgte, w: navnet, k: 'c', 'x' eller 'b' (begge, begge.js), sender, feil}
 let NY=null,nyKan=null;const nyFra=new Map;const nyW=new Map;
 // Et prosjekt der mappen er borte fra PC-en, er ikke med (IDEMAPPE i ideer.js). Det kommer tilbake av seg selv når mappen gjør det.
-const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:aiProOkt(p)}));
+const nyProsjekter=()=>aiProsjekter(Math.max(0,aiAlder()),0,aiAlleOkter()).filter(p=>p.w&&p.O.length).sort((a,b)=>b.e-a.e).filter(p=>!ideUten(p.w)).slice(0,30).map(p=>({w:p.w,id:aiProOkt(p)}));
 const nyFinnes=k=>k==='b'?nyFinnes('c')&&nyFinnes('x'):!nyKan||nyKan[k==='c'?'koden':'kodex']!==false;
 // Both er grå når et av programmene mangler, når det ikke er noe igjen av en av kvotene, og mens et spill er åpent.
 const nyTom=k=>agVindu(k).some(v=>!v[3]&&agIgjen(v)<=0),nyBeNei=()=>{const m=['c','x'].find(k=>!nyFinnes(k)),t=['c','x'].find(nyTom);return m?`${aiProg(m)} wasn’t found on this PC`:t?`There is nothing left of your ${AGN[t]} limit`:ncSpill()?'Close the game first':''};

@@ -30,3 +30,5 @@ dialog:has(.pzf){width:min(660px,94vw)}.pzf{display:grid;gap:16px}.pzf label{dis
 .pzaa{position:relative;height:30px;margin:6px 0 0 46px}.pzal .pzaa{min-width:0}.pzaa>i{position:absolute;inset-block:0;min-width:3px;display:flex;flex-wrap:wrap;overflow:hidden;border-radius:var(--d-hjorne);background:color-mix(in srgb,var(--q) var(--d),var(--card));font-style:normal;font-size:13px;line-height:30px}.pzaa>i::before{content:"";width:0;height:30px}.pzaa span{padding:0 10px;white-space:nowrap}
 .pzam{position:relative;height:18px;margin:0 0 4px 46px;font-size:12px;line-height:18px;color:var(--mut)}.pzam span{position:absolute;left:0;white-space:nowrap}.pzam span:last-child{left:auto;right:0}
 @media(max-width:700px){.pzaa,.pzam{margin-left:0}}
+/* Laget som vises mens søylene endrer høyde, se pzsoGli i penger.js. */
+.pzgl{position:absolute;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none}.pzgl>i{position:absolute;inset:0;border-radius:3px 3px 0 0}.pzgl.to>.pza{border-top:2px solid var(--card);border-radius:0}
