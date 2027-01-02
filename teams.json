@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:23:34Z",
+ "updated": "2027-01-02T11:25:10Z",
  "teams": [
   {
    "id": "development",
@@ -730,11 +730,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Testing PC time, Month and Daily run on Windows",
-   "updated": "2027-01-02T10:52:45Z",
-   "next": "New movement on the Boss page",
-   "version": "0.218.0",
+   "doing": "Spending adds purchases that are read for certain",
+   "updated": "2027-01-02T11:25:09Z",
    "log": [
+    [
+     "working",
+     "Testing PC time, Month and Daily run on Windows",
+     "2027-01-02T10:52:45Z"
+    ],
     [
      "working",
      "Sessions, Month shows who you used most each day",
@@ -779,14 +782,9 @@
      "working",
      "Testing the approved motions together, and building sixteen more",
      "2027-01-02T05:52:18Z"
-    ],
-    [
-     "working",
-     "Testing fifteen approved motions together",
-     "2027-01-02T04:51:26Z"
     ]
    ],
-   "helped": "2027-01-02T10:35:03Z"
+   "helped": "2027-01-02T11:25:09Z"
   }
  ],
  "jobs": [
