@@ -10,17 +10,19 @@ K=bytt(K,'felles={fs,path,crypto,spawn,','felles={fs:o.dod?frys(o.dod):fs,path,c
 K="const aldri=()=>new Promise(()=>{}),frys=dod=>new Proxy(require('fs'),{get:(f,k)=>k==='promises'?new Proxy(f.promises,{get:(P,n)=>typeof P[n]!=='function'?P[n]:async(...a)=>{if(dod())return aldri();let r,e;try{r=await P[n](...a)}catch(x){e=x}if(dod())return aldri();if(e)throw e;return r}}):typeof f[k]==='function'&&/Sync$/.test(k)?(...a)=>{if(dod())throw Error('lukket');return f[k](...a)}:f[k]});\n"+K;
 K=bytt(K,'.slice(0,1200)','.slice(0,+process.env.VIS||1200)');
 K+=`
+// Git er tregere på Windows, så der varer oppgavene lengre, ellers går de aldri samtidig.
+const TREG=process.platform==='win32'?8:1;
 const RUNDER=+process.argv[2]||3,FRO=+process.argv[3]||7;
 (async()=>{for(let runde=+process.argv[4]||0;runde<RUNDER;runde++){let fro=FRO*1000+runde;const r=()=>(fro=(fro*48271+11)%2147483647)/2147483647,hel=(a,b)=>a+Math.floor(r()*(b-a+1)),v=verden(),gaar=new Map,gitt=new Map,N=10,brutt=new Set;let liv=0,maks=0,iSpill=0,omstart=0,X=null;
   // Chattene: hver skriver sin egen fil, og bruker litt tid. En omstart kutter dem. Da tas de fleste opp igjen etterpå, og noen blir aldri det.
   const ferdig=(A,mitt,id)=>{const g=gaar.get(id);if(!g||mitt!==liv)return;W(g.m,g.navn+'.txt','fra '+g.navn+'\\n');gaar.delete(id);v.st.travel.delete(id);A.krok.ferdig(id,'ferdig',false)};
-  const lagKjor=mitt=>(A,id,m,t)=>{if(v.st.spill||mitt!==liv)iSpill++;const navn=/Lag (n-\\d+)\\.txt/.exec(t)?.[1];gitt.set(navn,(gitt.get(navn)||0)+1);gaar.set(id,{m,navn});v.st.travel.add(id);maks=Math.max(maks,gaar.size);setTimeout(()=>ferdig(A,mitt,id),hel(150,900))};
+  const lagKjor=mitt=>(A,id,m,t)=>{if(v.st.spill||mitt!==liv)iSpill++;const navn=/Lag (n-\\d+)\\.txt/.exec(t)?.[1];gitt.set(navn,(gitt.get(navn)||0)+1);gaar.set(id,{m,navn});v.st.travel.add(id);maks=Math.max(maks,gaar.size);setTimeout(()=>ferdig(A,mitt,id),hel(150,900)*TREG)};
   const start=async()=>{const mitt=++liv;v.st.travel.clear();const x=v.start({etter:0,dod:()=>mitt!==liv,kjor:lagKjor(mitt)}),vent2=new Set(gaar.keys());x.A.avbrutt=id=>vent2.has(id)?'vent':brutt.has(id)?'brutt':'';
-    setTimeout(()=>{if(mitt!==liv)return;for(const id of vent2){if(omstart&&r()<.25){brutt.add(id);gaar.delete(id);continue}v.st.travel.add(id);setTimeout(()=>ferdig(x.A,mitt,id),hel(150,700))}vent2.clear()},400);return x};
+    setTimeout(()=>{if(mitt!==liv)return;for(const id of vent2){if(omstart&&r()<.25){brutt.add(id);gaar.delete(id);continue}v.st.travel.add(id);setTimeout(()=>ferdig(x.A,mitt,id),hel(150,700)*TREG)}vent2.clear()},400);return x};
   X=await start();await X.mi.SKRIV['minkoble:']('https://github.com/ola/lista');X.X.SKRIV['sjefbruk:'](J({k:'x',h:20,d:50}));ok('sjefen velges',await X.sett({gjor:'velg',k:'s',fra:F})==='ok');
   const id=i=>'n-'+i,alle=Array.from({length:N},(_,i)=>id(i)),hist=[];let inne=0;const nyOpp=()=>{const navn=id(inne);v.opp(navn,{task:'Lag '+navn+'.txt'});inne++};
   for(let i=0;i<4;i++)nyOpp();
-  for(const t=Date.now();Date.now()-t<6e4;){await vent(hel(120,500));if(inne<N&&r()<.6){nyOpp();continue}
+  for(const t=Date.now();Date.now()-t<6e4*(TREG>1?3:1);){await vent(hel(120,500));if(inne<N&&r()<.6){nyOpp();continue}
     const h=r();if(h<.15){v.st.spill=true;hist.push('spill');await vent(hel(200,900));v.st.spill=false}else if(h<.38&&omstart<3){omstart++;hist.push('omstart');X=await start()}else if(h<.5&&fs.existsSync(v.K)){hist.push('uten nett');fs.renameSync(v.K,v.K+'x');await vent(hel(200,700));fs.renameSync(v.K+'x',v.K)}
     if(inne===N&&alle.every(n=>['done','failed'].includes(v.svar(n)?.st)))break}
   const s=Object.fromEntries(alle.map(n=>[n,v.svar(n)])),n=' (runde '+(runde+1)+': '+hist.join(', ')+')';
