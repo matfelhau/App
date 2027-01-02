@@ -42,6 +42,9 @@ START
 async()=>{const w=1400,mork=0,x={v:{k:'x'}}; // Det neste er Codex, og kan ikke bli med
 START
  await apne();const t=await p.t('.gntf');ok('venter Codex på den, blir den på PC-en',!/In the cloud/.test(t),t);await p.context().close()},
+async()=>{const w=1400,mork=0,x={v:{sak:{nr:4,r:'me/web'}}}; // Det neste kom fra en sak
+START
+ await apne();const t=await p.t('.gntf');ok('kom det neste fra en sak, blir den på PC-en',!/In the cloud/.test(t),t);await p.context().close()},
 async()=>{const w=1400,mork=0,x={v:{e:C(1)}}; // Ingenting igjen
 START
  await apne();await p.click('[data-do=gntpaa]');await p.vent(7500);await svar('NOTHING LEFT');await p.vent(5000);ok('ingenting igjen: ingen ny chat, og ingen flere beskjeder',!(await ut('skychatstart:')).length&&(await ut('aisend:')).length===1,await p.evaluate(()=>window.__ut2));await p.context().close()},

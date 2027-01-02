@@ -25,7 +25,8 @@ module.exports=d=>{
   const runde=async()=>{if(går||!les()||!V.length)return;går=true;try{for(const v of[...V])if(V.includes(v))await prøv(v)}catch{}finally{går=false}};
   setInterval(runde,d.hvert||4e3).unref?.();
   // hold: chatten den venter på, tas med til skyen. Den starter ikke her så lenge, og bare til tiden er ute. Står i filen, så det gjelder også etter en omstart.
-  const finn=nr=>V.find(v=>v.nr===nr&&!v.i&&v.h==='ny'&&v.k==='c'&&!v.b&&!v.E);
+  // En som kom fra en sak (v.sak), blir på PC-en, for saken får chatten sin først når den startes her.
+  const finn=nr=>V.find(v=>v.nr===nr&&!v.i&&v.h==='ny'&&v.k==='c'&&!v.b&&!v.E&&!v.sak);
   const gjør=async t=>{const o=JSON.parse(t);if(o.gjor==='hold'){const v=finn(o.nr);if(!v||!(o.til<nå()+36e5))return'borte';v.hold=o.til;return lagre()?'ok':'feil'}if(o.gjor==='angre'){const v=borte;if(!v||v.nr!==o.nr||V.length>=MAKS)return'borte';borte=null;if(V.some(x=>x.nr===v.nr))v.nr=Math.max(...V.map(x=>x.nr))+1;V.push(v);V.sort((a,b)=>a.nr-b.nr);lagre();return'ok'}if(o.gjor==='bort'||o.gjor==='naa'){const v=V.find(v=>v.nr===o.nr);if(!v||v.i)return'borte';if(o.gjor==='bort'){bort(v);borte=v;return'ok'}if(d.spiller())return'spill';v.tving=true;v.st='';await runde();return'ok'}
     if(!les())return'feil';if(V.length>=MAKS)return'full';const v={nr:Math.max(0,...V.map(v=>v.nr))+1,h:o.gjor,t:nå(),...(Array.isArray(o.b)&&o.b.length?{b:o.b.filter(x=>/^[0-9a-f]{24}$/.test(x)).slice(0,4)}:{}),tekst:typeof o.tekst==='string'?o.tekst.replace(/\r\n/g,'\n').trim():'',w:typeof o.w==='string'?o.w.slice(0,200):'',st:'',...(ID.test(o.e)?{e:o.e}:{kl:o.kl})};
     if(v.kl!==undefined&&!(Number.isFinite(v.kl)&&v.kl>nå()-6e4&&v.kl<nå()+12096e5))throw Error('EINVAL: later');if(o.gjor==='send'){v.id=o.id;if(v.e===v.id)throw Error('EINVAL: later')}else{v.k=o.k;v.m=await d.mappe(String(o.fra));if(!v.m||!d.erMappe(v.m))return'flyttet';if(!d.finnProgram(v.k==='c'?'claude':'codex'))return'uten'}

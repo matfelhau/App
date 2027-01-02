@@ -4,7 +4,7 @@
 const NTKK=new Map;let NTK=[],ntkLeser=false,ntkStarter=false,ntkGaar=false,ntkRest=true;
 const NTKBE='I’m going to bed, and this goes on in a new chat in the cloud. Stop at a good place now, and write a summary for it: what we want, what is done, what is left, which files matter, and what we decided. Leave out keys, passwords and folder paths. If nothing is left to do, write only NOTHING LEFT. Answer with only the summary.',NTKHER='It didn’t start in the cloud. Go on with it here instead.';
 // Det som venter på chatten, må kunne bli med. Ellers hadde det startet på PC-en før arbeidet var gjort.
-const ntkEtter=id=>AVT.filter(v=>v.e===id),ntkMed=r=>ntkEtter(r.id).every(v=>v.h==='ny'&&v.k==='c'&&!v.b&&!v.E&&!v.i&&v.w===aiW2(r.id))&&!AVT.some(v=>v.E&&v.w===aiW2(r.id));
+const ntkEtter=id=>AVT.filter(v=>v.e===id),ntkMed=r=>ntkEtter(r.id).every(v=>v.h==='ny'&&v.k==='c'&&!v.b&&!v.E&&!v.i&&!v.sak&&v.w===aiW2(r.id))&&!AVT.some(v=>v.E&&v.w===aiW2(r.id));
 const ntkKan=r=>SXC.paa&&r.id[0]==='c'&&CVD?.id!==r.id&&ntkMed(r)&&NTKK.get(r.id)?.st==='ja',ntkPaa=()=>SXC.paa&&GNTV.sky!==false,ntkListe=()=>ntkPaa()?gntJobb().filter(ntkKan):[];
 // Leses én om gangen mens vinduet er åpent. Til svaret er der, står chatten som «On this PC».
 async function ntkSjekk(){
