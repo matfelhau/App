@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:31:08Z",
+ "updated": "2027-01-02T00:32:01Z",
  "teams": [
   {
    "id": "development",
@@ -127,8 +127,8 @@
    "name": "Testing",
    "status": "working",
    "doing": "Testing cloud copies of starred clips",
-   "updated": "2027-01-02T00:28:32Z",
-   "next": "Testing less background work",
+   "updated": "2027-01-02T00:32:01Z",
+   "next": "Writing ideas for the morning",
    "log": [
     [
      "working",
