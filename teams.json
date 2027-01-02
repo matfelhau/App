@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:24:47Z",
+ "updated": "2027-01-02T14:35:31Z",
  "teams": [
   {
    "id": "development",
@@ -428,9 +428,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Measuring how fast Settings opens on Windows",
-   "updated": "2027-01-02T13:54:35Z",
+   "doing": "Fixing a short freeze when Settings opens",
+   "updated": "2027-01-02T14:35:30Z",
    "log": [
+    [
+     "working",
+     "Measuring how fast Settings opens on Windows",
+     "2027-01-02T13:54:35Z"
+    ],
     [
      "working",
      "Lining up the list of next games in Daily run",
@@ -475,11 +480,6 @@
      "working",
      "Testing clips by week and boss fights in search",
      "2027-01-02T10:42:08Z"
-    ],
-    [
-     "working",
-     "Building Clips sessions grouped week by week",
-     "2027-01-02T09:58:09Z"
     ]
    ]
   },
