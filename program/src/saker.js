@@ -35,7 +35,7 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     b.vent=[...vent];b.hull=[...hull].filter(n=>med.get(String(n))?.n>0);
     for(const x of L)if(Object.keys(b.K[x.nr]||{}).length>x.n)delete b.K[x.nr]; // et svar er slettet
     for(const F of[b.T,b.K])for(const n in F)if(!med.has(n))delete F[n];
-    const y={t:nå(),r:tekst(r,140),L,mer:b.mer||0,sist:b.sist||0};b.t=nå();hode()[k]=y;lager()[k]=b;H=siste(H,20);B=siste(B,8);skriv(LISTE,H);skriv(TEKST,B);return JSON.stringify(y);
+    const y={t:nå(),r:tekst(r,140),L,mer:b.mer||0,sist:b.sist||0,...(obj(hode()[k]?.prov)?{prov:hode()[k].prov}:{})};b.t=nå();hode()[k]=y;lager()[k]=b;H=siste(H,20);B=siste(B,8);skriv(LISTE,H);skriv(TEKST,B);return JSON.stringify(y);
   }
   const aisaker=async t=>{const[r,ny]=t.split('|');if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase(),x=hode()[k];if(!ny||spiller())return x?JSON.stringify(x):'null';if(x&&fersk(x.t,3e5))return JSON.stringify(x);if(!gaar.has(k))gaar.set(k,hent(r,k).finally(()=>gaar.delete(k)));return gaar.get(k)};
   // Med «|lager» svares det bare med det som er hentet fra før. hel sier om alle svarene er med.
@@ -46,6 +46,27 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
     for(let s=Math.max(1,sider-1);s<=sider;s++)R.push(...liste(await nettJson(VERT,`${V}/comments?per_page=100&page=${s}`)));R.splice(0,R.length-100);
     if(x&&b){for(const f of['vent','hull'])if(b[f])b[f]=liste(b[f]).filter(nr=>nr!==x.nr);b.T[n]=[tekst(q.user?.login,60),kort(q.body)];b.K[n]=Object.fromEntries(R.filter(c=>c?.id>0).map(c=>[c.id,svar(c)]));try{skriv(TEKST,B)}catch{}}
     return JSON.stringify({nr:+n,t:tekst(q.title,250),lukket:q.state==='closed',...pull(q),av:tekst(q.user?.login,60),laget:tid(q.created_at),b:kort(q.body),K:R.map(svar),n:+q.comments||0,hel:true})};
+  // Testene på de åpne pull requestene (ai-prsjekk): bare check-runs, og bare lesing. De spørres det om når listen alt er hentet, og svaret ligger sammen med den (prov i aisaker.json), så det står der med en gang.
+  // prov: {nr: {sha, e: endret da sha ble lest, t: når testene ble lest, k: '', 'ingen', 'gaar', 'ok', 'feil' eller 'stopp', F: [navnene på dem som feilet]}}. Uten innlogging er det 60 kall i timen til alt, så testene får høyst 20 av dem, og sakene går foran.
+  const TAK=20,OMG=10,provT=[];let provStopp=0;const provG=new Map;
+  const provTa=()=>{const n=nå();while(provT.length&&!fersk(provT[0],36e5))provT.shift();if(provT.length>=TAK||n<provStopp&&provStopp-n<=36e5)return false;provT.push(n);return true};
+  // Når testene er ferdige og endringen er den samme, spørres det ikke igjen. En som feilet, kan være kjørt på nytt, så den leses hver halvtime. Uten tester ses det etter den første halvtimen, for de kan begynne litt etter endringen.
+  const provNaar=(p,x)=>!p?.sha?false:!p.t?true:p.k==='gaar'?!fersk(p.t,fersk(x.endret,864e5)?3e5:36e5):p.k==='ingen'?fersk(x.endret,18e5)&&!fersk(p.t,3e5):p.k==='feil'||p.k==='stopp'?!fersk(p.t,18e5):false;
+  const provLes=o=>{const R=liste(o?.check_runs).filter(obj),alle=+o?.total_count===R.length,ferdig=R.filter(c=>c.status==='completed'),navn=c=>skjult(tekst(c.name,80)),F=ferdig.filter(c=>['failure','timed_out','startup_failure','action_required'].includes(c.conclusion)),S=ferdig.filter(c=>c.conclusion==='cancelled');
+    const k=!R.length?'ingen':F.length?'feil':ferdig.length<R.length?'gaar':S.length?'stopp':alle&&ferdig.some(c=>c.conclusion==='success')?'ok':'ingen',L=k==='feil'?F:k==='stopp'?S:[];return{k,n:L.length,F:L.slice(0,20).map(navn)}};
+  const skjult=s=>kort(s).replace(/\s+/g,' ');
+  async function provHent(r,k){
+    const V=`/repos/${r}`,y=hode()[k],O=liste(y?.L).filter(x=>x.pr&&!x.lukket).sort((a,b)=>b.nr-a.nr),G=obj(y?.prov)?y.prov:{},P={};if(!y)return'null';for(const x of O)if(obj(G[x.nr]))P[x.nr]=G[x.nr];
+    try{
+      // sha står bare i listen over pull requests. Den hentes når en av dem er endret siden sist.
+      if(O.some(x=>P[x.nr]?.e!==x.endret)&&provTa()){const M=new Map(liste(await nettJson(VERT,V+'/pulls?state=open&sort=updated&direction=desc&per_page=100')).filter(obj).map(q=>[+q.number,String(q.head?.sha||'')]));
+        for(const x of O){const sha=/^[0-9a-f]{40}$/.test(M.get(x.nr)||'')?M.get(x.nr):'',f=P[x.nr];P[x.nr]=f&&f.sha===sha?{...f,e:x.endret}:{sha,e:x.endret,t:0,k:'',F:[]}}}
+      for(const x of O.filter(x=>provNaar(P[x.nr],x)).sort((a,b)=>P[a.nr].t-P[b.nr].t).slice(0,OMG)){if(spiller()||!provTa())break;P[x.nr]={...P[x.nr],t:nå(),...provLes(await nettJson(VERT,`${V}/commits/${P[x.nr].sha}/check-runs?per_page=100`))}}
+    }catch(e){if([403,429].includes(e?.kode))provStopp=nå()+36e5}
+    // Listen kan være hentet på nytt imens. Da legges testene på den som ligger der nå.
+    const z=hode()[k]||y;if(JSON.stringify(z.prov||{})!==JSON.stringify(P)){z.prov=P;hode()[k]=z;try{skriv(LISTE,H)}catch{}}return JSON.stringify(P);
+  }
+  const aiprov=async r=>{if(!REP.test(r))throw Error('EINVAL: repo');const k=r.toLowerCase();if(spiller())return JSON.stringify(hode()[k]?.prov||{});if(!provG.has(k))provG.set(k,provHent(r,k).finally(()=>provG.delete(k)));return provG.get(k)};
   // Teamene som jobber på MAYA i skyen. De skriver selv en kort status i en åpen fil, og den leses høyst hvert femte minutt. Bare ren tekst og kjente tilstander slipper gjennom.
   // Neste steg, utgaven, når det ble spurt om et svar, og de forrige meldingene. Alt er valgfritt.
   const STAND=['working','waiting','idle'],mer=x=>({neste:tekst(x.next,120),v:/^\d{1,3}(\.\d{1,4}){1,3}$/.test(x.version)?x.version:'',du:tid(x.you),L:liste(x.log).filter(r=>Array.isArray(r)&&STAND.includes(r[0])&&typeof r[1]==='string'&&r[1].trim()&&tid(r[2])).slice(0,10).map(r=>[r[0],tekst(r[1],160),tid(r[2])]),
@@ -58,5 +79,5 @@ module.exports=({fs,path,DIR,nettJson,tekst,spiller,foran=()=>false,nå=()=>Date
       // Oppgavene i skyen som går av seg selv: navn, minutter mellom hver gang, sist, neste, og om den er på. Aldri mer enn det.
       J:liste(o.jobs).slice(0,20).filter(x=>obj(x)&&typeof x.name==='string'&&x.name.trim()).map(x=>[tekst(x.name,60),x.every>=5&&x.every<=5e4?Math.round(x.every):0,tid(x.last),tid(x.next),x.off!==true]),jopp:tid(o.jobsAt)};return JSON.stringify(TM)};
   const glem=()=>{H=B=null;for(const f of[LISTE,TEKST])for(const n of[f,f+'.ny'])fs.rmSync(n,{force:true})};
-  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiteam:':aiteam},SKRIV:{}};
+  return{REP,glem,LES:{'aisaker:':aisaker,'aisak:':aisak,'aiprov:':aiprov,'aiteam:':aiteam},SKRIV:{}};
 };
