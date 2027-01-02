@@ -48,19 +48,21 @@ function vanligTitt(u){
   const V=vanligUke(u,UKA);if(!V)return'';const B=[...V.W].reverse().concat([[u,V.m]]),top=Math.max(1,...B.map(b=>b[1]));
   return`<div class="okw">${B.map(([k,m])=>`<i class="${k===u?'ja':''}" style="height:${Math.max(3,m/top*100).toFixed(0)}%"></i>`).join('')}</div><p>A usual week${V.nå?' by now':''} is <b>${dur(V.v)}</b>.</p><p class="m">That is the last ${V.W.length} weeks.</p>`;
 }
-TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf .ust u',0,e=>{const x=ukeStrekOkt(e);return x?oktTitt(oktId(x),fmt(x.s,{weekday:'short',...SH})+', '):''},e=>'ust'+e.closest('[data-id]').dataset.id+e.style.left],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
+TITT.unshift(['.dgn i[data-okt]',0,e=>oktTitt(e.dataset.okt),e=>'okt'+e.dataset.okt],['.ukf [data-ukd]',0,e=>ukeDagTitt(e),e=>'ukd'+e.closest('[data-id]').dataset.id+e.dataset.ukd],['[data-ukvn]',0,e=>vanligTitt(e.dataset.ukvn),e=>'ukvn'+e.dataset.ukvn]);
 /* ---------- Streken gjennom uka, og tidsrommet ---------- */
+// Kvarteret under musa på klokka over uka.
+const oktKvarter=(l,X)=>{const r=l.getBoundingClientRect(),h=+l.dataset.h;return Math.max(h*60,Math.min(1440,Math.round(ukeMin((X-r.left)/r.width,h)/15)*15))};
 const oktStrekBort=()=>document.querySelector('.ukst')?.remove();
 // Streken går fra klokken øverst og ned til økta du peker på. I tomrommet er det ingen strek, og ikonene til høyre står alltid.
 function oktStrek(i,X){
   const u=i.closest('.uk'),l=u?.querySelector('.akl'),q=i.closest('.dgn');if(!l)return oktStrekBort();const r=l.getBoundingClientRect(),U=u.getBoundingClientRect(),d=q.getBoundingClientRect(),o=i.getBoundingClientRect(),x=Math.max(o.left,Math.min(o.right,X)),p=Math.max(0,Math.min(1,(x-r.left)/r.width));let e=u.querySelector('.ukst');
-  if(!e){oktStrekBort();e=document.createElement('div');e.className='ukst';e.innerHTML='<span></span>';u.append(e)}e.style.left=r.left-U.left+p*r.width+'px';e.style.top=r.top-U.top+'px';e.style.height=d.bottom-r.top+'px';e.firstChild.textContent=tidTekst(Math.min(1439,Math.round(p*1440)));
+  if(!e){oktStrekBort();e=document.createElement('div');e.className='ukst';e.innerHTML='<span></span>';u.append(e)}e.style.left=r.left-U.left+p*r.width+'px';e.style.top=r.top-U.top+'px';e.style.height=d.bottom-r.top+'px';e.firstChild.textContent=tidTekst(Math.min(1439,Math.round(ukeMin(p,+l.dataset.h))));
 }
 document.addEventListener('pointermove',e=>{
-  if(oktDrar){const r=oktDrar.l.getBoundingClientRect(),m=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*96)*15;oktDrar.til=m;const[a,b]=[oktDrar.fra,m].sort((x,y)=>x-y);let v=oktDrar.l.querySelector('.akv');if(!v){v=document.createElement('u');v.className='akv';oktDrar.l.append(v)}v.style.left=a/14.4+'%';v.style.width=(b-a)/14.4+'%';v.textContent=b-a>=120?`${tidTekst(a)}–${tidTekst(b)}`:'';oktStrekBort();return}
+  if(oktDrar){const m=oktKvarter(oktDrar.l,e.clientX),h=+oktDrar.l.dataset.h;oktDrar.til=m;const[a,b]=[oktDrar.fra,m].sort((x,y)=>x-y);let v=oktDrar.l.querySelector('.akv');if(!v){v=document.createElement('u');v.className='akv';oktDrar.l.append(v)}v.style.left=ukeP(a/60,h)+'%';v.style.width=ukeP(b/60,h)-ukeP(a/60,h)+'%';v.textContent=b-a>=5*(24-h)?`${tidTekst(a)}–${tidTekst(b)}`:'';oktStrekBort();return}
   const i=page==='okter'&&e.pointerType!=='touch'&&e.target.closest?.('.uk .dgn i[data-okt]');i?oktStrek(i,e.clientX):document.querySelector('.ukst')&&oktStrekBort();
 });
-document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.akl');if(!l||e.button)return;e.preventDefault();const r=l.getBoundingClientRect(),m=Math.round((e.clientX-r.left)/r.width*96)*15;oktDrar={l,fra:Math.max(0,Math.min(1440,m)),til:m}});
+document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('.akl');if(!l||e.button)return;e.preventDefault();const m=oktKvarter(l,e.clientX);oktDrar={l,fra:m,til:m}});
 addEventListener('pointerup',()=>{if(!oktDrar)return;const[a,b]=[oktDrar.fra,oktDrar.til].sort((x,y)=>x-y);oktDrar=null;document.querySelector('.akv')?.remove();if(b-a<15)return;shown=30;delV=b-a===1440?'':b-a===360&&a%360===0?String(a/60):`${a}-${b}`;draw()});
 for(const t of['pointercancel','blur'])addEventListener(t,()=>{oktDrar=null;document.querySelector('.akv')?.remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&oktDrar){oktDrar=null;document.querySelector('.akv')?.remove()}});

@@ -46,7 +46,13 @@ document.addEventListener('focusin',e=>{const b=e.target.closest?.('.agk');if(b?
 document.addEventListener('focusout',e=>{if(agPek&&e.target.matches?.('.agk'))agVisBoks(null)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&agPek)agVisBoks(null)});addEventListener('scroll',()=>agPek&&agVisBoks(null),true);addEventListener('hashchange',()=>agPek&&agVisBoks(null));document.documentElement.addEventListener('pointerleave',()=>agPek&&agVisBoks(null));
 const agInni=()=>Object.keys(AGN).map(agRad).join('');
 const agDel=()=>{if(!own||demo)return'';setTimeout(agHent);const h=agInni();return`<span class="agl" id="agl" role="group" aria-label="What is left of your limits" ${h?'':'hidden'}>${h}</span>`};
-function agTegn(){if(NY)nyTegn();const e=$('agl');if(!e)return;const h=agInni();e.hidden=!h;if(e.innerHTML!==h){const k=document.activeElement?.closest?.('.agk')?.dataset.ag;e.innerHTML=h;if(k)e.querySelector(`[data-ag=${k}]`)?.focus();if(agPek)agVisBoks(e.querySelector(`[data-ag=${agPek}]`));hodePlass()}}
+function agTegn(){if(NY)nyTegn();if(page==='oversikt')soft();const e=$('agl');if(!e)return;const h=agInni();e.hidden=!h;if(e.innerHTML!==h){const k=document.activeElement?.closest?.('.agk')?.dataset.ag;e.innerHTML=h;if(k)e.querySelector(`[data-ag=${k}]`)?.focus();if(agPek)agVisBoks(e.querySelector(`[data-ag=${agPek}]`));hodePlass()}}
+// Under AI today på Overview (ho-kvote A, 2.1.2027): det som er igjen av uka hos hver av dem, de samme tallene som øverst på AI. Er tallet over tolv timer gammelt, eller mangler det, er linjen tom, og da står rekorden der.
+const AGFERSK=432e5;
+function agLinje(){
+  if(!own||demo)return'';const L=Object.keys(AGN).map(k=>[k,agUke(k)]).filter(([k,v])=>v&&Math.abs(Date.now()-store.aigrense[k].t)<AGFERSK);
+  return L.length?`<span class="agov">${L.map(([k,v])=>{const p=agIgjen(v);return`<span><b class="otp">${p}%</b> ${AGN[k]}<s> left</s><i><i style="width:${p}%;background:${k==='c'?'#d97757':'var(--li)'}"></i></i></span>`}).join('')}</span>`:'';
+}
 const AGDO={aglest:()=>agHent(true)};
-// Når en annen side vises, spørres det bare hvis varselet er på og en AI er brukt den siste halvtimen.
-setInterval(()=>{if(page==='ai'&&!document.hidden)return agHent();const v=vValg('aigrense');if((v.m||v.w)&&Date.now()-agT>12e5&&ais.some(x=>Date.now()-x.t<18e5))agHent()},6e4);
+// Når en annen side vises, spørres det bare hvis varselet er på, eller Overview viser tallene, og en AI er brukt den siste halvtimen.
+setInterval(()=>{if(page==='ai'&&!document.hidden)return agHent();const v=vValg('aigrense');if((v.m||v.w||page==='oversikt'&&!document.hidden)&&Date.now()-agT>12e5&&ais.some(x=>Date.now()-x.t<18e5))agHent()},6e4);

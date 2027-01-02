@@ -10,7 +10,8 @@ const progTimer=k=>Object.entries(store.days[key(dayAt(k))]?.t||{}).filter(([n])
 const kjentTime=k=>progTimer(k).length>0||mins(k)<1;
 function timerFor(k,c=''){
   if(!c)return hver(k);if(!kjentTime(k))return null;
-  const L=progTimer(k).filter(([n])=>catOf(n)===c).map(x=>x[1]);return Array.from({length:24},(_,i)=>Math.min(60,add(L.map(o=>o[i]||0))));
+  const L=progTimer(k).filter(([n])=>catOf(n)===c).map(x=>x[1]);// Natten klokka stilles tilbake, er timen 02 på to timer.
+  const d=dayAt(k);return Array.from({length:24},(_,i)=>{const m=add(L.map(o=>o[i]||0));return m>60?Math.min(m,Math.max(60,(dagPunkt(d,i+1)-dagPunkt(d,i))/6e4)):m});
 }
 function vanligDag(k,c=''){const L=like(k).map(d=>timerFor(d,c)).filter(Boolean);return L.length>=4?Array.from({length:24},(_,i)=>add(L.map(o=>o[i]))/L.length):null}
 const sjuDager=()=>`<span class="prk" role="img" aria-label="Last 7 days, games on ${[6,5,4,3,2,1,0].filter(b=>mins(b,'c:Spill')>=1).length} of them">${[6,5,4,3,2,1,0].map(b=>`<i data-prikk="${b}" class="${mins(b,'c:Spill')>=1?'ja':b?'':'na'}">${WD[(dayAt(b).getDay()+6)%7][0]}</i>`).join('')}</span>`;
@@ -21,7 +22,7 @@ function dagTall(){
   let rek;
   const ny=age()<1;
   const F=(i,h,n,c)=>{const f=c?'c:'+c:'',d=iDag(f)-visMin(mins(1,f)),til=dagTil>=0&&!dagK(),P=!ny&&dagPlass(f),j=['','Spill','AI'].indexOf(c),s=sidenTekst(j),r=til||s?null:(rek??=rekordDager())[j];
-    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(c==='AI'&&borteLinje())||(s?s:P&&P.p===1&&!rekordTekst(f,r).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f,r)||(ny?c?'&nbsp;':'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
+    return`<div class="${filt===c&&c?'paa':''}"><h3><i class="${h}">${ic(i)}</i>${til?n.replace('today',`by ${p2(dagTil)}:00`):n}</h3><div class="v"><b>${til?dur(dagTilT(timerFor(0,c))):teller(f)?livTekst(f):dur(iDag(f))}</b></div><p class="el">${til?'&nbsp;':(c==='Spill'&&igarStrek())||(c==='AI'&&(borteLinje()||agLinje()))||(s?s:P&&P.p===1&&!rekordTekst(f,r).includes('New record')&&P.i>=0&&P.L.length>=8?dmPlass(f,0,P.p):rekordLinje(f,r)||(ny?c?'&nbsp;':'First day of tracking':d?`${d>0?`<span class="up9">${dur(d)} more</span>`:dur(-d)+' less'} than yesterday`:'Same as yesterday'))}</p><button class="kf" data-do="filt" data-id="${c}" aria-pressed="${filt===c}" aria-label="Show only this in Your day"></button></div>`};
   return`<div class="kp">${etFelt([F('monitor','bl','On the PC today',''),F('gamepad-2','gr','Played today','Spill'),F('sparkles','li','AI today','AI'),etSpesFlis('s:rekke')])}</div>`;
 }
 /* Kalenderen. kal er måneden den viser, 'ÅÅÅÅ-MM', eller tom når den er lukket. */

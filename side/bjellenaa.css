@@ -1,0 +1,9 @@
+/* «Right now» øverst i bjella. */
+#bnow[hidden],#bnow [hidden],#vp .vtom[hidden]{display:none}#vp .bnowr{min-height:68px;padding-block:7px}#vp .bnowr b{font-weight:500}.bnowh{display:flex;align-items:baseline;gap:12px}.bnowh b{flex:1;min-width:0}
+.bnowt{flex:none;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.bnowr .m{font-variant-numeric:tabular-nums}
+.bnowb{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--fill);overflow:hidden}.bnowb>i{display:block;height:100%;border-radius:3px;background:var(--d-valgt)}
+@media(prefers-reduced-motion:no-preference){.bnowb>i{transition:width .4s}}
+/* Mellom 601 og 740 er det for smalt til at listen, og panelet for opptak, får plass til venstre for knappen uten å dekke menyen. Da står de langs kanten av siden, som på 600 og under. */
+@media(min-width:601px) and (max-width:740px){#top :is(#vk,#brk){position:static}#top :is(#vp,.brkv){right:16px;top:52px}}
+/* «Good to know»: resten på én linje som åpnes. */
+#vp .vmer{min-height:60px}.vmi{display:flex;flex:none}.vmi>*{width:32px!important;height:32px!important;flex:none;margin:0;box-shadow:0 0 0 1.5px var(--card)}.vmi>*+*{margin-left:-10px}.vmi .vik{background-color:color-mix(in srgb,var(--c,var(--mid)) 14%,var(--card))}#vp .vmer>svg.i{flex:none;width:18px;height:18px;margin-right:21px;color:var(--mid)}#vp .vmer[aria-expanded=true]>svg.i{transform:rotate(180deg)}#vp .vmer b{font-weight:500}

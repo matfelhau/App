@@ -2,10 +2,17 @@
 // ukeVis er '' (dagene) eller 'spill', og ukedagV ukedagen som vises alene, fra 0 (mandag) til 6. dagN er hvor mange av dem.
 let ukeVis='',ukedagV=null,dagN=12;
 const ukevVelger=()=>`<div class="ss" role="group" aria-label="Show the weeks by">${[['','Days'],['spill','Games']].map(([k,t])=>`<button data-do="ukevis" data-id="${k}" aria-pressed="${ukeVis===k}">${t}</button>`).join('')}</div>`;
-// Øktene i uka på én linje, fra mandag til søndag.
-const ukeStripe=(u,S)=>`<i class="ust">${dklStykker(S,u,7).map(s=>`<u style="left:${((s.i+s.a/24)/7*100).toFixed(2)}%;width:${((s.e-s.a)/168*100).toFixed(2)}%;background:${spillfarge(s.x.n)}"></u>`).join('')}</i>`;
-// Økta bak en strek. Den finnes igjen på plassen i rekka når du peker, så hundre uker med streker ikke trenger hvert sitt navn.
-const ukeStrekOkt=e=>{const u=e.closest('[data-id]').dataset.id;return dklStykker(gameSess().filter(x=>mandag(x.s)===u&&(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse(),u,7)[[...e.parentElement.children].indexOf(e)]?.x};
+// En lukket uke: hver dag med spillet du spilte mest og tiden. Øktene hører til dagen de begynte, som i den åpne uka. Fargen er sterkere på dager med mye.
+const ukeDagKort=m=>dur(m).replace(/ min$/,m>=60?'':' min'),ukeDagSp=S=>{const M=new Map;for(const x of S)M.set(x.n,(M.get(x.n)||0)+delMin(x));return M};
+function ukeLukket(u,S){
+  const D=Array.from({length:7},()=>[]),nå=key(Date.now());for(const x of S)D[dklNr(u,tidDato(x.s))]?.push(x);
+  return`<i class="ukdg">${D.map((Q,i)=>{const M=ukeDagSp(Q);let n='',t=0,s=0;for(const[g,m]of M){s+=m;if(m>t){t=m;n=g}}return s<.5?`<span><span><small>${WD[i]}</small>${pluss(u,i)>nå?'':'–'}</span></span>`:`<span data-ukd="${i}" style="--s:${Math.min(30,8+s/10).toFixed(0)}%">${ico(n)}<span><small>${WD[i]}</small>${ukeDagKort(s)}</span></span>`}).join('')}</i>`;
+}
+// Alle spillene den dagen, i boksen du får når du peker. Den lages først da, så hundre uker ikke trenger hver sin.
+function ukeDagTitt(e){
+  const u=e.closest('[data-id]').dataset.id,k=pluss(u,+e.dataset.ukd),Q=gameSess().filter(x=>tidDato(x.s)===k&&(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)),R=rank(ukeDagSp(Q)).filter(x=>x[1]>=.5);if(!R.length)return'';const s=delSum(Q);
+  return boksTopp(ico(R[0][0]),fmt(from(k),{weekday:'long',day:'numeric',month:'long',...medAar(from(k))}),dur(s),fl(Q.length,'session'))+boksMerker(R.slice(0,6).map(([n,m])=>`${esc(vis(n))} ${dur(m)}`).concat(R.length>6?[`+${R.length-6}`]:[]));
+}
 /* ---------- Per spill ---------- */
 function ukeSpillene(u,S){
   const D=perDag(S),P=perSpill(S),nå=key(Date.now()),K=[0,1,2,3,4,5,6].map(i=>pluss(u,i)),M=new Map(P.map(([n])=>[n,K.map(k=>delSum((D.get(k)||[]).filter(x=>x.n===n)))])),top=Math.max(1,...[...M.values()].flat());if(!P.length)return'<p class="m ugt">No games this week.</p>';
@@ -20,8 +27,8 @@ function ukedagSide(L){
 }
 // Et utvalg dager under samme klokke, nyeste først. Brukes for én ukedag, og for dagene bak en vane og en rekke.
 function dagRekke(t,u,K,L,D,knapp,tomt=''){
-  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
-  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`<div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
+  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),h=ukeAkse(V),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
+  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`${ukeKlokke(h)}${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR,h)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
 }
 /* ---------- Månedene langs kanten ---------- */
 const kantBred=()=>$('main').clientWidth>1000;
@@ -38,7 +45,7 @@ function kantMerk(){
 /* ---------- Plassen til måneden ---------- */
 // De siste tolv månedene på rekke, med plassen etter timer. Måneden som går, får ingen plass før den er over.
 function mndPlass(S,L){
-  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
+  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd&&mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
   const K=Array.from({length:12},(_,i)=>mndFlytt(slutt,-i)).filter(k=>k>=forst),F=K.filter(k=>k<nå).sort((a,b)=>(T.get(b)||0)-(T.get(a)||0)||(a<b?1:-1));if(F.length<2)return'';
   const R=[...K].reverse(),top=Math.max(1,...R.map(k=>T.get(k)||0)),i=F.indexOf(mnd),n=k=>mnavn(k,{month:'long'}),over=F[i-1],d=over?Math.round((T.get(over)||0)-(T.get(mnd)||0)):0;
   return`<div class="mdp"><b>${i<0?`The last ${K.length} months`:`${n(mnd)} is number ${i+1} of ${F.length}`}</b>${over?`<span class="m">${d?`${dur(d)} less than ${n(over)}`:`The same as ${n(over)}`}</span>`:''}<div style="--n:${R.length}">${R.map(k=>`<button data-do="mndtil" data-id="${k}" aria-pressed="${k===mnd}" class="${k===nå?'na':''}" data-tip="${mnavn(k,{month:'long',year:'numeric'})}\t${T.has(k)?dur(T.get(k)):'No sessions'}${k===nå?'\nNot over yet':`\nNumber\t${F.indexOf(k)+1}`}"><u><i style="height:${Math.max(2,(T.get(k)||0)/top*100).toFixed(1)}%"></i></u>${mnavn(k,{month:'short'})[0]}</button>`).join('')}</div></div>`;

@@ -8,17 +8,17 @@ const vsBytt=(s,g,n)=>{if(Array.isArray(s.varselav))s.varselav=[...new Set(s.var
 const vsLagre=()=>{if(loaded)save();draw();tegnVarsler()};
 // Radene tas bort, og Undo setter dem tilbake der de sto. Det som er kommet imens, blir stående.
 function vsBort(f,tekst,angre){
-  const B=(store.varsler||[]).filter(f);varselBorte(id=>B.some(v=>v.id===id));vsLagre();
+  const B=(store.varsler||[]).filter(f);bansNull();varselBorte(id=>B.some(v=>v.id===id));vsLagre();
   undone=()=>{angre?.();const I=new Set((store.varsler||[]).map(v=>v.id));store.varsler=[...(store.varsler||[]),...B.filter(v=>!I.has(v.id))].sort((a,b)=>b.at-a.at).slice(0,VMAKS)};say(tekst,true);
 }
 const vsStopp=n=>{const navn=vsNavn(n);store.varselav=[...vsListe(),navn];vsBort(v=>v.t!=='feil'&&vsAv(v.n),`No more notifications from ${vis(navn)}.`,()=>vsPaa(navn))};
 const vsSlaaPaa=n=>{vsPaa(n);vsLagre();undone=()=>{store.varselav=[...vsListe(),vsNavn(n)]};say(`Notifications from ${vis(n)} are back on.`,true)};
-// Bare rader som handler om et spill, har menyen. Claude og ChatGPT er programmer, og slås av under Notifications.
+// Bare et spill kan slås av herfra. Claude og ChatGPT er programmer, og slås av under Notifications.
 const vsSpill=v=>!!v?.n&&v.t!=='feil'&&(catOf(v.n)==='Spill'||medNavn(v.n).k.length>0||v.t==='slipp');
-const vsMed=(v,rad)=>vsSpill(v)?`<div class="vsr" data-vs="${esc(v.id)}">${rad}<button class="bt liten ikon" data-do="vsmeny" data-id="${esc(v.id)}" aria-haspopup="menu" aria-label="More for ${esc(v.T)}">${ic('ellipsis')}</button></div>`:rad;
+const vsMed=(v,rad)=>vsSpill(v)||vseKan(v)?`<div class="vsr" data-vs="${esc(v.id)}">${rad}<button class="bt liten ikon" data-do="vsmeny" data-id="${esc(v.id)}" aria-haspopup="menu" aria-label="More for ${esc(v.T)}">${ic('ellipsis')}</button></div>`:rad;
 function vsMeny(id,X,Y){
-  const v=(store.varsler||[]).find(x=>x.id===id);if(!vsSpill(v)||venterPåFil())return;const n=v.n;
-  meny([['bell-off',`No more from ${vis(n)}`,()=>vsStopp(n)],['eye-off','Only hide this one',()=>vsBort(x=>x.id===id,'The notification is hidden.')]],X,Y);
+  const v=(store.varsler||[]).find(x=>x.id===id);if(!vsSpill(v)&&!vseKan(v)||venterPåFil())return;const n=v.n;
+  meny([...vseValg(v),...(vsSpill(v)?[['bell-off',`No more from ${vis(n)}`,()=>vsStopp(n)]]:[]),['eye-off','Only hide this one',()=>vsBort(x=>x.id===id,'The notification is hidden.')]],X,Y);
 }
 // Nederst under Notifications. Et spill som er skjult, nevnes ikke her heller.
 const vsRader=()=>{const S=skjulteNavn(),L=vsListe().filter(n=>!S.has(likt(n)));return L.map((n,i)=>`<div class="var vav vsp" ${i?'':'data-forst'}>${ico(n)}<div><b class="el">${esc(vis(n))}</b><span class="m">No notifications from this game</span></div><button class="bt liten" data-do="vspaa" data-id="${esc(n)}">Turn on</button></div>`)};

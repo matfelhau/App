@@ -20,10 +20,17 @@ function kortDel(){
   const j=jakten(),A=kortSynlig(aarets()).filter(x=>x.alt>=1),t=j&&jTall(j),x=t&&!t.nådd&&!t.over?A.find(x=>x.n===j.n):A.filter(x=>over(x.m)).sort((a,b)=>over(a.m)[1]*60-a.m-over(b.m)[1]*60+b.m||b.alt-a.alt)[0],q=x&&nesteRamme(x);if(!q)return hdr('Your next card','')+empty(A.length?'Every card has the best frame.':'Play a game for 10 hours to get its card.');
   const{r,m,dato:d}=q,fra=[0,...RANG.map(r=>r[1])].filter(h=>h<r[1]).sort((a,b)=>b-a).find(h=>h*60<=m)||0;return hdr('Your next card',q.jakt?'The one you follow':q.ny?`From the ${q.ny} card, which starts on 1 January`:'The closest one','<a class="bt" href="#samlekort">Cards</a>')+`<div class="nkd">${ico(x.n)}<div><b class="el">${esc(vis(x.n))} in ${r[0].toLowerCase()}</b><span class="m">${dur(r[1]*60-Math.round(m))} left${d?`, around ${jDag(d)}`:''}</span></div></div>${bar((m-fra*60)/((r[1]-fra)*60)*100)}`;
 }
+// Bildet på kortet: spillet det gjelder. Gjelder det alle spillene, er det et av dem du har spilt mest de siste fire ukene, og ikke et som alt står på et av de andre kortene. Uten bilde står ikonet på fargen til spillet.
+function snkBilde(x,brukt){
+  const f=x.slipp&&(store.slipp||[]).find(y=>likt(y.n)===likt(x.n));let g=f?slippSpill(f):x.n?medNavn(x.n):null;
+  if(!g){const L=rank(group(Math.min(27,Math.max(0,age())),0,'c:Spill','a')).map(y=>medNavn(y[0])).filter(y=>!skjultX(y)&&spillBilde(y));g=L.find(y=>!brukt.has(y.id))||L[0]}
+  if(g&&!skjultX(g)&&spillBilde(g)){brukt.add(g.id);VIST.set(g.id,g);return`<span class="bi" data-pic="${esc(g.id)}"></span>`}
+  return`<span class="bi uten" style="--t:${g&&!skjultX(g)?spillTone(g):'var(--fill)'}">${milIko(x)}</span>`;
+}
 // Det du når snart, med samme utregning som siden Coming up.
 function snartDel(L=milepaeler()){
   const D=(L||[]).filter(x=>x.dager!==null),V=D.slice(0,3),ute=D.find(x=>x.slipp&&x.dager<=60);if(ute&&!V.includes(ute))V[2]=ute;if(!V.length)return`<section>${hdr('Coming up','')}${empty(L?'Play a few games, and this shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`;
-  return`<section>${hdr('Coming up','','<a class="bt" href="#snart">Show all</a>')}<div class="snd">${V.map(x=>`<div>${milIko(x)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${milNår(x)}</span></div></div>`).join('')}</div></section>`;
+  const brukt=new Set;return`<section>${hdr('Coming up','','<a class="bt" href="#snart">Show all</a>')}<div class="snkomm">${V.map(x=>`<article>${snkBilde(x,brukt)}<div><b class="el" title="${esc(x.T)}">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><u${x.slipp?' class="snkt"':''}><i style="width:${Math.max(0,Math.min(100,x.p)).toFixed(1)}%"></i></u><p><b>${x.slipp?x.dager?`${fl(x.dager,'day')} left`:'Out today':`${esc(x.igjen)} left`}</b>${x.slipp&&!x.dager?'':`<span class="m">${milNår(x)}</span>`}</p></div></article>`).join('')}</div></section>`;
 }
 // Spill du har, men aldri har åpnet. De nyeste i biblioteket først.
 const nyeSpill=()=>BIB.length?synlige().filter(x=>x.s==='ok'&&x.min<1&&!kjorer(x)):[];

@@ -1,7 +1,7 @@
 /* ---------- Tegning ---------- */
 // En beskjed fra sayFast blir stående til du har svart på den, og kommer tilbake etter andre beskjeder.
 let roDag='',timer,fast=null;const visFast=()=>{const F=fast;say(F.t,true,F.k,{slag:'vent'});clearTimeout(timer);undone=()=>{fast=null;F.f()};$('msgok').hidden=false},sayFast=(t,k,f)=>{fast={t,k,f};visFast()};
-function say(t,undo,knapp='Undo',o={}){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);if(t){beskInn(m,t,undo,o);msgPlass();$('undo').hidden=!undo;$('undo').textContent=knapp;timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},o.tid||(undo||t.length>60?12e3:5e3))}m.hidden=!t}
+function say(t,undo,knapp='Undo',o={}){if(!t&&fast&&!undo)return visFast();if(t)liteFeil(t);if(t)endrMeld(undo&&knapp==='Undo');$('msgok').hidden=true;const m=$('msg');clearTimeout(timer);if(t){beskInn(m,t,undo,o);msgPlass();$('undo').hidden=!undo;$('undo').textContent=knapp;timer=setTimeout(()=>{undone=null;m.hidden=true;if(fast)visFast()},o.tid||(undo||t.length>60?12e3:5e3))}m.hidden=!t}
 // Den samme teksten skrevet på nytt får nettleseren til å regne ut stilen på hele siden.
 const nyTekst=(e,t)=>{if(e.textContent!==String(t))e.textContent=t};
 let feilet=false;function status(){if(roSpillForan()&&Date.now()-roT>1e3)return;
@@ -18,7 +18,7 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 let tegnSist;
 function tegnEkstra(){
   const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
+  return b?[b.x.id,hodeLinje(b)].join():null;
 }
 // Når tiden går, er det ofte bare noen lengder og klokker (style og d) som er nye i en tegning. De skrives på elementene som står der, i stedet for at hele siden bygges på nytt.
 // Svaret er null når noe annet er nytt, når antallet ikke stemmer, eller når siden selv har endret det samme feltet siden sist.
