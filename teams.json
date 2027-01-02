@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:42:05Z",
+ "updated": "2027-01-02T14:45:44Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Going through every page again with more content",
-   "updated": "2027-01-02T14:24:46Z",
+   "doing": "Trying the faster Settings page on Windows",
+   "updated": "2027-01-02T14:45:43Z",
    "next": "The whole round for 0.218.0",
    "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Going through every page again with more content",
+     "2027-01-02T14:24:46Z"
+    ],
     [
      "working",
      "Trying the same hints on every page, and calmer pages",
@@ -177,11 +182,6 @@
      "working",
      "Checking five differences found in tonight's gacha delivery",
      "2027-01-02T11:23:33Z"
-    ],
-    [
-     "working",
-     "Testing four small layout fixes on the page for a game",
-     "2027-01-02T11:19:48Z"
     ]
    ]
   },
