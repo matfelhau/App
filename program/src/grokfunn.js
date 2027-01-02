@@ -20,6 +20,6 @@ module.exports=d=>{
   const ekte=async m=>{const s=await P.lstat(m).catch(()=>null);return!!s&&s.isDirectory()&&!s.isSymbolicLink()};
   const funn=async()=>{if(d.spiller())throw Error('EBUSY');const r=await d.mappe(),m=r&&path.join(r,'.maya','grok');let F=null;const o=m&&await ekte(m)?await les(path.join(m,'status.json')):null;
     if(!r)return'{"st":"uten"}';if(o?.v===1&&Array.isArray(o.found)){F=flett(rens(o),await les(KOPI),Date.now());const t=JSON.stringify(F);if(t!==(await P.readFile(KOPI,'utf8').catch(()=>'')))try{await P.writeFile(KOPI+'.ny',t);await P.rename(KOPI+'.ny',KOPI)}catch{}}
-    else F=await les(KOPI);const nå=Date.now();return JSON.stringify({st:'ok',F:(Array.isArray(F)?F:[]).filter(x=>x&&!over(x,x.slag==='kode'?nå-KODEDAGER:nå))})};
+    else F=await les(KOPI);const nå=Date.now(),at=Date.parse(o?.at);return JSON.stringify({st:'ok',...(at>0?{at:Math.min(at,nå)}:{}),F:(Array.isArray(F)?F:[]).filter(x=>x&&!over(x,x.slag==='kode'?nå-KODEDAGER:nå))})};
   return{LES:{'grokfunn:':funn},SKRIV:{}};
 };
