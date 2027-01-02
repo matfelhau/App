@@ -56,7 +56,7 @@ function gqFylt(n,x=gqX(n),I=gqValg(n,x)){
 // Hendelsen fra et opptak som haker av: ukens bosser eller dagens oppdrag, bare i den uken eller dagen den skjedde.
 const gqAuto=(n,x,I,k='u')=>k==='u'&&I.uk===null?null:gqHend.find(h=>gsSamme(h.spill,n)&&h.bevis&&!x.nei?.includes(h.nokkel)&&(k==='u'?h.type==='ukesboss'&&h.igjen===0&&gqUke(I.nt,I.uk,h.kl)===gqUke(I.nt,I.uk):h.type==='dailies'&&gqDag(I.nt,h.kl)===gqDag(I.nt)));
 const gqFerdig=(n,x=gqX(n),I=gqValg(n,x))=>({d:x.d===gqDag(I.nt)||!!gqAuto(n,x,I,'d'),u:I.uk===null?null:x.u===gqUke(I.nt,I.uk)||!!gqAuto(n,x,I)});
-const gqPass=n=>passer().filter(p=>gsSamme(p.n,n)&&until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt)),gqKortet=n=>pzKort().filter(k=>gsSamme(k.x.n,n)&&until(k.slutt)>=0).sort((a,b)=>a.slutt<b.slutt?-1:1)[0],gqEvs=x=>(x.ev||[]).filter(e=>until(e[2])>=0).sort((a,b)=>a[2]<b[2]?-1:1);
+const gqPass=n=>passer().filter(p=>gsSamme(p.n,n)&&until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt)),gqKortet=n=>pzKort().filter(k=>gsSamme(k.x.n,n)&&until(k.slutt)>=0).sort((a,b)=>a.slutt<b.slutt?-1:1)[0],/* De du har haket av på Events, er ikke med, bortsett fra når alle skal være det. */gqEvs=(x,alle)=>(x.ev||[]).filter(e=>until(e[2])>=0&&(alle||!evlGjortI('o:'+e[0],e[2]))).sort((a,b)=>a[2]<b[2]?-1:1);
 // Sist du åpnet spillet, eller skrev noe om det her.
 const gqSist=(n,x=gqX(n))=>Math.max(medNavn(n).sist||0,x.e?.t||0,x.lagt||0,x.d?Date.parse(x.d):0,playing()?.n===n?Date.now():0);
 /* Alt som gjenstår, for den som viser det andre steder (Next): én rad per spill du har åpnet de siste 14 dagene.
