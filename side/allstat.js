@@ -14,8 +14,8 @@ function alsMinne(){
 const alsHusk=(k,f)=>{const M=alsMinne();if(!M.has(k))M.set(k,medBuf(()=>{try{return f()}catch(e){console.error(e);return null}}));return M.get(k)};
 const alsVises=r=>r&&r.v!==null&&r.v!==undefined&&!(typeof r.v==='number'&&!Number.isFinite(r.v))&&!skjultSpill(r.naar?.n);
 const alsTom=g=>!(g.rader.length||g.soyler?.length||g.bilder?.length||g.liste?.length||g.punkter?.length||g.kort?.length||g.tabell?.rader.length||g.eget||g.filtre?.length);
-function alsRegn(o,v=''){
-  return has(STATOMR,o)&&alsHusk('r'+o+'/'+v,()=>(STATOMR[o].regn(v)||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),...Object.fromEntries(['soyler','bilder','liste'].filter(f=>g[f]).map(f=>[f,g[f].filter(x=>!skjultSpill(x.n))]))})).filter(g=>!alsTom(g)))||[];
+function alsRegn(o,v='',aar=''){
+  return has(STATOMR,o)&&alsHusk((aar?'y'+aar:'r')+o+'/'+v,()=>((aar?STATOMR[o].aarTall(aar):STATOMR[o].regn(v))||[]).map(g=>({...g,rader:(g.rader||[]).filter(alsVises),...Object.fromEntries(['soyler','bilder','liste'].filter(f=>g[f]).map(f=>[f,g[f].filter(x=>!skjultSpill(x.n))]))})).filter(g=>!alsTom(g)))||[];
 }
 const alsHver=o=>{const H=has(STATOMR,o)&&STATOMR[o].hver&&alsHusk('h'+o,()=>STATOMR[o].hver());return H?{...H,L:H.L.filter(x=>!skjultSpill(x.n))}:null};
 const alsForside=o=>has(STATOMR,o)&&STATOMR[o].forside?alsHusk('f'+o,()=>STATOMR[o].forside()):null;
@@ -74,15 +74,15 @@ function alsLister(g){
 }
 function alsGruppe(o,v,g){
   const s=g.rader.some(r=>r.siden),[H,a]=alsLister(g),alle=g.rader.length?'':a+(g.knapp||''); // Har gruppen tall øverst, står knappen under listen, så den ikke dytter bort kolonnene.
-  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${s?'In all':''}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
+  return`<section data-alsg="${esc(g.id)}"><div class="alshd"><h2>${esc(g.navn)}</h2>${g.rader.length?`<span class="m">${g.aar||(s?'In all':'')}</span><span class="m">${g.rader.some(r=>r.uke!==undefined&&r.uke!==null)?'This week':''}</span>`:''}${alle}</div>${g.rader.map(r=>alsRad(o,v,r)).join('')}${H}${a&&!alle?`<p class="alsfl">${a}</p>`:''}</section>`;
 }
 /* ---------- Ett område ---------- */
 // Er ett spill valgt, står gruppene for alle fortsatt i menyen, så ett trykk går tilbake dit. En gruppe spillet ikke har tall i, står på siden og sier det.
 function alsOmrade(o,v,u){
-  const H=alsHver(o),valgt=v&&H?.L.find(x=>x.id===v),A=alsRegn(o),G=valgt?alsRegn(o,v):A,her=valgt?'':A.some(g=>g.id===alsGr)?alsGr:A[0]?.id,tomme=STATOMR[o]?.tomme||{},uten=valgt?A.filter(g=>has(tomme,g.id)&&!G.some(x=>x.id===g.id)):[];
+  const H=alsHver(o),valgt=v&&H?.L.find(x=>x.id===v),A=alsRegn(o),aar=!valgt&&STATOMR[o].aar?.()||'',G=valgt?alsRegn(o,v):aar?alsRegn(o,'',aar):A,her=valgt?'':A.some(g=>g.id===alsGr)?alsGr:A[0]?.id,tomme=STATOMR[o]?.tomme||{},uten=valgt?A.filter(g=>has(tomme,g.id)&&!G.some(x=>x.id===g.id)):[];
   const venstre=STATOMR[o].liste?STATOMR[o].liste(H,valgt?v:'',u):`<nav class="alsv" aria-label="${ALSNAVN[o]}">${H?.L.length?`<h6>${esc(H.alle)}</h6>`:''}${A.map(g=>`<button data-do="alsgr" data-id="${esc(g.id)}" ${g.id===her?'aria-current="true"':''}>${esc(g.navn)}</button>`).join('')}${H?.L.length?`<h6>${esc(H.navn)}</h6>${H.L.map(x=>`<a class="alsj" href="${alsAdr(o,x.id)}" ${x===valgt?'aria-current="page"':''}>${alsIko(x)}<span class="el">${alsNavn(x)}</span></a>`).join('')}`:''}</nav>`;
   const vei=[['','Stats'],[o,ALSNAVN[o]]].map(([a,n])=>`<a href="${alsAdr(a)}">${n}</a><i aria-hidden="true">/</i>`).join('');
-  return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC.')}</section>`)}</div></div>`;
+  return`<div class="alsS">${venstre}<div class="alsR">${valgt&&STATOMR[o].side?STATOMR[o].side(v,u):(valgt?`<div class="alsvn"><nav class="alstv" aria-label="Back">${vei}</nav><div>${alsIko(valgt)}<h2 class="el">${alsNavn(valgt)}</h2></div></div>`:STATOMR[o].aarValg?.()||'')+(G.length||uten.length?G.map(g=>alsGruppe(o,valgt?v:'',g)).join('')+uten.map(g=>`<section class="alsut"><h2>${esc(g.navn)}</h2><span class="m">${tomme[g.id]}</span></section>`).join(''):`<section>${tomSide('chart-column','No numbers yet','They show up here as you use your PC.')}</section>`)}</div></div>`;
 }
 /* ---------- Oversikten ---------- */
 // Linjen nederst i hver boks (Mathias, 29.12.2026): den sier hvor et trykk går, så boksen trenger ingen pil ved navnet.
@@ -203,7 +203,7 @@ function alsTegnSok(){
 }
 // Til raden: området åpnes, raden står åpen midt på siden og lyser et øyeblikk. Et treff i en liste går til listen, som da viser alt.
 function alsGaa(t){
-  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr){const k=t.til+'/'+t.gr;alsLQ.delete(k);alsVist.set(k,Math.max(ALSOM,alsVist.get(k)||0,t.nr+20))}
+  if(!t)return;alsQ='';alsLukkSok();const f=$('alsok');if(f){f.value='';f.blur()}if(t.id){if(t.id.startsWith('games//'))stsValgt='';alsLys=t.id;alsApen=t.id;alsBak=0}if(t.gr){const k=t.til+'/'+t.gr;alsLQ.delete(k);alsVist.set(k,Math.max(ALSOM,alsVist.get(k)||0,t.nr+20))}
   if(location.hash===t.til)draw();else location.hash=t.til;if(!t.id&&!t.gr)return;
   // Tegnes siden på nytt mens treffet lyser (et ikon som ble hentet), får det nye elementet lyset også (alsEtter).
   let i=0;const sted=()=>{const g=page==='stats'&&t.gr&&document.querySelector(`[data-alsg="${CSS.escape(t.gr)}"]`);return t.id?page==='stats'&&document.querySelector(`[data-alsr="${CSS.escape(t.id)}"]`):g&&([...g.querySelectorAll('[data-alsn]')].find(e=>e.dataset.alsn===t.rute)||g)},finn=()=>{const e=sted();
