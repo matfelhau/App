@@ -43,6 +43,7 @@ V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Fina
   V[E+'relic_sets.json']=ord({1:{name:'Test of Sets',desc:['Increases ATK by 12%.','Under 50% HP, CRIT DMG rises by 20%.']}});V[LOK+'weapon_TestersBlade_gen.json']=ord({passiveDescription:{1:['ATK up by <strong>8%</strong>.','For 6s.'],2:['ATK up by <strong>10%</strong>.']}});V[LOK+'artifact_TestSet_gen.json']=ord({setEffects:{2:'Increases DMG by 20%.'}});
   const jt=async k=>JSON.parse(await bt(k)||'null'),er=(n,a,b)=>ok(n,JSON.stringify(a)===JSON.stringify(b),a);
   er('teksten til en Light Cone for hvert nivå, med tallene merket',await jt('sr|lys|wooftesttime'),{stj:5,t:['Gives {16%} ATK and {2.5} SPD for 1 turns. Ends.','Gives {20%} ATK and {3} SPD for 1 turns. Ends.']});
+  V[SR+'image/light_cone_portrait/20001.png']=PNG;ok('det store bildet av en Light Cone',png.test(await lag().LES['typeikon:']('sr|kort|wooftesttime'))&&await lag().LES['typeikon:']('sr|kort|ukjent')==='');
   er('teksten til et sett: kravet er ikke merket',await jt('sr|sett|testofsets'),{t:['Increases ATK by {12%}.','Under 50% HP, CRIT DMG rises by {20%}.']});
   er('Genshin: våpenet',await jt('gi|vaapenet|testersblade'),{t:['ATK up by {8%}. For 6s.','ATK up by {10%}.']});er('Genshin: settet med bare to deler',await jt('gi|sett|testofsets'),{t:['Increases DMG by {20%}.','']});
   ok('ukjent gir tomt, og andre spørsmål avvises',await bt('sr|lys|ukjent')===''&&await bt('gi|vaapenet|newestone')===''&&/EINVAL/.test(await feil(bt('sr|relikk|x')))&&/EINVAL/.test(await feil(bt('sr|lys|../x'))));

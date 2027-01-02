@@ -20,10 +20,10 @@ function kabgVekst(x,spill,g){
 function kabgSr(){
   const M=new Map,id=new Map(Object.entries(svF).filter(x=>Array.isArray(x[1])&&typeof x[1][0]==='string').map(([i,x])=>[gkLik(x[0]),i]));
   for(const e of gkL){if(e.spill!=='Honkai: Star Rail'||e.type==='kamp')continue;const r=e.type==='relikk',i=id.get(gkLik(String(r?e.d.hvem:e.k)));if(!i||r&&!(KABGPLASS.includes(e.d.plass)&&Array.isArray(e.d.hoved)&&Array.isArray(e.d.del)))continue;
-    const x=M.get(i)||M.set(i,{sist:0,relics:{}}).get(i),o=r?x.relics:x,k=r?e.d.plass:e.type;if(!(o[k]?.kl>e.kl))o[k]={...e.d,kl:e.kl,fra:kabgFra(e)};if(!r)kabgHusk(x,e);x.sist=Math.max(x.sist,e.kl)}
+    const x=M.get(i)||M.set(i,{sist:0,relics:{}}).get(i),o=r?x.relics:x,k=r?e.d.plass:e.type;if(!(o[k]?.kl>e.kl))o[k]={...e.d,kl:e.kl,fra:kabgFra(e)};if(!r)kabgHusk(x,e);if(r||e.type==='vaapen'&&e.d.navn)((x.hist||={})[r?e.d.plass:'vaapen']||=[]).push({...e.d,kl:e.kl,id:e.id,t:e.t});x.sist=Math.max(x.sist,e.kl)}
   return M;
 }
-let kabgApen=false;const kabgDel=()=>{kabgApen=!kabgApen;if(typeof alsM==='object')alsM.t=0;draw();document.querySelector('[data-do=kabgdel]')?.focus({preventScroll:true})};
+const KABGDO={kabgalle:id=>{kabgAlleB=kabgAlleB===id?'':id;alsM.t=0;draw();document.querySelector('[data-do=kabgalle]')?.focus({preventScroll:true})}};
 // En egenskap på en relic: [navn, tall], der % bak navnet eller som et eget felt sier at tallet er i prosent.
 const kabgEgen=([navn,v,x])=>{const p=x==='%'||/ %$/.test(navn);return[String(navn).replace(/ %$/,''),nf(v,p?1:0)+(p?'%':'')]};
 const kabgSett=(S,s)=>S.length?`<p class="kabgs">${S.map(([n,a])=>`<span>${kabgIkon(`${s}|sett|${kabgBokst(n)}`)}${esc(n)} <b>${a} pieces</b></span>`).join('')}</p>`:'';
@@ -44,11 +44,33 @@ function kabgSum(L){
   const H=L.filter(([,r])=>r.del.length);if(H.length<KABGPLASS.length)return`<p class="kabgu tom">${H.length} of ${KABGPLASS.length} read</p>`;const M=new Map;for(const[,r]of H)for(const d of[r.hoved,...r.del]){const k=String(d[0]).replace(/ %$/,'')+(kabgPst(d)?' %':'');M.set(k,(M.get(k)||0)+d[1])}
   const plass=k=>{const i=KABGSUM.indexOf(k);return i<0?/DMG Boost/.test(k)?5.5:99:i};
   return`<dl class="kabgu">${[...M].sort(([a,x],[b,y])=>plass(a)-plass(b)||y-x).map(([k,v])=>{const[n,t]=kabgEgen([k,v]);return`<div><dt>${esc(/^(HP|ATK|DEF) %$/.test(k)?k:n)}</dt><dd>+${t}</dd></div>`}).join('')}</dl><p class="m">Set bonuses not included</p>`}
-function kabgRelics(R){
-  const L=KABGPLASS.filter(p=>R[p]).map(p=>[p,R[p]]);if(!L.length)return[];const sett=kabgSettene(R),del=L.some(([,r])=>r.del.length);
-  return[{id:'relics',navn:'Relics',rader:[],mer:del?`<button class="lnk" data-do="kabgdel" aria-expanded="${kabgApen}">${kabgApen?'Hide':'Show'} substats</button>`:'',eget:()=>`${kabgSett(sett,'sr')}${kabgSum(L)}<div class="kabgr">${L.map(([p,r])=>{const[n,v]=kabgEgen(r.hoved);
-    return`<div>${kabgIkon('sr|relikk|'+kabgBokst(r.navn))}<div><span class="m">${p} +${nf(r.niva)}</span><b>${v}</b><span>${esc(n)}</span></div>${kabgApen&&r.del.length?`<dl>${r.del.map(d=>{const[n,v]=kabgEgen(d);return`<div><dt>${esc(n)}</dt><dd>${v}</dd></div>`}).join('')}</dl>`:''}</div>`}).join('')}</div>`}];
+// Light Cone stort til venstre med Traces under, og alle relics under hverandre, så substats kan sammenlignes rett nedover (valgt av Mathias 2.1.2027, st-relicbilder). Uten relics står Light Cone og Traces som to grupper.
+const kabgNivaer=(x,t)=>t.nivaer.slice(0,4).map((n,i)=>[KABGTREKK[i][0],n,`sr|trekk|${x.id} ${KABGTREKK[i][1]}`,kabgRett(t,'nivaer',t.nivaer,i)]);
+function kabgBygg(x){
+  const b=x.bygg,v=b.vaapen?.navn?b.vaapen:null,t=Array.isArray(b.talenter?.nivaer)?b.talenter:null,L=KABGPLASS.filter(p=>b.relics?.[p]).map(p=>[p,b.relics[p]]),k=v&&kabgBokst(v.navn);if(!L.length&&!v&&!t)return[];
+  const tekst=v?[kabgNiva(v,'Light cone level'),`Superimposition ${v.rang}`]:[],ting=v&&kabgTing('Light cone',v.navn,tekst,'sr|lys|'+k),trekk=t&&kabgTrekk('Traces',kabgNivaer(x,t));if(!L.length)return[ting,trekk].filter(Boolean);
+  return[{id:'relics',navn:'Build',rader:[],eget:()=>{const stor=v&&kabgIkon('sr|kort|'+k);return`${kabgSett(kabgSettene(b.relics),'sr')}<div class="kabgB${v||t?'':' en'}">${v||t?`<div>${v?(stor?`<div class="kabgK">${stor}</div>`:'')+(stor?`<div class="kabgt kabgk"><div><b>${esc(v.navn)}</b><span class="m">${tekst.map(t=>t.html||esc(t)).join(', ')}</span></div></div>`:ting.eget()):''}${t?trekk.eget().replace('class="kabgn"','class="kabgn en"'):''}</div>`:''}<div class="kabgr">${L.map(([p,r])=>{const[n,v]=kabgEgen(r.hoved),i=kabgIkon('sr|relikk|'+kabgBokst(r.navn));
+    return`<div>${i&&kabgFem(r)?i.replace('class="tkik"','class="tkik gull"'):i||'<span></span>'}<div><span class="m">${p} +${nf(r.niva)}</span><b>${v}</b><span>${esc(n)}</span></div><dl>${r.del.map(d=>{const[n,v]=kabgEgen(d);return`<div><dt>${esc(n)}</dt><dd>${v}</dd></div>`}).join('')}</dl></div>`}).join('')}</div></div>${kabgSum(L)}`}}];
 }
+/* ---------- Hva du har byttet ---------- */
+// Valgt av Mathias 2.1.2027 (st-bytter). To lesinger etter hverandre med ulikt navn eller ulik hovedegenskap er et bytte. Høyere nivå på den samme er ikke det. Det nyeste står øverst.
+// Endringen i tallene vises bare når siden er lest før og etter samme dag, på samme nivå, og ingenting annet er byttet imellom.
+function kabgBytter(x){
+  const B=[];for(const[plass,L]of Object.entries(x.bygg?.hist||{})){const S=[...L].sort((a,b)=>a.kl-b.kl),vp=plass==='vaapen';for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];if(kabgBokst(a.navn)!==kabgBokst(b.navn)||!vp&&kabgEgen(a.hoved)[0]+kabgPst(a.hoved)!==kabgEgen(b.hoved)[0]+kabgPst(b.hoved))B.push({plass,a,b,vp})}}
+  const T=[...(x.bygg?.foer?.karakter||[])].sort((a,b)=>a.kl-b.kl);
+  for(const q of B){const f=T.filter(t=>t.kl<=q.a.kl).at(-1),e=T.find(t=>t.kl>=q.b.kl);if(f&&e&&key(f.kl)===key(e.kl)&&f.d.niva===e.d.niva&&!B.some(o=>o!==q&&o.b.kl>f.kl&&o.a.kl<e.kl))q.endret=KABGTALL.map(([k,n,s='tall'])=>[n,e.d[k]-f.d[k],s,Math.abs(e.d[k]-f.d[k])/Math.max(1,Math.abs(f.d[k]))]).filter(d=>Number.isFinite(d[1])&&Math.abs(d[1])>.05).sort((a,b)=>b[3]-a[3]).slice(0,2).sort((a,b)=>b[1]-a[1])}
+  return B.sort((a,b)=>b.b.kl-a.b.kl)}
+let kabgAlleB='';
+function kabgByttet(x){
+  const B=kabgBytter(x);if(!B.length)return[];const ik=(q,o)=>kabgIkon((o.vp?'sr|lys|':'sr|relikk|')+kabgBokst(q.navn))||'<span class="tkik"></span>',tekst=(q,vp)=>vp?q.navn:kabgEgen(q.hoved).join(' '),alle=kabgAlleB===x.id;
+  return[{id:'bytter',navn:'Changes',rader:[],mer:B.length>5?`<button class="lnk" data-do="kabgalle" data-id="${esc(x.id)}" aria-expanded="${alle}">${alle?'Show fewer':`Show all ${B.length}`}</button>`:'',eget:()=>`<div class="kabgy">${B.slice(0,alle?B.length:5).map(q=>{const se=svSe({id:q.b.id,t:q.b.t})?.html||'';return`<div><div><b>${q.vp?'Light Cone':q.plass}</b><span class="m">${fmt(new Date(q.b.kl),{day:'numeric',month:'long'})}</span></div><div class="kabgyb">${ik(q.a,q)}${ic('chevron-right')}${ik(q.b,q)}</div><div><b>${esc(tekst(q.b,q.vp))}</b><span class="m">Was ${esc(tekst(q.a,q.vp))}</span></div><div class="kabgye">${(q.endret||[]).map(([n,d,s])=>`<span class="${d>0?'opp':'m'}">${esc(n)} ${d>0?'+':'−'}${esc(alsT(Math.abs(d),s))}</span>`).join('')}</div>${se?`<div>${se}</div>`:''}</div>`}).join('')}</div>`}]}
+/* ---------- Alt utstyret på én side ---------- */
+// Valgt av Mathias 2.1.2027 (st-utstyr): hvert Light Cone eller våpen som sitter på en karakter i et opptak, og settene under. Ingenting om hva du ellers eier.
+// P: [{id, ut: kabgUt, v: våpenet, sett: [[navn, antall]], navn, ansikt: n => bildet, gaa}]
+function kabgGear(s,P){
+  const sr=s==='sr',K=P.filter(p=>p.v?.navn).map(p=>{const k=kabgBokst(p.v.navn);return{id:p.id,navn:p.v.navn,ikon:kabgIkon(sr?'sr|kort|'+k:'gi|vaapenet|'+k)||(sr?kabgIkon('sr|lys|'+k):''),hjorne:`<i class="kabgf">${p.ansikt(34)}</i>`,under:[p.v.niva?`Level ${p.v.niva}`:'',p.v.rang?(sr?'S':'R')+p.v.rang:''].filter(Boolean).join(', '),gaa:p.gaa,s:{niva:(p.v.niva||0)*10+(p.v.rang||0),navn:p.v.navn}}}).sort((a,b)=>b.s.niva-a.s.niva),M=new Map;
+  for(const p of P)for(const[n,a]of p.sett){const k=n+'|'+a;(M.get(k)||M.set(k,{n,a,F:[]}).get(k)).F.push(p)}const S=[...M.values()].sort((a,b)=>b.a-a.a||b.F.length-a.F.length||a.n.localeCompare(b.n,'en'));
+  return[...(K.length?[{id:'kjegler',navn:sr?'Light Cones':'Weapons',rader:[],klasse:sr?'hoy':'vaapen',kort:K,sortering:[{id:'niva',navn:'Highest level'},{id:'navn',navn:'Name'}]}]:[]),...(S.length?[{id:'settene',navn:sr?'Relic sets':'Artifact sets',rader:[],eget:()=>`<div class="kabgS">${S.map(({n,a,F})=>`<div>${kabgIkon(`${s}|sett|${kabgBokst(n)}`)||'<span class="tkik"></span>'}<div><b>${esc(n)}</b><span class="m">${a} pieces</span></div><span class="kabgSf">${F.map(p=>`<a href="#${esc(p.gaa)}" aria-label="${esc(p.navn)}" title="${esc(p.navn)}">${p.ansikt(30)}</a>`).join('')}</span></div>`).join('')}</div>`}]:[])]}
 // Artifacts i Genshin: settene, og det alle fem gir til sammen.
 function kabgArt(a){
   if(!a)return[];const S=Array.isArray(a.sett)?a.sett.filter(Array.isArray):[],T=[['hp','Max HP'],['atk','ATK'],['def','DEF'],['em','Elemental Mastery']].filter(([f])=>a[f]>0);
@@ -76,9 +98,8 @@ function kabgGjor(s,v,S){
 function kabgGrupper(x){
   const b=x.bygg,G=[];if(!b)return G;const k=b.karakter,v=b.vaapen,t=b.talenter,c=b.constellation?.v,T=[...(Number.isFinite(k?.niva)?[['niva','Level',k.niva,'tall']]:[]),...(Number.isInteger(c)?[['stjerner','Eidolon',c,'tall']]:[]),...(b.affinitiv?.v===1?[['affinitiv','Affinitive Eidolon','Active','tall']]:[]),...KABGTALL.filter(([f])=>Number.isFinite(k?.[f])).map(([f,n,s='tall'])=>[f,n,k[f],s])];
   if(T.length)G.push(kabgVekst({...b,navn:svFolk(x.id)},'Honkai: Star Rail',{id:'naa',navn:'Stats',stor:true,kilde:svFra(k),rader:T.map(([id,navn,v,f])=>({id,navn,v,f,felt:id==='stjerner'?'v':id,rett:id==='stjerner'?kabgRett(b.constellation,'v',v):id==='affinitiv'?null:kabgRett(k,id,v)}))}));
-  G.push(...kabgIgjen(x));if(v?.navn)G.push(kabgTing('Light cone',v.navn,[kabgNiva(v,'Light cone level'),`Superimposition ${v.rang}`],'sr|lys|'+kabgBokst(v.navn)));
-  if(Array.isArray(t?.nivaer))G.push(kabgTrekk('Traces',t.nivaer.slice(0,4).map((n,i)=>[KABGTREKK[i][0],n,`sr|trekk|${x.id} ${KABGTREKK[i][1]}`,kabgRett(t,'nivaer',t.nivaer,i)])));
-  return[...G,...kabgGjor('sr',v,kabgSettene(b.relics)),...kabgRelics(b.relics)];
+  G.push(...kabgIgjen(x));
+  return[...G,...kabgBygg(x),...kabgGjor('sr',v,kabgSettene(b.relics)),...kabgByttet(x)];
 }
 /* ---------- Rett et tall der det står ---------- */
 // Mathias valgte A 1.1.2027: blyanten vises når du peker på et tall eller kommer til det med tastaturet. Et trykk åpner et lite felt med utsnittet fra opptaket. Det er den samme rettelsen som på kontrollsiden i Settings (lestkontrollrett:), aldri to lagre.

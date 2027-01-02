@@ -17,6 +17,8 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     'sr|egenskap':n=>srIkon('properties',n,i=>eller(()=>png(SR+i))),
     // Light cones og relics finnes på navnet, der bare bokstavene teller, for tegnene leses av og til feil i opptakene.
     'sr|lys':n=>srIkon('light_cones',n,i=>eller(()=>png(SR+i)),bokst),
+    // Selve bildet på et Light Cone, stort. Siden krymper det før det lagres.
+    'sr|kort':async n=>{const x=n&&Object.values(await indeks('light_cones')).find(x=>x?.name&&bokst(x.name)===n);return x&&/^\d{5}$/.test(x.id)?eller(()=>png(`${SR}image/light_cone_portrait/${x.id}.png`)):''},
     'sr|relikk':n=>srIkon('relics',n,i=>eller(()=>png(SR+i)),bokst),
     'sr|sett':n=>srIkon('relic_sets',n,i=>eller(()=>png(SR+i)),bokst),
     'nte|element':n=>eier(NTEL,n)&&png(`${NTE}yisefanying/YH_UI_yisefanying_icon_${NTEL[n]}.png`),

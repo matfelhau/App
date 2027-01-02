@@ -86,7 +86,7 @@ function sttKort(v,g,a,hode){
   const L=sttOrden(g,på,s,V),liste=sttVisNaa(g);
   // Rekkefølgen står ved overskriften når det er en, så den aldri blir alene på en rad.
   const sort=O.length>1?sttKn(g,'',s.navn):'',oppe=!!(sort&&g.navn&&!g.kilde),valg=sttValg(v,g,oppe?'':sort,g.kol?sttBytte(g):'');
-  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length&&liste==='2'?sttUtrader(L,s):L.length&&liste?sttListeTabell(g,L,V,s):L.length?`<div class="sttko">${L.map(k=>{const u=s?.vis?.(k.s?.[s.id])||k.under;return`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}${k.hjorne||''}</span><b>${esc(k.navn)}</b>${u?`<span class="m">${esc(u)}</span>`:''}</a>`}).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
+  return`<section ${a}>${oppe?hode(sort):hode()}${valg}${L.length&&liste==='2'?sttUtrader(L,s):L.length&&liste?sttListeTabell(g,L,V,s):L.length?`<div class="sttko${g.klasse?' '+g.klasse:''}">${L.map(k=>{const u=s?.vis?.(k.s?.[s.id])||k.under;return`<a href="#${esc(k.gaa)}" data-alsn="${esc(k.navn)}"><span>${k.ikon||''}${k.hjorne||''}</span><b>${esc(k.navn)}</b>${u?`<span class="m">${esc(u)}</span>`:''}</a>`}).join('')}</div>`:'<p class="m sttig">Nothing matches these filters</p>'}</section>`;
 }
 function sttGruppe(v,g){
   const kilde=g.kilde?`<span class="m">${esc(g.kilde)}</span>`:'',hode=mer=>`<div class="alshd"><h2>${esc(g.navn)}</h2>${mer||kilde}</div>`,a=`data-alsg="${esc(g.id)}"`;
