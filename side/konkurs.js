@@ -43,7 +43,6 @@ function knSjekk(nå=Date.now()){
 }
 const knKost=(g,t)=>{let n=0,k=0;for(const[s,,a,p]of[...hrRad(g)].sort((a,b)=>a[0]-b[0]))if(s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
 /* ---------- Det du ser ---------- */
-const knMerke=(K,g)=>knFare(K,g)?'<span class="knm">At risk</span>':'';
 // Det som gjenstår før det er reddet. Minuttene du alt har brukt det, er trukket fra, også for en sang.
 const knRedd=(K,g)=>{const igjen=KN.MIN-K.st.get(g).at(-1).kts-(K.min.get(g)?.at(-1)||0),n=Math.max(1,Math.ceil(igjen/(mxEr(g)?MX.MIN[mxSlag(g)]:1)-1e-9));return`${n} ${igjen<KN.MIN?'more ':''}${n===1?'minute':'minutes'}${mxEr(g)?' of listening':''} saves it.`};
 // Under prisen på et spill i fare, eller et som er borte.
