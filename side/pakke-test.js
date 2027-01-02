@@ -20,4 +20,6 @@ const V=JSON.parse(fs.readFileSync(path.join(M,'side/nyheter/logg.json'),'utf8')
 ok(`versjonsloggen begynner med ${o.v}`,V[0].v===o.v);ok('nyhetene i pakken er de samme som i loggen',JSON.stringify(tekst)===JSON.stringify(o.news)&&tekst.length>0);
 ok('loggen er i rekkefølge, uten hull i historien',V.length>=84&&V.at(-1).v==='0.2.0'&&V.every((x,i)=>!i||tall(x.v)<tall(V[i-1].v)&&x.d<=V[i-1].d));
 ok('hver utgave har dato og tekst',V.every(x=>/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x.d)&&Array.isArray(x.n)&&Array.isArray(x.r)&&x.n.length+x.r.length>0));ok('loggen er på engelsk',!V.some(x=>[...x.n,...x.r].some(t=>/[æøå]/i.test(t.t||t))));
+// Id-en til et forslag på en linje skal finnes i listen over forslag, ellers får linjen aldri kortet sitt i What's new. Listen ligger hos teamene, ikke i lageret.
+{const F=process.env.FORSLAG||'/mnt/project-files/samordning/oversikt/forslag-navn.txt';if(fs.existsSync(F)){const K=new Set(fs.readFileSync(F,'utf8').split('\n').map(x=>x.split('|')[0].trim())),U=V.flatMap(x=>[...x.n,...x.r]).flatMap(t=>t.id?t.id.split(','):[]).filter(i=>!K.has(i));ok('id-ene på linjene finnes i listen over forslag'+(U.length?': '+U.join():''),!U.length)}}
 process.exit(feil?1:0);
