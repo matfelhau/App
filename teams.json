@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:32:01Z",
+ "updated": "2027-01-02T00:36:06Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "working",
-   "doing": "Running every test on the next big version",
-   "updated": "2027-01-02T00:25:55Z",
+   "status": "idle",
+   "doing": "0.214.5 is out",
+   "updated": "2027-01-02T00:36:05Z",
    "log": [
+    [
+     "working",
+     "Running every test on the next big version",
+     "2027-01-02T00:25:55Z"
+    ],
     [
      "waiting",
      "0.214.5 is being tested on Windows before it goes out",
@@ -53,11 +58,6 @@
      "idle",
      "0.214.2 is out",
      "2027-01-01T19:41:38Z"
-    ],
-    [
-     "working",
-     "Getting a small urgent release ready",
-     "2027-01-01T19:20:42Z"
     ]
    ]
   },
