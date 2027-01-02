@@ -55,9 +55,24 @@ function sknTreff(m,q){
   const a=R[0],H=[];if((R.length===1||T[0][1]>=2)&&a.K.length){const k=a.siste,x=k&&oqFinn(k.id),sek=k&&(a.r.sr?k.sekunder:k.d?.sek);if(x)H.push(sklRad(x,'Fight with '+a.r.navn,[vis(a.r.D.n),sek>0?svVar(Math.round(sek)):''].filter(Boolean).join(', '),k.t||0));H.push([sokSy('video'),'All fights with '+a.r.navn,nf(a.K.length),a.side])}
   return[R.map(r=>r.rad),H];
 }
+/* ---------- Kampene mot en boss (Mathias valgte A 2.1.2027, ho-sokboss): den beste øverst, og Enter spiller den av ---------- */
+// Bare navn som er lest i kampen, eller stedet der det alltid er den samme bossen. Et sted uten navn er ikke med.
+const skbSikker=b=>b.K.some(k=>k.mot)||Object.values(SVBOSS).includes(b.navn);
+function skbTreff(m,q){
+  const D=svM,r=sosNorm(q);if(!D||q.length<3||skjultSpill(D.n))return[[],[]];const g=sokGrad(q),T=svBosser(D).filter(b=>skbSikker(b)&&m(b.navn)&&(m.feil||!!r&&sokNavn(b.navn).t.includes(' '+r))).sort((a,b)=>g(b.navn)-g(a.navn));if(!T.length)return[[],[]];
+  // Passer det på flere, velger du bossen først.
+  if(T.length>1&&g(T[0].navn)<2)return[T.slice(0,sokN(4)).map(b=>[skbLag(b.K.find(k=>k.lag.length)),b.navn,fl(b.K.length,'fight'),()=>{$('q').value=b.navn;find();$('q').focus()},{bli:true,enter:'See the fights',knapp:'See the fights'}]),[]];
+  const b=T[0],side=gaaTil(sttAdr(D.n,'fights','bosses',b.id));return[b.K.slice(0,sokN(6)).map(k=>skbRad(D,b,k,side)),[[sokSy('chart-column'),'All fights','Stats',side]]];
+}
+const skbLag=k=>k?.lag.length?`<span class="skbl">${k.lag.map(x=>x.id?`<span role="img" aria-label="${esc(svFolk(x.id)||x.n)}">${svBilde(x.id,34)}</span>`:`<span role="img" aria-label="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:sokSy('swords');
+function skbRad(D,b,k,side){
+  const d=new Date(k.s),sek=k.sekunder>0?svVar(k.sekunder):'',tall=b.poeng&&k.poeng!==null,se=svSe(k)&&(()=>DO.oqfra(`${k.id}|${Math.round(k.t*10)/10||0}`));
+  return[skbLag(k),tall?nf(k.poeng):sek||'Not recorded',fmt(d,{weekday:'short',day:'numeric',month:'long',...(key(k.s).slice(0,4)===key(Date.now()).slice(0,4)||dagerSiden(key(k.s))<300?{}:{year:'numeric'})}),se||side,{enter:se?'Watch':'Open in Stats',titt:()=>{
+    const x=medNavn(D.n);VIST.set(x.id,x);soktF=[se?['play','Watch',se]:['chart-column','Open in Stats',side]];return`${spillPynt(x)}<div class="sktb"><b class="el">${esc(b.navn)}</b><p class="m">${esc([svBoss(k).slag,tall&&sek].filter(Boolean).join(', '))}</p>${sktKnapper()}</div>`}}];
+}
 /* ---------- Rekkefølgen ---------- */
-// Karakterer og klipp står etter spill og programmer, og foran sangene. Heter en sang akkurat det du skrev, går den foran klippene.
-const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...SALFORAN,...(sang?[]:['Clips'])]};
+// Karakterer, kamper og klipp står etter spill og programmer, og foran sangene. Heter en sang akkurat det du skrev, går den foran klippene.
+const sktForan=(q,M)=>{const n=sosNorm(q),sang=M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));return['Your word','Games','Open','Characters',...SALFORAN,...(sang?[]:['Fights','Go to','Clips'])]};
 // Er det du skrev hele navnet på en artist, og ingen sang heter det, står artisten øverst.
 const sosArtHel=(n,M)=>{if(!n||M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n)))return null;artTreff(()=>false);return artSum[1].find(x=>sosNorm(x.n)===n)||null};
 const sosArtSpill=x=>()=>{const n=sosNorm(x.k||x.n),S=sosAlle().S.filter(r=>sosNorm(r.a)===n||sosNorm(r.a)===sosNorm(x.n)).slice(0,50);if(!lstKan()||!S.length)return say('Songs start from the app on your PC.');lstSpill(S.map(r=>[r.t,r.a,r.al,0]))};
