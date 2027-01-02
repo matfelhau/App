@@ -5,7 +5,7 @@ const PLPANEL='#aich,#npp,#nyo,#skp,#ltp';let plNed=null;
 // Panelene glir inn fra høyre som i Library, med de samme tidene (sidepanel.js). Valgt av Mathias 01.01.2027. Siden bak mørkner i samme takt.
 // Alt skjer her, etter at panelet er tegnet: det som lager og fjerner panelene, trenger ikke vite om det. Et panel på vei ut beholder id-en, for utseendet hører til den.
 // Derfor spør de som lager et panel, med plEl og plApent, som aldri svarer med et som er på vei ut.
-const plApent=(s=PLPANEL)=>document.querySelector(`:is(${s}):not(.plut)`);
+const plApent=(s=PLPANEL)=>document.querySelector(`:is(${s}):not(.plut${s===PLPANEL?',.chfast':''})`);
 // skal: panelet skal være åpent. Da tas det samme panelet bort hvis det er på vei ut, så to felt aldri har samme id, og det nye fortsetter derfra (plRest).
 function plEl(id,skal){if(skal)plVekk(id);return plApent('#'+id)}
 function plVekk(id){const u=plHylle.querySelector(`#${id}.plut`);if(u){plRest=plSyn(u);u.remove()}}
