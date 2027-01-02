@@ -33,7 +33,7 @@ async function acHent(){
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);roNaar(acHent);
 // Teksten går ut av feltet med en gang du sender, og står bare i samtalen. Kom den ikke fram, legges den tilbake i feltet, foran det du har begynt på siden.
 function acTilbake(id,t){RSB.delete(id);const n=(acUtk.get(id)||'').trim();if(!t||n===t)return;acUtk.set(id,n?t+'\n\n'+n:t);utkSend();const f=id===acId&&$('acf');if(f){f.value=acUtk.get(id);acHoyde()}}
-function acTom(id,t){if((acUtk.get(id)||'').trim()!==t)return;acUtk.delete(id);const f=id===acId&&$('acf');if(f){f.value='';acHoyde()}}
+function acTom(id,t){if((acUtk.get(id)||'').trim()!==t)return;acUtk.delete(id);const f=id===acId&&$('acf');if(f){acLoftFra={id,r:f.getBoundingClientRect()};f.value='';acHoyde()}}
 // Det som sto i kø, men ikke ble sendt, for eksempel fordi du trykket Stop. acHentet er de vi alt har tatt imot.
 const acHentet=new Set;
 function acHentTilbake(){
@@ -122,7 +122,28 @@ function acBytt(n,h){
 }
 // Nederst i samtalen? Da følger den med når det kommer mer, og når feltet under vokser.
 const acNede=R=>R.scrollHeight-R.scrollTop-R.clientHeight<60;
+/* Meldingen du sender, løfter seg fra skrivefeltet og legger seg på plassen sin i samtalen (Mathias valgte A 2.1.2027, an-melding). */
+// acLoftFra er plassen til feltet da det ble tømt. En kopi løftes over samtalen, for den klipper det som er utenfor seg selv, og boblen er skjult imens.
+let acLoftFra=null,acLofter=null;
+const acLoftBoble=()=>[...document.querySelectorAll('#aich .acr>.ac-m')].at(-1);
+// Kommer svaret mens den løftes, er boblen tegnet på nytt. Da skjules den nye, så teksten aldri står to steder.
+function acLoftVis(vis){const b=acLofter?.b;if(vis){b?.style.removeProperty('visibility');if(b&&!b.getAttribute('style'))b.removeAttribute('style')}else if(acLofter){acLofter.b=acLoftBoble();if(acLofter.b)acLofter.b.style.visibility='hidden'}}
+function acLoft(e,R,y0,fra){
+  const b=acLoftBoble(),p=b?.querySelector('p');if(!p||glRolig())return;acLofter?.k.remove();acLoftVis(true);
+  const r=b.getBoundingClientRect(),q=p.getBoundingClientRect(),backgroundColor=getComputedStyle(b).backgroundColor,k=b.cloneNode(true),T={duration:290,easing:GLSTOR},d=R.scrollTop-y0;
+  for(const x of k.querySelectorAll('[data-do]'))x.removeAttribute('data-do');k.inert=true;k.setAttribute('aria-hidden','true');k.classList.add('glut');k.style.cssText=`position:fixed;margin:0;z-index:5;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;max-width:none;box-sizing:border-box`;
+  e.insertBefore(k,e.lastChild);const min=acLofter={k,b};acLoftVis(false); // Den siste i panelet er teksten til skjermlesere.
+  glSpill(k.querySelector('small'),[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:290,easing:'linear'});
+  glSpill(k,[{transform:`translate(${fra.left+4-q.left}px,${fra.top+1-q.top}px)`,backgroundColor:'transparent'},{backgroundColor,offset:.45},{transform:'none',backgroundColor}],{...T,fill:'forwards'}).finished.finally(()=>{if(acLofter===min){acLoftVis(true);acLofter=null}k.remove()});
+  // Det som sto der, gjør plass, og det under kommer når meldingen er på vei ned.
+  if(d>1)for(const x of [...R.children].filter(x=>{const q=x.getBoundingClientRect();return x!==b&&q.bottom+d>0&&q.top<innerHeight}))glSpill(x,[{translate:`0 ${d}px`},{translate:'0 0'}],T);
+  for(let x=b.nextElementSibling;x;x=x.nextElementSibling)glSpill(x,[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:290,easing:'linear'});
+}
 function acTegn(){
+  const fra=acLoftFra,y0=fra&&document.querySelector('#aich .acr')?.scrollTop;acLoftFra=null;acLoftVis(true);acTegnNaa();if(acLofter&&!acLofter.k.isConnected)acLofter=null;
+  if(fra?.id===acId&&$('aich'))acLoft($('aich'),$('aich').querySelector('.acr'),y0,fra.r);else acLoftVis(false);
+}
+function acTegnNaa(){
   let e=plEl('aich',acId);if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a chat');e.innerHTML='<header></header><div class="acr" style="overflow-anchor:none"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
   const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;q==='.acr'?acBytt(n,h):n.innerHTML=h;if(f?.do&&!n.contains(document.activeElement))[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
   const R=e.querySelector('.acr'),hoy=R.clientHeight,nede=!R.acH||acNede(R);
