@@ -32,6 +32,12 @@ V={[SR+'index_new/en/paths.json']:ord({Rogue:sti('The Hunt','Hunt'),Ny:sti('Fina
   const svg=async n=>Buffer.from((await i('gi|element|'+n)).split(',')[1],'base64').toString();ok('Genshin: bare strekene blir med',/^<svg [^>]+><g fill="#ef7938"><path d="M 1 2[^"]+"\/><\/g><\/svg>$/.test(await svg('Pyro'))&&!/script|onload/.test(await svg('Geo')),await svg('Geo'));
   ok('andre spørsmål avvises',/EINVAL/.test(await feil(i('sr|path|../x')))&&/EINVAL/.test(await feil(i('sr|annet|Fire')))&&/EINVAL/.test(await feil(i('constructor|x|Fire'))));
   const U=lag();nede='NETT: nett';ok('uten nett er det en feil, ikke et nei',/NETT/.test(await feil(U.LES['typeikon:']('sr|path|The Hunt'))));nede='';ok('og det går bra når nettet er tilbake',png.test(await U.LES['typeikon:']('sr|path|The Hunt')));
+  // Tingene kodene gir
+  V[SR+'index_min/en/items.json']=ord({1:{name:'Test Jade',icon:'icon/item/900001.png'},2:{name:'Credit',icon:'icon/item/2.png'},3:{name:'Rar Ting',icon:'../../x.png'},4:{name:'Credits',icon:'icon/item/9.png'},5:7});V[SR+'icon/item/900001.png']=V[SR+'icon/item/2.png']=PNG;spurt=[];
+  ok('en ting på navnet',png.test(await i('sr|ting|testjade'))&&png.test(await i('sr|ting|credit'))&&await i('sr|ting|ukjent')===''&&await i('sr|ting|rarting')===''&&await i('sr|ting|constructor')==='',spurt);
+  ok('bare navnet og nummeret blir liggende',fs.readFileSync(DIR+'/srting.json','utf8').endsWith('"N":{"testjade":"900001","credit":"2"}}'),fs.readFileSync(DIR+'/srting.json','utf8'));
+  spurt=[];ok('listen hentes ikke igjen etter omstart',await lag().LES['typeikon:']('sr|ting|ukjent')===''&&!spurt.length,spurt);
+  fs.writeFileSync(DIR+'/srting.json',JSON.stringify({t:1,N:{testjade:'900001'}}));delete V[SR+'index_min/en/items.json'];ok('er nettet borte, brukes den gamle listen',png.test(await lag().LES['typeikon:']('sr|ting|testjade')));
   // Nye karakterer
   nede='BUSY: game';ok('mens et spill er foran, lagres ingenting',/BUSY/.test(await feil(U.LES['srnye:']()))&&!fs.existsSync(DIR+'/srnye.json'));nede='';
   ok('bare den som kan leses sikkert, tas med',await T.LES['srnye:']()==='1');const N=lag().srnavn();ok('med element, Path og angrep',JSON.stringify(N[1003])===JSON.stringify(['Nyeste','Lightning','Finality',5,{'Basic ATK':['Last Blow'],'Finality Skill':['End Song']}])&&Object.keys(N).length===3,N);
