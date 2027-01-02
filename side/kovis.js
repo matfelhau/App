@@ -3,7 +3,9 @@
 let kviApen=false,kviVist='',KVID=null;
 // Under Played ligger de siste sangene, også når MAYA ikke styrer køen. Da er det alt boksen viser.
 let kviPlayed=false,kviFraKo=false;const KVISISTE=20,kviSpilt=()=>!lstKo()||kviPlayed;
-const kviSiste=()=>{const P=hiFull(msAlle().slice(-KVISISTE*12)).filter(x=>x.t&&x.a),R=hiRader(P);if(R.length&&MUS&&MUS.s!=='stopp'&&sangNaa(R.at(-1).x.a,R.at(-1).x.t))R.pop();return R.slice(-KVISISTE).reverse().map(r=>r.x)};
+// De nyeste avspillingene, uten å lage hele listen med alle sangene (msAlle). Knappen tegnes alt ved start.
+const kviNyeste=n=>{const S=store.lytt||[],D=store.days,t=Date.now(),nå=key(t);let R=[];for(const k of Object.keys(D).sort().reverse()){if(k>nå||!D[k].ly)continue;R=[...lyDag(k,Infinity).filter(x=>S[x.i][0]&&x.s*1e3<=t).map(x=>({...x,k,t:S[x.i][0],a:S[x.i][1],al:S[x.opprinnelig]?.[3]||S[x.i][3]})),...R];if(R.length>=n)break}return R.slice(-n)};
+const kviSiste=()=>{const P=hiFull(kviNyeste(KVISISTE*12)).filter(x=>x.t&&x.a),R=hiRader(P);if(R.length&&MUS&&MUS.s!=='stopp'&&sangNaa(R.at(-1).x.a,R.at(-1).x.t))R.pop();return R.slice(-KVISISTE).reverse().map(r=>r.x)};
 const kviSRad=x=>{const d=lstData(x),n=esc(x.t);return`<li>${omsl(x.a,x.al||x.t)}<div>${sangL(x,true)}<small class="el">${artLenke(x.a)}</small></div><span class="m">${klok(x.s*1e3)}</span><button class="bt ikon" data-do="lstpluss" data-id="${d}" aria-haspopup="menu" aria-label="Add ${n} to a playlist" title="Add to playlist">${lstI([x.t,x.a]).length?lstHakeI():ic('plus')}</button>${lstKan()?`<button class="bt ikon" data-do="lstsang" data-id="${d}" aria-label="Play ${n} again" title="Play again">${ic('play')}</button>`:''}</li>`};
 // Sangene fra en tidligere dag står under navnet på dagen, så klokkeslettet ikke ser ut som i dag.
 const kviDager=S=>{const D=new Map;for(const x of S){const d=nearT(x.s*1e3);D.has(d)?D.get(d).push(x):D.set(d,[x])}return[...D].map(([d,L])=>`${d==='Today'?'':`<h4 class="el">${d}</h4>`}<ul>${L.map(kviSRad).join('')}</ul>`).join('')};
