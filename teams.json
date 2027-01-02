@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:34:38Z",
+ "updated": "2027-01-02T04:37:01Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Breaking a copy on purpose: play time, gacha, AI tokens, spending and music",
-   "updated": "2027-01-02T02:51:27Z",
+   "status": "idle",
+   "doing": "Checked how well the tests catch mistakes, and passed on seven gaps",
+   "updated": "2027-01-02T04:37:00Z",
    "log": [
+    [
+     "working",
+     "Breaking a copy on purpose: play time, gacha, AI tokens, spending and music",
+     "2027-01-02T02:51:27Z"
+    ],
     [
      "waiting",
      "Next: checking new research answers in the morning, then a full speed test",
@@ -313,11 +318,6 @@
      "waiting",
      "No page got slower. Next speed check is tomorrow afternoon",
      "2027-01-01T23:21:29Z"
-    ],
-    [
-     "working",
-     "Measuring the speed of every page in the next version",
-     "2027-01-01T22:51:20Z"
     ]
    ]
   },
