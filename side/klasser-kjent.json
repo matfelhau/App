@@ -297,6 +297,10 @@
     {
       "id": "ldrn2|spillere.js|spillerside.js",
       "grunn": "samme luft over en del i Leaderboard og på siden for en spiller"
+    },
+    {
+      "id": "absk|artistbib.js|musang.js",
+      "grunn": "samme menyknapp for sjanger i Artists og Songs"
     }
   ]
 }
