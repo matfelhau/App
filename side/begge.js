@@ -72,4 +72,4 @@ function beRad(p,pro){
 // På tavlen, treet og de andre visningene står radene øverst.
 const beListe=()=>beP.length?`<ul class="beul">${[...beP].sort((a,b)=>b.t-a.t).map(p=>beRad(p,true)).join('')}</ul>`:'';
 const BEDO={beapne:t=>{acLukk();location.hash=beAdr(t)},befane:k=>{beFane=k;for(const e of document.querySelectorAll('.besv'))e.classList.toggle('paa',e.dataset.be===k);for(const e of document.querySelectorAll('.befn button'))e.setAttribute('aria-pressed',e.dataset.id===k)},bevelg:beVelg,beigjen:beIgjen,beborte:beBorte,
-  bestopp:async()=>{const p=beHer();for(const k of['c','x'])if(p?.[k]&&!['ferdig','stopp'].includes(beSt(p,k)))try{await desk.fs.writeFile('aistoppsend:',p[k])}catch{}beHent()}};
+  bestopp:async()=>{const p=beHer();for(const k of['c','x'])if(p?.[k]&&!['ferdig','stopp'].includes(beSt(p,k))){let s='';try{s=await desk.fs.writeFile('aistoppsend:',p[k])}catch{}if(s!=='ok'&&s!=='borte')say('Couldn’t stop it. Try again.')}beHent()}};
