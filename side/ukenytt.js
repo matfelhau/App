@@ -6,11 +6,6 @@ function ukOkter(u,S){
   const L=S.filter(x=>x.m>=1).sort((a,b)=>b.m-a.m||b.s-a.s);if(!L.length)return'';const alle=ukAlle===u,V=alle?L:L.slice(0,6);
   return`<section>${hdr('Sessions this week',fl(L.length,'session'),L.length>6?`<button class="bt" data-do="ukalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<ol class="uwo">${V.map((x,i)=>ukRad(x,i+1,`${fmt(x.s,{weekday:'long'})} ${klok(x.s)}`)).join('')}</ol></section>`;
 }
-// Mandag til søndag. AI-siden viser de siste sju dagene, så datoene står her.
-function ukBygd(u,k0,k1){
-  const O=aiOkter(Math.min(k0,Math.max(0,age())),k1),P=aiProsjekter(Math.min(k0,Math.max(0,age())),k1,O).filter(p=>p.m>=1);if(!P.length)return'';
-  return`<section>${hdr('Built this week',ukeSpenn(u))}<div class="uwb">${P.slice(0,6).map(p=>`<button data-do="ukpros" data-id="${esc(p.w)}" style="--f:${APRPAL[aprNr(p.w)]}">${ic(p.w?'folder':'terminal')}<strong>${dur(p.m)}</strong><b class="el">${aiNavn(p.w)}</b><span>${fl(p.O.length,'session')}</span></button>`).join('')}</div></section>`;
-}
 /* ---------- Det sjeldneste i uka ---------- */
 // Det som ikke har skjedd på minst fire uker, og det som slo flest andre ganger først. Dagene deles ved midnatt, som resten av siden. Har det aldri skjedd før, må det være mye å måle mot.
 function ukSjelden(u,S){
@@ -52,4 +47,4 @@ function upFmeny(id){
 function upFbruk(){
   const P=upF&&upForslag(upF.u);if(!P)return;upGjor(()=>{const g=store.spilldag,t=store.spilltid;for(const k in P)for(const[n,m]of P[k])if(planPutt(k,n))planSettTid(k,n,m);return()=>{store.spilldag=g;store.spilltid=t}},'The plan for next week is saved.');
 }
-const UKNDO={ukalle:u=>{ukAlle=ukAlle===u?'':u;draw()},ufkalle:u=>{ufkAlle=ufkAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=aiVId(w);if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};
+const UKNDO={ukalle:u=>{ukAlle=ukAlle===u?'':u;draw()},ufkalle:u=>{ufkAlle=ufkAlle===u?'':u;draw()},ukballe:u=>{ukbAlle=ukbAlle===u?'':u;draw()},ukpros:w=>{AISDO.aifane('aipro');aiValgt=aiVId(w);if(page==='ai')draw()},upfmeny:upFmeny,upfbruk:upFbruk,upftom:()=>{upTom=upF?.u||'';upF=null;draw()}};
