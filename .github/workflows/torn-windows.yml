@@ -1,0 +1,27 @@
+name: AI-siden og Torn
+# Liksom-data på maskinen. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22.20.0 }
+      - if: always()
+        run: for t in ainaa felt avtaler; do [ -f program/$t-test.js ] || continue; done; for t in ventestart deling godnatt skychat minide ideer sjef aichat; do node program/$t-test.js > u.txt || { cat u.txt; exit 1; }; tail -1 u.txt; done
+      - run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - env: { PYTHONUTF8: '1' }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node side/privatvindu-test.js && node side/titler-test.js && node side/alle.js --jobs 2 skychat skyvidere nattsky sjefsvar godnatt langsvar svarspor minide fremdrift oppdeling sifilter aivent begge ligny varselfeil nettider radluft sprak
+# 96
