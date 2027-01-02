@@ -73,7 +73,7 @@ test('Idéer, oppslag og utløp etter dvale',async t=>{
 test('Frister ved dvale og tilbakestilling',async t=>{
   const {last,tid}=lag(t);
   const vent=last('skall',{PROG:'.',state:{skallBytte:{v:'1',t:start}}},'function vent(x)','vent');
-  const frist=last('skysjef',{},'const start=async(p,id,ja)','frist');
+  const frist=last('skysjef',{},'const PROV=new Map,start=async(p,id,ja)','frist');
   const {VERN,vernet}=last('prosjektkopi',{},'const lagKopi=async','{VERN,vernet}');VERN.set('1',start+time);a.ok(vernet('1'));
   const {vist,slett}=last('slettmappe',{},'return{LES:', '{vist,slett}');vist.set('x',{t:start});
   a.ok(vent({electron:'1'}));a.ok(!frist({til:start+time}));

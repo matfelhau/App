@@ -331,7 +331,7 @@ module.exports=d=>{
     const en=k=>nyEnkel(k,mappe,tekst,true).catch(()=>({st:'feil'}));if(p){const r=await en(o.k);if(r.st!=='sender')return JSON.stringify(r);if(!B.P.includes(p)){stopp(r.id);return'{"st":"borte"}'}p[o.k]=r.id;bLagre();return JSON.stringify(r)}
     const[c,x]=await Promise.all([en('c'),en('x')]);if(!c.id&&!x.id)return'{"st":"feil"}';const n={c:c.id||'',x:x.id||'',t:Math.max(Date.now(),(B.P.at(-1)?.t||0)+1)};B.P=[...B.P.slice(-29),n];bLagre();return JSON.stringify({st:'sender',...n})};
   // Du har valgt. Den andre stopper, så den ikke bruker mer av kvoten. Uten et valg tas bare kortet bort, og det går ikke mens en av dem jobber.
-  const beggeValg=t=>{const o=JSON.parse(t),p=B.P.find(p=>p.t===o.t);if(!p)return'borte';if(!['c','x',''].includes(o.k)||o.k&&!p[o.k])throw Error('EINVAL: choice');if(!o.k&&(travel(p.c)||travel(p.x)))return'jobber';B.P=B.P.filter(q=>q!==p);bLagre();if(o.k){const a=p[o.k==='c'?'x':'c'];if(a)stopp(a)}return'ok'};
+  const beggeValg=t=>{/* Var filen låst da MAYA startet, leses den først. Går det ikke, er valget ikke tatt. */if(bUlest){bLagre();if(bUlest)throw Error('EBUSY: begge.json')}const o=JSON.parse(t),p=B.P.find(p=>p.t===o.t);if(!p)return'borte';if(!['c','x',''].includes(o.k)||o.k&&!p[o.k])throw Error('EINVAL: choice');if(!o.k&&(travel(p.c)||travel(p.x)))return'jobber';const før=B.P;B.P=før.filter(q=>q!==p);/* Ble det ikke lagret, står paret der, så du kan velge igjen. */try{bLagre()}catch(e){B.P=før;throw e}if(o.k){const a=p[o.k==='c'?'x':'c'];if(a)stopp(a)}return'ok'};
   // Økta er åpen et annet sted, så meldingen går videre i en kopi med hele samtalen. Begge programmene har en egen vei for det. Svarer «kopi:» og id-en til den nye.
   const kopier=async(id,tekst,trass)=>{const x=await d.logg(id[0],id.slice(1)),m=x?await samtale(x.f,id[0]):{},k=await tilstand(id,x,m.slags||'',true);if(!['vindu','annet','jobber'].includes(k)||!UUID.test(x.id))return k;
     // Jobber den, må du ha sagt ja til det også, for kopien kan endre de samme filene samtidig. Prøvd med ekte Claude Code 2.1.358 og Codex 0.180.0: økta går videre urørt, og kopien får samtalen fram til nå (samordning/prover/kopi-*).
@@ -368,7 +368,7 @@ module.exports=d=>{
       return await claude(g,['--resume',x.id],x.mappe,tekst,slutt)?'sender':nei('uten');
     }catch(e){nei('feil');throw e}};
   // Teksten holdes bare så lenge den trengs: til svaret har kommet, eller til du har fått den tilbake i feltet.
-  const ferdig=g=>{g.sist=true;setTimeout(gaarSkriv);g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&!g.slutta){g.slutta=true;setTimeout(()=>{try{KROK.ferdig?.(g.id,g.st,g.les===true)}catch{}})}if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
+  const ferdig=g=>{g.sist=true;setTimeout(gaarSkriv);g.styr=null;if(g.st==='ferdig')g.tekst='';if(g.id&&!g.slutta){g.slutta=true;setTimeout(()=>{/* Lukkes MAYA, er den avbrutt, ikke ferdig. Den tas opp igjen etterpå. */if(lukker&&g.st!=='ferdig')return;try{KROK.ferdig?.(g.id,g.st,g.les===true)}catch{}})}if(g.id&&G.get(g.id)===g)koeSlutt(g.id,g);setTimeout(()=>{for(const[k,v]of G)if(v===g&&!g.p)G.delete(k)},6e5).unref?.()};
   const drep=p=>{if(win32)spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','taskkill.exe'),['/pid',String(p.pid),'/t','/f'],{windowsHide:true,stdio:'ignore'}).on('error',()=>p.kill());else p.kill()};
   // Før programmet er startet, holder det å huske det: da sendes ingenting.
   const stopp=id=>{const g=G.get(id);if(!ID.test(id)||!g?.p&&!g?.venter)return'borte';g.stoppet=true;gaarSkriv();if(g.p)g.avbryt?g.avbryt():drep(g.p);return'ok'};
@@ -400,7 +400,8 @@ module.exports=d=>{
     visValg=L=>L.map(q=>({q:synlig(q.question),h:synlig(typeof q.header==='string'?q.header:'').slice(0,60),fl:q.multiSelect===true,o:q.options.map(o=>[synlig(o.label),synlig(typeof o.description==='string'?o.description:'')])}));
   // v er ett svar for hvert spørsmål: {i: numrene på valgene} eller {t: egen tekst}.
   const svarPaaValg=(L,v)=>{if(!Array.isArray(v)||v.length!==L.length)throw Error('EINVAL: answer');return Object.fromEntries(L.map((q,n)=>{const{i,t}=v[n]||{};if(typeof t==='string'){const x=rensk(t).trim();if(!x||x.length>4000)throw Error('EINVAL: answer');return[q.question,x]}if(!Array.isArray(i)||!i.length||q.multiSelect!==true&&i.length>1||new Set(i).size!==i.length||!i.every(k=>Number.isInteger(k)&&q.options[k]))throw Error('EINVAL: answer');return[q.question,i.map(k=>q.options[k].label).join(', ')]}))};
-  const nyttSporsmal=x=>{x.nr=++nr;x.t=Date.now();if(x.L.reduce((a,f)=>a+f[1].length,0)>MAKS)x.lang=true;x.h=crypto.createHash('sha256').update(JSON.stringify([x.nr,x.v,x.L,x.mappe,x.b])).digest('hex').slice(0,24);if(x.lang){x.L=[];delete x.V}Q.set(x.nr,x);return x};
+  // LOP er ny hver gang MAYA starter. Et trykk på et gammelt varsel kan da aldri treffe et nytt spørsmål.
+  const LOP=crypto.randomBytes(12).toString('hex'),nyttSporsmal=x=>{x.nr=++nr;x.t=Date.now();if(x.L.reduce((a,f)=>a+f[1].length,0)>MAKS)x.lang=true;x.h=crypto.createHash('sha256').update(JSON.stringify([LOP,x.nr,x.v,x.L,x.V,x.mappe,x.b])).digest('hex').slice(0,24);if(x.lang){x.L=[];delete x.V}Q.set(x.nr,x);return x};
   const Q=new Map;let nr=0,tj=null,port=0,apner=null;
   const konf=()=>{try{const o=JSON.parse(fs.readFileSync(KONF,'utf8'));if(Number.isInteger(o.port)&&o.port>1023&&o.port<65536&&/^[\w-]{43}$/.test(o.kode))return o}catch{}return null};
   let K=konf()||{port:0,kode:crypto.randomBytes(32).toString('base64url')};
@@ -466,8 +467,8 @@ module.exports=d=>{
     try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet)return nei('stoppet');if(!UUID.test(x?.id||'')||k!=='skriv')return nei(k);g.mappe=x.mappe;
       const s=id[0]==='x'?await codex(g,id,x.id,x.mappe,tekst,slutt):await claude(g,[...LESC,'--resume',x.id],x.mappe,tekst,slutt)?'sender':'uten';return s==='sender'?s:nei(s)}catch{return nei('feil')}};
   const SJEF={krok:KROK,opptatt:()=>holder>0,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
-    // Var den i gang da MAYA lukket seg: 'vent' til den er tatt opp igjen, og 'brutt' når den ikke blir det.
-    avbrutt:id=>BRUTT.has(id)?BRUTT.get(id).b?'brutt':'vent':'',
+    // Var den i gang da MAYA lukket seg: 'vent' til den er tatt opp igjen, og 'brutt' når den ikke blir det. spurt: den venter på et svar fra deg.
+    avbrutt:id=>BRUTT.has(id)?BRUTT.get(id).b?'brutt':'vent':'',spurt:id=>[...Q.values()].some(q=>q.id===id&&!q.lukket?.()),
     send:(id,tekst)=>travel(id)||koe(id).some(koeIgjen)?'opptatt':sendNaa(id,tekst,true),
     // Det siste du (eller sjefen) ba om, og svaret på det. Programmet kan si at det er ferdig litt før loggen er skrevet, og da ville sjefen sett på det forrige svaret. Derfor venter vi til den siste meldingen og hele svaret står der.
     siste:async id=>{let x,S,i,ny;for(let n=0;;n++){x=await d.logg(id[0],id.slice(1));if(!x)return null;const m=await samtale(x.f,id[0],60),g=G.get(id);S=m.S;i=S.findLastIndex(m=>m[0]==='m');ny=!g||i>=0&&!(S[i][2]<g.t-100);if(ny&&m.hel||n>=24)break;await new Promise(r=>setTimeout(r,250))}

@@ -9,7 +9,7 @@ function moSkriv(alt){const t=pauset||!lyPaa()?'':playing()?'1':'2';if(!t)lySist
 // lySett har alt avgjort om dette er en ny avspilling (lyNy), så økta og Music teller likt. Når den begynte, er nå minus hvor langt den er kommet, men aldri før økta eller sangen før.
 function moSett(m,nå=Date.now()){
   const t=lyRen(m.t),a=lyRen(m.a);if(!lyMed(m)||m.dm===1||!t||lyReklame(m)||!playing())return;
-  const x=store.sess.findLast(y=>y.n===cur.n);if(!x||nå-x.e>6e4||nå<x.s)return;const S=store.sanger||=[];const ap=lyAppen(m);let i=S.findIndex(s=>s[0]===t&&s[1]===a&&s[4]===ap);if(i<0){if(S.length>=MOMAKS)return;i=S.push([t,a,0,'',ap])-1}
+  const x=store.sess.findLast(y=>y.s<=nå&&y.n===cur.n);if(!x||nå-x.e>6e4)return;const S=store.sanger||=[];const ap=lyAppen(m);let i=S.findIndex(s=>s[0]===t&&s[1]===a&&s[4]===ap);if(i<0){if(S.length>=MOMAKS)return;i=S.push([t,a,0,'',ap])-1}
   // Lengden og plassen er de lySett har sjekket, for Windows kan gi tallene til sangen før.
   const h=lySist&&store.lytt?.[lySist.i],kj=h?.[0]===t&&h[1]===a,p=kj?lySist.p:Math.max(0,+m.p||0),l=kj?h[2]:Math.round(+m.l)||0,al=lyRen(m.al),s=S[i];if(l>0&&l<36e3&&!s[2]||al&&!s[3]){S[i]=[t,a,s[2]||(l>0&&l<36e3?l:0),s[3]||al,ap];dirty=true}
   const L=x.mu||[],kjent=L.some((v,j)=>j%2===0&&v===i);if(kjent&&!lyNy||L.length>=MOOKT*2)return;

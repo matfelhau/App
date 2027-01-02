@@ -14,7 +14,7 @@ function pjsSist(){if(pjsSistLest||!own||demo||!loaded)return;pjsSistLest=true;c
 let pjsSett='';const pjsGml=new Set,pjsHusk=()=>{const E={};for(const[w,x]of[...PJSE].slice(-12))if(x.st==='ok')E[w]=x.L.slice(0,40);const v={I:Object.fromEntries(IDEANT),E},h=JSON.stringify(v);if(h!==pjsSett){pjsSett=h;sistGjem('prosjektsider',v)}};
 // Hvor mange idéer som venter i hvert prosjekt, hentet samlet når AI åpnes. Da står tallet der før du åpner prosjektet.
 let pjsTallT=0;
-async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||document.hidden||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
+async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||roBorte()||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
   try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(x=>x[1]).join()));let nytt=false;for(const[w,id]of P)if(o[id]>=0&&+o[id]!==IDEANT.get(w)&&!ideSkriver.has(w)){IDEANT.set(w,+o[id]);nytt=true}if(nytt){pjsHusk();if(pjsI())soft()}}catch{}}
 async function pjsHent(){
   if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||roBorte()||playing())return;

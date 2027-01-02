@@ -85,7 +85,7 @@ module.exports=d=>{
     if(['nokkel','laast'].includes(D.feil)||iVente(D.neste,216e5)){for(const x of opptak.liste())if(skal(x)&&filer(x).some(([k])=>!D.opp[x.id+'|'+k]))full++;const n=full;full=0;vent.length=0;vent=Array(n);si();return[]}
     const L=opptak.liste(),finnes=new Set(L.filter(skal).map(x=>x.id)),ut=[];let ledig=D.tak*GB*.99-brukt();
     for(const x of L.filter(skal).sort((a,b)=>rang(a)-rang(b)||b.s-a.s)){let b=0,mangler=false,borte=false;for(const[k,f]of filer(x)){const n=x.id+'|'+k;if(D.opp[n])continue;let s;try{s=await P.stat(f)}catch{borte=true}if(d.spiller?.())return[];if(borte)break;mangler=true;b+=s.size-(D.halv[n]?halvt(D.halv[n]):0)}
-      if(borte||!mangler)continue;if(b>ledig){full++;continue}ledig-=b;ut.push({for:x.id,v:1,vis:{n:x.n,s:x.s},omigjen:.5})}
+      if(borte||!mangler)continue;if(b>ledig){full++;continue}ledig-=b;ut.push({for:x.id,v:1,vis:{n:x.n,s:x.s},foran:true})}
     // Noe som var halvveis, og som er slettet eller har mistet stjernen, skal ikke fortsette.
     const rydd=Object.keys(D.halv).filter(k=>!finnes.has(k.split('|')[0])||k.endsWith('|k')&&!D.kam);
     vent=ut;si();if(!ut.length&&(rydd.length||RETTES.includes(D.feil)||Math.abs(Date.now()-D.lest)>30*DOGN))return[{for:'sky',v:1,vis:{n:'',s:0},omigjen:.5}];return ut}
@@ -130,5 +130,5 @@ module.exports=d=>{
   // Sletter kopien i skyen. Bare når brukeren har valgt det for akkurat disse.
   const slett=async t=>{lesValg();for(const id of t.split(',')){for(const k of[id+'|f',id+'|k']){const H=D.halv[k],x=D.opp[k];if(H){await avbryt(H.id);delete D.halv[k];lagre()}if(x){await kall('b2_delete_file_version',()=>({fileName:x[0],fileId:x[1]})).catch(e=>{if(e.kode!=='file_not_present')throw e});delete D.opp[k];lagre()}}}si();d.runde?.();return true};
   const valg=t=>{lesValg();const o=JSON.parse(t);if(o.tak!==undefined){if(!(o.tak>=1&&o.tak<=1e5))throw Error('EINVAL: space');D.tak=Math.round(o.tak)}if(o.kam!==undefined){D.kam=o.kam===true;if(!D.kam)bryt(k=>k.endsWith('|k'))}if(D.feil==='tak'){D.feil='';D.neste=0}if(o.igjen===true)D.neste=0;lagre();si();d.runde?.();return true};
-  return{LES:{'sky:':()=>{lesValg();return status()}},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',finn,kjor:(...a)=>{lesValg();return kjor(...a)}}};
+  return{LES:{'sky:':()=>{lesValg();return status()}},SKRIV:{'skynokkel:':settNokkel,'skyvalg:':valg,'skyslett:':slett},jobb:{navn:'sky',foran:true,finn,kjor:(...a)=>{lesValg();return kjor(...a)}}};
 };

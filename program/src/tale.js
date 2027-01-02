@@ -82,9 +82,8 @@ module.exports=d=>{
     // Er pakken borte eller ødelagt, kan ikke motoren legges ut på nytt. Da må den hentes igjen, ellers ville hvert forsøk feile for alltid.
     try{await pakkUt(zip,rot)}catch{if(await sum(zip).catch(()=>'')!==deler.find(x=>x.f==='motor.zip')?.sha){await P.rm(merke,{force:true}).catch(()=>{});si();return false}}return true}
   const prov=(...a)=>{try{return spawn(...a)}catch(e){return{feil:e,kill(){}}}};
-  async function skriv(t){
-    const s=S,b=Buffer.from(String(t),'base64');if(!s||s.p)return'{"st":"feil"}';if(b.length>MAKSLYD||b.toString('latin1',0,4)!=='RIFF'){avbryt();return'{"st":"feil"}'}
-    const nord=s.v==='nordlyd',{rot}=M[s.v],sek=b.length/32000,tr=String(Math.max(2,Math.min(16,require('os').cpus().length>>1))),
+  async function kjor(s,b,nord){
+    const{rot}=M[s.v],sek=b.length/32000,tr=String(Math.max(2,Math.min(16,require('os').cpus().length>>1))),
     // Den vanlige ser ellers alltid på 30 sekunder. For en kort melding holder det med litt mer enn halvparten, og da går det nesten dobbelt så fort.
       vindu=Math.min(1500,Math.max(768,Math.ceil((sek+2)*50/64)*64)),
     // Arbeidsmappen er der modellen ligger, så et brukernavn med æ, ø eller å i stien ikke er i veien. Uten -of skrives teksten til skjermen («CON») og ikke hit når lyden kommer rett inn. Ingen fil lages.
@@ -94,9 +93,17 @@ module.exports=d=>{
     const p=s.p=prov(nord?d.nordexe||path.join(rot,'maya-tale.exe'):d.exe||path.join(rot,'whisper-cli.exe'),A,{cwd:rot,windowsHide:true,stdio:['pipe','pipe','pipe']}),vakt=setTimeout(()=>{treg=true;p.kill()},d.treg||Math.max(18e4,sek*6e3));
     // Starter et spill imens, får det maskinen først.
     const lav=setInterval(()=>{if(!d.spiller())return;clearInterval(lav);try{const os=require('os');os.setPriority(p.pid,os.constants.priority.PRIORITY_LOW)}catch{}},500);if(p.feil)feil=p.feil.message;else{p.stdin.on('error',()=>{});p.stdout.on('data',b=>ut.push(b));p.stderr.on('data',b=>feil=(feil+b).slice(-2000))}
-    const k=p.feil?-1:await new Promise(r=>{p.on('error',e=>{feil=e.message;r(-1)});p.on('close',r);p.stdin.end(inn)});clearTimeout(vakt);clearInterval(lav);if(S!==s)return'{"st":"avbrutt"}';
-    // Et program som ble stoppet, har ingen kode (null).
-    if(k!==0){console.error('tale',k,feil);if(!treg)await hel(s.v).then(x=>treg=!x&&'skadet');if(S!==s)return'{"st":"avbrutt"}';S=null;return JSON.stringify({st:treg==='skadet'?'skadet':treg?'treg':'feil'})}S=null;const tekst=likne(rens(Buffer.concat(ut).toString('utf8')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
+    const k=p.feil?-1:await new Promise(r=>{p.on('error',e=>{feil=e.message;r(-1)});p.on('close',r);p.stdin.end(inn)});clearTimeout(vakt);clearInterval(lav);return{k,ut:Buffer.concat(ut).toString('utf8'),feil,treg};
+  }
+  async function skriv(t){
+    const s=S,hele=Buffer.from(String(t),'base64');if(!s||s.p)return'{"st":"feil"}';if(hele.length>MAKSLYD||hele.toString('latin1',0,4)!=='RIFF'){avbryt();return'{"st":"feil"}'}
+    const nord=s.v==='nordlyd',T=[];
+    for(const b of nord?[hele]:bitene(hele)){
+      const{k,ut,feil,treg}=await kjor(s,b,nord);if(S!==s)return'{"st":"avbrutt"}';
+      // Et program som ble stoppet, har ingen kode (null).
+      if(k!==0){console.error('tale',k,feil);const skadet=!treg&&!await hel(s.v);if(S!==s)return'{"st":"avbrutt"}';S=null;return JSON.stringify({st:skadet?'skadet':treg?'treg':'feil'})}T.push(ut);
+    }
+    S=null;const tekst=likne(rens(T.join(' ')),s.L);return JSON.stringify(tekst?{st:'ok',tekst}:{st:'tomt'});
   }
   /* ---------- Kommandoene ---------- */
   // Modellen hører enten norsk eller engelsk, så begge lytter til den samme lyden, og siden velger det som ligner mest på en kommando.
@@ -144,4 +151,14 @@ function likne(t,L){
   for(const[lik,i,n,x]of K.sort((a,b)=>b[0]-a[0]||a[2]-b[2])){if(tatt.slice(i,i+n).some(Boolean))continue;for(let k=i;k<i+n;k++)tatt[k]=true;if(lik===1&&n===x.split(' ').length)continue;const f=/^[^\p{L}\d]*/u.exec(O[i])[0],e=/[^\p{L}\d]*$/u.exec(O[i+n-1])[0];O[i]=f+x+e;for(let k=i+1;k<i+n;k++)O[k]=''}
   return O.filter(Boolean).join(' ');
 }
-Object.assign(module.exports,{rens,likne,DELER,NORDLYD,KOMMANDO,FAG,utgave});
+// Modellen ser på 30 sekunder om gangen. Er lyden lengre, faller ordene der vinduene møtes ut, av og til en hel setning (målt på norsk tale 2.1.2027). Derfor deles den der det er stillest, 18 til 28 sekunder ut, og hver del skrives for seg.
+const DELMAKS=28*32000,DELMIN=18*32000,STEG=640;
+function bitene(b){
+  const R=[];let a=44;while(b.length-a>DELMAKS){
+    const S=[];for(let i=a+DELMIN;i+STEG<=a+DELMAKS;i+=STEG){let n=0;for(let j=i;j<i+STEG;j+=4)n+=Math.abs(b.readInt16LE(j));S.push(n)}
+    // Stillest over en tredels sekund, så et kort hull midt i et ord ikke regnes som en pause.
+    let best=0,lavest=1/0;for(let i=0;i+16<=S.length;i++){let n=0;for(let j=i;j<i+16;j++)n+=S[j];if(n<lavest){lavest=n;best=i}}
+    const k=a+DELMIN+(best+8)*STEG;R.push(b.subarray(a,k));a=k}
+  R.push(b.subarray(a));return R.length===1?[b]:R.map(d=>{const h=Buffer.from(b.subarray(0,44));h.writeUInt32LE(d.length+36,4);h.writeUInt32LE(d.length,40);return Buffer.concat([h,d])});
+}
+Object.assign(module.exports,{bitene,rens,likne,DELER,NORDLYD,KOMMANDO,FAG,utgave});

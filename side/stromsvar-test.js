@@ -12,6 +12,7 @@ const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWR
           page:'spill',sideNavn:'',spillFane:()=>'ko',koVis:'live',playing:()=>false,venterPåFil:()=>false,
           soft:tom,save:tom,draw:tom,say:tom,varselBorte:tom,obj2:x=>x||{},kall:[],renskVarsler:tom,tegnVarsler:tom,alderNaa:(t,n=Date.now())=>t-n>6e4?Infinity:n-t,
           desk:{fs:{readFile:k=>k==='twitchhusket:'?Promise.resolve('{}'):new Promise((ok,nei)=>kall.push({k,ok,nei})),writeFile:async()=>{}}}});
+        window.roNaar=f=>f;
         document.addEventListener('click',e=>{if(e.target.dataset.do==='close')$('dlg').close()});
       });
       await p.addScriptTag({path:__dirname+'/strom.js'});

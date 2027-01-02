@@ -43,14 +43,14 @@ function igInn(n){if(!iGraf.includes(n))iGraf=[...iGraf,n].slice(-IMAKS);tallV='
 /* ---------- Perioden før, valgt i forklaringen ---------- */
 const mandagU=k=>{const d=new Date(+dayAt(k));d.setDate(d.getDate()+3-(d.getDay()+6)%7);const f=new Date(d.getFullYear(),0,4);return[1+Math.round(((d-f)/864e5-3+(f.getDay()+6)%7)/7),d.getFullYear()]};
 function førNavn(){
-  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':'Same days the week before':n===1?'Day before':`${n} days before`;
+  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':`Same ${n===1?'day':'days'} last week`:n===1?'Day before':`${n} days before`;
   const a=e+n-1+sk;if(n===7&&dayAt(a).getDay()===1){const[u,å]=mandagU(a);return`Week ${u} in ${å}`}return pspenn(key(dayAt(a)),key(dayAt(e+sk)));
 }
 function førValg(){
   const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{valgt:motV!=='a'}]);
   if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{valgt:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{valgt:false}]);return V;
 }
-const førKnapp=sum=>{const t=`<i></i>${førNavn()} <b>${dur(sum)}</b>`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
+const førKnapp=()=>{const t=`<i></i>${førNavn()}`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
 /* ---------- Streken for en vanlig dag ---------- */
 let gvDrar=null;
 const gvSett=m=>{m=Math.max(15,Math.min(1440,Math.round(m/15)*15));if(m!==grafValg().lin){grafLagre({lin:m},true);draw()}};
@@ -112,7 +112,7 @@ function mestSort(L,I){
 // Tiden spillet bare var åpent, står lysere bakerst.
 const strekUker=()=>len()>=30||!!peri?.m||/^(mnd|aar)$/.test(peri?.v||''),mestBare=x=>x>=AAPENTMIN?x:0;
 function mestStrek(n,m,mest,I,bare=0){
-  const e=pB(),N=len();if(strekUker()){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0);for(let k=a;k>=e;k--){const d=(dayAt(k).getDay()+6)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
+  const e=pB(),N=len();if(strekUker()){const a=Math.min(e+N-1,Math.max(0,age())),S=Array(7).fill(0),C=Array(7).fill(0),d0=dayAt(0).getDay()+6;for(let k=a;k>=e;k--){const d=((d0-k)%7+7)%7;S[d]+=mins(k,'a:'+n);C[d]++}const M=S.map((s,i)=>s/Math.max(1,C[i])),T=Math.max(1,...M);
     return`<u class="tsu" role="img" aria-label="Most on ${fmt(new Date(2024,0,1+M.indexOf(Math.max(...M))),{weekday:'long'})}s">${M.map((v,i)=>`<i style="--u:${Math.round(12+v/T*88)}%"${v/T>.8?' class="m"':''} data-tip="${fmt(new Date(2024,0,1+i),{weekday:'long'})}s\n${v>=1?dur(v):'Nothing'}\ton average"><s aria-hidden="true">${WD[i][0]}</s></i>`).join('')}</u>`}
   const S=I.filter(x=>x.n===n).sort((a,b)=>a.s-b.s),R=[];let rest=m;for(const x of S){const v=Math.min(rest,x.m);if(v<=0)break;rest-=v;const s=R.at(-1);if(s&&(s.v/mest<.017||v/mest<.017)){s.v+=v;s.L.push(x)}else R.push({v,L:[x]})}
   return`<u class="bar tsd">${R.map(r=>`<i style="width:${(r.v/mest*100).toFixed(2)}%" data-tip="${esc(r.L.length>1?`${fl(r.L.length,'session')}\n${fmt(r.L[0].s,{weekday:'long',...SH})}\t${dur(r.v)}`:`${fmt(r.L[0].s,{weekday:'long',...SH})}\n${klok(r.L[0].s)}–${klokE(r.L[0])}\t${dur(r.L[0].m)}`)}"></i>`).join('')}${rest>=1?`<i style="width:${(rest/mest*100).toFixed(2)}%"></i>`:''}${bare?`<i class="tsbg" style="width:${(bare/mest*100).toFixed(2)}%" data-tip="Open in the background\t${dur(bare)}"></i>`:''}</u>`;

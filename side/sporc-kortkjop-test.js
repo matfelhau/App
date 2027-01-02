@@ -20,7 +20,7 @@ try{
   const p=await apne('spending',data,sone,'2027-01-01T00:31:00Z');
   const a=await p.innerText('#view');await p.gaa('gacha');const g=await p.innerText('#view');
   const ny=sone==='Europe/Oslo',kr=ny?'79 kr':'59 kr',tid=ny?'17 min':'1 h 15 min',til=ny?'28 Feb':'29 Jan';
-  ok('samme månedsbeløp og spilletid '+sone,a.includes(kr)&&a.includes(tid)&&g.endsWith(kr)&&g.includes(tid+' played'));
+  ok('samme månedsbeløp og spilletid '+sone,a.includes(kr)&&a.includes(tid)&&g.endsWith(tid+' played')&&g.includes(kr));
   ok('bare kjøp til og med lokal dato forlenger kortet '+sone,a.includes('runs out\n'+til)&&g.includes('Runs out '+til),g);
   await p.fill('#q','Genshin');await p.clock.runFor(300);
   ok('beløpet står ikke i søket',!(await p.textContent('#sf')).includes(kr));

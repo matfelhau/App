@@ -12,6 +12,9 @@ const mk0=mk;{const a=chromium.launch;}
 `;
 const SVAR=String.raw`await p.addInitScript(([L,S])=>{window.__P=L;window.__S=S;window.__K=[];const u=claude.use;claude.use=async n=>{const d=await u(n);if(d&&!d.__o){d.__o=1;const r=d.fs.readFile;d.fs.readFile=async f=>{if(/^steam(pris|sok|onske):/.test(f))window.__K.push(f);if(f.startsWith('steampris:')){if(!window.__P)throw Error('NETT: nett');const I=f.slice(10).split(',');return JSON.stringify(window.__P.filter(x=>I.includes(x.s)))}if(f.startsWith('steamsok:')){if(!window.__S)throw Error('NETT: nett');return JSON.stringify(await window.__S)}return r(f)}}return d}},[f.__pris||[],f.__sok]);require('./testhjelp.js').rolig(p);`;
 const NY2=String.raw`
+// Går prisen opp igjen samme dag, er det den laveste som står på dagen
+K.push(async()=>{const p=await ny({onsker:{t:0,l:[rad(A,{},h([30,59900]))]}},{pris:[A]});await p.clock.runFor(61e3);await p.vent();await p.sett([V(A.s,A.n,19900,59900)]);await p.time();const a=(await p.onsk()).l[0].h;await p.sett([V(A.s,A.n,59900)]);await p.time();const x=(await p.onsk()).l[0];
+  ok('samme dag: den laveste prisen blir stående i grafen, og raden viser prisen nå',a.at(-1)[1]===19900&&JSON.stringify(x.h)===JSON.stringify(a)&&x.p===59900,[a,x]);await p.context().close()});
 // Prisen, grafen og rekkefølgen
 K.push(async()=>{const U=(s,n,d)=>({...rad(E),s,n,d,k:1}),p=await ny({onsker:{t:0,l:[U('901','Alfa uten dato',''),U('902','Beta sent','2027-12-10'),rad(C),U('903','Ceta i år','2027'),U('904','Delta snart','2027-02')]}});await p.vent();
   for(const k of['rab','pris']){await p.kl('[data-do=olnsort][data-id='+k+']');const R=(await p.rader()).map(r=>r.split(' ')[0]).join();ok('ikke ute: etter dato, uten dato sist, '+k,k==='rab'?R==="Baldur's,Delta,Beta,Ceta,Alfa":R.endsWith('Delta,Beta,Ceta,Alfa'),R)}await p.close()});
