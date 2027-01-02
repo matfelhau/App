@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:29:36Z",
+ "updated": "2027-01-02T01:30:43Z",
  "teams": [
   {
    "id": "development",
@@ -266,9 +266,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Breaking a copy of the code on purpose to see if the tests notice",
-   "updated": "2027-01-02T00:41:29Z",
+   "doing": "Testing odd dates and clock changes on a copy",
+   "updated": "2027-01-02T01:30:42Z",
    "log": [
+    [
+     "working",
+     "Breaking a copy of the code on purpose to see if the tests notice",
+     "2027-01-02T00:41:29Z"
+    ],
     [
      "working",
      "Reading Chrome's change lists for the next engine update",
@@ -313,11 +318,6 @@
      "working",
      "Checking how approvals work in the coding assistants",
      "2027-01-01T21:59:09Z"
-    ],
-    [
-     "waiting",
-     "Ready to measure the next version as soon as it is put together",
-     "2027-01-01T21:58:54Z"
     ]
    ]
   },
