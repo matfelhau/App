@@ -59,7 +59,10 @@ const sidetid=async(p,ms)=>{await p.evaluate(ms=>new Promise(r=>setTimeout(r,ms)
 const itur=async(L,n=3)=>{const K=[...L];await Promise.all(Array.from({length:n},async()=>{for(let f;f=K.shift();)await f()}))};
 // En lang prøve sier fra for hvert steg den er ferdig med, høyst én gang i minuttet. alle.js stopper en prøve som er stille i seks minutter.
 let sistFramme=Date.now();const framme=t=>{if(Date.now()-sistFramme>6e4){sistFramme=Date.now();console.log('     underveis: '+t)}};
-module.exports={kortKjede,raskKlokke,framme,itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
+// Spending: 0 er måneden som går (fra søylen), 1 er perioden med summen over grafen, 2 er det som kommer de neste 30 dagene. Og Delete i vinduet til et kjøp.
+const pengetall=async(p,i)=>(await p.evaluate(i=>{const q=s=>document.querySelector('#view '+s);return i===0?(q('.pzso.na')?.dataset.tip||'').replace(/[\t\n]/g,''):i===1?(q('.pzg')?.ariaLabel.replace(/^Money per month in (the last )?/,'')||document.querySelector('[data-do=pzaar][aria-pressed=true]')?.textContent||'')+q('.pzsm').lastChild.textContent:q('.pzro>section:nth-child(2) .t').innerText},i)).replace(/\u00a0/g,' ');
+const pengeslett=async(p,id,vent=async()=>p.clock.runFor(200))=>{await p.click('[data-do=pzendre]'+(id?`[data-id="${id}"]`:''));await vent();await p.click('#pzs');await vent(600)};
+module.exports={pengetall,pengeslett,kortKjede,raskKlokke,framme,itur,sidetid,bolker,ro,rolig,utenGlid,til,dra,gaa,raskt,mynter};
 
 // Flere prøver låner første del av windows-test.js. Les likt på Windows og Linux.
 const les=f=>require('node:fs').readFileSync(__dirname+'/'+f,'utf8').replace(/\r/g,'');
