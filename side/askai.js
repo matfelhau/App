@@ -22,11 +22,14 @@ function askAiLes(tekst){
   return{hvem,w,t};
 }
 // Prosjektene MAYA kjenner, det sist brukte først.
-function askAiPro(){const M=new Map;for(const d of[...Object.values(store.aifor?.d||{}),...Object.values(store.days)])for(const a of Object.values(d.ak||{}))if(a[1]!=null){const w=aiS(a[1]);M.set(w,Math.max(M.get(w)||0,a[3]))}for(const x of AKG?.L||[])if(x.w)M.set(aiS(x.w),x.sist);return rank(M).map(([w])=>w)}
+function askAiPro(){const M=new Map;for(const d of[...Object.values(store.aifor?.d||{}),...Object.values(store.days)])for(const a of Object.values(d.ak||{}))if(a[1]!=null){const w=aiS(a[1]);M.set(w,Math.max(M.get(w)||0,a[3]))}for(const x of AKG?.L||[])if(x.w)M.set(aiS(x.w),x.sist);return rank(M).map(([w])=>w).filter(w=>!aiBorte(w))}
 /* ---------- Lesingen ---------- */
 // Minst to uker leses, så i går og denne uka er klare med en gang. Det som er lest sist, vises med en gang, og hentes på nytt i bakgrunnen når det er mer enn et halvt minutt gammelt.
-let AKG=null,askAiHenter=false;const AKGDAGER=31;
-const askAiFra=t=>{const før=avForrige(t),grense=key(dayAt(AKGDAGER));return[[før?.a||t.a,t.a,key(dayAt(13))].sort()[0],grense].sort().at(-1)};
+let AKG=null,askAiHenter=false;const AKGDAGER=62;
+// Hele forrige måned skal alltid være med. Tiden før den du spør om, er bare til rådet under svaret, så den koster aldri mer enn en måned med lesing.
+const askAiFra=t=>[t.a,[[avForrige(t)?.a||t.a,key(dayAt(13))].sort()[0],key(dayAt(31))].sort().at(-1)].sort()[0];
+// Går spørsmålet lenger tilbake enn det som leses, men fram til i dag, gjelder både oppgavene og timene den siste måneden, og det står i svaret.
+const askAiTil=q=>q.t.a<key(dayAt(AKGDAGER))&&q.t.b>=key(Date.now())?{...q,t:{...q.t,a:key(dayAt(30)),kort:true}}:q,askAiNaar=t=>t.kort?'in the last month':askNaar(t);
 function askAiHent(fra,til){
   if(!own||demo||askAiHenter||playing()||AKG&&AKG.fra<=fra&&AKG.til>=til&&!AKG.mer&&Date.now()-AKG.t<3e4)return;askAiHenter=true;const st=store;fra=AKG?.fra<fra&&AKG.til===til?AKG.fra:fra;
   desk.fs.readFile(`aidag:${fra}|${til}`).then(r=>{const o=JSON.parse(r);if(o.st!=='ok'||st!==store)return;const før=JSON.stringify(AKG?.L);AKG={fra,til,t:Date.now(),mer:!!o.mer,L:askAiRen(o.L)};if(o.mer||JSON.stringify(AKG.L)!==før)setTimeout(askAiVis,o.mer?300:0)}).catch(()=>{if(!AKG)AKG={fra,til,t:Date.now(),mer:false,feil:true,L:[]};askAiVis()}).finally(()=>{askAiHenter=false});
@@ -38,18 +41,18 @@ const askAiRen=L=>(Array.isArray(L)?L:[]).filter(x=>/^[cx][0-9a-f]{12}$/.test(x?
 const askAiNavn=h=>h==='c'?'Claude':h==='x'?'Codex':'Your AIs';
 // Én rad per samtale, med det siste den ble ferdig med i tiden. Nevner den et skjult spill, står bare at det er en samtale.
 function askAiRader({hvem,w,t}){
-  const R=[];for(const x of AKG?.L||[]){if(hvem&&x.id[0]!==hvem||w!==null&&aiS(x.w)!==w)continue;const d=Object.keys(x.D).filter(d=>d>=t.a&&d<=t.b).sort().at(-1);if(!d)continue;const[kl,sv]=x.D[d],tit=aiTitR({...x,s:x.s||kl,e:kl}),skjul=nevnerSkjult(tit);R.push({id:x.id,w:aiS(x.w),t:kl,tit:skjul?`Chat from ${klok(kl)}`:tit,sv:skjul||nevnerSkjult(sv)?'':String(sv||'')})}
+  const R=[];for(const x of AKG?.L||[]){if(hvem&&x.id[0]!==hvem||w!==null&&aiS(x.w)!==w||x.w&&aiBorte(aiS(x.w)))continue;const d=Object.keys(x.D).filter(d=>d>=t.a&&d<=t.b).sort().at(-1);if(!d)continue;const[kl,sv]=x.D[d],tit=aiTitR({...x,s:x.s||kl,e:kl}),skjul=nevnerSkjult(tit);R.push({id:x.id,w:aiS(x.w),t:kl,tit:skjul?`Chat from ${klok(kl)}`:tit,sv:skjul||nevnerSkjult(sv)?'':String(sv||'')})}
   return R.sort((a,b)=>b.t-a.t);
 }
 // Tiden de jobbet, det samme tallet som på AI, Time. Jobber to samtidig, telles det én gang.
 function askAiTid({hvem,w,t}){
-  let m=0;const W=new Set;for(let k=Math.min(Math.max(0,aiAlder()),dagerSiden(t.a));k>=Math.max(0,dagerSiden(t.b));k--){const d=aiDag(k),L=[];for(const id in d?.akt||{}){const p=d.ak?.[id];if(hvem&&id[0]!==hvem||w!==null&&aiS(p?.[1])!==w||!d.akt[id].length)continue;L.push(...d.akt[id]);if(p?.[1])W.add(aiS(p[1]))}if(L.length)m+=aiMin(loggSlaaI(L,1))}
+  let m=0;const W=new Set;for(let k=Math.min(Math.max(0,aiAlder()),dagerSiden(t.a));k>=Math.max(0,dagerSiden(t.b));k--){const d=aiDag(k),L=[];for(const id in d?.akt||{}){const p=d.ak?.[id];if(hvem&&id[0]!==hvem||w!==null&&aiS(p?.[1])!==w||!d.akt[id].length||p?.[1]&&aiBorte(aiS(p[1])))continue;L.push(...d.akt[id]);if(p?.[1])W.add(aiS(p[1]))}if(L.length)m+=aiMin(loggSlaaI(L,1))}
   return{m,W};
 }
 const askAiKl=(x,t)=>t.a===t.b?klok(x.t):`${key(x.t)===key(Date.now())?'Today':fmt(x.t,{weekday:'short',day:'numeric',month:'short'})}, ${klok(x.t)}`,AKGRADER=6;
 function askAi1(tekst){
-  const q=askAiLes(tekst);if(!q)return null;const{hvem,w,t}=q,n=askAiNavn(hvem),naar=askNaar(t),knapp=['See them in AI',gaaTil('ai')],idag=key(Date.now()),grense=key(dayAt(AKGDAGER)),paa=w===null?'':` on ${vis(aprNavn(w))}`;
-  if(t.slag==='alt'||t.b<grense)return{stor:'Not that far back',p:'MAYA reads this from the chats on your PC, for the last month.',vet:true,knapp:['Open AI',gaaTil('ai')]};
+  const q0=askAiLes(tekst);if(!q0)return null;const q=askAiTil(q0),{hvem,w,t}=q,n=askAiNavn(hvem),naar=askAiNaar(t),knapp=['See them in AI',gaaTil('ai')],idag=key(Date.now()),grense=key(dayAt(AKGDAGER)),paa=w===null?'':` on ${vis(aprNavn(w))}`;
+  if(t.slag==='alt'||t.a<grense)return{stor:'Not that far back',p:'MAYA reads this from the chats on your PC, for the last two months.',vet:true,knapp:['Open AI',gaaTil('ai')]};
   if(t.a>idag)return null;askAiHent(askAiFra(t),idag);
   if(!AKG||AKG.fra>askAiFra(t)||AKG.mer&&!askAiRader(q).length)return playing()?{stor:'After you play',p:'MAYA reads the chats when the game is closed.',vet:true}:!own||demo?{stor:'Nothing to read here',p:'MAYA reads the chats from Claude Code and Codex on your PC.',vet:true}:{stor:'Reading the chats…',vet:true,leser:true};
   const R=askAiRader(q),T=askAiTid(q);if(!R.length)return AKG.feil?{stor:'Couldn’t read the chats',p:'Try again in a moment.',vet:true,knapp:['Open AI',gaaTil('ai')]}:{stor:'Nothing finished',p:`${n} didn’t finish anything${paa} ${naar}.`,vet:true,knapp:['Open AI',gaaTil('ai')]};
@@ -61,6 +64,6 @@ function askAi1(tekst){
 ASKDO.askaichat=id=>{sokStort(false);setTimeout(()=>DO.acapne(id))};
 // Det samme for den andre AI-en, og for dagen eller uka før. Tallet på raden er det samme som svaret.
 function askAiMer(tekst){
-  const q=askAiLes(tekst);if(!q)return null;if(!AKG)return[];const{hvem,w,t}=q,f=avForrige(t),U=[],pro=w===null?'':` on ${aprNavn(w)}`,inn=(h,t)=>{const n=askAiRader({hvem:h,w,t}).length,sp=`What did ${h==='c'?'Claude':h==='x'?'Codex':'the AIs'} do${pro} ${askNaar(t)}?`;if(n&&AKG.fra<=t.a&&t.b>=AKG.fra&&askRen(sp)!==askRen(tekst)&&askAiLes(sp))U.push([sokSy('message-circle'),sp,fl(n,'task')+' done',()=>sqbSok(sp),{bli:true,spm:sp}])};
+  const q=askAiLes(tekst);if(!q)return null;if(!AKG||askAiTil(q)!==q)return[];const{hvem,w,t}=q,f=avForrige(t),U=[],pro=w===null?'':` on ${aprNavn(w)}`,inn=(h,t)=>{const n=askAiRader({hvem:h,w,t}).length,sp=`What did ${h==='c'?'Claude':h==='x'?'Codex':'the AIs'} do${pro} ${askNaar(t)}?`;if(n&&AKG.fra<=t.a&&t.b>=AKG.fra&&askRen(sp)!==askRen(tekst)&&askAiLes(sp))U.push([sokSy('message-circle'),sp,fl(n,'task')+' done',()=>sqbSok(sp),{bli:true,spm:sp}])};
   for(const h of hvem==='c'?['x']:hvem==='x'?['c']:['c','x'])inn(h,t);if(f&&t.slag!=='alt')inn(hvem,f);return U.length?[['Ask more about this',U.slice(0,3)]]:[];
 }

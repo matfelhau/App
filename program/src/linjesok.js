@@ -58,7 +58,7 @@ module.exports=({fs,path,DIR,spill,hent,forenkle,nå=Date.now,pust=6e3})=>{
   // {"t","a","q"}: linjen i én sang. Svaret er {s: sekundet eller null, d: linjen}, eller {} når ordene ikke står sammen. Teksten ligger bare i minnet, for det samme søket mens du skriver, og bare for de tre siste.
   const TEKST=new Map,husk=(id,p)=>{TEKST.delete(id);TEKST.set(id,p);while(TEKST.size>3)TEKST.delete(TEKST.keys().next().value);p.catch(()=>{if(TEKST.get(id)===p)TEKST.delete(id)});return p};let glemUr=null;
   async function en(d){
-    const o=JSON.parse(d),r=typeof o?.t==='string'&&typeof o.a==='string'&&typeof o.q==='string'&&les().get(o.t+'\n'+o.a);if(!r||!r[0])return'{}';if(vent>nå())throw Error('NETT: svar');
+    const o=JSON.parse(d),r=typeof o?.t==='string'&&typeof o.a==='string'&&typeof o.q==='string'&&les().get(o.t+'\n'+o.a);if(!r||!r[0])return'{}';if(!TEKST.has(r[0])&&spill())throw Error('BUSY: game');if(vent>nå())throw Error('NETT: svar');
     clearTimeout(glemUr);glemUr=setTimeout(()=>TEKST.clear(),12e4);glemUr.unref?.();let x;try{x=await husk(r[0],TEKST.get(r[0])||hent('/api/get/'+r[0]))}catch(e){if(e?.vent)vent=nå()+Math.min(864e5,e.vent*1e3);throw e}return JSON.stringify(linje(x,o.q)||{});
   }
   return{LES:{'linjesok:':finn,'linjefinn:':en},SKRIV:{'linjesanger:':sanger},glem,slutt:()=>{clearTimeout(ur);clearTimeout(glemUr);return skriv()},_:{sett,linje,ordene}};

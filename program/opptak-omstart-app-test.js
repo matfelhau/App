@@ -2,7 +2,7 @@
 // Bruk: xvfb-run -a node opptak-omstart-app-test.js <program-mappen> <oppdater|avslag|drept> <mappen med nøkkelen utgaven er signert med>. Krever at pakk.js er kjørt der. Alt er oppdiktet.
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto'),{spawn,execFileSync}=require('child_process');
 const NY=path.resolve(process.argv[2]),DEL=process.argv[3],NOKKEL=path.resolve(process.argv[4]),win32=process.platform==='win32',PORT=9300+process.pid%400;let feil=0;const T0=Date.now();
-const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+Math.round((Date.now()-T0)/1e3)+' s '+n,c?'':typeof x==='string'?x:JSON.stringify(x))},vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=3e4)=>{for(const t=Date.now();Date.now()-t<ms;){try{const v=await f();if(v)return v}catch{}await vent(200)}return false};
+const ok=(n,c,x='')=>{if(!c)feil++;console.log((c?'ok   ':'FEIL ')+Math.round((Date.now()-T0)/1e3)+' s '+n,c?'':typeof x==='string'?x:JSON.stringify(x))},vent=ms=>new Promise(r=>setTimeout(r,ms)),til=async(f,ms=3e4)=>{for(const t=Date.now();Date.now()-t<ms;){try{const v=await Promise.race([f(),vent(1e5)]);if(v)return v}catch{}await vent(200)}return false};
 const liksom=new Function('return '+/^const LIKSOM=(`[\s\S]*?`);?\n/m.exec(fs.readFileSync(__dirname+'/opptak-test.js','utf8'))[1])();
 const alle=d=>{try{return fs.readdirSync(d,{recursive:true}).map(f=>path.join(d,f)).filter(f=>fs.statSync(f).isFile())}catch{return[]}};
 const H=fs.mkdtempSync(path.join(os.tmpdir(),'omstart-')),D=H+'/AppData/Local/AltMulig',K=H+'/Videos/MAYA Clips',N=win32?'liksomspill':'Valheim';for(const d of['app','program'])fs.mkdirSync(D+'/'+d,{recursive:true});
@@ -24,6 +24,8 @@ const avslag=async()=>{const L=mine();if(win32){const ut=execFileSync('powershel
 // Mellom to hele lagringer ligger de siste minuttene i den lille filen, og de gjelder da i stedet for dem i den store.
 const tid=()=>{const J=f=>{try{return JSON.parse(fs.readFileSync(D+'/app/'+f,'utf8'))}catch{return null}},s=d=>Object.values(d?.days||{}).reduce((a,x)=>a+(x.a?.[N]||0),0);return Math.max(s(J('data.json')),s(J('data-kopi-naa.json')?.[1]))};
 let spillet;const spillPaa=()=>{if(win32)spillet=spawn(__dirname+'/liksomspill.exe',[],{stdio:'ignore'});else skrivForan('valheim')},spillAv=()=>{if(win32)spillet?.kill();else{skrivForan('notepad');/* Hjelperen på Linux er et liksom-program, og slutter sammen med spillet. */for(const n of fs.readdirSync('/proc'))if(/^\d+$/.test(n))try{if(fs.readFileSync(`/proc/${n}/cmdline`,'utf8').endsWith(H+'/liksom.js\0'))process.kill(+n)}catch{}}};
+// Et kall som aldri svarer, skal gi en rød prøve med en grunn, ikke 45 stille minutter.
+setTimeout(async()=>{ok('ferdig innen 20 minutter',false);spillAv();await drep();process.exit(1)},12e5).unref();
 (async()=>{
   start();ok('MAYA er i gang',await kobl());ok('opptak er klart',await til(async()=>{const s=await st();return !s.henter},24e4),await st().catch(String));
   spillPaa();if(!await til(async()=>(await st()).tar?.okt>0,24e4)){ok('opptaket kom i gang',false,[await st(),await logg()]);return}

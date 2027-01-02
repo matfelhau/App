@@ -57,12 +57,12 @@ function spPauser(){
   return{id:'breaks',navn:'Breaks',rader:[spRekord('strekk','Longest without a break','tid',L,{sok:'stretch pause'}),spTall('pauser','Breaks taken','tall',A,{sok:'pause',tips:'Away for ten minutes or more'}),spAv('pause','Average break','tid',P,spSnitt,{siden:A[0]?.[0],sok:'pause'})]};
 }
 function spProgrammer(B){
-  const sett=new Map,NY=[],BR=[],O=[],P=new Map,skj=nSkjult(),man=spStart(),uke=new Set,pU=new Map,mndO=new Map,vises=new Map,ok=n=>{let v=vises.get(n);if(v===undefined)vises.set(n,v=catOf(n)!==HIDE);return v};let først='';
-  for(const{k,d}of B){let ny=0,har=false;for(const n in d.a)if(d.a[n]>=1&&ok(n)){har=true;if(!sett.has(n)){sett.set(n,k);if(først&&k>først)ny++}if(k>=man)uke.add(n)}if(har){først||=k;BR.push([k,0]);NY.push([k,ny])}
+  const sett=new Map,NY=[],BR=[],O=[],P=new Map,skj=nSkjult(),man=spStart(),uke=new Set,pU=new Map,mndO=new Map,MT=new Map,spill=new Map,erSpill=n=>{let v=spill.get(n);if(v===undefined)spill.set(n,v=catOf(n)==='Spill');return v},vises=new Map,ok=n=>{let v=vises.get(n);if(v===undefined)vises.set(n,v=catOf(n)!==HIDE);return v};let først='';
+  for(const{k,d}of B){let ny=0,har=false;for(const n in d.a)if(d.a[n]>0&&ok(n)&&!skj(n)&&!erSpill(n))MT.set(n,(MT.get(n)||0)+d.a[n]);for(const n in d.a)if(d.a[n]>=1&&ok(n)){har=true;if(!sett.has(n)){sett.set(n,k);if(først&&k>først)ny++}if(k>=man)uke.add(n)}if(har){først||=k;BR.push([k,0]);NY.push([k,ny])}
     if(!d.o)continue;let s=0;const M=mndO.get(spMnd(k))||mndO.set(spMnd(k),new Map).get(spMnd(k));for(const n in d.o)if(ok(n)){const v=add(Object.values(d.o[n]));s+=v;if(skj(n))continue;P.set(n,(P.get(n)||0)+v);M.set(n,(M.get(n)||0)+v);if(k>=man)pU.set(n,(pU.get(n)||0)+v)}O.push([k,s])}
   const flest=rank(P)[0],flestU=rank(pU)[0],ulike=()=>spMaaneder(BR,L=>{const S=new Set;for(const[k]of L){const a=store.days[k].a;for(const n in a)if(a[n]>=1&&ok(n))S.add(n)}return S.size});
   return{id:'programs',navn:'Programs',rader:[spRad('ulike','Programs used','tall',sett.size||null,BR,{uke:uke.size,mnd:ulike,sok:'apps different'}),spTall('nye','New programs','tall',NY.slice(1),{siden:BR[0]?.[0],sok:'apps first'}),spTall('aapnet','Programs opened','tall',O,{sok:'times opened apps'}),
-    ...kryLengst(B),...spInstallert(),spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})]};
+    ...kryLengst(B),...spInstallert(),spRad('oftest','Most opened program','tall',flest?.[1]>0?vis(flest[0]):null,O,{uke:flestU?.[1]>0?vis(flestU[0]):undefined,mnd:()=>spMaaneder(O,L=>{const q=rank(mndO.get(spMnd(L[0][0])))[0];return q?[q[1],{n:q[0]}]:null}),sok:'times opened apps'})],soyler:rank(MT).filter(x=>x[1]>=1).map(([n,v])=>({n,v,f:'tid',gaa:progAdr(n).slice(1)}))};
 }
 /* ---------- Windows, nettet, mikrofonen og kameraet ---------- */
 // Dagene Windows fortalte om seg selv (days[dato].px). En slik dag uten omstart eller nedlasting er målt til 0. Programbyttene (px.b) sees hvert femte sekund, blir for få og er ikke med.
@@ -143,6 +143,13 @@ function spKlipp(){
   const uten=!OQL;oqLes()?.then(()=>uten&&OQL&&spNytt());const A=(OQL||[]).filter(oqSkjult()).filter(x=>x.s<=Date.now()).sort((a,b)=>a.s-b.s),D=(f,v)=>A.filter(f).map(x=>[key(x.s),v(x)]),ett=()=>1,alle=()=>true;
   return{id:'clips',navn:'Clips',rader:[spTall('klipp','Clips','tall',D(x=>x.type==='klipp',ett),{teller:true}),spTall('okter','Whole sessions','tall',D(x=>x.type==='okt',ett),{teller:true,sok:'recordings'}),spTall('opptatt','Recorded','tid',D(alle,x=>(+x.l||0)/60),{teller:true,sok:'hours clips'}),spTall('klippgb','Space used','gb',D(alle,x=>(+x.b||0)/1e9),{teller:true,sok:'size clips disk'})]};
 }
+// Hva MAYA har lest i hvert spill. Bare det som er ferdig lest, og bare det det finnes noe av.
+function spLest(){
+  if(own&&loaded&&Date.now()-svSist>6e4){svSist=Date.now();setTimeout(svLes)}const M=new Map,kl=(n,t)=>{const x=M.get(n)||M.set(n,{n,kl:0,T:[]}).get(n);x.kl=Math.max(x.kl,t||0);return x},navn=n=>stsSpill().find(x=>x.n===n||gsSamme(x.n,n))?.n||n,ulike=(spill,type,f=e=>gkLik(e.k))=>new Set(gkL.filter(e=>e.spill===spill&&e.type===type).map(f)).size;
+  const D=svData('Honkai: Star Rail');if(D){const x=kl('Honkai: Star Rail',Math.max(0,...D.K.map(k=>k.s),...gkL.filter(e=>e.spill==='Honkai: Star Rail').map(e=>e.kl),...svR.map(r=>r.kl)));x.T=[[D.P.length,'character'],[D.K.length,'fight'],[D.A.length,'attack'],[ulike('Honkai: Star Rail','relikk',e=>e.k),'relic']]}
+  for(const s of new Set(gkL.map(e=>e.spill)))if(s!=='Honkai: Star Rail'){const G=gkData(s);if(!G)continue;kl(s,Math.max(...gkL.filter(e=>e.spill===s).map(e=>e.kl))).T=[[G.P.length,'character'],[G.K?.length||0,'fight'],[G.drakter?.length||0,'costume'],[ulike(s,'vaapen'),'weapon'],[ulike(s,'talenter'),'set of talents','sets of talents']]}
+  const L=[...M.values()].map(x=>({...x,T:x.T.filter(t=>t[0]).slice(0,4)})).filter(x=>x.T.length&&!skjultSpill(x.n)).sort((a,b)=>b.kl-a.kl);if(!L.length)return null;
+  return{id:'lest',navn:'Read from your recordings',rader:[],mer:'<span class="m">Last read</span>',eget:()=>`<div class="spls">${L.map(x=>{const n=navn(x.n);return`<a href="${alsAdr('games',n)}">${ico(n)}<b class="el">${esc(vis(n))}</b><span>${x.T.map(([v,a,b])=>`<span><b>${nf(v)}</b><small>${v===1?a:b||a+'s'}</small></span>`).join('')}</span><span class="m">${fmt(new Date(x.kl),SH)}</span></a>`}).join('')}</div>`}}
 // Hvordan MAYA selv brukes. Det du søkte etter, lagres aldri.
 function spBruk(){
   const i=spIDag(),D=Object.keys(store.days).filter(k=>k<=i&&store.days[k].my).sort().map(k=>[k,store.days[k].my]),av=k=>D.some(x=>x[1][k]>0)?D.map(x=>[x[0],x[1][k]||0]):[];
@@ -152,13 +159,13 @@ function spBruk(){
 }
 /* ---------- Til rammen ---------- */
 // Feiler én gruppe på grunn av et rart tall i filen, vises de andre.
-const spHver=(...F)=>F.map(f=>{try{const g=f();g.rader=g.rader.filter(r=>r.v!==null&&!(typeof r.v==='number'&&!Number.isFinite(r.v)));return g}catch(e){console.warn(e);return null}}).filter(g=>g?.rader.length);
+const spHver=(...F)=>F.map(f=>{try{const g=f();g.rader=g.rader.filter(r=>r.v!==null&&!(typeof r.v==='number'&&!Number.isFinite(r.v)));return g}catch(e){console.warn(e);return null}}).filter(g=>g?.rader.length||g?.eget);
 STATOMR.pc={
   regn(){const B=spDager();return B.some(x=>x.m>=1)?spHver(()=>spTid(B),()=>spVaner(B),()=>kryStart(B),spPauser,()=>spProgrammer(B),()=>spTrykk(B),()=>spWindows(B),()=>spNett(B),()=>spMus(B),()=>spLytter(B,'mic','microphone','Microphone'),()=>spLytter(B,'cam','camera','Camera'),spLager,spBilder):[]},
   forside(){const B=spDager().filter(x=>x.m>=1),m=add(B.map(x=>x.m)),T=Array(24).fill(0);for(const{k}of B)hver(-until(k)).forEach((v,i)=>T[i]+=v);const t=Math.max(...T);return m<60||t<1?null:{v:m,f:'tid',under:`Busiest at ${p2(T.indexOf(t))}:00`,timer:T}},
 };
 STATOMR.maya={
-  regn(){return spHver(spKort,spMarked,spArcade,spKlipp,spBruk)},
+  regn(){return spHver(spKort,spMarked,spArcade,spKlipp,spLest,spBruk)},
   forside(){
     const R=Object.fromEntries(spHver(spKort,spMarked,spArcade).flatMap(g=>g.rader).map(r=>[r.id,r.v])),tall=[];if(R.kort)tall.push([nf(R.kort),R.kort===1?'card':'cards']);if(R.coins!==undefined)tall.push([mtal(R.coins),'coins']);if(R.verden>=1)tall.push([`${nf(Math.floor(R.verden))} km`,'travelled in World']);
     if(R.boss)tall.push([nf(R.boss),R.boss===1?'boss beaten':'bosses beaten']);if(R.liga)tall.push([nf(R.liga),R.liga===1?'week in League':'weeks in League']);return tall.length?{tall}:null;

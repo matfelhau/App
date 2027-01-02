@@ -19,7 +19,7 @@ const LIN=s=>`(()=>{const g=document.querySelector(${JSON.stringify(s)});return{
 await til('2026-12-28T21:30',async p=>{
   for(const[h,s]of[['to','.tog.lin:not(.cml)'],['graf','.tog.lin']]){await p.gå(h);const K=await p.evaluate(LIN(s));ok(h+', mandag: kurvene slutter ved forrige uke',!K.prikk.length&&!K.naad.length&&K.slutt.length===2&&K.slutt.every(q=>q[0]<95&&q[1]<95),K);ok(h+': tallet så langt står i boksen',/, so far/.test(K.tip)&&/Alfa\t1 h/.test(K.tip),K.tip)}
   const k=await p.$$eval('.ekk .epl',E=>E.map(e=>[e.querySelectorAll('.naad').length,...[...e.querySelectorAll('path:not(.fl)')].map(q=>+q.getAttribute('d').match(/-?[\d.]+/g).at(-2))]));ok('kortet slutter også ved forrige uke',k.length===1&&k[0][0]===0&&k[0].slice(1).every(x=>x<95),k);
-  await p.click('[data-do=gegen][data-id="de:g"]');await p.clock.runFor(300);const d=await p.$$eval('.edl .epl',E=>E.map(e=>+[...e.querySelectorAll('path:not(.fl)')].at(-1).getAttribute('d').match(/-?[\d.]+/g).at(-2)));ok('og grafene delt per spill',d.length===2&&d.every(x=>x<95),d);
+  await require('./testhjelp.js').egValg(p,'de:g');await p.clock.runFor(300);const d=await p.$$eval('.edl .epl',E=>E.map(e=>+[...e.querySelectorAll('path:not(.fl)')].at(-1).getAttribute('d').match(/-?[\d.]+/g).at(-2)));ok('og grafene delt per spill',d.length===2&&d.every(x=>x<95),d);
 });
 // Torsdag kveld: fire dager med 60 min er på vei mot det samme som før, og Beta er ikke spilt.
 await til('2026-12-31T23:59',async p=>{

@@ -42,6 +42,11 @@ function stARekke(D,fri){
 const stAUker=D=>{const U=new Map;for(const[k,m]of D){const u=mandag(+from(k));U.set(u,(U.get(u)||0)+m)}return[...U]};
 function stAUke(id,navn,D,x={}){const b=spBest(stAUker(D));return spRad(id,navn,'tid',b?.[1]>=1?b[1]:null,D,{uke:spSum(spUka(D)),naar:b&&{tekst:pspenn(b[0],pluss(b[0],6))},sok:'best record',...x})}
 /* ---------- AI ---------- */
+// Timene måned for måned, delt på de to. Jobbet de samtidig, teller det én gang i høyden, og hver sin tid står når du peker.
+function stAMnd(B,v){
+  const M=new Map,V=Object.keys(STAI).filter(x=>!v||x===v);for(const{k,d}of B){const m=k.slice(0,7),x=M.get(m)||M.set(m,{t:0,h:V.map(()=>0)}).get(m);x.t+=aiMin(stABiter(d,v));V.forEach((id,i)=>x.h[i]+=aiMin(stABiter(d,id)))}
+  const L=[];for(let m=key(Date.now()).slice(0,7),f=B[0].k.slice(0,7);m>=f&&L.length<12;m=mndFlytt(m,-1))L.unshift([m,M.get(m)||{t:0,h:V.map(()=>0)}]);while(L.length&&L[0][1].t<1)L.shift();if(L.length<2)return null;const T=Math.max(...L.map(x=>x[1].t)),F=V.filter((_,i)=>L.some(x=>x[1].h[i]>=1)),kort=L.length>8;
+  return{id:'maaneder',navn:'Month by month',rader:[],mer:F.length>1?`<span class="stml">${F.map(id=>`<span><i style="background:${STAI[id][1]}"></i>${STAI[id][0]}</span>`).join('')}</span>`:'',eget:()=>`<div class="stmd">${L.map(([m,x],j)=>{const s=add(x.h),navn=fmt(from(m+'-01'),{month:'long',year:'numeric'});return`<div data-tip="${esc(navn+(j===L.length-1?', so far':'')+(x.t<1?'\nNo sessions':V.map((id,i)=>x.h[i]>=1?`\n${STAI[id][0]}\t${dur(x.h[i])}`:'').join('')))}"><b>${x.t>=60?nf(Math.round(x.t/60))+' h':x.t>=1?dur(x.t):''}</b>${V.map((id,i)=>x.h[i]>=1?`<i style="height:${Math.max(2,x.h[i]/s*x.t/T*170).toFixed(1)}px;background:${STAI[id][1]}"></i>`:'').reverse().join('')}<span class="m">${fmt(from(m+'-01'),{month:kort?'short':'long'})}</span></div>`}).join('')}</div>`}}
 function stATid(B,v){
   const T=B.filter(x=>x.d.akt).map(({k,d})=>[k,stABiter(d,v),d]),D=T.map(([k,L])=>[k,aiMin(L)]),P=D.filter(x=>x[1]>=1),S=T.map(([k,,d])=>[k,...stASamtidig(d,v)]),R=stARekke(D);
   // Tiden et spill var foran, er bare kjent fra den dagen MAYA begynte å lagre klokkeslettene.
@@ -87,7 +92,7 @@ function stANaar(B,v){
 }
 STATOMR.ai={
   tomme:{time:'None yet',sessions:'None yet',tokens:'None yet',agents:'None yet',habits:'None yet'},
-  regn(v){const B=stADager();return B.length?spHver(()=>stATid(B,v),()=>stAOktDel(B,v),()=>stATokens(B,v),...[0,1,2].map(i=>()=>stAGjort(B,v)[i]),()=>stAAgenter(B,v),()=>stANaar(B,v)):[]},
+  regn(v){const B=stADager();return B.length?spHver(()=>stAMnd(B,v),()=>stATid(B,v),()=>stAOktDel(B,v),()=>stATokens(B,v),...[0,1,2].map(i=>()=>stAGjort(B,v)[i]),()=>stAAgenter(B,v),()=>stANaar(B,v)):[]},
   // Med bare én av dem er listen til venstre det samme en gang til.
   hver(){const S=new Set;for(const{d}of stADager())for(const id of[...(d.ai||[]),...Object.keys(d.ak||{})])S.add(id[0]);return S.size>1?{navn:'Each AI',alle:'All AI',L:Object.keys(STAI).filter(v=>S.has(v)).map(v=>({id:v,navn:STAI[v][0],ikon:ico(STAI[v][2])}))}:null},
   forside(){
