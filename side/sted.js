@@ -14,7 +14,7 @@ const TGVAR={
   jakten:[()=>[kfVis,kfAar,kfMerk,kfRamme,jApen],v=>{[kfVis,kfAar,kfMerk,kfRamme,jApen]=v}],
   milepaeler:[()=>[mmAlle],v=>{[mmAlle]=v}],
   veien:[()=>[veiDag],v=>{[veiDag]=v}],
-  albumet:[()=>[alNr,alSnudd],v=>{[alNr,alSnudd]=v}],
+  albumet:[()=>[alNr,alSnudd,alVis],v=>{[alNr,alSnudd,alVis]=v}],
   ferdig:[()=>[fsMnd],v=>{[fsMnd]=v}],
   snart:[()=>[slippAlle,alleGratis,gratisApen],v=>{[slippAlle,alleGratis,gratisApen]=v}],
   stats:[()=>[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke],v=>{[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke]=v}],

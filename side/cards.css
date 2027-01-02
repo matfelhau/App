@@ -51,3 +51,6 @@
 @container(max-width:480px){.kfve.h>.m{left:auto;right:calc(100% + 9px)}.kfve.h.tett>.m{display:none}}
 /* Milestones: bildet øverst på kortet, med nivået foran */
 .mmg>button{overflow:hidden}.mmbi{display:block;height:104px;margin:-18px -18px 12px;background:var(--fill)}.mmbi>*{width:100%;height:100%;border-radius:0}.mmbi .bi img{object-position:50% 24%}.mmbi .uten{display:grid;place-items:center;background:color-mix(in srgb,var(--t) 24%,var(--card))}.mmbi .uten :is(.stor,.app){width:48px;height:48px}.mmbi+.mmt{position:relative;margin-bottom:6px}.mmbi~.mmu{margin-top:14px}.mmbi+.mmt .mmr{margin-top:-34px;box-shadow:0 0 0 4px var(--card)}
+/* Album: Games, med én rad for hvert spill og ett kort for hvert år */
+.albrad{grid-column:1/-1;display:flex;align-items:center;gap:9px;height:26px;min-width:0}.albrad b{font-weight:500;font-size:15px}.albrad .app{width:24px;height:24px;flex:none}.alkn{display:flex;gap:8px;margin-left:auto}.alo>.m i{font-style:normal}.alo>.m b{font-weight:500;color:var(--ink)}.alo.tom{display:grid;place-items:center;color:var(--mid)}.all>.albrad:first-child{margin-top:-2px}
+@media(min-width:861px) and (max-width:1150px),(max-width:480px){.alo>.m b{display:block}.alo>.m i{display:none}}
