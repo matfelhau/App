@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:51:49Z",
+ "updated": "2027-01-02T08:52:29Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing new things in Arcade, Cards and Achievements",
-   "updated": "2027-01-02T08:05:06Z",
+   "doing": "Testing new things in Clips, Stats and Overview",
+   "updated": "2027-01-02T08:52:28Z",
    "next": "The next two big updates",
    "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Testing new things in Arcade, Cards and Achievements",
+     "2027-01-02T08:05:06Z"
+    ],
     [
      "working",
      "Trying a small fix for cloud uploads before it goes out",
@@ -177,11 +182,6 @@
      "working",
      "Testing the third big update from tonight",
      "2027-01-02T04:49:37Z"
-    ],
-    [
-     "working",
-     "Testing the new Team page for the next big update",
-     "2027-01-02T04:32:06Z"
     ]
    ]
   },
