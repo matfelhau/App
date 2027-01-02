@@ -44,3 +44,5 @@
 @media(min-width:3600px){:root{--bredt:2}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(10,minmax(0,1fr))}}
 @media(min-width:4600px){:root{--bredt:2.6}:is(.kg.ks,.kpg .kg){grid-template-columns:repeat(13,minmax(0,1fr))}}
 @media(min-width:861px) and (max-width:1120px){.alorg{display:none}}
+/* Fjoråret bak kurven på Path, og hvor du er i dag. */
+.kvp path.kvfjor{stroke:#a9a9b4;stroke-dasharray:5 5;opacity:.85}.kvfj i{background:#a9a9b4}.kvi{position:absolute;width:11px;height:11px;border-radius:50%;translate:-50% -50%;background:var(--acc);box-shadow:0 0 0 2.5px var(--card);pointer-events:none}
