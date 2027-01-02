@@ -79,6 +79,10 @@
 .okl2{display:inline-block}.ud .okx>.slb{grid-column:auto;grid-row:auto}
 /* En økt i en lukket uke er smal. Den kan treffes litt ved siden av. */
 .ukf .ust u::before{content:"";position:absolute;inset:-9px -3px}.ukf .ust u:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 22%,transparent)}
+/* Weeks: øktene er høye nok til ikonet og klokka. Ikonet vises fra 30 piksler, og starten når den får plass. Hvit tekst kan leses på alle spillfargene. */
+@media(min-width:601px){.uk :is(.ur,.ak){grid-template-columns:96px minmax(0,1fr) 78px 16px}}
+.ur .dgn>i{top:2px;bottom:2px;place-items:center start}.okin{display:flex;align-items:center;gap:6px;height:100%;padding:0 4px;color:#fff;font-size:14px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}.ur .dgn .okin .app{display:block;position:static;flex:none;width:22px;height:22px;border-radius:var(--d-hjorne)}.ur .dgn .okin i.app{display:grid;place-items:center}.ur .dgn .okin .app::before{content:none}.ur .dgn .okin .app svg.i{width:13px;height:13px}
+@container(max-width:29.9px){.okin{display:none}}@container(max-width:79.9px){.okin>span{display:none}}
 /* Dagene i Month er blå i mørkt, så søylene er litt lysere der. */
 .odr>button .okmk u{box-shadow:inset 0 0 0 99px light-dark(transparent,rgb(255 255 255/.2))}
 /* Samlet per spill er overskriftene knapper. */

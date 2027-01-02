@@ -20,8 +20,8 @@ function ukedagSide(L){
 }
 // Et utvalg dager under samme klokke, nyeste først. Brukes for én ukedag, og for dagene bak en vane og en rekke.
 function dagRekke(t,u,K,L,D,knapp,tomt=''){
-  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
-  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`<div class="ak" aria-hidden="true"><i></i><div class="akl" title="Drag to choose a time">${[0,6,12,18,24].map(t=>`<s style="left:${t/24*100}%">${p2(t)}</s>`).join('')}</div><i></i><i></i><i></i></div>${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
+  const pg=L.find(pagar),na=x=>x===pg,rek=rekorder(),V=K.slice(0,dagN),h=ukeAkse(V),ramR=eoRammer(V.flatMap(k=>D.get(k)||[]));
+  return`<section class="uk okud"><div class="t"><h2>${t}</h2>${u?`<span class="m">${u}</span>`:''}${knapp}</div>${K.length?`${ukeKlokke(h)}${V.map(k=>ukeRad(k,D.get(k)||[],L,D,na,rek,pg,ramR,h)).join('')}`:`<p class="m ugt">${tomt}</p>`}</section>${K.length>V.length?'<section><button class="bt" data-do="dagmer">Show more</button></section>':''}`;
 }
 /* ---------- Månedene langs kanten ---------- */
 const kantBred=()=>$('main').clientWidth>1000;
