@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:26:23Z",
+ "updated": "2027-01-02T00:27:46Z",
  "teams": [
   {
    "id": "development",
@@ -245,9 +245,14 @@
    "id": "research",
    "name": "Research",
    "status": "working",
-   "doing": "Checking keyboard, contrast and screen reader support on every page",
-   "updated": "2027-01-01T23:51:19Z",
+   "doing": "Finding good examples from other apps for new suggestions",
+   "updated": "2027-01-02T00:27:46Z",
    "log": [
+    [
+     "working",
+     "Checking keyboard, contrast and screen reader support on every page",
+     "2027-01-01T23:51:19Z"
+    ],
     [
      "waiting",
      "Tonight's checks are done. Next speed check is tomorrow afternoon",
@@ -292,11 +297,6 @@
      "waiting",
      "Waiting for new answers to check and the next version to measure",
      "2027-01-01T21:34:52Z"
-    ],
-    [
-     "working",
-     "Sending fixes for the January game updates to each team",
-     "2027-01-01T21:34:43Z"
     ]
    ]
   },
