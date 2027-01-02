@@ -6,7 +6,7 @@
 .cduf p{display:grid;min-width:0;max-width:calc(100% - 19cqw)}.cduf p>span{font-size:15px;line-height:22px}.cduf b{font-size:34px;line-height:40px;letter-spacing:-.03em;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}.cdu[data-ant="2"] .cduf+.cduf{justify-content:flex-end;text-align:right}
 .cdu>.ss{position:absolute;left:50%;top:16px;translate:-50% 0;max-width:none;background:color-mix(in srgb,var(--ink) 6%,var(--card))}
 .cduv{position:absolute;left:50%;bottom:34px;translate:-50% 0;display:flex;gap:.28em;max-width:38cqw;padding:8px 16px;border-radius:var(--d-hjorne);background:var(--card);color:var(--ink);font-size:15px;line-height:22px;font-weight:500;white-space:nowrap}.cduv>span:not(.el){flex:none}
-.cdu>u{display:flex;gap:3px;height:7px;margin-top:3px;background:var(--card);text-decoration:none}.cdu>u:empty{background:var(--fill)}.cdu>u>i{min-width:3px}.cdu>u>i,.cdu>.glut{transform-origin:0 0}
+.cdu>u{display:flex;gap:3px;height:7px;margin-top:3px;background:var(--card);text-decoration:none}.cdu>u:empty{background:var(--fill)}.cdu>u>i{min-width:3px}.cdu>u>i,.cdu>i.glut{transform-origin:0 0}.cdu>.cdub{position:relative;isolation:isolate;overflow:hidden}.cdu>.cdub.glut{position:absolute;inset:0 0 auto}
 /* Med tre og fire er det tekst under midten, så linjen som sier hvem som leder, står rett under velgeren. */
 .cduo>.cduv{top:58px;bottom:auto;max-width:calc(100% - 28px)}.cduo .cduf{padding-inline:22px}.cduo .cduf p{max-width:100%}.cduo .cduf>:is(.stor,.app,.sy,.ekst){display:none}
 @container(max-width:820px){.cduf b{font-size:26px;line-height:32px}.cduf{padding-inline:18px}.cduo .cduf{padding-inline:14px}.cduo .cduf b{font-size:21px;line-height:28px}}
