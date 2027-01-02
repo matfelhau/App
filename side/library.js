@@ -12,7 +12,9 @@ let prosKart=null,stiLiten=[null];const prosNavn=n=>{if(!prosKart){prosKart=new 
 const prosess=x=>store.apps[x.m]?.f||(L=>L.find(k=>VINDU.has(k))||L[0])(prosNavn(x.n))||'';
 const stierSmaa=()=>stiLiten[0]===STIER?stiLiten[1]:(stiLiten=[STIER,STIER.map(p=>p.toLowerCase())])[1];
 const spillSti=x=>{const M=bibBuf&&(bibBuf.STI||=new Map);if(M?.has(x))return M.get(x);const p=spillStiLag(x);M?.set(x,p);return p};
-const spillStiLag=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||(N=>N?store.apps[N].p:'')((N=>Object.keys(store.apps).find(n=>store.apps[n]?.p&&N.includes(likt(n))&&catOf(n)==='Spill'))(navnene(x)))||x.v?.d&&(d=>STIER.find((p,i)=>stierSmaa()[i].startsWith(d)&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop())))(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
+// Spillene med en kjent programfil, slått opp på navnet. Å gå gjennom alle programmene for hvert spill tok 90 ms med 1000 spill. Står flere av navnene der, gjelder det som kom først.
+const stiNavn=N=>{let M=bibBuf?.STN;if(!M){M=new Map;let i=0;for(const n of Object.keys(store.apps))if(store.apps[n]?.p&&!M.has(likt(n))&&catOf(n)==='Spill')M.set(likt(n),[i++,store.apps[n].p]);if(bibBuf)bibBuf.STN=M}let f;for(const n of N){const r=M.get(n);if(r&&(!f||r[0]<f[0]))f=r}return f?f[1]:''};
+const spillStiLag=x=>store.apps[x.m]?.p||(has(store.apps,x.n)&&store.apps[x.n].p)||stiNavn(navnene(x))||x.v?.d&&(d=>STIER.find((p,i)=>stierSmaa()[i].startsWith(d)&&!/unins|crash|setup|install|launcher|helper|report/i.test(p.split('\\').pop())))(x.v.d.toLowerCase().replace(/\\+$/,'')+'\\')||(p=>p&&x.k.map(e=>e.b==='HoYoPlay'&&e.d?e.d.replace(/\\+$/,'')+'\\'+p+'.exe':'').find(Boolean))(prosess(x))||'';
 const spillIko=(x,c='')=>ico(x.m||x.n,c,spillSti(x),true);
 const egetBilde=x=>valgtFor(store.bilder,x);
 // Spillet på Steam, også når det ikke er installert: da kjennes det igjen på navnet blant spillene du eier.
