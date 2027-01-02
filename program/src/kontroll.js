@@ -8,7 +8,7 @@ const verdi=e=>e.d[FELT[e.type]||'v'],gyldig=v=>tall(v)&&v>=0||Array.isArray(v)&
 const nyest=(L,k)=>{const M=new Map;for(const e of[...L].sort((a,b)=>a.til-b.til||(a.sikker?1:0)-(b.sikker?1:0)))M.set(k(e),e);return[...M.values()]};
 // Det andre tallet på samme sted, når lesingen ikke ble enig med seg selv: den andre måten å lese på, eller bildene rett før og etter.
 const andre=(e,L,v)=>{const U=[];for(const a of[e.alt,...L.filter(x=>x!==e&&x.til>=e.t-30&&x.t<=e.til+30).map(v)])if(gyldig(a)&&Array.isArray(a)===Array.isArray(v(e))&&![v(e),...U].some(b=>String(b)===String(a)))U.push(a);return U.length?{andre:U.slice(0,2)}:{}};
-module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
+module.exports=({opptak,O,SD,funn,sider,skilt=()=>[],kamper,feilet,ugjort,klar,kjor,ledig,logg,fs,path,ROT,paa=()=>true,vis,laan,TAK=1e8})=>{
   const finn=id=>{const x=ID.test(id)&&opptak.liste().find(x=>x.id===id);if(!x)throw Error('ENOENT: no such recording');return x};
   // Tallene i ett opptak: {nr, slag, felt, k, v, tak, t, sikker, rettet}. nr er det siden viser til når noe rettes, og endres ikke når opptaket er lest.
   function kort(id){
@@ -18,6 +18,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,log
     const N=S.filter(e=>MED.has(e.type)&&gyldig(verdi(e))),sikre=new Set(N.filter(e=>e.sikker).map(e=>e.type+'|'+e.k));
     for(const e of nyest(N.filter(e=>e.sikker||!sikre.has(e.type+'|'+e.k)),e=>e.type+'|'+e.k))ut.push({nr:`s|${e.type}|${e.k}|${e.t}`,felt:e.type,k:e.k,v:verdi(e),...(e.d.tak||e.d.maks?{tak:e.d.tak||e.d.maks}:{}),t:e.t,til:e.til,sikker:!!e.sikker,...(e.sikker?{}:andre(e,N.filter(x=>x.type===e.type&&x.k===e.k),verdi)),...(e.rettet&&!(e.rf&&e.feil===undefined)?{rettet:1}:{})});
     for(const k of kamper(id)){const s=k.angrep.reduce((a,b)=>b.v>(a?.v||0)?b:a,null);if(s)ut.push({nr:`k|skade|${s.t}`,felt:'skade',v:s.v,t:s.t,til:s.til,sikker:true,...(s.rettet?{rettet:1}:{})});if(tall(k.res?.poeng))ut.push({nr:`k|poeng|${k.res.t}`,felt:'poeng',k:[k.res.modus,k.res.runde].filter(Boolean).join(': '),v:k.res.poeng,t:k.res.t,til:k.res.t+2,sikker:true,...(k.res.rettet?{rettet:1}:{})})}
+    ut.push(...skilt(id));
     return ut.sort((a,b)=>(a.sikker?1:0)-(b.sikker?1:0)||a.t-b.t)}
   const liste=()=>opptak.liste().map(x=>{const K=kort(x.id);return{id:x.id,n:x.n,s:x.s,l:x.l,type:x.type,st:feilet(x.id)?'stopp':ugjort(x)?'venter':K.some(k=>!k.sikker)?'sjekk':K.length?'ferdig':'tomt',K}}).sort((a,b)=>b.s-a.s);
   /* ---------- Utsnittene ---------- */
@@ -42,7 +43,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,log
     await klar(stopp||new AbortController().signal);await opptak.klar();const A=new AbortController,av=()=>A.abort(),vakt=stopp?0:setInterval(()=>ledig().then(l=>{if(!l)av()}),3e3);if(stopp?.aborted)av();stopp?.addEventListener('abort',av);
     // Tall fra samme side står i samme bilde, og leses av den samme leseren.
     const G=[];for(const k of M){const g=G.at(-1);g&&Math.abs(g.at(-1).t-k.t)<3?g.push(k):G.push([k])}const n=flere?Math.max(1,Math.min(3,G.length,Math.floor(require('os').cpus().length/8))):1,D=Array.from({length:n},()=>[]);G.forEach((g,i)=>D[i%n].push(...g));let har=0,sett=0;
-    try{const R=await Promise.allSettled(D.map(d=>kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:d.map(k=>({nr:k.nr,...(SD.KARAKTER?.test(k.felt)&&k.nr[0]==='s'?{V:k.k,...(k.rettet?{}:{laan:1})}:{}),F:[k.t,k.til],T:[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)],S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;if(m.laan){const k=M.find(k=>k.nr===m.nr);laan?.(id,k.k,k.t);sett++}U[m.nr]=m.b||null;har++;if(m.b)sett++;pst?.(har/M.length*100);si({[m.nr]:U[m.nr]})}))),f=R.find(r=>r.status==='rejected');if(f)throw f.reason;
+    try{const R=await Promise.allSettled(D.map(d=>kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:d.map(k=>({nr:k.nr,...(SD.KARAKTER?.test(k.felt)&&k.nr[0]==='s'?{V:k.k,...(k.rettet?{}:{laan:1})}:{}),F:[k.t,k.til],T:[(k.t+k.til)/2,k.til,k.t,k.t+.5,Math.max(0,k.t-.5)],S:[...(k.lest?[k.lest]:[]),k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}))},A.signal,m=>{if(m.nr===undefined)return;if(m.laan){const k=M.find(k=>k.nr===m.nr);laan?.(id,k.k,k.t);sett++}U[m.nr]=m.b||null;har++;if(m.b)sett++;pst?.(har/M.length*100);si({[m.nr]:U[m.nr]})}))),f=R.find(r=>r.status==='rejected');if(f)throw f.reason;
       // Finnes ikke ett eneste tall igjen, er det noe med videoen, og da huskes det ikke.
       if(M.length>3&&!sett)throw Error('none of the numbers were found again')}
     catch(e){if(!A.signal.aborted)logg('pictures of the numbers: '+e.message);throw e}

@@ -2,7 +2,7 @@
 // Lageret er i nettleserens egen database: [nøkkel, bilde]. Bare det som kan hentes på nytt, ligger her, så det kan slettes når som helst.
 // Ikonene ligger i én rad for seg (bilIkoner), for localStorage har ikke plass til alle.
 // Det skal være plass til to eller tre bilder av hvert spill i et stort bibliotek. Var det for lite, ble hele Library lest på nytt hver gang. Derfor pakkes store bilder tettere, i samme størrelse.
-const BILN='altmulig-bildelager',BILMAKS=2200,BILSTOR=9e5,BILSUM=9e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde|app|liten|eget|egetlite|gratis|kort):/,BILPAKK=/^(steam|staa|vare|epic|app):/,BILUKE=6048e5,BILFMAKS=150;
+const BILN='altmulig-bildelager',BILMAKS=2200,BILSTOR=9e5,BILSUM=9e7,BILSLAG=/^(stor|steam|staa|vare|epic|hoyo|kilde|app|liten|eget|egetlite|gratis|kort|rom):/,BILPAKK=/^(steam|staa|vare|epic|app):/,BILUKE=6048e5,BILFMAKS=150;
 let bilDb=null,bilNy=new Map,bilT=0,bilBrukt=new Set,bilEndret=false,bilGaar=false,bilGang=0;
 const BILI=new Map; // bildene fra lageret, lest inn. De pakkes ut først når de tegnes, for et bilde på 1280 punkter tar 3 MB da
 const BILX=new Map; // hva som ligger i lageret: nøkkelen til [lengden, sist brukt, sist sett etter et nytt, merket på bildet slik det kom]

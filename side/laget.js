@@ -28,7 +28,7 @@ const LT=(()=>{
       if(lest)for(const p of S){const g=gml.find(x=>x.w===p.w)?.H.at(-1)?.t||0;for(const h of p.H)if(h.t>g){hendt(p,h);if(p.w===D?.w&&(h.s==='oppgave'||h.s==='ser'))L=h}}lest=true;if(L)await lys(L.id,L.s==='ser');
       // Listen fra skyen leses i ro og mak, så det synes at nettet eller innloggingen er borte.
       if(!roBorte()&&(R()||PN)&&S.some(p=>p.paa&&p.k==='s')&&Date.now()-miL>3e4){miL=Date.now();miLes()}
-      const ny=JSON.stringify([S,MI?.feil,agSt.c,agSt.x]);if(ny!==sett){sett=ny;gammel=true}if(roBorte())return;if(gammel){gammel=false;tegn();if(page==='ai')soft()}panelTegn()}catch{}
+      const ny=JSON.stringify([S,MI?.feil,agSt.c,agSt.x]);if(ny!==sett){sett=ny;gammel=true}if(roBorte())return;oppSe();if(gammel){gammel=false;tegn();if(page==='ai')soft()}panelTegn()}catch{}
   }
   // Stoppet er ikke det samme som valgt bort: da står sjefen der, klar til å starte igjen.
   const har=p=>!!p&&(p.paa||p.H.at(-1)?.s==='stopp');
@@ -89,7 +89,7 @@ const LT=(()=>{
     // Skyen får svaret, og sjekker det selv etterpå. Oppgaven den spør om, eller som ikke ble sendt, er ikke knyttet til en chat ennå.
     SIERS={...SIER,ferdig:n=>`Got the answer from ${n}`,spurte:()=>'Asked you about a task',ikkesendt:()=>'Couldn’t start a task'};
   function dagen(p,N){
-    const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,(p.k==='s'?SIERS:SIER)[h.s](`<b>${esc(navn(h.id))}</b>`)])})}
+    const midn=+dayAt(0),L=N.filter(x=>x.k[0]==='t').flatMap(x=>x.L.map(l=>[l[0],x,l[1]]));if(p){const H=p.H.filter(h=>h.t>=midn&&has(SIER,h.s));H.forEach((h,i)=>{if(h.s==='ser'&&H.slice(i+1).some(y=>y.id===h.id))return;L.push([h.t,null,(p.k==='s'?SIERS:SIER)[h.s](`<b>${esc(navn(h.id))}</b>`),h.s==='oppgave'&&h.id?h.id+'|'+h.t:''])})}
     // Det siste sjefen gjorde, står der også når teamene har skrevet mye.
     const nyest=(a,b)=>b[0]-a[0],B=L.filter(x=>!x[1]).sort(nyest).slice(0,2);return[...B,...L.filter(x=>!B.includes(x)).sort(nyest).slice(0,(smal()?4:6)-B.length)].sort(nyest);
   }
@@ -198,7 +198,13 @@ const LT=(()=>{
     return`<div class="te${hv()} g${n}${D.avd?' avd':''}${n>3&&br/n<155?' to':''}" id="ltte">${bs()}<div class="ko" style="--n:${n>3&&br/n<155?3:n}">${G.map(([g,nv,q,L])=>`<div class="av" role="group" aria-label="${nv}" data-key="${g}" style="--q:${q}"><h3><i></i>${nv}<small>${avdT(L)}</small></h3><div>${L.map(kort).join('')}</div></div>`).join('')}</div></div>`};
   // Strekene måles etter at alt har fått plass. offset er i sidens egne mål, også når MAYA er forstørret.
   const pos=(e,r)=>{let x=0,y=0;for(let a=e;a&&a!==r;a=a.offsetParent){x+=a.offsetLeft;y+=a.offsetTop}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
-  const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s])=>`<div data-key="${t}"><time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span></div>`).join('')}</section>`:'';
+  // Oppgaven fra sjefen og svaret fra chatten (ai-oppdrag). OP={k: 'id|tid', d: svaret fra oppdrag.js, lest}. Bare i minnet, og bare mens linjen er åpen. Alt i den er skrevet av andre, så det vises som ren tekst.
+  let OP=null;const OPNEI={borte:'The log of this chat is gone from this PC.',uten:'This task is not in the log of the chat.',spill:'It is shown when you close the game.',feil:'Couldn’t read the log of this chat.'};
+  const oppBoks=k=>{const o=OP.d,b=D.b==='x'?'x':'c',del=(i,t,s,c='')=>`<div>${i}<b>${t}</b>${s?`<p class="${c}" ${s.length>600?'tabindex="0"':''}>${esc(s)}</p>`:''}</div>`;return`<article class="opp" data-key="opp${k}">${o.st!=='ok'?`<p class="onei">${OPNEI[o.st]||OPNEI.feil}</p>`:del(`<span class="om${b}">${ic(b==='x'?'logo-codex':'logo-claude')}</span>`,'The boss asked',String(o.q))+del(ic('message-circle'),o.sv?`The answer, ${nårT(o.t)}`:'No answer yet',String(o.sv||''))}</article>`};
+  async function oppLes(){const o=OP;if(!o||o.leser)return;o.leser=true;let d;try{d=JSON.parse(await desk.fs.readFile('oppdrag:'+o.k))}catch{d={st:'feil'}}o.leser=false;o.lest=Date.now();if(OP!==o)return;const ny=!o.d;if(JSON.stringify(d)===JSON.stringify(o.d))return;o.d=d;if(!R())return;tegn();if(ny&&!rolig()){const e=q('.lt-opp');e?.animate([{height:0,opacity:0,overflow:'clip'},{height:e.offsetHeight+'px',opacity:1,overflow:'clip'}],{duration:280,easing:STOR})}}
+  // Er svaret ikke kommet, eller var et spill foran, ser vi etter igjen mens linjen er åpen.
+  const oppSe=()=>{if(OP?.d&&R()&&!roBorte()&&!playing()&&(OP.d.st!=='ok'&&OP.d.st!=='uten'||OP.d.st==='ok'&&!OP.d.sv)&&Date.now()-OP.lest>1e4)oppLes()};addEventListener('hashchange',()=>{OP=null});
+  const dagHtml=()=>D.L.length?`<section class="lgg"><h3>Today</h3>${D.L.map(([t,x,s,o])=>{const i=`<time>${klok(t)}</time>${x?ti(x,'xs'):lg(D.b)}<span>${x?`<b>${esc(x.n)}</b> `:''}${s}</span>`,å=!!o&&OP?.k===o&&!!OP.d;return o?`<button data-do="lagopp" data-id="${o}" aria-expanded="${å}">${i}</button>${å?oppBoks(o):''}`:`<div data-key="${t}">${i}</div>`}).join('')}</section>`:'';
   function les(v){
     const p=sjef(v.w),paa=!!p?.paa,N0=lag(v),ro=erRo(v,N0),N=ro?roLag(v,N0):N0,deg=paa&&p.spor;D={w:v.w,p,N,ro,avd:harAvd(v),b:har(p)?p.k:'d',ser:paa&&!!p.ser,deg};D.navn=D.b==='s'?'In the cloud':NV[D.b];
     D.sier=har(p)?gjør(p,N):talt(N)||'Nobody is working';D.L=dagen(D.b==='d'?null:p,N0);
@@ -358,6 +364,7 @@ const LT=(()=>{
   setInterval(()=>{if(!own||demo||document.hidden||roBorte()||playing()&&!document.hasFocus())return;if(!lest||R()||PN||S.some(p=>p.paa)&&page==='ai')hent()},2500);addEventListener('focus',()=>{if(gammel)setTimeout(hent)});setInterval(()=>{if(own&&!demo&&!roSpillForan())hent()},2e4);
   const LAGDO={lagvis:k=>{if(!has(LTVIS,k))return;if(k==='B')delete store.lagvis;else store.lagvis=k;fo=vH=vT='';VK='';ferskVK=true;save();tegn()},lagsjef:()=>{if(kan(pro())&&pro().O.length)panel('*')},lagvelg:k=>velg(k==='d'?'':k),lagstans:stans,laglukk:lukk,lagut:ut,
     lagta:k=>{const x=D&&T(k);if(!x)return;if(x.start){const v=pro();nyApne(v?.O.length?aiProOkt(v):'');if(NY){NY.k=x.start;nyTegn()}return}if(D.ro)return DO.acapne(x.id);if(x.st==='deg')return svar(x);const s=vis();if(s==='A'){gaa(k,true);q('[data-do=lagut]')?.focus({preventScroll:true})}else if(s==='B'){const g=vH;vH=vH===k?'':k;tegn();if(vH){voks();q('[data-do=lagut]')?.focus({preventScroll:true})}else fokus(g)}else{vT=vT===k?'':k;tegn();if(vT)voks();fokus(k)}},
+    lagopp:k=>{if(OP?.k===k){OP=null;return tegn()}OP={k,d:null,lest:0};oppLes()},
     lagsvar:k=>{const x=D&&T(k);if(x)svar(x)},
     lagteam:n=>{lukk();atValg=n;pjsFane='naa';draw();document.querySelector('.aitm')?.scrollIntoView({block:'start'})}};
   // Det sjefene gjorde i et tidsrom, til «While you were away».

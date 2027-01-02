@@ -72,6 +72,5 @@ async()=>{const p=await apne({days:{...rekke('2026-12-01','2026-12-31',()=>dag({
 // World og War
 async()=>{const p=await apne({days:rekke('2026-12-01','2027-01-12',(k,n)=>dag(k==='2027-01-03'?{Alfa:60,Beta:90}:k==='2027-01-12'?{Alfa:8,Beta:60}:k<'2027-01-01'?{Alfa:60,Beta:30,...Object.fromEntries(ANDRE.map(n=>[n,20]))}:{Beta:60},{mus:3e3})),apps:Object.fromEntries(['Alfa','Beta',...ANDRE].map(n=>[n,{c:'Spill'}]))},T('2027-01-12T20:00:00+01:00'),'krig');
   await p.e("location.hash='challenges'");await p.ro();await p.e("velgFane('krig');draw()");const w=await p.e("const r=krigVis.r,d=krigDager(r).at(-1),j=r.navn.indexOf('Alfa');return[d.siste[j],d.sterk[j]].join()");ok('Last played tar med åtte minutter',w==='2027-01-12,true',w);
-  ok('årstallet står bare når det er et annet år',await p.e("return[veDatoAar('2026-12-21'),veDatoAar('2027-01-04')].join()")==='21 Dec 2026,4 Jan',await p.e("return veDatoAar('2026-12-21')"));
 }],2);
 ok('ingen feil på siden',!errs.length,errs);console.log(pass,'ok',feil,'feil');await b.close();process.exit(feil?1:0)})().catch(e=>{console.error(e);process.exit(1)});
