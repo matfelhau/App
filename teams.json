@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:04:50Z",
+ "updated": "2027-01-02T07:05:49Z",
  "teams": [
   {
    "id": "development",
@@ -753,11 +753,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Measuring all 34 approved motions in the real app on Windows",
-   "updated": "2027-01-02T06:51:41Z",
-   "next": "Handing them over for testing",
-   "version": "0.217.0",
+   "doing": "Checking 34 new motions on Windows",
+   "updated": "2027-01-02T07:05:48Z",
    "log": [
+    [
+     "working",
+     "Measuring all 34 approved motions in the real app on Windows",
+     "2027-01-02T06:51:41Z"
+    ],
     [
      "working",
      "Testing the approved motions together, and building sixteen more",
@@ -802,14 +805,9 @@
      "working",
      "Smoothing Arcade and narrow windows",
      "2027-01-01T23:51:34Z"
-    ],
-    [
-     "working",
-     "Merging and testing five new motions on AI, Overview, League and Game Market",
-     "2027-01-01T22:52:28Z"
     ]
    ],
-   "helped": "2027-01-02T03:44:51Z"
+   "helped": "2027-01-02T07:05:48Z"
   }
  ],
  "jobs": [
