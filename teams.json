@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:50:55Z",
+ "updated": "2027-01-02T06:51:31Z",
  "teams": [
   {
    "id": "development",
@@ -271,10 +271,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting for new research answers",
-   "updated": "2027-01-02T06:40:58Z",
+   "status": "working",
+   "doing": "Measuring how fast each page opens in the next version",
+   "updated": "2027-01-02T06:51:30Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for new research answers",
+     "2027-01-02T06:40:58Z"
+    ],
     [
      "working",
      "Looking through new research answers",
@@ -319,11 +324,6 @@
      "working",
      "Writing ready-made tests for the gaps",
      "2027-01-02T04:37:04Z"
-    ],
-    [
-     "idle",
-     "Checked how well the tests catch mistakes, and passed on seven gaps",
-     "2027-01-02T04:37:00Z"
     ]
    ]
   },
