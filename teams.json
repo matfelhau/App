@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:31:58Z",
+ "updated": "2027-01-02T05:41:25Z",
  "teams": [
   {
    "id": "development",
@@ -206,9 +206,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "working",
-   "doing": "Reading the answers on the new suggestions",
-   "updated": "2027-01-02T05:27:57Z",
+   "doing": "Drawing a short new round of suggestions",
+   "updated": "2027-01-02T05:41:25Z",
    "log": [
+    [
+     "working",
+     "Reading the answers on the new suggestions",
+     "2027-01-02T05:27:57Z"
+    ],
     [
      "waiting",
      "109 new suggestions are ready for answers",
@@ -253,11 +258,6 @@
      "working",
      "Reviewing what is merged for the next version, page by page",
      "2027-01-02T01:51:20Z"
-    ],
-    [
-     "waiting",
-     "135 suggestions are ready to answer",
-     "2027-01-02T01:36:28Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
