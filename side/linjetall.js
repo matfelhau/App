@@ -1,5 +1,5 @@
 /* Linjen nederst: dra et tall ned fra Overview, så følger det med på alle sider. Settes inn foran start.js av build.py. */
-// store.linjetall er høyst tre av: 't|<hva>|<naar>' (samme som egne tall på Overview), 'rekke', 'lengst', 'kort' (neste kort) og 'stopp' (neste sted i World).
+// store.linjetall er høyst tre av: 't|<hva>|<naar>' (samme som egne tall på Overview), 'rekke', 'lengst', 'kort' (neste kort) og 'stopp' (neste avstand i World).
 const LTMAKS=3,LTFAST=['t||d0','t|c:Spill|d0','t|c:AI|d0','rekke'],LTNAAR={...ETNAAR,alt:'In total'};
 const ltDel=id=>{const m=/^t\|(.*)\|(\w+)$/s.exec(id);return m?{hva:m[1],naar:m[2]}:null},ltGyldig=id=>{if(['rekke','lengst','kort','stopp'].includes(id))return true;const d=typeof id==='string'&&ltDel(id);return!!d&&has(LTNAAR,d.naar)&&(d.hva===''||/^[ac]:./s.test(d.hva))};
 const ltAlle=()=>(Array.isArray(store.linjetall)?store.linjetall:[]).filter(ltGyldig).slice(0,LTMAKS),ltPaa=()=>store.linje!==false;
@@ -12,7 +12,7 @@ function ltLes(id){
   if(id==='rekke')return{n:'Days in a row',v:nf(streak()[0]),i:ic('flame'),til:'#oversikt'};
   if(id==='lengst'){const s=otStd(6);return{n:'Longest today',v:s.v,i:ic('timer'),til:'#okter'}}
   if(id==='kort'){const S=skjulteNavn(),x=(milepaeler()||[]).filter(x=>x.id[0]==='r'&&x.n&&x.id==='r'+x.n&&!S.has(likt(x.n))).sort((a,b)=>b.p-a.p)[0];return x?{n:`${esc(vis(x.n))}, ${x.kort.replace(/^In /,'to ')}`,v:x.igjen,i:ic('layers'),til:'#samlekort'}:null}
-  const r=reise(veVei().m);return r.igjen>0?{n:`To ${esc(r.neste)}`,v:`${nf(Math.max(1,Math.ceil(r.igjen)))} km`,i:ic('map-pin'),til:'#challenges/norge'}:null;
+  const r=veNeste(verdenKm(verdenReise().m));return r?{n:`To ${r.n}`,v:veIgjen(r.igjen),i:ic('rocket'),til:'#challenges/norge'}:null;
 }
 // Linjen tegnes ofte, så tallene regnes ut høyst hvert tiende sekund, og sjeldnere mens et spill er foran.
 function ltTall(id){const nå=Date.now(),g=ltMinne.get(id);if(g&&g.s===store&&nå>=g.t&&nå-g.t<(playing()?6e4:1e4))return g.x;const x=ltLes(id);ltMinne.set(id,{t:nå,s:store,x});return x}

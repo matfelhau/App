@@ -75,7 +75,7 @@ function rsEtter(){
     queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector(':is(#view,.lt-rsqp) :is(.rsvg button,.rsi .aqf input)')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
 }
 // Et valg som står stille bak et åpent panel (inert, laget.js), er ikke med.
-const rsValgK=()=>[...document.querySelectorAll('.rsvg button')].filter(b=>!b.closest('[inert]'));
+const rsValgK=()=>[...document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button')].filter(b=>!b.closest('[inert]'));
 const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of rsValgK())b.setAttribute('aria-pressed',b.textContent.slice(1)===t);for(const b of document.querySelectorAll('.rsjn button'))b.disabled=!!t||rsSender===RS.id||!rsKan()};
 const rsSyn=()=>{const e=document.querySelector('#view .rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),y=glSkyv(e)/* Glir den opp, er det plassen den får som teller. */,n=Math.min(r.bottom-y-h.bottom+16,r.top-y-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function rsLes(){

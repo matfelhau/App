@@ -10,6 +10,14 @@ const side=async(h='stats/games',w=1440)=>{const p=await apne(D(),{hash:h,w,F:{'
 const T=(p,s)=>p.locator(s).allInnerTexts().then(L=>L.map(t=>t.replace(/\\s+/g,' ').trim())),til=async(p,n)=>{await p.locator('.sttli a',{hasText:n}).click();await p.vent(300)},bilde=async(p,n)=>{if(BM){await new Promise(r=>setTimeout(r,200));await p.screenshot({path:BM+'/statside-'+n+'.png'})}},under=async(p,n)=>{await p.locator('.sttun a',{hasText:n}).click();await p.vent(300)},spillene=p=>T(p,'.sttli>a');
 b=await chromium.launch();
 await Promise.all([
+async()=>{ // Samme timer på All, Games, i listen og på spillet, med tiden fra før MAYA. Navnet på spillet er overskriften.
+ for(const w of[1440,900,390]){const p=await side('stats',w),t=async s=>(await p.locator(s).first().innerText()).replace(/\\s+/g,' ').trim(),TT=await p.e("nf(Math.floor(samling().find(x=>x.n==='Rust').m/60))+' h'"),ALT=await p.e("dur(add(samling().map(x=>x.m)))");ok('over 666 timer '+w,parseInt(TT)>=666,TT);
+  const g=await t('[data-alsb=games]');ok('forsiden '+w,g.includes(TT)&&g.includes(ALT),[g,TT,ALT]);await bilde(p,'alle'+w);
+  await p.evaluate(()=>{location.hash='stats/games'});await p.vent(400);ok('Games '+w,(await t('[data-alsr="games//timer"]')).startsWith(ALT),[await t('[data-alsr="games//timer"]'),ALT]);
+  await p.evaluate(()=>{location.hash='stats/games/Rust/time'});await p.vent(400);ok('overskriften '+w,await t('#head h1')==='Rust'&&(w<720||await t('#head .tvei')==='Stats/'),[await t('#head')]);ok('siden '+w,(await t('#view')).includes(TT),TT);await bilde(p,'spillnavn'+w);
+  if(w===1440){await p.locator('#head .tvei button').click();await p.vent(300);ok('Stats går til alle',await p.evaluate(()=>location.hash)==='#stats'&&await t('#head h1')==='Stats')}
+  ok('ingen feil '+w,!p.feil.length,p.feil);await p.context().close()}
+},
 async()=>{ // Listen står stille når du bytter underside (Mathias, 29.12.2026: Habits under Genshin hoppet)
  for(const[w,h]of[[1440,900],[1180,820],[900,700]]){
   const p=await side('stats/games',w);await p.setViewportSize({width:w,height:h});await p.e("(()=>{const n=[...Array(45).keys()].map(i=>'Farm '+i);n.forEach((x,i)=>{store.foer[x]=600+i*60;store.apps[x]={c:'Spill',p:''}});alsM.t=0;draw()})();0");await p.vent(300);
