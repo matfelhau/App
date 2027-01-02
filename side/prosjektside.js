@@ -11,26 +11,35 @@ const pjsProsjekt=()=>{const w=pjsNavn(),id=w&&pjsId();return id?{w,id}:null},pj
 let pjsSistLest=false;
 function pjsSist(){if(pjsSistLest||!own||demo||!loaded)return;pjsSistLest=true;const v=sistTa('prosjektsider');if(!v)return;
   if(loggObj(v.I))for(const w in v.I)if(!IDEANT.has(w)&&v.I[w]>=0)IDEANT.set(w,+v.I[w]);if(loggObj(v.E))for(const w in v.E)if(!PJSE.has(w)&&Array.isArray(v.E[w])){PJSE.set(w,{st:'ok',L:v.E[w].filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])});pjsGml.add(w)}}
-let pjsSett='';const pjsGml=new Set,pjsHusk=()=>{const E={};for(const[w,x]of[...PJSE].slice(-12))if(x.st==='ok')E[w]=x.L.slice(0,40);const v={I:Object.fromEntries(IDEANT),E},h=JSON.stringify(v);if(h!==pjsSett){pjsSett=h;sistGjem('prosjektsider',v)}};
+let pjsSett='';const pjsGml=new Set,pjsHusk=()=>{const E={};for(const[w,x]of[...PJSE].slice(-30))if(x.st==='ok')E[w]=x.L.slice(0,40);const v={I:Object.fromEntries(IDEANT),E},h=JSON.stringify(v);if(h!==pjsSett){pjsSett=h;sistGjem('prosjektsider',v)}};
 // Hvor mange idéer som venter i hvert prosjekt, hentet samlet når AI åpnes. Da står tallet der før du åpner prosjektet.
 let pjsTallT=0;
 async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||roBorte()||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
   try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(x=>x[1]).join()));let nytt=false;for(const[w,id]of P)if(o[id]>=0&&+o[id]!==IDEANT.get(w)&&!ideSkriver.has(w)){IDEANT.set(w,+o[id]);nytt=true}if(nytt){pjsHusk();if(pjsI())soft()}}catch{}}
+async function pjsGit(w,id){const før=JSON.stringify(PJSE.get(w));
+  try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
+  return JSON.stringify(PJSE.get(w))!==før}
+// Den siste endringen i hvert prosjekt, til kortene på Projects. Ett prosjekt om gangen, hvert femte minutt mens kortene vises. Ellers på AI-siden bare dem som aldri er lest, så teksten står der når du kommer.
+// Åpnes prosjektet, leses det på nytt (pjsGml).
+const pjsGitT=new Map;let pjsGitG=false;
+async function pjsGitAlle(){
+  const kan=()=>own&&!demo&&loaded&&page==='ai'&&!roBorte()&&!playing(),vises=aprKortVises;if(pjsGitG||!kan())return;pjsGitG=true;let nytt=false;
+  try{pjsSist();for(const p of aprListe().slice(0,30)){if(!kan())break;if(!p.w||!p.O.length||p.w===APRMAYA||ideUten(p.w)||pjsHenter.has(p.w)||iVente(pjsGitT.get(p.w)||0,3e5)||!vises()&&PJSE.has(p.w))continue;pjsGitT.set(p.w,Date.now()+3e5);if(await pjsGit(p.w,aiProOkt(p)))nytt=true;pjsGml.add(p.w)}}
+  finally{pjsGitG=false}if(nytt){pjsHusk();if(vises())soft()}
+}
 async function pjsHent(){
   if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||roBorte()||playing())return;
   const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
   const vis=()=>{if(pjsI()&&pjsNavn()===w)soft()};
   pjsHenter.add(w);pjsGml.delete(w);
   try{
-    const før=JSON.stringify(PJSE.get(w));
-    try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
-    if(JSON.stringify(PJSE.get(w))!==før)vis();
+    if(await pjsGit(w,id))vis();
     if(roBorte()||playing())return;
     try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+id));if(o[id]>=0&&+o[id]!==IDEANT.get(w)){IDEANT.set(w,+o[id]);vis()}}catch{}
     pjsHusk();
   }finally{pjsHenter.delete(w)}
 }
-setInterval(pjsHent,3e4);roNaar(pjsHent);
+setInterval(pjsHent,3e4);roNaar(pjsHent);setInterval(pjsGitAlle,3e4);roNaar(pjsGitAlle);setTimeout(pjsGitAlle,4e3);addEventListener('hashchange',()=>setTimeout(pjsGitAlle,900));
 /* ---------- Chats ---------- */
 const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Chat from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
 function pjsEndringer(v){
