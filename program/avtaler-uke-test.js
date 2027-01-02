@@ -63,7 +63,7 @@ const bilde=n=>process.env.BILDE?p.screenshot({path:path.join(process.env.BILDE,
   ok('begge filene ligger urørt i Nedlastinger',fs.existsSync(f2)&&fs.readdirSync(NED).length===3);
   ok('uka time for time: vakten om natten går ut av lørdag og inn i søndag',(await boks(5)).some(x=>/^Work 22:00–06:30/.test(x))&&(await boks(6)).some(x=>/^Work 22:00–06:30/.test(x)),[await boks(5),await boks(6)]);
   // Onsdag til torsdag: Google svarer ikke.
-  await klokke(2,'10:00');nett=false;google.push(G('ny','Cinema',4,'17:00',4,'19:00'));const s0=spurt;await tikk();let x=await inne(()=>__p.AV().K.find(k=>k.id!=='jobb'));
+  /* Nettet går før klokken stilles, for på Windows kan MAYA hente av seg selv med en gang den ser den nye tiden. */nett=false;google.push(G('ny','Cinema',4,'17:00',4,'19:00'));const s0=spurt;await klokke(2,'10:00');await tikk();let x=await inne(()=>__p.AV().K.find(k=>k.id!=='jobb'));
   ok('onsdag uten nett: avtalene står, og det er prøvd',x.f==='nett'&&spurt>s0&&await dag(2)==='jobb 08:00-15:00|Gym 18:00-19:00',[x,spurt-s0,await dag(2)]);ok('ingen beskjed om det',!await p.locator('#msg').isVisible()||!/Google/.test(await t('#msg')));
   await gaa('uka');ok('Your week viser avtalene fra sist',/Gym/.test(await t('#view'))&&/Work/.test(await t('#view')));await stopp();await klokke(3,'09:00');await start();
   ok('torsdag, startet uten nett: alt står der med en gang',await dag(3)==='jobb 15:00-23:00'&&/Party/.test(await dag(4)),[await dag(3),await dag(4)]);await tikk();await gaa('innstillinger');
