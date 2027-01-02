@@ -39,3 +39,7 @@
 .dlrad{position:relative}.dlrrk{position:absolute;right:22px;top:12px;z-index:1;max-width:176px}.dlrad .dlrrk .app{width:18px;height:18px;border-radius:4px}.dlrmr.dlrfl .dlrgr{padding-right:190px}
 @media(max-width:1100px){.dlrmr:not(.dlrfl) .dlrgr h6{min-height:30px}}
 @media(max-width:760px){.dlren>button:first-child{flex:1}.dlrgr .dlrkw>.dlrkt{left:18px}.dlrrk{right:16px}#view .dlrmr .dlrgr>div:first-child>h6{min-height:38px;max-width:calc(100% - 180px);white-space:normal}.dlrmr.dlrfl .dlrgr{padding-right:0}}
+/* Watch og Play til høyre på bildet når økten er ferdig. */
+.hkda{position:absolute;right:22px;bottom:24px;z-index:2;display:flex;gap:10px}#head.hbi:has(>.stor) .hkda{right:126px}@media(max-width:800px){.hkda{right:16px;bottom:16px}#head.hbi:has(>.stor) .hkda{right:124px}}#head.hbi .hkda .bt{color:var(--ink)}
+/* Continue i menyen: navnet på én linje, så radene er like høye. */
+:is(#quick,.hjsm) .hjkn b{display:block;white-space:nowrap;text-overflow:ellipsis}.hjkn .hjnt{display:flex;min-width:0}.hjkn .hjnt>.el{flex:0 1 auto;min-width:0}.hjkn .hjnt>i{flex:none;font-style:normal;white-space:pre}.hjkn>.hjmu{display:grid;place-items:center;border-radius:6px;color:var(--ro);background:color-mix(in srgb,var(--ro) 16%,transparent)}.hjkn>.hjmu>svg.i{width:16px;height:16px}
