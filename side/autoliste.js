@@ -20,7 +20,7 @@ function alImens(P){
 }
 const alEn=id=>/^auto/.test(id||'')?alLister().find(l=>l.id===id)||null:null;
 // Listen du ser på, også en MAYA fyller selv. lstHer() gir bare dine egne, for de kan endres.
-const lstSide=()=>lstHer()||(page==='musikk'?alEn(/^#musikk\/\/(auto[a-z]+)$/.exec(location.hash)?.[1]):null),lstMed=id=>(store.lister||[]).find(l=>l.id===id)||alEn(id);
+const lstSide=()=>lstHer()||(page==='musikk'?alEn(/^#musikk\/\/(auto[a-z]+)$/.exec(location.hash)?.[1]):null),lstMed=id=>(store.lister||[]).find(l=>l.id===id)||alEn(id)||mpEn(id);
 function alFane(){const L=alLister();return L.length?`<section>${hdr('Made from what you hear','')}<div class="ara lstg alg">${L.map(lstKort).join('')}</div></section>`:''}
 function alSide(l){
   const S=l.s.map(x=>({t:x[0],a:x[1],al:x[2]})),gaar=LSTS.id===l.id&&lstGaar();lstForhand(S);sangListe=sangMusNk();

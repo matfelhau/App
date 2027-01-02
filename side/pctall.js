@@ -33,7 +33,7 @@ function pxBruk(f,L,nå=Date.now()){
   pauseMerk(nå);  const M=loggNavn(),sist=pxBruktT[f]||nå;pxBruktT[f]=nå;for(const x of Array.isArray(L)?L:L?[L]:[]){
     const fil=String(x?.n||'').toLowerCase(),s=+x?.s,e=+x?.e||nå,id=f+fil;if(!fil||!(s>1e12)||e>nå+6e4)continue;const g=pxBrukt.get(id),start=Math.max(s,g??sist,store.fra||0);pxBrukt.set(id,Math.max(e,g??sist));
     const n=M.get(fil)||String(x.n).slice(0,80);if(e<=start||e-start>864e5||catOf(n)===HIDE)continue;
-    for(const[p,q]of utenPause(start,e)){if(f==='mic')adPrat(fil,p,q);for(let a=p;a<q;){const neste=+new Date(new Date(a).setHours(24,0,0,0)),b=Math.min(q,neste),D=day(a)[f]||={};D[n]=Math.round(((has(D,n)?D[n]:0)+(b-a)/6e4)*100)/100;a=b}}dirty=true}
+    for(const[p,q]of utenPause(start,e)){if(f==='mic')adPrat(fil,p,q);for(let a=p;a<q;){const neste=+new Date(new Date(a).setHours(24,0,0,0)),b=Math.min(q,neste),D=day(a)[f]||={};D[n]=Math.round(((has(D,n)?D[n]:0)+(b-a)/6e4)*1e4)/1e4;a=b}}dirty=true}
 }
 function pxRens(s){
   const nr=v=>Number.isFinite(v)&&v>=0;if(s.oppe!==undefined&&!(s.oppe>1e12))delete s.oppe;if(s.pauser!==undefined)s.pauser=Array.isArray(s.pauser)?s.pauser.filter((r,i,A)=>Array.isArray(r)&&r.length===2&&nr(r[0])&&(r[1]>=r[0]||r[1]===0&&i===A.length-1)):undefined;

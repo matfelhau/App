@@ -24,6 +24,7 @@ module.exports=d=>{
     let x;try{x=JSON.parse(t)}catch{}
     if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
     else D={...D,...x,opp:x.opp||{},halv:x.halv||{}};
+    if(D.feil==='nett')D.neste=0; // Etter en omstart prøves nettet igjen med en gang.
     lest=true;
     if(RETTES.includes(D.feil))D.neste=0
   };
@@ -37,8 +38,8 @@ module.exports=d=>{
   let sagt='';const si=()=>{const t=status();if(t!==sagt){sagt=t;d.si?.(t)}};
   /* ---------- Samtalen med Backblaze ---------- */
   const gyldig=t=>{const x=JSON.parse(t);return Array.isArray(x)&&x.length===2&&x.every(s=>/^[A-Za-z0-9/+=_-]{8,120}$/.test(s))};
-  // Bare tjenesten selv får se nøkkelen eller filene, uansett hvilken adresse svaret oppgir.
-  const adresse=u=>{const x=new URL(u);if(x.protocol!=='https:'||!/(^|\.)backblazeb2\.com$/.test(x.hostname))throw feil('nett');return x.href};
+  // Bare tjenesten selv får se nøkkelen eller filene, uansett hvilken adresse svaret oppgir. Filene sendes til pod-….backblaze.com, alt annet til backblazeb2.com.
+  const adresse=u=>{const x=new URL(u);if(x.protocol!=='https:'||!/(^|\.)backblaze(b2)?\.com$/.test(x.hostname)){logg('an address outside Backblaze was refused');throw feil('nett')};return x.href};
   // Sendes med Node sin egen https. Electron sin fetch merker alt som en nettleser uten nettside (sec-fetch-mode: no-cors), og da svarer Backblaze 400 på alt unntatt innloggingen.
   // Node sin fetch gir opp når svaret ikke er kommet etter fem minutter, også mens filen fortsatt sendes, så på en treg linje kom en stor del aldri fram. Her er det bare stillhet som teller: så lenge noe går ut eller kommer inn, ventes det.
   const fetch=d.fetch||((u,{method,headers,body,signal})=>new Promise((ja,nei)=>{const til=new URL(d.til?d.til(u):u),B=body===undefined?null:Buffer.from(body),STILLE=d.stille||6e5;let ur=0;
@@ -46,7 +47,7 @@ module.exports=d=>{
     q.on('response',r=>{const D=[];let n=0;r.on('error',feilet);r.on('data',b=>{liv();D.push(b);if((n+=b.length)>4e7)q.destroy(Error('EFBIG'))});r.on('end',()=>{clearTimeout(ur);ja({ok:r.statusCode>=200&&r.statusCode<300,status:r.statusCode,json:async()=>JSON.parse(Buffer.concat(D).toString('utf8'))})})});
     let i=0;const mer=()=>{while(B&&i<B.length){const b=B.subarray(i,i+=65536);liv();if(!q.write(b)&&i<B.length)return q.once('drain',mer)}q.end()};mer()}));
   async function hent(u,o,stopp,ms=6e4){
-    let r;try{r=await fetch(adresse(u),{method:'POST',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');throw e.sky?e:feil('nett')}
+    let r;try{r=await fetch(adresse(u),{method:'POST',...o,signal:stopp?AbortSignal.any([stopp,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms)})}catch(e){if(stopp?.aborted)throw Error('STOPPET');if(!e.sky)logg(`no answer: ${String(e.code||e.name||'').replace(/[^\w-]/g,'').slice(0,40)}`);throw e.sky?e:feil('nett')}
     let j={};try{j=await r.json()}catch{if(r.ok)throw feil('nett')}if(r.ok)return j;
     const k=String(j?.code||'');// Forklaringen fra tjenesten tas med uten ord med tall i, for de kan være fra nøkkelen eller bøtta.
     logg(`answer ${r.status} ${k.replace(/[^\w-]/g,'').slice(0,40)}${typeof j?.message==='string'&&j.message?': '+j.message.replace(/[^\s]*\d[^\s]*/g,'#').replace(/[^\w\s#=.,-]/g,'').slice(0,120):''}`);

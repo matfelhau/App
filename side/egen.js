@@ -6,7 +6,7 @@ const ALLE='*',EV=[['t','Hours'],['o','Sessions'],['s','Session length']],EP=[['
 let eg=null;
 // Det valgfrie, uten det som ikke gir mening.
 function eEkstra(g){
-  const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))].slice(0,20),F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
+  const{st,se,f,mk,an,de,kl,...r}=g,N=Array.isArray(g.n)?g.n:[],A=[...new Set((Array.isArray(an)?an:[]).filter(x=>typeof x==='string'&&!N.includes(x)))],F=f&&typeof f==='object'?Object.fromEntries(Object.entries(f).filter(([,c])=>/^#[0-9a-f]{6}$/.test(c)).slice(0,30)):{};
   return{...r,...(st==='m'||st==='l'?{st}:{}),...(se==='n'||se==='0'?{se}:{}),...(has(GFV,String(kl))?{kl}:{}),...(mk?{mk:1}:{}),...(['g','u','m'].includes(de)?{de}:{}),...(A.length?{an:A}:{}),...(Object.keys(F).length?{f:F}:{})};
 }
 const eNavn=hvNavn,eIko=hvIko;

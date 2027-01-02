@@ -42,7 +42,9 @@ const ukeStart=()=>{const F=()=>{const g=+from(pluss(mandag(Date.now()),-77)),S=
 // Starten for dagene K, som er sortert etter hverandre eller ikke. Har en av dem en økt før den, også resten av en som begynte kvelden før, vises hele døgnet for dem alle.
 function ukeAkse(K){
   const h=ukeStart();if(!h||!K.length)return 0;const R=[...K].sort(),A=+from(R[0]),B=+from(pluss(R.at(-1),1)),I=gameSess().filter(x=>x.e>A&&x.s<B);
-  return I.length&&R.some(k=>{const a=+from(k),t=+dagPunkt(from(k),h);return I.some(x=>x.s<t&&x.e-a>=6e4)})?0:h;
+  if(I.length&&R.some(k=>{const a=+from(k),t=+dagPunkt(from(k),h);return I.some(x=>x.s<t&&x.e-a>=6e4)}))return 0;
+  // En vakt eller avtale om dagen flytter starten for sin egen uke, så den synes. Den som begynte kvelden før, klippes i kanten.
+  return kalVises('avtale')&&(AV.E.length||demo)?R.reduce((m,k)=>avRorer(k).reduce((m,x)=>x.b>x.a&&x.a>=+from(k)?Math.min(m,Math.floor(new Date(x.a).getHours()/3)*3):m,m),h):h;
 }
 // Omregningen alle bruker: timen til plassen på linjen i prosent, og plassen (0 til 1) til minuttet. h er timen linjen begynner.
 const ukeP=(t,h)=>Math.max(0,(t-h)/(24-h)*100),ukeMin=(p,h)=>(h+Math.max(0,Math.min(1,p))*(24-h))*60;

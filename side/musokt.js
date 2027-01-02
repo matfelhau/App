@@ -15,7 +15,7 @@ function moSett(m,nå=Date.now()){
   const L=x.mu||[],kjent=L.some((v,j)=>j%2===0&&v===i);if(kjent&&!lyNy||L.length>=MOOKT*2)return;
   x.mu=[...L,i,Math.floor(Math.max(x.s,(L.at(-1)||0)*1e3,nå-p*1e3)/1e3)];dirty=true;
 }
-function moTom(s){delete s.sanger;for(const x of s.sess||[])if(x?.mu!==undefined)delete x.mu}
+function moTom(s){delete s.sanger;endrUtenMus(s);for(const x of s.sess||[])if(x?.mu!==undefined)delete x.mu}
 // Sanger ingen økt bruker lenger, går ut, og numrene regnes om i samme slengen.
 function renskMusokt(s){
   if(s.moslutt!==undefined&&s.moslutt!==true)delete s.moslutt;const G=Array.isArray(s.sanger)?s.sanger.map(x=>helSang(x)?x:null):null;if(!G){if(s.sanger!==undefined||(s.sess||[]).some(x=>x?.mu!==undefined))moTom(s);return}
