@@ -90,7 +90,7 @@ function osmNy(o,y){
 const osmBle=P=>`${fl(P.ut.length,'session')} became ${nf(P.inn.length)}`;
 // Første gang: øktene fra før settes sammen med den vanlige grensen. Undo gir dem tilbake, og nye økter følger fortsatt grensen.
 function osmStart(){
-  if(store.samle!==undefined)return;store.samle=OSMSTD;dirty=true;const P=osmPlan(store.sess,samleGrense());if(!P.ut.length)return;
+  if(store.samle!==undefined)return;store.samle=OSMSTD;const P=osmPlan(store.sess,samleGrense());if(!P.ut.length)return;dirty=true;
   const angre=osmBytt(P.ut,P.inn);if($('msg').hidden){undone=angre;say(osmBle(P)+'.',true)}
 }
 function osmRens(s){
