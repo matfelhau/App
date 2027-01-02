@@ -25,7 +25,9 @@ function glGrupper(){
   return M;
 }
 // Radene og kortene som kan bytte plass: [hvor, nøkkelen].
-const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq']];
+const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib .blr[data-spill]','spill'],['.uk[data-uke]','uke'],['.uk .urw[data-k]','k'],['.ud>.okx[data-okt]','okt'],['.aiov [data-okn]','okn'],['.ks>[data-id]','id'],['[data-folger]','folger'],['.spnx li[data-kq]','kq'],
+  // Lister som bare glir når du har trykket, ikke når tiden løper og to rader bytter plass. ms er hvor lenge.
+  ['#pgl tr[data-prog]','prog',{ms:360}]];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
 const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
@@ -78,13 +80,20 @@ function glPlater(G){
   for(const[g,a,p,K,duration]of L){g.append(p);a.classList.add('glvalgt');glSpill(p,K,{duration}).finished.then(()=>{p.remove();a.classList.remove('glvalgt')},()=>{})}
 }
 function glFlytt(F){
-  const nye=[];for(const[s,d]of glRadene())for(const e of glAlle('#view '+s)){
-    const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))nye.push(e);continue}
-    const x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
-    // Langt unna: gli inn fra kanten av det du ser, ikke gjennom hele siden.
-    const m=innerHeight/2;const B=s[1]==='u'?{}:{background:'var(--card)'};glSpill(e,[{translate:`${x}px ${Math.max(-m,Math.min(m,y))}px`,...B},{translate:'0 0',...B}],{duration:300,easing:GLSTOR});
+  const nye=[],P=[],m=innerHeight/2;for(const[s,d,o]of glRadene()){
+    if(o&&!glFersk())continue;const inn=[],n0=P.length;
+    for(const e of glAlle('#view '+s)){
+      const f=F.rad.get(s+e.dataset[d]),r=e.getBoundingClientRect();if(!f){if(f===undefined&&glSynlig(r))inn.push(e);continue}
+      let x=f.x-r.left,y=f.y-r.top;if(Math.abs(x)+Math.abs(y)<1||!f.syn&&!glSynlig(r))continue;
+      // Aldri utenfor lista si, ellers får boksen den ruller i, et rullefelt mens raden glir.
+      if(o){const l=e.parentElement.getBoundingClientRect();y=Math.max(l.top-r.top,Math.min(l.bottom-r.bottom,y))}
+      // Langt unna: gli inn fra kanten av det du ser, ikke gjennom hele siden.
+      const B=s[1]==='u'?{}:{background:'var(--card)',...o?.stil?.(y)};P.push([e,[{translate:`${x}px ${Math.max(-m,Math.min(m,y))}px`,...B},{translate:'0 0',...B}],o?.ms||300]);
+    }
+    // Står alle de andre stille, er det bare vist flere rader, og da toner ingenting inn.
+    if(!o||P.length>n0)nye.push(...inn);
   }
-  return nye;
+  for(const[e,K,duration]of P)glSpill(e,K,{duration,easing:GLSTOR});return nye;
 }
 function glSoyler(S){
   glAlle(GLSOY).forEach((p,j)=>{const G=S[j]||[],B=new Map(G);[...p.children].forEach((i,n)=>{const h=i.getBoundingClientRect().height,f=B.get(i.style.background)??0;if(Math.abs(h-f)>=1)glSpill(i,[{height:f+'px',minHeight:0},{height:h+'px',minHeight:0}],{duration:320})})});
