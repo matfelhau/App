@@ -142,3 +142,19 @@ const CMPDO={
   parlagre:()=>{const V=toValgt();if(!V||venterPåFil()||parHer(V))return;const før=store.par||[];if(før.length>=PARMAKS)return say(`You can save ${PARMAKS}. Remove one first.`);store.par=[...før,{id:'p'+Date.now().toString(36),n:[...V],w:true,l:false}];undone=tilFør({par:før});save();draw();say(`${parNavn(V)} is saved in the menu, and under Your graphs.`,true)}
 };
 document.addEventListener('change',e=>{const t=e.target,m=/^cmm([01])$/.exec(t.id);if(m){const i=+m[1];if(cmM[1-i]===t.value)cmM[1-i]=cmM[i];cmM[i]=t.value;draw()}else if(t.id==='cmg'){cmG=t.value;draw()}else if(t.id==='tosny'&&t.value){toS=[...toS,t.value];toHusk();draw()}else if(t.id==='cmdiff'){cmDiff=t.checked;draw();$('cmdiff')?.focus()}});
+/* Timene over tid: kurvene former seg om til den nye perioden, og tallene på aksen kommer til slutt (Mathias valgte A 2.1.2027, an-sammenlign). */
+// k er perioden og skalaen, f er fargene. Er fargene andre, er det andre spill, og da glir ingenting. Det gjør det heller ikke mens du drar i en kurve.
+function cmkuDel(){
+  const s=document.querySelector('#view [data-do=tog]')?.closest('section'),t=s?.querySelector('.tog.lin');if(!t||t.closest('.csy'))return null;const C=glAlle('svg>path.c',t);
+  return{t,C,k:glAlle('[data-do=tog][aria-pressed=true],#cmskb',s).map(e=>e.textContent).join('|'),f:C.map(e=>e.style.stroke).join('|'),L:glAlle('.gl em,.col s,.naap,.naad',t)};
+}
+// Midt i en bevegelse er det formen den har nå, som teller.
+const cmkuFor=()=>{const x=cmkuDel();return x&&{...x,P:x.C.map(e=>{const G=glGaar(e);return{G,d:G.length?getComputedStyle(e).d.replace(/^path\("|"\)$/g,''):e.getAttribute('d')}}),G:x.L.map(glGaar)}};
+// 360 punkter, så kurven er myk hele veien. De 96 i glPunkter gir synlige knekk i så store buer.
+const cmkuFin=d=>{const P=glRegnPunkter(d);if(!P||P.length<2||!(P.at(-1)[0]>P[0][0]))return null;const a=P[0][0],b=P.at(-1)[0],Y=[];let j=0;for(let i=0;i<=360;i++){const x=a+(b-a)*i/360;while(j<P.length-2&&P[j+1][0]<x)j++;const[p,q]=[P[j],P[j+1]],t=q[0]>p[0]?Math.max(0,Math.min(1,(x-p[0])/(q[0]-p[0]))):0;Y.push([x,p[1]+(q[1]-p[1])*t])}return`path("${glSti({Y})}")`};
+function cmkuGli(F){
+  const N=F&&cmkuDel();if(!N||N.f!==F.f)return;
+  if(N.k===F.k){if(N.t!==F.t){N.C.forEach((e,i)=>glVidere(e,F.P[i].G));N.L.forEach((e,i)=>glVidere(e,F.G[i]||[]))}return}if(!glFersk())return;
+  const K=N.C.map((e,i)=>[e,cmkuFin(F.P[i].d),cmkuFin(e.getAttribute('d'))]),L=N.L.map(e=>[e,getComputedStyle(e).opacity]);
+  for(const[e,a,b]of K)if(a&&b)glSpill(e,[{d:a},{d:b}],{duration:420,easing:GLSTOR});for(const[e,opacity]of L)glSpill(e,[{opacity:0},{opacity:0,offset:.45},{opacity}],{duration:420,easing:'linear'});
+}
