@@ -28,7 +28,7 @@ function kvSangTegn(t){
   const e=$('klvs');if(!e||!kvSL.length)return;const i=kvSL.length===1&&oqX.sang&&!oqX.sp?0:kvSangNr(t),v=kvSL[i];if(e.dataset.i===String(i))return;const ny='i'in e.dataset;e.dataset.i=i;
   const inn=v?`${kvBi(v)}<span><b>${esc(v[2])}</b><small>${esc(v[3])}</small></span>`:`<span class="klvtom">${ic('music')}</span><span>No music here</span>`;$('klvsr').innerHTML=v?.[3]?`<a href="${sangAdr(v[3],v[2])}">${inn}${ic('chevron-right')}</a>`:`<div>${inn}</div>`;
   if(ny&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('klvsr').firstElementChild.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
-  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny?'smooth':'auto'})}
+  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny&&!glRolig()?'smooth':'auto'})}
   settAlbum();
 }
 const kvSangRad=()=>kvSL.length?`<div class="klvs" id="klvs"><div id="klvsr"></div>${kvSL.length>1?`<span>${kvKnapp('klvsteg','skip-back','The song before','data-id="-1"',' uten')}${kvKnapp('klvsteg','skip-forward','The next song','data-id="1"',' uten')}</span>`:''}</div>`:'';
@@ -58,6 +58,32 @@ function settKlippvis(){
 }
 // Forlater du siden, skal ingenting spille videre.
 function kvSlutt(){kvPekUt();for(const v of kvEl.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}kvEl=null;kvKutt=null;if(page!=='klippvis')oqX=null}
+/* Videoen vokser fra ruta du trykket på, og går tilbake til den når du lukker (Mathias valgte A 2.1.2027, an-klipp). */
+// Det er bildet i ruta som vokser, med glVoks som skjermbildene. Videoen er alt satt inn under og spiller, men synes først når bildet er framme. glVokser.klv er klippet som er på vei.
+const kvRuta=id=>{for(const e of glAlle(`#view .oqb[data-oq="${CSS.escape(id)}"]`)){const r=glUtsnitt(e);if(r)return{e:e.closest('.oqtb')||e,i:e.querySelector('img').cloneNode(),r}}return null};
+// Rett før tegningen: på vei inn leses ruta, på vei ut leses videoen, og ruta som venter på bildet sitt.
+function kvReiseFor(){
+  const w=$('oqw'),id=kvHer();if(w){if(page!=='klippvis')return{ut:oqX?.id,r:document.fullscreenElement?null:w.getBoundingClientRect()};if(glVokser?.klv&&glVokser.klv!==id)glVoksSlutt();return null}
+  if(id){const R=kvRuta(id);return R&&{inn:id,...R}}
+  const v=glVokser?.klv,e=v&&document.querySelector(`#view .oqb[data-oq="${CSS.escape(v)}"]`)?.closest('.oqtb');return e?{venter:v,e,G:glGaar(e)}:null;
+}
+// Toner siden fortsatt inn fra forrige trykk, er den litt forskjøvet. Målene er der den ender.
+const kvSkjev=()=>new DOMMatrix(getComputedStyle($('view')).transform).m42;
+// Kalles når du har byttet side, før den nye toner inn.
+function kvReise(F){
+  const w=$('oqw');if(glVokser?.klv&&glVokser.klv!==(F?.inn||F?.ut))glVoksSlutt();
+  if(F?.inn&&w){
+    // Bildet har samme form som videoen, så rammen får den formen med en gang, og bildet treffer.
+    w.style.setProperty('--f',F.r.a);w.classList.add('klvreis');if(glVokser&&!glVokser.klv)glVoksSlutt();const S=w.getBoundingClientRect();glVoks(F.i,new DOMRect(S.x,S.y-kvSkjev(),S.width,S.height),F.r,false,()=>w.classList.remove('klvreis'));glVokser.klv=F.inn;return}
+  if(!F?.ut)return;
+  // Listen rulles dit den sto før ruta måles. Ellers går bildet til feil sted.
+  if(clNed)faRuller().scrollTo({top:clNed,behavior:'instant'});const R=F.r&&(glSynlig(F.r)||glVokser)&&kvRuta(F.ut);if(!R)return glVokser?.klv&&glVoksSlutt();
+  if(glVokser&&!glVokser.klv)glVoksSlutt();R.r.y-=kvSkjev();glVoks(R.i,F.r,R.r,true,()=>{});glVokser.klv=F.ut;
+  // Ruta er tom til bildet er framme, og står der igjen før kopien toner bort. Den kan trykkes på hele tiden.
+  glSpill(R.e,[{opacity:0},{opacity:0}],{duration:300});
+}
+// Tegnes listen på nytt imens, er den nye ruta også tom.
+function kvVidere(F){if(!F?.venter||F.e.isConnected)return;const e=document.querySelector(`#view .oqb[data-oq="${CSS.escape(F.venter)}"]`)?.closest('.oqtb');if(e)glVidere(e,F.G)}
 const kvGang=()=>{const v=oqV();if(!v||v.paused)return;kvTegn();requestAnimationFrame(kvGang)};
 function kvTegn(){
   const v=oqV(),x=oqX;if(!v||!x||!$('klvtid'))return;const L=kvLen(x),t=v.currentTime,K=kvKutt;

@@ -229,3 +229,15 @@ function musikkside(){
 }
 const MSDO={msfane:k=>{muFane=k;msAntall=1;abVis=ABMER;mabVis=MABMER;if(page==='musikk'&&!muDyp())draw();else location.hash='musikk'},msper:k=>{msPer=k;msBak=0;msAntall=1;draw()},msbla:d=>{msBak=Math.max(0,msBak+ +d);msAntall=1;draw()},msflere:()=>{msAntall++;draw()},msinnst:()=>tilInnst('Music history','Menu and bars')(),
   msvelg:()=>{const r=$('msvelg')?.getBoundingClientRect(),f=msAlle()[0]?.k;if(!r||!f)return;const L=[];for(let i=0;i<24;i++){const p=msPeriode(msPer,i);if(p.b<f)break;L.push(['calendar',p.n,()=>{msBak=i;msAntall=1;draw()},{valgt:msBak===i}])}meny(L,r.left,r.bottom+6)}};
+/* Timene over tid på Overview: kurven former seg om til den nye perioden, og tallene på aksen kommer til slutt (Mathias valgte A 2.1.2027, an-musgraf). */
+// k er perioden. Pilene og måneden du velger, rører den ikke, for da glir hele siden. Flaten følger kurven, og den stiplede fra perioden før toner inn.
+function mskuDel(){
+  const g=page==='musikk'&&document.querySelector('#view .mqg'),c=g&&g.querySelector('path.c:not(.us)'),k=document.querySelector('[data-do=msper][aria-pressed=true]')?.dataset.id;
+  return c&&k?{g,k,E:[c,g.querySelector('path.fl'),...glAlle('.gl em,.col s,.naap,.naad,path.c~path',g)]}:null;
+}
+const mskuFor=()=>{const x=mskuDel();return x&&{...x,d:cmkuNaa(x.E[0]),G:x.E.map(e=>e?glGaar(e):[])}};
+function mskuGli(F){
+  const N=F&&mskuDel();if(!N||N.g===F.g)return;if(N.k===F.k){N.E.forEach((e,i)=>{if(e)glVidere(e,F.G[i]||[])});return}if(!glFersk())return;
+  const[c,f,...L]=N.E,d=c.getAttribute('d'),T={duration:440,easing:GLSTOR},a=cmkuFin(F.d),b=cmkuFin(d),O=L.map(e=>getComputedStyle(e).opacity);if(!a||!b||d===F.d)return;
+  glSpill(c,[{d:a},{d:b}],T);if(f)glSpill(f,[{d:cmkuFin(F.d,true)},{d:cmkuFin(d,true)}],T);L.forEach((e,i)=>glSpill(e,[{opacity:0},{opacity:0,offset:.4},{opacity:O[i]}],{duration:440,easing:'linear'}));
+}

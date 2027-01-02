@@ -114,17 +114,21 @@ function ayNaa(){
   // Alle animasjonene følger klokka, så de går videre selv om siden tegnes på nytt.
   return`<section class="ay">${topp}${mbtVis()}${aflHtml()}${acSky()}${v?beListe():''}${deg?fdVis(K):rolig?'':v==='tre'?ayTre(alle):v==='linje'?ayLinje(alle):v==='tavle'?ayTavle(K):aprNaa(K)}</section>${rolig&&!deg?aiRolig():''}`;
 }
-let ayFor=new Map,ayForVis='';
+let ayFor=new Map,ayForVis='',ayGl=new Map;
 // Radene på Now og i et prosjekt, og overskriftene over dem.
 const ayRot=()=>document.querySelector('.ay,.aprch'),ayRader=R=>[...R.querySelectorAll('[data-ay],.aprgr>h2')].map(e=>[e.dataset.ay||'h2 '+e.firstChild.data,e]),ayPaa=()=>pjsI()?'pro '+aiValgt:ayVis();
-// Rett før en ny tegning: er noe på vei et sted, begynner den neste bevegelsen der det er nå.
-function ayLes(){const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R))if(ayFor.has(k)&&e.getAnimations().some(a=>a.id==='ayflytt'&&a.playState==='running')){const r=e.getBoundingClientRect();ayFor.set(k,[r.left-o.left,r.top-o.top])}}
+// Rett før en ny tegning leses plassen alt har nå. Er noe på vei et sted, begynner den neste bevegelsen der, og har en rad foldet seg ut siden sist, hopper ikke radene under tilbake.
+function ayLes(){ayGl=new Map;const R=ayRot();if(!R||!ayFor.size)return;const o=R.getBoundingClientRect();for(const[k,e]of ayRader(R)){if(!ayFor.has(k))continue;const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],G=glGaar(e);if(G.length)ayGl.set(k,[G,...n]);else ayFor.set(k,n)}}
 // Kjøres etter hver tegning: linjene i treet, og kort som har fått ny plass, glir dit.
 function ayEtter(){ayzVidere();acMerk();ideEtter();rsEtter();aflEtter();
-  const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden;
+  const R=ayRot();if(!R){ayFor.clear();return}ayLinjer();const o=R.getBoundingClientRect(),N=new Map,vis=ayPaa(),rolig=matchMedia('(prefers-reduced-motion:reduce)').matches||document.hidden,P=[];
+  // Mens det neste spørsmålet folder seg ut, skyves radene under av det, og skal ikke gli i tillegg.
+  const aa=glNaa()<rsTil&&R.querySelector('.rsq.rsut'),folger=e=>!!aa&&e!==aa&&e.parentElement===aa.parentElement&&!!(aa.compareDocumentPosition(e)&4);
   for(const[k,e]of ayRader(R)){const r=e.getBoundingClientRect(),n=[r.left-o.left,r.top-o.top],g=ayFor.get(k);N.set(k,n);if(rolig||ayForVis!==vis||!ayFor.size)continue;
+    // Du svarte på et spørsmål (rsGlir i radsvar.js). Tegnes siden på nytt imens, går raden videre derfra den er.
+    const s=rsFra?.get(k),l=ayGl.get(k);if(s||l){const[x,y]=s||l.slice(1),f=ayFor.get(k);if(!s&&(folger(e)||f&&Math.hypot(n[0]-f[0],n[1]-f[1])<1))P.push(()=>glVidere(e,l[0]));else if(Math.hypot(x-n[0],y-n[1])>1&&(!s||s[2]||glSynlig(r))){const z=Math.abs(x-n[0])>40?4:1;P.push(()=>glSpill(e,[{translate:`${x-n[0]}px ${y-n[1]}px`,zIndex:z},{translate:'0 0',zIndex:z}],{duration:300,easing:GLSTOR}))}continue}if(g&&folger(e))continue;
     if(!g)e.animate([{opacity:0,scale:'.94'},{opacity:1,scale:'1'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});else if(vis!=='linje'&&Math.hypot(n[0]-g[0],n[1]-g[1])>3){e.style.zIndex=5;e.animate([{translate:`${g[0]-n[0]}px ${g[1]-n[1]}px`},{translate:'0 0'}],{id:'ayflytt',duration:640,easing:'cubic-bezier(.5,0,.2,1)'}).finished.then(()=>e.style.zIndex='',()=>{})}}
-  ayFor=N;ayForVis=vis;
+  for(const f of P)f();ayFor=N;ayForVis=vis;ayGl=new Map;
 }
 addEventListener('resize',()=>{if(page==='ai')requestAnimationFrame(ayLinjer)});
 const AYDO={ayro:()=>{ayRoUt=!ayRoUt;try{localStorage.setItem('altmulig-ayro',ayRoUt?'1':'0')}catch{}draw()},ayvis:k=>{if(k)store.aisyn=k;else delete store.aisyn;save();draw()},ayfast:()=>{ayPanel=!ayPanel;if(ayPanel)acLukk();if(ayPanel)ayHentJobber(true);ayzGli(draw)}};

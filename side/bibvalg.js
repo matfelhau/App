@@ -27,6 +27,27 @@ function plassFelt(I){
 }
 const butikkNavn=x=>x.v?.b?`<button class="btk" data-do="ibutikk" data-id="${esc(x.id)}" title="Open ${esc(x.v.b==='Steam'?visX(x)+' in Steam':x.v.b)}">${x.v.b}</button>`:'';
 const sistTekst=x=>x.sist?spillDag(x):x.min>=1?'Before MAYA':'Never played';
+/* Bytter du mellom List og Grid, glir hvert spill fra raden sin til ruten sin og vokser til plassen, og navnene kommer til slutt. Tilbake går det samme vei (Mathias valgte A 2.1.2027, an-bibform). */
+// Ett spill kan stå flere steder på siden, så nøkkelen er spillet og hvilken gang det kommer.
+const bibfAlle=()=>{const N=new Map;return glAlle('#view .bib :is(.blr,.spk)[data-spill]').map(e=>{const n=N.get(e.dataset.spill)||0;N.set(e.dataset.spill,n+1);return[e.dataset.spill+'#'+n,e]})},bibfBilde=e=>e.querySelector(':scope>:is(.osb,.app)'),bibfTekst=e=>e.matches('.blr')?[...e.children].filter(x=>!x.matches('.app,.glut')):[bibfBilde(e)?.nextElementSibling].filter(Boolean);
+// Kopien av bildet på vei tilbake til raden ligger i raden. Den er samme element når siden tegnes på nytt, så den går bare videre.
+const bibfFor=()=>{const L=bibfAlle();if(!L.length)return null;const gaar=document.querySelector('#view .bib').getAnimations({subtree:true}).some(a=>a.id==='glid');return{liste:L[0][1].matches('.blr'),M:new Map(L.map(([k,e])=>{const b=bibfBilde(e),ut=gaar&&e.querySelector(':scope>.glut');return[k,b&&{e,b,r:(ut||b).getBoundingClientRect(),ut,G:gaar?glGaar(b):[],T:gaar?bibfTekst(e).map(glGaar):[]}]}))}};
+// Svarer med spillene den har tatt seg av. De skal ikke også tone inn som nye.
+function bibfGli(F){
+  const tatt=new Set,L=bibfAlle();if(!F||!L.length)return tatt;const liste=L[0][1].matches('.blr'),P=[],T={duration:440,easing:GLSTOR},inn=p=>[[{opacity:0},{opacity:0,offset:p},{opacity:1}],{duration:440}];
+  if(liste===F.liste){for(const[k,e]of L){const f=F.M.get(k);if(!f||f.e===e)continue;if(f.ut)e.append(f.ut);glVidere(bibfBilde(e),f.G);bibfTekst(e).forEach((x,i)=>f.T[i]&&glVidere(x,f.T[i]))}return tatt}
+  if(!glFersk())return tatt;
+  for(const[k,e]of L){const f=F.M.get(k),b=bibfBilde(e);if(!f||!b)continue;tatt.add(e);const r=b.getBoundingClientRect();if(r.width&&f.r.width&&(glSynlig(r)||glSynlig(f.r)))P.push([e,b,f,r,liste&&e.getBoundingClientRect()])}
+  for(const[e,b,f,r,o]of P){
+    for(const x of bibfTekst(e))glSpill(x,...inn(.5));
+    if(!liste){const z={transformOrigin:'0 0',zIndex:4};glSpill(b,[{transform:`translate(${f.r.left-r.left}px,${f.r.top-r.top}px) scale(${f.r.width/r.width})`,...z},{transform:'none',...z}],T);continue}
+    // Raden har bare et lite ikon, så en kopi av det store bildet krymper dit og går over i ikonet.
+    const k=f.b.cloneNode(true),B=f.b.offsetWidth||f.r.width,H=f.b.offsetHeight||f.r.height,s=r.width/B,x=f.r.left-o.left,y=f.r.top-o.top;for(const q of[...k.children])if(!q.matches('.bi'))q.remove();
+    k.classList.add('bibfk');k.style.cssText=`width:${B}px;height:${H}px`;glUt(k,e,{k:[{transform:`translate(${x}px,${y}px) scale(${f.r.width/B})`},{transform:`translate(${r.left-o.left}px,${r.top-o.top+(r.height-H*s)/2}px) scale(${s})`}],tid:440,easing:GLSTOR});
+    glSpill(e.lastElementChild,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:440,easing:'linear',fill:'forwards'});glSpill(b,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:440,easing:'linear'});
+  }
+  return tatt;
+}
 const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${bkHode()}${L.map(x=>spillRad(x,o.knapp?.(x),o.spilt!==false)).join('')}</div>`:osRute(L,o);
 const bibDel=(t,m='',i='')=>`<h3 class="bgr">${i&&ic(i)}${t}${m?`<span class="m">${m}</span>`:''}</h3>`;
 const skjulteSpill=()=>{const B=bibliotek(),S=new Map;for(const n of store.skjulte||[]){const x=medNavn(n,B);if(!S.has(x.id))S.set(x.id,{x,n})}return[...S.values()]};
