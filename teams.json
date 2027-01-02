@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:25:35Z",
+ "updated": "2027-01-02T00:25:39Z",
  "teams": [
   {
    "id": "development",
@@ -602,11 +602,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "waiting",
-   "doing": "The fix for approvals in Codex is approved and packed in 0.214.5",
-   "updated": "2027-01-02T00:21:30Z",
-   "next": "Review what Codex delivers",
+   "status": "working",
+   "doing": "Reading the new code in the next big update",
+   "updated": "2027-01-02T00:25:34Z",
+   "next": "New tasks for Codex",
    "log": [
+    [
+     "waiting",
+     "The fix for approvals in Codex is approved and packed in 0.214.5",
+     "2027-01-02T00:21:30Z"
+    ],
     [
      "waiting",
      "The fix for approvals in Codex is approved here, waiting for the Windows test",
@@ -651,11 +656,6 @@
      "waiting",
      "Tested the next update on Windows with five years of data. Nothing was lost",
      "2027-01-01T21:31:50Z"
-    ],
-    [
-     "waiting",
-     "Found and fixed a dead Delete button in Settings. Codex is working on three tasks",
-     "2027-01-01T21:13:35Z"
     ]
    ]
   },
