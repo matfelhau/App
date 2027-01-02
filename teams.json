@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:58:24Z",
+ "updated": "2027-01-02T09:08:49Z",
  "teams": [
   {
    "id": "development",
@@ -506,11 +506,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "working",
-   "doing": "Testing the clean-up of recordings that are already read",
-   "updated": "2027-01-02T08:51:38Z",
-   "next": "New relics side by side",
+   "status": "idle",
+   "doing": "Clean up after reading is ready to be checked",
+   "updated": "2027-01-02T09:08:48Z",
    "log": [
+    [
+     "working",
+     "Testing the clean-up of recordings that are already read",
+     "2027-01-02T08:51:38Z"
+    ],
     [
      "working",
      "Building Moments in Clips: every fight and pull in one place",
@@ -555,11 +559,6 @@
      "working",
      "Building moments beside the video",
      "2027-01-02T03:11:53Z"
-    ],
-    [
-     "idle",
-     "Ten new things for Clips and Stats are ready for testing",
-     "2027-01-02T03:11:50Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
