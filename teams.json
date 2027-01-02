@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:56:13Z",
+ "updated": "2027-01-02T02:59:23Z",
  "teams": [
   {
    "id": "development",
@@ -627,9 +627,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Getting tests ready for the next small fix to Codex tasks",
-   "updated": "2027-01-02T02:51:19Z",
+   "doing": "Fixing a missing price on Wishlist while waiting for the next small fix",
+   "updated": "2027-01-02T02:59:22Z",
+   "next": "Test the small fix to Codex tasks",
    "log": [
+    [
+     "working",
+     "Getting tests ready for the next small fix to Codex tasks",
+     "2027-01-02T02:51:19Z"
+    ],
     [
      "waiting",
      "Waiting for the next answers from Codex",
@@ -674,11 +680,6 @@
      "waiting",
      "The fix for approvals in Codex is approved here, waiting for the Windows test",
      "2027-01-02T00:16:57Z"
-    ],
-    [
-     "waiting",
-     "The new fix for approvals in Codex holds in about 300 tries. One small change left",
-     "2027-01-02T00:08:09Z"
     ]
    ]
   },
