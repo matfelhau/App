@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:32:03Z",
+ "updated": "2027-01-02T02:33:55Z",
  "teams": [
   {
    "id": "development",
@@ -444,10 +444,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "The game pages are with Test for 0.215.0",
-   "updated": "2027-01-02T02:32:02Z",
+   "status": "working",
+   "doing": "Building the first four approved ideas for Library, Wishlist and League",
+   "updated": "2027-01-02T02:33:54Z",
    "log": [
+    [
+     "waiting",
+     "The game pages are with Test for 0.215.0",
+     "2027-01-02T02:32:02Z"
+    ],
     [
      "working",
      "Looking at the game pages in narrow windows and with long names",
@@ -492,11 +497,6 @@
      "working",
      "Keeping prices and dates right when a store answers wrong",
      "2027-01-01T22:58:55Z"
-    ],
-    [
-     "working",
-     "Checking how pages handle wrong answers from a store",
-     "2027-01-01T22:52:06Z"
     ]
    ]
   },
