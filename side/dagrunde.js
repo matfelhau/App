@@ -88,6 +88,23 @@ setInterval(()=>{if(drnGaar())drnTikk()},1e3);
 function drnSi(){
   const n=drnNaa();if(!n||page==='gacha')return;const g=vis(n.L[n.i][0]);if(n.st==='next'&&n.s){undone=drnBort;say(`Next is ${g}. It opens in ${DRNTELL/1e3} seconds.`,true,'Stop')}else if(n.st==='ask'){undone=()=>{location.hash='gacha'};say(`${drnTekst(n)[0]}.`,true,'Open Gacha')}
 }
+/* ---------- Det MAYA leser i opptakene etter runden (Mathias valgte ga-les A 2.1.2027) ---------- */
+// Opptakene fra runden står i listen til lestside.js, og det som leses nå, i BJ. Listen hentes bare når noe er nytt og raden er framme.
+let drnLesF=null,drnLesS='';
+function drnLes(){
+  const n=drnNaa(),b=BJ?.na,f=b?b.type+b.s+b.n:'';if(b&&drnLesF?.f!==f)drnLesF={f,p:b.pst,t:Date.now()};if(!b)drnLesF=null;if(page!=='gacha'||n?.st!=='done'||playing())return;
+  const s=f+'|'+(BJ?.venter||0)+'|'+(BJ?.pause||'');if(s!==drnLesS){drnLesS=s;lsNr++;return lsLes()}
+  const e=document.querySelector('.drnle');if(e&&b){e.firstElementChild.style.width=(b.pst||0)+'%';const t=e.parentElement.querySelector('.m');if(t)t.textContent=drnIgjen(b)}
+}
+addEventListener('hashchange',()=>{if(location.hash==='#gacha'){drnLesS='';drnLes()}});
+// Farten måles på det opptaket som leses. De første sekundene sier ikke nok til å gjette.
+const drnIgjen=b=>{const f=drnLesF,d=f&&b.pst-f.p,s=f&&Date.now()-f.t,m=d>=5&&s>=5e3?(100-b.pst)*s/d/6e4:0;return m?`Reading, ${m<1?'less than a min':`about ${Math.round(m)} min`} left`:'Reading'};
+// Opptakene av et spill i runden: {leses} er det som leses nå, {venter} hvor mange som står for tur.
+function drnOpptak(n,g){const b=BJ?.na,med=x=>gsSamme(x.n,g)&&x.s>=n.t-6e4,leses=b&&b.n&&!['sky','prove'].includes(b.type)&&med(b)?b:null;return{leses,venter:(lsL||[]).filter(x=>x.st==='venter'&&med(x)&&x.s!==leses?.s).length}}
+// Energien og nivået, bare når de er lest i et opptak fra runden.
+function drnTall(n,g){
+  const l=gqLestI(g),e=gqEnergi(g),ny=x=>x&&x.sikker!==false&&x.kl>=n.t;return[...(e&&Number.isFinite(e.v)&&e.k!=='selv'&&e.t>=n.t?[['zap',`${nf(e.naa)} of ${nf(e.tak)}`,e.navn]]:[]),...(ny(l?.pass)?[['ticket',`Level ${nf(l.pass.v)}`,'Battle pass']]:[])];
+}
 /* ---------- Raden ---------- */
 const drnMin=n=>add(n.L.map(r=>Math.max(0,r[1]||0)));
 function drnTekst(n){
@@ -99,11 +116,12 @@ function drnTekst(n){
 function drnDel(){
   const KD=new Map(kdrAlle().map(([g,K])=>[likt(g),kdrIgjen(K).length])),kod=g=>{const a=KD.get(likt(g));return a?`<button class="bt drnko" data-do="drnkoder" data-id="${esc(g)}" aria-haspopup="dialog" aria-label="${fl(a,'code')} for ${esc(vis(g))}">${ic('ticket')}${fl(a,'code')}</button>`:''};
   const n=drnNaa(),med=n?[]:drnSpill(),A=n?[]:drnAlle().filter(g=>drnErUt(g)||med.includes(g)),L=n?n.L:med.map(g=>[g,drnGjort(g)?-2:null]);if(!n&&A.length<2)return'';
-  const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?drnTekst(n):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):L.length?'Dailies are done in all of them':'No games in the run'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
+  const OP=new Map(n?.st==='done'?L.filter(r=>r[1]>0).map(([g])=>[g,drnOpptak(n,g)]):[]),lesN=add([...OP.values()].map(o=>o.venter+(o.leses?1:0))),lesT=!lesN?'':[...OP.values()].some(o=>o.leses)?lesN>1?`Reading ${lesN} recordings`:'Reading the last recording':`${fl(lesN,'recording')} left to read`;
+  const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?(([t,u])=>[lesT||t,u])(drnTekst(n)):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):L.length?'Dailies are done in all of them':'No games in the run'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
   const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':['oppdatering','feil'].includes(n.h)?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?`<button class="bt" data-do="drnreset" data-tip="Clears this run. Time played and dailies stay">Reset run</button>`:n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(['open','launch'].includes(n.st)&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
   const ut=g=>{const t=`Take ${vis(g)} out of Daily run`,i=`Put ${vis(g)} back in Daily run`,u=drnErUt(g);return`<button class="drnx" data-do="drn${u?'inn':'ut'}" data-id="${esc(g)}" aria-label="${esc(u?i:t)}" data-tip="${u?'Put back':'Take out'}">${ic(u?'plus':'x')}</button>`};
-  const rad=([g,m],i)=>{if(!n&&drnErUt(g))return`<li class="drnute">${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">Not in the run</span></div>${ut(g)}</li>`;const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':n&&n.st!=='done'&&drnLeses(g)?'. Dailies are checked when the run is done':''}`:launcherFor(x)?`Opens ${launcherFor(x)==='HoYoPlay'?'HoYoPlay':'its launcher'}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
-    return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}${n?n.st==='done'?'':kod(g)?'':'<i class="drnplass"></i>':ut(g)}${kod(g)}</li>`};
+  const rad=([g,m],i)=>{if(!n&&drnErUt(g))return`<li class="drnute">${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">Not in the run</span></div>${ut(g)}</li>`;const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),op=OP.get(g),T=op&&!op.leses?drnTall(n,g):[],st=op?.leses?drnIgjen(op.leses):op?.venter?'Waiting to be read':T.length&&drnGjort(g)?'Dailies done':na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':n&&n.st!=='done'&&drnLeses(g)?'. Dailies are checked when the run is done':''}`:launcherFor(x)?`Opens ${launcherFor(x)==='HoYoPlay'?'HoYoPlay':'its launcher'}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
+    return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span>${T.length?`<span class="drnta">${T.map(([i,t,h])=>`<span tabindex="0" data-tip="${esc(h)}">${ic(i)}${t}</span>`).join('')}</span>`:''}${op?.leses?`<i class="drnle"><i style="width:${op.leses.pst||0}%"></i></i>`:''}</div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}${n?n.st==='done'?'':kod(g)?'':'<i class="drnplass"></i>':ut(g)}${kod(g)}</li>`};
   return`<section class="drnrad" aria-label="Daily run"><header><div role="status"><h2>${esc(a)}</h2><p class="m">${esc(b)}</p></div><div class="drnkn">${kn}</div></header><ul>${(n?L:A.map(g=>L.find(r=>r[0]===g)||[g,null])).map(rad).join('')}</ul></section>`;
 }
 // Kodene til ett spill, med de samme knappene som på Codes. MAYA løser ikke inn noe selv, og du krysser av på Codes.

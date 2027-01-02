@@ -514,6 +514,9 @@ addEventListener('keydown',e=>{const L=B(),i=L.findIndex(b=>b.classList.contains
     const p=spawn('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command','$ErrorActionPreference="Stop";$b=[Convert]::FromBase64String([Console]::In.ReadToEnd().Trim());$f=[string[]]@(([Text.Encoding]::UTF8.GetString($b)|ConvertFrom-Json)|ForEach-Object{[string]$_});Set-Clipboard -LiteralPath $f'],{windowsHide:true,stdio:['pipe','ignore','ignore']});
     const t=setTimeout(()=>{p.kill();nei(Error('EIO: clipboard'))},2e4);p.on('error',nei);p.on('exit',k=>(clearTimeout(t),k)?nei(Error('EIO: clipboard')):ja(true));p.stdin.on('error',()=>{});p.stdin.end(Buffer.from(JSON.stringify(F),'utf8').toString('base64'))});
   // Ett bilde kopieres som bilde, flere som filer.
+  // Et utsnitt legges ved siden av bildet det er klippet fra, med (2) bak navnet og det samme tidspunktet, så det hører til den samme økta. Det gamle bildet røres aldri.
+  const lagreutsnitt=async(id,u)=>{const x=BI.get(id),m=/^data:image\/(png|jpeg);base64,([\w+/]+=*)$/.exec(u);if(!x)throw Error('ENOENT: no such picture');if(!m||u.length>8e7)throw Error('EINVAL: picture');const b=Buffer.from(m[2],'base64');if(nativeImage.createFromBuffer(b).isEmpty())throw Error('EINVAL: picture');
+    const rot=x.p.replace(ER,'').replace(/ \(\d{1,3}\)$/,''),t=new Date(x.t);for(let i=2;i<1000;i++){const p=`${rot} (${i}).${m[1]==='png'?'png':'jpg'}`;try{await fs.promises.writeFile(p,b,{flag:'wx'})}catch(e){if(e.code==='EEXIST')continue;await fs.promises.rm(p,{force:true}).catch(()=>{});throw e}await fs.promises.utimes(p,t,t).catch(()=>{});return true}throw Error('EEXIST: picture')};
   const kopierbilder=t=>new Promise((ja,nei)=>{const L=[...new Set(t.split('\n'))].slice(0,200).map(i=>BI.get(i)).filter(Boolean);if(!L.length)throw Error('ENOENT: no such picture');
     if(L.length===1||!win32){const i=nativeImage.createFromPath(L[0].p);if(!i.isEmpty())return clipboard.write([new ClipboardItem({'image/png':new Blob([i.toPNG()],{type:'image/png'})})]).then(()=>ja(true),nei);if(!win32)throw Error('EINVAL: picture')}
     filerTilUtklipp(L.map(x=>x.p)).then(ja,nei)});
@@ -1080,7 +1083,7 @@ while($true){
     if(p==='steamauto:'){if(d!=='')throw Error('EINVAL');laas.slett(SKONTO);return true}
     if(p==='steamnokkel:')return settNokkel(String(d));if(p==='tornnokkel:')return settTorn(String(d));
     if(p==='kopierbilder:')return kopierbilder(String(d));
-    if(p==='slettbilde:')return slettbilde(String(d));
+    if(p==='slettbilde:')return slettbilde(String(d));if(p.startsWith('bildeutsnitt:'))return lagreutsnitt(p.slice(13),String(d));
     if(p==='visbilde:'){const x=BI.get(String(d));if(!x)throw Error('ENOENT: no such picture');shell.showItemInFolder(x.p);return true}
     if(p==='slett-kopier:'){// Er én fil låst, slettes alle de andre likevel, og siden får vite om den som står igjen.
       let sfeil=null;const bort=(f,o)=>{try{fs.rmSync(f,{force:true,maxRetries:3,...o})}catch(e){sfeil||=e}};
