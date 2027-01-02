@@ -12,7 +12,11 @@ function nwtTegn(e){
 }
 // Svaret sendes bare når chatten fortsatt spør om det som står på raden.
 async function nwtSvar(v){
-  const[id,i]=v.split('|'),r=AINAA?.L.find(r=>r.id===id),t=r&&nwtValg(r)[+i],her=acId;if(!t||nwtVent||rsSender||acSend||acKlikk>1||Date.now()-nwtT<700)return;if(playing())return void say(ACNEI.spill);nwtVent=id;acTegn();
+  const[id,i]=v.split('|'),r=AINAA?.L.find(r=>r.id===id),t=r&&nwtValg(r)[+i];if(!t||Date.now()-nwtT<700)return;return nwtUt(r,t);
+}
+// Brukes også av God natt (godnatt.js).
+async function nwtUt(r,t){
+  const id=r.id,her=acId;if(nwtVent||rsSender||acSend||acKlikk>1)return;if(playing())return void say(ACNEI.spill);nwtVent=id;acTegn();
   let d=null,s='feil';try{d=await acLes('aichat',id);if(d?.kan==='ser')d=await new Promise(j=>setTimeout(j,500)).then(()=>acLes('aichat',id))}catch{}
   const lik=d&&Array.isArray(d.S)&&!d.spor?.length&&rsRen(d.S.filter(x=>x[0]==='c').at(-1)?.[1]||'').includes(r.sp.q);
   if(lik&&['skriv','bak','felles'].includes(d.kan))try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t}))}catch{}nwtVent='';

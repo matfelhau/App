@@ -117,7 +117,7 @@ function aprNaa(K){
 const aprMer=t=>`<button class="bt ikon" id="aprmer" data-do="aprmer" aria-haspopup="menu" aria-label="${t}" title="More">${ic('ellipsis')}</button>`;
 function aprNaaValg(){
   const v=ayVis(),n=AINAA?ayFaste(AINAA.L).filter(g=>g.j?.paa!==false).length+atJobber().filter(j=>j[4]).length:0;
-  return[['layout-grid','Change view',null,{under:AYVIS.map(([k,i,t])=>[i,t,()=>AYDO.ayvis(k),v===k?{valgt:true}:{}])}],['clock','Scheduled',()=>{ayPanel=false;AYDO.ayfast()},n?{h:String(n)}:{}],['cloud','Cloud chats',()=>DO.aisky()],['logo-codex','Open ChatGPT',()=>DO.aigpt()]];
+  return[['layout-grid','Change view',null,{under:AYVIS.map(([k,i,t])=>[i,t,()=>AYDO.ayvis(k),v===k?{valgt:true}:{}])}],['clock','Scheduled',()=>{ayPanel=false;AYDO.ayfast()},n?{h:String(n)}:{}],['cloud','Cloud chats',()=>DO.aisky()],['logo-codex','Open ChatGPT',()=>DO.aigpt()],['moon','Good night',()=>gntApne(),GNT?{h:'On'}:{}]];
 }
 /* ---------- Ett prosjekt ---------- */
 function aprChats(v){

@@ -139,5 +139,5 @@ module.exports=d=>{
   // Det du valgte mens filen var låst, står fortsatt etterpå.
   if(ulest){const ur=setInterval(()=>{lesInn();if(ulest)return;clearInterval(ur);for(const g of bytta)g();lagre();for(const p of P.values())driv(p)},d.lesVent??2e3);ur.unref?.()}
   const start=setTimeout(()=>{for(const p of P.values())driv(p);seSky()},d.start??2e4);start.unref?.();
-  return{LES:{'sjef:':vis,'sjefbruk:':bruk,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'sjefbruk:':settBruk,'prosjektkopi:':hentKopi},_:{seSky,lesValg,erDitt,P}};
+  return{LES:{'sjef:':vis,'sjefbruk:':bruk,'prosjektkopi:':kopier,'kopisjekk:':kopisjekk},SKRIV:{'sjef:':sett,'sjefbruk:':settBruk,'prosjektkopi:':hentKopi},/* Til God natt: jobber sjefen nå, eller går den videre av seg selv i natt? */iGang:()=>[...P.values()].some(p=>p.paa&&!p.S&&(!!p.naa||p.driver===true||p.V.length>0&&(!p.grunn||p.grunn==='nett'||p.grunn==='kvote'&&B.f&&Object.values(STOPP).some(x=>x&&x.til>Date.now()&&x.til<Date.now()+36e6)))),_:{seSky,lesValg,erDitt,P}};
 };
