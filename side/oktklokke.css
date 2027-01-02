@@ -116,6 +116,12 @@
 #view .mdgs .okx:not(:has(.rtf)):is(:hover,:hover+.okx){border-top-color:#0000}
 /* Med en økt åpen i panelet også er rutene smale. Da står bare dagen og ikonet, og tiden ved peking. */
 @media(max-width:1800px){.bpi .mdv:has(.mdgs) .odr>button>.m,.bpi .mdv:has(.mdgs) .okti em{display:none}}
+/* Forslag til merkelapp i All: stiplet til du sier ja. Kolonnen får mer plass når det finnes noen, og på smalt står forslaget på en egen linje. */
+.ofor>span{display:inline-flex!important;gap:2px!important;max-width:100%}.ofor button{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 10px 3px 9px;border:1px dashed color-mix(in srgb,var(--bl) 70%,transparent);border-radius:var(--d-hjorne);color:var(--bl);line-height:18px}.ofor button svg.i{width:15px;height:15px;flex:none}.ofor button:hover{background:var(--d-peker)}.ofor button+button{width:30px;padding:0;justify-content:center;border-color:transparent;color:var(--mut)}.ofor button+button:hover{color:var(--ink)}
+@media(min-width:1251px){.oafo thead th:nth-child(1){width:14%}.oafo thead th:nth-child(2){width:23%}.oafo thead th:nth-child(3),.oafo thead th:nth-child(4){width:8%}.oafo thead th:nth-child(5){width:18%}}
+@media(min-width:601px) and (max-width:1250px){.oafo thead th:nth-child(5){width:92px}.oafo thead th:nth-child(6){width:172px}.oafo .bar{display:none}}
+@media(max-width:600px){.oavg:has(>.bt){flex-wrap:wrap;max-width:100%}.oat tr[data-okt]>td.ofor:nth-child(7){display:flex;grid-column:1/-1;height:auto;border-top:0;padding:0 0 9px 14px}}
+@media(max-width:480px){.oat tr[data-okt]>td.ofor:nth-child(7){padding-left:4px}}
 /* «What happened» på kvelden: klokkeslettet, bildet av opptaket, hva det var, laget og Watch. Strekene i kvelden står på de samme klokkeslettene. */
 .khl{list-style:none;margin:8px 0 0;padding:0}.khl li{display:flex;align-items:center;gap:20px;padding:11px 0}.khl li+li{border-top:1px solid var(--line)}.khl time{width:50px;flex:none;font-variant-numeric:tabular-nums}.khl .oqb{width:134px;flex:none}.khl .oqb>svg.i{position:absolute;right:6px;bottom:6px;width:26px;height:26px;padding:7px;border-radius:50%;background:#000000b3;color:#fff;fill:#fff}.khl li>div{flex:1;min-width:0}.khl b{display:block;font-weight:500;overflow-wrap:anywhere}.khl div>.m{display:block;margin-top:2px}.khl .svlag>span{width:41px;height:41px}.khl .svlag .svb i{font-size:13px}
 .khls{position:absolute;inset-block:0;width:4px;translate:-50%;background:var(--ink);box-shadow:0 0 0 2px var(--card);pointer-events:none}.khls.kort{top:auto;height:12px}
