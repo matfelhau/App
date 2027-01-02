@@ -48,6 +48,6 @@ const plSkrevet=()=>[...$('dlg').querySelectorAll('input:not([type=checkbox],[ty
 addEventListener('click',e=>{
   const d=$('dlg');if(d.open){if(e.target!==d||plNed!==d||$('smeny'))return;const r=d.getBoundingClientRect(),inni=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;if(!inni&&!plSkrevet())d.close();return}
   // Drar du markøren ut av panelet mens du merker tekst, skal det ikke lukkes.
-  if(!plApent()||!e.target.isConnected||plNed?.closest?.(PLPANEL)||e.target.closest?.(`${PLPANEL},#smeny,#msg,#slin,#tip,dialog,[data-do=acapne],[data-do=csapne],[data-do=sakapne],[data-do=lagta],[data-do=ainy],[data-do=aiveny],[data-do=npny]`))return;plLukk();
+  if(!plApent()||!e.target.isConnected||plNed?.closest?.(PLPANEL)||e.target.closest?.(`${PLPANEL},#smeny,#msg,#slin,#tip,dialog,[data-do=acapne],[data-do=csapne],[data-do=sakapne],[data-do=lagta],[data-do=ainy],[data-do=vntbytt],[data-do=aiveny],[data-do=npny]`))return;plLukk();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!$('dlg').open&&!$('smeny')&&plApent()){e.preventDefault();plLukk()}});
