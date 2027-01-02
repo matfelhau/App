@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:54:00Z",
+ "updated": "2027-01-02T13:54:35Z",
  "teams": [
   {
    "id": "development",
@@ -430,11 +430,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Lining up the list of next games in Daily run",
-   "updated": "2027-01-02T13:51:38Z",
-   "next": "All of MAYA on Windows with three years of data",
-   "version": "0.219.0",
+   "doing": "Measuring how fast Settings opens on Windows",
+   "updated": "2027-01-02T13:54:35Z",
    "log": [
+    [
+     "working",
+     "Lining up the list of next games in Daily run",
+     "2027-01-02T13:51:38Z"
+    ],
     [
      "working",
      "Library is faster with many games, and hints look the same everywhere. In testing",
@@ -479,11 +482,6 @@
      "working",
      "Building Clips sessions grouped week by week",
      "2027-01-02T09:58:09Z"
-    ],
-    [
-     "working",
-     "Running the last tests of a calmer wishlist and game page",
-     "2027-01-02T09:52:49Z"
     ]
    ]
   },
