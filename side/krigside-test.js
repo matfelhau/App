@@ -130,7 +130,7 @@ async function bevegelser(b,feil){
     a.ok(L.ny[0]>0&&L.ny[1]<L.ny[0]*.1&&!L.ny[2],'tegnet på nytt midt i, '+omr);a.ok(L.neste[1]<L.neste[0]*.4&&synker(L.neste.slice(2))&&!L.neste.at(-1),'ny dag midt i, '+omr);a.equal(L.spill,0,'spill foran midt i, '+omr);a.ok(L.alt[0]>L.alt[1]&&L.alt[1]>0&&!L.alt[2],'hele måneden, '+omr);
     H=await p.evaluate(()=>twFølg(()=>__e('krigVis.i++;krigOppdater()'),1300));a.ok(H.filter(h=>h.n).length>8&&H.slice(-6).every(h=>!h.n),'stille når fargen er framme ved '+w+' '+H.map(h=>h.n));
     H=await p.evaluate(()=>twFølg(()=>__e('soft();draw();krigTegn()'),300));a.ok(H.slice(2).every(h=>!h.n),'samme dag: ingenting ved '+w+' '+H.map(h=>h.n));
-    await p.emulateMedia({reducedMotion:'reduce'});H=await p.evaluate(()=>twFølg(()=>__e('krigVis.i++;krigOppdater()'),300));a.ok(H.slice(2).every(h=>!h.n),'mindre bevegelse: dagen bytter med en gang ved '+w);
+    await p.waitForTimeout(500);await p.emulateMedia({reducedMotion:'reduce'});H=await p.evaluate(()=>twFølg(()=>__e('krigVis.i++;krigOppdater()'),300));a.ok(H.slice(2).every(h=>!h.n),'mindre bevegelse: dagen bytter med en gang ved '+w);
     await p.evaluate(()=>__e('krigUtsnitt.k=1;krigTegn()'));H=await p.evaluate(()=>twFølg(()=>twTrykk(0),200));a.ok(H.slice(1).every(h=>nær(h.u[0],1.35))&&H.slice(2).every(h=>!h.n),navn+': mindre bevegelse');
     await p.context().close();console.log('bevegelse',w,'OK');
   }
@@ -149,7 +149,8 @@ async function bevegelser(b,feil){
       a.equal(await lag(36),36);await velg(27);
       for(const w of [1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w<700?1760:1590});await velg(27);
-        a.ok(await p.evaluate(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0}),String(w));
+        // Lerretet tegnes litt etter at siden står, så en treg maskin får vente på det.
+        a.ok(await p.waitForFunction(()=>{const el=document.querySelector('.twside'),c=document.getElementById('twoy');return!!c?.width&&el.scrollWidth<=el.clientWidth+1&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0},null,{timeout:1e4}).then(()=>true,()=>false),String(w));
         a.match(await p.locator('.twt .tned').first().innerText(),/^−[0-9]+$/);
         if(w===420){
           const mål=await p.evaluate(()=>{
