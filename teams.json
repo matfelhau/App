@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T23:59:14Z",
+ "updated": "2027-01-02T00:08:10Z",
  "teams": [
   {
    "id": "development",
@@ -629,10 +629,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Tested the third version of the fix for approvals in Codex. Almost there, one gap left",
-   "updated": "2027-01-01T23:44:19Z",
-   "next": "Test the last change",
+   "doing": "The new fix for approvals in Codex holds in about 300 tries. One small change left",
+   "updated": "2027-01-02T00:08:09Z",
+   "next": "Check the last change",
    "log": [
+    [
+     "waiting",
+     "Tested the third version of the fix for approvals in Codex. Almost there, one gap left",
+     "2027-01-01T23:44:19Z"
+    ],
     [
      "waiting",
      "Tested the new fix for approvals in Codex. It needs a few more changes before it goes out",
@@ -677,11 +682,6 @@
      "waiting",
      "Codex's review of MAYA is checked and the fixes are sent on. Six new tasks are ready for tomorrow",
      "2027-01-01T20:28:35Z"
-    ],
-    [
-     "waiting",
-     "The next tasks for Codex wait for a small update tonight",
-     "2027-01-01T19:51:25Z"
     ]
    ]
   },
