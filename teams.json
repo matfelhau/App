@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:16:25Z",
+ "updated": "2027-01-02T08:17:09Z",
  "teams": [
   {
    "id": "development",
@@ -273,10 +273,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Testing web lookups against the real sources",
-   "updated": "2027-01-02T08:08:54Z",
+   "status": "waiting",
+   "doing": "Waiting for the next version to be ready for speed tests",
+   "updated": "2027-01-02T08:17:08Z",
    "log": [
+    [
+     "working",
+     "Testing web lookups against the real sources",
+     "2027-01-02T08:08:54Z"
+    ],
     [
      "waiting",
      "Waiting for the next research answers to check",
@@ -321,11 +326,6 @@
      "idle",
      "Facts for the new suggestions are with the teams that build them",
      "2027-01-02T05:54:42Z"
-    ],
-    [
-     "working",
-     "Looking into which new suggestions need facts first",
-     "2027-01-02T05:52:00Z"
     ]
    ]
   },
