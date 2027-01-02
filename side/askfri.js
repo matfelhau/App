@@ -26,7 +26,7 @@ function askFri(tekst){
   if(!ASKFRI.some(re=>re.test(t)))return null;const idag=key(Date.now());avPaa(idag);
   if(!AV.E.length)return{stor:'No calendar yet',p:'Add your Google calendar or your work shifts in Settings, under General.',vet:true,knapp:['Open Settings',()=>{velgDel('Calendars');gaaTil('innstillinger')()}]};
   // Uten en tid i spørsmålet er det de neste sju dagene.
-  v||={d:Array.from({length:7},(_,i)=>pluss(idag,i)),naar:'the next 7 days'};const D=v.d.filter(avKjent),uke=k=>['Open Your week',()=>UDO.uke(mandag(+from(k)))],til=AV.K.find(x=>x.til)?.til;
+  v||={d:Array.from({length:7},(_,i)=>pluss(idag,i)),naar:'the next 7 days'};const D=v.d.filter(avKjent),uke=k=>['Open Your week',()=>UDO.uke(mandag(+from(k))),'calendar-days'],til=AV.K.find(x=>x.til)?.til;
   if(!D.length)return v.d.length?{stor:'Not known yet',p:til?`Your shifts in MAYA end on ${askDato(key(til))}.`:'MAYA has no shifts or appointments then.',knapp:null}:{stor:'It’s over',p:'Ask about next week instead.',knapp:null};
   const liste=k=>avPaa(k).filter(x=>x.s!=='fri').map(x=>`${avNavn(x)}${x.d?'':' '+avTid(x,' to ')}`);
   if(v.d.length===1){

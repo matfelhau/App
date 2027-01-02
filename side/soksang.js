@@ -66,7 +66,7 @@ function sosTreff(q,feil){
   const hel=r=>r.no.every(o=>OS.has(o)||OS.has(sosBrett(o))),f=feil?r=>{const s=K.feil(r.w),v=s<1/0?s:nesten(n,r.w.trim())?3:1/0;F.set(r,v);return v<1/0}:r=>m(r.w),poeng=r=>feil?K.hel(r.no)-2*F.get(r):r.nt===n||r.nb===n?3:r.nt.startsWith(n)||r.nb.startsWith(n)||hel(r)?2:m(' '+r.nt+' '+r.nb)?1:0,velg=(L,k)=>(feil?L.slice(0,1500):L).filter(f).map((r,i)=>[r,poeng(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,k).map(x=>x[0]);
   const R=velg(S,4),B=velg(A.filter(r=>O.some(o=>(' '+r.nt+' '+r.nb).includes(' '+o))),2);
   // Spillelistene dine på navn, den du rørte sist først. Enter åpner lista.
-  const P=(store.lister||[]).map(l=>[l,sosKlar(l.n,'')]).filter(([,r])=>feil?K.feil(r.w)<1/0:m(r.w)).sort(([a,x],[b,y])=>(y.nt===n)-(x.nt===n)||(b.at||0)-(a.at||0)).slice(0,3).map(([l])=>[sokSy('list'),l.n,fl(l.s.length,'song'),gaaTil(lstAdr(l).slice(1))]);
+  const P=[...(store.lister||[]),...alLister()].map(l=>[l,sosKlar(l.n,'')]).filter(([,r])=>feil?K.feil(r.w)<1/0:m(r.w)).sort(([a,x],[b,y])=>(y.nt===n)-(x.nt===n)||(b.at||0)-(a.at||0)).slice(0,3).map(([l])=>[sokSy('list'),l.n,fl(l.s.length,'song'),gaaTil(lstAdr(l).slice(1))]);
   const forst=P.some(h=>sosNorm(h[1])===n)&&!R.some(r=>r.nt===n||r.nb===n);
   return[...(forst?[['Playlists',P]]:[]),['Songs',R.map(sosRad)],...(forst?[]:[['Playlists',P]]),['Albums',B.map(r=>[`<span class="sos">${omsl(r.a,r.al)}</span>`,r.al,msTid(r.m),gaaTil(albAdr(r.a,r.al).slice(1)),{to:r.a}])]].filter(g=>g[1].length);
 }

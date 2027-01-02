@@ -36,7 +36,7 @@ function omsRad(t,a,al){
 let omsH=[];const omsHort=x=>{const S=store.lytt||[];if(omsH[0]!==S||omsH[1]>S.length)omsH=[S,0,new Map];for(;omsH[1]<S.length;omsH[1]++){const s=S[omsH[1]];if(!s?.[0])continue;const k=lstNk(s),L=omsH[2].get(k);if(L)L.push(omsH[1]);else omsH[2].set(k,[omsH[1]])}return(omsH[2].get(lstNk(x))||[]).map(i=>S[i])};
 const omsLett=new Set,OMSFEIL=new Map;let omsGang=false,omsVent=0,omsPause=0;
 async function omsLet(){
-  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||roBorte()||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstHer(),S=l?l.s.slice(0,LSTVIS*msAntall):lstRekke().slice(0,lstFVis).flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
+  if(omsGang||page!=='musikk'||!own||demo||!loaded||!lyPaa()||playing()||roBorte()||iVente(omsVent,3e5)||['finner','aapnet'].includes(LSTS.s))return;const l=lstSide(),S=l?l.s.slice(0,LSTVIS*msAntall):[...alLister(),...lstRekke().slice(0,lstFVis)].flatMap(l=>l.s.slice(0,8));omsGang=true;let nå='';
   try{for(const x of S){
     if(!x[0]||!x[1])continue;const a=x[1],al=x[2]||x[0],k=albKey(a,al);if(omsLett.has(k)||omsHar(a,al)||koVenter(OMSFEIL,k))continue;nå=k;if(KOPI.get(k)===undefined)await kopiLes(a,al);if(omsHar(a,al))continue;
     const h=omsHort(x).find(s=>s?.[3]&&likN(s[3])!==likN(al)&&lstNk(s)===lstNk(x));if(h){if(KOPI.get(albKey(h[1],h[3]))===undefined)await kopiLes(h[1],h[3]);omsRad(h[0],h[1],h[3]);if(x[2]===h[3])continue}
@@ -105,7 +105,7 @@ function sangTakt(straks=false){
 function sangEtter(){const e=document.querySelector('.snlt.med');if(!e){clearTimeout(sangT);return}const y=sangY;sangI=-2;if(sangFri)e.scrollTop=y;sangTakt()}
 // Begynner eller stopper sangen på siden, tegnes toppen på nytt.
 let sangListe='';
-const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&(lstHer()?!lstKo():['musang','muart','muhist'].includes(muFane))&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
+const sangSjekk=()=>{if(page!=='musikk')return;const q=muAdr();if(!q.a&&(lstSide()?!lstKo():['musang','muart','muhist'].includes(muFane))&&sangListe!==sangMusNk())return soft();if(q.a&&!q.hva&&artSpilte!==artNaa(sjNokkel(q.a)))return soft();if(q.hva==='song'&&(sangNaa(q.a,q.n)!==sangSpilte||sangSpilte))soft()};
 for(const t of['wheel','touchmove'])document.addEventListener(t,e=>{const s=e.target.closest?.('.snlt.med');if(s&&!sangFri){sangFri=true;s.scrollTo({top:s.scrollTop,behavior:'instant'});sangTakt()}},{passive:true});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('.snlt.med')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&!sangFri){sangFri=true;sangTakt()}});
 document.addEventListener('scroll',e=>{if(sangFri&&e.target.matches?.('.snlt.med'))sangY=e.target.scrollTop},true);
