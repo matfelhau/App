@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:41:54Z",
+ "updated": "2027-01-02T08:45:37Z",
  "teams": [
   {
    "id": "development",
@@ -121,32 +121,6 @@
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helpers": [
-    {
-     "n": "Alma",
-     "s": "working",
-     "w": "Your week and Overview for the day you pick",
-     "at": "2027-01-02T03:52:02Z"
-    },
-    {
-     "n": "Birk",
-     "s": "working",
-     "w": "Events and Gacha: new characters and rewards",
-     "at": "2027-01-02T03:52:02Z"
-    },
-    {
-     "n": "Cleo",
-     "s": "working",
-     "w": "Sessions and Spending: find, label and compare",
-     "at": "2027-01-02T03:52:02Z"
-    },
-    {
-     "n": "Dina",
-     "s": "working",
-     "w": "The small window, keys and storage in Settings",
-     "at": "2027-01-02T05:56:08Z"
-    }
-   ],
    "helped": "2027-01-02T07:12:33Z"
   },
   {
@@ -213,10 +187,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "New designs for good substats are ready to choose",
-   "updated": "2027-01-02T08:16:25Z",
+   "status": "working",
+   "doing": "New sketches of substats and the relics page",
+   "updated": "2027-01-02T08:45:36Z",
    "log": [
+    [
+     "waiting",
+     "New designs for good substats are ready to choose",
+     "2027-01-02T08:16:25Z"
+    ],
     [
      "working",
      "Drawing round 5: AI in the cloud and tidier pages",
@@ -261,11 +240,6 @@
      "working",
      "Drawing a new round of suggestions",
      "2027-01-02T04:34:37Z"
-    ],
-    [
-     "waiting",
-     "206 new suggestions are ready for answers",
-     "2027-01-02T03:57:13Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
