@@ -28,8 +28,8 @@ jobs:
           git worktree add -q --detach ../../foer "$FOER"
           cp sidetid-app-test.js winhjelp.js ytelse-data.js ../../foer/program/; cp -r node_modules ../../foer/program/
           F="$(cygpath -m "$RUNNER_TEMP")/maal.txt"
-          for r in 1 2; do
-            (cd ../../foer/program && SIDETID=0.216.0 node sidetid-app-test.js maal "$F")
-            SIDETID=nå node sidetid-app-test.js maal "$F"
+          # Settings sto stille i 1,15 s én av seks ganger. Her måles bare den, 16 ganger i hver utgave.
+          for r in 1 2 3 4; do
+            (cd ../../foer/program && KUN=innstillinger SIDETID=0.216.0 node sidetid-app-test.js maal "$F")
+            KUN=innstillinger SIDETID=nå node sidetid-app-test.js maal "$F"
           done
-          node sidetid-app-test.js vis "$F"; echo '---'; cat "$F"
