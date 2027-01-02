@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:41:13Z",
+ "updated": "2027-01-02T12:45:10Z",
  "teams": [
   {
    "id": "development",
@@ -66,10 +66,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Full Windows run on the improvements for the release after 0.218.0",
-   "updated": "2027-01-02T12:28:18Z",
+   "status": "waiting",
+   "doing": "Improvements are merged on top of 0.218.0, waiting for the Windows run",
+   "updated": "2027-01-02T12:45:10Z",
    "log": [
+    [
+     "working",
+     "Full Windows run on the improvements for the release after 0.218.0",
+     "2027-01-02T12:28:18Z"
+    ],
     [
      "working",
      "Checking every page at three window sizes and fixing what is off",
@@ -114,11 +119,6 @@
      "working",
      "Testing six more suggestions together, with alerts, undo and a clearer error page",
      "2027-01-02T05:52:17Z"
-    ],
-    [
-     "working",
-     "Eight suggestions are being tested. Building the next ones for Sessions, Spending, Compare and Gacha",
-     "2027-01-02T03:51:59Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
