@@ -20,14 +20,14 @@ function ytStrek(G,f){
   return D.map(r=>{const L=r.map(p=>[G.x(p.i+.5)*10,250-p[f]*2.4].map(v=>+v.toFixed(1)));if(L.length===1)L.push([L[0][0]+2,L[0][1]]);return[`M${L.map(q=>q.join(' ')).join('L')}`,L[0][0],L.at(-1)[0]]});
 }
 function ytGraf(){
-  const P=ytTall(ytDag),t=ytDag?'Yesterday':'Today';ytG=null;if(P.length<2)return`<section class="ytg">${hdr(t,'')}${empty(ytDag?'Nothing was tracked yesterday.':'It fills in while you use the PC.')}</section>`;
+  const P=ytTall(ytDag),t=ytDagN(ytDag),bak=ytDag>1?`<button class="bt ytb0" data-do="ytuke">${ic('arrow-left')}Last 7 days</button>`:'';ytG=null;if(P.length<2)return`<section class="ytg">${hdr(t,'',bak)}${empty(ytDag?ytDag>1?'Nothing was tracked that day.':'Nothing was tracked yesterday.':'It fills in while you use the PC.')}</section>`;
   // Hele timer på begge sider, og minst fire timer, så noen få minutter ikke fyller hele bredden.
   let a=Math.floor(P[0].i/12)*12,b=Math.ceil((P.at(-1).i+1)/12)*12;const m=ytMidnatt(ytDag);if(b-a<48){b=Math.min(Math.round((ytMidnatt(ytDag-1)-m)/YTBOLK),a+48);a=Math.max(0,b-48)} // en dag har 23, 24 eller 25 timer
   const x=i=>(i-a)/(b-a)*100,S=ytSpill(ytDag).map(([n,s,e])=>[n,Math.max(a,s),Math.min(b,e)]).filter(r=>r[2]>r[1]),G=ytG={P,a,b,m,x,S},timer=(b-a)/12,steg=[1,2,3,4,6].find(s=>timer/s<=(($('main').clientWidth||900)<600?5:8))||6;
   const strek=(f,q,flate)=>ytStrek(G,f).map(([d,p,s])=>(flate?`<path class="ytfl" style="fill:${q}" d="${d}L${s} 250L${p} 250Z"/>`:'')+`<path class="ytst" style="stroke:${q}" d="${d}"/>`).join('');
   const T=[];for(let i=a;i<=b;i+=steg*12)T.push(`<s style="left:${x(i).toFixed(2)}%"${i===a?' class="f"':i===b?' class="s"':''}>${klok(m+i*YTBOLK)}</s>`);
   const c=ytSnitt(P,'c'),g=ytSnitt(P,'g');
-  return`<section class="ytg">${hdr(t,'',`<div class="ytlg"><span><i style="--q:${YTF[0][1]}"></i>Processor<em>, ${ytPst(c)} on average</em></span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics<em>, ${ytPst(g)} on average</em></span>`}</div>`)}
+  return`<section class="ytg">${hdr(t,'',`<div class="ytlg">${bak}<span><i style="--q:${YTF[0][1]}"></i>Processor<em>, ${ytPst(c)} on average</em></span>${g===null?'':`<span><i style="--q:${YTF[1][1]}"></i>Graphics<em>, ${ytPst(g)} on average</em></span>`}</div>`)}
   <div class="ytb" id="ytb" tabindex="0" role="img" aria-label="${t}, on average: processor ${ytPst(c)}${g===null?'':`, graphics ${ytPst(g)}`}"><svg viewBox="0 0 1000 250" preserveAspectRatio="none" aria-hidden="true">${[10,130,249.5].map(y=>`<path class="yth" d="M0 ${y}H1000"/>`).join('')}${strek('g',YTF[1][1],true)}${strek('c',YTF[0][1])}</svg><div class="ytt" aria-hidden="true">${T.join('')}</div>${S.length?`<div class="ytsl">${S.map(([n,s,e])=>`<span style="left:min(${x(s).toFixed(2)}%,100% - 24px);width:${(x(e)-x(s)).toFixed(2)}%" title="${esc(vis(n))}"><i>${ico(n)}<b class="el">${esc(vis(n))}</b></i></span>`).join('')}</div>`:''}<div class="ytpk" id="ytpk" hidden><span><div class="yttx"></div></span></div></div></section>`;
 }
 // Snittet mens hvert spill var foran, alle dagene lagt sammen. Under fem minutter sier ingenting.
@@ -37,11 +37,11 @@ function ytSpillTall(){
 }
 function ytSpillene(){
   const R=ytSpillTall(),V=ytAlle?R:R.slice(0,YTSPILL);if(!R.length)return`<section>${hdr('In your games, all time','')}${empty('It fills in when you play.')}</section>`;
-  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li>${ico(r.n)}<b>${tilSpill(r.n)}</b>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
+  return`<section class="ytsp">${hdr('In your games, all time','',`<div class="ytlg">${YTF.map(([n,q])=>`<span><i style="--q:${q}"></i>${n}</span>`).join('')}</div>`)}<ul>${V.map(r=>`<li><button class="ytrk" data-do="ytapne" data-id="${esc(r.n)}" aria-expanded="${r.n===ytApent}">${ico(r.n)}<b>${esc(vis(r.n))}</b>${ic('chevron-down')}</button>${r.V.map((v,i)=>`<span class="ytm" style="--q:${YTF[i][1]}" aria-label="${YTF[i][0]} ${v?ytPst(v[0]):'not measured'}"${v?.[1]?` data-tip="${YTF[i][0]}\t${ytPst(v[0])}\nHighest\t${ytPst(v[1])}"`:v?'':` data-tip="${YTF[i][0]}\tNot measured"`}><u>${v?`<i style="width:${Math.min(100,v[0]).toFixed(1)}%"></i>`:''}</u>${v?ytPst(v[0]):'–'}</span>`).join('')}${r.n===ytApent?ytKurve(r.n):''}</li>`).join('')}</ul>${R.length>YTSPILL?`<button class="bt" data-do="ytalle">${ytAlle?'Show less':`Show all ${R.length}`}</button>`:''}</section>`;
 }
 function ytside(){
-  if(own)oqLes();const igaar=ytTall(1).length>1;if(!igaar)ytDag=0;queueMicrotask(ytVis);
-  return['Performance','',`<div class="ss" role="group" aria-label="Day">${['Today','Yesterday'].map((n,i)=>`<button data-do="ytdag" data-id="${i}" aria-pressed="${ytDag===i}"${i&&!igaar?' '+sperret(n,'Nothing tracked'):''}>${n}</button>`).join('')}</div>`,ytNaaTall()+ytGraf()+ytSpillene()];
+  if(own)oqLes();const igaar=ytTall(1).length>1,uke=ytUkeHar();if(!uke)ytUke=false;if(!igaar&&ytDag===1)ytDag=0;queueMicrotask(ytVis);
+  return['Performance','',`<div class="ss" role="group" aria-label="Day">${['Today','Yesterday'].map((n,i)=>`<button data-do="ytdag" data-id="${i}" aria-pressed="${!ytUke&&ytDag===i}"${i&&!igaar?' '+sperret(n,'Nothing tracked'):''}>${n}</button>`).join('')}<button data-do="ytuke" aria-pressed="${ytUke||ytDag>1}"${uke?'':' '+sperret('Week','Nothing tracked')}>Week</button></div>`,ytNaaTall()+(ytUke?ytUka():ytGraf())+ytSpillene()];
 }
 /* ---------- Opptaket fra det du peker på (Mathias valgte A 2.1.2027) ---------- */
 // Opptaket som dekker de fem minuttene. En hel økt går foran et klipp. t er sekundet i opptaket der de fem minuttene begynner.
@@ -88,6 +88,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{const b=e.target.closest?.('#ytb');if(!b||e.button)return;if(ytPek===null){const r=b.getBoundingClientRect();ytPek=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));return ytVis()}ytSe()});
 document.addEventListener('keydown',e=>{if(e.target.id==='ytb'&&e.key==='Enter'&&ytValgt){e.preventDefault();ytSe()}});
 document.addEventListener('focusout',e=>{if(e.target.id==='ytb'&&e.target.isConnected){ytPek=null;ytVis()}});
-const YTDO={ytdag:i=>{ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
+const YTDO={ytdag:i=>{ytUke=false;ytDag=+i;ytPek=null;draw()},ytalle:()=>{ytAlle=!ytAlle;draw()}};
 // Kommer du hit fra menyen, begynner siden på i dag. Går du tilbake hit, står dagen, listen og stedet som du forlot dem (sted.js).
 addEventListener('hashchange',()=>{ytDag=0;ytAlle=false;ytPek=null;ytBildeSlutt()});
