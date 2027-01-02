@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:44:34Z",
+ "updated": "2027-01-02T05:52:01Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "idle",
-   "doing": "Relic, lyrics and code answers are with the teams that build them",
-   "updated": "2027-01-02T04:56:24Z",
+   "status": "working",
+   "doing": "Looking into which new suggestions need facts first",
+   "updated": "2027-01-02T05:52:00Z",
    "log": [
+    [
+     "idle",
+     "Relic, lyrics and code answers are with the teams that build them",
+     "2027-01-02T04:56:24Z"
+    ],
     [
      "working",
      "Looking into relic pictures, translated lyrics and code end dates",
@@ -313,11 +318,6 @@
      "working",
      "Testing odd dates and clock changes on a copy",
      "2027-01-02T01:30:42Z"
-    ],
-    [
-     "working",
-     "Breaking a copy of the code on purpose to see if the tests notice",
-     "2027-01-02T00:41:29Z"
     ]
    ]
   },
