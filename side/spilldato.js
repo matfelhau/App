@@ -4,7 +4,7 @@ let sgDato='',sgDatoK=null,sgDatoTegn=0,sgDatoInne=false;
 const SGDATOMIN=14,sgDatoSlutt=()=>+from(pluss(sgDato,1))-1,sgDatoNavn=(k=sgDato)=>fmt(from(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 // En økt som gikk over midnatt, slik den var da dagen var slutt. Bare i kopien: økta i store røres aldri.
 function sgDatoKutt(o,t){
-  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
+  if(!(o.e>t))return o;const m=eoDeler(o,t)[0],ut={...o,e:t,m,j:undefined};if(Array.isArray(o.b))ut.b=o.b.filter(p=>p[0]<t).map(([a,b])=>[a,Math.min(b,t)]);
   if(o.mu)ut.mu=moRaa(o).filter(p=>p[1]*1e3<t).flat();if(o.ap)ut.ap=Object.fromEntries(Object.entries(o.ap).map(([n,x])=>[n,o.m>0?x*m/o.m:0]));return ut;
 }
 // Alt som er lagret med dato, uten det som kom etterpå. Timene fra før MAYA har ingen dato, så de er ikke med her.
@@ -57,7 +57,7 @@ document.addEventListener('input',e=>{if(e.target.id==='sgdatod'&&sgDatoK)sgDato
 document.addEventListener('change',e=>{if(e.target.id==='sgdatod'&&sgDato){sgDatoRen();draw()}});
 /* ---------- Ingenting kan endres ---------- */
 // Det som bare viser noe, eller går til en annen side, virker. Alt annet er sperret til du er tilbake i dag.
-const SGDATOJA=new Set('sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
+const SGDATOJA=new Set('sgtall sgliga sgfane sgdatoslutt sgkart sgkartv sgrute sgrutel sgrutes sgflere sgmndv sgmndhopp sgutvalg sgseire sgvant eogaa prmnd prdel pralle dklzoom dklalt dklmnd sguke sglukk sgrekke sgtid sgaarv sgringm sgmaaned sgaar sgdag spillokt tilkort ombilde'.split(' '));
 function sgDatoHode(){
   medDato(sgHode);if(!sgDato||page!=='spill'||!sideNavn)return;
   document.querySelectorAll('#head [data-do],#view [data-do]').forEach(b=>{if(!SGDATOJA.has(b.dataset.do))b.setAttribute('aria-disabled','true')});

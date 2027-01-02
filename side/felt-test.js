@@ -41,13 +41,13 @@ test().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),a=require('node:assert/strict'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'Eksempel',u:'https://example.org',d:dag},tid=1796122800000;
 const typer={
-  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
+  tall:'kasett samle oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
   ja:'avSagt brikke faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aisyn aivis dagfest diskkopi farge idepanel kmnd kortsort kosort lagvis meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
-  navn:'ktall varselav linjetall topptall mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause skjulte slettdisk slippnei spurt steam talord topp',
+  navn:'ktall varselav linjetall topptall voksen mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause settnei skjulte slettdisk slippnei spurt steam talord topp',
   liste:'aistopp diskforr diskmer egettall endret fullfort grafer hyller jaktmer koer links lister looks mcokt nettsted par pass slipp syv typer varsler',
   rader:'gpue installert koaar lytt pauser pc sanger soner',
-  kart:'aipro aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spilltid steamda steamliste steamtype strom tfarge torn utf valg varsel varselMinne vgb',
+  kart:'fastuke rpreise aipro aisakc aisam aibort aipause aivekk aisett aifor aigrense aislett aiunder bibdeler bibmeny bild bildeform bilder bildetype borte boss butikk cup dagrunde evdato fantasy foer gaa graf grok grp haand itide jakt klsett klspilt knr koder koi kopisjekk kosett krig ksett league ledig lengde ligpar mbytt medspill merke merker mestbort mester mnd mndvalg morkt musbild norge npregler nxt onsker oppsett opptak plan planfl planlengde plannei sakrep samme serier sfarge sgtall sider sjanger sjegen spilldag spillik spillkl spilltid steamda steamliste steamtype sptype strom tfarge torn utf valg varsel varselMinne vgb',
   andre:'aiforav apps days dekning gpunaa lestVenter oktrute rad sess',
   marked:'autologg autosist borstopp firma fond formue hvile indeks laan kjopregel kjopved ldr mandag market maya mayahist musbors mynt notert nykurs pris selgved utlogg vekst',
   eget:'penger gacha',
@@ -59,14 +59,14 @@ for(const [type,L] of Object.entries(typer))for(const k of L.split(' ')){
 const verdirader={
   tall:'aibort aipause aivekk aisett aislett foer haand klspilt lengde planlengde vgb',
   navn:'aisam aiunder bilder bildetype butikk sfarge sjegen spillik tfarge mndvalg',
-  liste:'klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag',
-  kart:'aipro aigrense bild gaa grp koi merke mnd musbild plan sider spilltid varsel bildeform sgtall'
+  liste:'aisakc klsett knr ligpar mbytt medspill merker mester plannei serier sjanger spilldag rpreise',
+  kart:'fastuke aipro aigrense bild gaa grp koi merke mnd musbild plan sider spillkl spilltid varsel bildeform sgtall'
 };
 for(const [t,L] of Object.entries(verdirader))for(const k of L.split(' '))K[k]={a:({tall:1,navn:'Test',liste:['A'],kart:{n:'A'}})[t]};
 Object.assign(K,{soner:[[0,'Europe/Oslo']],aifor:{til:'2026-12-02',d:{[dag]:{ak:{x123456abcdef:['x','Test',tid,tid+60000]},akt:{x123456abcdef:[43200,43260]}}}},days:{[dag]:{a:{Test:30},h:Array(24).fill(0)}},apps:{Test:{c:'Spill'}},sess:[{n:'Test',s:tid,e:tid+60000,m:1,ap:{Editor:12}}],
  dekning:{[dag]:{t:[1,30]}},lister:[{id:'liste1',n:'Test',s:[sang]}],lytt:[sang],sanger:[sang],mcokt:[[tid,'a','A',{}]],koaar:[['Test',dag]],
  gpunaa:[tid,12,5,'abc'],gpue:[[tid,12,tid+60000,3600,'abc',12]],installert:[['Example',dag]],pc:[[1,2]],rad:[null,'Test'],oktrute:['Test'],lestVenter:['Test'],aiforav:1,
- penger:{kj:[],ab:[]},gacha:[],pcti:dag,tilbake:0,imported:true,theme:'dark',off:false});
+ penger:{kj:[],ab:[]},gacha:[],samle:30,pcti:dag,tilbake:0,imported:true,theme:'dark',off:false});
 
 const brukt=new Set;
 const marked=typer.marked.split(' ');
@@ -215,7 +215,7 @@ globalThis.feltStart=async(d,K)=>{
     const t=Date.parse('2026-10-25T23:15:00+01:00');
     const høst={til:'2026-11-01',d:{'2026-10-25':{ak:{[id]:['x','Test',t,t+900000]},akt:{[id]:[87300,88200]},ax:{[id]:[1,2,3,4,5,6]}}}};
     await helHistorikk(høst);
-    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
+    const måling={a:{A:4},h:Array(24).fill(0),t:{A:{1:4}},ai:['x123456abcdef'],f:{A:[1,2]},akt:{A:[1,2]},mic:{A:1},cam:{A:1},v:{A:2},mt:{1:2},mp:{A:2},l:{A:Array(7).fill(1)},lo:{A:[2,90,1,40]},ak:{A:['x','Test',1,2]},kl:{A:[1,2,3,4,[1]]},my:{a:1},ax:{A:Array(6).fill(1)},aj:{A:[Array(8).fill(1),{},{}]},bt:{1:1},lh:{1:Array(5).fill(1)},sv:{'x|Test':[1,2,3]},px:{b:1},yt:{120:[20,14,46,50]},fs:{A:[1,2,0,1,1]},o:{A:{1:2}},mus:10,tf:[1,2]};
     for(const f of Object.keys(måling)){
       const hel={days:{[dag]:måling}};
       for(const feil of ['type','rad','mangler']){

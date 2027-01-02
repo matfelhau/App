@@ -24,7 +24,7 @@ function serieBytt(s,y,L,g,n){
 const kv0=y=>y==='alle'?'':y+':';
 function serieValg(Y=serieAar()){const år=iAar(),v=valgtSerie(Y);if(!Y.length)return'';if(Y.indexOf(år)<0)Y.unshift(år);return vmMeny('serie',v==='alle'?'All time':v,'Series',vmGruppe('serie','Series',[...Y.map(y=>[y,y]),['alle','All time']],v))}
 // De første dagene i januar: fjorårets kort er låst.
-const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)?`<section class="klaas m">${ic('lock')}Your ${før} cards are locked. Every game starts at zero in the ${y} series.</section>`:''};
+const serieNytt=y=>{const før=y===iAar()&&serieAar().find(a=>a<y);return !!før&&new Date().getMonth()===0&&new Date().getDate()<8&&kortSynlig(serieKort(før)).some(x=>rang(x.m)!==TOM)};
 // De seks beste kortene fra året før, like lenge som beskjeden over. Et trykk åpner kortet i serien sin.
 function kortFjor(y){
   const f=serieNytt(y)&&serieAar().find(a=>a<y);if(!f)return'';const K=krKort(f).filter(x=>rang(x.m)!==TOM);

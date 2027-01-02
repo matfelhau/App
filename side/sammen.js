@@ -16,7 +16,7 @@ function angreNavn(s,G,n,gjør){
   const felt=({days,sess,lytt,sanger,...valg})=>valg,før=structuredClone(felt(s)),endret=[],dager=[],økter=[];
   const flyttes=o=>o&&G.some(g=>has(o,g)),plukk=o=>structuredClone(Object.fromEntries([...G,n].filter(k=>has(o,k)).map(k=>[k,o[k]])));
   for(const [k,d] of Object.entries(s.days)){
-    for(const f of ['a','t','mp','o','v','mic','cam','f','aap','fs','l','kl'])if(flyttes(d[f]))dager.push({k,f,fra:plukk(d[f])});
+    for(const f of ['a','t','mp','o','v','mic','cam','f','aap','fs','l','lo','kl'])if(flyttes(d[f]))dager.push({k,f,fra:plukk(d[f])});
     if(G.includes(d.px?.r?.[0]))dager.push({k,f:'px',fra:structuredClone(d.px.r)})
   }
   for(const x of s.sess)if(G.includes(x.n)||flyttes(x.ap))økter.push({x,fra:structuredClone(x)});
@@ -38,7 +38,7 @@ function angreNavn(s,G,n,gjør){
     }
     if(f==='t'||f==='o')return tilMed(a||{},b,c);
     if(f==='v')return c;
-    if(f==='fs'||f==='l'||f==='kl'){
+    if(f==='fs'||f==='l'||f==='lo'||f==='kl'){
       const ant=f==='fs'?2:f==='l'?5:4,r=c.slice();
       for(let i=0;i<ant;i++)r[i]=(a?.[i]||0)+(c[i]-b[i]);
       if(f==='kl')r[4]=[...(a?.[4]||[]),...c[4].slice(b[4].length)];
@@ -78,7 +78,7 @@ function angreNavn(s,G,n,gjør){
         if(mu.length)y.mu=mu;
         if(x.ap)y.ap=tilMed({},til,x.ap);
         s.sess.push(y);delt=true;
-        for(const k of ['m','e','b','mu','ap'])sett(x,k,fra[k])
+        for(const k of ['m','e','b','mu','ap','j'])sett(x,k,fra[k])
       }else if(til)x.ap=tilMed(fra.ap||{},til,x.ap||{});
       x.n=fra.n
     }
@@ -86,14 +86,16 @@ function angreNavn(s,G,n,gjør){
     bibGlemTid();cur=null
   }
 }
-function slaaSammen(a,b){
-  const n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n);
-  const tilbake=angreNavn(s,G,n,()=>{
-  s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;for(const x of G)s.samme[x]=n;
+// Selve sammenslåingen: alt på navnene G følger med over til n. husk: navnene måles på det samme spillet også senere.
+function slaaInn(s,a,n,husk=true,b={m:n,n,k:[]}){
+  const G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n),sti=s.apps[a.m]?.p;
+  s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;if(husk)for(const x of G)s.samme[x]=n;if(!Object.keys(s.samme).length)delete s.samme;
   mkSplitt(()=>{for(const x of G)flyttSpill(s,x,n)});if(!stoppet)vsPaa(n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
   koSammen(s,[...G,b.n,n],n);for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=navnEkte(n);
-  if(has(s.apps,n)&&s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1};
-  });
+  if(has(s.apps,n)){if(husk&&sti&&!s.apps[n].p)s.apps[n].p=sti;if(s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1}}
+}
+function slaaSammen(a,b){
+  const n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),s=store,tilbake=angreNavn(s,G,n,()=>slaaInn(s,a,n,true,b));
   cur=null;undone=()=>{tilbake();oqSend()};save();draw();endrFlyttet();say(`${visX(a)} is now part of ${visX(b)}.`,true);
 }
 function slaaSkjema(a,b){

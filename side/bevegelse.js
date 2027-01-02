@@ -35,7 +35,7 @@ const GLRAD=[['.mu>[data-mest]','mest'],['.bib .spk[data-spill]','spill'],['.bib
   // Kampene i Stats, når du sorterer fra overskriften (Mathias valgte A 2.1.2027, an-kamp).
   ['.stttb tr[data-kid]','kid',{ms:380,stil:y=>({position:'relative',zIndex:y>0?2:1})}]];
 // Clips, Screenshots, Wishlist, Codes og Spending: rutene og radene gjør bare plass når siden ber om det med glBort, ikke når du velger noe annet å se på.
-const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
+const GLBORT=[['.oqgr>[data-oqt]','oqt'],['.oqgr>[data-clb]','clb'],['.sbg>.sbt[data-rute]','rute'],['.sbg.sbfa .sbo[data-bunke]','bunke'],['.sbpg>.sbo[data-bunke]','bunke'],['.olns .oln[data-s]','s'],['.olns .olnhd','g'],['.kdrr[data-kdr]','kdr'],['.kdrspill>[data-kdrg]','kdrg'],['.pzl>li[data-pz]','pz']];
 let glBortTil=0;const glBort=()=>{glTid=glNaa();glBortTil=glTid+900},glRadene=()=>glNaa()<glBortTil?[...GLRAD,...GLBORT]:GLRAD;
 // Hvor langt ned en rute er skjøvet akkurat nå, mens den glir på plass.
 const glSkyv=e=>{const t=e.closest('[data-rute]')||e;return parseFloat(getComputedStyle(t).translate.split(' ')[1])||0};
@@ -73,7 +73,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),pzso:pzsoFor(),cmku:cmkuFor(),msku:mskuFor(),gmsg:gmsgFor(),drnp:drnpFor(),boss:bossFor(),vei:veiFor(),snart:snartFor(),mm:mmFor(),kser:kserFor(),art:artReiseFor(),oar:oarFor(),bibf:bibfFor(),sam:glSamFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),pzso:pzsoFor(),cmku:cmkuFor(),msku:mskuFor(),gmsg:gmsgFor(),drnp:drnpFor(),boss:bossFor(),str:stFor(),vei:veiFor(),snart:snartFor(),mm:mmFor(),kser:kserFor(),art:artReiseFor(),oar:oarFor(),pvk:pvkFor(),idl:idFor(),bibf:bibfFor(),sam:glSamFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -228,7 +228,7 @@ function glEtter(F){
   // Det som er nytt i en liste du nettopp endret, toner inn mens resten gjør plass. Er alt nytt, er det en annen liste.
   const bibf=bibfGli(F.bibf);glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov')&&!bibf.has(e))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
   if(fersk&&!pil)for(const e of glAlle('#view .uk .ud'))if(!F.ud?.has(glUd(e)))glSpill(e,[{clipPath:'inset(0 0 100% 0)',opacity:.3},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:280,easing:GLSTOR});
-  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);bossGli(F.boss);sttVidere(F.stt);kvVidere(F.klv);mndbGli(F.mnd);pzsoGli(F.pzso);cmkuGli(F.cmku);mskuGli(F.msku);gmsgGli(F.gmsg);drnpGli(F.drnp);veiGli(F.vei);snartGli(F.snart);mmVidere(F.mm);artVidere(F.art);oarGli(F.oar);
+  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);bossGli(F.boss);stGli(F.str);sttVidere(F.stt);kvVidere(F.klv);mndbGli(F.mnd);pzsoGli(F.pzso);cmkuGli(F.cmku);mskuGli(F.msku);gmsgGli(F.gmsg);drnpGli(F.drnp);veiGli(F.vei);snartGli(F.snart);mmVidere(F.mm);artVidere(F.art);oarGli(F.oar);pvkGli(F.pvk);idGli(F.idl);
   for(const e of glAlle('#view .mu>[data-mest]')){const i=e.querySelector('.bar>i'),f=F.bar.get(e.dataset.mest),w=i?.getBoundingClientRect().width;if(f!=null&&w&&Math.abs(f-w)>1)glSpill(i,[{width:f+'px'},{width:w+'px'}],{duration:320})}
   glSoyler(F.soy);glKurver(F.kurve);
   for(const e of glAlle(GLBUE)){const f=F.bue.get(glBueId(e));if(!f)continue;const c=getComputedStyle(e);if(glUlik(f[0],c.strokeDasharray)||glUlik(f[1],c.strokeDashoffset))glSpill(e,[{strokeDasharray:f[0],strokeDashoffset:f[1]},{strokeDasharray:c.strokeDasharray,strokeDashoffset:c.strokeDashoffset}],{duration:420})}

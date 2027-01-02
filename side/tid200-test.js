@@ -50,7 +50,7 @@ const P={
   for(const w of[1700,1400,1000,760,420]){await p.setViewportSize({width:w,height:1000});await p.vent();R=await les();const x=R[dag(23)];ok('seks spill på '+w+': alle er talt, og ikonene får plass',x.ik>0&&x.ik+ +x.pluss===6&&Object.values(R).every(r=>r.plass)&&await bredt(p),x);ok('to spill på '+w,R[dag(2)].ik+ +R[dag(2)].pluss===2,R[dag(2)])}
   ok('resten står når du peker',S.every(n=>R[dag(23)].tip.includes(n))&&R[dag(23)].tip.includes('\t6 h 30 min'),R[dag(23)].tip);
   await p.setViewportSize({width:1400,height:1000});for(let i=0;i<2;i++){await p.click('[data-do=mndbla][data-id="-1"]');await p.vent()}R=await les();ok('en vanlig måned har dem også',/November/.test(await p.textContent('.mdv h2'))&&R[dag(38)].ik+ +R[dag(38)].pluss===4,R);ok('et skjult spill er uten navn',!(await p.innerHTML('.odr')).includes('Gjemt')&&R[dag(38)].tip.includes('Hidden game'),R[dag(38)].tip);
-  await p.locator('.odr>button').first().focus();await p.keyboard.press('Enter');await p.vent();ok('Enter åpner dagen',await p.locator('.mdd').count()===1);await p.context().close()},
+  await p.locator('.odr>button').first().focus();await p.keyboard.press('Enter');await p.vent();ok('Enter åpner dagen',await p.locator('.odmt').count()===1);await p.context().close()},
  async lengst(){
   const Y=kl(40,13,10),L=[[40,13+1/6,'Alfa',412],[9,12.5,'Beta',318],[20,15,'Gjemt',266],[30,10,'Alfa',260],[12,10,'Gamma',100],[11,10,'Gamma',90]],id='00000000000000a1';
   const d=data(L,{skjulte:['Gjemt'],links:[]},60);d.steam=[{id:'777',n:'Alfa'}];const p=await apne(d,'okter');await p.e("(DO.oktvis2('lengst'),1)");await p.vent();

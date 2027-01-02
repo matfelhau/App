@@ -96,7 +96,8 @@ const pzHva=g=>[...g.T].sort((a,b)=>b[1][1]-a[1][1]).map(([t,[c]])=>c===1?t==='a
 const pzTom=t=>`<p class="m pztom">${t}</p>`,pzIngen=()=>pzTom(pzMV?`Nothing in ${pzMnd(pzMV)}`:`Nothing in ${pzPer()}${pzAar===iAar()?' yet':''}`);
 const pzNaar=d=>fmt(from(d),SH);
 // Siden åpner med de siste tolv månedene når noe er betalt både i år og før. Ellers viser den det siste året med noe i.
-const pzStd=(A=pzAlt())=>{const y=iAar(),s=A[0]?.d.slice(0,4)||y;return s===y&&A.at(-1)?.d.slice(0,4)<y?PZ12:s};
+// Er det nyeste fra de siste tolv månedene, står siden på dem, også i januar før noe er betalt i det nye året.
+const pzFoer12=()=>mndFlytt(key(Date.now()).slice(0,7),-11),pzStd=(A=pzAlt())=>{const y=iAar(),n=A[0]?.d||y;return n>=pzFoer12()&&A.at(-1)?.d.slice(0,4)<y?PZ12:n.slice(0,4)};
 function pengeside(){
   const i=key(Date.now()),P=pzP(),ny=`<button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
   if(!P.kj.length&&!P.ab.length&&!P.f?.length)return['Spending','',ny,`<section>${tomSide('coins','Nothing here yet','Add a subscription once, and MAYA fills it in every month. For a game, pick what you bought. Everything stays on this PC.',`<span class="pzt"><button class="bt" data-do="pzabo">Add subscription</button></span>`)}</section>`];
@@ -161,7 +162,7 @@ function pzSkjema(slag='',dato=key(Date.now()),skrevet=null){
 }
 // pzAarNaa husker året som vises, så Undo også går tilbake til det. Har du valgt et annet år siden, blir du der.
 // Siden viser tiden en dag er i. Er det i det nyeste året, følger den det nyeste videre. Er bare året kjent, vises akkurat det året.
-let pzAarBytt=0;const pzAarNaa=()=>{const a=pzAar,b=pzAuto,m=pzMV,s=pzSpV,n=pzAarBytt;return()=>{if(n===pzAarBytt){pzAar=a;pzAuto=b;pzMV=m;pzSpV=s}}},pzTil=d=>{const y=d.slice(0,4),s=pzStd(),nyest=y>=(pzAlt()[0]?.d||'').slice(0,4);pzAar=nyest&&(d.length>4||s!==PZ12)?s:y;pzAuto=pzAar===s?s:''};
+let pzAarBytt=0;const pzAarNaa=()=>{const a=pzAar,b=pzAuto,m=pzMV,s=pzSpV,n=pzAarBytt;return()=>{if(n===pzAarBytt){pzAar=a;pzAuto=b;pzMV=m;pzSpV=s}}},pzTil=d=>{const y=d.slice(0,4),s=pzStd(),nyest=y>=(pzAlt()[0]?.d||'').slice(0,4);pzAar=nyest&&(s!==PZ12||d.length>4&&d>=pzFoer12())?s:y;pzAuto=pzAar===s?s:''};
 // Søylen for måneden får fokus, så tallene for den står der med en gang.
 const pzFram=m=>{let i=0;const f=()=>{const u=page==='spending'&&document.querySelector(`.pzg [data-pzm="${m}"]`);u?u.focus():++i<20&&setTimeout(f,50)};setTimeout(f,30)};
 function pzInn(o){if(venterPåFil())return;const P=pzSkriv(),x={id:uid(),...o},aar=pzAarNaa();P.kj.push(x);pzValgt=x.n;if(!pzInne(x.d))pzTil(x.d);$('dlg').close();undone=()=>{const Q=store.penger;Q.kj=Q.kj.filter(y=>y.id!==x.id);aar();glBort()};glBort();pzLagre();say(`${x.p} is added.`,true)}

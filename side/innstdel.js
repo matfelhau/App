@@ -12,7 +12,7 @@ const velgDel=n=>{idApen=false;idSok='';idFra='';try{if(sessionStorage.getItem('
 // En feil i en del som ikke er framme, gir en rød prikk i listen.
 const delFeil=n=>n==='Data'?!!(lagreFeil||kopiFeil||dkFeil().length):n==='Games'?kobFeil():n==='General'&&!!(tastFeil&&tasten());
 // Ord man leter etter, men som ikke står på raden: navnene fra før 0.162.0, andre ord for det samme, og norske ord. Nøkkelen er navnet på raden eller delen. Brukes her og i søket øverst.
-const IDORD={'Start with Windows':'startup autostart boot login open by itself oppstart start automatisk','Track my time':'tracking measure pause stop counting måling mål sporing tid','Hide MAYA when a game starts':'minimise minimize close tray skjul','Open the small window from anywhere':'keyboard key keys hotkey hotkeys shortcut shortcuts quick search hurtigtast snarvei tastatur','Update by itself':'updates automatic automatically oppdatering oppdater oppdateringer',
+const IDORD={'Start with Windows':'startup autostart boot login open by itself oppstart start automatisk','Track my time':'tracking measure pause stop counting måling mål sporing tid','Join sessions in the same game':'merge combine split break breaks pause session same game økt økter slå sammen dele','Hide MAYA when a game starts':'minimise minimize close tray skjul','Open the small window from anywhere':'keyboard key keys hotkey hotkeys shortcut shortcuts quick search hurtigtast snarvei tastatur','Update by itself':'updates automatic automatically oppdatering oppdater oppdateringer',
   Keyboard:'keys hotkeys shortcuts taster hurtigtaster tastatur',Appearance:'theme themes night dark in the evening light mode mørk mørkt lys lyst tema utseende modus',"Your look":'colour text size font bigger smaller letters accent color theme game pictures rounded density compact zoom scale scaling farge farger tekststørrelse skrift størrelse','How time is written':'hours hour minutes format clock large numbers 24 klokke tidsformat','Boxes on Overview':'home page customise customize edit hide show widgets dashboard bokser forside',
   'Menu and bars':'menu sidebar side bar navigation layout meny sidemeny',Menu:'sidebar side bar navigation layout icons tiles columns meny sidemeny',Notifications:'notification alert alerts popup sound silent mute quiet disturb varsel varsler varslinger lyd',Look:'utseende',Tracking:'sporing måling',Data:'lagring changed lately undo deleted removed restore angre',
   Tabs:'browser pages faner','Numbers at the top and bottom':'numbers at the bottom status line bar battery cpu gpu temperature weather temperatur batteri vær','Something went wrong':'error errors feil','When Claude Code stops':'ai done finished','AI limit is almost used':'usage codex claude','Dailies and weeklies':'daily weekly reset','Energy in gacha games':'resin stamina full','Games you follow':'release dates','Wishlist':'price sale discount tilbud','New version':'update','Cards, records and Arcade':'cards and records challenge','When you are done playing':'after a game summary session close end','Battle pass and monthly cards':'season','Disk almost full':'space storage',
@@ -54,6 +54,17 @@ function innstSide(){
 }
 // Den nye delen begynner øverst, også når du har rullet langt ned i den forrige.
 function idTopp(){const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}}
+/* Velger du en annen del, glir feltet i listen dit, og høyre side kommer fra samme retning (Mathias valgte A 2.1.2027, an-innst). Listen står stille. På smal skjerm er listen en knapp, og da byttes det med en gang. */
+function idFor(){
+  const n=document.querySelector('#view .idl');if(!n?.offsetWidth)return null;const p=n.querySelector(':scope>.glplate'),v=n.querySelector('[aria-current]'),e=p||v;
+  return{n,v:v?.dataset.id,y:e?e.getBoundingClientRect().top-n.getBoundingClientRect().top+n.scrollTop:null,pG:p?glGaar(p):[],dG:glGaar(document.querySelector('#view .idd'))};
+}
+function idGli(F){
+  const n=document.querySelector('#view .idl'),v=n?.querySelector('[aria-current]');if(!F||!v||n===F.n)return;const d=document.querySelector('#view .idd'),r=v.getBoundingClientRect(),o=n.getBoundingClientRect();if(!r.width)return;
+  if(v.dataset.id===F.v){if(F.pG.length)sttPlate(n,v,r,o,p=>glVidere(p,F.pG));glVidere(d,F.dG);return} // Tegnes siden på nytt imens, går det videre derfra.
+  const y=F.y===null?0:F.y-(r.top-o.top+n.scrollTop),T={duration:300,easing:GLSTOR};if(Math.abs(y)<1||!glFersk())return;
+  sttPlate(n,v,r,o,p=>glSpill(p,[{transform:`translateY(${y}px)`},{transform:'none'}],T));glSpill(d,[{opacity:0,transform:`translateY(${y<0?18:-18}px)`},{opacity:1,transform:'none'}],T);
+}
 // Går du tilbake fra en underside, står delen over der du forlot den.
 function byttDel(n){
   const smal=idApen,idt=()=>document.querySelector('.idd .idt[data-do=idel]')?.dataset.id,y=faRuller()?.scrollTop||0,før=idt(),sted=før===n&&idSted?.[0]===n?idSted[1]:0;velgDel(n);draw();const over=idt();if(!over)idSted=null;else if(!før)idSted=[over,y];
@@ -70,7 +81,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-del]');
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&idApen){e.stopImmediatePropagation();lukkIdel();return $('idb')?.focus()}
   const b=e.target.closest?.('.idl button,.idm button');if(!b||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-  e.preventDefault();const L=[...b.parentElement.children],i=L.indexOf(b),n=L[e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:L.length-1))%L.length];if(b.closest('.idm'))n.focus();else byttDel(n.dataset.id);
+  e.preventDefault();const L=[...b.parentElement.querySelectorAll(':scope>button')],i=L.indexOf(b),n=L[e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:L.length-1))%L.length];if(b.closest('.idm'))n.focus();else byttDel(n.dataset.id);
 });
 document.addEventListener('input',e=>{if(e.target.id==='idq'){const før=idSokt();idSok=e.target.value;if(før||idSokt())idVis()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='idq'&&idSok){e.stopImmediatePropagation();idSok='';draw();$('idq')?.focus()}},true);

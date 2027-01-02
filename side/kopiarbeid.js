@@ -8,7 +8,8 @@ function kopiTall(s,til){
     for(const [n,m]of Object.entries(d.my||{}))if(Number.isFinite(m))legg('mynt '+n,m);
     for(const [n,m]of Object.entries(d.my?.s||{}))legg('spillmynt '+n,m)
   }
-  for(const x of s.sess||[])if(key(x.e)<til)legg('økter '+x.n);
+  // Økter som er satt sammen, telles som delene de er laget av, så en kopi fra før ikke ser ut til å ha mer.
+  for(const x of s.sess||[])for(const e of [...(x.j||[]).slice(0,-1).map(p=>p[1]),x.e])if(key(e)<til)legg('økter '+x.n);
   for(const x of s.gacha||[])for(const f of ['hd','hu'])for(const [k,v]of Object.entries(x[f]||{}))if(k<til)legg(f+' '+x.n,v);
   return t
 }

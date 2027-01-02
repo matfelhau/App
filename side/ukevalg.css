@@ -1,0 +1,7 @@
+/* Your week: blokkene for AI og musikk i Day by day */
+.ukk>.ukvb{display:block;padding:6px 8px;text-align:left;color:#fff;background:linear-gradient(160deg,var(--f),color-mix(in srgb,var(--f) 82%,#000))}.ukvb>.el{display:block;width:100%;text-align:left;line-height:16px}
+.ukk>.ukva{display:block;border-radius:var(--d-hjorne)}.ukva>.mqb{width:100%;height:100%;border-radius:0}.ukva>.mqb:not(.mqf2,.omsl){gap:4px}.ukva>.mqb:not(.mqf2,.omsl) i{flex:0 0 4px;max-height:64%}.ukva>.omsl img{object-fit:cover;width:100%;height:100%}
+.ukk>.ukvr{background:var(--fill)}
+.ukq>button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:7px 0;line-height:18px;text-align:left;border-radius:var(--d-hjorne)}.ukq>button:hover b.el{text-decoration:underline;text-underline-offset:3px}.ukq>button>span:nth-child(2){display:grid;min-width:0}.ukq b{font-weight:500}
+.ukq .ukvs{grid-template-columns:36px minmax(0,1fr) auto}.ukvs>.lstb{width:36px;height:36px;margin:0}.ukvs>div{display:grid;min-width:0}.ukvs a{color:inherit;text-decoration:none}.ukvs a:hover{text-decoration:underline}
+@media(max-width:600px){.ukk>.ukvb{padding:5px 4px}.ukvb>span{font-size:11px}}

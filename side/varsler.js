@@ -76,7 +76,7 @@ function varselSjekk(){
   else for(const[n,r]of N){const j=jFolger(n);varsle('kort',{id:'ramme'+n+r+ÅR,n,T:`${vis(n)} reached ${r.toLowerCase()} in ${ÅR}`,s:j&&j.r===r?'You made it':'',k:['Show','#samlekort']})}
   aarVarsel(M);
   const S=gameSess(),o=S.at(-1);// En liten pause før økten er den lengste, avgjør ingenting.
-  if(o&&!playing()&&M.o!==o.s){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));if(ny)varsle('kort',{id:'rekord'+o.s,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=o.s}
+  if(o&&!playing()&&M.o!==osmSiste(o)){const før=S.slice(0,-1);const ny=!først&&før.length>=5&&o.m>Math.max(...før.map(x=>x.m));const id='rekord'+o.s;if(ny&&store.varsler?.some(v=>v.id===id))varselTekst(id,`${dur(o.m)} of ${vis(o.n)}`);else if(ny)varsle('kort',{id,n:o.n,T:'Your longest session ever',s:`${dur(o.m)} of ${vis(o.n)}`,k:['Show','rekord']});if(ny||først||nå-o.e>GAP)M.o=osmSiste(o)}
   // Økten kan fortsette etter en liten pause. Da følger tiden med i raden.
   else if(o)varselTekst('rekord'+o.s,`${dur(o.m)} of ${vis(o.n)}`);
   cup();const h=liga()?.hist?.at(-1);if(h&&M.l!==h.u){if(!først&&h.m)varsle('utfordring',{id:'liga'+h.u,n:h.m,T:`${vis(h.m)} won the league`,s:`Week ${week(from(h.u))}`,k:['Show','liga']});M.l=h.u}

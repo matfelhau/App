@@ -50,7 +50,7 @@ function borteSist(){
   for(let i=P.length-1;i>0;i--){const a=P[i-1][1],b=P[i][0];if(b<i0||b<=abSett)return null;if(b-a<6e5)continue;const L=aiPros(a,b),m=add(L.map(p=>p.m));if(m>=5)return{b,m,A:new Set(L.flatMap(p=>[...p.A]))}}return null;
 }
 function borteLinje(){
-  const x=borteSist();if(!x)return'';const hv=x.A.size>1?'Claude Code and Codex':x.A.has('x')?'Codex':'Claude Code';
+  const x=utenNatt(borteSist);if(!x)return'';const hv=x.A.size>1?'Claude Code and Codex':x.A.has('x')?'Codex':'Claude Code';
   return`<button class="dlrai" data-do="dlrai" data-id="${x.b}" aria-label="${hv} worked for ${dur(x.m)} while you were away. Open the timeline">${aiIkoner(x.A)}<span class="el">${dur(x.m)} while you were away</span></button>`;
 }
 const DLRDO={dlrkoder:g=>dlrKoder(g),dlrrunde:dlrStart,dlrai:t=>{abSett=+t;try{localStorage.setItem('altmulig-aiborte',t)}catch{}store.aisyn='linje';if(loaded)save();aiFane='ainaa';aiValgt='';location.hash='ai'}};

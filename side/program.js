@@ -7,7 +7,7 @@ const NOT=/^((?:minecraft )?launcher|directxredist|epic online services|riot cli
 const SKIP=/^(|idle|lockapp|logonui|searchhost|startmenuexperiencehost|shellexperiencehost|textinputhost|screenclippinghost)$/;
 const HJELP=/easyanticheat|battleye|beservice|crash(report|pad|handler|sender|dump)|unins|setup|redist|^vc_|dxsetup/; // hjelpeprogrammer som ligger i spillmappene
 const NTEVINDU=/^nte(?:global)?launcher$|^nteglobal/; // launcheren til Neverness to Everness. Selve spillet er htgame
-const FORAN=/^launcher|launcher(64|_?x(?:64|86)|_main)?$|^dowser$/; // spillets eget startvindu: tiden der er ikke spilletid
+const FORAN=/^launcher|launcher(64|_?x(?:64|86)|_main)?$|^dowser$|^platformprocess$/; // spillets eget startvindu: tiden der er ikke spilletid
 // League of Legends kjennes også på mappen og på beskrivelsen i programfilen, så timene føres på samme spill om Riot gir klienten eller spillet et nytt filnavn.
 const LOLMAPPE=/\\league of legends\\(?:game\\)?[^\\]+\.exe$/i,LOLNAVN=/^league of legends(?: ?(?:\(tm\)|™))?(?: client)?$/i;
 // Spill i nettleseren. De har tid, økter og kort som andre spill, men er aldri «et spill er åpent»: kall, varsler og kopier går som før. Tiden gir ingen varsler og er ikke med i Game Market (samordning/torn-regler.md).
@@ -18,14 +18,14 @@ const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)||ktNett.includes(m.t)))return[m.t,TAGS[m.t]||ktType(m.t)||'Nett'];
   // Bare nettleseren kan gi tid til et spill i nettleseren. Et program med samme navn er det andre spillet, og heter det samme som i Library.
-  const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}return w;
+  const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}if(w[1]==='Spill'){const g=spsSti(w[0],m.p);w[0]=spsMaalt(g);if(w[0]!==g)spsSkjul(g,w[0])}return w;
 }
 function whoProg(m){
   const k=(m.n||'').toLowerCase();if(NTEVINDU.test(k))return['NTE launcher','Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
   if(k==='gameue_cpp-win64-shipping'&&/etheria/i.test(m.p||''))return['Etheria: Restart','Spill']; // et vanlig navn hos spill laget med Unreal, så mappen må stemme
   const kj=Object.keys(KIND).find(c=>KIND[c].test(k)),p=m.p||'',f=FOLD.exec(p);if(f&&!kj&&FORAN.test(k))return[m.n,'Annet'];if(f&&!kj&&(VERKTOY.has(likt(f[1]))||/ dedicated server$/i.test(f[1])||erVerktoyMappe(p)))return[f[1],'Annet'];if(f&&!kj&&!NOT.test(f[1])&&!HJELP.test(k))return[has(NAVN,f[1])?NAVN[f[1]]:f[1],'Spill'];
   const i=/\\itch\\apps\\([^\\]+)\\/i.exec(p);if(i&&!HJELP.test(k)&&!FORAN.test(k))return[i[1].replace(/-/g,' ').replace(/(^| )\S/g,x=>x.toUpperCase()),'Spill'];
-  const u=/\\([^\\]+?)(?: games?)?\\[^\\]+\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj)return[has(NAVN,u[1])?NAVN[u[1]]:u[1],'Spill']; // spill laget med Unreal
+  const u=/\\([^\\]+?)(?: games?)?\\([^\\]+)\\binaries\\win(?:64|gdk)\\[^\\]+-shipping\.exe$/i.exec(p);if(u&&!kj){const d=spsMappe(u[1],u[2]);return[has(NAVN,d)?NAVN[d]:d,'Spill']} // spill laget med Unreal
   if(!f&&!kj&&!HJELP.test(k)&&!FORAN.test(k)&&(LOLMAPPE.test(p)||LOLNAVN.test((m.d||'').trim())))return['League of Legends','Spill'];
   if(k==='explorer')return['Filutforsker','Annet'];if(k==='applicationframehost')return['Windows-app','Annet'];
   const d=(m.d||'').trim(),n=d&&d.length<50?d:m.n;if(kj)return[n,kj];if(FORAN.test(k))return[n,'Annet'];
@@ -53,7 +53,7 @@ function seen(m,now=Date.now()){
   if(cur?.n!==n)cur={n,s:now};if(!dt)return;
   for(let t=now,igjen=dt;igjen>1e-9;){const h=new Date(t).setMinutes(0,0,0),del=Math.min(igjen,(t-h)/6e4||60),d=day(t-1);d.a[n]=(has(d.a,n)?d.a[n]:0)+del;const i=new Date(t-1).getHours(),e=(d.t||={})[n]||={};d.h[i]+=del;e[i]=(e[i]||0)+del;igjen-=del;t-=del*6e4}dirty=true;brukt(now-dt*6e4,now,bak);loggForan(n,now-dt*6e4,now);if(k==='Spill')loggAapent(n,now-dt*6e4,now);
   // En økt i framtiden er fra en gang klokken var feil. Den er ikke økten som er i gang.
-  if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n&&x.s<=now);if(o&&now-o.e>(now>=o.s?-6e4:0)&&now-o.e<GAP){if(o.b&&now-dt*6e4-o.e>1e3)o.b.length<200?o.b.push([o.e,now-dt*6e4]):o.b[199][1]=now-dt*6e4;o.e=Math.max(o.e,now);o.m+=dt}else{store.sess.push({n,s:now-dt*6e4,e:now,m:dt,b:[]});if(!nettSp(n))medStart(n)}} // b er pausene i økten, så et bilde tatt i en annen app aldri regnes som et bilde av spillet
+  if(k==='Spill'){const o=store.sess.findLast(x=>x.n===n&&x.s<=now);if(o&&now-o.e>(now>=o.s?-6e4:0)&&now-o.e<GAP){if(o.b&&now-dt*6e4-o.e>1e3)o.b.length<200?o.b.push([o.e,now-dt*6e4]):o.b[199][1]=now-dt*6e4;o.e=Math.max(o.e,now);o.m+=dt}else{const y={n,s:now-dt*6e4,e:now,m:dt,b:[]};if(!osmNy(o,y))store.sess.push(y);if(!nettSp(n))medStart(n)}} // b er pausene i økten, så et bilde tatt i en annen app aldri regnes som et bilde av spillet
 }
 // Ledig plass på hver disk, det siste tallet for hver dag. Kurven kan ikke lages for dagene før vi begynte.
 const ledig=D=>{const d={};for(const[n,f]of D)if(/^[A-Z]:$/i.test(n)&&f>=0)d[n]=Math.round(f*10)/10;if(Object.keys(d).length){(store.ledig||={})[key(Date.now())]=d;dirty=true}};

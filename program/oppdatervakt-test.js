@@ -1,5 +1,5 @@
 // Når MAYA ikke skal bytte utgave av seg selv, og hvilke utgaver den aldri tar imot. De ekte linjene i core.js og main.js, uten vindu og nett. Kjør: node oppdatervakt-test.js
-const fs=require('fs'),path=require('path'),K=fs.readFileSync(__dirname+'/src/core.js','utf8'),M=fs.readFileSync(__dirname+'/src/main.js','utf8');let feil=0,n=0;
+const fs=require('fs'),path=require('path'),les=f=>fs.readFileSync(__dirname+'/src/'+f,'utf8').replace(/\r\n/g,'\n'),K=les('core.js'),M=les('main.js');let feil=0,n=0;
 const ok=(t,c,x='')=>{n++;if(!c)feil++;console.log((c?'ok   ':'FAIL ')+t,c?'':JSON.stringify(x))},del=(fra,til)=>{const i=K.indexOf(fra),j=K.indexOf(til,i);if(i<0||j<0)throw Error('finner ikke '+fra);return K.slice(i,j)};
 const newer=(a,b)=>{const A=a.split('.').map(Number),B=b.split('.').map(Number);for(let i=0;i<3;i++)if(A[i]!==B[i])return A[i]>B[i];return false};
 const utg=(v,x={})=>({v,shell:1,files:{'core.js':'a','index.html':v},...x});

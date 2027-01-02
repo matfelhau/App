@@ -1,6 +1,6 @@
 /* Your characters this week på Your week: hvem som er ny, hvem som kom høyere, og nye hardeste slag (ho-folkuka A, valgt av Mathias 2.1.2027). Settes inn foran start.js av build.py. */
-// Alt er det MAYA har lest i opptakene. Karakterer på lån er tatt bort før det kommer hit. Uten noe nytt finnes ikke delen. ufkAlle er uka der alle vises.
-let ufkAlle='';const UFKVIS=5,UFKTYPER=['karakter','eier','talenter','constellation','affinitiv','vaapen','artifakter','fikk'];
+// Alt er det MAYA har lest i opptakene. Karakterer på lån er tatt bort før det kommer hit. De står i New this week (ukeNytt i ukeside.js).
+const UFKTYPER=['karakter','eier','talenter','constellation','affinitiv','vaapen','artifakter','fikk'];
 // Lesingene av hver karakter i ett spill, eldst først: nøkkelen er navnet slik gkLik() skriver det.
 function ufkLest(spill){
   const M=new Map;for(const e of gkL){if(e.spill!==spill||!UFKTYPER.includes(e.type))continue;const k=gkLik(spill===BRUSPILL?bruNavnet(e.k):e.k);(M.get(k)||M.set(k,[]).get(k)).push(e)}for(const L of M.values())L.sort((a,b)=>a.kl-b.kl);return M;
@@ -30,7 +30,5 @@ function ufkRader(u){
       if(r)R.push({spill,n,navn,r,bilde:hsr?svBilde(x.id,48):gkBilde(x,48),til:svAdr(D.n,'characters',x.id)})}}
   return R.sort((a,b)=>a.r[0]-b.r[0]||(b.r[3]||0)-(a.r[3]||0)||a.navn.localeCompare(b.navn));
 }
-function ufkDel(u){
-  const R=ufkRader(u);if(!R.length)return'';const alle=ufkAlle===u;
-  return`<section>${hdr('Your characters this week','',R.length>UFKVIS?`<button class="bt" data-do="ufkalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<div class="ufk">${(alle?R:R.slice(0,UFKVIS)).map(x=>`<a href="#${esc(x.til)}"><span>${x.bilde}<span><b class="el" title="${esc(x.navn)}">${esc(x.navn)}</b><small class="el" title="${esc(vis(x.n))}">${esc(dlrNavn(x.n))}</small></span></span><strong>${x.r[1]}</strong><small>${x.r[2]}</small></a>`).join('')}</div></section>`;
-}
+// Raden i New this week: bildet, hva som skjedde, og hva det var før.
+const ufkRad=x=>`<a href="#${esc(x.til)}">${x.bilde}<span><b class="el" title="${esc(x.navn)}">${esc(x.navn)}</b><small class="el" title="${esc(vis(x.n))}">${esc(dlrNavn(x.n))}, ${x.r[2].replace(/^(Since|Up|The|New)/,t=>t.toLowerCase())}</small></span><strong>${x.r[1]}</strong></a>`;

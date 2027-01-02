@@ -7,9 +7,9 @@ function oforAlle(){
   const P=new Map,M=new Map;for(const x of A){const k=khlSpill(x.n);(P.get(k)||P.set(k,[]).get(k)).push(x)}
   const T=new Map;for(const h of khlAlle(N)){const x=P.get(h.k)?.find(x=>khlInne(h,x));if(!x||!h.merke||h.merke.length>MLANG)continue;const t=T.get(x)||T.set(x,new Map).get(x),q=t.get(h.merke)||t.set(h.merke,{r:OFORANG[h.hva],ant:0}).get(h.merke);q.ant++}
   for(const[x,t]of T)M.set(x,[...t].sort((a,b)=>a[1].r-b[1].r||b[1].ant-a[1].ant)[0][0]);
-  oforM={L:OQL,sv:svK,gk:gkL,n:A.length,e:A.at(-1)?.e,M};return M;
+  oforM={L:OQL,sv:svK,gk:gkL,n:A.length,e:A.at(-1)?.e,M,T};return M;
 }
-const oforTil=x=>x.k||x.mnei||pagar(x)?'':oforAlle().get(x)||'';
+const oforTil=x=>x.k||x.mnei||x.ka?.[0]===0||pagar(x)?'':oforAlle().get(x)||'';
 const oforRute=x=>{const t=oforTil(x);return t&&`<td class="ofor"><span><button data-do="oforja" data-id="${mid(x)}" aria-label="Use tag ${esc(t)} for ${esc(vis(x.n))}, ${oaDagTekst(x)}">${ic('check')}${esc(t)}</button><button class="lukk" data-do="ofornei" data-id="${mid(x)}" data-tip="Don’t use this tag" aria-label="Don’t use tag ${esc(t)}">${ic('x')}</button></span></td>`};
 const oaDagTekst=x=>fmt(x.s,{weekday:'short',day:'numeric',month:'short'})+' '+klok(x.s);
 const oforKnapp=L=>{const n=L.filter(oforTil).length;return n?`<button class="bt" data-do="oforalle">${ic('check')}Use ${n>1?`all ${nf(n)} suggestions`:'1 suggestion'}</button>`:''};

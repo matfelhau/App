@@ -28,11 +28,8 @@ const ptOktFelt=x=>{const L=ptOktTall(x);return L.length?`<section>${hdr('In the
 /* Rutene øverst: pilen bytter ruta med et av tallene fra spillet. store.sgtall={spill: {rute: tallet}}. */
 const renskSgtall=o=>o&&typeof o==='object'&&!Array.isArray(o)?Object.fromEntries(Object.entries(o).filter(([,v])=>v&&typeof v==='object'&&!Array.isArray(v)).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).filter(([i,t])=>/^[0-3]$/.test(i)&&typeof t==='string'&&t))])):{};
 const ptMitt=x=>PR&&!demo?PR[prId(x)]:null;
-function ptRuter(x,K){
-  const g=ptMitt(x),T=g?prTallene(g):[];if(!T.length)return K;const V=valgtFor(store.sgtall,x)||{},n=x.m||x.n;
-  return K.map((r,i)=>{const o=T.find(o=>o.k===V[i]),pil=`<button class="bt ikon ptp" data-do="ptvelg" data-id="${i}" aria-haspopup="menu" aria-label="Change ${esc(o?o.n:r[2])} to a number from the game" title="Show another number">${ic('chevron-down')}</button>`;if(!o)return[...r.slice(0,4),(r[4]||'')+pil,r[5]];
-    const uke=add((ptEndret(g)[o.k]||[]).filter(e=>e[2]>e[1]&&until(key(e[0]))>-7&&until(key(ptOkt(n,e[0],ptEgne(n))?.e??e[0]))>-7).map(e=>e[2]-e[1]));return['gamepad-2',r[1],`<span class="el" title="${esc(o.n)}">${esc(o.n)}</span>`,ptGrei(o.v),pil,uke>0?`${ptGrei(uke)} more the last 7 days`:`Updated ${prSist(g.t)}`]});
-}
+// Hvor mye et tall vokste de siste sju dagene.
+const ptUka=(x,g,k)=>{const n=x.m||x.n;return add((ptEndret(g)[k]||[]).filter(e=>e[2]>e[1]&&until(key(e[0]))>-7&&until(key(ptOkt(n,e[0],ptEgne(n))?.e??e[0]))>-7).map(e=>e[2]-e[1]))};
 function ptMeny(i){
   const x=medNavn(sideNavn),g=ptMitt(x),b=document.querySelector(`[data-do=ptvelg][data-id="${i}"]`)?.getBoundingClientRect();if(!g||!b)return;const V=valgtFor(store.sgtall,x)||{},E=ptEndret(g),T=[...prTallene(g)].sort((a,b)=>!!E[b.k]-!!E[a.k]).slice(0,14),sett=k=>()=>{if(venterPåFil())return;const n={...V};if(k)n[i]=k;else delete n[i];const f=utenNavn(store.sgtall,x);store.sgtall=Object.keys(n).length?{...f,[fastNavn(x)]:n}:f;save();draw()};
   meny([`From ${x.n}`,...T.map(o=>['',o.n,sett(o.k),{h:ptGrei(o.v),valgt:V[i]===o.k}]),...(V[i]?[null,['undo-2','Back to the usual number',sett('')]]:[])],b.right-230,b.bottom+4);
