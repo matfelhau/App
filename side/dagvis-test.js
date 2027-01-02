@@ -35,6 +35,9 @@ async()=>{ // Strekk, prikker og plass
  ok('ingen prikker over søylene',!await p.locator('.hnd').count());
  await p.hover('.kf >> nth=0');await p.clock.runFor(300);ok('plassen i måneden',/Longest day this month$/.test(await p.t('#titt')),await p.t('#titt'));ok('en ny rekord tar over linjen',/New record, it was 2 h/.test(await p.t('.kp>div >> nth=0')),await p.t('.kp'));await bilde(p,'dv5');await p.context().close();
  const q=await apne(full({pcti:undefined}),'oversikt');ok('eldre målinger uten nøyaktige pauser: ingen strek',!await q.locator('.strk').count());await q.context().close()},
+async()=>{ // En rekord følger med når en tidligere økt er rettet
+ const d=full();d.sess.splice(3,0,S('Alfa',dag(2),'20:00',60));d.days[dag(2)].a.Alfa=60;d.days[dag(2)].h[20]=60;const p=await apne(d,'oversikt'),H=()=>p.locator('.hnd').evaluateAll(E=>E.map(e=>e.getAttribute('aria-label')).join());await p.selectOption('#dagform','sum');await p.clock.runFor(150);ok('ingen rekord mens en lengre økt finnes',!/Longest session/.test(await H()),await H());
+ await p.gå('okter');await trykk(p,`[data-do=dag][data-id="${dag(2)}"]`);const X=p.locator('[data-do=slett]').and(p.getByLabel(/, 1\sh$/)).first();ok('fant økta som skal slettes',await X.count()===1,await X.count());await X.evaluate(e=>e.click());await p.clock.runFor(150);await p.gå('oversikt');ok('rekorden kommer når den er slettet',/Longest session in Alfa, 50 min/.test(await H()),await H());await p.context().close()},
 async()=>{ // Første dag, og ødelagt
  const p=await apne(data({[dag(0)]:{Alfa:20}},{apps:sp('Alfa')}),'oversikt');await p.selectOption('#dagform','sum');await p.clock.runFor(60);await rent(p,'første dag');ok('ingenting å måle mot',!await p.locator('[data-do=dagmot]').count());await p.context().close();
  const q=await apne(full({pc:[[1],'x',[5,3]],pcti:7}),'oversikt');await rent(q,'ødelagt');await q.context().close()}

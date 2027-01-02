@@ -18,6 +18,9 @@ const dag=t=>new Date(t+T).toISOString().slice(0,10),data=(nu,x={})=>({v:1,impor
    ok('Discord, '+navn+' pause',(s.mi||0)===ventet&&d.mic['Discord.exe']===1,[s.mi,d.mic]);
  }
 }
+// Skjermkortet over 90 % måles hvert tiende sekund. En time skal bli 60 minutter, med korte tall i filen hele veien.
+{const {setning,les}=require('./testhjelp.js'),k=les('aardata.js'),x={},lange=[],f=new Function('pxDag','loggNavn','catOf','HIDE','LOGGIKKE',k.slice(k.indexOf('let adTungT'),k.indexOf('function adTungt'))+setning(k,'function adTungt')+';let dirty;return adTungt')(()=>x,()=>new Map,()=>'','',/^$/);
+ for(let i=0;i<=360;i++){f({g:95},1e12+i*1e4);if(!/^\d+(\.\d\d?)?$/.test(x.t||0))lange.push(x.t)}ok('en time over 90 % er 60 minutter',Math.abs(x.t-60)<.011&&!lange.length,[x.t,lange.slice(0,3)])}
 (async()=>{const b=await chromium.launch(),apne=async(nu,d,filer={})=>{const p=await(await b.newContext({viewport:{width:1200,height:800},locale:'nb-NO',timezoneId:'Europe/Oslo'})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,...filer,[FIL]:JSON.stringify(d)})})`);require('./testhjelp.js').rolig(p);await p.clock.install({time:nu});await p.goto('file://'+__dirname+'/index.html');await p.clock.runFor(400);
  p.frem=async s=>{for(let i=0;i<s;i+=5){await p.clock.runFor(5e3);await new Promise(r=>setTimeout(r,3))}};p.send=o=>p.evaluate(o=>window.__send(o),o);p.data=async()=>{for(const s of[62,5]){await p.frem(s);await p.send({k:'t',n:'explorer',p:'',d:'',t:'',i:999})}await p.frem(5);return p.evaluate(async f=>JSON.parse(await __lagret(f)),FIL)};return p};
 const KL=(nr,l)=>({'opptak:':JSON.stringify({nr,feil:''}),'opptakliste:':JSON.stringify({l,ledig:1,mappe:''})}),k=(id,t,x={})=>({id,n:'Alfa',s:t,l:30,type:'klipp',b:1,m:[],...x});
