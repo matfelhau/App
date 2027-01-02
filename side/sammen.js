@@ -78,7 +78,7 @@ function angreNavn(s,G,n,gjør){
         if(mu.length)y.mu=mu;
         if(x.ap)y.ap=tilMed({},til,x.ap);
         s.sess.push(y);delt=true;
-        for(const k of ['m','e','b','mu','ap'])sett(x,k,fra[k])
+        for(const k of ['m','e','b','mu','ap','j'])sett(x,k,fra[k])
       }else if(til)x.ap=tilMed(fra.ap||{},til,x.ap||{});
       x.n=fra.n
     }

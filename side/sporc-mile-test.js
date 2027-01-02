@@ -54,6 +54,14 @@ try{
    ok('8 timer igjen og 2 timer i ukehintet',t.includes('8 h to Bronze')&&(await p.locator('.juk i').last().getAttribute('data-tip')).includes('2 h'),t.slice(0,220));
    await p.kn('.kzo [data-do=jfolg]');await p.kn('#undo');ok('Undo beholder dato og mål',await p.evaluate(async()=>{const j=JSON.parse(await __lagret()).jakt;return j?.til==='2026-12-31'&&j.r==='Bronze'}));await p.context().close()
  }
+ {// Spillene bak en uke: linjen er delt, og skjulte spill er én grå del uten navn.
+   const A={};for(let i=0;i<7;i++)A['2026-12-'+(14+i)]={Alfa:120,Beta:60,Gamma:30,Hemmelig:20,'Også hemmelig':10};
+   const p=await side(A,[],{skjulte:['Hemmelig','Også hemmelig']});await p.kn('[data-do=mmapne][data-id=uke]');
+   const d=await p.evaluate(()=>{const r=document.querySelector('.mmo button'),b=r.querySelector('.mmbak>span'),i=[...b.children];return{navn:b.getAttribute('aria-label'),bredde:i.map(e=>Math.round(e.getBoundingClientRect().width)),tips:i.map(e=>e.dataset.tip),tekst:r.textContent,side:document.querySelector('#view').innerHTML.includes('emmelig')}});
+   ok('uka er delt på spillene, mest først',d.navn==='Alfa, 14 h; Beta, 7 h; Gamma, 3 h 30 min; Hidden game, 3 h 30 min',d);
+   ok('delene har riktig størrelse',Math.abs(d.bredde[0]/d.bredde[1]-2)<.1&&Math.abs(d.bredde[1]/d.bredde[2]-2)<.15&&d.tips[1]==='Beta, 7 h',d);
+   ok('skjulte spill er uten navn',!d.side);await p.context().close()
+ }
  ok('ingen sidefeil',!errs.length,errs);console.log(pass,'ok',fail,'feil');if(fail)process.exitCode=1
 }finally{await b.close()}
 `)(require,__dirname).catch(e=>{console.error(e);process.exitCode=1});

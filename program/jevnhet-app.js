@@ -22,6 +22,7 @@ const S=[
  ['League, pallen','challenges',"velgFane('league')","DO.lgdag('1')"],
  ['Compare','to',"DO.tog('12')","[...document.querySelectorAll('[data-do=tog]:not([aria-pressed=true])')][0].click()"],
  ['Daily run, neste','gacha',"drnTikk=()=>{};store.gacha=['Valheim','Hades II','Celeste'].map(n=>({n}));store.dagrunde={n:{t:Date.now()-3e6,o:DRNO,i:0,st:'play',s:Date.now()-2e3,h:'',m:33,b:{},L:[['Valheim',null],['Hades II',null],['Celeste',null]]}};draw()","Object.assign(store.dagrunde.n,{i:1,st:'next'});store.dagrunde.n.L[0][1]=-2;draw()"],
+ ['Boss, det siste slaget','challenges',"{const t0=Date.now()-36e5,T=(n,m,i)=>({skade:m,slag:[n,t0+i*6e4],svak:false}),L=[T('Valheim',118,50),T('Celeste',40,40)],H=[{id:'lag',u:key(Date.now()),dager:3,sjelden:false,slag:['Valheim',t0+3e6]}];window.__bo=(igjen,id,H,treff)=>{store.boss={...store.boss,hist:H};bossSjekk=()=>({id,liv:900,igjen,sv:'kode',lag:['Valheim'],treff,hist:H,dager:0,...(H.length?{start:t0+3e6}:{})})};window.__bH=H;__bo(90,'lag',[],L);velgFane('boss');draw()}","__bo(880,'bug',__bH,[]);soft()"],
  ['Soeket','oversikt',"","sokStort(true)"],
  ['Panelet til hoeyre','oversikt',"","document.querySelector('[data-do=mute],#bell,[aria-label*=otif]').click()"],
 ];

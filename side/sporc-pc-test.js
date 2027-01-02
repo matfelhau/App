@@ -18,13 +18,13 @@ try{
  for(const sone of [null,'America/New_York']){
   const p=await apne('pc-tid',{apps:{[n]:{c:'Video'},[stort]:{c:'Nett'},Borte:{c:'Ikke mål'}},pcti:'2026-12-01',pc:[[Date.parse('2026-12-31T08:00Z'),Date.parse('2026-12-31T09:20Z')]],days:{'2026-12-01':dag({[n]:3}),'2026-12-31':dag({[n]:75,Borte:200,[stort]:5}),'2027-01-01':dag({[n]:30})}},sone,'2027-01-01T00:31Z');
   const v=sone?'1 h 15 min':'1 h 45 min',alt=sone?'1 h 20 min':'1 h 50 min',r=p.locator('tr[data-prog]').filter({hasText:n});
-  ok('kort, ring og programliste', (await p.textContent('.hlv>div')).includes(alt)&&(await p.textContent('.r>section >> nth=1')).includes(v)&&(await r.textContent()).includes(v)&&!(await p.innerText('#view')).includes('Borte'));
+  ok('kort, ring og programliste', (await p.textContent('.kp')).includes(alt)&&(await p.textContent('.kp')).includes(v)&&(await r.textContent()).includes(v)&&!(await p.innerText('#view')).includes('Borte'));
   await p.hover(s);await p.clock.runFor(100);const t=await p.textContent('#tip');
   ok('hint uten skjult tid',t.includes('1 h 20 min')&&t.includes('Video1 h 15 min')&&t.includes('Web5 min'),t);
   await p.tast(s);const ring=await p.locator('.r>section').nth(1).textContent();ok('valgt dag og hint',ring.includes('1 h 20 min')&&ring.includes('Video1 h 15 min'),ring);
   await p.keyboard.press('Escape');await p.clock.runFor(5100);ok('fokus etter Escape og ny tegning',await p.locator(s).evaluate(e=>document.activeElement===e));
   if(!sone){
-   await p.cdp.send('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});await p.clock.runFor(5500);await require(__dirname+'/testhjelp.js').pcGraf(p,'s')
+   await p.cdp.send('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});await p.clock.runFor(5500);await p.tast('#grain [data-id=s]')
   }
   const k=await p.locator('#plot>.col:has(s small)').evaluateAll(L=>L.map(e=>[e.dataset.id,e.querySelector('small').textContent]));
   ok('03 lokal tid hører til kvelden før '+(sone||'etter bytte'),k.some(([d,t])=>d==='2026-12-30'&&t==='03:00–04:20'),k);
@@ -44,7 +44,7 @@ try{
   }
   if(ant===1000){
    console.log('Fem år og tusen programmer, sortering med oppsett',await p.ms(sort),'ms');
-   ok('1001 min i dag og 6 ganger 15 min i perioden',(await p.textContent('.hlv>div')).split('18 h 11 min').length===2&&await p.locator('tr[data-prog]').count()===12)
+   ok('1001 min i dag og 6 ganger 15 min i perioden',(await p.textContent('.kp')).split('18 h 11 min').length===3&&await p.locator('tr[data-prog]').count()===12)
   }
   await p.context().close()
  }

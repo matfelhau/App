@@ -3,7 +3,7 @@
 let pcUt=new Set,pcBare='',pcSam=null,pcMot=null,pcPaa=false;
 const pcMedl=c=>pcSam?.includes(c)?pcSam:[c],pcTypeN=c=>pcMedl(c).map(visT).join(' and '),pcTypeF=c=>{const M=pcMedl(c);return M.length>1?'s:'+M.join('|'):'c:'+c};
 // Teller typen med når siden ikke spør etter en bestemt? Gjelder bare mens PC time tegnes, så menyen og andre sider er som før.
-const pcMed=c=>!pcPaa||(pcBare?pcMedl(pcBare).includes(c):!pcUt.has(c))&&(!tgfKun||pcMedl(tgfKun).includes(c));
+const pcMed=c=>!pcPaa||(pcBare?pcMedl(pcBare).includes(c):!pcUt.has(c));
 function pcUtvalg(f){const før=pcPaa;pcPaa=true;try{return f()}finally{pcPaa=før}}
 const pcEndret=()=>!!pcBare||pcUt.size>0;
 // To typer vist som én, med navnet til den største først.

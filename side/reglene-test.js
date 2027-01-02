@@ -43,7 +43,7 @@ function musikk(d,{n=40}={}){let f=11;const r=()=>(f=f*16807%2147483647)/2147483
  d.musbors={d:dag(40),n:Object.fromEntries([...A.slice(0,9).map((a,i)=>['art:'+a,[dag(38),ART[i]]]),...[0,1,2,3,4,9,13].map(i=>['sang:'+S[i][1].toLowerCase()+'¦'+lik(S[i][0]),[dag(38),S[i][0],S[i][1],S[i][3]]])])};
  const rg=(e,n,naar,x={})=>({e,n,naar,dg:[1,2,3,4,5,6,7],kl:['18:00'],luk:'kjop',h:60,maks:3,hold:50,p:0,m:0,d:'',s:0,sist:0,td:'',tk:'',k:0,kd:'',mk:'',...x});
  d.kjopregel={'*':[rg('c',20,'spill')],Valheim:[rg('a',1,'tid',{dg:[1,3,5],kl:['02:30','18:00']})],'S.T.A.L.K.E.R. 2: Heart of Chornobyl Ultimate Edition':[rg('c',15,'tid')],'ind:alle':[rg('c',15,'tid',{dg:[6,7],kl:['12:00']})]};return d}
-const SIDENE='oversikt next uka snarveier utenom versjoner okter okter:mnd okter:aar okter:lengst okter:vaner okter:alle gacha samlekort progkort jakten snart milepaeler veien albumet wishlist events spending challenges challenges:boss challenges:krig challenges:league stats stats:pc stats:maya to to:mnd to:dato graf innstillinger'.split(' ');
+const SIDENE='oversikt next uka snarveier utenom versjoner okter okter:mnd okter:aar okter:lengst okter:vaner okter:alle gacha samlekort progkort jakten snart milepaeler veien albumet wishlist events spending challenges challenges:boss challenges:krig challenges:league stats stats:pc stats:maya to to:mnd to:aar to:dato graf innstillinger'.split(' ');
 const til=async(p,h)=>{const[a,k]=h.split(':');await p.evaluate(h=>location.hash=h,a);await p.vent(250);if(k)await p.e(`(DO[UNDER['${a}'].gjor]('${k}'),1)`);await p.vent(600)};
 const{framme,itur}=require('./testhjelp.js');
 (async()=>{b=await chromium.launch();

@@ -45,7 +45,6 @@ const fnStripe=(L,F)=>`<div class="bst fnb" role="img" aria-label="${esc(L.map((
 function fnProve(K,W){
   const N=Object.keys(W);let n=Math.min(30,K.get(N[0]).length-1);while(n>1&&N.some(g=>bsDa(K,g,n)===null))n--;const u=Object.fromEntries(N.map(g=>[g,W[g]/(K.get(g).at(-1-n)??10)]));return{n,u,V:Array.from({length:n+1},(_,i)=>fnSum(K,u,n-i))};
 }
-const fnG=K=>[...K.keys()].filter(g=>catOf(g)==='Spill'&&!knBorte(K,g)).sort((a,b)=>naa(K,b)-naa(K,a));
 function fnHoyre(K){
   const N=Object.keys(fnRed.W),T='How it would have done';if(N.length<2)return hdr(T,'From 100')+`<p class="m">${N.length?'Add one more game.':'Pick at least two games.'}</p>`;
   // Spill uten historie kan ikke være med bakover. Da vises de andre, og det står at de mangler.

@@ -41,7 +41,7 @@ try{
  }
  {const d=kamp(400,Date.parse('2026-12-24T10:00Z'));d.boss.igjen=300;d.boss.sv=['',''];
   const p=await apne('challenges',d);await p.tast(boss);await p.tast('[data-do=bosskort]');
-  ok('seier, dato og siste slag i boks og på siden',await p.textContent('#dlg .ukbosskort')===await p.textContent('.ukbossseier .ukbosskort')&&(await p.textContent('.ukbossslag')).includes('15:10'));
+  ok('seier, dato og siste slag i boks og på siden',(await p.textContent('#dlg .ukbosskort')).includes('24 Dec')&&/^You beat/.test(await p.textContent('.bsny'))&&(await p.textContent('.bsny')).includes('15:10'));
   await p.context().close()
  }
  {const p=await apne('challenges',kamp());await p.tast(boss);

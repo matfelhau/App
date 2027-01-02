@@ -6,7 +6,7 @@ for(const valg of ['slett','del','forkort','angre']){
   const x={s,e:s+36e5,m:60,n:'Test',mu:[0,t,1,t+600]};
   const store={sess:[x],days:{'2026-12-20':{ly:[0,0,120,1,600,120]}},sanger:[['A','X',100,'','Spotify'],['A','X',100,'','TIDAL']],lytt:[['A','X',120,'','Spotify'],['B','Y',120,'','TIDAL']]};
   const h={store,sjNokkel:String,key:()=>'2026-12-26',from:Date.parse,aktiv:(x,s,e)=>e-s,pagar:()=>false,save:stille,draw:stille,say:stille,dur:String,klok:String,trekk:stille,leggTilbake:stille,visX:x=>x.n,lesKlokke:String,inniOkta:()=>s+18e5};
-  const f=new Function(...Object.keys(h),['const endrUtenMus=()=>{},endrMu=()=>{},endrLegg=()=>{},endrOkt=()=>{},endrMeld=()=>{},likN=String,setInterval=()=>0;',les('lagrealt'),les('lytt'),les('musokt'),del('musikkside','let msHusk'),del('enokt','const eoDeler'),del('rette','function rettSlutt'),'let undone;return {eoDelOkt,rettSlutt,moPar,musSlett,msAlle,angre:()=>undone()}'].join('\n'))(...Object.values(h));
+  const f=new Function(...Object.keys(h),['const endrUtenMus=()=>{},endrMu=()=>{},endrLegg=()=>{},endrOkt=()=>{},endrMeld=()=>{},likN=String,setInterval=()=>0;',les('lagrealt'),les('lytt'),les('musokt'),del('musikkside','let msHusk'),"const add=L=>L.reduce((a,b)=>a+b,0),page='',bibGlemTid=()=>{};let oforM,addEventListener=()=>{},document={addEventListener(){}};",les('oktsamle'),del('enokt','const eoDeler'),'const delAv=(x,a,b)=>x.m*(Math.min(b,x.e)-Math.max(a,x.s))/(x.e-x.s);',del('rette','function rettSlutt'),'let undone;return {eoDelOkt,rettSlutt,moPar,musSlett,msAlle,angre:()=>undone()}'].join('\n'))(...Object.values(h));
   a.deepEqual(f.moPar(x).map(p=>p[0]),[0,0]);
   if(valg==='del')f.eoDelOkt(x,s+3e5);
   if(valg==='forkort'||valg==='angre')f.rettSlutt(x,'12:30');

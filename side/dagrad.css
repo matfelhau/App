@@ -16,9 +16,6 @@
 /* Dailies og weeklies for samme spill på én linje. Ringene har navn når det er to. */
 .dlrto{display:flex;align-items:center;gap:7px;height:44px;padding-left:7px;margin-right:16px;font-weight:500;font-size:14px;white-space:nowrap;min-width:0}.dlrgr .dlrto>button{display:flex;align-items:center;gap:6px;height:36px;padding:0 7px 0 6px;border-radius:var(--d-hjorne);font-weight:400;color:var(--mut);flex:none}.dlrgr .dlrto>button:first-of-type{margin-left:4px}.dlrto>button+button{margin-left:-3px}.dlrgr .dlrto>button:hover{background:var(--d-peker)}
 @media(max-width:760px){.dlrgr>div>div:has(.dlrto){grid-template-columns:minmax(0,1fr)}.dlrto{margin:0;font-size:13px}.dlrto>.el{flex:1;white-space:normal}.dlrgr .dlrto>button{font-size:13px}}
-/* Your week: bildet av spillet i søylen. Høyden er den samme som uten bilde. */
-.ukk>.ukbi{padding:0;box-shadow:none}.ukbi>.bi{display:block;position:relative;width:100%;height:100%;min-width:0;aspect-ratio:auto;border-radius:0}
-.ukli .app{width:var(--u);height:var(--u)}.ukli .app svg.i{width:80%;height:80%}
 /* Your week: samme dag uka før er en smal, lys søyle til venstre for dagen. --fb er bredden av den og luften etter. */
 .ukfork{display:inline-flex;gap:18px}.ukfork>span{display:inline-flex;align-items:center;gap:8px}.ukfork i{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--ink) 20%,var(--card))}.ukfork>span+span i{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
 .ukd.mf{--fb:16px;--fg:14px;gap:var(--fg)}.mf .ukk{position:relative;padding-left:var(--fb);min-height:calc(var(--fh,0px) + 29px)}.ukforr{position:absolute;left:0;bottom:29px;width:calc(var(--fb) - 3px);height:var(--fh);border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--acc) 22%,var(--card))}.mf .ukk>span{margin-left:calc(var(--fb)*-1);line-height:19px}.mf .ukk>.tom{visibility:hidden}

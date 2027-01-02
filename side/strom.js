@@ -3,7 +3,7 @@
 // store.strom={L: [[navnet i adressen, det du skrev]], av: {navn: true} uten beskjed, ov: false når raden på Overview er av, m: {navn: [da sendingen startet, sist sett direkte]}}.
 // Twitch lar oss ta vare på svarene i høyst ett døgn. Navn, planer, tidligere sendinger og profilbilder ligger kryptert i twitch.js så lenge, og vises med en gang MAYA er åpen. Titler, tall og bilder av sendingene ligger bare i minnet, og m og varslene slettes etter et døgn.
 const STFRA=[['xqc','xQc'],['caedrel','Caedrel'],['thebausffs','Thebausffs']],STMAKS=20,STPAUSE=18e5,STDOGN=864e5;
-// Tilbake 29.12.2026 («I want the streamer stuff»). Live i Up next vises først når Twitch er koblet til. Raden på Overview ble tatt bort i gjennomgangen 28.12.2026, og stOver() kalles ikke.
+// Tilbake 29.12.2026 («I want the streamer stuff»). Live i Up next vises først når Twitch er koblet til. Raden på Overview ble tatt bort i gjennomgangen 28.12.2026.
 let stInfo=null,stLive=null,stFolk={},stFolkT=0,stBilde=new Map,stFeil='',stHenter=false,stHenterFolk=false,stSist=0,stNeste=0,stTry=0,stRunde=0,stSkriver='';
 const STFEIL={form:'That doesn’t look like a Client ID. It is 30 letters and numbers.',id:'Twitch doesn’t know this Client ID. Check that you copied all of it, and that Client Type is Public.',avvist:'Twitch turned down the sign-in itself. Your Client ID may be fine, so this has to be fixed in MAYA.',kryptering:'This PC can’t store the sign-in safely, so nothing was saved.',nett:'Couldn’t reach Twitch.',svar:'Twitch didn’t answer the way it should.',mange:'Twitch asks MAYA to wait a little.',igjen:'Twitch has signed MAYA out. Connect again in Settings.',utlopt:'The code has run out. Get a new one.',mangler:'Connect Twitch first.'};
 const stKode=e=>/TWITCH: (\w+)/.exec(e?.message||'')?.[1]||'svar',stS=()=>store.strom||{},stL=()=>stS().L||STFRA,stLes=p=>desk.fs.readFile(p,'utf8'),stPaa=()=>demo||!!stInfo?.paa,stFersk=(t,maks)=>alderNaa(t)<=maks,stNavn=l=>stFolk[l]?.n||stLive?.L.find(x=>x.l===l)?.n||stL().find(x=>x[0]===l)?.[1]||l;
@@ -157,12 +157,6 @@ function stGli(F){
   }
   if(Math.abs(d)>1)glSpill(s,[{translate:`0 ${d}px`},{translate:'0 0'}],T);
   for(const[e,G]of M)if(G)glVidere(e,G);else glSpill(e,[{opacity:0,transform:'scale(.6)'},{opacity:0,transform:'scale(.6)',offset:.3},{opacity:1,transform:'none'}],T);
-}
-/* ---------- Overview ---------- */
-// Raden finnes bare når noen sender.
-function stOver(){
-  if(stS().ov===false)return'';const S=stSender();if(!S.length)return'';
-  return`<section class="sto"><h2>${tag('Live now','rd')}</h2>${S.slice(0,3).map(s=>`<button data-do="stse" data-id="${s.l}" aria-label="Watch ${esc(s.n)} on Twitch" title="Watch on Twitch">${stHode(s.l)}<span><b class="el">${esc(s.n)}</b><span class="m el">${s.sp?esc(s.sp):`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}`}</span></span></button>`).join('')}<button class="bt" data-do="stvis">${S.length>3?`${S.length-3} more`:'Show all'}</button></section>`;
 }
 /* ---------- Koble til ---------- */
 function stSkjema(){

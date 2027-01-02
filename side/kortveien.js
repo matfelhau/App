@@ -2,7 +2,7 @@
 // Timene er de samme som i kvLop, og farten er de siste 28 dagene. veiDag er hvor mange dager fram du har dratt.
 const VEIMAKS=365,VEIMIN=7,VEIFART=28,VEISMAA=5;let veiDag=0,veiAf=0;
 // Veien er rader med en halvsirkel mellom. En stasjon er [rad, hvor langt ut i raden]. Den siste er enden, 2000 timer.
-const VEIMAL={bred:{W:1000,L:115,R:885,r:80,y0:106,rader:4,kort:68,gap:34,st:[[0,.22],[0,.7],[1,.1],[2,.08],[3,.08],[3,.45],[3,.82],[3,1]]},smal:{W:400,L:104,R:296,r:70,y0:92,rader:5,kort:54,gap:62,st:[[0,.55],[1,.12],[1,.88],[2,.5],[3,.12],[3,.88],[4,.5],[4,1]]}};
+const VEIMAL={bred:{W:1000,L:115,R:885,r:80,y0:106,rader:4,kort:68,gap:70,st:[[0,.22],[0,.7],[1,.1],[2,.08],[3,.08],[3,.45],[3,.82],[3,1]]},smal:{W:400,L:104,R:296,r:70,y0:92,rader:5,kort:54,gap:62,st:[[0,.55],[1,.12],[1,.88],[2,.5],[3,.12],[3,.88],[4,.5],[4,1]]}};
 // Navnene har fast størrelse, så på et smalt vindu trenger radene mer luft for at kortene på neste rad ikke skal dekke timene.
 const veiMal=b=>{if(b<720)return VEIMAL.smal;const M=VEIMAL.bred,s=b/M.W;return{...M,r:Math.min(100,Math.max(M.r,47.5+34.5/s))}};
 const veiSteder=()=>[0,...[...RANG].reverse().map(r=>r[1]),2000];

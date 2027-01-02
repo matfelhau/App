@@ -6,7 +6,7 @@ const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gan
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
 // Hele spørsmålet står her, aldri kuttet. Tegn som ikke synes, er allerede skrevet som koden sin.
-const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?acBoss(q)+aspFelt(q):hkgHtml(q)+q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('')+acAnb(q);
+const acFelt=q=>q.lang?'<p class="aqm">This is too long to show here. Read it in the chat, and answer there.</p>':q.V?acBoss(q)+aspFelt(q):q.L.map(([n,t])=>`${n?`<small>${esc(n)}</small>`:''}<pre tabindex="0">${esc(t)||'(nothing)'}</pre>`).join('')+acAnb(q);
 // Spørsmålet fra sjefen: hvorfor du spørres, hele oppgaven bak et trykk, og rådet. Rådet er bare tekst, så ingenting er valgt for deg.
 const acAnb=q=>!Array.isArray(q.anb)?'':`<p class="aqr"><b>${q.anb[0]?`MAYA recommends: ${esc(q.anb[0])}`:'MAYA has no clear advice'}</b><span>${esc(q.anb[1])}</span></p>`;
 const acOppe=new Set,acBoss=q=>!q.b?'':`${q.b.hv?`<p class="aqm">${esc(q.b.hv)}</p>`:''}${q.b.full?`<details class="aqo" data-oppg="${q.nr}"${acOppe.has(q.nr)?' open':''}><summary>${ic('chevron-right')}Show the task</summary><pre tabindex="0">${esc(q.b.full)}</pre></details>`:''}${q.b.raad!==undefined&&q.V?.[0]?.o[q.b.raad]?`<p class="aqr"><b>${aspRaad(q)}</b><span>${esc(q.b.grunn)}</span></p>`:''}`;
@@ -14,7 +14,7 @@ document.addEventListener('toggle',e=>{const n=+e.target.dataset?.oppg;if(n)acOp
 const acBoks=q=>`<section class="aq"><b>${acTit(q)}</b>${acFelt(q)}${acHvor(q)}${acKnapper(q)}</section>`;
 // Claude i skyen har ingen chat her. Spørsmålene står øverst på Now, og i panelet til sjefen på Team.
 const acSkyQ=()=>acQ.filter(q=>q.b?.k==='s'),acSky=()=>{const Q=acSkyQ();return Q.length?`<div class="aqsky">${Q.map(acBoks).join('')}</div>`:''};
-const acTit=q=>q.b?esc(q.b.T)||'The boss has a question':q.V?'Has a question for you':q.gjor?`Wants to ${hkgVil(q)||q.gjor}`:`Wants to use ${esc(q.v)}`;
+const acTit=q=>q.b?esc(q.b.T)||'The boss has a question':q.V?'Has a question for you':q.gjor?`Wants to ${q.gjor}`:`Wants to use ${esc(q.v)}`;
 const acKnapper=q=>`<div class="aqk"><button class="bt" data-do="acnei" data-id="${q.nr}|${q.h}">${q.V?'Skip it':'Deny'}</button>${q.lang?'':`<button class="bt bk" data-do="acja" data-id="${q.nr}|${q.h}"${q.V?` data-svk="${q.nr}" disabled>Send answer`:'>Allow once'}</button>`}</div>`;
 // På kortet står spørsmålet bare når alt får plass. Ellers åpnes det i panelet, så ingen sier ja til noe de ikke har sett.
 const acHvor=q=>`${q.agent?`<small>Asked by an agent: ${esc(q.agent)}</small>`:''}${q.mappe?`<small>In ${esc(q.mappe)}</small>`:''}`;
@@ -23,11 +23,11 @@ const acKort=q=>{const hel=!q.lang&&!q.V&&q.L.reduce((a,f)=>a+f[1].length+f[1].s
 // Åpnes en samtale igjen før det forrige svaret er kommet, er to oppslag i gang. Et eldre svar legges aldri over et nyere.
 let acKall=0,acSporK=0;const acSvarK=new Map;
 async function acHent(){
-  if(!own||demo||acHenter||roSkjult())return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
+  if(!own||demo||acHenter||roBorte())return;const paa=page==='ai'&&(aiFane==='ainaa'||pjsI()||ideJobbSpor()||beT())||!!aiHer();if(!paa&&!acId)return;acHenter=true;const id=acId,kall=++acKall,
     // Samtalen hentes samtidig med spørsmålene, ikke etter dem. Ellers står panelet tomt dobbelt så lenge.
     les=id&&!playing()?acLes('aichat',id+(acAlle===id?'|alle':'')).then(d=>[d],e=>[null,e]):null;
-  try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);aiOmstart=o.A&&typeof o.A==='object'?o.A:{};ncTa(o);beTa(o);avtTa(o);
-    const vis=JSON.stringify([acQ,[...acG],...(Object.keys(aiOmstart).length?[aiOmstart]:[]),...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[]),...(AVT.length?[AVT]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
+  try{const o=await acLes('aispor');if(kall<acSporK)return;acSporK=kall;acQ=(Array.isArray(o.Q)?o.Q:[]).filter(q=>q&&Array.isArray(q.L));acG=new Set(Array.isArray(o.G)?o.G:[]);aiOmstart=o.A&&typeof o.A==='object'?o.A:{};ncTa(o);beTa(o);
+    const vis=JSON.stringify([acQ,[...acG],...(Object.keys(aiOmstart).length?[aiOmstart]:[]),...(ncO.size||beP.length?[[...ncO]]:[]),...(beP.length?[beP]:[])]);if(vis!==acVist&&page==='ai'){acVist=vis;beT()?beTegn():soft()}
     if(les&&!playing()){const[d,nei]=await les;if(!d)throw nei;if(kall<(acSvarK.get(id)||0))return;acSvarK.set(id,kall);if(d.kan==='ser')setTimeout(()=>{acSist=0;acHent()},300);acHusk.delete(id);acHusk.set(id,d.S);if(acHusk.size>20)acHusk.delete(acHusk.keys().next().value);if(id===acId){if(d.kan==='ser'&&acD?.kan){d.kan=acD.kan;d.iGang=acD.iGang}acD=d;acHentTilbake();const hook=async()=>{if(!acHook)acHook=(await acLes('aihook')).st};if(!acSpor(id).length&&aiKolId(id)==='vent')await hook();if(id!==acId)return;acEtterSvar();acTegn();await hook()}}}catch{if(id&&id===acId&&kall===acKall&&!acD){acD={kan:'feil',S:[],spor:[]};acTegn()}}finally{if(kall===acKall)acHenter=false}
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);roNaar(acHent);
@@ -65,7 +65,7 @@ async function acSendt(trass){
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
   const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;if(ja&&spm?.V&&!aspKlar(spm))return;const valgt=ja&&spm?.V?{v:aspSvarene(spm)}:{};acSvarT=nå;const rad=RS,videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja,...valgt}))}catch{}
-  if(s==='ok'){laSvar(spm,ja);hkgSvart(spm,ja)}acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')s==='ok'&&ja&&rad?rsGlir(spm?.id):draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);acHent();
+  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')s==='ok'&&ja&&rad?rsGlir(spm?.id):draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);acHent();
 }
 // Husker når hver svarknapp kom på skjermen. At panelet glir inn, teller ikke. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
 function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const P=b.closest('#aich'),q=b.getBoundingClientRect(),r={x:q.x-sipX(P),y:q.y},k=(P?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k);aspMerk()}
@@ -149,7 +149,7 @@ function acTegnNaa(){
   const R=e.querySelector('.acr'),hoy=R.clientHeight,nede=!R.acH||acNede(R);
   D(':scope>header',`${ayHvem({id:acId})}${chpKnapp()}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
-  const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${cfeHtml(k)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
+  const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
    ${Q.map(acBoks).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
    ${!Q.length&&k==='vent'?`<section class="aq"><b>${aiStatT(r,'vent')}</b><p class="aqm">${acHook==='av'?'It asks in its own window. MAYA can show the question here too, so you can say yes or no without going there.':'Read the question in the chat, and answer there.'}</p>${acHook==='av'?`<div class="aqk"><button class="bt" data-do="achook">See what that changes</button></div>`:''}</section>`:''}${acKoen()}`);
   if(ny&&acFunn)csMerk();
