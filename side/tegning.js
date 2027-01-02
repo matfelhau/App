@@ -17,8 +17,8 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 // På Overview legges spill og klokke til etterpå. Bildelasteren bytter ico.t når et bilde kommer.
 let tegnSist;
 function tegnEkstra(){
-  const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,b.L?b.L.map(r=>[r.x.id,Math.floor(r.m)]).join():b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
+  const b=page==='oversikt'&&hodeVis();
+  return b?[b.x?.id,b.L?b.L.map(r=>[r.x.id,Math.floor(r.m)]).join():hodeLinje(b)].join():null;
 }
 // Når tiden går, er det ofte bare noen lengder og klokker (style og d) som er nye i en tegning. De skrives på elementene som står der, i stedet for at hele siden bygges på nytt.
 // Svaret er null når noe annet er nytt, når antallet ikke stemmer, eller når siden selv har endret det samme feltet siden sist.
@@ -65,7 +65,7 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
     // Et bilde som ble ferdig lest etter forrige tegning, står ikke i HTML-en.
     settArtister();settAlbum();omEtter();
   }
-  gmsLinjer();lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
+  gmsLinjer();lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnTilbake();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
   document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;if(e.dataset.eget===undefined)e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(tvSent){tvSent=false;tvPlass()}hpEtter();if(f){const L=[...document.querySelectorAll('#main '+f)];(L[fNr]&&!L[fNr].closest('[inert]')?L[fNr]:L.find(e=>!e.closest('[inert]')))?.focus({preventScroll:true})}if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.

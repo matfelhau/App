@@ -1,5 +1,7 @@
 /* Overview: rekorden bak hvert tall, uka når du peker, ferdige tall til boksene, det du pleier på denne ukedagen, mest på lenge, og året ditt i romjula. Settes inn foran start.js av build.py. */
 const otDag=k=>fmt(dayAt(k),{day:'numeric',month:'long',...(dayAt(k).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})});
+// En dato med år skrives med kort måned i boksene øverst, så hele linjen får plass.
+const otKort=k=>{const t=otDag(k);return/ \d{4}$/.test(t)?fmt(dayAt(k),{day:'numeric',month:'short',year:'numeric'}):t};
 /* ---------- Mot rekorddagen ---------- */
 // Trenger seks tidligere dager med tid. Uten dem finnes det ingen rekord å måle mot.
 // Bare de tre tallene i denne tegningen, med samme rekkefølge på tilleggene som i mins.
@@ -21,7 +23,7 @@ function rekordDager(){
 function rekordLinje(f,r){const t=rekordTekst(f,r);if(t&&!dagPlass(f,0))return`<button class="dmp" data-do="rekdag" data-id="${key(dayAt(r.k))}">${t}</button>`;return t&&`<button class="dmp" data-do="dmplass" data-id="${f}|0" aria-haspopup="dialog">${t}</button>`}
 function rekordTekst(f,r){
   const m=iDag(f);if(!r)return'';if(m<1)return`Your record is ${dur(r.m)}<span class="rkd">, ${otDag(r.k)}</span>`;if(visMin(m)>visMin(r.m))return`<span class="up9">New record</span>, it was ${dur(r.m)}`;
-  return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otDag(r.k)}`;
+  return`<b class="otp">${Math.min(99,Math.floor(m/r.m*100))}%</b> of your record, ${otKort(r.k)}`;
 }
 /* ---------- Uka i boksen ved et tall ---------- */
 function ukeDel(f){

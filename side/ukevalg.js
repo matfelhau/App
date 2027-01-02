@@ -6,8 +6,8 @@ const ukvKnapper=()=>{const V=ukvHar(),n=ukvNaa();return V.length<2?'':`<div cla
 // Dagen er {t: minutter i alt, L: [{k, n, m, f}]}. Jobber to prosjekter samtidig, telles tiden i alt én gang, som på AI-siden. Musikken regnes som i History, der en kveld over midnatt hører til dagen den begynte.
 const ukvAi=k=>({t:iDagAi(k),L:aiProsjekter(k,k,aiOkter(k,k)).filter(p=>p.m>=1).map(p=>({k:p.w,n:aprNavn(p.w),m:p.m,f:APRPAL[aprNr(p.w)]}))});
 function ukvMus(k,M){const d=M.get(dagNk(k));return{t:(d?.m||0)/60,L:d?rank(d.A).filter(x=>x[0]).map(([a,s])=>({k:a,n:artNavnet(a),m:s/60,f:artFarge(a)})):[]}}
-function ukvDager(k0,k1){
-  const ai=ukvNaa()==='ai',H=178,M=ai?null:hiAarDager(dagNk(k0),dagNk(k0-6)),D=Array.from({length:7},(_,i)=>{const k=k0-i,d=k<k1?{t:0,L:[]}:ai?ukvAi(k):ukvMus(k,M);return{k,t:d.t>=1&&d.L.length?d.t:0,L:d.t>=1?d.L:[]}}),topp=Math.max(...D.map(d=>d.t)),B=D.find(d=>d.t===topp);
+function ukvDager(k0,k1,før){
+  const ai=ukvNaa()==='ai',H=før?200:178,M=ai?null:hiAarDager(dagNk(k0),dagNk(k0-6)),D=Array.from({length:7},(_,i)=>{const k=k0-i,d=k<k1?{t:0,L:[]}:ai?ukvAi(k):ukvMus(k,M);return{k,t:d.t>=1&&d.L.length?d.t:0,L:d.t>=1?d.L:[]}}),topp=Math.max(...D.map(d=>d.t)),B=D.find(d=>d.t===topp);
   return hdr('Day by day',topp?`${B.k?fmt(dayAt(B.k),{weekday:'long'})+' was':'Today is'} the big one`:ai?'No AI yet':'No music yet',ukvKnapper())+`<div class="ukd ${D.some(d=>dagNk(d.k)===ukdag&&d.t)?'vlg':''}">${D.map((d,i)=>{
     const k=dagNk(d.k),op=ukdag===k&&d.t>0,sum=add(d.L.map(x=>x.m)),h=m=>Math.max(6,m/sum*d.t/topp*H),maks=ai?5:4,R=d.L.slice(maks-1),V=d.L.length>maks?d.L.slice(0,maks-1):d.L;
     const blokk=x=>{const y=h(x.m);return ai?`<i class="ukvb" style="height:${y}px;--f:${x.f}">${y>=27?`<span class="el">${esc(x.n)}</span>`:''}</i>`:y>=18?`<i class="ukva" style="height:${y}px">${artBolge(x.k)}</i>`:`<i class="ukvb" style="height:${y}px;--f:${x.f}"></i>`},rest=V.length<d.L.length?h(add(R.map(x=>x.m))):0;
