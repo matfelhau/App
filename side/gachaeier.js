@@ -4,7 +4,7 @@ const GEIEROM=['karakter','constellation','affinitiv','talenter','vaapen','relik
 let geL=[],geM=null;
 // Kalles når tallene fra opptakene leses. Siden tegnes på nytt bare når noe her er nytt.
 function geTa(L){
-  const l=(Array.isArray(L)?L:[]).filter(e=>erObj(e)&&erObj(e.d)&&typeof e.k==='string'&&typeof e.spill==='string'&&Number.isFinite(e.kl)&&(GEIEROM.includes(e.type)||e.type==='kast'&&e.d.slag==='karakter'&&pzErDag(e.d.dag)||e.type==='trekkside'||e.type==='samling'&&Number.isInteger(e.d.v)));
+  const l=(Array.isArray(L)?L:[]).filter(e=>erObj(e)&&erObj(e.d)&&typeof e.k==='string'&&typeof e.spill==='string'&&Number.isFinite(e.kl)&&(GEIEROM.includes(e.type)||e.type==='kast'&&e.d.slag==='karakter'&&pzErDag(e.d.dag)||e.type==='samling'&&Number.isInteger(e.d.v)));
   if(JSON.stringify(l)===JSON.stringify(geL))return;geL=l;geM=null;if(['gacha','events'].includes(page))setTimeout(soft);
 }
 const geHvem=e=>gkLik(e.type==='relikk'?String(e.d.hvem||''):e.k);
