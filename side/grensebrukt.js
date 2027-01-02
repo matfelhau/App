@@ -2,7 +2,7 @@
    Prosenten kommer fra programmene selv (aigrense.js). Delingen er hvor mye hvert prosjekt skrev og leste første gang i loggene, så den er omtrentlig. Derfor står det bare About, og bare når du peker. */
 // Det som ble brukt uten at noe jobbet på PC-en, hører til et annet sted. Det måles mellom to lesinger: g er det som sto fra før, n det nye. Svaret er [når uka nullstilles, prosent].
 function gbUte(k,g,n){
-  const U=o=>o?.w.find(v=>v[0]>=1440&&!v[3]&&v[2]),a=U(g),b=U(n);if(!b)return undefined;const samme=a&&Math.abs(a[2]-b[2])<72e5,før=samme&&g.u?g.u[1]:0,ok=samme&&b[1]>a[1]&&AINAA?.L&&n.t-g.t<72e6&&!AINAA.L.some(r=>r.id[0]===k&&r.e>g.t-3e5)&&!aiOkter(1,0).some(o=>o.a===k&&o.e>g.t-3e5),u=Math.min(b[1],før+(ok?b[1]-a[1]:0));return u>0?[b[2],u]:undefined;
+  const U=o=>o?.w.find(v=>v[0]>=1440&&!v[3]&&v[2]),a=U(g),b=U(n);if(!b)return undefined;const samme=a&&Math.abs(a[2]-b[2])<72e5,før=samme&&g.u&&Math.abs(g.u[0]-b[2])<72e5?g.u[1]:0,ok=samme&&b[1]>a[1]&&AINAA?.L&&n.t-g.t<72e6&&!AINAA.L.some(r=>r.id[0]===k&&r.e>g.t-3e5)&&!aiOkter(1,0).some(o=>o.a===k&&o.e>g.t-3e5),u=Math.min(b[1],før+(ok?b[1]-a[1]:0));return u>0?[b[2],u]:undefined;
 }
 // Tokens per prosjekt siden uka begynte. Den første dagen telles bare det som var etter klokkeslettet, regnet av tiden øktene jobbet.
 function gbTokens(k,fra){
