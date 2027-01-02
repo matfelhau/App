@@ -188,7 +188,8 @@ const LT=(()=>{
     D.sier=har(p)?gjør(p,N):talt(N)||'Nobody is working';D.L=dagen(D.b==='d'?null:p,N0);
   }
   const TEGN={A:()=>krets(),B:()=>hjul(),C:()=>tre()};
-  function inn(){return D.N.length?TEGN[vis()]()+dagHtml():empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
+  // Inne i et team står dagen til teamet, ikke til alle.
+  function inn(){return D.N.length?TEGN[vis()]()+(fo||vH?'':dagHtml()):empty(AINAA||!own||demo?'No one is working here right now. Start a chat, and it shows up here.':'Reading the chats…')+dagHtml()}
   // Bare det som er nytt, byttes. Noder kjennes igjen på data-n, data-l og data-key, så ingenting hopper eller begynner forfra.
   const nkl=e=>{const d=e.dataset||{},k=[d.n,d.l,d.key,d.id&&!d.n?d.do+d.id:undefined].filter(x=>x!==undefined).join('|');return k?e.nodeName+'|'+k:''};
   function lapp(a,b){
