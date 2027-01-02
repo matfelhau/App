@@ -1,0 +1,8 @@
+/* Your week og Your month på Overview som søyler. Klassene begynner med hes. */
+.hesl.lg2{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:13px;color:var(--mut)}.hesl.lg2 span{display:flex;align-items:center;gap:8px}.hesl.lg2 span i{width:10px;height:10px;border:0;border-radius:2px}.hesl.lg2 .hesf i{width:16px;height:2px;border-radius:0;background:var(--mid)}
+.heh #plot.hes{margin:26px 8px 70px 52px;min-height:300px}.heh #plot.hesm{margin-bottom:40px}
+.hesr{position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}.hesr:first-child{border-top-style:solid}.hesr b{position:absolute;right:calc(100% + 10px);top:-10px;font-size:13px;font-weight:400;line-height:19px;color:var(--mut);white-space:nowrap}
+#plot.hes .col::before{content:none}.hes .col p{position:absolute;inset:0 18%;margin:0;display:flex;flex-direction:column-reverse;gap:1px;opacity:.94}.hes .col p i{display:block;flex:none;box-sizing:border-box;min-height:1px}.hes .col p i:last-child{border-radius:5px 5px 0 0}.hes .col:is(:hover,:focus-visible) p{opacity:1;filter:brightness(.95)}
+.hes .col em{position:absolute;left:12%;right:12%;height:2px;margin-bottom:-1px;background:var(--mid)}.hes .col s{top:calc(100% + 13px);font-size:13px}.hes .col>span{position:absolute;top:calc(100% + 42px);left:50%;translate:-50% 0;pointer-events:none}.hes .col>span .app{display:grid;width:20px;height:20px;border-radius:var(--d-hjorne)}.hes .col>span .app svg.i{width:13px;height:13px}
+#plot.hes .col::after{content:"";position:absolute;inset:100% 0 -66px}#plot.hesm .col::after{bottom:-36px}.hesm .col p{inset-inline:max(1px,12%)}.hesm .col em{left:0;right:0}
+@media(max-width:600px){.heh #plot.hes{margin-inline:46px 0}}

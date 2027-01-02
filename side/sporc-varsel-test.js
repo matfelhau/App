@@ -16,7 +16,7 @@ try{
  const dag=a=>({a,h:Array(24).fill(0),ai:[]}),dato=i=>new Date(Date.UTC(2026,11,26-i,12)).toISOString().slice(0,10);
  const varsel=(id,i,n)=>({id,t:'kort',T:'Test '+i+' <& 🎲',s:'abc',n,at:Date.parse('2026-12-26T12:00Z')-60000*i,k:['Show','#spill']}),v='#vp [data-do=vgjor]';
  {const p=await apne('okter',{varsler:[varsel('constructor',0),varsel('to <& "🎲',1),varsel('tre',2,'Borte')],skjulte:['Borte'],meny:'fliser'});
-  await p.tast('#bj');ok('bare synlige varsler telles',await p.getAttribute('#bj','aria-label')==='Notifications, 2 not read'&&await p.locator(v).count()===2);
+  await p.tast('#bj');ok('bare synlige varsler telles',await p.getAttribute('#bj','aria-label')==='Notifications'&&await p.locator(v).count()===2);
   const id=await p.locator(v).nth(1).getAttribute('data-id');
   await p.locator(v).nth(1).focus();await p.evaluate(()=>document.querySelector('[data-do=vlest]').click());
   ok('samme varsel har fokus etter lesemerking',await p.evaluate(()=>document.activeElement.dataset.id)===id,await p.evaluate(()=>document.activeElement.dataset.id));
@@ -38,7 +38,8 @@ try{
   for(let i=0;i<1826;i++){const n='Test '+i%1000;apps[n]={c:'Spill'};days[dato(i)]=dag({[n]:30,Alfa:10})}
   const p=await apne('okter',{days,apps,varsler});
   console.log('Varsler med fem år',await p.ms('#bj'),'ms');
-  ok('tusen varsler avgrenses til 60, bjella viser 9+',await p.locator(v).count()===60&&await p.getAttribute('#bj','aria-label')==='Notifications, 60 not read'&&await p.textContent('#bja')==='9+');
+  ok('tusen varsler avgrenses til 60, og nye rammer gir ikke noe tall',await p.locator(v).count()===60&&await p.getAttribute('#bj','aria-label')==='Notifications'&&await p.isHidden('#bja'),[await p.locator(v).count(),await p.getAttribute('#bj','aria-label')]);
+  {const f=await apne('okter',{varsler:Array.from({length:1000},(_,i)=>({...varsel('f'+i,i),t:'feil',k:['Try again','maal']}))});ok('tusen feil: bjella viser 9+',await f.textContent('#bja')==='9+'&&await f.getAttribute('#bj','aria-label')==='Notifications, 60 need you',await f.getAttribute('#bj','aria-label'));await f.context().close()}
   await p.tast('[data-do=vsmeny]');await p.tast('#smeny button:has-text("Only hide")');
   await p.keyboard.press('Escape');await p.clock.runFor(150);await p.tast('#undo');
   if(!await p.isVisible('#vp'))await p.tast('#bj');

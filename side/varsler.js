@@ -8,10 +8,12 @@ const obj2=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let vApen='',vHtml=
 const vValg=t=>{const d=VTYPER.find(x=>x[0]===t),v=store.varsel?.[t];return{m:v?.m??!!d?.[5],w:!KUNMAYA.has(t)&&(v?.w??!!d?.[6])}};
 // Et spill du har skjult, nevnes ikke her heller. Vises det igjen, er varslene tilbake.
 // Det samme gjelder League og Game Market når de er skjult.
-const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),vNevnes=v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s),vSynlig=v=>vNevnes(v)&&!vSkjult(v.t,v.k?.[1]),synVarsler=()=>(store.varsler||[]).filter(vSynlig),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+const vSkjult=(t,g)=>t==='utfordring'&&utfSkjult(g==='liga'?'league':'market'),vNevnes=v=>(!v.n||catOf(v.n)!==HIDE&&!skjultSpill(v.n))&&!nevnerSkjult(v.T)&&!nevnerSkjult(v.s),vSynlig=v=>!v.til&&vNevnes(v)&&!vSkjult(v.t,v.k?.[1]),synVarsler=()=>(store.varsler||[]).filter(vSynlig),ulesteVarsler=()=>synVarsler().filter(v=>!v.l).length;
+// Det som venter på deg, står øverst, og bare det er med i tallet på bjella (he-viktigst A, Mathias 2.1.2027). Resten er greit å vite.
+const VMAA=new Set(['feil','disk','aispor','sjefstopp']),vMaa=v=>VMAA.has(v.t),vTall=()=>synVarsler().filter(v=>!v.l&&vMaa(v)).length;
 function renskVarsler(s){
   if(s.aigrense!==undefined)s.aigrense=agRen(s.aigrense);
-  if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{})})).slice(0,VMAKS);
+  if(s.varsler!==undefined)s.varsler=(Array.isArray(s.varsler)?s.varsler:[]).filter(v=>v&&typeof v.id==='string'&&typeof v.T==='string'&&VTYPER.some(t=>t[0]===v.t)&&Number.isFinite(v.at)).map(v=>({id:v.id,t:v.t,T:v.T,s:typeof v.s==='string'?v.s:'',at:v.at,l:!!v.l,a:v.a>1?Math.floor(v.a):1,...(typeof v.n==='string'?{n:v.n}:{}),...(Array.isArray(v.k)&&typeof v.k[0]==='string'&&(has(VGJOR,v.k[1])||/^#[a-z-]+$/.test(v.k[1]))?{k:[v.k[0],v.k[1]]}:{}),...vseRens(v)})).slice(0,VMAKS);
   vsRensk(s);
   for(const k of['varsel','varselMinne'])if(s[k]!==undefined&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];
 }
@@ -35,7 +37,7 @@ function varsle(t,{id,T,s='',n,k,stille,kort,lest}){
   if(v.w&&!stille&&!g&&!iOkt&&vNevnes({n,T,s})&&!(kort&&v.m&&(itSpilte||document.hasFocus()&&!document.hidden))){if(!playing())vTilWindows(t,{id,T,s,k});else if(!v.m)vVent.set(id,{t,id,T,s,k,n})}
   if(!v.m)return;
   if(g){if(!lest&&g.l&&nå-g.at>864e5)g.l=false;Object.assign(g,{T,s,at:nå,a:(g.a||1)+1});if(k)g.k=k;store.varsler=[g,...L.filter(x=>x!==g)]}
-  else{const N=[{id,t,T,s,at:nå,l:!!lest,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>x.l||!vSynlig(x));N.splice(i<0?N.length-1:i,1)}store.varsler=N;if(!lest)itNy(id,!!kort)}
+  else{const N=[{id,t,T,s,at:nå,l:!!lest,a:1,...(n?{n}:{}),...(k?{k}:{})},...L];while(N.length>VMAKS){const i=N.findLastIndex(x=>!x.til&&(x.l||!vSynlig(x)));N.splice(i<0?Math.max(1,N.findLastIndex(x=>!x.til)):i,1)}store.varsler=N;if(!lest)itNy(id,!!kort)}
   dirty=true;tegnVarsler();
 }
 // Når tiden til et spill slettes, går også varslene som nevner det i teksten.
@@ -100,10 +102,22 @@ function vTorn(V){
   return`<button class="vtb" data-do="vgjor" data-id="${esc(V[0].id)}"><span class="vth">${ic('swords')}Torn${B?vKl(B):''}${vPrikk(V.every(v=>v.l))}</span>${B?`<span class="vtt">${bar(B).map(([[,n,i,f],c,m])=>`<span><b>${c}</b><span class="${f}">${ic(i)}${c===m?n+' full':`of ${m} ${n.toLowerCase()}`}</span></span>`).join('')}</span>`:''}${L.map(v=>{const[i,f]=VTORN[v.id.split('-')[1]]||['swords','bl'];return`<span class="vtj ${v.l?'':'ulest'} ${f}">${ic(i)}<span class="vtx"><b>${esc(v.T)}</b>${v.s?`<span class="m">${esc(v.s)}</span>`:''}</span>${vKl(v)}</span>`}).join('')}</button>`;
 }
 function vRader(E,M){const V=E.map(e=>e.v),T=V.filter(v=>v.t==='torn');return V.map((v,i)=>v.t==='aispor'?bansRad(E[i],M.get(v.id.slice(6))):v.t!=='torn'?vRad(v):v===T[0]?vTorn(T):'').join('')}
+// Under «Good to know»: hva linjen dekker, sagt kort. [én, flere]. Spillene nevnes ikke, de har bildene sine.
+const VORD={utgave:['a new version'],ramme:['a new frame','new frames'],rekord:['a record','records'],aar:['your year'],utfordring:['news from Arcade'],slipp:['a moved date','moved dates'],ute:['a game that’s out','games that are out'],onske:['a sale','sales'],event:['an event','events'],energi:['energy'],daglig:['dailies'],oppd:['an update','updates'],gratis:['free games'],aisjef:['a finished task','finished tasks'],ai:['AI chats'],aigrense:['your AI limit'],torn:['Torn'],live:['a stream','streams']};
+const vOrd=v=>v.t==='kort'?/^(ramme|rekord|aar)/.exec(v.id)?.[1]||'rekord':v.id.startsWith('onskeute')?'ute':v.t;
+// vRest er om resten står åpen. Er det ingenting som venter på deg når du åpner bjella, gjør den det. Linjen blir stående til du lukker, så den ikke kommer og går mens du ser på.
+let vRest=true,vLinje=false,vGjemt=false;
+function vMer(V){
+  const M=new Map;for(const v of V){const o=vOrd(v);M.set(o,(M.get(o)||0)+(o==='ramme'&&!v.n?2:1))}const P=[...M].map(([o,n])=>VORD[o]?.[n>1?1:0]||VORD[o]?.[0]).filter(Boolean),t=P.length>3?P.slice(0,3).join(', ')+' and more':ogListe(P),B=[...new Map(V.map(v=>[v.n||v.t,v])).values()].sort((a,b)=>!!b.n-!!a.n).slice(0,3);
+  return`<button class="var vkrad vmer" data-do="vrest" aria-expanded="${vRest}"><span class="vmi" aria-hidden="true">${B.map(vIkon).join('')}</span><span class="vtx"><b>${nf(V.length)} more</b><span class="m">${t[0].toUpperCase()+t.slice(1)}</span></span>${ic('chevron-down')}</button>`;
+}
 function vListe(){
-  const M=bansSpm(),L=bansFlett(synVarsler(),M),må=L.filter(e=>e.g==='Needs you'),G=new Map(må.length?[['Needs you',må]]:[]);for(const e of L)if(!må.includes(e))G.set(e.g,[...(G.get(e.g)||[]),e])
-  return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div><div id="bnow" hidden><h6>Right now</h6></div>`+
-    ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V,M)}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
+  const M=bansSpm(),L=bansFlett(synVarsler(),M),må=L.filter(e=>e.g==='Needs you'),R=L.filter(e=>!må.includes(e)),G=new Map;for(const e of R)G.set(e.g,[...(G.get(e.g)||[]),e]);
+  if(må.length)vLinje=true;const linje=vLinje&&R.length>1,dager=()=>[...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V,M)}`).join('');vGjemt=linje&&!vRest;
+  // Det som venter på deg, går foran det MAYA holder på med, så en ny rad der aldri flytter svarene.
+  return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div>${må.length?`<h6>Needs you</h6>${vRader(må,M)}`:''}<div id="bnow" hidden><h6>Right now</h6></div>`+
+    (linje?`<h6>Good to know</h6>${vMer(R.map(e=>e.v))}${vRest?dager():''}`:må.length&&R.length?`<h6>Good to know</h6>${vRader(R,M)}`:dager())+
+    (L.length?'':`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
 }
 // Delen i Settings. Bjella fører hit. En rad er [navnet, varslene den styrer, radene i Next den styrer]. Det en rad ikke kan, har ingen bryter.
 const VRADER=[['Something went wrong',['feil'],['feil']],['When an AI chat needs you',['aispor'],['ai']],['When your AI boss is done with a task',['aisjef'],[]],['When your AI boss has used its part',['sjefstopp'],[]],['AI chats that stopped',['ai'],[]],['AI limit is almost used',['aigrense'],[]],['Dailies and weeklies',['daglig'],['daglig','ukentlig']],['Energy in gacha games',['energi'],['energi']],['Games you follow',['slipp'],['slipp']],['Wishlist',['onske'],[]],['Banners and events',['event'],[]],['Updates to your games',['oppd'],[]],['Free games',['gratis'],['gratis']],['Battle pass and monthly cards',[],['pass','kort']],['Subscriptions',[],['abo']],['Torn',['torn'],['torn']],['Streamers',['live'],[]],['New version',['utgave'],[]],['Cards, records and Arcade',['kort','utfordring'],[]],['Disk almost full',['disk'],[]],['When you are done playing',['okt','lukk'],[]]];
@@ -113,17 +127,20 @@ const vDel=P=>P('Notifications','bell',[vnvDel(),`<div class="vab" ${vnvVis()?''
   const b=(id,data,hvor,A)=>{const paa=A.some(x=>x),noen=paa&&!A.every(x=>x);return`<input type="checkbox" class="sw${noen?' swn':''}" role="switch" id="${id}" ${data} aria-label="${T}, ${hvor}${noen?', on for some of them':''}" ${paa?'checked':''}>`};
   return`<div class="var vav" ${vnvVis()?'':'hidden'}><div><b>${T}</b>${V.includes('torn')?`<button class="bt liten" data-do="tnvelg">Choose which ones</button>`:''}${V.includes('daglig')?itValg():''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>{const L=V.filter(t=>k==='w'?!KUNMAYA.has(t):!KUNWIN.has(t));return`<span>${L.length?b(`vb-${L[0]}-${k}`,`data-vars="${L.join('+')}-${k}"`,n,L.map(t=>!!vValg(t)[k])):''}</span>`}).join('')}<span>${N.length?b(`nxt-${N[0]}`,`data-nxtk="${N.join('+')}"`,'in Next',N.map(k=>!nxtAv().includes(k))):''}</span></div>`}),...vsRader()]);
 function tegnVarsler(){
-  const n=demo?0:ulesteVarsler(),b=$('bja');ikonTall(n);b.hidden=!n;nyTekst(b,n>9?'9+':n);$('bj').setAttribute('aria-label',n?`Notifications, ${n} not read`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
+  const n=demo?0:vTall(),b=$('bja');ikonTall(n);b.hidden=!n;nyTekst(b,n>9?'9+':n);$('bj').setAttribute('aria-label',n?`Notifications, ${n} ${n===1?'needs':'need'} you`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
   const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const e=document.activeElement,d=e.dataset,rad=e.closest?.('#vp [data-vr]')?.dataset.vr,f=$('vp').contains(e)&&(e.id?'#'+CSS.escape(e.id):d.do?`[data-do="${CSS.escape(d.do)}"]`+(d.id!==undefined?`[data-id="${CSS.escape(d.id)}"]`:''):'');const B=$('bnow');vHtml=h;$('vp').innerHTML=h;if(B)$('bnow')?.replaceWith(B);const r=rad&&$('vp').querySelector(`[data-vr="${CSS.escape(rad)}"]`);if(f||rad)(f&&$('vp').querySelector(f)||r?.querySelector('button')||r||$('vp').querySelector('button'))?.focus()}
   if(vApen){bnowTegn();bnowTikk();bansEtter()}
 }
 // Peker du på listen, eller er du i den med tastaturet, står alt der det sto.
 const vOver=()=>{const P=$('vp'),a=document.activeElement;return P.matches(':hover')||fmTast&&a!==P&&P.contains(a)};
 document.getElementById('vp').addEventListener('mouseleave',()=>{if(vApen)tegnVarsler()});
-const vLest=()=>{const nye=new Set(synVarsler().filter(v=>!v.l));if(!nye.size)return;store.varsler=store.varsler.map(v=>nye.has(v)?{...v,l:true}:v);if(loaded)save()};
+// Ligger resten bak linjen, har du ikke sett den.
+const vLest=sett=>{const nye=new Set(synVarsler().filter(v=>!v.l&&!(sett&&vGjemt&&!vMaa(v))));if(!nye.size)return;store.varsler=store.varsler.map(v=>nye.has(v)?{...v,l:true}:v);if(loaded)save()};
 // Det du har sett, er lest når du lukker listen.
-function vLukk(){if(!vApen)return;if(vApen==='l'){vLest();aiSettRad=true}vApen='';bnowStopp();bansNull();tegnVarsler()}
-const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},bansvar:bansTrykk,bansneste:bansNeste,vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},
+function vLukk(){if(!vApen)return;if(vApen==='l'){vLest(true);aiSettRad=true}vApen='';bnowStopp();bansNull();tegnVarsler()}
+// Er du innom Cards, har du sett kortene. Ellers ble «2 new» i menyen stående til du åpnet linjen i bjella.
+addEventListener('hashchange',()=>{if(location.hash!=='#samlekort'||demo||!loaded)return;let n=0;for(const v of synVarsler())if(v.t==='kort'&&!v.l){v.l=true;n++}if(n){dirty=true;tegnVarsler()}});
+const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';vLinje=synVarsler().some(vMaa);vRest=!vLinje;tegnVarsler()}},vrest:()=>{vRest=!vRest;tegnVarsler()},bansvar:bansTrykk,bansneste:bansNeste,vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},
   vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}};
 // Et trykk på varselet i Windows åpner det samme som knappen i raden, og raden er lest. Oppdateringen settes aldri i gang av det.
 function vTrykk(id){const v=(store.varsler||[]).find(x=>x.id===id),g=v?.k?.[1]??vUte.get(id);if(v&&!v.l){v.l=true;dirty=true}tegnVarsler();if(!g||g==='update'||venterPåFil())return;if(vApen)vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}

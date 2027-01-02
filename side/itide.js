@@ -49,7 +49,7 @@ function itTikk(){
 }
 setInterval(itTikk,1e3);
 const itBort=id=>{itKort=itKort.filter(k=>k.id!==id);itTegn()},itLest=I=>{for(const v of store.varsler||[])if(I.includes(v.id)&&!v.l){v.l=true;dirty=true}tegnVarsler()};
-const ITDO={itmer:()=>{itBort('');itSamlet=[];setTimeout(()=>{if(!vApen)VARDO.varsler();$('bj').focus()})},itlukk:id=>{const I=id?[id]:itSamleRader().map(v=>v.id);itBort(id);if(!id)itSamlet=[];itLest(I)},itvis:id=>{const sam=!itKort.some(k=>k.id===id);vTrykk(id);if(sam){itBort('');itSamlet=[]}else itBort(id)},
+const ITDO={itmer:()=>{itBort('');itSamlet=[];setTimeout(()=>{if(!vApen)VARDO.varsler();vRest=true;tegnVarsler();$('bj').focus()})},itlukk:id=>{const I=id?[id]:itSamleRader().map(v=>v.id);itBort(id);if(!id)itSamlet=[];itLest(I)},itvis:id=>{const sam=!itKort.some(k=>k.id===id);vTrykk(id);if(sam){itBort('');itSamlet=[]}else itBort(id)},
   itnaar:k=>{const M=itNaa();if(k)M.naar='time';else delete M.naar;if(loaded)save();draw()}};
 /* ---------- Det MAYA sier fra om ---------- */
 const itTekst=(id,T,s)=>{const v=store.varsler?.find(v=>v.id===id);if(v&&(v.T!==T||v.s!==s)){v.T=T;v.s=s;dirty=true;tegnVarsler()}},itFinnes=id=>!!store.varsler?.some(v=>v.id===id);

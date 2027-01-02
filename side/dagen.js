@@ -32,6 +32,7 @@ const sidenTekst=i=>{const s=sidenSist;return s&&Date.now()<s.til&&s.d[i]>=1?`<s
 const ttL=(a,b)=>`<div class="ttr"><span>${a}</span><b>${b}</b></div>`,ttP=(n,m)=>`<div class="ttr">${ico(n)}<span class="el">${esc(vis(n))}</span><b>${dur(m)}</b></div>`,TTHR='<hr>';
 // Et av de tre første tallene: hva det består av, så uka, måneden og det vanlige.
 function tallTitt(c){
+  if(dagK())return hdTitt(c,dagK());
   const f=c?'c:'+c:'',R=rank(group(0,0,f,'a')).filter(x=>x[1]>=1),L=like(0),rest=R.slice(3),P=dagPlass(f),uke=ukeDel(f);
   return R.slice(0,3).map(x=>ttP(...x)).join('')+(rest.length?ttL(`${rest.length} more`,dur(add(rest.map(x=>x[1])))):'')+(R.length?TTHR:'')+(uke?uke+TTHR:'')+igarLinje(f)+(L.length>=4?ttL(`A usual ${ukedag(0)}`,dur(add(L.map(d=>mins(d,f)))/L.length)):'')+(P?`<p class="m">${plassTekst(P.p)}</p>`:'');
 }

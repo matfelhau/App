@@ -63,5 +63,5 @@ const AUN=new Map,auProv=new Map;let auNavner=false;
 async function auNavn(L){
   if(auNavner||!own||demo||document.hidden||playing())return;const I=L.filter(id=>!AUN.has(id)&&/^[cx][0-9a-f]{12}$/.test(id)).slice(0,12);if(!I.length)return;auNavner=true;
   try{const o=JSON.parse(await desk.fs.readFile('ainavn:'+I.join()));// En stor logg leses litt om gangen, så den spørres det om igjen, høyst fem ganger.
-    for(const id of I){const n=(auProv.get(id)||0)+1;auProv.set(id,n);if(typeof o[id]==='string'||n>4)AUN.set(id,o[id]||'')}}catch{for(const id of I)AUN.set(id,'')}finally{auNavner=false}if(page==='ai')soft();
+    for(const id of I){const n=(auProv.get(id)||0)+1;auProv.set(id,n);if(typeof o[id]==='string'||n>4)AUN.set(id,o[id]||'')}}catch{for(const id of I)AUN.set(id,'')}finally{auNavner=false}if(page==='ai'||page==='uka')soft();
 }

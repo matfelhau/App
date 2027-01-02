@@ -1,0 +1,5 @@
+/* Show me i nyhetene, og rammen rundt stedet. Hører til visfram.js. */
+.vlr li:has(.vfk){display:flex;align-items:flex-start;gap:16px;max-width:none}.vlr li:has(.vfk)>span{flex:1;min-width:0}.vlr li:has(.vfk)>span>span{display:block;max-width:78ch}.vfk{flex:none}.vlr .vfk{margin:-3px 0}
+.nyl .vfk{align-self:center;margin-left:auto}
+#vfr{position:fixed;z-index:30;pointer-events:none;border-radius:var(--d-hjorne);box-shadow:inset 0 0 0 2px var(--acc)}
+@media(prefers-reduced-motion:no-preference){#vfr{animation:vfr 2s ease both}@keyframes vfr{0%,100%{opacity:0}15%,80%{opacity:1}}}

@@ -25,6 +25,25 @@ function mestSpilt(I,tot){
     (V.map(([n,m,w])=>{const k=I.filter(x=>x.n===n).length,av=uten.has(n);
       return`<div class="msp ${av?'av':''} ${U.length?'':'tsgj'}" draggable="true" data-msp="${esc(n)}">${flere?`<button class="hkb" role="checkbox" aria-checked="${!av}" data-do="telle" data-id="${esc(n)}" aria-label="Count ${esc(vis(n))}">${ic('check')}</button>`:''}${line(n,dur(m),m/mest*100,[fl(k,'session')+aapentTekst(m,aap.get(n)),'\u0002'],ico(n),spillfarge(n)).replace(`>${esc(vis(n))}</b>`,()=>`>${tilSpill(n)}</b>`).replace('<span>\u0002</span>',()=>av?'<span>Not counted</span>':lenge?lengeTekst(n):sk?tidDelta(m,w):`<span>${Math.round(m/Math.max(1,tot)*100)}% of the time</span>`).replace(bar(m/mest*100),()=>mestStrek(n,m,mest,I,mestBare(aap.get(n))))}</div>`}).join('')||empty('The games you play most show up here.'));
 }
+/* ---------- Hva som gikk opp og ned siden perioden før ---------- */
+// Prosenten på boksen er en knapp. hvfApen er boksen som er åpen: 't' er hele siden, ellers typen. De to periodene er de samme som prosenten regnes av.
+let hvfApen='',hvfAlle=false;const HVFMAKS=10;
+const hvfKnapp=(d,id)=>/%<\/span>$/.test(d)?d.replace('<span class="d ',`<button class="d hvfk `).replace('">',()=>`" data-do="hvf" data-id="${esc(id)}" aria-haspopup="dialog" aria-expanded="${hvfApen===id}">`).replace('</span>','</button>'):d;
+// [navn, hele minutter opp eller ned]. Radene er til sammen like mye som forskjellen mellom de to tallene på boksen, så et minutt som forsvinner i avrundingen, legges der det er mest igjen.
+function hvfRader(f,tot,was){
+  const a=pB(),n=len(),sk=skift(),A=group(a+n-1,a,f,'a'),B=group(a+n-1+sk,a+sk,f,'a'),R=[...new Set([...A.keys(),...B.keys()])].map(n=>{const x=A.get(n)||0,y=B.get(n)||0,d=visDiff(x,y);return{n,d,r:x-y-d}});
+  let mangler=visDiff(tot,was)-add(R.map(r=>r.d));const s=Math.sign(mangler);if(s)for(const r of[...R].sort((x,y)=>(y.r-x.r)*s)){if(!mangler)break;r.d+=s;mangler-=s}
+  return R.filter(r=>r.d).sort((x,y)=>y.d-x.d).map(r=>[r.n,r.d]);
+}
+function hvfBoks(id,f,tot,was){
+  if(hvfApen!==id||!skift()||was<=0||tot<1)return'';const d=visDiff(tot,was),R=hvfRader(f,tot,was),mange=R.length>HVFMAKS,med=new Set(mange&&!hvfAlle?[...R].sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,HVFMAKS-1):R),V=R.filter(r=>med.has(r)),rest=add(R.filter(r=>!med.has(r)).map(r=>r[1])),t=Math.max(1,Math.abs(rest),...V.map(r=>Math.abs(r[1]))),tid=m=>m?(m>0?'+':'−')+dur(Math.abs(m)):'Same',navn=`${d?`${dur(Math.abs(d))} ${d>0?'more':'less'} than`:'The same as'} ${førT(1)}`;
+  const rad=(i,n,m)=>`<div>${i}<span class="el" title="${n}">${n}</span><u>${m?`<i class="${m>0?'opp':''}" style="width:${(Math.abs(m)/t*50).toFixed(1)}%"></i>`:''}</u><b>${tid(m)}</b></div>`;
+  return`<div class="hvfp" role="dialog" aria-label="${navn}"><header><b>${navn}</b><button class="bt uten ikon liten" data-do="hvf" data-id="" id="hvfx" aria-label="Close" title="Close">${ic('x')}</button></header>${V.map(([n,m])=>rad(ico(n),esc(vis(n)),m)).join('')}${mange&&!hvfAlle?rad('<s></s>','Others',rest):''}${mange?`<button class="bt" data-do="hvfalle">${hvfAlle?'Show fewer':`Show all ${nf(R.length)}`}</button>`:''}</div>`;
+}
+const hvfFokus=id=>document.querySelector(`.hvfk[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true}),hvfLukk=()=>{const id=hvfApen;hvfApen='';hvfAlle=false;draw();return id};
+document.addEventListener('click',e=>{if(hvfApen&&!e.composedPath().some(x=>x.classList?.contains('hvfp')||x.classList?.contains('hvfk')))hvfLukk()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hvfApen&&!$('dlg').open&&!e.defaultPrevented){e.preventDefault();hvfFokus(hvfLukk())}});
+addEventListener('hashchange',()=>{hvfApen='';hvfAlle=false});
 /* ---------- Ukedagene og døgnet ---------- */
 // Den korteste delen av døgnet der minst 80 % av tiden er. Den kan gå over midnatt. Regnet av øktene, i klokketimene der du er.
 function doegnTimer(n=''){
@@ -66,4 +85,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&merke){merke=null;tegnMerke();return}const c=document.activeElement;if(!GRAF||!e.shiftKey||!/^Arrow(Left|Right)$/.test(e.key)||!c?.matches?.('#plot>.col'))return;e.preventDefault();
   const i=kolonner().indexOf(c),j=Math.max(0,Math.min(GRAF.length-1,(merke&&merke.i===i&&merke.id===grafId()?merke.j:i)+(e.key==='ArrowLeft'?-1:1)));merke=i===j?null:{i,j,id:grafId()};tegnMerke()});
 addEventListener('hashchange',()=>{merke=null;alleSpill=false});
-const STATDO={telle:n=>{uten.has(n)?uten.delete(n):uten.add(n);draw()},tellalle:()=>{uten.clear();draw()},allespill:()=>{alleSpill=!alleSpill;draw()}};
+const STATDO={hvf:id=>{const f=hvfApen;if(!id||id===f){hvfFokus(hvfLukk());return}hvfApen=id;hvfAlle=false;draw();$('hvfx')?.focus({preventScroll:true})},hvfalle:()=>{hvfAlle=!hvfAlle;draw();document.querySelector('[data-do=hvfalle]')?.focus({preventScroll:true})},telle:n=>{uten.has(n)?uten.delete(n):uten.add(n);draw()},tellalle:()=>{uten.clear();draw()},allespill:()=>{alleSpill=!alleSpill;draw()}};
