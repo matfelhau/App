@@ -137,9 +137,14 @@ const cnAapne=d=>{fane='market';mvis='c';cnDel=d;if(page==='challenges')draw();e
 // Bare når det var du som gjorde det. Kursen går av seg selv hele dagen, og da byttes tallene stille. De andre boksene på Your coins følger To spend, for de rører seg ellers med kursen.
 const cnKnapp=()=>{const e=document.querySelector('#main .gmsv');return e&&{e,b:e.querySelector('b'),w:e.getBoundingClientRect().width}},cnEgen=()=>page==='challenges'&&fane==='market'&&mvis==='c',
   cnFor=()=>{const k=cnKnapp();return k&&{t:k.b.textContent,w:k.w}};
+const cnBredde=(e,fra,til)=>glSpill(e,[{width:fra+'px',boxSizing:'border-box'},{width:til+'px',boxSizing:'border-box'}],{duration:420});
 // Svarer om boksene på Your coins skal rulle.
+// Tegnes siden på nytt mens tallet ruller, er knappen ny. Da går bredden videre derfra den var, i stedet for å hoppe.
+let cnGaar=null;
 function cnRull(f){
-  const k=f&&glFersk()&&cnKnapp();if(!k||k.b.textContent===f.t)return false;const w=k.w;
+  const k=f&&cnKnapp();if(!k)return false;const w=k.w,gaatt=cnGaar?glNaa()-cnGaar.t:1e9;
+  if(cnGaar?.til===k.b.textContent&&gaatt<420){if(k.e!==cnGaar.e){cnGaar.e=k.e;cnBredde(k.e,cnGaar.w,w).currentTime=gaatt}return false}
+  cnGaar=null;if(!glFersk()||k.b.textContent===f.t)return false;const til=k.b.textContent;
   // Blir tallet kortere eller lengre, glir bredden på knappen like lenge som sifrene ruller, så den ikke hopper.
-  if(glRull(k.b,f.t,k.b.textContent)&&Math.abs(w-f.w)>=.5)glSpill(k.e,[{width:f.w+'px',boxSizing:'border-box'},{width:w+'px',boxSizing:'border-box'}],{duration:420});return true;
+  if(glRull(k.b,f.t,til)&&Math.abs(w-f.w)>=.5){cnBredde(k.e,f.w,w);cnGaar={e:k.e,til,w:f.w,t:glNaa()}}return true;
 }
