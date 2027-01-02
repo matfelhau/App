@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:05:07Z",
+ "updated": "2027-01-02T08:05:10Z",
  "teams": [
   {
    "id": "development",
@@ -275,10 +275,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting for the next research answers to check",
-   "updated": "2027-01-02T08:04:56Z",
+   "status": "working",
+   "doing": "Checking sources for the next round of features",
+   "updated": "2027-01-02T08:05:09Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next research answers to check",
+     "2027-01-02T08:04:56Z"
+    ],
     [
      "working",
      "Checking new research answers and measuring page speed",
@@ -323,11 +328,6 @@
      "working",
      "Looking into relic pictures, translated lyrics and code end dates",
      "2027-01-02T04:53:29Z"
-    ],
-    [
-     "idle",
-     "Checked Torn and Discord for the newest ideas: all four can be built",
-     "2027-01-02T04:45:08Z"
     ]
    ]
   },
