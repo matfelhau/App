@@ -129,7 +129,7 @@ async function tlkSlett(){
   try{await desk.fs.writeFile('opptakslett:',x.id);oqBorte(x.id,'');if(TLK===T)tlkFerdig('Deleted '+(x.navn?`“${x.navn}”`:'the clip'),{u:'It is in the Recycle Bin'})}catch(e){if(TLK===T)tlkFeil('Couldn’t delete it',/FRAKOBLET/.test(e.message)?'The disk it is on is not connected':grunn(e))}
 }
 function tlkUtfor(r,tekst){
-  if(hesTa(r))return;  const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
+  if(hesTa(r)||sifTa(r,tekst))return;  const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
   if(S)return hsvVis(S.replace(/[.!?…]+$/,''));
   const x=(!v||v.svak)&&tlkHvilket([r.no,r.en].filter(Boolean).map(t=>t.replace(/[.!?…]+$/,'')))||v;
   if(!x){const V=tmnLike(r.no,r.en);return V?tlkTil('uklar',{velg:V,h:'What did you mean?',u:`“${tekst}”`,laer:tekst,sp:true}):tlkFeil('MAYA doesn’t know that one',`“${tekst}”`)}if(x.velg)return tlkTil('uklar',{velg:x.velg,h:x.h,u:`“${tekst}”`,laer:x.svak?tekst:''});x.gjor();
@@ -187,7 +187,7 @@ async function tlkHor(){
   const tekst=tlkTekst(r);tlkTil('hort',{o:tekst});const H=TLK;setTimeout(()=>{if(TLK===H)playing()?tlkSpillNaa():tlkUtfor(r,tekst)},350);
 }
 /* ---------- Pillen ---------- */
-const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']],['AI chats',['Si til, prosjektet og beskjeden']]];
+const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Vis Star Rail i november','Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']],['AI chats',['Si til, prosjektet og beskjeden']]];
 function tlkInni(){
   const T=TLK,lk=`<button class="bt ikon" data-do="tlkut" aria-label="Close" title="Close">${ic('x')}</button>`,rad=(i,k,b,u='',x='')=>`<div class="tlkr"><span class="tlki ${k}">${i}</span><div class="tlkt"><b>${esc(b)}</b>${u?`<small class="m">${esc(u)}</small>`:''}</div>${x}</div>`,sp=`<button class="bt ikon" data-do="tlkhjelp" aria-expanded="${tlkHjelp}" aria-label="What you can say" title="What you can say">${ic('help')}</button>`,hj=tlkHjelp?`<div class="tlkh">${TLKLISTE.map(([h,L])=>`<div><h6>${h}</h6>${L.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}</div>`:'',bol='<span class="tlkb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',under=x=>`<div class="tlku">${x}</div>`;
   if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),T.t==='lytt'&&T.o2?`“${T.o2} …”`:'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');

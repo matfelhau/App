@@ -78,8 +78,8 @@ function spillVelger(S){
 function oktside(){
   bliMerk([oktV,mnd,ukeVis,ukedagV??'',!!svUt,valgteS,delV].join('|'));
   const S0=gameSess(),har=new Set(S0.map(x=>x.n));valgteS=valgteS.filter(n=>har.has(n));
-  const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)).reverse();
-  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+datoKnapp():'')+spillVelger(S0),
+  const L=S0.filter(x=>(!valgteS.length||valgteS.includes(x.n))&&(!delV||delMin(x)>=.5)&&(oktV!=='alle'||sifMed(sifO)(x))).reverse();
+  return['Sessions',S0.length?`${fl(L.length,'session')}, ${dur(delSum(L))} ${delOrd()}.`:'Every time you play, it becomes a session.',(S0.length?oktVelger()+(sifO&&oktV==='alle'?sifKnapp(sifO,'okter'):datoKnapp()):'')+spillVelger(S0),
   (svUt?svSide(S0):'')||maneder(S0,L)||(slettet?`<section>${slettRad(slettet.k)}</section>`:'')||`<section>${tomSide('gamepad-2','No sessions yet','Your first session shows up when you close a game.',seSpill)}</section>`];
 }
 // Linjen øverst når du har rullet ned: måneden du ser på, og veien opp igjen.
