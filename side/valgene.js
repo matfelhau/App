@@ -1,6 +1,6 @@
 /* Små valg fra Mathias på Games, PC time, Sessions, Cards og Shortcuts. Settes inn foran start.js av build.py. */
 // Bytte graf med ett trykk.
-const grainValg=(g,K)=>`<div class="ss gv" id="grain" role="group" aria-label="Show chart">${K.map(k=>`<button data-do="grain" data-id="${k}" aria-pressed="${k===g}">${{s:'Period',t:'Hour',d:'Day',u:'Week',m:'Month'}[k]}</button>`).join('')}</div>`;
+const grainValg=(g,K)=>page==='pc-tid'?pcGrafMeny(g,K):`<div class="ss gv" id="grain" role="group" aria-label="Show chart">${K.map(k=>`<button data-do="grain" data-id="${k}" aria-pressed="${k===g}">${{s:'Period',t:'Hour',d:'Day',u:'Week',m:'Month'}[k]}</button>`).join('')}</div>`;
 // Så lenge pleier du å spille: snittet av de siste tjue øktene på minst fem minutter. Med færre enn tre sies ingenting.
 const pleier=n=>{const L=gameSess().filter(x=>x.n===n&&x.m>=5&&Date.now()-x.e>=GAP).slice(-20);return L.length>=3?add(L.map(x=>x.m))/L.length:0};
 // Veien til neste kort, som en stripe med det neste kortet i enden.

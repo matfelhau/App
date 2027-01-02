@@ -11,6 +11,8 @@ function halvRing(D,tot,pr,under,F=null){
 }
 // Alle radene holder av plass til den lengste forskjellen, så timene står rett under hverandre.
 const rdT=(m,w)=>{const d=visDiff(m,w);return d?(d>0?'+':'−')+dur(Math.abs(d)):'Same'},ringDiff=(m,w,l)=>`<span class="rdf ${visDiff(m,w)>0?'up':''}" data-l="${l}">${rdT(m,w)}</span>`;
+// Endringen i alt, under tiden i hjulet. Hvor mye det var før, står når du peker.
+const ringMot=(m,w)=>{const p=Math.round((m/w-1)*100);return`<span data-tip="${esc(`${førT(1).replace(/^t/,'T')}\t${dur(w)}`)}">${p?`${nf(Math.abs(p))}% ${p>0?'more':'less'} than before`:'The same as before'}</span>`};
 // Har du trykket på en dag i grafen, viser ringen bare den dagen.
 function ringen(){
   const mk=pvMerket(),dag=mk?mk[1]:pcDagK(),e=dag<0?pB():dag,a=mk?mk[0]:dag<0?e+len()-1:dag,sk=dag<0?skift():0,C=pcSlaa(rank(group(a,e,'','c')).filter(x=>x[1]>0)),tot=add(C.map(x=>x[1])),inne=typeInne&&C.find(x=>pcMedl(typeInne).includes(x[0])),når=mk?pvDager(a,e).replace(/^t/,'T'):dag<0?plab():fmt(dayAt(dag),{weekday:'long',day:'numeric',month:'long'}),lukk=dag<0?'':`<button class="bt ikon" data-do="${mk?'pvmerkbort':'pcdagbort'}" aria-label="Show the whole period" title="Show the whole period">${ic('x')}</button>`;
@@ -18,10 +20,10 @@ function ringen(){
   if(inne){const[c,sum]=inne,P=rank(group(a,e,pcTypeF(c),'a')).filter(x=>x[1]>0),V=P.length>8?P.slice(0,7):P,R=P.slice(V.length),D=[...V.map(([n,m])=>({n:vis(n),m,f:spillfarge(n),o:n})),...(R.length?[{n:fl(R.length,'other program'),m:add(R.map(x=>x[1])),k:'an'}]:[])],pr=hundre(D.map(d=>d.m),sum);
     return hdr(esc(pcTypeN(c)),når,`<div class="ctl"><button class="bt" data-do="ringtype" data-id="">${ic('chevron-down')}All types</button>${c==='AI'?`<button class="bt" data-do="aifane" data-id="aitid">More</button>`:''}${lukk}</div>`)+(c==='Annet'&&pcMedl(c).length<2&&!demo?sorVis(P)+pcUteLinje():halvRing(D,sum,pr,`on ${esc(c==='Spill'||c==='Nett'?{Spill:'games',Nett:'the web'}[c]:pcTypeN(c))}`)+D.map((d,i)=>`<div class="rl inn an">${d.o?ico(d.o):`<i></i>`}<b class="el">${esc(d.n)}</b><span>${pcPst?pr[i]+'%':dur(d.m)}</span><span class="m">${pcPst?dur(d.m):pr[i]+'%'}</span></div>`).join('')+pcUteLinje())}
   // Når det begynner og av ti timer gjelder lenger enn en dag, så drar du over dager, vises ringen for dem.
-  const V=dag<0?pvRing:'del',knapper=`<div class="ctl">${dag<0?pvRingKnapp():''}${lukk}</div>`;
-  if(V==='linje')return hdr('When each type starts','A usual day, last 8 weeks',knapper)+pvLinje(C);if(V==='ti')return hdr('Of ten hours','',knapper)+pvTi(C);
+  const V=dag<0?pvRing:'del',knapper=lukk?`<div class="ctl">${lukk}</div>`:'',h=t=>dag<0?`<span class="pvrh">${t}${pvRingKnapp()}</span>`:t;
+  if(V==='linje')return hdr(h('When each type starts'),'A usual day, last 8 weeks',knapper)+pvLinje(C);if(V==='ti')return hdr(h('Of ten hours'),'',knapper)+pvTi(C);
   const kl=V==='start'?pvStart().T:null,klT=c=>{const t=kl.get(pcSam?.includes(c)?pcSam[0]:c);return`<span class="m pvkl">${t===undefined?'–':ic('clock')+pdKl(t)}</span>`};
   const pr=hundre(C.map(x=>x[1]),tot),F=sk?C.map(([c])=>span(a+sk,e+sk,pcTypeF(c))):null,W=F&&add(F)>=1;
   const rl=W?C.map(([,m],i)=>rdT(m,F[i])).reduce((a,t)=>t.length>a.length?t:a,''):'';
-  return hdr(kl?'When each type starts':'Where the time goes',kl?'Usual start, last 8 weeks':når,knapper)+halvRing(C.map(([c,m])=>({n:pcTypeN(c),m,k:ringF(c),t:c})),tot,pr,'on the PC',W?F:null)+C.map(([c,m],i)=>`<button class="rl ${ringF(c)}" data-do="ringtype" data-id="${esc(c)}" data-tip="${esc(`${pcTypeN(c)}\t${pcPst?dur(m):pr[i]+'%'}${W?`\n${førT(1).replace(/^t/,'T')}\t${dur(F[i])}`:''}`)}"><i></i><b class="el">${esc(pcTypeN(c))}</b><span>${pcPst?pr[i]+'%':dur(m)}</span>${kl?klT(c):W?ringDiff(m,F[i],rl):`<span class="m">${pcPst?dur(m):pr[i]+'%'}</span>`}</button>`).join('')+pcUteLinje();
+  return hdr(h(kl?'When each type starts':'Where the time goes'),kl?'Usual start, last 8 weeks':dag<0?'':når,knapper)+halvRing(C.map(([c,m])=>({n:pcTypeN(c),m,k:ringF(c),t:c})),tot,pr,W?ringMot(tot,add(pcSlaa(rank(group(a+sk,e+sk,'','c'))).map(x=>x[1]))):'on the PC',W?F:null)+C.map(([c,m],i)=>`<button class="rl ${ringF(c)}" data-do="ringtype" data-id="${esc(c)}" data-tip="${esc(`${pcTypeN(c)}\t${pcPst?dur(m):pr[i]+'%'}${W?`\n${førT(1).replace(/^t/,'T')}\t${dur(F[i])}`:''}`)}"><i></i><b class="el">${esc(pcTypeN(c))}</b><span>${pcPst?pr[i]+'%':dur(m)}</span>${kl?klT(c):W?ringDiff(m,F[i],rl):`<span class="m">${pcPst?dur(m):pr[i]+'%'}</span>`}</button>`).join('')+pcUteLinje();
 }

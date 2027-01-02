@@ -11,7 +11,7 @@ function pvFolg(){
 /* ---------- Det ringen viser ---------- */
 const PVRING=[['del','Share'],['start','When it starts'],['linje','When it starts, as a line'],['ti','Of ten hours']],PVVENT=3,PVUKER=56;
 let pvRing=pvLes('pcring',PVRING.map(x=>x[0]));
-const pvRingKnapp=()=>`<button class="bt" data-do="pvring" aria-haspopup="menu" aria-label="Change what this shows">${{del:'Share',start:'Start',linje:'Start',ti:'Ten hours'}[pvRing]}${ic('chevron-down')}</button>`;
+const pvRingKnapp=()=>`<button class="pckn" data-do="pvring" aria-haspopup="menu" aria-label="Change what this shows" title="Change what this shows">${ic('chevron-down')}</button>`;
 // Når hver type vanligvis begynner: det midterste klokkeslettet av dagene den var i bruk, i timer fra midnatt.
 function pvStart(){
   const T=new Map;let dager=0;for(let k=Math.min(age(),PVUKER);k>=0;k--){const q=dayAt(k),S=pbForstType(key(q));if(!S)continue;if(Object.keys(S).length)dager++;const D=new Map;for(const c in S){if(pcUt.has(c))continue;const n=pcSam?.includes(c)?pcSam[0]:c;if(!(D.get(n)<=S[c]))D.set(n,S[c])}for(const[c,t]of D)(T.get(c)||T.set(c,[]).get(c)).push(dagTime(q,t))}
@@ -33,8 +33,8 @@ function pvTi(C){
   return linjer(S,P,{vis:h,tid:false,kl:'pvt',aks:v=>v+' h'})+`<div class="pvn">${S.map(s=>`<div class="${s.k}"><i></i><b class="el">${esc(s.n)}</b><span>${h(s.D[siste])}</span></div>`).join('')}</div>`;
 }
 /* ---------- Most used ---------- */
-const PVVIS=[['l','List'],['k','Map'],['g','At a time']];let pvVis=pvLes('pcvis',PVVIS.map(x=>x[0])),pvType='',pvBort='';
-const pvVelg=()=>`<div class="ss" role="group" aria-label="View">${PVVIS.map(([k,t])=>`<button data-do="pvvis" data-id="${k}" aria-pressed="${pvVis===k}">${t}</button>`).join('')}</div>`;
+const PVVIS=[['l','List'],['k','Map'],['g','At a time']];let pvVis=pvLes('pcvis',PVVIS.map(x=>x[0])),pvType='';
+const pvVelg=()=>pcMenyKnapp('pclvelg',PVVIS.find(x=>x[0]===(pq.trim()?'l':pvVis))[1],'View');
 // Søket gjelder listen, så den kommer fram når du skriver.
 const pvInnhold=()=>pq.trim()||pvVis==='l'?progListe():pvVis==='k'?pvKart():pvGang();
 // Bredden av en tekst i kartet, målt med den samme skriften.
@@ -88,16 +88,12 @@ function pvGanger(){
   const dg=pcDagK(),e=dg<0?pB():dg,a=dg<0?Math.min(age(),e+len()-1,e+PVUKER-1):dg,S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;
 }
 function pvGang(){
-  const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&!pcUt.has(catOf(n))&&(!pcBare||catOf(n)===pcBare)).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
+  const S=pvGanger(),R=Object.entries(S).filter(([n,[g,m]])=>g>=2&&m>=5&&pcMed(catOf(n))).sort((a,b)=>b[1][1]-a[1][1]).slice(0,($('main').clientWidth||900)<620?6:10).map(([n,[g,m]])=>({n,g,m:m/g})).sort((a,b)=>a.m-b.m);if(!R.length)return empty('MAYA needs the exact times to tell. It fills in while you use the PC.');
   const M=Math.max(...R.map(r=>r.m));return`<div class="pvg" style="--n:${R.length}">${R.map(r=>`<a href="${progAdr(r.n)}" style="--q:${pkFarge(r.n)}" data-tip="${esc(`${vis(r.n)}\nEach time you open it\t${dur(r.m)}\nOpened\t${fl(r.g,'time')}`)}"><span>${dur(r.m)}</span><u style="height:${Math.max(4,r.m/M*190).toFixed(0)}px"></u>${ico(r.n)}</a>`).join('')}</div>`;
 }
-// Én linje når noe i dag er mest på lenge. Samme regel som What stands out: ikke oftere enn hver fjerde dag, og minst en måned målt.
-function pvStorst(){
-  if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&!pcUt.has(catOf(x.n))&&(!pcBare||catOf(x.n)===pcBare));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}
-}
 const PVDO={
-  pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>['',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{valgt:k===pvRing}]),r.right-230,r.bottom+6)},
-  pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},pvbort:()=>{pvBort=key(dayAt(0));draw()},
+  pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>['',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{valgt:k===pvRing}]),Math.min(r.left-120,innerWidth-250),r.bottom+6)},
+  pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},
   pvmerkbort:()=>{merke=null;tegnMerke()}
 };
 addEventListener('hashchange',e=>{pvSist='';if(pcNy(e))pvType=''});
