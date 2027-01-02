@@ -43,7 +43,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
       .then(()=>{A.D[f]=ende(f)},e=>{if(!c.signal.aborted)feil||=e}).then(()=>{G.delete(f);fyll()})};
     const stans=()=>{for(const c of G.values())c.abort()},fyll=()=>{const n=Math.max(1,lesere());if(feil)stans();else if(!stopp.aborted){for(const c of[...G.values()].slice(n))c.abort();for(const f of rest().slice(0,Math.max(0,n-G.size)))start(f)}ferdig()};
     const vakt=setInterval(fyll,lesevakt);stopp.addEventListener('abort',stans);fyll()});
-  const jobb={navn:'side',etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:vn(x.n),...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
+  const jobb={navn:'side',flere:true,etter:['les','kamp'],finn:()=>ugjort().map(x=>({for:x.id,v:vn(x.n),...(alle().get(x.id)?.v?{omigjen:1}:{}),vis:{n:x.n,s:x.s}})),
     async kjor(j,{stopp,pst}){
       await klar(stopp);await opptak.klar();const x=opptak.liste().find(x=>x.id===j.for),T0=Date.now();if(!x)return;let A=les(fil(x.id,1));const v=vn(x.n);if(A?.v!==v||!Array.isArray(A.R))A={v,til:0,R:[]};
       if(A.D||lesere()>1&&!SD.finnSpill(x.n)?.kamp)await iDeler(x,A,stopp,pst);
@@ -103,7 +103,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
   const SPOR=/^(karakter|constellation)$/,usikre=()=>{const ute=utenfor(),M=new Map;for(const[id,o]of alle()){const s=SD.finnSpill(o.n)?.navn;if(!s||o.slettet)continue;for(const e of o.e){if(!SPOR.test(e.type)||ute(o,e))continue;const k=s+'|'+e.type+'|'+SD.fold(e.k),kl=Math.round(o.s+e.til*1e3),m=M.get(k);if(m&&m.kl>kl||!e.sikker&&SD.umulig(s,{...e,sikker:true},kl,navnene(s)))continue;M.set(k,{id,spill:s,type:e.type,k:e.k,t:e.t,kl,n:e.n||1,d:e.d,nei:e.nei,ja:e.ja,sikker:e.sikker||valgte().has(merket(e,id))})}}
     return[...M.values()].filter(x=>!x.sikker).map(({sikker,nei,ja,...x})=>({...x,svart:[...(nei||[]),...(ja||[])]}))};
   // Ja gjelder bare det ene tallet. Resten av den lesingen er fortsatt usikkert.
-  const sporsvar=t=>{const{id,type,k,t:sek,felt,ja}=JSON.parse(t),o=alle().get(String(id)),e=SPOR.test(type)&&o?.e.find(e=>e.type===type&&e.k===k&&e.t===sek);if(!e||e.sikker||!Object.hasOwn(e.d,felt)||!tall(e.d[felt]))throw Error('ENOENT: no such reading');const hvor=ja?'ja':'nei',andre=ja?'nei':'ja';e[hvor]=[...new Set([...(e[hvor]||[]),felt])];if(e[andre])e[andre]=e[andre].filter(f=>f!==felt);avvist=uteM=valgM=null;maler=null;skriv(fil(id),o);si?.();return true};
+  const sporsvar=t=>{const{id,type,k,t:sek,felt,ja}=JSON.parse(t),o=alle().get(String(id)),e=SPOR.test(type)&&o?.e.find(e=>e.type===type&&e.k===k&&e.t===sek);if(!e||e.sikker||!Object.hasOwn(e.d,felt)||!tall(e.d[felt]))throw Error('ENOENT: no such reading');const hvor=ja?'ja':'nei',andre=ja?'nei':'ja';maler=null;lagre(String(id),o,e,{[hvor]:[...new Set([...(e[hvor]||[]),felt])],...(e[andre]?{[andre]:e[andre].filter(f=>f!==felt)}:{})});return true};
   // Det du har sagt ja til, sammen med det forrige sikre fra den samme siden.
   const medJa=L=>{const S=new Map,ut=[];for(const e of L){const{ja,sikker,...x}=e,n=e.spill+'|'+e.type+'|'+SD.fold(e.k);if(sikker){S.set(n,x);ut.push(x);continue}const f=S.get(n),y={...x,rettet:1,d:{...(f?.d||Object.fromEntries(Object.entries(x.d).filter(([g,v])=>!tall(v)))),...Object.fromEntries(ja.filter(g=>tall(x.d[g])).map(g=>[g,x.d[g]]))}};S.set(n,y);ut.push(y)}return ut};
   // Én lesing slik den er nå. Svaret legger den tilbake, så en rettelse kan angres.

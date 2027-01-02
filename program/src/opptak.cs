@@ -82,12 +82,20 @@ public class Hjelper{
  static int Discord(){Dictionary<uint,uint> D=new Dictionary<uint,uint>();IntPtr s=CreateToolhelp32Snapshot(2,0);PE p=new PE();p.cb=(uint)Marshal.SizeOf(typeof(PE));
   if(Process32First(s,ref p))do{if(p.fil.StartsWith("Discord",StringComparison.OrdinalIgnoreCase))D[p.pid]=p.forelder;}while(Process32Next(s,ref p));CloseHandle(s);foreach(KeyValuePair<uint,uint> x in D)if(!D.ContainsKey(x.Value))return (int)x.Key;return 0;}
  static IntPtr vindu=IntPtr.Zero;static int vb=0,vh=0;
+ // Når tastaturet, musa og kontrolleren sist ble rørt, mens et spill tas opp. Windows sier bare når, aldri hva, og ingenting legges inn i spillet. Etter tre minutter uten noe sies det fra, og igjen når du er tilbake.
+ [StructLayout(LayoutKind.Sequential)]struct LI{public uint cb,t;}[DllImport("user32.dll")]static extern bool GetLastInputInfo(ref LI l);[DllImport("xinput1_4.dll")]static extern uint XInputGetState(uint n,[Out]byte[] b);
+ static long rort=0;static uint sistInn=0;static bool stille=false,harXi=true;static readonly bool[] kobl=new bool[4];
+ static void Rort(int i){bool r=false;LI l=new LI();l.cb=8;if(GetLastInputInfo(ref l)&&l.t!=sistInn){sistInn=l.t;r=true;}
+  // En kontroller som ikke er koblet til, er treg å spørre etter, så det gjøres hvert tiende sekund. En stikke som så vidt driver, teller ikke.
+  if(harXi)try{byte[] b=new byte[16];for(uint n=0;n<4;n++)if(kobl[n]||i%20==(int)n*5){kobl[n]=XInputGetState(n,b)==0;if(!kobl[n])continue;if(BitConverter.ToUInt16(b,4)!=0||b[6]>30||b[7]>30)r=true;for(int k=8;k<16;k+=2)if(Math.Abs((int)BitConverter.ToInt16(b,k))>8000)r=true;}}catch{harXi=false;}
+  long na=Lyd.Na();if(r||rort==0){if(stille){stille=false;Si("tilbake\t"+rort+"\t"+na);}rort=na;}else if(!stille&&na-rort>180000000L){stille=true;Si("borte\t"+rort);}}
  static void Se(){int i=0;while(true){try{
    string e=exe;if(e!=""){IntPtr h=GetForegroundWindow();uint p;GetWindowThreadProcessId(h,out p);RC r;
     // Bare et vindu som hører til akkurat dette programmet, og som står foran, blir noen gang tatt opp.
     if(p!=0&&!IsIconic(h)&&GetClientRect(h,out r)&&r.r>=320&&r.b>=200&&Navn((int)p).Equals(e,StringComparison.OrdinalIgnoreCase)){exe="";spill=(int)p;vindu=h;vb=r.r;vh=r.b;Si("vindu\t"+h.ToInt64()+"\t"+p+"\t"+r.r+"\t"+r.b);}}
    // Endrer vinduet størrelse, noteres det, så steder i bildet kan finnes igjen senere.
    if(vindu!=IntPtr.Zero&&!IsIconic(vindu)){RC q;if(GetClientRect(vindu,out q)&&q.r>0&&q.b>0&&(q.r!=vb||q.b!=vh)){vb=q.r;vh=q.b;Si("storrelse\t"+vb+"\t"+vh);}}
+   if(spill!=0)Rort(i);
    if(spill!=0&&Navn(spill)==""){int q=spill;spill=0;Si("ute\t"+q);}
    if(discord!=""&&i%10==0){int d=Discord();if(d!=0){string m=discord;discord="";lock(L)if(!discordAv)L.Add(new Lyd("discord",d,m));}}
    if(i%20==19)lock(L)foreach(Lyd l in L)Si("topp\t"+l.Navn+"\t"+l.Topp);

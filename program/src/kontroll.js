@@ -30,8 +30,8 @@ module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,u
     return{K,b:Object.fromEntries(K.filter(k=>k.nr in min.b).map(k=>[k.nr,min.b[k.nr]]))}}
   /* ---------- Svarene dine ---------- */
   // Valgt av Mathias 2.1.2027 (kl-svarene). svar.json husker når du svarte, og hva MAYA så da. Selve tallet står i lesingen, så listen sier alltid det som gjelder nå. Et svar fra før filen fantes, står sist, uten tid.
-  const SVARFIL=path.join(ROT,'svar.json');let SV=null;const svarene=()=>{if(!SV){SV=[];try{const L=JSON.parse(fs.readFileSync(SVARFIL,'utf8'));if(Array.isArray(L))SV=L.filter(x=>ID.test(x?.id)&&typeof x.nr==='string'&&tall(x.kl)&&Array.isArray(x.sa))}catch{}}return SV},
-    skrivSvar=L=>{SV=L;try{fs.writeFileSync(SVARFIL+'.tmp',JSON.stringify(L));fs.renameSync(SVARFIL+'.tmp',SVARFIL)}catch(e){logg('your answers: '+e.message)}};
+  const SVARFIL=path.join(ROT,'svar.json');let SV=null;const svarene=()=>{if(!SV){let t;/* Bare en fil som ikke finnes, er en tom liste. Er den låst, skrives ingenting over den. */try{t=fs.readFileSync(SVARFIL,'utf8')}catch(e){if(e.code!=='ENOENT')return[]}SV=[];if(t!==undefined)try{const L=JSON.parse(t);if(Array.isArray(L))SV=L.filter(x=>ID.test(x?.id)&&typeof x.nr==='string'&&tall(x.kl)&&Array.isArray(x.sa))}catch{try{fs.copyFileSync(SVARFIL,SVARFIL+'.skadet')}catch{}}}return SV},
+    skrivSvar=L=>{if(!SV)return logg('your answers: the file can’t be read now');SV=L;try{fs.writeFileSync(SVARFIL+'.tmp',JSON.stringify(L));fs.renameSync(SVARFIL+'.tmp',SVARFIL)}catch(e){logg('your answers: '+e.message)}};
   // Kalles rett før et svar lagres, og svarer med det som skal kalles når det er lagret, som igjen svarer med det som angrer. Endrer du et svar, står det MAYA så første gang.
   const svarer=(id,nr)=>{const f=svarene().find(x=>x.id===id&&x.nr===nr),k=f?null:kort(id,true).find(k=>k.nr===nr);return()=>{if(f||k)skrivSvar([...svarene().filter(x=>x!==f),{id,nr,kl:Date.now(),sa:f?f.sa:[k.lest??k.v,...(k.andre||[])]}].slice(-400));return()=>skrivSvar([...svarene().filter(x=>!(x.id===id&&x.nr===nr)),...(f?[f]:[])])}},
     svarBort=id=>{if(svarene().some(x=>x.id===id))skrivSvar(SV.filter(x=>x.id!==id))};
@@ -67,7 +67,7 @@ module.exports=({opptak,O,SD,funn,sider,kamper,delvis=()=>({f:[],s:[]}),feilet,u
     return U}
   // Ett opptak lages bare ett sted om gangen. Åpner du det mens køen holder på med det, følger du med på det samme.
   const ett=(id,o)=>{if(gar.has(id))return gar.get(id);const p=hent(id,o).finally(()=>gar.delete(id));gar.set(id,p);return p};
-  const jobb={navn:'utsnitt',etter:['les','kamp','side'],stille:true,finn(){if(!paa())return[];const L=opptak.liste(),finnes=new Set(L.map(x=>x.id));if(L.length)bort(Object.keys(indeks()).filter(id=>!finnes.has(id)));/* Er det nesten fullt, lages bare de som er nyere enn det eldste som ligger der. Det eldste går da ut. */const S=new Map(L.map(x=>[x.id,x.s])),etter=plass()>TAK*.9?Math.min(...Object.keys(indeks()).map(id=>S.get(id)??1/0)):-1/0;
+  const jobb={navn:'utsnitt',flere:'en',etter:['les','kamp','side'],stille:true,finn(){if(!paa())return[];const L=opptak.liste(),finnes=new Set(L.map(x=>x.id));if(L.length)bort(Object.keys(indeks()).filter(id=>!finnes.has(id)));/* Er det nesten fullt, lages bare de som er nyere enn det eldste som ligger der. Det eldste går da ut. */const S=new Map(L.map(x=>[x.id,x.s])),etter=plass()>TAK*.9?Math.min(...Object.keys(indeks()).map(id=>S.get(id)??1/0)):-1/0;
       return L.filter(x=>x.s>etter&&!ugjort(x)&&!feilet(x.id)&&!gar.has(x.id)).filter(x=>{const K=kort(x.id);return K.length&&indeks()[x.id]?.k!==sum(merke(K))&&fs.existsSync(x.f)}).sort((a,b)=>b.s-a.s).map(x=>({for:x.id,v:1,...(Date.now()-x.s-x.l*1e3>7*864e5?{omigjen:1.5}:{}),vis:{n:x.n,s:x.s}}))},
     kjor:(j,{stopp,pst})=>ett(j.for,{stopp,pst})};
   let nå=null;const HUSK=new Map;
