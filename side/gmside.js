@@ -1,7 +1,7 @@
 /* Game Market: siden med én stor graf (Mathias valgte A 29.12.2026). Listen til venstre, grafen til høyre, og kjøp og salg rett under. Settes inn etter automatic.js av build.py. */
-// gmsFire viser fire grafer på en gang, og gmsRute er spillene i dem. gmsQ er søket i listen, og gmsMeny menyen som er åpen: lom eller med.
-let gmsFire=false,gmsRute=[],gmsQ='',gmsMeny='',gmsDra=null,gmsAkse=null,gmsPek=null,gmsRekkef={nk:'',t:0,L:[]}; // gmsPek er der musa er mens «Buy at» vises
-try{gmsFire=localStorage.getItem('altmulig-fire')==='1'}catch{}
+// gmsKart viser hele markedet som kart (gmkart.js). gmsFire viser fire grafer på en gang, og gmsRute er spillene i dem. gmsQ er søket i listen, og gmsMeny menyen som er åpen: lom eller med.
+let gmsFire=false,gmsKart=false,gmsRute=[],gmsQ='',gmsMeny='',gmsDra=null,gmsAkse=null,gmsPek=null,gmsRekkef={nk:'',t:0,L:[]}; // gmsPek er der musa er mens «Buy at» vises
+try{const v=localStorage.getItem('altmulig-fire');gmsFire=v==='1';gmsKart=v==='k'}catch{}
 const gmsPaa=()=>page==='challenges'&&fane==='market'&&'tpm'.includes(mvis);
 /* ---------- Tallene bak de små grafene ---------- */
 // Prisen utover perioden, eldst først. null er tid før spillet kom på børsen, og tid det var konkurs.
@@ -15,6 +15,16 @@ function gmsRekke(K,g,tett=1){
 }
 // Endringen siden perioden begynte, eller siden spillet kom på børsen.
 const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsPstT=e=>`${gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%`,gmsPst=e=>`<span class="${gmsNed(e)?'ned':'opp'}">${gmsPstT(e)}</span>`;
+// Den samme endringen, husket så lenge prisene er de samme, for listen, kartet og toppen spør om den hver sin gang. Har prisen vært der hele perioden, trengs bare det første tallet.
+const gmsEHusk=new WeakMap;
+function gmsE(K,g){
+  let M=gmsEHusk.get(K);if(!M)gmsEHusk.set(K,M=new Map);const nk=bsV+g;let e=M.get(nk);if(e===undefined)M.set(nk,e=gmsERegn(K,g));return e;
+}
+function gmsERegn(K,g){
+  const n=K.get(g).length,fra=K.fra?.get(g)??0;if(!K.kon?.has(g)&&'ma'.includes(bsV)){const a=bsV==='m'?Math.min(30,n-1):n-1,d=a-a%Math.max(1,Math.floor(a/30));if(d>0&&n-1-d>fra)return gmsEndring([bsDa(K,g,d),naa(K,g)])}
+  else if(!K.kon?.has(g)){const t=bsV==='w'?+dayAt(Math.max(0,Math.min(6,n-1-fra))):bsV==='d'?+dayAt(0):Date.now()-6e4,k=key(t);if(n-1-dgSiden(k)>fra)return gmsEndring([prisBane(K,g,k,mkOkter(g),true)(t),naa(K,g)])}
+  return gmsEndring(gmsRekke(K,g));
+}
 function gmsStrek(L,topp=6,flate=false){
   const E=L.filter(v=>v!==null),lo=Math.min(...E),d=Math.max(...E)-lo||1,x=i=>nf2(i/Math.max(1,L.length-1)*100),y=v=>nf2(100-topp-(v-lo)/d*(100-2*topp));let D='',F='',start=0;
   L.forEach((v,i)=>{if(v===null)return;const ny=i===0||L[i-1]===null;if(ny)start=i;const s=`${x(i)} ${y(v)}`;D+=(ny?'M':'L')+s;F+=(ny?`M${x(i)} 100L`:'L')+s;if(i===L.length-1||L[i+1]===null)F+=`L${x(i)} 100Z`});
@@ -24,8 +34,8 @@ function gmsStrek(L,topp=6,flate=false){
 const gmsHører=(K,g,hva)=>!fnEr(g)&&!inEr(g)&&catOf(g)!==HIDE&&mkSlag(g)===hva&&(!mkSkjult(g)||eier(g)>0)&&!knBorte(K,g);
 // hvem er sant når artisten står under sangen, og sanger er antallet sanger som ligger under en artist.
 function gmsRad(K,g,hvem=false,sanger=0){
-  const e=gmsEndring(gmsRekke(K,g)),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':hvem&&mxHvem(g)?`<small>${esc(mxHvem(g))}</small>`:n?`<small>${gmsAndel(n)}</small>`:sanger?`<small>${fl(sanger,'song')}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)&&ktEgen(K,g)?'<small>New</small>':'';
-  return`<button class="gmsr" data-do="${sanger?'mxart':'maksje'}" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''} ${sanger?`aria-expanded="${mxApen.has(g)}"`:''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${sanger?u.replace('</small>',ic('chevron-down')+'</small>'):u}</span><em><b>${ettStor(naa(K,g))}</b>${n&&bsSort.k==='eier'&&!likt(gmsQ)?gmsTjent(K,g):gmsPst(e)}</em></button>`;
+  const e=gmsE(K,g),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':hvem&&mxHvem(g)?`<small>${esc(mxHvem(g))}</small>`:n?`<small>${gmsAndel(n)}</small>`:sanger?`<small>${fl(sanger,'song')}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)&&ktEgen(K,g)?'<small>New</small>':'';
+  return`<button class="gmsr" data-do="${sanger?'mxart':'maksje'}" data-id="${esc(g)}" ${g===aksje&&!gmsKart?'aria-current="true"':''} ${sanger?`aria-expanded="${mxApen.has(g)}"`:''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${sanger?u.replace('</small>',ic('chevron-down')+'</small>'):u}</span><em><b>${ettStor(naa(K,g))}</b>${n&&bsSort.k==='eier'&&!likt(gmsQ)?gmsTjent(K,g):gmsPst(e)}</em></button>`;
 }
 const gmsAnt=n=>{n=+n.toFixed(2);return n>=1e4?mtal(n):n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})},gmsAndel=n=>`${gmsAnt(n)} ${gmsAnt(n)==='1'?'share':'shares'}`;
 // Det du har tjent siden du kjøpte, i hele coins. Står i raden når listen er sortert etter Your shares, og ved Worth.
@@ -38,7 +48,7 @@ function gmsSorter(K,G){
   const L=gmsSorterNaa(K,G,k);gmsRekkef={nk:live?nk:'',t:Date.now(),L};return[...L];
 }
 function gmsSorterNaa(K,G,k){
-  const v=new Map(G.map(g=>[g,k==='eier'?eier(g)*naa(K,g):k==='pris'?naa(K,g):gmsEndring(gmsRekke(K,g))*(k==='ned'?-1:1)]));return[...G].sort((a,b)=>v.get(b)-v.get(a)||naa(K,b)-naa(K,a));
+  const v=new Map(G.map(g=>[g,k==='eier'?eier(g)*naa(K,g):k==='pris'?naa(K,g):gmsE(K,g)*(k==='ned'?-1:1)]));return[...G].sort((a,b)=>v.get(b)-v.get(a)||naa(K,b)-naa(K,a));
 }
 // Søket går gjennom hele markedet, og spill du har, men som ikke er på børsen ennå.
 function gmsListe(K,hva=mvis){
@@ -50,18 +60,18 @@ function gmsListe(K,hva=mvis){
 const GMSPER={x:'Live',d:'Today',w:'Week',m:'Month',a:'All'};
 const gmsKnapper=(navn,gjor,L,paa)=>`<div class="ss" role="group" aria-label="${navn}">${L.map(([k,t,mer=''])=>`<button data-do="${gjor}" data-id="${k}" aria-pressed="${k===paa}" ${mer}>${t}</button>`).join('')}</div>`;
 function gmsTopp(K,G){
-  const ny=førsteDag(K,aksje),A=G.filter(n=>n!==aksje&&!førsteDag(K,n)&&(gmsFire||n!==gmsMed(K))),v=ny&&'wma'.includes(bsV)?'d':bsV;
-  return`<div class="gmst">${gmsKnapper('Period','prvis',Object.entries(GMSPER).map(([k,t])=>[k,t,ny&&!gmsFire&&'wma'.includes(k)?sperret(t,'Ready tomorrow'):'']),gmsFire?bsV:v)}${gmsFire?'':blFormValg()}<span class="gmsl"></span>
-  ${A.length&&!ny?`<span class="kalw gmsw"><button class="bt" data-do="gmsmeny" data-id="med" aria-expanded="${gmsMeny==='med'}">${ic('versus')}Compare</button>${gmsMeny==='med'?`<span class="kal meny lgm" role="group" aria-label="Compare with">${A.map(n=>`<button data-do="gmsmed" data-id="${esc(n)}">${mkIko(n)}<span class="el">${esc(mkVis(n))}</span></button>`).join('')}</span>`:''}</span>`:''}
-  <div class="ss ikk" role="group" aria-label="Graphs at once">${[['','square','One graph'],['1','grid-2x2','Four graphs']].map(([k,i,t])=>`<button data-do="gmsfire" data-id="${k}" aria-pressed="${gmsFire===!!k}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div></div>`;
+  const ny=førsteDag(K,aksje),A=G.filter(n=>n!==aksje&&!førsteDag(K,n)&&(gmsFire||n!==gmsMed(K))),flere=gmsFire||gmsKart,v=ny&&'wma'.includes(bsV)?'d':bsV;
+  return`<div class="gmst">${gmsKnapper('Period','prvis',Object.entries(GMSPER).map(([k,t])=>[k,t,ny&&!flere&&'wma'.includes(k)?sperret(t,'Ready tomorrow'):'']),flere?bsV:v)}${flere?'':blFormValg()}<span class="gmsl"></span>
+  ${A.length&&!ny&&!gmsKart?`<span class="kalw gmsw"><button class="bt" data-do="gmsmeny" data-id="med" aria-expanded="${gmsMeny==='med'}">${ic('versus')}Compare</button>${gmsMeny==='med'?`<span class="kal meny lgm" role="group" aria-label="Compare with">${A.map(n=>`<button data-do="gmsmed" data-id="${esc(n)}">${mkIko(n)}<span class="el">${esc(mkVis(n))}</span></button>`).join('')}</span>`:''}</span>`:''}
+  <div class="ss ikk" role="group" aria-label="Graphs at once">${[['','square','One graph'],['1','grid-2x2','Four graphs'],['k','layout-dashboard','The whole market']].map(([k,i,t])=>`<button data-do="gmsfire" data-id="${k}" aria-pressed="${k===(gmsKart?'k':gmsFire?'1':'')}" aria-label="${t}" data-tip="${t}">${ic(i)}</button>`).join('')}</div></div>`;
 }
 const gmsMed=K=>bsMed&&bsMed!==aksje&&K.has(bsMed)&&!førsteDag(K,aksje)&&!knBorte(K,aksje)?bsMed:'';
 // To grafer på Live viser den siste timen, og da gjør prosenten over dem det også.
-const gmsToEndring=(K,g)=>{if(bsV!=='x')return gmsEndring(gmsRekke(K,g));const V=bsRegn(K,g,bsRom(K,g)).filter(Boolean);return V.length?V.at(-1).c/V[0].o-1:0};
+const gmsToEndring=(K,g)=>{if(bsV!=='x')return gmsE(K,g);const V=bsRegn(K,g,bsRom(K,g)).filter(Boolean);return V.length?V.at(-1).c/V[0].o-1:0};
 function gmsHode(K){
   const g=aksje,med=gmsMed(K),p=naa(K,g);
   if(med){const F=ulikeFarger([g,med]);return`<div class="gmsh gmsvs">${[g,med].map((n,i)=>`<div><i class="gmsp" style="background:${F[i]}"></i>${mkIko(n)}<h2 class="el">${esc(mkVis(n))}</h2><span class="gmse">${gmsPst(gmsToEndring(K,n))}</span>${i?`<button class="kpl" data-do="gmsmed" data-id="" aria-label="Stop comparing">${ic('x')}</button>`:''}</div>`).join('')}</div>`}
-  const e=gmsEndring(gmsRekke(K,g));return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}${mxHvem(g)?`<small class="el">${esc(mxHvem(g))}</small>`:''}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
+  const e=gmsE(K,g);return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}${mxHvem(g)?`<small class="el">${esc(mxHvem(g))}</small>`:''}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
 }
 /* ---------- Fire grafer ---------- */
 function gmsRuter(K,G){
@@ -92,14 +102,14 @@ const gmsNav=()=>sideFaner('Game Market','mvis','pm'.includes(mvis)?'t':mvis,[['
 function gmsSide(K,G){
   const pr=mvis==='p',M=[...K.keys()].filter(g=>gmsHører(K,g,mvis));
   return`<div class="gms"><section class="gmsa"><div class="gmsq"><label class="sfl">${ic('search')}<input id="gmsq" class="in" autocomplete="off" spellcheck="false" placeholder="Search the market" aria-label="Search the market" value="${esc(gmsQ)}"></label><button class="bt ikon" data-do="gmsny" aria-label="Add a game" data-tip="Add a game">${ic('plus')}</button><div class="ss" role="group" aria-label="Market">${[['t','Games'],['p','Programs'],['m','Music']].map(([k,t])=>`<button data-do="mvis" data-id="${k}" aria-pressed="${k===mvis}">${t}</button>`).join('')}</div>${M.length>1?`<div class="gmso2" ${gmsQ?'hidden':''}><span class="m">Sort by</span>${sel('gmssort',gmsSort(M),Object.entries(GMSSORT).filter(([k])=>k!=='eier'||M.some(g=>eier(g)>0)),'Sort by')}</div>`:''}</div><div class="gmsi" id="gmsi" data-k="${bsSort.k}">${gmsListe(K)}</div></section>
-  <section class="gmsd">${aksje?`${gmsTopp(K,G)}${gmsFire?gmsRuter(K,G):gmsHode(K)+knLinje(K,aksje)+`<div id="bsfelt">${bsFelt(K,aksje)}</div>`}${gmsFire?'':lvEiere(K,aksje)}${gmsHandel(K,aksje)}<div class="gmsu">${autoKnapp()}${bnkKnapp()}</div>`:mvis==='m'?mxTom():tomSide('coins','No prices yet',pr?'Prices appear when you have used a program or a website.':'Prices appear when you have played.',pr?'':seSpill)}</section></div>`;
+  <section class="gmsd">${aksje&&gmsKart?gmsTopp(K,G)+gmkKart(K,M):aksje?`${gmsTopp(K,G)}${gmsFire?gmsRuter(K,G):gmsHode(K)+knLinje(K,aksje)+`<div id="bsfelt">${bsFelt(K,aksje)}</div>`}${gmsFire?'':lvEiere(K,aksje)}${gmsHandel(K,aksje)}<div class="gmsu">${autoKnapp()}${bnkKnapp()}</div>`:mvis==='m'?mxTom():tomSide('coins','No prices yet',pr?'Prices appear when you have used a program or a website.':'Prices appear when you have played.',pr?'':seSpill)}</section></div>`;
 }
 /* ---------- Kjøp og salg med et trykk i grafen ---------- */
 // Under prisen nå kjøper du når den faller dit. Over selger du når den stiger dit. Det er de samme reglene som i Automatic.
 function gmsLinjer(){
-  blStaa();const E=document.querySelector('.gmsd :is(#bsg,#bll):not(.to)'),ny=gmsPek&&E!==gmsAkse?.E;if(!E)return void(gmsAkse=gmsPek=null);const[A,Y]=E.dataset.akse.split(',').slice(-2).map(Number);gmsAkse={E,A,Y,y:p=>100-(p-A)/(Y-A)*100};
+  blStaa();gmkLegg();const E=document.querySelector('.gmsd :is(#bsg,#bll):not(.to)'),ny=gmsPek&&E!==gmsAkse?.E;if(!E)return void(gmsAkse=gmsPek=null);const[A,Y]=E.dataset.akse.split(',').slice(-2).map(Number);gmsAkse={E,A,Y,y:p=>100-(p-A)/(Y-A)*100};
   for(const e of E.querySelectorAll('.hpk[data-p]')){const y=gmsAkse.y(+e.dataset.p);e.style.top=nf2(y)+'%';e.hidden=y<0||y>100}
-  if(bsV==='x'){const b=document.querySelector('.gmsh>.bsdd');if(b){const v=gmsEndring(gmsRekke(kurser(),aksje));const f=gmsNed(v)?'ned':'opp',s=b.firstElementChild,t=gmsPstT(v);if(s.textContent!==t)s.textContent=t;if(s.className!==f){s.className=f;b.className='bsdd '+f}}}
+  if(bsV==='x'){const b=document.querySelector('.gmsh>.bsdd');if(b){const v=gmsE(kurser(),aksje);const f=gmsNed(v)?'ned':'opp',s=b.firstElementChild,t=gmsPstT(v);if(s.textContent!==t)s.textContent=t;if(s.className!==f){s.className=f;b.className='bsdd '+f}}}
   if(!knBorte(kurser(),aksje))for(const[s,o]of[['k',kjopved()[aksje]],['s',selgved()[aksje]]]){
     let e=E.querySelector(`.gmsj[data-s="${s}"]`);if(!o||o.av||s==='s'&&!(eier(aksje)>0)){e?.remove();continue}
     if(!e){E.insertAdjacentHTML('beforeend',`<div class="gmsj ${s}" data-s="${s}"><span><b></b><button data-do="gmsbort" data-id="${s}" aria-label="Remove">${ic('x')}</button></span></div>`);e=E.lastElementChild}
@@ -149,10 +159,10 @@ document.addEventListener('input',e=>{const i=e.target;
   if(i.id==='gmsq'){gmsQ=i.value;$('gmsi').innerHTML=medBuf(()=>gmsListe(kurser()));settArtister();settAlbum();$('gmsi').scrollTop=0;const o=document.querySelector('.gmso2');if(o)o.hidden=!!gmsQ}
   if(i.id==='gmsm'){hnDelv=0;hnC=Math.min(1e12,+i.value.replace(/\D/g,'')||0);const t=hnC?nf(hnC):'';if(i.value!==t){const bak=i.value.length-i.selectionEnd;i.value=t;i.setSelectionRange(Math.max(0,t.length-bak),Math.max(0,t.length-bak))}for(const b of document.querySelectorAll('.gmsb [data-do=mdel]'))b.setAttribute('aria-pressed','false');$('gmsn').innerHTML=gmsKnapp(kurser(),hnG)}});
 addEventListener('hashchange',()=>{gmsMeny='';gmsDra=null});
-// Velges et spill mens fire grafer vises, tar det plassen til det som var valgt.
-function gmsValgt(g){if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(aksje);if(i>=0)gmsRute[i]=g}}
+// Velges et spill mens fire grafer vises, tar det plassen til det som var valgt. Fra kartet åpnes grafen til spillet.
+function gmsValgt(g){if(gmsKart){gmsKart=false;bsHusk('fire','0')}if(gmsFire&&!gmsRute.includes(g)){const i=gmsRute.indexOf(aksje);if(i>=0)gmsRute[i]=g}}
 const GMSDO={mxart:g=>mxArt(g),ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gmsMeny=gmsMeny===k?'':k;draw();if(gmsMeny&&gmsMeny!=='lom')document.querySelector('.gmsw .kal button')?.focus({preventScroll:true})},
-  gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=!!k;bsHusk('fire',k?'1':'0');draw()},gmsen:g=>{gmsFire=false;bsMed='';bsHusk('fire','0');MDO.maksje(g)},
+  gmsmed:g=>{bsMed=g;bsLik=true;gmsMeny='';if(g)gmsFire=false;draw()},gmsfire:k=>{gmsFire=k==='1';gmsKart=k==='k';bsHusk('fire',k||'0');draw()},gmsen:g=>{gmsFire=false;bsMed='';bsHusk('fire','0');MDO.maksje(g)},
   gmsny:()=>NTDO.ntapne(),
   gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
