@@ -50,6 +50,6 @@ function spillsideLag(){
 const paaKnapp=(s,e)=>[...s.querySelectorAll('button,a')].some(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
 document.addEventListener('click',e=>{const s=e.target.closest('.spk[data-spill],.pr[data-spill],.blr[data-spill]');if(!s||e.detail>1||e.target.closest('button,a')||paaKnapp(s,e)||getSelection()?.toString())return;const x=finnSpill(s.dataset.spill);if(x)location.hash=sideAdr(sideFor(x))});
 // Ruten med prisen åpner spillet på Game Market (gmsAapne i gmside.js). Den kjøper aldri noe, og er bare en ramme når spillet ikke er på børsen eller er skjult.
-const sgBors=n=>typeof gmsAapne==='function'&&kurser().has(n)&&!mkSkjult(n);
+const sgBors=n=>typeof gmsAapne==='function'&&(sgDato?!!sgtPris()(n):sgKursVent()?has(sistTa('sgpris')||{},n):sgKurser().has(n))&&!mkSkjult(n);
 // Steam spør om å installere når et spill som ikke ligger på PC-en, startes. Adressen steam://install slipper ikke gjennom core.js.
 const VDO={sgbors:()=>{const n=sgHvem();if(n&&sgBors(n))gmsAapne(n)},installer:id=>{const x=finnSpill(id),s=x&&steamId(x);if(!s)return;if(demo)return say('In the app on your PC, Steam would open now.');desk.childProcess.spawn('rundll32.exe',['url.dll,FileProtocolHandler','steam://rungameid/'+s]).on('error',f=>say('Couldn’t open Steam: '+grunn(f)))},tilkort:n=>{serie=aaretsKort(n)?.serie||'alle';valgt=n;location.hash='samlekort'}};

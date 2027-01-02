@@ -52,13 +52,13 @@ const bibRute=(L,o={})=>bform==='liste'?`<div class="bli">${bkHode()}${L.map(x=>
 const bibDel=(t,m='',i='')=>`<h3 class="bgr">${i&&ic(i)}${t}${m?`<span class="m">${m}</span>`:''}</h3>`;
 const skjulteSpill=()=>{const B=bibliotek(),S=new Map;for(const n of store.skjulte||[]){const x=medNavn(n,B);if(!S.has(x.id))S.set(x.id,{x,n})}return[...S.values()]};
 // Har du mange hundre spill, tegnes de første med en gang og resten når du ruller, så søket, filteret og panelet svarer like fort.
-const BIBMER=300;let bibAnt=BIBMER,bibRest=null,bibSe=null;
+const BIBMER=200;let bibAnt=BIBMER,bibRest=null,bibSe=null;
 function bibLegg(){
   const e=$('bibmere'),r=bibRest;if(!e||!r||page!=='spill'||sideNavn)return;const m=document.createElement('template'),N=r.L.slice(bibAnt,bibAnt+BIBMER);bibAnt+=BIBMER;
   m.innerHTML=medBuf(()=>(r.skj?medSkjulte:f=>f())(()=>bibRute(N,r.o)));const ny=[...m.content.firstElementChild.children];for(const t of m.content.querySelectorAll('[data-tip]')){t.dataset.tip=skjulTips(t.dataset.tip);if(t.dataset.eget===undefined)t.setAttribute('aria-label',t.dataset.tip)}
   e.previousElementSibling.append(...ny);if(bibAnt>=r.L.length)e.remove();else{bibSe?.unobserve(e);bibSe?.observe(e)}
 }
-function bibEtter(){bibSe?.disconnect();bibSe=null;const e=$('bibmere');if(!e)return;const r=faRuller();bibSe=new IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting))bibLegg()},{root:r===document.scrollingElement?null:r,rootMargin:'1400px 0px'});bibSe.observe(e)}
+function bibEtter(){bibSe?.disconnect();bibSe=null;const e=$('bibmere');if(!e)return;const r=faRuller();bibSe=new IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting))bibLegg()},{root:r===document.scrollingElement?null:r,rootMargin:'1000000px 0px 1400px'});bibSe.observe(e)}
 function bibside(){
   const A=synlige(),I=A.filter(x=>x.s==='ok'),IP=I.filter(x=>!x.k.length||x.k.some(e=>!e.u)),SK=skjulteSpill();if(bvalg!=='skjult'||!SK.length)bvalg='inst';bfRammer();osRammer();osLiFinn();prSum(A);if(bfV.type||bfV.utv)omAlle();hentEide();
   const skj=bvalg==='skjult',L=skj?SK.map(s=>s.x):A,q=likt(bsok),filt=!skj&&!!bfAntall(),nye=x=>bsort==='sist'&&erNy(x),forsl=!skj&&bfForslag(bsok).length,S=[...L].sort((a,b)=>nye(b)-nye(a)||BIBSORT[bsort](a,b)).filter(x=>(!q||navnene(x).some(n=>n.includes(q)))&&(!filt||bfTreff(x)));

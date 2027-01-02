@@ -46,7 +46,7 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
   const okt=page==='ai'&&aiHer()&&AINAA?.L.find(r=>r.id===aiHer()),topp=`<div><h1${okt?` class="lang"${aiTitHel(okt,34)}`:String(H).length>34?` class="lang" title="${esc(H)}"`:''}>${esc(H)}${lesInn()?aySpinn:''}</h1>${(u=>u||page==='spill'&&sideNavn&&!komHer()?`<p class="m">${u}</p>`:typeof s==='string'&&s?`<span class="skjul">${s}</span>`:'')(underTittel(page==='spill'&&sideNavn&&s&&!s.maa?maa(s):s,p))}</div><div class="ctl">${c}</div>`;
   const ekstra=tegnEkstra(),sist=tegnSist;
   // Kortet har samme id i teksten selv når tid eller bilde har gitt det et nytt lerret.
-  let nye=null;const lik=rolig&&sist&&sist.page===page&&sist.hash===location.hash&&sist.dag===roDag&&sist.store===store&&
+  let nye=null,sR=null;const lik=rolig&&sist&&sist.page===page&&sist.hash===location.hash&&sist.dag===roDag&&sist.store===store&&
     sist.topp===topp&&sist.ekstra===ekstra&&sist.ikon===ico.t&&sist.spill===playing()?.n&&
     sist.hode===$('head').firstChild&&sist.inn===$('view').firstChild&&
     (!h.includes('data-kort=')||[...$('view').querySelectorAll('[data-kort]')].every(e=>KORT.get(e.dataset.kort)?.e.parentElement===e))&&(sist.h===h||!!(nye=bareLengder(sist,h)));
@@ -55,7 +55,7 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
     tegnSist=null;
     // På siden for et spill leses alle målene før bildene settes inn, så nettleseren regner ut siden én gang og ikke tre.
     // Plassene leses før noe skrives, ellers må hele siden regnes ut én gang til.
-    const iR=document.querySelector('.idd')?.scrollTop,sR=sipRull(),gR=$('gmsi')?.scrollTop;krFor();$('head').innerHTML=topp;$('view').innerHTML=h;const el=LENGDESIDER.has(page)?[...$('view').querySelectorAll(':not(selectedcontent *)')]:null;sipRullTil(sR);if(gR&&$('gmsi'))$('gmsi').scrollTop=gR;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();const sgH=page==='spill'&&!!sideNavn;if(sgH){tvTegn();hodeNavn();sgMndSynlig()}settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();if(!sgH){tvTegn();hodeNavn()}menyPlass();
+    sR=sipRull();const iR=document.querySelector('.idd')?.scrollTop,gR=$('gmsi')?.scrollTop;krFor();$('head').innerHTML=topp;$('view').innerHTML=h;sipSett();const el=LENGDESIDER.has(page)?[...$('view').querySelectorAll(':not(selectedcontent *)')]:null;if(gR&&$('gmsi'))$('gmsi').scrollTop=gR;veEtter();sideHode();dklEtter();if(iR&&document.querySelector('.idd'))document.querySelector('.idd').scrollTop=iR;sgDatoHode();omEtter();hodeBilde();ppHode();const sgH=page==='spill'&&!!sideNavn;if(sgH){tvTegn();hodeNavn();sgMndSynlig()}settInn();ufRull();krigEtter();alsEtter();ylTegn();ayEtter();sangEtter();midtTom();if(!sgH){tvTegn();hodeNavn()}menyPlass();
     tegnSist={page,hash:location.hash,dag:roDag,store,topp,h,el,ekstra,ikon:ico.t,spill:playing()?.n,hode:$('head').firstChild,inn:$('view').firstChild};
   }else{
     if(nye){skrivLengder(nye);sist.h=h}
@@ -66,7 +66,7 @@ function tegnAlt(rolig=false){document.body.classList.toggle('lesinn',lesInn());
     settArtister();settAlbum();omEtter();
   }
   gmsLinjer();lvgTegn();tegnSti();tegnMeny();tegnFaner();tegnTilbake();tegnStatus();tegnBrikke();tegnRing();tegnTopptall();tegnVarsler();ksVakt();if(!lik)krEtter();
-  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;if(e.dataset.eget===undefined)e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;if(tvSent){tvSent=false;tvPlass()}hpEtter();if(f){const L=[...document.querySelectorAll('#main '+f)];(L[fNr]&&!L[fNr].closest('[inert]')?L[fNr]:L.find(e=>!e.closest('[inert]')))?.focus({preventScroll:true})}if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
+  document.querySelectorAll(lik?'[data-tip]:not(#view *,#head *)':'[data-tip]').forEach(e=>{const t=skjulTips(e.dataset.tip);if(t!==e.dataset.tip)e.dataset.tip=t;if(e.dataset.eget===undefined)e.setAttribute('aria-label',e.dataset.tip.replace(/\u0001|\u0002\w*\||\u0003[^|]*\|[^|]*\|/g,'').replace(/\t/g,' '))});if(lik)return;/* Alt som skrives, står før det første målet, så utseendet regnes ut én gang. */if(tvSent){tvSent=false;tvPlass()}sipRullTil(sR);hpEtter();if(f){const L=[...document.querySelectorAll('#main '+f)];(L[fNr]&&!L[fNr].closest('[inert]')?L[fNr]:L.find(e=>!e.closest('[inert]')))?.focus({preventScroll:true})}if(car)try{document.activeElement.setSelectionRange(...car)}catch{}document.documentElement.classList.toggle('gstor',grafStor&&!!document.querySelector('.gtop'));tegnMerke();plasserKal();if(page==='okter')tilbakeLinje();if(pcLesF>=0)pcLes(pcLesF);
 }
 // Tegner på nytt når nye tall kommer, men aldri mens du trykker, velger noe eller blar i grafen med tastaturet.
 // Det som går også når siden ikke tegnes: varslene, kursene og reglene i Game Market, og det som logges.
