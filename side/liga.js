@@ -1,6 +1,7 @@
 /* Challenges: League. Seks spill møter hverandre hver uke, mest tid vinner. Settes inn foran app.js av build.py. */
 // store.league={uke: mandagen som spilles nå, lag:[spill], ut:{spill: uka det sist var med}, hist:[{u: mandag, L:[spill i rekkefølge], m: mester eller ''}]}
-const LAG=6,UAVGJORT=10,mandag=t=>{const d=new Date(t);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7))},pluss=(k,n)=>{const d=from(k);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
+// Innenfor de første 28 dagene i en måned er det bare dagtallet som endres. Da trengs ingen kalender.
+const LAG=6,UAVGJORT=10,mandag=t=>{const d=new Date(t);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7))},pluss=(k,n)=>{if(/^[1-9]\d{3}-(0[1-9]|1[0-2])-\d\d$/.test(k)&&Number.isInteger(n)){const i=+k.slice(8)+n;if(i>0&&i<29)return k.slice(0,8)+String(i).padStart(2,'0')}const d=from(k);return key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
 const minutter=(g,fra,n)=>{let s=0;for(let i=0,k=fra,idag=key(Date.now());i<n&&k<=idag;i++,k=pluss(k,1)){const a=store.days[k]?.a;if(a&&has(a,g))s+=a[g]}return s};
 // Det som gir seier: [navnet, teksten, kolonnen, forskjellen som er uavgjort, slik vises det]. store.league.hva er valget, og en ferdig uke husker sitt.
 const LHVA={tid:['Time','Ten minutes more wins, closer is even.','Time',UAVGJORT,v=>v>=1?dur(v):'–'],dager:['Days','One day more wins.','Days',1,v=>v?fl(v,'day'):'–'],okt:['Longest session','The longest session wins, by ten minutes or more.','Longest session',UAVGJORT,v=>v>=1?dur(v):'–']};

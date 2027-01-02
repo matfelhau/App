@@ -38,3 +38,7 @@
 :is(.gqH,.gqh)[aria-pressed=false] i{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--mut) 70%,var(--card))}
 button.gqre{height:48px;margin-left:-8px;padding:0 8px;border-radius:var(--d-hjorne);text-align:left;justify-self:start;max-width:100%}button.gqre:hover{background:var(--d-peker)}
 
+/* Navnet på energien står helt ut og på én linje, og tre kort ved siden av hverandre er aldri smalere enn 300 px. */
+.gqe{padding-block:16px}@media(max-width:1480px){.gqe{gap:12px;padding-inline:14px}}
+@media(max-width:1390px){.gqk .gqr:not(.liten){width:68px;height:68px}.gq:has(.gqe .m+.m) .gqe{min-height:137px}}
+@media(max-width:1320px){.gq[style*="--k:3"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}

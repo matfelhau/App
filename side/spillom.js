@@ -17,7 +17,7 @@ async function omHent(id){
   try{const r=JSON.parse(await desk.fs.readFile('omspill:'+id,'utf8'));OMV.set(id,r&&typeof r==='object'?r:{tom:1})}catch(e){const spill=/NETT: spill/.test(e?.message);OMV.set(id,{feil:spill?'spill':'nett',t:Date.now()-(spill?OMIGJEN-6e4:0)})}if(omAapen())soft();
 }
 async function omHentLik(I){
-  const M=I.filter(i=>!OML.has(i));if(!own||demo||!M.length||Date.now()-omLikT<6e4)return;omLikT=Date.now();
+  const M=I.filter(i=>!OML.has(i));if(!own||demo||!M.length||alderNaa(omLikT)<6e4)return;omLikT=Date.now();
   try{const r=JSON.parse(await desk.fs.readFile('omlik:'+M.slice(0,1000).join(),'utf8'));let ny=0;for(const i of M)if(Array.isArray(r?.[i])&&Array.isArray(r[i][1])){OML.set(i,r[i]);ny++}if(ny&&(omAapen()||page==='spill'&&!sideNavn&&spillFane()==='bib')){soft();bfTegn()}}catch{omLikT=Date.now()+OMIGJEN}
 }
 /* ---------- De som ligner ---------- */

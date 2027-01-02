@@ -18,7 +18,7 @@ function passDetalj(p,t,paaKort=false){
 }
 // Pass i spill som ikke har et kort på Gacha, står som rader under kortene, det som går ut først øverst. Et trykk viser regnestykket under raden.
 function passDel1(paaKort=[]){
-  const K=new Set(paaKort.map(likt)),P=passer().filter(p=>!K.has(likt(p.n)));if(!P.length)return'';
+  const P=passer().filter(p=>!paaKort.some(n=>gsSamme(p.n,n)));if(!P.length)return'';
   const N=P.filter(p=>until(p.slutt)>=0).sort((a,b)=>a.slutt.localeCompare(b.slutt)),G=P.filter(p=>until(p.slutt)<0).sort((a,b)=>b.slutt.localeCompare(a.slutt));
   const rad=p=>{const t=passTall(p),u=until(p.slutt),aapen=pvalgt===p.id;return`<div class="psr" style="--f:${spillfarge(p.n)}"><button class="psk" data-do="pvis" data-id="${p.id}" aria-expanded="${aapen}">${ico(p.n)}<span class="psn"><b class="el">${esc(vis(p.n))}</b><span class="m el">${p.s?`${esc(p.s)}, ends`:'Ends'} ${pDato(p.slutt)}</span></span><span class="psb"><span><b>Level ${nf(t.naa)} of ${nf(p.max)}</b><span class="m">${u?`${fl(u,'day')} left`:'Ends today'}</span></span>${bar(t.naa/p.max*100)}</span><b class="pst ${t.klarer?'':'ned'}">${t.tekst}</b>${ic('chevron-down')}</button><button class="bt" data-do="pniva" data-id="${p.id}">Update level</button>${aapen?passDetalj(p,t):''}</div>`};
   const slutt=x=>`<div class="hl">${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">Ended ${pDato(x.slutt)} at level ${nf(passTall(x).naa)} of ${nf(x.max)}</span></div><button class="bt" data-do="pneste" data-id="${x.id}">Add the next one</button><button class="bt" data-do="pslett" data-id="${x.id}" aria-label="Remove ${esc(vis(x.n))}">Remove</button></div>`;

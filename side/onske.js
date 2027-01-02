@@ -28,7 +28,7 @@ function slFjern(w,behold){
 async function hentSteamliste(naa=false){
   // Slås begge bryterne på rett etter hverandre, venter den siste på tur og henter begge.
   const st=store;while(naa&&slGang)await new Promise(r=>setTimeout(r,200));
-  const S=store.steamliste;if(st!==store||!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||(store.onsker||!S.o)&&Date.now()-S.t<DOGN||Date.now()-slProvd<36e5))return;slGang=true;slProvd=Date.now();
+  const S=store.steamliste;if(st!==store||!S||!own||demo||!loaded||slGang||!naa&&(playing()||!sjekkNokkel()||(store.onsker||!S.o)&&alderNaa(S.t)<DOGN||alderNaa(slProvd)<36e5))return;slGang=true;slProvd=Date.now();
   // Vent med begge listene til den siste har svart. Slår innloggingen feil, går bryteren tilbake.
   try{const svar=[];for(const k of['o','f'])if(S[k]){const r=JSON.parse(await desk.fs.readFile(SLKALL[k]+S.k,'utf8'));if(st!==store||!loaded||store.steamliste!==S)return;if(Array.isArray(r.velg)){if(naa)slVelg(r.velg.map(String));return}svar.push([k,r])}
     for(const [k,r]of svar){slInn(k,r.liste,r.alle);if(k==='o')olnInn(r.liste,r.alle)}S.t=Date.now();save();soft();return true}
