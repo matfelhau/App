@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:12:34Z",
+ "updated": "2027-01-02T07:12:38Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "23 suggestions are being tested. Building the next 24 you said yes to",
-   "updated": "2027-01-02T05:56:05Z",
+   "doing": "24 small ideas are with Test. Building the next 24 now.",
+   "updated": "2027-01-02T07:12:37Z",
    "log": [
+    [
+     "working",
+     "23 suggestions are being tested. Building the next 24 you said yes to",
+     "2027-01-02T05:56:05Z"
+    ],
     [
      "working",
      "Testing six more suggestions together, with alerts, undo and a clearer error page",
@@ -112,11 +117,6 @@
      "working",
      "Merging updates to Events, Gacha and messages",
      "2027-01-01T22:52:28Z"
-    ],
-    [
-     "working",
-     "Building the chosen changes to Overview, Gacha, Time and stats and Sessions",
-     "2027-01-01T21:51:27Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
