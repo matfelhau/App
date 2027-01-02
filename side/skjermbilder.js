@@ -216,7 +216,7 @@ document.addEventListener('close',e=>{
   setTimeout(()=>{if(!d.open)s.replaceChildren()},300);
 },true);
 // Opptaket som gikk da bildet ble tatt, helst av det samme spillet. Hele økta går foran et klipp, for den har mer rundt. Et skjult spill gir ingenting.
-const sbOpptak=x=>{const S=oqSkjult(),L=(OQL||[]).filter(o=>S(o)&&o.l>0&&x.t>=o.s&&x.t<=o.s+o.l*1e3);const M=L.filter(o=>likt(navnEkte(o.n))===likt(navnEkte(x.n))),V=M.length?M:L;return V.find(o=>o.type==='okt')||V[0]};
+const sbOpptak=x=>{const S=oqSkjult(),L=(OQL||[]).filter(o=>S(o)&&o.l>0&&x.t>=o.s&&x.t<=o.s+oqHel(o)*1e3&&oqTil(o,(x.t-o.s)/1e3)!==null);const M=L.filter(o=>likt(navnEkte(o.n))===likt(navnEkte(x.n))),V=M.length?M:L;return V.find(o=>o.type==='okt')||V[0]};
 // Knappen vises bare når opptaket finnes. Den står først, så de andre knappene ligger der de lå når du blar. Er listen ikke lest ennå, leses den nå.
 function sbVideo(x,n=0){
   const k=$('sbvi');if(!k)return;const o=sbOpptak(x),f=document.activeElement===k;k.hidden=!o;if(f&&!o)$('dlg').querySelector('.bk')?.focus();if(OQL||n>5||!own)return;
@@ -291,7 +291,7 @@ async function sbAapne(id){
 // Et bilde på linjen for kvelden kan være utenfor søket. Da blar du i alle bildene.
 // Fra Starred blar du bare i bildene med stjerne. Uten det går pilene videre til bilder uten.
 let sbHel=null;const sbFraStjerne=()=>{const s=!!trykket?.closest?.('.sbfa');if(s){sbHel??=SBV;SBV=sbHel.filter(x=>x.f);SBB=sbBunker(SBV)}else if(sbHel&&!trykket?.closest?.('#dlg')){SBV=sbHel;SBB=sbBunker(SBV);sbHel=null}};
-const GDO={sbvideo:()=>{const x=SBV[sbApen],o=x&&sbOpptak(x);if(!o)return;kvFra=Math.max(0,(x.t-o.s)/1e3-5);$('dlg').close();oqVis(o.id)},sbapne:id=>{sbFraStjerne();if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
+const GDO={sbvideo:()=>{const x=SBV[sbApen],o=x&&sbOpptak(x);if(!o)return;kvFra=Math.max(0,oqTil(o,(x.t-o.s)/1e3)-5);$('dlg').close();oqVis(o.id)},sbapne:id=>{sbFraStjerne();if(!SBV.some(x=>x.id===id)){SBV=sbListe().L;SBB=sbBunker(SBV)}sbVis(SBV.findIndex(x=>x.id===id))},sbneste:()=>sbVis(sbApen+1),sbforrige:()=>sbVis(sbApen-1),sbkveld:id=>{const b=SBB.find(b=>b.id===id);if(b)sbVis(SBV.indexOf(b.L[0]))},sbdet:()=>{sbDet=!sbDet;const x=SBV[sbApen];if(x)sbOm(x,SBB.find(b=>b.L.includes(x)))},
   sbhopp:id=>{sbTittVekk();$('sb-'+id)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},sbspill:n=>{sbSpill=oqSpill=n;sbBunke='';sbAlle.clear();draw()},
   sbflere:()=>{const T=new Map;for(const x of sbListe()[sbBare==='skjult'?'H':'L'])T.set(x.n,(T.get(x.n)||0)+1);const synes=new Set([...document.querySelectorAll('[data-do=sbspill]')].map(b=>b.dataset.id)),r=document.querySelector('[data-do=sbflere]').getBoundingClientRect();meny([...T].filter(([n])=>!synes.has(n)).sort((a,b)=>b[1]-a[1]).map(([n,a])=>[spillIko(medNavn(n)),n,()=>GDO.sbspill(n),{h:nf(a)}]),r.left,r.bottom+4)},
   sbbred:id=>{sbBunke=sbBunke===id?'':id;sbGli(draw)},sballe:id=>{sbAlle.add(id);draw()},sbfav:()=>{sbBare=sbBare==='fav'?'':'fav';draw()},sbtilbake:()=>{sbBare='';sbValgt.clear();draw()},

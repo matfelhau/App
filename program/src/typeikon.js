@@ -17,6 +17,8 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     'sr|egenskap':n=>srIkon('properties',n,i=>eller(()=>png(SR+i))),
     // Light cones og relics finnes på navnet, der bare bokstavene teller, for tegnene leses av og til feil i opptakene.
     'sr|lys':n=>srIkon('light_cones',n,i=>eller(()=>png(SR+i)),bokst),
+    // Selve bildet på et Light Cone, stort. Siden krymper det før det lagres.
+    'sr|kort':async n=>{const x=n&&Object.values(await indeks('light_cones')).find(x=>x?.name&&bokst(x.name)===n);return x&&/^\d{5}$/.test(x.id)?eller(()=>png(`${SR}image/light_cone_portrait/${x.id}.png`)):''},
     'sr|relikk':n=>srIkon('relics',n,i=>eller(()=>png(SR+i)),bokst),
     'sr|sett':n=>srIkon('relic_sets',n,i=>eller(()=>png(SR+i)),bokst),
     // Det kodene gir. Navnene kommer uten store bokstaver, tegn og s til slutt.
@@ -28,6 +30,7 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     // Våpenet selv og blomsten i settet finnes på navnet, slik som i Star Rail. Skill og Burst finnes på mappen til karakteren.
     'gi|vaapenet':async n=>giIkon('weapons',await giNavn('weapon',n),['awakenIcon','icon']),
     'gi|sett':async n=>giIkon('artifacts',await giNavn('artifact',n),['flower','circlet']),
+    'gi|artifakt':async n=>{const m=/^([a-z]+) (flower|plume|sands|goblet|circlet)$/.exec(n);return m?giIkon('artifacts',await giNavn('artifact',m[1]),[m[2]]):''},
     'gi|trekk':n=>{const m=/^([A-Za-z]{2,38}) (skill|burst)$/.exec(n);return m?giIkon('chars',m[1],[m[2]]):''},
     // Tegningen ligger som kode. Bare selve strekene brukes.
     'gi|element':async n=>{if(!Object.hasOwn(GIEL,n))return'';const t=(await bufr(`${GI}svgicons/src/icons/Element/${n}Icon.tsx`)).toString('utf8'),D=[...t.matchAll(/\sd="([MmLlHhVvCcSsQqTtAaZz0-9\s.,+-]{20,60000})"/g)].map(m=>m[1]);return D.length?`data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${GIEL[n]}">${D.map(d=>`<path d="${d.replace(/\s+/g,' ')}"/>`).join('')}</g></svg>`).toString('base64')}`:''}};
@@ -70,5 +73,31 @@ module.exports=({fs,DIR,path,nett,hentJs})=>{
     const N=bdRens(Object.fromEntries([...M].sort((a,b)=>a[0]<b[0]?-1:1).map(([n,L])=>[n,L.sort((a,b)=>a[1]<b[1]?-1:1)])));if(!Object.keys(N).length)throw Error('NETT: svar');
     const ny=JSON.stringify(N)!==JSON.stringify(bdRens(g.N));fs.writeFileSync(BDFIL+'.ny',JSON.stringify({t:Date.now(),N}));fs.renameSync(BDFIL+'.ny',BDFIL);return ny?'1':'0'};
   const bdbilde=async id=>{if(!/^\d{6}$/.test(id))throw Error('EINVAL: costume');const b=await eller(()=>bufr(`${BD}public/characters/standing/${id}.webp`));return b.length<30||b.length>5e6||b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,12)!=='WEBP'?'':`data:image/webp;base64,${b.toString('base64')}`};
-  return{srnavn,LES:{'typeikon:':typeikon,'srnye:':srnye,'bdnavn:':()=>JSON.stringify(bdRens(bdLest().N)),'bdnye:':bdnye,'bdbilde:':bdbilde}};
+  // Hva et våpen, en Light Cone eller et sett gjør, med spillets egne ord: {t: teksten for hvert nivå av Superimposition eller Refinement, eller for 2 og 4 deler, stj}. Tallene som endres, står i krøllparentes. Lagres på PC-en og hentes på nytt etter en måned.
+  const BTFIL=path.join(DIR,'byggtekst.json'),tall=(v,f)=>{const n=f==='i'?Math.round(v):+Number(v).toFixed(+f.slice(1)||1);return String(n)},ren=t=>String(t).replace(/<([a-z]+)>([^<]*\d[^<]*)<\/\1>/g,'{$2}').replace(/<[^>]*>/g,'').replace(/\s*\n\s*/g,' ').trim();let btLager;
+  const fet=t=>/\{/.test(t)?t:t.replace(/\b(by|ignores|equal to|an additional) (\d+(?:\.\d+)?%)/g,'$1 {$2}'),btOk=x=>erO(x)&&Array.isArray(x.t)&&x.t.length<6&&x.t.every(t=>typeof t==='string'&&t.length<4000);
+  const srFinn=async(f,n)=>Object.values(await indeks(f)).find(x=>n&&x?.name&&bokst(x.name)===n),giTekst=async(f,n)=>{const k=await giNavn(f,n);return/^[A-Za-z0-9]{2,60}$/.test(k)?JSON.parse((await bufr(`${GI}dm-localization/assets/locales/en/${f}_${k}_gen.json`)).toString('utf8')):null};
+  const BT={
+    'sr|lys':async n=>{const x=await srFinn('light_cones',n),r=x&&(await indeks('light_cone_ranks'))[x.id];if(!r||!Array.isArray(r.params))return null;return{stj:x.rarity,t:r.params.slice(0,5).map(P=>ren(String(r.desc).replace(/#(\d+)\[(i|f\d)\](%?)/g,(_,i,f,p)=>{const v=P[i-1];return Number.isFinite(v)?p?`{${tall(v*100,f)}%}`:tall(v,f):''})))}},
+    'sr|sett':async n=>{const x=await srFinn('relic_sets',n);return x&&{t:[x.desc].flat().slice(0,2).map(t=>fet(ren(t)))}},
+    'gi|vaapenet':async n=>{const o=await giTekst('weapon',n),p=o?.passiveDescription;return p&&{t:Object.keys(p).sort().slice(0,5).map(k=>ren(Object.values(typeof p[k]==='object'&&p[k]?p[k]:[p[k]]).join(' ')))}},
+    'gi|sett':async n=>{const o=await giTekst('artifact',n),s=o?.setEffects;return s&&{t:['2','4'].map(k=>s[k]?fet(ren(s[k])):'')}}};
+  const byggtekst=async k=>{const m=/^([a-z]+\|[a-z]+)\|([a-z]{2,80})$/.exec(k);if(!m||!Object.hasOwn(BT,m[1]))throw Error('EINVAL: text');
+    if(!btLager){btLager={};try{const o=JSON.parse(fs.readFileSync(BTFIL,'utf8'));if(erO(o))btLager=o}catch{}}const g=Object.hasOwn(btLager,k)?btLager[k]:null;if(g&&btOk(g.x)&&Math.abs(Date.now()-g.kl)<30*864e5)return JSON.stringify(g.x);
+    let x;try{x=await BT[m[1]](m[2])}catch(e){if(g&&btOk(g.x))return JSON.stringify(g.x);if(!/\b404\b/.test(String(e?.message)))throw e}if(!btOk(x)||!x.t.some(Boolean))return'';
+    btLager[k]={kl:Date.now(),x};try{fs.writeFileSync(BTFIL+'.ny',JSON.stringify(btLager));fs.renameSync(BTFIL+'.ny',BTFIL)}catch{}return JSON.stringify(x)};
+  // Hvilke substats som er gode for hver karakter (st-godesub og st-godegen, 2.1.2027): halvparten av full vekt eller mer. Filene hentes til PC-en én gang i uka og ligger aldri i MAYA.
+  // Star Rail: {id: [egenskaper]}, fra StarRailScore. Genshin: {navn: [egenskaper]}, fra miao-plugin (MIT, Copyright (c) 2023 Yoimiya). Den er kode, så tallene leses med et mønster, og den kjøres aldri. De kinesiske navnene kobles til de engelske med genshin-db.
+  const GODSR=Object.entries({BreakDamageAddedRatioBase:'Break Effect',SpeedDelta:'SPD',AttackAddedRatio:'ATK',CriticalChanceBase:'CRIT Rate',CriticalDamageBase:'CRIT DMG',HPAddedRatio:'HP',DefenceAddedRatio:'DEF',StatusProbabilityBase:'Effect Hit Rate',StatusResistanceBase:'Effect RES'}),GODGI=Object.entries({hp:'HP',cpct:'CRIT Rate',cdmg:'CRIT DMG',recharge:'Energy Recharge',atk:'ATK',def:'DEF',mastery:'Elemental Mastery'});
+  const godOk=o=>erO(o)&&Object.keys(o).length>40&&Object.values(o).every(L=>Array.isArray(L)&&L.every(x=>typeof x==='string')),gjson=async p=>JSON.parse((await bufr(p)).toString('utf8'));
+  const GODE={
+    sr:async()=>{const S=await gjson('/Mar-7th/StarRailScore/master/score.json');if(!erO(S))throw Error('NETT: svar');return Object.fromEntries(Object.entries(S).filter(([id,x])=>/^\d{4}$/.test(id)&&erO(x?.weight)).map(([id,x])=>[id,GODSR.filter(([k])=>x.weight[k]>=.5).map(k=>k[1])]))},
+    gi:async()=>{const DB='/theBowja/genshin-db/main/src/data/index/',[t,C,E]=await Promise.all([bufr('/yoimiya-kokomi/miao-plugin/master/resources/meta-gs/artifact/artis-mark.js').then(b=>b.toString('utf8')),gjson(DB+'ChineseSimplified/characters.json'),gjson(DB+'English/characters.json')]),navn=new Map(Object.entries(E?.names||{}).map(([n,f])=>[f,n])),ut={};
+      for(const m of t.matchAll(/^\s*['"]?([\u4e00-\u9fff·]{1,12})['"]?\s*:\s*\{([^{}]{20,300})\}/gm)){const n=m[1]==='旅行者'?'Traveler':navn.get(C?.names?.[m[1]]);if(!n)continue;const v=Object.fromEntries([...m[2].matchAll(/([a-z]+)\s*:\s*(\d{1,3})/g)].map(x=>[x[1],+x[2]]));ut[n]=GODGI.filter(([k])=>v[k]>=50).map(k=>k[1])}return ut}};
+  const godestats=async s=>{if(!Object.hasOwn(GODE,s))throw Error('EINVAL: game');const F=path.join(DIR,`godestats-${s}.json`);let g={};try{const o=JSON.parse(fs.readFileSync(F,'utf8'));if(erO(o)&&godOk(o.G))g=o}catch{}
+    if(g.G&&Math.abs(Date.now()-g.t)<6048e5)return JSON.stringify(g.G);let G;try{G=await GODE[s]();if(!godOk(G))throw Error('NETT: svar');
+      // Har den nye færre karakterer, er noe galt med den, og den gamle blir stående.
+      if(g.G&&Object.keys(G).length<Object.keys(g.G).length)G=g.G}catch(e){if(g.G)return JSON.stringify(g.G);throw e}
+    fs.writeFileSync(F+'.ny',JSON.stringify({t:Date.now(),G}));fs.renameSync(F+'.ny',F);return JSON.stringify(G)};
+  return{srnavn,LES:{'godestats:':godestats,'byggtekst:':byggtekst,'typeikon:':typeikon,'srnye:':srnye,'bdnavn:':()=>JSON.stringify(bdRens(bdLest().N)),'bdnye:':bdnye,'bdbilde:':bdbilde}};
 };
