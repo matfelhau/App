@@ -18,3 +18,8 @@
 :is(.ldr2,.ldrn2) .hl b.el{white-space:normal;overflow-wrap:anywhere}
 /* Nivået og «You» skal kunne leses på den svake fargen bak. */
 .cnm.cnm,.ldri.ldri:not(.ldrp){color:color-mix(in srgb,var(--nf,var(--f)) 62%,var(--ink))}
+/* Søylene for dagene i Pay og ukene i Company. */
+.gsoy{position:relative;display:flex;align-items:flex-end;gap:min(14px,1.8%);height:170px;margin:12px 0 42px;border-bottom:1px solid var(--line)}.gsoy.gsoa{gap:min(16px,1.8%);margin:22px 0 36px 40px;border:0}.gsoy .gl{left:0;right:0}.gsoy .gl em{left:auto;right:calc(100% + 10px)}
+.gsok{position:relative;flex:1;min-width:0;max-width:130px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border-radius:3px}.gsok>i{display:block;flex:none;border-radius:3px}.gsok>b{align-self:center;padding:0 5px;margin-bottom:3px;background:var(--card);font-size:13px;line-height:18px;font-weight:600;font-variant-numeric:tabular-nums}.gsok>s{position:absolute;top:calc(100% + 9px);left:50%;translate:-50% 0;font-size:12.5px;line-height:18px;color:var(--mut);text-decoration:none;white-space:nowrap}.gsok[data-tip]:hover>i{filter:brightness(1.08)}
+.gsol{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 20px;min-width:0;font-size:13.5px}.gsol span{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.gsol i{flex:none;width:10px;height:10px;border-radius:50%}
+.gsoy.gsot{gap:.6%}.gsot>.gsok:last-child>s{left:auto;right:0;translate:none}.fzuk h2{white-space:nowrap}
