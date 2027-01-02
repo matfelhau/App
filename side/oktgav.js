@@ -27,8 +27,8 @@ function ogvLiga(x){
   return[`${plass(p)} place`,lHva(l)!=='tid'||foer===p?`of ${T.length}`:`Up from ${plass(foer)}`];
 }
 function ogvKort(x){const k=jHvor(x.n);return[dur(x.m),k?over(k.m)?`${kvIgjen(k)} to ${over(k.m)[0]}`:'Every frame':'On the card']}
-const OGV=[['boss','swords','Boss',ogvBoss],['norge','map-pin','World',ogvVerden],['krig','flag','War',ogvKrig],['market','trending-up','Game Market',ogvMynt],['league','trophy','League',ogvLiga],['kort','layers','Cards',ogvKort]];
+const OKGV=[['boss','swords','Boss',ogvBoss],['norge','map-pin','World',ogvVerden],['krig','flag','War',ogvKrig],['market','trending-up','Game Market',ogvMynt],['league','trophy','League',ogvLiga],['kort','layers','Cards',ogvKort]];
 function ogvDel(){
   const x=ogvSist();if(!x)return'';const g=medNavn(x.n),av=utfOppsett().av,i=-until(key(x.s));VIST.set(g.id,g);
-  return`<section class="ogv"><button class="ogvb" data-do="eogaa" data-id="${mid(x)}">${spillPynt(g)}<span><small>Your last session, ${i?lav(near(i))+', ':''}${eoKl(x)}</small><b class="el">${esc(vis(x.n))}</b></span></button><div class="ogvr">${OGV.filter(o=>!av.includes(o[0])).map(([k,i,n,f])=>{const[v,u]=f(x);return`<button data-do="${k==='kort'?'tilkort':'fane'}" data-id="${esc(k==='kort'?x.n:k)}"${v==='–'?' class="ogvn"':''}><span>${ic(i)}${n}</span><b>${v}</b><small title="${u}">${u}</small></button>`}).join('')}</div></section>`;
+  return`<section class="ogv"><button class="ogvb" data-do="eogaa" data-id="${mid(x)}">${spillPynt(g)}<span><small>Your last session, ${i?lav(near(i))+', ':''}${eoKl(x)}</small><b class="el">${esc(vis(x.n))}</b></span></button><div class="ogvr">${OKGV.filter(o=>!av.includes(o[0])).map(([k,i,n,f])=>{const[v,u]=f(x);return`<button data-do="${k==='kort'?'tilkort':'fane'}" data-id="${esc(k==='kort'?x.n:k)}"${v==='–'?' class="ogvn"':''}><span>${ic(i)}${n}</span><b>${v}</b><small title="${u}">${u}</small></button>`}).join('')}</div></section>`;
 }

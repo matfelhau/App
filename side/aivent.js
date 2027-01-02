@@ -3,7 +3,7 @@
 // AVT er listen fra programmet: {nr, h: 'ny'|'send', k: 'c'|'x', id, w, tekst, e: chatten den venter på, kl: når, st, f, i: på vei ut, g: når kvoten prøves igjen}
 let AVT=[],avtOpptatt=false;
 const avtId=/^[cx][0-9a-f]{12}$/;
-function avtTa(o){AVT=(Array.isArray(o.V)?o.V:[]).filter(v=>v&&Number.isSafeInteger(v.nr)&&(v.k==='c'||v.k==='x')&&typeof v.tekst==='string'&&(avtId.test(v.e)||agTid(v.kl))&&(v.h==='ny'||v.h==='send'&&avtId.test(v.id))).slice(0,10)}
+function avtTa(o){AVT=(Array.isArray(o.V)?o.V:[]).filter(v=>v&&Number.isSafeInteger(v.nr)&&(v.k==='c'||v.k==='x')&&typeof v.tekst==='string'&&(avtId.test(v.e)||agTid(v.kl))&&(v.h==='ny'||v.h==='send'&&avtId.test(v.id))).slice(0,10);skfFraVent(o.V)}
 const avtGjor=async o=>{try{return await desk.fs.writeFile('aivent:',JSON.stringify(o))}catch{return'feil'}},avtHent=()=>{acSporK=++acKall;acHenter=false;return acHent()};
 const avtRad=id=>AINAA?.L.find(r=>r.id===id),avtTit=id=>{const r=avtRad(id);return r?`“${aiTit(r)}”`:'another chat'},avtStor=t=>t[0].toUpperCase()+t.slice(1);
 // «21:30» i dag, ellers med dagen foran.
@@ -47,7 +47,7 @@ const avtKnapp=()=>!NY||NY.k==='b'||!NY.naar?null:NY.naar==='etter'?{t:'Start af
 // Et forslag til tid: når kvoten er tilbake hvis den er brukt opp, ellers neste hele time.
 const avtForslag=k=>{const t=avtTomTil(k),d=new Date(t?Math.ceil((t+6e4)/6e4)*6e4:Date.now()+36e5);if(!t)d.setMinutes(0);return klok(+d)};
 async function avtSend(N,t,b=[]){
-  const kl=N.naar==='kl'?avtTid(N.tid):0,A=flrAlle(N);let s='ok',n=0;for(const x of A){s=await avtGjor({gjor:'ny',k:N.k,fra:x.fra,w:x.w,tekst:t,...(b.length?{b}:{}),...(kl?{kl}:{e:N.etter})});if(s!=='ok')break;n++}N.sender=false;const de=A.length>1?'They start':'It starts';
+  const kl=N.naar==='kl'?avtTid(N.tid):0,A=flrAlle(N);let s='ok',n=0;const sk=N.sak&&!N.sakmed?A.find(x=>x.w===N.sak.w)||A[0]:null;for(const x of A){s=await avtGjor({gjor:'ny',k:N.k,fra:x.fra,w:x.w,tekst:t,...(b.length?{b}:{}),...(x===sk?{sak:skfK(N.sak.r,N.sak.nr)}:{}),...(kl?{kl}:{e:N.etter})});if(s!=='ok')break;n++;if(x===sk)N.sakmed=true}N.sender=false;const de=A.length>1?'They start':'It starts';
   if(s==='ok'){CBL.delete('ny');if(NY===N){nyLevert(N);nyTegn()}say(kl?`${de} ${avtVed(kl)}.`:`${de} when the other chat is done.`);avtHent();return}
   if(n){const R=A.slice(n);N.fra=R[0].fra;N.w=R[0].w;N.fler=R.slice(1);avtHent()}N.feil=s==='full'?'Ten chats are waiting already. Remove one first.':s==='flyttet'||s==='uten'?nyFeil(s,N.k):'MAYA couldn’t save it. Try again.';if(NY===N)nyTegn();
 }

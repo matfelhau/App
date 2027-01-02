@@ -62,7 +62,7 @@ module.exports=d=>{
       for(const p of L.filter(p=>!p.e)){if(d.spiller()){feil='spill';break}const r=await A.start(p.k,x.m,melding(x.hel,p,uten(p)),b).catch(()=>({st:'feil'}));if(r.st!=='sender'||!r.id){feil=r.st==='sender'?'feil':r.st;break}x.S.push({id:r.id,p});nye.push({id:r.id,k:p.k,t:p.t})}
       // Startet ikke alle, står resten der med en grunn. Den som venter, legges ikke i listen før de den venter på, er i gang.
       if(feil)return JSON.stringify({st:feil,N:nye,L:L.filter(p=>!x.S.some(s=>s.p===p))});
-      const E=x.S.map(s=>s.id);for(const p of sist){const v=await vent.legg({k:p.k,m:x.m,w:x.w,tekst:melding(x.hel,p,uten(p)),E:[...E],b});if(!Number.isSafeInteger(v))return JSON.stringify({st:v,N:nye,L:L.filter(q=>q.e&&!x.S.some(s=>s.p===q))});x.S.push({id:'v'+v,p});E.push('v'+v)}
+      const E=x.S.map(s=>s.id);for(const p of sist){const v=await vent.legg({k:p.k,m:x.m,w:x.w,tekst:melding(x.hel,p,uten(p)),E:[...E],b,sak:o.sak});if(!Number.isSafeInteger(v))return JSON.stringify({st:v,N:nye,L:L.filter(q=>q.e&&!x.S.some(s=>s.p===q))});x.S.push({id:'v'+v,p});E.push('v'+v)}
       D=null;return JSON.stringify({st:'sender',N:nye,v:sist.length})}finally{starter=false}
   }
   async function gjor(t){

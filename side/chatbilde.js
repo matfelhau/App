@@ -39,7 +39,9 @@ function flrVelg(id){
 }
 // Den samme meldingen til hvert prosjekt, én etter én. De som ikke kom i gang, står igjen i feltet med grunnen.
 async function flrSend(N,t,b){
-  const A=flrAlle(N),klar=[];let feil=null;for(const x of A){if(playing())feil={x,st:'spill'};else{const r=await nyStart(N.k,x.fra,t,x.w,b);if(r.st==='sender'){klar.push(x);cblHusk(cblL('ny'),r.id,t);continue}feil={x,st:r.st}}break}N.sender=false;
+  const A=flrAlle(N),klar=[];let feil=null;for(const x of A){if(playing())feil={x,st:'spill'};else{const r=await nyStart(N.k,x.fra,t,x.w,b);if(r.st==='sender'){klar.push({...x,id:r.id});cblHusk(cblL('ny'),r.id,t);continue}feil={x,st:r.st}}break}N.sender=false;
+  // Saken hører til prosjektet sitt. Er det ikke med, hører den til den første.
+  if(N.sak&&klar.length){const s=klar.find(x=>x.w===N.sak.w)||(skfAv(N.sak.r,N.sak.nr)?null:klar[0]);if(s){skfKnytt(N.sak,[s.id]);const f=nyFra.get(s.id);if(f)f.sak=N.sak}}
   if(klar.length){localStorage.setItem('maya-acsendt',1);avtHent()}if(!feil){CBL.delete('ny');if(NY===N){nyLevert(N);nyTegn()}say(`Started in ${fl(klar.length,'project')}.`);return}
   const R=A.slice(klar.length);N.fra=R[0].fra;N.w=R[0].w;N.fler=R.slice(1);cblIgjen('ny');N.feil=`${klar.length?`Started in ${klar.map(x=>aprNavn(x.w)).join(' and ')}. `:''}${aprNavn(feil.x.w)}: ${nyFeil(feil.st,N.k)}`;if(NY===N)nyTegn();
 }
