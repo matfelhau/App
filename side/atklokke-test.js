@@ -1,7 +1,7 @@
 // #314. Teamstatus og planlagte oppgaver med kunstig klokke og svar i minnet.
 const a=require('node:assert/strict'),kode=require('node:fs').readFileSync(__dirname+'/aiteam.js','utf8');
 const lag=new Function('Date','desk',`
-  const own=true,demo=false,store={skyteam:true},page='ai',aiFane='ainaa',playing=()=>false,
+  const own=true,demo=false,store={skyteam:true},page='ai',aiFane='ainaa',playing=()=>false,roNaar=()=>{},roBorte=()=>false,
     document={addEventListener(){}},has=Object.hasOwn,soft=()=>{},sistGjem=()=>{},setTimeout=()=>{},hdr=(t,s)=>s,
     ayLogo=String,esc=String,ic=String,aySpinn='',key=String,dag2=String,klok=String,aySiden=String;
   ${kode}

@@ -3,8 +3,6 @@
 const S=require('fs').readFileSync(__dirname+'/skysjef-test.js','utf8').replace(/\r\n/g,'\n'),kutt=(a,b)=>{const i=S.indexOf(a),j=S.indexOf(b,i);if(i<0||j<0)throw Error('skysjef-test.js er endret: '+a);return S.slice(i,j)},bytt=(s,a,b)=>{if(!s.includes(a))throw Error('skysjef-test.js er endret: '+a);return s.replace(a,()=>b)};
 let K=kutt("const fs=require('fs')",'const mens=');K=bytt(K,'spiller:()=>st.spill,','spiller:()=>st.spill||!!o.dod?.(),');
 K=bytt(K,"const kjor=(id,m)=>{","const kjor=(id,m)=>o.kjor?o.kjor(A,id,m,L.at(-1)[2]):(()=>{")+'';K=bytt(K,"A.krok.ferdig(id,'ferdig',false)},30)};","A.krok.ferdig(id,'ferdig',false)},30)})();");
-// MAYA og skyen skriver i den samme listen. Kom MAYA først, henter skyen og prøver igjen.
-K=bytt(K,"g(S,'commit','-qm','o');g(S,'push','-q','origin','main')","g(S,'commit','-qm','o');for(let n=0;;n++)try{g(S,'push','-q','origin','main');break}catch(e){if(n>8)throw e;g(S,'pull','-q','--no-rebase','origin','main')}");
 // En MAYA som er lukket, gjør ingenting mer: filene og programmene svarer den aldri igjen.
 K=bytt(K,'felles={fs,path,crypto,spawn,','felles={fs:o.dod?frys(o.dod):fs,path,crypto,spawn:(...a)=>{if(o.dod?.())throw Error("lukket");return spawn(...a)},');
 K="const aldri=()=>new Promise(()=>{}),frys=dod=>new Proxy(require('fs'),{get:(f,k)=>k==='promises'?new Proxy(f.promises,{get:(P,n)=>typeof P[n]!=='function'?P[n]:async(...a)=>{if(dod())return aldri();let r,e;try{r=await P[n](...a)}catch(x){e=x}if(dod())return aldri();if(e)throw e;return r}}):typeof f[k]==='function'&&/Sync$/.test(k)?(...a)=>{if(dod())throw Error('lukket');return f[k](...a)}:f[k]});\n"+K;
