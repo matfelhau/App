@@ -26,7 +26,8 @@ module.exports=({fs,path,ROT,opptak,KM,SR,klar,kjor,les,skriv,iro,slettet,dekket
   // Laget fra siden før kampen må stemme med angrepene i den. Angrep noen som ikke er med der, ble laget byttet etterpå, og da vises det ikke.
   const lagAv=(k,x)=>{const L=(k.lag||[]).map(n=>({n,id:NV?.karakter(n)||null}));return k.side&&L.every(l=>l.id)&&x.angrep.some(a=>a.hvem&&!L.some(l=>l.id===a.hvem))?[]:L};
   const kamper=()=>KM.uten([...alle()].flatMap(([id,o])=>o.k.flatMap(k=>KM.kamper(KM.utvid(k),NV?.angrep).map(x=>rettet(o,x)).map(({t,til,...x},i,A)=>({id,n:o.n,s:Math.round(o.s+t*1e3),e:Math.round(o.s+til*1e3),t,lag:lagAv(k,x),...(k.sted||{}),res:(k.res||[]).filter(r=>r.t>=t&&r.t<(A[i+1]?.t??1/0)).map(r=>rettPoeng(o,r)).at(-1)||null,...x})))));
-  return{jobb,VERSJON,kamper,rett,har:id=>alle().get(id)?.v>0,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
+  const kopi=(id,felt,t)=>{const o=alle().get(id);if(!o)return null;const s=JSON.stringify((o.rett||[]).filter(r=>r.felt===felt&&Math.abs(r.t-t)<.05));return()=>{const o=alle().get(id);if(!o)throw Error('ENOENT: no such reading');o.rett=[...(o.rett||[]).filter(r=>!(r.felt===felt&&Math.abs(r.t-t)<.05)),...JSON.parse(s)];skriv(fil(id),o)}};
+  return{jobb,VERSJON,kamper,rett,kopi,har:id=>alle().get(id)?.v>0,ferdig:x=>!SPILL.test(x.n)||(alle().get(x.id)?.v||0)>=VERSJON,ugjort:id=>ugjort().some(x=>x.id===id),
     alt:()=>Object.fromEntries(alle()),
     glem:id=>fs.rmSync(fil(id,1),{force:true}),
     // Når tallene til spillet slettes, går kampene også.

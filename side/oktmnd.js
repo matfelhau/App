@@ -1,18 +1,19 @@
 /* Sessions: kurven med månedene, visningen Month, og de lengste øktene i hvert spill. Settes inn foran start.js av build.py. */
-// mndSort er '' (måned for måned) eller 'timer' (mest først), og langN hvor mange spill Longest viser.
-let mndSort='',langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
+// langN er hvor mange spill Longest viser.
+let langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
 // Visningene ligger i sidehodet. Tiden på døgnet ligger i menyen med spillene. Linjen under har bare valgene som gjelder visningen du er i, og vises ikke uten.
 const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,UNDER.okter.L());
 const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
 const verktoy=()=>{const v=oktV==='aar'?oaVisVelger():oktV==='lengst'?langVelger():oktV==='alle'?oaVelger():'';return v&&`<section class="okv2">${v}</section>`};
 // Timene i hver måned, for linjen som viser måneden du ser på når du har rullet ned.
-const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=mkey(x.s);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
+const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=tidDato(x.s).slice(0,7);MSUM.set(k,(MSUM.get(k)||0)+delMin(x))}};
 // En økt over et månedsskifte blir ett stykke i hver måned, så timene havner i måneden de ble spilt. x.hele er hele økta.
-const mndDelt=L=>L.flatMap(x=>{
-  const g=mkey(x.s);if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
-  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:(e-s)/(x.e-x.s)*x.m,hele:x};if(delMin(b)>=.5)B.unshift(b)}
+const mndDelt=L=>{let a=1,b=0;return L.flatMap(x=>{
+  // De fleste øktene ligger i samme måned som den før. Da holder det å se på grensene.
+  if(x.s>=a&&x.e<=b)return[x];const g=tidDato(x.s).slice(0,7);a=+from(g+'-01');b=+from(mndFlytt(g,1)+'-01');if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
+  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:delAv(x,s,e),hele:x};if(delMin(b)>=.5)B.unshift(b)}
   return B.length?B:[x];
-});
+})};
 const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
 // Den lengste blant dem som vises. En økt teller hel der den begynte, og bare resten i måneden etter.
 const lengstI=V=>{const m=x=>erRest(x)?x.m:heleOkt(x).m,l=V.reduce((a,x)=>!a||m(x)>m(a)?x:a,null);return l&&{...l,m:m(l),hele:heleOkt(l)}};
@@ -27,26 +28,39 @@ function maneder(S,L){
   return topp+opnMed(oktV==='mnd'?mndSide(S,M):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='vaner'?vaneSide(S,L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${opnSynes()?'':mndKant(S,M)}</div></div>`,L);
 }
 const mndForst=S=>mkey(S[0].s);
-// Veien til neste runde tall for all spillingen. Samme sum som kortene under All time.
-function rundtTall(){
-  const t=add(samling().map(x=>x.m))/60;if(t<1)return'';const n=rundeTimer(t),f=t<10?0:t<25?10:t<50?25:t<1000?Math.floor(t/50)*50:Math.floor(t/100)*100;
-  return`<a class="mrt2" href="#snart" aria-label="${dur((n-t)*60)} to ${nf(n)} hours of games. Open Coming up"><span class="m">${nf(f)} h</span>${bar((t-f)/(n-f)*100)}<span class="m">${dur((n-t)*60)} to <b>${nf(n)} h</b></span></a>`;
-}
 /* ---------- Month ---------- */
+// Dagene i de fem ukene, med år på begge når de går over nyttår.
+const femSpenn=(a,b)=>{const å=a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'};return`${fmt(from(a),{...SH,...å})} to ${fmt(from(b),{...SH,...å})}`};
 function mndSide(S,L){
-  const nå=key(Date.now()),først=mndForst(S);if(!mnd||mnd<først||mnd>nå.slice(0,7))mnd=nå.slice(0,7);
-  const V=L.filter(x=>mkey(x.s)===mnd),D=new Map;for(const x of V){const k=key(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet?.k.startsWith(mnd)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
-  const a=mandag(+from(mnd+'-01')),siste=pluss(mndFlytt(mnd,1)+'-01',-1),N=Math.ceil((until(siste)-until(a)+1)/7)*7,top=Math.max(1,...[...D.values()].map(delSum)),sum=delSum(V),G=perSpill(V),l=lengstI(V);
+  const nå=key(Date.now()),først=mndForst(S);if(mnd<først||mnd>nå.slice(0,7))mnd='';
+  // Uten en valgt måned vises de siste fem ukene, så en ny måned ikke er tom. fra og til er dagene som telles, og a og siste det som tegnes.
+  const fem=!mnd,fra=fem?pluss(mandag(Date.now()),-28):mnd+'-01',til=fem?nå:pluss(mndFlytt(mnd,1)+'-01',-1),inne=k=>k>=fra&&k<=til,V=L.filter(x=>inne(tidDato(x.s))),D=new Map;for(const x of V){const k=tidDato(x.s);D.has(k)||D.set(k,[]);D.get(k).push(x)}if(slettet&&inne(slettet.k)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
+  const a=mandag(+from(fra)),siste=fem?pluss(a,34):til,N=Math.ceil((until(siste)-until(a)+1)/7)*7,top=Math.max(1,...[...D.values()].map(delSum)),sum=delSum(V),G=perSpill(V),l=lengstI(V);
   // Øktene på klokka i hver dag, også den som begynte dagen før. Alle dagene har samme klokke.
-  const mF=mnd+'-01',mB=dklStykker(L.filter(x=>x.e>+from(mF)&&x.s<+from(mndFlytt(mnd,1)+'-01')),mF,+siste.slice(8)),[t0,t1]=dklTimer(mB,delTid()),mK=new Map;for(const s of mB){const k=pluss(mF,s.i);mK.has(k)||mK.set(k,[]);mK.get(k).push(s)}
+  const mF=fra,mB=dklStykker(L.filter(x=>x.e>+from(mF)&&x.s<+from(pluss(siste,1))),mF,dklNr(mF,siste)+1),[t0,t1]=dklTimer(mB,delTid()),mK=new Map;for(const s of mB){const k=pluss(mF,s.i);mK.has(k)||mK.set(k,[]);mK.get(k).push(s)}
   const klokke=k=>`<i class="okmk">${(mK.get(k)||[]).filter(s=>s.e>t0&&s.a<t1).map(s=>{const a=Math.max(s.a,t0),b=Math.min(s.e,t1);return`<u style="left:${((a-t0)/(t1-t0)*100).toFixed(1)}%;width:${((b-a)/(t1-t0)*100).toFixed(1)}%;background:${spillfarge(s.x.n)}"></u>`}).join('')}</i>`;
   // Uka teller bare dagene i måneden, og sier det når den går over to.
-  const uke=u=>{const K=[0,1,2,3,4,5,6].map(i=>pluss(u,i)),I=K.filter(k=>k.startsWith(mnd)),s=add(I.map(k=>delSum(D.get(k)||[])));return`<div class="mdus"><b>${s>=.5?dur(s):I[0]>nå?'':'–'}</b><span class="m">Week ${week(from(u))}${I.length<7?`<br>${I.length} of 7 days`:''}</span></div>`};
+  const uke=u=>{const K=[0,1,2,3,4,5,6].map(i=>pluss(u,i)),I=K.filter(k=>fem||k.startsWith(mnd)),s=add(I.map(k=>delSum(D.get(k)||[])));return`<div class="mdus"><b>${s>=.5?dur(s):I[0]>nå?'':'–'}</b><span class="m">Week ${week(from(u))}${I.length<7?`<br>${I.length} of 7 days`:''}</span></div>`};
   const pil=(d,t,av)=>`<button class="bt" data-do="mndbla" data-id="${d}" aria-label="${t}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;
-  const rute=k=>{const Q=D.get(k),t=`<b>${+k.slice(8)}</b>`;if(!k.startsWith(mnd))return`<div class="ute">${t}</div>`;if(!Q)return`<div class="${k>nå?'kom':''}">${t}${klokke(k)}</div>`;const s=delSum(Q),P=perSpill(Q);
+  const rute=k=>{const Q=D.get(k),t=`<b>${+k.slice(8)}${fem&&(k===a||k.endsWith('-01'))?`<small>${mnavn(k.slice(0,7),{month:'short'}).slice(0,3)}</small>`:''}</b>`;if(!fem&&!k.startsWith(mnd))return`<div class="ute">${t}</div>`;if(!Q)return`<div class="${k>nå?'kom':''}">${t}${klokke(k)}</div>`;const s=delSum(Q),P=perSpill(Q);
     return`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" class="${k===nå?'nå':''}" style="--s:${(8+22*s/top).toFixed(0)}%" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}, ${Q.length?`${dur(s)} in ${P.slice(0,3).map(p=>esc(vis(p[0]))).join(', ')}`:'deleted'}">${t}<span class="m">${Q.length?dur(s).replace(/ min$/,s>=60?'':' min'):'–'}</span>${klokke(k)}</button>`};
-  const side=`<aside><span class="m">${mnd===nå.slice(0,7)?'This month':mnavn(mnd,{month:'long',year:'numeric'})}</span><strong>${dur(sum)}</strong>${motMnd(L,mnd,sum)}<span class="m">${fl([...D.values()].filter(q=>q.length).length,'day')} with games, ${fl(V.length,'session')}</span>${mndPlass(S,L)}${G.length?`<div class="odl">${G.slice(0,6).map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<span><span><b class="el">${tilSpill(n)}</b><span>${dur(m)}</span></span>${bar(m/G[0][1]*100)}</span></div>`).join('')}</div>`:''}${l?`<button class="mdx" data-do="oktlang" data-id="${mid(l)}"><span class="m">Longest session</span><b class="el">${esc(vis(l.n))}, ${dur(l.m)}</b><span class="m">${fmt(l.s,{weekday:'long',day:'numeric',month:'long'})}</span></button>`:''}</aside>`;
-  return`<section class="mdv"><div><div class="t"><h2>${mnavn(mnd,{month:'long',year:'numeric'})}</h2><div class="pil">${pil(-1,'Month before',mnd<=først)}${pil(1,'Month after',mnd>=nå.slice(0,7))}</div></div><div class="mdk2"><div class="mdu" aria-hidden="true">${WD.map(d=>`<span>${d}</span>`).join('')}<span></span></div><div class="odr">${Array.from({length:N},(_,i)=>rute(pluss(a,i))+(i%7===6?uke(pluss(a,i-6)):'')).join('')}</div></div>${V.length||slettet?'':`<p class="m mdt">No sessions this month.</p>`}</div>${side}</section>${aapenDag(D,L)}`;
+  const side=`<aside><span class="m">${fem?femSpenn(fra,til):mnd===nå.slice(0,7)?'This month':mnavn(mnd,{month:'long',year:'numeric'})}</span><strong>${dur(sum)}</strong>${fem?motFem(L,fra,sum):motMnd(L,mnd,sum)}<span class="m">${fl([...D.values()].filter(q=>q.length).length,'day')} with games, ${fl(antOkter(V),'session')}</span>${mndPlass(S,L)}${G.length?`<div class="odl">${G.slice(0,6).map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<span><span><b class="el">${tilSpill(n)}</b><span>${dur(m)}</span></span>${bar(m/G[0][1]*100)}</span></div>`).join('')}</div>`:''}${l?`<button class="mdx" data-do="oktlang" data-id="${mid(l)}"><span class="m">Longest session</span><b class="el">${esc(vis(l.n))}, ${dur(l.m)}</b><span class="m">${fmt(l.s,{weekday:'long',day:'numeric',month:'long'})}</span></button>`:''}</aside>`;
+  return`<section class="mdv"><div><div class="t"><h2>${fem?'Last 5 weeks':mnavn(mnd,{month:'long',year:'numeric'})}</h2><div class="pil">${pil(-1,'Month before',!fem&&mnd<=først)}${pil(1,'Month after',fem)}</div></div><div class="mdk2"><div class="mdu" aria-hidden="true">${WD.map(d=>`<span>${d}</span>`).join('')}<span></span></div><div class="odr" data-mnd="${mnd}">${Array.from({length:N},(_,i)=>rute(pluss(a,i))+(i%7===6?uke(pluss(a,i-6)):'')).join('')}</div></div>${V.length||slettet?'':`<p class="m mdt">No sessions ${fem?'in the last 5 weeks':'this month'}.</p>`}</div>${side}</section>${aapenDag(D,L)}`;
+}
+/* Bytter du måned, glir rutene sideveis: den før kommer fra venstre og den neste fra høyre (Mathias valgte A 2.1.2027, an-maaned). */
+// Den første er rutene som gjelder. Resten er kopier av måneder på vei ut, som ligger i samme del.
+const mndbFor=()=>{const L=glAlle('#view .odr');return L.length?{m:L[0].dataset.mnd,hG:glGaar(document.querySelector('.mdv h2')),L:L.map(e=>({e,x:new DOMMatrix(getComputedStyle(e).transform).m41,h:e.offsetHeight,G:glGaar(e)}))}:null};
+function mndbGli(F){
+  const o=document.querySelector('#view .odr');if(!F||!o)return;const h=document.querySelector('.mdv h2'),del=o.parentElement,[g,...K]=F.L,m=o.dataset.mnd;
+  // Den samme måneden tegnet på nytt: alt går videre der det er. Kopiene er de samme elementene, så de flyttes bare med.
+  if(m===F.m){if(g.e!==o){glVidere(o,g.G);glVidere(h,F.hG);del.append(...K.map(k=>k.e))}return}if(!glFersk())return;
+  // De siste fem ukene ligger etter måneden som går.
+  const d=(m||'9')>(F.m||'9')?1:-1,w=o.offsetWidth,W=w+22,fra=g.x+d*W,T={duration:400,easing:GLSTOR},plass=del.parentElement.getBoundingClientRect().bottom-o.getBoundingClientRect().top,sted=`position:absolute;margin:0;left:${o.offsetLeft}px;top:${o.offsetTop}px;width:${w}px;`;
+  // Klippet flytter seg motsatt vei av rutene, så kanten står stille. 4 px ekstra er til rammen rundt i dag.
+  const S=(x,b=-4)=>({transform:`translateX(${x}px)`,clipPath:`inset(-4px ${x-4}px ${b}px ${-x-4}px)`});
+  glSpill(o,[S(fra),S(0)],T);glSpill(h,[{opacity:0},{opacity:1}],{duration:260});
+  // Snur du midt i, ligger måneden du går tilbake til, alt der den nye begynner. Den kopien trengs ikke. En rad mer enn det er plass til, legger seg ikke oppå det som står under.
+  for(const{e,x,h}of F.L)if(Math.abs(x-fra)>=1){const b=Math.max(-4,h-plass);e.style.cssText=sted+`height:${h}px`;glUt(e,del,{k:[S(x,b),S(x-fra,b)],tid:400,easing:GLSTOR})}
 }
 /* ---------- Longest ---------- */
 function lengsteSide(L){
@@ -55,6 +69,7 @@ function lengsteSide(L){
 }
 // Det du åpner, ruller fram, så du ser hvor på siden det ligger.
 const oktSyn=(e,block='nearest')=>e?.scrollIntoView({block,behavior:glRolig()?'instant':'smooth'});
-const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
-  mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();oktSyn(document.querySelector('.mdd'))},
+const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
+  // Nyest er de siste fem ukene, så måneden som går, og så månedene før den.
+  mndbla:d=>{const S=gameSess(),nå=mkey(Date.now()),m=!mnd?+d<0?nå:null:mnd>=nå&&+d>0?'':mndFlytt(mnd,+d);if(!S.length||m===null||m&&m<mndForst(S))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();oktSyn(document.querySelector('.mdd'))},
   langmer:()=>{langN+=3;draw()},oktlang:id=>{const x=merkOkt(id);if(!x)return;const G=valgteS;UDO.ukokt(key(x.s));valgteS=G;oktMrk=id;draw()}};

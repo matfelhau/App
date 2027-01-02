@@ -11,3 +11,5 @@
 @media(max-width:1340px){.oln{grid-template-columns:minmax(0,1fr) 120px 128px 150px 32px;gap:14px}.olngr{width:120px}}@media(max-width:1180px){.oln{grid-template-columns:minmax(0,1fr) 152px 150px 32px}.oln .olngr{display:none}.olng{grid-template-columns:repeat(2,minmax(0,1fr))}.olng article:nth-child(3){display:none}}
 @media(max-width:1100px){.oln{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}.olnb{grid-column:1/-1;grid-template-columns:104px minmax(0,1fr);gap:14px;padding-right:30px}.olnb>i{height:49px}.oln{position:relative}#view .olnx{position:absolute;top:10px;right:8px;opacity:1;border-color:transparent;background:none}}@media(max-width:820px){.olng{grid-template-columns:1fr}.olng article:nth-child(2){display:none}}
 @media(prefers-reduced-motion:reduce){.olnf{animation:none}}
+/* Lowest yet over prisen, og en ring rundt siste punkt i grafen. */
+.olnp:has(.olnla){position:relative;padding-top:18px}.olnla{position:absolute;top:0;right:0;font-size:13px;line-height:18px;color:light-dark(#1b7d46,#5fce92)}.olngr .olnla1{fill-opacity:.28}

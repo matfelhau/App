@@ -1,7 +1,7 @@
 /* Skrive til en økt fra AI-siden, og svare ja eller nei når den spør. Tegnet av Team Idé (skisser/ai-siden-2, bilde 5). Settes inn foran start.js av build.py.
    Selve sendingen ligger i program/src/aichat.js. MAYA sender bare det du skriver eller trykker på. Teksten ligger bare i minnet, for de siste 20 øktene du har åpnet, og lagres aldri. */
 // aiOmstart: chatter som var i gang da MAYA lukket seg, {id: når}.
-let aiOmstart={},acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acTid=0,acHook='',acVist='[[],[]]',acSist=0,acAlle='',acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
+let aiOmstart={},acId='',acD=null,acQ=[],acG=new Set,acHenter=false,acUtk=new Map,acFeil='',acSend=false,acH='',acHook='',acVist='[[],[]]',acSist=0,acAlle='',acKlikk=0,acSvarT=0;const acFor=new Map,acSett=new WeakMap,acPlassT=new Map;
 const acHusk=new Map; // det siste som ble lest, så panelet er fullt med en gang
 const acSpor=id=>acQ.filter(q=>q.id===id),acKan=()=>own;
 const acLes=async(n,x='')=>JSON.parse(await desk.fs.readFile(n+':'+x));
@@ -32,8 +32,8 @@ async function acHent(){
 }
 setInterval(()=>{if(acId||acG.size||acQ.length||Date.now()-acSist>4e3){acSist=Date.now();acHent()}},1500);roNaar(acHent);
 // Teksten går ut av feltet med en gang du sender, og står bare i samtalen. Kom den ikke fram, legges den tilbake i feltet, foran det du har begynt på siden.
-function acTilbake(id,t){RSB.delete(id);const n=(acUtk.get(id)||'').trim();if(!t||n===t)return;acUtk.set(id,n?t+'\n\n'+n:t);utkSend();const f=id===acId&&$('acf');if(f){f.value=acUtk.get(id);acHoyde()}}
-function acTom(id,t){if((acUtk.get(id)||'').trim()!==t)return;acUtk.delete(id);const f=id===acId&&$('acf');if(f){f.value='';acHoyde()}}
+function acTilbake(id,t){RSB.delete(id);t=svdUt(id,t);const n=(acUtk.get(id)||'').trim();if(!t||n===t)return;acUtk.set(id,n?t+'\n\n'+n:t);utkSend();const f=id===acId&&$('acf');if(f){f.value=acUtk.get(id);acHoyde()}}
+function acTom(id,t){if((acUtk.get(id)||'').trim()!==t)return;acUtk.delete(id);const f=id===acId&&$('acf');if(f){acLoftFra={id,r:f.getBoundingClientRect()};f.value='';acHoyde()}}
 // Det som sto i kø, men ikke ble sendt, for eksempel fordi du trykket Stop. acHentet er de vi alt har tatt imot.
 const acHentet=new Set;
 function acHentTilbake(){
@@ -50,22 +50,22 @@ function acEtterSvar(){
 const acLik=(a,b)=>{const r=x=>x.replace(/\s+/g,' ').trim().slice(0,7900);return r(a)===r(b)};
 const ACNEI={stoppet:'You stopped it, so nothing was sent.',full:'Ten messages are waiting already. Take one back, or wait for the answer.',opptatt:'It is still working on your last message.',jobber:'It started working again, so nothing was sent.',vindu:'It was opened somewhere else just now, so nothing was sent.',skriv:'It is free again, so you can send it straight to the chat.',spill:'MAYA doesn’t send anything while a game is in front.',ukjent:'MAYA can’t tell if the chat is open somewhere else. Update Claude Code, and try again.',uten:'Claude Code wasn’t found on this PC.',flyttet:'The folder of this chat has been moved.',borte:'The log of this chat is gone.',annet:'This chat belongs to another app. Write there instead.'};
 async function acSendt(trass){
-  const id=acId,t=(acUtk.get(id)||'').trim();if(!id||!t||acSend||rsSender===id||!acD)return;const F=acFot(null,acSpor(id).length?'vent':acG.has(id)?'jobb':aiKolId(id));if(F.av||document.querySelector('#aich .tak[aria-pressed=true]'))return;if(F.spor&&trass!==true)return acSporr();sfLukk(trass===true);acSend=true;acFeil='';if(acFunn)csSiste();acTegn();let s='feil';
+  const id=acId,rent=(acUtk.get(id)||'').trim(),t=svdMed(id,rent),tatt=()=>{acTom(id,rent);acSit.delete(id)};if(!id||!t||acSend||rsSender===id||!acD)return;const F=acFot(null,acSpor(id).length?'vent':acG.has(id)?'jobb':aiKolId(id));if(F.av||document.querySelector('#aich .tak[aria-pressed=true]'))return;if(F.spor&&trass!==true)return acSporr();sfLukk(trass===true);acSend=true;acFeil='';if(acFunn)csSiste();acTegn();let s='feil';
   try{s=await desk.fs.writeFile('aisend:',JSON.stringify({id,tekst:t,...(F.kopi?{kopi:true}:{}),...(F.kopi&&trass===true?{trass:true}:{})}))}catch{}acSend=false;if(s==='sender'||s.startsWith('kopi:'))localStorage.setItem('maya-acsendt',1);
   // En lesing startet før sendingen kjenner verken meldingen, køen eller den nye kopien.
   const kopi=/^kopi:[cx][0-9a-f]{12}$/.test(s);
   if(s==='sender'||s==='koe'||kopi){acSporK=++acKall;acSvarK.set(id,acKall);acHenter=false}
-  if(kopi){const n=s.slice(5);acSvarK.set(n,acKall);nyW.set(n,aiW2(id));acHusk.set(n,(acHusk.get(id)||[]).slice());acFor.set(n,t);acG.add(n);acTom(id,t);if(acId===id)acApne(n);return}
+  if(kopi){const n=s.slice(5);acSvarK.set(n,acKall);nyW.set(n,aiW2(id));acHusk.set(n,(acHusk.get(id)||[]).slice());acFor.set(n,t);acG.add(n);tatt();if(acId===id)acApne(n);return}
   // Tilstanden har skiftet siden knappen ble tegnet. Da er ingenting sendt, og knappen sier med en gang hva den gjør nå.
   if(id===acId&&acD&&['vindu','annet','jobber','skriv','bak','felles'].includes(s)){if(s==='jobber'&&F.kopi){acD.iGang=true;acTegn();return acSporr()}acD.kan=s}
-  if(s==='koe'){acTom(id,t);if(id===acId&&acD)acD.koe=[...(acD.koe||[]),{nr:0,tekst:t,st:'venter'}]}else if(s==='sender'){rsBesvart(id);acFor.set(id,t);acTom(id,t);if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=s==='uten'&&id[0]==='x'?'Codex wasn’t found on this PC.':ACNEI[{bak:'skriv',felles:'skriv',annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.';
+  if(s==='koe'){tatt();if(id===acId&&acD)acD.koe=[...(acD.koe||[]),{nr:0,tekst:t,st:'venter'}]}else if(s==='sender'){rsBesvart(id);acFor.set(id,t);tatt();if(id===acId&&acD){acD.kan='sender';acD.send=null}acG.add(id)}else if(id===acId)acFeil=s==='uten'&&id[0]==='x'?'Codex wasn’t found on this PC.':ACNEI[{bak:'skriv',felles:'skriv',annet:'vindu'}[s]||s]||'It didn’t get through. Try again in a moment.';
   // Det du nettopp sendte, står nederst. Hadde du rullet opp for å lese, så du det ikke.
   if((s==='koe'||s==='sender')&&id===acId){const R=document.querySelector('#aich .acr');if(R)R.scrollTop=R.scrollHeight}acTegn();setTimeout(acHent,300);
 }
 async function acSvar(v,ja){
   // Et svar gjelder bare en knapp som har stått stille på samme sted en stund. Dobbeltklikk, og et trykk rett etter forrige svar, kunne ellers ha svart på et spørsmål du ikke har sett.
   const[nr,h]=v.split('|'),nå=Date.now(),spm=acQ.find(q=>q.nr===+nr);if(acKlikk>1||nå-acSvarT<900||nå-(acSett.get(trykket)??nå)<700)return;if(ja&&spm?.V&&!aspKlar(spm))return;const valgt=ja&&spm?.V?{v:aspSvarene(spm)}:{};acSvarT=nå;const rad=RS,videre=document.activeElement?.closest('#aich')&&fmNeste();let s='feil';try{s=await desk.fs.writeFile('aisvar:',JSON.stringify({nr:+nr,h,ja,...valgt}))}catch{}
-  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);acHent();
+  if(s==='ok')laSvar(spm,ja);acQ=acQ.filter(q=>q.nr!==+nr);if(acD)acD.spor=acD.spor.filter(q=>q.nr!==+nr);if(s==='borte')say('It was already answered in the chat.');else if(s!=='ok')say('The answer didn’t get through. Answer in the chat itself.');if(page==='ai')s==='ok'&&ja&&rad?rsGlir(spm?.id):draw();acTegn();videre&&videre($('acf'));if(s==='ok'&&ja)rsNeste(spm?.id,rad);acHent();
 }
 // Husker når hver svarknapp kom på skjermen. At panelet glir inn, teller ikke. Flytter den seg, eller viser den et nytt spørsmål, begynner tiden på nytt.
 function acMerk(){const nå=Date.now(),L=[...document.querySelectorAll('[data-do=acja],[data-do=acnei]')],med=new Set;for(const b of L){const P=b.closest('#aich'),q=b.getBoundingClientRect(),r={x:q.x-sipX(P),y:q.y},k=(P?'p':'k')+b.dataset.do+b.dataset.id,f=acPlassT.get(k),t=f&&Math.abs(f.x-r.x)<6&&Math.abs(f.y-r.y)<6?f.t:nå;acPlassT.set(k,{x:r.x,y:r.y,t});acSett.set(b,t);med.add(k)}for(const k of acPlassT.keys())if(!med.has(k))acPlassT.delete(k);aspMerk()}
@@ -122,11 +122,32 @@ function acBytt(n,h){
 }
 // Nederst i samtalen? Da følger den med når det kommer mer, og når feltet under vokser.
 const acNede=R=>R.scrollHeight-R.scrollTop-R.clientHeight<60;
+/* Meldingen du sender, løfter seg fra skrivefeltet og legger seg på plassen sin i samtalen (Mathias valgte A 2.1.2027, an-melding). */
+// acLoftFra er plassen til feltet da det ble tømt. En kopi løftes over samtalen, for den klipper det som er utenfor seg selv, og boblen er skjult imens.
+let acLoftFra=null,acLofter=null;
+const acLoftBoble=()=>[...document.querySelectorAll('#aich .acr>.ac-m')].at(-1);
+// Kommer svaret mens den løftes, er boblen tegnet på nytt. Da skjules den nye, så teksten aldri står to steder.
+function acLoftVis(vis){const b=acLofter?.b;if(vis){b?.style.removeProperty('visibility');if(b&&!b.getAttribute('style'))b.removeAttribute('style')}else if(acLofter){acLofter.b=acLoftBoble();if(acLofter.b)acLofter.b.style.visibility='hidden'}}
+function acLoft(e,R,y0,fra){
+  const b=acLoftBoble(),p=b?.querySelector('p');if(!p||glRolig())return;acLofter?.k.remove();acLoftVis(true);
+  const r=b.getBoundingClientRect(),q=p.getBoundingClientRect(),backgroundColor=getComputedStyle(b).backgroundColor,k=b.cloneNode(true),T={duration:290,easing:GLSTOR},d=R.scrollTop-y0;
+  for(const x of k.querySelectorAll('[data-do]'))x.removeAttribute('data-do');k.inert=true;k.setAttribute('aria-hidden','true');k.classList.add('glut');k.style.cssText=`position:fixed;margin:0;z-index:5;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;max-width:none;box-sizing:border-box`;
+  e.insertBefore(k,e.lastChild);const min=acLofter={k,b};acLoftVis(false); // Den siste i panelet er teksten til skjermlesere.
+  glSpill(k.querySelector('small'),[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:290,easing:'linear'});
+  glSpill(k,[{transform:`translate(${fra.left+4-q.left}px,${fra.top+1-q.top}px)`,backgroundColor:'transparent'},{backgroundColor,offset:.45},{transform:'none',backgroundColor}],{...T,fill:'forwards'}).finished.finally(()=>{if(acLofter===min){acLoftVis(true);acLofter=null}k.remove()});
+  // Det som sto der, gjør plass, og det under kommer når meldingen er på vei ned.
+  if(d>1)for(const x of [...R.children].filter(x=>{const q=x.getBoundingClientRect();return x!==b&&q.bottom+d>0&&q.top<innerHeight}))glSpill(x,[{translate:`0 ${d}px`},{translate:'0 0'}],T);
+  for(let x=b.nextElementSibling;x;x=x.nextElementSibling)glSpill(x,[{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:290,easing:'linear'});
+}
 function acTegn(){
+  const fra=acLoftFra,y0=fra&&document.querySelector('#aich .acr')?.scrollTop;acLoftFra=null;acLoftVis(true);acTegnNaa();if(acLofter&&!acLofter.k.isConnected)acLofter=null;
+  if(fra?.id===acId&&$('aich'))acLoft($('aich'),$('aich').querySelector('.acr'),y0,fra.r);else acLoftVis(false);
+}
+function acTegnNaa(){
   let e=plEl('aich',acId);if(!acId){e?.remove();return}const r=AINAA?.L.find(x=>x.id===acId);if(!e){e=document.createElement('aside');e.id='aich';e.tabIndex=-1;e.setAttribute('aria-label','Write to a chat');e.innerHTML='<header></header><div class="acr" style="overflow-anchor:none"></div><footer></footer><p class="skjul" role="status"></p>';document.body.append(e);acPlass()}
   const Q=acSpor(acId),k=Q.length?'vent':acG.has(acId)||acD?.kan==='sender'||acId[0]==='x'&&acD?.iGang?'jobb':r?aiKol(r):'tur',D=(q,h)=>{const n=e.querySelector(q);if(n.acH===h)return false;const f=n.contains(document.activeElement)&&document.activeElement.dataset;n.acH=h;q==='.acr'?acBytt(n,h):n.innerHTML=h;if(f?.do&&!n.contains(document.activeElement))[...n.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true});return true};
   const R=e.querySelector('.acr'),hoy=R.clientHeight,nede=!R.acH||acNede(R);
-  D(':scope>header',`${ayHvem({id:acId})}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
+  D(':scope>header',`${ayHvem({id:acId})}${chpKnapp()}${r||k!=='tur'?ayPil(k):''}${acUt(r)}<button class="bt ikon" data-do="aclukk" aria-label="Close" title="Close">${ic('x')}</button>`);
   const steg=aiSamleSteg((r?.steg||[]).slice().reverse(),4).reverse(),S=acD?.S||[],sendt=acFor.get(acId)||'',venter=sendt&&!S.some(x=>x[0]==='m'&&acLik(x[1],sendt))?sendt:'';
   const ny=D('.acr',acFunn?csPanel():`${acD&&!acTitBoble(r,S,venter)?`<h2>${r?aiTit(r):'Chat'}</h2>`:''}${acD?.flere?`<button class="bt liten acmer" data-do="acalle">Show ${acD.flere} earlier</button>`:''}${ncFra(acId)}${ncBobler(S)}${k==='jobb'?steg.length?`<ol>${steg.map(([,,n])=>`<li>${ic('check')}<span class="el">${n}</span></li>`).join('')}</ol>`:'':''}${venter?acD?.kan==='ko'&&acD.iGang?acBoble(venter,acVent(),'<button class="bt liten" data-do="acstopp">Cancel</button>'):acBoble(venter,'Sending…'):''}
    ${Q.map(acBoks).join('')}${!Q.length&&k==='jobb'?`<p class="ays ay-jobb">${aySpinn}${ayLys(r?.naa?aiGjorNaa(r.naa):'Working')}</p>`:''}
@@ -134,7 +155,7 @@ function acTegn(){
   if(ny&&acFunn)csMerk();
   const F=e.querySelector(':scope>footer'),f=acFot(r,k);
   if(!F.querySelector('#acf')){F.innerHTML=`<p class="er" id="acer" role="alert"></p>${sfHtml('acf','acsend','Your message')}`;$('acf').placeholder=`Write to ${aiProg(acId)}`;$('acf').value=acUtk.get(acId)||'';acHoyde();$('acf').focus({preventScroll:true})}
-  $('acf').readOnly=acSend;sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();
+  $('acf').readOnly=acSend;svdTegn();sfTegn('acf',{...f,av:acSend||f.av||!(acUtk.get(acId)||'').trim()});if(!f.kopi)sfLukk();
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
   // Feltet tar av plassen til samtalen, så det rulles ned først når det står der. Ellers lå slutten av svaret bak feltet, og svaret ble aldri regnet som lest.
   if(!acFunn){if(nede&&(ny||R.clientHeight!==hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}

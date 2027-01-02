@@ -4,7 +4,7 @@ const ABSORT={mest:'Most heard',sist:'Last heard',navn:'A to Z',nye:'Newest'},AB
 let abPan='',abRekke=[],abQ='',abSj='',abSort='mest',abForm='kort',abVis=ABMER,abSe=null,abAlle=[];
 try{const s=localStorage.getItem('altmulig-artistsort'),f=localStorage.getItem('altmulig-artistform');if(Object.hasOwn(ABSORT,s||''))abSort=s;if(f==='liste')abForm=f}catch{}
 // Fanen har sin egen periode, og den er All til du velger noe annet. Ellers ville biblioteket vært nesten tomt den første i hver måned.
-let abFor=false,abPerL=['alt',0];const abPeriode=()=>{const a=muFane==='muart';if(a!==abFor){abFor=a;[msPer,msBak,abPerL]=[...abPerL,[msPer,msBak]]}};
+let abFor=false,abPerL=['alt',0];const abPeriode=()=>{const a=['muart','mualb'].includes(muFane);if(a!==abFor){abFor=a;[msPer,msBak,abPerL]=[...abPerL,[msPer,msBak]]}};
 // Første og siste gang for hver artist, av alt du har hørt.
 const abDager=()=>msRegn('dager',msAlle(),()=>new Map,(M,P)=>{for(const x of P){const r=M.get(x.ar);M.set(x.ar,r?[Math.min(r[0],x.s),Math.max(r[1],x.s)]:[x.s,x.s])}return M},msKopi);
 // Sjangrene til artistene, den vanligste først: [[sjangeren, antall artister]]. Alle sjangrene en artist har, teller.
@@ -15,7 +15,7 @@ const abUtvalg=A=>{
   const q=abQ.trim().toLowerCase(),ord=sosOrd(q),D=abDager(),L=A.filter(x=>(!abSj||sjFor(x.k).includes(abSj))&&(!q||x.n.toLowerCase().includes(q)||x.k.includes(q)||ord(abOrd(x.n)))),n=(a,b)=>a.n.localeCompare(b.n,'en'),t=(i)=>(a,b)=>{return(D.get(b.k)?.[i]||0)-(D.get(a.k)?.[i]||0)||n(a,b)};
   return abSort==='navn'?L.sort(n):abSort==='sist'?L.sort(t(1)):abSort==='nye'?L.sort(t(0)):L;
 };
-const sjKnapp=(g,c='')=>`<button class="absj ${c}" data-do="absj" data-id="${esc(g)}" title="See the artists">${esc(sjNavn(g))}</button>`;
+const sjKnapp=(g,c='')=>`<button class="absj ${c}" data-do="sgvis" data-id="${esc(g)}" title="Open the genre">${esc(sjNavn(g))}</button>`;
 /* ---------- Å spille ---------- */
 // Sangene du har hørt av artisten, de mest spilte først, som under Songs på siden til artisten.
 const abNaa=k=>!!MUS?.k[1]&&sjNokkel(lyRen(MUS.a))===k,abSanger=k=>msSum(msAlle().filter(x=>x.ar===k)).S.filter(s=>s.t&&s.a);
@@ -25,7 +25,7 @@ const abSpill=(x,stor)=>{
   const g=naa?'data-do="muspause"':`data-do="abspill" data-id="${esc(x.k)}"`;return stor?`<button class="bt ${stor==='topp'?'bk mutpl':'spb'}" ${g} aria-label="${t} ${esc(x.n)}">${ik}${t}</button>`:`<button class="abp${gaar?' gaar':''}" ${g} aria-label="${t} ${esc(x.n)}" title="${t}">${ik}</button>`;
 };
 /* ---------- Kortene og listen ---------- */
-const abKort=x=>{const g=sjFor(x.k)[0];return`<div class="abk${abPan===x.k?' valgt':''}" data-sipd="${esc(x.k)}"><button class="abb" data-abap="${esc(x.k)}" aria-label="Show details for ${esc(x.n)}" aria-expanded="${abPan===x.k}">${artBolge(x.k,'abi')}</button><div class="abn"><div><a href="${artAdr(x.n)}"><span class="abt">${esc(x.n)}</span></a><span class="m">${msTid(x.m)}${g?', '+esc(sjNavn(g)):''}</span></div>${abSpill(x)}</div></div>`};
+const abKort=x=>{const g=sjFor(x.k)[0];return`<div class="abk${abPan===x.k?' valgt':''}" data-sipd="${esc(x.k)}"><button class="abb" data-abap="${esc(x.k)}" aria-label="Show details for ${esc(x.n)}" aria-expanded="${abPan===x.k}">${artBolge(x.k,'abi')}</button><div class="abn"><div><a href="${artAdr(x.n)}" title="${esc(x.n)}"><span class="abt">${esc(x.n)}</span></a><span class="m el">${msTid(x.m)}</span><span class="m el"${g?` title="${esc(sjNavn(g))}">${esc(sjNavn(g))}`:'>'}</span></div>${abSpill(x)}</div></div>`};
 const abRad=(x,M,Q,f)=>`<li class="bred${abPan===x.k?' valgt':''}" data-sipd="${esc(x.k)}"><em>${x.nr+1}</em><button class="spcv" data-abap="${esc(x.k)}" aria-label="Show details for ${esc(x.n)}" title="Show details" aria-expanded="${abPan===x.k}">${artBolge(x.k)}<i>${ic('panel-right')}</i></button><div>${artLenke(x.n,`<b>${esc(x.n)}</b>`)}<small>${esc(sjNavn(sjFor(x.k)[0]||''))||fl(x.S.size,'song')}</small></div><span class="bar" style="--f:${artFarge(x.k)}"><i style="width:${(x.m/M*100).toFixed(1)}%"></i></span><span>${msTid(x.m)}</span><span class="m">${fl(x.c,'play')}</span>${Q?`<span class="mqf">${f(x.k,x.nr)}</span>`:''}</li>`;
 let abTegnRad=abKort;
 function msArtister(p,P,F){
@@ -48,7 +48,7 @@ function abPanel(liste){
   const T=msSum(msAlle().filter(x=>x.ar===abPan)),x=T.A[0],g=sjFor(abPan);
   return ABPAN.skall(liste,{id:abPan,navn:x.n,tilbake:'Artists',hva:'artist',attr:'data-artistpan',bilde:artBolge(abPan,'abst'),under:'',innhold:`${g.length?`<div class="arg">${g.map(q=>sjKnapp(q)).join('')}</div>`:''}<div class="bpk">${abSpill({...x,k:abPan},true)}<a class="bt" href="${artAdr(x.n)}">Open</a></div><div class="bpt"><div><b data-siltall="alle|${x.m/60}|tid">${msTid(x.m)}</b><span class="m">in all</span></div><div><b data-siltall="plays|${x.c}">${nf(x.c)}</b><span class="m">${x.c===1?'play':'plays'}</span></div></div>${T.S.length?`<div class="abs"><h3>Your top songs</h3>${msListe(T.S.slice(0,5).map((s,i)=>`<li>${lstNr(s,i+1)}<div>${sangL(s,true)}</div><span class="m mqgn">${fl(s.c,'time')}</span></li>`))}</div>`:''}`});
 }
-const abHer=()=>page==='musikk'&&muFane==='muart'&&!muAdr().a&&!lstHer(),abVelger=id=>`.abv [data-abap="${CSS.escape(id)}"]`;
+const abHer=()=>page==='musikk'&&muFane==='muart'&&!muDyp(),abVelger=id=>`.abv [data-abap="${CSS.escape(id)}"]`;
 const ABPAN=sipLag({valgt:()=>abPan,sett:id=>{abPan=id},rekke:()=>abRekke,aapen:abHer,rad:id=>`.abv [data-sipd="${CSS.escape(id)}"]`,fokus:abVelger,deler:'.abv [data-sipd]',sperret:e=>e.key==='Escape'&&e.target.id==='absok'&&abQ,
   trykk:{rad:'.abv [data-abap]',id:s=>s.dataset.abap,unntatt:()=>false,dobbel:id=>{location.hash=artAdr(artNavnet(id)).slice(1)}}});
 /* ---------- Søk, sjanger og sortering ---------- */

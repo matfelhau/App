@@ -19,7 +19,7 @@ await Promise.all([
   const G=await p.evaluate(n=>[...document.querySelectorAll('#view .lsbi>.lspk')].every(k=>(JSON.parse(k.dataset.id)[0]===n)===k.parentElement.classList.contains('lsgaa')&&k.title===(k.parentElement.classList.contains('lsgaa')?'Pause':'Play')),navn);ok(n+': sangen som spiller, viser pause hele tiden',G&&L[0].syn&&L.filter(x=>x.syn).length<L.length,[G,synlige(L)]);await ta(p,'spiller-'+tema+w);
   await p.evaluate(()=>{window.__sk=[];INNE("MUS=null;draw();window.__gml=DO.lstsang;DO.lstsang=t=>window.__sk.push(t)")});await p.clock.runFor(100);
   await p.locator('#view .mql>li:has(.lsbi)').nth(1).click({position:{x:4,y:8}});ok(n+': et trykk på raden starter sangen',await p.evaluate(()=>window.__sk.length)===1);await p.evaluate(()=>{INNE('DO.lstsang=window.__gml')});await p.mouse.move(3,3);
-  await fane(p,'mulister');await ro(p);L=await csett(p,'#view .lstp');ok(n+': spillelistene har den, og den tomme har ingen',crett(L)&&L.length===2&&L[0].w===44,L);await ta(p,'lister-'+tema+w);
+  await fane(p,'mulister');await ro(p);L=await csett(p,'#view .lstg:not(.alg) .lstp');ok(n+': spillelistene har den, og den tomme har ingen',crett(L)&&L.length===2&&L[0].w===44,L);await ta(p,'lister-'+tema+w);
   // Mens den laster, står den på samme sted med ringen i svart
   const sted=()=>p.evaluate(()=>{const r=document.querySelector('.lstp').getBoundingClientRect();return[r.left,r.top,r.width].map(Math.round).join()}),a=await sted();
   await p.evaluate(()=>{document.querySelector('.lstp').click();window.__F['sangko:']=JSON.stringify({s:'finner',i:0,n:4,id:'l1',t:'Salt and Timber',a:'Low Harbour'})});await ro(p,300);L=await csett(p,'#view .lstp');

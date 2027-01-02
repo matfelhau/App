@@ -19,15 +19,15 @@ const TGVAR={
   snart:[()=>[slippAlle,alleGratis,gratisApen],v=>{[slippAlle,alleGratis,gratisApen]=v}],
   stats:[()=>[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke],v=>{[alsApen,alsBak,alsVist,alsFq,alsFo,alsRulle,uten,alleSpill,merke]=v}],
   prest:[()=>[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer],v=>{[pqAar,pqM,pqSp,pqMotV,pqMotAar,pqAlleB,pqFylt,pviMer]=v}],
-  to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM]=v}],
+  to:[()=>[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm],v=>{[cmUke,cmDager,cmLed,cmDiff,cmG,cmM,cmAltOm]=v}],
   graf:[()=>[eg,gfPer,gfValgt,gfT,gfMer],v=>{[eg,gfPer,gfValgt,gfT,gfMer]=v}],
   utenom:[()=>[utPer,utNavn,utAlle],v=>{[utPer,utNavn,utAlle]=v}],
-  'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
-  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane]=v}],
+  'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
+  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane,msQ,msSj,msSort],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane,msQ,msSj,msSort]=v}],
   ai:[()=>[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer],v=>{[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer]=v}],
   events:[()=>[evlRull,evlValgt,evlAlt],v=>{[evlRull,evlValgt,evlAlt]=v}],
   clips:[()=>[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok],v=>{[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok]=v}],
-  spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle]=v}],
+  spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV]=v}],
   challenges:[()=>[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg],v=>{[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg]=v}],
   ytelse:[()=>[ytDag,ytAlle],v=>{[ytDag,ytAlle]=v}],
   versjoner:[()=>[vlVis,vlSok,vlAlle],v=>{[vlVis,vlSok,vlAlle]=v}],
@@ -39,7 +39,7 @@ const TGVAR={
 const tgSteder=new Map,tgPlass=()=>globalThis.navigation?.currentEntry?.key||'',tgNk=()=>page==='spill'&&sideNavn?'spillside':page,tgKopi=v=>v instanceof Map?new Map(v):v instanceof Set?new Set(v):Array.isArray(v)?[...v]:v;
 let tgVist='',tgNaa=null,tgHent=null,tgMaal=null,tgOpp=null,tgMeny=false,tgVent=0,tgTegnet=true;
 const tgLes=()=>(TGVAR[tgNk()]?.[0]()||[]).map(tgKopi);
-function tgOver(){if(page==='ai')return aiHer()||beT()||tvOver()?'ai':'';if(page==='musikk')return msArtist()||lstHer()?'musikk':'';const v=tvOver();return v?String(v[2]||v[1]).split('/')[0]:''}
+function tgOver(){if(page==='ai')return aiHer()||beT()||tvOver()?'ai':'';if(page==='musikk')return muDyp()?'musikk':'';const v=tvOver();return v?String(v[2]||v[1]).split('/')[0]:''}
 // Etter hver tegning, og rett før alt du gjør: da er valgene slik de sto da du gikk.
 const tgEtter=()=>{tgTegnet=true;tgVist=location.hash;tgNaa={h:location.hash,f:faneNk(),o:tgOver(),p:tgNk(),v:tgLes(),r:tgNaa?.r||0}},tgFrisk=()=>{if(tgNaa?.h===location.hash&&tgNaa.p===tgNk())tgNaa={...tgNaa,v:tgLes(),r:faRuller().scrollTop}};
 globalThis.navigation?.addEventListener('currententrychange',e=>{

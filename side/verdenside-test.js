@@ -34,7 +34,7 @@ function vePrøve(n){
     finally{aapentSpill=åpent}
     draw();return [...før,store.norge.verden.vist];
   }
-  const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);
+  const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);{/* Regnet på nytt her: veien gjennom Norge, og så til den første byen i Finland. */const i=t.r.P.findIndex(([n])=>n===VERDENBYER.find(x=>x.land==='Finland').n);window.veTilFinland=Math.ceil(t.r.P[i][1]-t.r.km-1e-6).toLocaleString('en-GB')}
   return [t.r.P[t.r.i][0],p.length,document.querySelectorAll('.vews figure').length,Math.abs(KLODELIB().geoInterpolate([141,43],[-150,61])(.5)[0])];
 }
 const veFold=async()=>{
@@ -51,13 +51,16 @@ const veFold=async()=>{
       await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
       p.setDefaultTimeout(90000);await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
       const vis=n=>p.evaluate(n=>window.vePrøve(n),n);
-      const [by,ant,k,l]=await vis('Luxor');a.equal(by,'Luxor');a.equal(ant,23);a.equal(k,12);a.ok(l>160);
+      const [by,ant,k,l]=await vis('Luxor');a.equal(by,'Luxor');a.equal(ant,23);a.equal(k,14);
+      // Elleve stempler, og de tre neste landene med veien som er igjen: fra der du er, til den første byen i landet.
+      const neste=await p.evaluate(()=>[...document.querySelectorAll('.vews .tom')].map(e=>[e.querySelector('b').textContent,+e.querySelector('span').textContent.replace(/\D/g,'')]));a.equal(neste.length,3);a.ok(neste.every(([,km],i)=>km>0&&(!i||km>neste[i-1][1])),String(neste));
       for(const w of [1400,1000,900,640,420]){
         await p.setViewportSize({width:w,height:w<=640?1610:1410});await p.clock.runFor(400);await vis('Luxor');
         if(mappe)await p.screenshot({path:mappe+'/'+tema+w+'.jpg',quality:90});
         a.ok(await p.evaluate(()=>{const c=document.querySelector('#vekart'),x=c.getContext('2d');return c.width>100&&x.getImageData(c.width/2,c.height/2,1,1).data[3]>0&&document.querySelector('.vefelt').scrollWidth<=document.querySelector('.vefelt').clientWidth+1}),String(w));
         console.log(tema,w,'ok');
       }
+      await p.setViewportSize({width:1400,height:1410});await vis('start');a.deepEqual(await p.evaluate(()=>[document.querySelectorAll('.vews figure:not(.tom)').length,document.querySelector('.vews .tom').innerText.replace(/\s+/g,' '),document.querySelectorAll('.vews .tom').length]),[1,'Finland '+await p.evaluate(()=>window.veTilFinland)+' km left',6]);if(mappe)await p.screenshot({path:mappe+'/'+tema+'-start.jpg',quality:90});await vis('Luxor');
       await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
       await p.locator('#velinje').evaluate(i=>{i.value=0;i.dispatchEvent(new Event('change'))});
       a.equal(await p.locator('.vews figure:not(.tom)').count(),1);a.equal(await p.locator('.vews .tom').count(),58);

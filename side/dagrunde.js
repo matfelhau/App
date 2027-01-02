@@ -97,18 +97,45 @@ function drnTekst(n){
     next:[`Next is ${t}`,n.s?`${igjen} of ${n.L.length} games left`:`Opens when you close ${vis(drnOpptatt(x))||'the other game'}`],done:[n.L.every(r=>drnGjort(r[0]))?'All done':'Daily run finished',drnMin(n)?`${dur(drnMin(n))} in ${fl(n.L.filter(r=>r[1]>0).length,'game')}`:'Nothing left in this run']}[n.st];
 }
 function drnDel(){
+  const KD=new Map(kdrAlle().map(([g,K])=>[likt(g),kdrIgjen(K).length])),kod=g=>{const a=KD.get(likt(g));return a?`<button class="bt drnko" data-do="drnkoder" data-id="${esc(g)}" aria-haspopup="dialog" aria-label="${fl(a,'code')} for ${esc(vis(g))}">${ic('ticket')}${fl(a,'code')}</button>`:''};
   const n=drnNaa(),med=n?[]:drnSpill(),A=n?[]:drnAlle().filter(g=>drnErUt(g)||med.includes(g)),L=n?n.L:med.map(g=>[g,drnGjort(g)?-2:null]);if(!n&&A.length<2)return'';
   const igjen=L.filter(r=>r[1]===null).length,[a,b]=n?drnTekst(n):['Daily run',igjen?igjen<L.length?`${igjen} of ${L.length} games left`:fl(L.length,'game'):L.length?'Dailies are done in all of them':'No games in the run'],k=(gj,t,bl='')=>`<button class="bt ${bl}" data-do="${gj}">${t}</button>`,hopp=k('drnhopp','Skip'),stopp=k('drnstopp','Stop');
   const kn=!n?igjen?k('drnstart',ic('play')+'Start','bk'):'':n.st==='ask'?k('drnaapne',n.h==='pause'?'Go on':['oppdatering','feil'].includes(n.h)?'Try again':'Open again','bk')+(n.h==='pause'?hopp:k('drnhopp','Go on'))+stopp:n.st==='done'?`<button class="bt" data-do="drnreset" data-tip="Clears this run. Time played and dailies stay">Reset run</button>`:n.st==='next'?(n.s?k('drnaapne','Open now','bk'):'')+hopp+stopp:(['open','launch'].includes(n.st)&&Date.now()-n.s>6e4?k('drnaapne','Open again'):'')+hopp+stopp;
   const ut=g=>{const t=`Take ${vis(g)} out of Daily run`,i=`Put ${vis(g)} back in Daily run`,u=drnErUt(g);return`<button class="drnx" data-do="drn${u?'inn':'ut'}" data-id="${esc(g)}" aria-label="${esc(u?i:t)}" data-tip="${u?'Put back':'Take out'}">${ic(u?'plus':'x')}</button>`};
   const rad=([g,m],i)=>{if(!n&&drnErUt(g))return`<li class="drnute">${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">Not in the run</span></div>${ut(g)}</li>`;const na=!!n&&n.st!=='done'&&n.i===i,x=medNavn(g),st=na?{play:'Running',launch:'Waiting for Start',open:'Opening',ask:n.h==='pause'?'Paused':n.h==='oppdatering'?x.s==='borte'?ikkeT(x):'Not ready':n.h==='feil'?'Didn’t open':'Closed early',next:'Up next'}[n.st]:m===-1?'Skipped':m===-2?'Dailies done':m>0?`${dur(m)}${drnGjort(g)?', dailies done':n&&n.st!=='done'&&drnLeses(g)?'. Dailies are checked when the run is done':''}`:launcherFor(x)?`Opens ${launcherFor(x)==='HoYoPlay'?'HoYoPlay':'its launcher'}`:n?'Not started':x.s==='venter'?'Not ready':'Not started';
-    return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}${n?n.st==='done'?'':'<i class="drnplass"></i>':ut(g)}</li>`};
+    return`<li class="${na?'na':''}${na&&n.st==='next'&&n.s?' fyl':''}" ${na&&n.s?`style="--fra:${n.s-Date.now()}ms"`:''} ${na?'aria-current="step"':''}>${ico(g)}<div><b>${esc(vis(g))}</b><span class="m">${st}</span></div>${m===-2||m>0&&drnGjort(g)?`<i class="drnok">${ic('check')}</i>`:''}${n?n.st==='done'?'':kod(g)?'':'<i class="drnplass"></i>':ut(g)}${kod(g)}</li>`};
   return`<section class="drnrad" aria-label="Daily run"><header><div role="status"><h2>${esc(a)}</h2><p class="m">${esc(b)}</p></div><div class="drnkn">${kn}</div></header><ul>${(n?L:A.map(g=>L.find(r=>r[0]===g)||[g,null])).map(rad).join('')}</ul></section>`;
 }
+// Kodene til ett spill, med de samme knappene som på Codes. MAYA løser ikke inn noe selv, og du krysser av på Codes.
+function drnKoder(g){
+  const e=document.querySelector(`[data-do=drnkoder][data-id="${CSS.escape(g)}"]`),id='koder'+g,a=kdrAlle().find(([n])=>likt(n)===likt(g));if(!e||tittFast&&tittVed===id||!a)return tittBort();const s=kdrSted(a[0]);
+  tittVis(e,id,`<div class="drnkl" role="dialog" aria-label="Codes for ${esc(vis(g))}">${s.u?'':`<p class="m">In the game${s.s?`: ${esc(s.s)}`:''}</p>`}${kdrIgjen(a[1]).map(x=>`<div><span><b>${esc(x.k)}</b><span class="m">${esc([x.n,kdrFrist(x).replace(/^E/,'e')].filter(Boolean).join(', '))}</span></span><button class="bt${s.u?' bk':''}" data-do="kdr${s.u?'apne':'kopi'}" data-id="${esc(x.i)}" aria-label="${s.u?'Redeem':'Copy'} ${esc(x.k)}">${s.u?'Redeem':'Copy'}</button></div>`).join('')}</div>`,true);
+  const b=$('titt'),r=e.getBoundingClientRect();b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.right-b.offsetWidth))+'px';if(e.matches(':focus-visible'))b.querySelector('button')?.focus({preventScroll:true});
+}
+// Escape fra knappene i boksen går tilbake til spillet.
+document.addEventListener('keydown',e=>{const k=e.key==='Escape'&&e.target.closest?.('.drnkl')&&tittVed.slice(5);if(k)document.querySelector(`[data-do=drnkoder][data-id="${CSS.escape(k)}"]`)?.focus({preventScroll:true})},true);
 const drnFokus=()=>{if(!$('dlg').open)document.querySelector('.drnkn button')?.focus({preventScroll:true})};
 // Knappene bytter plass når runden går videre. Det andre trykket i et dobbelttrykk skal ikke treffe Stop.
 // Holdes Enter nede, følger fokus med til den neste knappen. Bare det første trykket teller.
 document.addEventListener('keydown',e=>{if(e.repeat&&e.target.closest?.('.drnkn'))e.preventDefault()},true);
-const drnEn=f=>()=>{if(globalThis.event?.detail>1)return;f();draw();drnFokus()},DRNDO={drnstart:drnEn(drnStart),drnaapne:drnEn(drnAapne),drnhopp:drnEn(drnHopp),drnstopp:drnEn(()=>{if(drnNaa())drnBort()}),drnreset:drnEn(drnReset),
+const drnEn=f=>()=>{if(globalThis.event?.detail>1)return;f();draw();drnFokus()},DRNDO={drnkoder:drnKoder,drnstart:drnEn(drnStart),drnaapne:drnEn(drnAapne),drnhopp:drnEn(drnHopp),drnstopp:drnEn(()=>{if(drnNaa())drnBort()}),drnreset:drnEn(drnReset),
   // Knappen står på samme sted etterpå, så fokus blir der. Et dobbelttrykk teller som ett.
   ...Object.fromEntries([['drnut',true],['drninn',false]].map(([k,ut])=>[k,g=>{if(globalThis.event?.detail>1)return;drnBytt(g,ut);draw();document.querySelector(`.drnx[data-id="${CSS.escape(g)}"]`)?.focus({preventScroll:true});if(ut){undone=()=>drnBytt(g,false);say(`${vis(g)} is out of Daily run.`,true)}}]))};
+/* Rammen glir fra spillet du lukket, til det neste i runden (Mathias valgte A 2.1.2027, an-runde). Det gjelder også når spillet ble lukket uten et trykk i MAYA, for da gikk runden videre. */
+// i er plassen i runden til det spillet som er på tur. E er det som kan være i bevegelse, alltid i den samme rekkefølgen.
+function drnpDel(){
+  const s=page==='gacha'&&document.querySelector('#view>.drnrad');if(!s)return null;const u=s.querySelector('ul'),L=glAlle(':scope>li',u),i=L.findIndex(e=>e.matches('.na')),H=L.map(e=>e.querySelector('.drnok')),U=glAlle(':scope~*',s),t=s.querySelector('header>div'),k=s.querySelector('[data-do=drnaapne]');
+  return{s,u,L,i,H,U,t,k,E:[t,k,...H,...H.map(e=>e?.firstElementChild),...U]};
+}
+const drnpFor=()=>{const x=drnpDel(),e=x?.L[x.i];if(!e)return null;const p=x.u.querySelector(':scope>.glplate');return{...x,r:(p||e).getBoundingClientRect(),pG:p?glGaar(p):[],y:x.U[0]?.getBoundingClientRect().top,G:x.E.map(e=>e?glGaar(e):[])}};
+function drnpGli(F){
+  const N=F&&drnpDel(),e=N?.L[N.i];if(!e||N.s===F.s||N.L.length!==F.L.length)return;const r=e.getBoundingClientRect(),o=N.u.getBoundingClientRect(),c=getComputedStyle(e),kant=`1px solid ${c.borderTopColor}`;
+  // Rammen ligger over radene, ellers dekker kantene deres den. Raden får kanten sin tilbake uten å tone, ellers blinker den når rammen er framme.
+  const ramme=spill=>{e.style.transition='none';sttPlate(N.u,e,r,o,p=>{p.style.cssText+=`;border:${kant};z-index:1;background:color-mix(in srgb,var(--d-valgt) 6%,transparent)`;spill(p)})};
+  if(N.i===F.i){if(F.pG.length)ramme(p=>glVidere(p,F.pG));N.E.forEach((e,i)=>{if(e)glVidere(e,F.G[i]||[])});return}
+  const y=N.U[0]?F.y-N.U[0].getBoundingClientRect().top:0;
+  ramme(p=>glSpill(p,[{transform:`translate(${F.r.left-r.left}px,${F.r.top-r.top}px)`},{transform:'none'}],{duration:420,easing:GLSTOR,delay:60,fill:'backwards'}));
+  N.H.forEach((e,i)=>{if(!e||F.H[i])return;glSpill(e,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],{duration:220});glSpill(e.firstElementChild,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:260,delay:60,fill:'backwards'})});
+  glSpill(N.t,[{opacity:.2},{opacity:1}],{duration:260});if(N.k&&!F.k)glSpill(N.k,[{opacity:0},{opacity:1}],{duration:240});
+  if(Math.abs(y)>1)for(const e of N.U)glSpill(e,[{transform:`translateY(${y}px)`},{transform:'none'}],{duration:300,easing:GLSTOR});
+}

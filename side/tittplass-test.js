@@ -11,7 +11,7 @@ const dag='2026-12-28',sang='Salt and Timber',D={v:1,imported:true,apps:{},sess:
   const lenke=p.locator('#view li small a[href^="#musikk/"]:not([href*="/song/"])').first(),boks=p.locator('#titt');
   a.ok(await til(p,()=>lenke.isVisible()));
   for(const width of [420,900,1400]){
-   await p.mouse.move(1,1);await p.setViewportSize({width,height:720});
+   await p.mouse.move(1,1);await p.setViewportSize({width,height:width===420?640:720});
    await lenke.evaluate(e=>{e.closest('#view').style.paddingBlock='500px';e.scrollIntoView({block:'center'})});await p.clock.runFor(300);
    await lenke.hover();a.ok(await til(p,()=>boks.isVisible()));
    const r=await lenke.evaluate(e=>e.closest('li').getBoundingClientRect().toJSON()),q=await boks.boundingBox(),y=await p.locator('#slin').evaluate(e=>e.getBoundingClientRect().top);

@@ -47,7 +47,7 @@ function kxBilde(k){
 function kxSkriv(c,{x,W,r,logo}){
   const H=c.canvas.height,k=W/250,p=W*.04,l=p+11*k,R=W-l,fy=p+38*k+W-2*p,mid=fy+(H-p-fy)/2,skrift=(s,w)=>c.font=`${w} ${s*k}px Geist,"Segoe UI",sans-serif`,farge=r==='Gold'?'#ffe9ad':'#fff';c.save();c.textBaseline='middle';c.letterSpacing=`${-.2*k}px`;c.shadowColor='#000c';c.shadowBlur=5*k;c.shadowOffsetY=k;
   if(!x.nr){skrift(11.5,600);const w=c.measureText(r).width;c.save();c.shadowColor='#0000';c.fillStyle='#000000a6';rund(c,R-w-6*k,fy-18*k,w+12*k,18*k,2*k);c.fill();c.restore();c.fillStyle=farge;c.fillText(r,R-w,fy-8.5*k)}
-  if(!logo){skrift(15.5,600);const m=R-l-66*k;let s=x.n;if(c.measureText(s).width>m){while(s&&c.measureText(s+'…').width>m)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillStyle=farge;c.fillText(s,l,fy-8.5*k)}
+  if(!logo){skrift(15.5,600);const m=R-l-66*k;let s=x.art||x.n;if(c.measureText(s).width>m){while(s&&c.measureText(s+'…').width>m)s=s.slice(0,-1);s=s.trimEnd()+'…'}c.fillStyle=farge;c.fillText(s,l,fy-8.5*k)}
   const D=kortTall(x),maal=z=>D.map(([a,b])=>{skrift(17*z,600);const q=c.measureText(a).width;skrift(11*z,400);return Math.max(q,c.measureText(b).width)}),z=Math.min(1,(R-l-9*k*(D.length-1))/add(maal(1))),w=maal(z),gap=(R-l-add(w))/Math.max(1,D.length-1);let q=l;D.forEach(([a,b],i)=>{c.fillStyle=farge;skrift(17*z,600);c.fillText(a,q,mid-7*k);c.fillStyle=r==='Gold'?'#ffe9add9':'#ffffffd9';skrift(11*z,400);c.fillText(b,q,mid+11*k);q+=w[i]+gap});
   if(x.st){const X=W-p-24*k,Y=p+24*k;c.fillStyle='#fff';c.beginPath();c.arc(X,Y,15*k,0,7);c.fill();c.shadowColor='#0000';c.fillStyle='#e6a100';c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,s=(i%2?4.3:9.6)*k;c.lineTo(X+Math.cos(a)*s,Y+Math.sin(a)*s)}c.fill()}
   c.restore();
@@ -66,7 +66,7 @@ function kxSkjul(e){if(e.kxt||kxStille()||kxGitt())return;e.style.filter=KXTOM;e
 const kxKan=x=>!x.ramme&&!skjultSpill(x.n)&&has(KX,rang(x.m)[0])&&kxFeil<9&&!!(kortMotiv(x.n)||motiv(x.n)[0]);
 // Kalles av tegn(): husker hva kortet er laget av. naa gir effekten med en gang. lagret er satt når kortet fra sist vises (kortlager.js): true når det er likt det nye, false når det nye skal tegnes.
 function kxFest(e,x,W,naa,lagret){
-  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&lagret===undefined&&(q?.[2]||kortVenter(x.n)))kxSkjul(e);return e}
+  const r=rang(x.m)[0];if(x.ramme||skjultSpill(x.n)||!has(KX,r)||kxFeil>8)return e;kxVis(e);const B=kortMotiv(x.n),q=B?null:motiv(x.n),i=B?B.i:q[0];if(!i||!B&&kortVenter(x.n)){if(!naa&&lagret===undefined)kxSkjul(e);return e}
   e.kx={x,W,r,logo:!!B?.logo,bilde:x.n+'|'+i.src.length+'|'+(B?.u||''),ferdig:lagret===true,fra:lagret!==undefined};e.classList.add('kx');if(lagret)return e;if(naa){if(kxTegn(e,{naa:true}))kxlGjem(e)}else if(lagret===undefined&&(!(W>600&&!kxStille()&&kxP[r]?.ok&&kxTegn(e))))kxSkjul(e);kxSnart();return e;
 }
 /* ---------- De stille kortene: de på skjermen først, noen få om gangen ---------- */

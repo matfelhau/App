@@ -7,10 +7,10 @@ async function synk(kode,nett=false){
     realpath:async f=>nett?'//server/share/'+f:'C:/local/'+f,open:async f=>({writeFile:async t=>F.set(f,t),sync:async()=>{throw Object.assign(Error(kode),{code:kode})},close:async()=>{}}),
     readFile:async f=>F.get(f),rename:async(f,g)=>{F.set(g,F.get(f));F.delete(f)},rm:async f=>F.delete(f)
   };
-  const s=les('../program/src/kopi.js'),bytt=new Function('P','win32',s.slice(s.indexOf('const vent='),s.indexOf('// To bestillinger'))+';return bytt')(P,true);
+  const s=les('../program/src/kopi.js'),bytt=new Function('P','win32','let forsok=0;'+s.slice(s.indexOf('const vent='),s.indexOf('// To bestillinger'))+';return bytt')(P,true);
   if(['ENOSPC','EDQUOT','EIO','EROFS'].includes(kode)){
-    await a.rejects(bytt('kopi','etter'),new RegExp(kode));a.equal(F.get('kopi'),'før')
-  }else{await bytt('kopi','etter');a.equal(F.get('kopi'),'etter')}
+    await a.rejects(bytt('kopi','etter',()=>{}),new RegExp(kode));a.equal(F.get('kopi'),'før')
+  }else{await bytt('kopi','etter',()=>{});a.equal(F.get('kopi'),'etter')}
   a.ok(!F.has('kopi.tmp'))
 }
 (async()=>{

@@ -9,7 +9,7 @@ const kvKnapp=(k,i,t,o='',c='')=>`<button class="bt ikon${c}" data-do="${k}" ari
 const kvLinje=x=>kvKutt?`<div class="klvf" id="klvf">${Array.from({length:12},()=>'<canvas width="160" height="90"></canvas>').join('')}<p id="klvs1"></p><p id="klvs2"></p><div id="klvr"></div><button id="klva" class="klvg" role="slider" aria-label="Start of the clip"></button><button id="klvb" class="klvg" role="slider" aria-label="End of the clip"></button><i id="klvn"></i></div>`:`<div class="klvt" id="klvt" role="slider" tabindex="0" aria-label="Position in the video"><u></u><s></s><span id="klvpek" hidden><canvas width="320" height="180"></canvas><b></b></span>${x.m.slice(0,60).map(t=>`<button data-do="oqhopp" data-id="${t}" style="left:${Math.min(100,t/x.l*100).toFixed(2)}%" aria-label="You saved a clip at ${oqLen(t)}" title="You saved a clip at ${oqLen(t)}">${ic('scissors')}</button>`).join('')}</div>`;
 // Klipp og økter med stjerne kopieres til skyen. Her står det hvor langt den er kommet.
 const kvSky=x=>!OQS?.har||x.type!=='klipp'&&!x.hold?'':OQS.ids?.includes(x.id)?'In the cloud':BJ?.na?.type==='sky'&&BJ.na.n===x.n&&BJ.na.s===x.s?`Copying to the cloud, ${BJ.na.pst}%`:OQS.full?'No room in the cloud':OQS.feil?'Not in the cloud yet':'Waiting for the cloud',
-  kvSkyNy=()=>{const e=$('klvsky'),x=e&&oqFinn(e.dataset.id);if(x&&e.textContent!==kvSky(x))e.textContent=kvSky(x)};
+  kvSkyNy=()=>{const e=$('klvsky'),x=e&&oqFinn(e.dataset.id);if(x&&e.textContent!==kvSky(x))e.textContent=kvSky(x);if(page==='clips')clSkyNy()};
 const kvKontroll=x=>`<div class="klvc">${kvKnapp('klvspill','pause','Pause','id="klvsp"',' uten')}<span id="klvtid"></span><span class="m klvdag">${oqTid(x)}</span><span class="m klvdag" id="klvsky" data-id="${x.id}">${kvSky(x)}</span><span class="klvh">${kvKnapp('klvlyd','volume-2','Mute','id="klvly"',' uten')}<input type="range" id="klvvol" min="0" max="1" step="0.05" value="${kvLyd.v}" aria-label="Volume"><button class="bt uten" data-do="klvfart" id="klvfa" title="Speed" aria-label="Speed">${kvFart}x</button>${x.k?kvKnapp('oqkam','video','Camera',`id="oqkb" aria-pressed="${kvKam}"`,' uten'):''}${kvKnapp('klvmer','ellipsis','More about this video',`aria-expanded="${kvMer}"`,' uten')}${kvKnapp('oqfull','maximize','Full screen','',' uten')}</span></div>`;
 const kvOm=x=>`<div class="klvo" id="klvo"${kvMer?'':' hidden'}><div class="klvi"><span class="m">${esc(vis(x.n))}, ${oqVar(x.l)}, ${oqGB(x.b)}. ${x.spor?.length?`Sound: ${esc(x.spor.join(', ')).replace('Game','game').replace('Microphone','microphone')}`:'No sound'}</span><button class="bt" data-do="oqmappe">${ic('folder-open')}Show in folder</button></div>${obDel(x)}</div>`;
 // Sangene som spilte: [fra, til, sang, artist, album], i sekunder fra starten av videoen. Nye opptak har dem i `sp`. Et eldre klipp har bare `sang`, den som gikk da det ble lagret.
@@ -28,7 +28,7 @@ function kvSangTegn(t){
   const e=$('klvs');if(!e||!kvSL.length)return;const i=kvSL.length===1&&oqX.sang&&!oqX.sp?0:kvSangNr(t),v=kvSL[i];if(e.dataset.i===String(i))return;const ny='i'in e.dataset;e.dataset.i=i;
   const inn=v?`${kvBi(v)}<span><b>${esc(v[2])}</b><small>${esc(v[3])}</small></span>`:`<span class="klvtom">${ic('music')}</span><span>No music here</span>`;$('klvsr').innerHTML=v?.[3]?`<a href="${sangAdr(v[3],v[2])}">${inn}${ic('chevron-right')}</a>`:`<div>${inn}</div>`;
   if(ny&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('klvsr').firstElementChild.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
-  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny?'smooth':'auto'})}
+  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny&&!glRolig()?'smooth':'auto'})}
   settAlbum();
 }
 const kvSangRad=()=>kvSL.length?`<div class="klvs" id="klvs"><div id="klvsr"></div>${kvSL.length>1?`<span>${kvKnapp('klvsteg','skip-back','The song before','data-id="-1"',' uten')}${kvKnapp('klvsteg','skip-forward','The next song','data-id="1"',' uten')}</span>`:''}</div>`:'';
@@ -39,7 +39,7 @@ function klippvisside(){
   oqLes();const id=kvHer(),x=OQL?.find(x=>x.id===id);if(oqX?.id!==id){kvPekUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre='s'}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}${kvKnapp('oqdel','download','Copy to share, saved in Downloads')}${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2?' disabled':''}>${ic('scissors')}Cut</button>`;
-  return[kvNavn(x),'',kn,`<div class="klv${kvSL.length?' mus':''}"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvSangRad()}${kvOm(x)}</div>${kvSide(x)}</div>`];
+  return[kvNavn(x),'',kn,`<div class="klv${kvSL.length?' mus':''}"><div class="klvm" id="klvm"><div id="klvp"></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2"><div class="klvsvar" id="klvsvar"></div>${kvSangRad()}${kvOm(x)}</div>${kvSide(x)}</div>`];
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
 function settKlippvis(){
@@ -54,10 +54,36 @@ function settKlippvis(){
     // Kameraet følger spillet. Det er en egen fil, og begynte litt før eller etter.
     if(k){const følg=()=>{const t=v.currentTime-(x.ka||0),ute=t<0||t>(k.duration||1e9);k.classList.toggle('ute',ute);if(ute)return k.pause();if(Math.abs(k.currentTime-t)>.25)k.currentTime=t;k.playbackRate=v.playbackRate;if(v.paused!==k.paused)v.paused?k.pause():k.play().catch(()=>{})};for(const h of['play','pause','seeked','timeupdate','ratechange'])v.addEventListener(h,følg)}
     v.addEventListener('click',()=>OQDO.klvspill())}
-  if(!v)return;if(k)k.hidden=!kvKam;v.playbackRate=kvFart;kvDra();kvTegn();if(kvKutt)kvFilm();
+  if(!v)return;if(k)k.hidden=!kvKam;v.playbackRate=kvFart;kvDra();kvTegn();kvsTegn();if(kvKutt)kvFilm();
 }
 // Forlater du siden, skal ingenting spille videre.
 function kvSlutt(){kvPekUt();for(const v of kvEl.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}kvEl=null;kvKutt=null;if(page!=='klippvis')oqX=null}
+/* Videoen vokser fra ruta du trykket på, og går tilbake til den når du lukker (Mathias valgte A 2.1.2027, an-klipp). */
+// Det er bildet i ruta som vokser, med glVoks som skjermbildene. Videoen er alt satt inn under og spiller, men synes først når bildet er framme. glVokser.klv er klippet som er på vei.
+const kvRuta=id=>{for(const e of glAlle(`#view .oqb[data-oq="${CSS.escape(id)}"]`)){const r=glUtsnitt(e);if(r)return{e:e.closest('.oqtb')||e,i:e.querySelector('img').cloneNode(),r}}return null};
+// Rett før tegningen: på vei inn leses ruta, på vei ut leses videoen, og ruta som venter på bildet sitt.
+function kvReiseFor(){
+  const w=$('oqw'),id=kvHer();if(w){if(page!=='klippvis')return{ut:oqX?.id,r:document.fullscreenElement?null:w.getBoundingClientRect()};if(glVokser?.klv&&glVokser.klv!==id)glVoksSlutt();return null}
+  if(id){const R=kvRuta(id);return R&&{inn:id,...R}}
+  const v=glVokser?.klv,e=v&&document.querySelector(`#view .oqb[data-oq="${CSS.escape(v)}"]`)?.closest('.oqtb');return e?{venter:v,e,G:glGaar(e)}:null;
+}
+// Toner siden fortsatt inn fra forrige trykk, er den litt forskjøvet. Målene er der den ender.
+const kvSkjev=()=>new DOMMatrix(getComputedStyle($('view')).transform).m42;
+// Kalles når du har byttet side, før den nye toner inn.
+function kvReise(F){
+  const w=$('oqw');if(glVokser?.klv&&glVokser.klv!==(F?.inn||F?.ut))glVoksSlutt();
+  if(F?.inn&&w){
+    // Bildet har samme form som videoen, så rammen får den formen med en gang, og bildet treffer.
+    w.style.setProperty('--f',F.r.a);w.classList.add('klvreis');if(glVokser&&!glVokser.klv)glVoksSlutt();const S=w.getBoundingClientRect();glVoks(F.i,new DOMRect(S.x,S.y-kvSkjev(),S.width,S.height),F.r,false,()=>w.classList.remove('klvreis'));glVokser.klv=F.inn;return}
+  if(!F?.ut)return;
+  // Listen rulles dit den sto før ruta måles. Ellers går bildet til feil sted.
+  if(clNed)faRuller().scrollTo({top:clNed,behavior:'instant'});const R=F.r&&(glSynlig(F.r)||glVokser)&&kvRuta(F.ut);if(!R)return glVokser?.klv&&glVoksSlutt();
+  if(glVokser&&!glVokser.klv)glVoksSlutt();R.r.y-=kvSkjev();glVoks(R.i,F.r,R.r,true,()=>{});glVokser.klv=F.ut;
+  // Ruta er tom til bildet er framme, og står der igjen før kopien toner bort. Den kan trykkes på hele tiden.
+  glSpill(R.e,[{opacity:0},{opacity:0}],{duration:300});
+}
+// Tegnes listen på nytt imens, er den nye ruta også tom.
+function kvVidere(F){if(!F?.venter||F.e.isConnected)return;const e=document.querySelector(`#view .oqb[data-oq="${CSS.escape(F.venter)}"]`)?.closest('.oqtb');if(e)glVidere(e,F.G)}
 const kvGang=()=>{const v=oqV();if(!v||v.paused)return;kvTegn();requestAnimationFrame(kvGang)};
 function kvTegn(){
   const v=oqV(),x=oqX;if(!v||!x||!$('klvtid'))return;const L=kvLen(x),t=v.currentTime,K=kvKutt;
