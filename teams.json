@@ -1,14 +1,21 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:47:24Z",
+ "updated": "2027-01-02T08:51:42Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "waiting",
-   "doing": "Waiting for the last approvals before gathering the next update",
-   "updated": "2027-01-02T08:21:35Z",
+   "status": "working",
+   "doing": "Putting the approved game, Gacha and search ideas into 0.217.0",
+   "updated": "2027-01-02T08:51:38Z",
+   "next": "Packing 0.216.0 this afternoon",
+   "version": "0.217.0",
    "log": [
+    [
+     "waiting",
+     "Waiting for the last approvals before gathering the next update",
+     "2027-01-02T08:21:35Z"
+    ],
     [
      "idle",
      "0.215.1 is out",
@@ -53,11 +60,6 @@
      "working",
      "Collecting the last fixes for 0.215.0, out this afternoon",
      "2027-01-02T03:22:50Z"
-    ],
-    [
-     "idle",
-     "0.214.6 is out",
-     "2027-01-02T03:22:38Z"
     ]
    ]
   },
@@ -505,10 +507,15 @@
    "id": "clips",
    "name": "Clips",
    "status": "working",
-   "doing": "Building Moments in Clips: every fight and pull in one place",
-   "updated": "2027-01-02T08:28:17Z",
-   "next": "Cleaning up sessions once they are read",
+   "doing": "Testing the clean-up of recordings that are already read",
+   "updated": "2027-01-02T08:51:38Z",
+   "next": "New relics side by side",
    "log": [
+    [
+     "working",
+     "Building Moments in Clips: every fight and pull in one place",
+     "2027-01-02T08:28:17Z"
+    ],
     [
      "working",
      "Fixing what the code review found, and reading several recordings at once",
@@ -553,11 +560,6 @@
      "idle",
      "Ten new things for Clips and Stats are ready for testing",
      "2027-01-02T03:11:50Z"
-    ],
-    [
-     "working",
-     "Building the next ten chosen ideas for Clips and Stats",
-     "2027-01-02T02:50:32Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
@@ -566,9 +568,15 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Building the next AI page ideas",
-   "updated": "2027-01-02T08:17:15Z",
+   "doing": "Testing what your networth in Torn is made of, and going back to before a task",
+   "updated": "2027-01-02T08:51:38Z",
+   "next": "Blocks in the calendar, and websites",
    "log": [
+    [
+     "working",
+     "Building the next AI page ideas",
+     "2027-01-02T08:17:15Z"
+    ],
     [
      "working",
      "Building three ideas from round three, starting with a jump to the next chat waiting for you",
@@ -613,11 +621,6 @@
      "working",
      "Fixing tasks from the cloud so Codex can create files again",
      "2027-01-02T02:59:39Z"
-    ],
-    [
-     "working",
-     "Fixing cloud tasks that could not create a new file",
-     "2027-01-02T02:51:24Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
