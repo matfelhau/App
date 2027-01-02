@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:02:22Z",
+ "updated": "2027-01-02T05:02:53Z",
  "teams": [
   {
    "id": "development",
@@ -205,10 +205,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing a new round of suggestions",
-   "updated": "2027-01-02T04:34:37Z",
+   "status": "waiting",
+   "doing": "109 new suggestions are ready for answers",
+   "updated": "2027-01-02T05:02:53Z",
    "log": [
+    [
+     "working",
+     "Drawing a new round of suggestions",
+     "2027-01-02T04:34:37Z"
+    ],
     [
      "waiting",
      "206 new suggestions are ready for answers",
@@ -253,11 +258,6 @@
      "waiting",
      "Suggestions page is ready, waiting for the motions",
      "2027-01-02T01:02:17Z"
-    ],
-    [
-     "working",
-     "Drawing about 100 suggestions for MAYA overnight.",
-     "2027-01-02T00:24:23Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
