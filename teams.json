@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:52:21Z",
+ "updated": "2027-01-02T05:54:43Z",
  "teams": [
   {
    "id": "development",
@@ -267,10 +267,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Looking into which new suggestions need facts first",
-   "updated": "2027-01-02T05:52:00Z",
+   "status": "idle",
+   "doing": "Facts for the new suggestions are with the teams that build them",
+   "updated": "2027-01-02T05:54:42Z",
    "log": [
+    [
+     "working",
+     "Looking into which new suggestions need facts first",
+     "2027-01-02T05:52:00Z"
+    ],
     [
      "idle",
      "Relic, lyrics and code answers are with the teams that build them",
@@ -315,11 +320,6 @@
      "waiting",
      "Next: checking new research answers in the morning, then a full speed test",
      "2027-01-02T02:24:15Z"
-    ],
-    [
-     "working",
-     "Testing odd dates and clock changes on a copy",
-     "2027-01-02T01:30:42Z"
     ]
    ]
   },
