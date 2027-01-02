@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:59:23Z",
+ "updated": "2027-01-02T02:59:40Z",
  "teams": [
   {
    "id": "development",
@@ -565,11 +565,14 @@
    "id": "pc-time",
    "name": "PC time",
    "status": "working",
-   "doing": "Fixing cloud tasks that could not create a new file",
-   "updated": "2027-01-02T02:51:24Z",
-   "next": "The approved ideas for AI",
-   "version": "0.214.6",
+   "doing": "Fixing tasks from the cloud so Codex can create files again",
+   "updated": "2027-01-02T02:59:39Z",
    "log": [
+    [
+     "working",
+     "Fixing cloud tasks that could not create a new file",
+     "2027-01-02T02:51:24Z"
+    ],
     [
      "working",
      "Running all page tests after a small fix",
@@ -614,11 +617,6 @@
      "waiting",
      "AI, Torn and PC time changes are with testing",
      "2027-01-01T21:01:02Z"
-    ],
-    [
-     "working",
-     "Looking for wrong numbers and extra clicks on the Torn page",
-     "2027-01-01T20:51:17Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
