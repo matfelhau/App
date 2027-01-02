@@ -23,4 +23,6 @@ function rtNeste(g,k,r,s){
 }
 const rtDrag=r=>r?r.m?r.mv:r.v:0;
 function rtStart(nå=Date.now()){if(demo||!loaded||!store.nykurs?.kd||store.nykurs.t)return;store.nykurs={...store.nykurs,t:key(nå)};dirty=true}
+function stStart(nå=Date.now()){if(demo||!loaded||!store.nykurs?.t||store.nykurs.p)return;store.nykurs={...store.nykurs,p:key(nå)};dirty=true}
+const stRensk=o=>typeof o.p==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.p)?{p:o.p}:{};
 const rtRensk=o=>typeof o.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.t)?{t:o.t}:{};
