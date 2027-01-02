@@ -19,3 +19,9 @@
 /* Your week: bildet av spillet i søylen. Høyden er den samme som uten bilde. */
 .ukk>.ukbi{padding:0;box-shadow:none}.ukbi>.bi{display:block;position:relative;width:100%;height:100%;min-width:0;aspect-ratio:auto;border-radius:0}
 .ukli .app{width:var(--u);height:var(--u)}.ukli .app svg.i{width:80%;height:80%}
+/* Your week: samme dag uka før er en smal, lys søyle til venstre for dagen. --fb er bredden av den og luften etter. */
+.ukfork{display:inline-flex;gap:18px}.ukfork>span{display:inline-flex;align-items:center;gap:8px}.ukfork i{width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--ink) 20%,var(--card))}.ukfork>span+span i{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.ukd.mf{--fb:16px;--fg:14px;gap:var(--fg)}.mf .ukk{position:relative;padding-left:var(--fb);min-height:calc(var(--fh,0px) + 29px)}.ukforr{position:absolute;left:0;bottom:29px;width:calc(var(--fb) - 3px);height:var(--fh);border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--acc) 22%,var(--card))}.mf .ukk>span{margin-left:calc(var(--fb)*-1);line-height:19px}.mf .ukk>.tom{visibility:hidden}
+.mf .ukmb::before{width:calc((100% + var(--fb) + var(--fg))*(var(--n) - 1) + var(--fb) + var(--fg))}
+.mf .ukk>b,.mf .ukmt{align-self:center}.mf .ukk b{letter-spacing:-.02em}
+@media(max-width:1000px){.ukd.mf{--fb:13px;--fg:8px}}@media(max-width:600px){.ukd.mf{--fb:8px;--fg:5px}.ukforr{width:6px}}
