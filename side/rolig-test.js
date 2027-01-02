@@ -50,7 +50,9 @@ const neste=p=>p.evaluate(T=>{
   if(!e){if(!opp)return null;if(opp.close)opp.close();else{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));opp.id==='smeny'&&opp.remove()}return[]}
   const k=K(e),id=e.dataset.id||'';__merke=__merke.split(' › ')[0]+' › '+k+' '+id.slice(0,20);e.click?e.click():e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return[k,k+'#'+id]},[...trykt]);
 const ko=[...ALLE];await Promise.all([0,1,2].map(async()=>{let p=await lag(W,fyll(aarData()));for(let s;s=ko.shift();)try{
-  await gaa(p,s);sider++;let full=false;for(let i=0;i<20&&!(full=await p.evaluate(()=>document.querySelectorAll('#view *').length>=20));i++)await p.vent(100);if(!full)TOMME.add(s);for(let i=0;i<170;i++){const k=await neste(p);if(!k)break;for(const x of k)trykt.set(x,(trykt.get(x)||0)+1);await p.vent(90);await ta(p);
+  const fylt=async()=>{await gaa(p,s);for(let i=0;i<20;i++){if(await p.evaluate(()=>document.querySelectorAll('#view *').length>=20))return true;await p.vent(100)}return false};
+  // Trykkene på sidene før kan ha slettet en hylle eller valgt et spill uten økter. Da får siden et nytt vindu, og er den tom der også, er den tom.
+  if(!await fylt()){await p.context().close();p=await lag(W,fyll(aarData()));if(!await fylt())TOMME.add(s)}sider++;for(let i=0;i<170;i++){const k=await neste(p);if(!k)break;for(const x of k)trykt.set(x,(trykt.get(x)||0)+1);await p.vent(90);await ta(p);
     if(await p.evaluate(q=>(window.__K=[...document.querySelectorAll(q)]).length,KOPI)){await p.vent(600);const e=await p.evaluate(()=>__K.filter(e=>e.isConnected).map(e=>e.className).join());if(e)igjen.add(await p.evaluate(()=>__merke)+': '+e)}
     if(k.length&&await p.evaluate(h=>decodeURIComponent(location.hash.slice(1))!==decodeURIComponent(h)&&!document.querySelector('dialog[open],#smeny'),s.split('~')[0]))await gaa(p,s)}
   await p.evaluate(()=>document.querySelector('dialog[open]')?.close());require('./testhjelp.js').framme(s);
