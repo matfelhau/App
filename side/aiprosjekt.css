@@ -32,6 +32,7 @@
 .aprc{container-type:inline-size}@container (max-width:340px){.aprc>button:first-child:has(em){flex-wrap:wrap}.aprc>button:has(em)>span:nth-child(2){flex:1 1 calc(100% - 50px)}.aprc>button>em{margin:0 0 3px 45px}}
 .aprc:has(>.ncl){flex-wrap:wrap}.aprc>.ncl{flex:1 0 100%;margin:0;border-radius:0 0 calc(var(--d-hjorne) - 1px) calc(var(--d-hjorne) - 1px)}
 @media(max-width:700px){.aprch .aprc b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
-/* Høyst én blå knapp om gangen: er det en annen blå på siden, er New chat øverst hvit. */
-body:has(#iqflere,#view .tms .bk) #head .bk:is([data-do=ainy],[data-do=aiveny]){background:var(--card);border-color:var(--edge);color:var(--ink)}
-body:has(#iqflere,#view .tms .bk) #head .bk:is([data-do=ainy],[data-do=aiveny]):hover{background:var(--fill)}
+.skgml{display:flex;align-items:center;gap:8px;margin:0 0 14px}.skgml svg.i{width:16px;height:16px;flex:none}
+/* De tre prikkene på et kort kommer når du peker eller bruker tastaturet (valgt av Mathias 1.1.2027). Plassen står, og kort med et spørsmål har dem alltid. */
+@media(hover:hover){.ayk:not(:has(.ncl,.aq)) [data-do=aimer]{opacity:0;transition:opacity .12s}.ayk:is(:hover,:focus-within) [data-do=aimer],[data-do=aimer][aria-expanded=true]{opacity:1;transition-duration:.16s}}
+@media(prefers-reduced-motion:reduce){.ayk [data-do=aimer]{transition:none!important}}

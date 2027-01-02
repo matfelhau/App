@@ -47,7 +47,7 @@ async function skVis(myk=true){
   const e=document.createElement('span'),gml=he.querySelectorAll('.sgsk');e.className='bi sgsk';if(myk&&!gml.length)skGlir={id:b.id,t:Date.now()};const gaatt=Date.now()-skGlir.t,midt=skGlir.id===b.id&&gaatt<800;if(!skRolig()&&(myk||midt)){e.classList.add('inn');if(midt)e.style.animationDelay=-gaatt+'ms'}const k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);e.dataset.bilde=b.id;e.append(k);const siste=[...he.querySelectorAll(':scope>.bi')].at(-1);siste?siste.after(e):he.prepend(e);he.classList.add('harsk');gml.length&&setTimeout(()=>gml.forEach(g=>g.remove()),myk?900:0);
 }
 // Bytter aldri mens et spill er foran, mens noe er åpent oppå siden, eller når Windows er satt til å vise færre bevegelser.
-function skNeste(){if(page!=='spill'||!sideNavn||!skStart(medNavn(sideNavn))||Date.now()-sk.t<SKT||skRolig()||document.hidden||playing()||$('dlg').open||$('smeny'))return;const N=skStart(medNavn(sideNavn));sk.t=Date.now();if($('sgfl')?.classList.contains('paa'))return;sk.i=(sk.i+1)%N;skVis()}
+function skNeste(){if(page!=='spill'||!sideNavn||!skStart(medNavn(sideNavn))||Date.now()-sk.t<SKT||skRolig()||roBorte()||playing()||$('dlg').open||$('smeny'))return;const N=skStart(medNavn(sideNavn));sk.t=Date.now();if($('sgfl')?.classList.contains('paa'))return;sk.i=(sk.i+1)%N;skVis()}
 
 // Vinduet for å velge toppbilde: seks av dine egne bilder, favorittene først, og en fil.
 function sgVelgBilde(){

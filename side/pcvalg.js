@@ -75,7 +75,7 @@ function pvStorst(){
   if(pB()||age()+1<utMin||pvBort===key(dayAt(0)))return'';const før=utPer;utPer='';try{const x=utRader(0,false).find(x=>x.en>=4&&(x.siden<0||x.siden>=14)&&x.m>=30&&!pcUt.has(catOf(x.n))&&(!pcBare||catOf(x.n)===pcBare));return x?`<div class="pvs" style="--q:${pkFarge(x.n)}">${ico(x.n)}<p><b>${dur(x.m)} ${utMed(x.n)} ${tilProg(x.n)} today</b> <span class="m">${utSist(x)}</span></p><button class="bt ikon" data-do="pvbort" aria-label="Hide this">${ic('x')}</button></div>`:''}finally{utPer=før}
 }
 const PVDO={
-  pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>[k===pvRing?'check':'',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{paa:k===pvRing}]),r.right-230,r.bottom+6)},
+  pvring:()=>{const r=document.querySelector('[data-do=pvring]').getBoundingClientRect();meny(PVRING.map(([k,t])=>['',t,()=>{pvRing=k;pvHusk('pcring',k);draw()},{valgt:k===pvRing}]),r.right-230,r.bottom+6)},
   pvvis:k=>{pvVis=k;pvType='';pq='';pvHusk('pcvis',k);draw()},pvtype:c=>{pvType=c;draw()},pvbort:()=>{pvBort=key(dayAt(0));draw()},
   pvmerkbort:()=>{merke=null;tegnMerke()}
 };
