@@ -66,8 +66,15 @@ module.exports=({opptak,O,SD,funn,sider,kamper,feilet,ugjort,klar,kjor,ledig,log
     HUSK.set(id+'|'+nr,b);return b}
   // Ett opptak om gangen. Et nytt som åpnes, venter på det forrige. Ble køen stoppet midt i, og ingen spill er åpne, lages resten her.
   const utsnitt=id=>{ser=id;const p=(nå||Promise.resolve()).catch(()=>{}).then(async()=>{try{return await ett(id,{flere:true})}catch(e){if(/^E/.test(e.message))throw e;if(!await ledig())throw Error('EBUSY: a game is open');if(e.message!=='AVBRUTT')throw e;return ett(id,{flere:true})}});nå=p;return p.finally(()=>{if(nå===p)nå=null})};
+  // Hele skjermen fra det sekundet, med stedet tallet sto (valgt av Mathias 2.1.2027, kl-helbilde). Hentes fra videoen når du trykker, og lagres ikke. Et utsnitt fra før vet ikke stedet, så da letes det fram først.
+  async function hele(q){
+    const{id,nr}=q,x=finn(id),k=kort(id).find(k=>k.nr===nr);if(!k)throw Error('ENOENT: no such number');if(!await ledig())throw Error('EBUSY: a game is open');await opptak.klar();
+    let u=null;try{u=JSON.parse(await P.readFile(filen(id),'utf8'))?.[nr]}catch{}
+    if(u&&!u.s){await klar(new AbortController().signal);const A=new AbortController,vakt=setInterval(()=>ledig().then(l=>{if(!l)A.abort()}),3e3);try{await kjor({gjor:'utklipp',spill:x.n,ff:opptak.exe,fil:x.f,P:[{nr,F:[k.t,k.til],T:[(k.t+k.til)/2,k.til,k.t],S:[k.v,...(k.andre||[])].flatMap(v=>skrevet({...k,v}))}]},A.signal,m=>{if(m.b)u=m.b})}finally{clearInterval(vakt)}}
+    const t=u?.s?.[0]??(k.t+k.til)/2,D=[];await new Promise((r,j)=>{const c=require('child_process').spawn(opptak.exe,['-v','error','-ss',t.toFixed(2),'-i',x.f,'-frames:v','1','-vf',"scale='min(1600,iw)':-2",'-q:v','3','-f','mjpeg','-'],{windowsHide:true,stdio:['ignore','pipe','ignore']}),vakt=setTimeout(()=>c.kill(),2e4);c.stdout.on('data',d=>D.push(d));c.on('error',j);c.on('close',()=>{clearTimeout(vakt);r()})});
+    if(!D.length)throw Error('no picture at that second');return{b:'data:image/jpeg;base64,'+Buffer.concat(D).toString('base64'),t,...(u?.s?{r:u.s.slice(1)}:{})}}
   const ettTall=t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>etTall(q));nå=p;return p.finally(()=>{if(nå===p)nå=null})};
   return{kort,liste,jobb,
-    LES:{'lesttall:':async t=>JSON.stringify(await ettTall(t)),'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{const U=await utsnitt(id),ut={};for(const k of kort(id))ut[k.nr]=U[k.nr]||null;return JSON.stringify(ut)}},
+    LES:{'lesthele:':async t=>{const q=JSON.parse(t),p=(nå||Promise.resolve()).catch(()=>{}).then(()=>hele(q));nå=p;return JSON.stringify(await p.finally(()=>{if(nå===p)nå=null}))},'lesttall:':async t=>JSON.stringify(await ettTall(t)),'lestkontroll:':()=>JSON.stringify(liste()),'lestutsnitt:':async id=>{const U=await utsnitt(id),ut={};for(const k of kort(id))ut[k.nr]=U[k.nr]||null;return JSON.stringify(ut)}},
     glem:id=>{bort([id]);for(const k of HUSK.keys())if(k.startsWith(id+'|'))HUSK.delete(k)}};
 };
