@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:00:04Z",
+ "updated": "2027-01-02T01:01:10Z",
  "teams": [
   {
    "id": "development",
@@ -625,10 +625,14 @@
    "id": "codex",
    "name": "Codex",
    "status": "working",
-   "doing": "Reading the new code in the next big update",
-   "updated": "2027-01-02T00:25:34Z",
-   "next": "New tasks for Codex",
+   "doing": "Testing three fixes and faster tests on Windows",
+   "updated": "2027-01-02T01:01:09Z",
    "log": [
+    [
+     "working",
+     "Reading the new code in the next big update",
+     "2027-01-02T00:25:34Z"
+    ],
     [
      "waiting",
      "The fix for approvals in Codex is approved and packed in 0.214.5",
@@ -673,11 +677,6 @@
      "waiting",
      "Waiting for the last merges before the next update check on Windows",
      "2027-01-01T21:51:28Z"
-    ],
-    [
-     "waiting",
-     "Tested the next update on Windows with five years of data. Nothing was lost",
-     "2027-01-01T21:31:50Z"
     ]
    ]
   },
