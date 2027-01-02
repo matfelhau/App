@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:08:55Z",
+ "updated": "2027-01-02T08:13:27Z",
  "teams": [
   {
    "id": "development",
@@ -392,10 +392,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Finishing round two for Cards, Achievements and Arcade",
-   "updated": "2027-01-02T07:51:33Z",
-   "next": "The new World that travels into space",
+   "doing": "Building the trip into space, and the last approved AI and Achievements ideas",
+   "updated": "2027-01-02T08:13:27Z",
    "log": [
+    [
+     "working",
+     "Finishing round two for Cards, Achievements and Arcade",
+     "2027-01-02T07:51:33Z"
+    ],
     [
      "working",
      "Running every Windows test for 0.216.0, and fixing five tests for 0.217.0",
@@ -440,15 +444,30 @@
      "idle",
      "Went through Game Market, Funds, Company and Streamers, now with the testers",
      "2027-01-01T19:51:25Z"
-    ],
-    [
-     "working",
-     "Improving Game Market, and adding what each game has earned",
-     "2027-01-01T18:51:10Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helped": "2027-01-02T03:05:41Z"
+   "helpers": [
+    {
+     "n": "World",
+     "s": "working",
+     "w": "the trip into space",
+     "at": "2027-01-02T08:13:27Z"
+    },
+    {
+     "n": "AI page",
+     "s": "working",
+     "w": "two ideas",
+     "at": "2027-01-02T08:13:27Z"
+    },
+    {
+     "n": "Achievements",
+     "s": "working",
+     "w": "from the gacha games",
+     "at": "2027-01-02T08:13:27Z"
+    }
+   ],
+   "helped": "2027-01-02T08:13:27Z"
   },
   {
    "id": "game-pages",
