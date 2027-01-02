@@ -16,7 +16,7 @@ const lag=new Function('store',`
   ${del(les('pcliste'),'function pcNavnSett','// Blyanten')}
   ${del(klipp,'const OQSEK=','const oqIgjen=')}
   ${del(klipp,'// topp er de to bryterne','/* Der kameraet')}
-  ${del(klipp,"document.addEventListener('change',e=>","const oqGjor=")}
+  ${del(klipp,"document.addEventListener('change',e=>{\n","const oqGjor=")}
   ${require('./testhjelp.js').setning(motor,'const NEI=')}
   ${del(motor,'  // ute er navn','let rekke=')}
   const KVAL={liten:1,vanlig:2,stor:3};

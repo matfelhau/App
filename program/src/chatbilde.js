@@ -15,5 +15,7 @@ module.exports=d=>{
   const bort=async L=>{const B=d.brukt();for(const id of ren(L))if(!B.has(id)){const f=await finn(id);if(f)await P.unlink(f).catch(()=>{})}};
   let sist=0;async function rydd(){if(nå()-sist<216e5)return;sist=nå();let N;try{N=await P.readdir(ROT)}catch{return}const B=d.brukt();for(const n of N){const m=FIL.exec(n);if(!m||B.has(m[1]))continue;const f=path.join(ROT,n);try{const s=await P.lstat(f);if(s.isFile()&&nå()-s.mtimeMs>GAMMEL)await P.unlink(f)}catch{}}}
   setTimeout(rydd,d.vent||9e4).unref?.();
-  return{LES:{},SKRIV:{'aibilde:':lagre},ren,filer,innhold,bort,rydd:()=>{sist=0;return rydd()}};
+  // Et bilde fra loggen til en chat, tegnet på nytt og gjort mindre, til siden.
+  const vis=t=>{let b=nativeImage.createFromBuffer(Buffer.from(t,'base64'));if(b.isEmpty())return'';let{width:w,height:h}=b.getSize();if(w<48||h<48)return'';if(Math.max(w,h)>1800){b=b.resize(w>=h?{width:1800,quality:'best'}:{height:1800,quality:'best'});({width:w,height:h}=b.getSize())}let u=b.toPNG(),e='png';if(u.length>1.5e6){u=b.toJPEG(88);e='jpeg'}return JSON.stringify({u:`data:image/${e};base64,`+u.toString('base64'),w,h})};
+  return{vis,LES:{},SKRIV:{'aibilde:':lagre},ren,filer,innhold,bort,rydd:()=>{sist=0;return rydd()}};
 };

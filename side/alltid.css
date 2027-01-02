@@ -1,0 +1,4 @@
+/* Always-knappen og listen i Settings (side/alltid.js). */
+.aqk .altk{flex:1 1 auto;min-width:0;max-width:60%}.aqk:has(.altk){flex-wrap:wrap}.rsi .aqk:has(.altk){max-width:520px}.ayk .aqk .altk{order:3;flex:1 0 100%;max-width:100%}
+.altl{list-style:none;margin:0 0 8px;padding:0}.altl li{display:flex;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line)}.altl code{flex:1;min-width:0;font-size:14px;line-height:20px;overflow-wrap:anywhere}.altl span{color:var(--mid);font-size:14px;text-align:right}.altl .bt{flex:none}
+@media(max-width:600px){.aqk .altk{order:3;flex:1 0 100%;max-width:100%}.altl span{flex:0 1 40%}}

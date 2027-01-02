@@ -183,7 +183,7 @@ function msOversikt(p,P,F){
   const T=msSum(P),Q=F&&msSum(msInni(F)),nå=key(Date.now()),dager=Math.max(1,until(p.b<nå?p.b:nå)-until(p.a>p.f?p.a:p.f)+1),førD=msForst(msAlle()),før={size:[...førD.values()].filter(k=>k<p.a).length},nye=T.A.filter(x=>!(førD.get(x.k)<p.a)).length;
   const hode=(t,n,tip,fane,flere)=>`<div class="t"><div><h2>${t}<span class="m mrn" tabindex="0" data-tip="${esc(tip)}">${nf(n)}</span></h2></div>${flere?`<button class="bt" data-do="msfane" data-id="${fane}">See all</button>`:''}</div>`,nr=nypRad(p);
   const nyT=før.size?`${nye?nf(nye):'None'} new ${msPer==='uke'?msBak?'that week':'this week':'in '+p.n}`:'Artists you have heard';
-  sangListe=sangMusNk();return igRad()+msGraf(p,P,F,`<div class="mrt"><b>${msTid(T.m)}</b>${Q?delta(T.m,Q.m):''}<span class="m">${msTid(T.m/dager)} a day</span></div>`)+
+  sangListe=sangMusNk();return igRad()+msGraf(p,P,F,`<div class="mrtid"><b>${msTid(T.m)}</b>${Q?delta(T.m,Q.m):''}<span class="m">${msTid(T.m/dager)} a day</span></div>`)+
     `<div class="r lik mr3${nr?'':' to'}"><section>${hode('Artists',T.A.length,nyT,'muart',T.A.length>5)}${msListe(T.A.slice(0,5).map((x,i)=>artRad(x,i,null)))}</section><section>${hode('Songs',T.S.length,`Different songs\nPlayed\t${fl(T.n,'time')}${Q?.n?`\n${esc(F.n)}\t${fl(Q.n,'time')}`:''}`,'musang',T.S.length>5)}${msListe(T.S.slice(0,5).map((s,i)=>sangRad(s,i)))}</section>${nr}</div>`+
     `<div class="r lik">${msSjanger(P)}${msNaar(P)}</div>`;
 }

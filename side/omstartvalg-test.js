@@ -64,10 +64,11 @@ const enkle={
 for(const [k,L] of Object.entries(enkle))valg(k,L);
 for(const [k,t] of m.feltSlag){
   if(t==='ja')valg(k,['kalvanlig','lyttav','moslutt','sbuten','snarny'].includes(k)?[true]:[true,false]);
-  if(t==='tall'&&!enkle[k])valg(k,[1]);
+  if(t==='tall'&&!enkle[k])valg(k,k==='samle'?[0,15,30,60]:[1]);
 }
 for(const k of 'alltid egne festet fold gratisnei gratissett hentet hide ikkespor ko korden kskjul mesterSett menyrekke naaNei skjulte spurt steam topp varselav aistille butikkerAv'.split(' '))prøv({[k]:[navn]});
 prøv({slippnei:['123']});
+prøv({fastuke:{'3|alfa':{n:navn,d:3,s:dag,m:90,kl:1200,f:{[dag]:''}}}});prøv({rpreise:{'2027-01-01|2027-01-03':[dag]}});prøv({rpreise:{'2027-01-01|2027-01-03':[]}});prøv({aisakc:{'eier/lager#12':['c0123456789ab']}});prøv({sptype:{'892970':'Adventure'}});
 for(const k of ['slettdisk','kopidisk'])prøv({[k]:['D:']});
 for(const k of ['pausedag','rekkepause'])prøv({[k]:[dag]});
 for(const k of ['fra','til'])for(const t of m.TIMER24)for(const paa of [true,false])
@@ -144,6 +145,7 @@ const øvrige={
   onsker:{t:nå,l:[{s:'123',n:navn,d:dag,e:1,w:1,x:1,k:1,g:1,p:null,f:null,til:0,h:[]}]},
   bild:{'12345678901234567890':{n:navn,f:true}},bildeform:{Alfa:{s:bilde,l:bilde}},
   bilder:{Alfa:fil},butikk:{Alfa:'steam'},dagrunde:{u:[navn]},evdato:{t:{},l:[],f:{a:'b'}},
+  rpreise:{'2026-12-20|2026-12-22':['2026-12-21']},aisakc:{'eier/lager#12':['c0123456789ab']},nsdel:{[dag]:{'Google Chrome':{GitHub:5}}},
   foer:{Alfa:60},haand:{Alfa:60},itide:{naar:'time',e:{a:nå}},lengde:{Alfa:5},
   fullfort:[{id:'a',n:navn,d:dag,k:10,m:60}],hyller:[{id:'a',n:navn,s:[navn]}],
   koaar:[[navn,dag]],kosett:{t:nå,g:[navn],d:{}},ledig:{Alfa:1},

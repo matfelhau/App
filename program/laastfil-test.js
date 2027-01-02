@@ -60,7 +60,7 @@ const lagre=[
     }
   },...['nyttid','feilet'].map(s=>require('node:crypto').createHash('sha256').update(s).digest('hex').slice(0,24))],
   ['begge.json',{P:[],L:['c0123456789ab'],R:{}},d=>{
-    const k=kilde('aichat'),x=hent(k.slice(k.indexOf('  let bUlest='),k.indexOf(',lesSett=(id,paa)')),
+    const k=kilde('aichat'),x=hent(k.slice(k.indexOf('  const jGyldig='),k.indexOf(',lesSett=(id,paa)')),
       {...d,BFIL:fil('begge.json'),ID:/^[cx][0-9a-f]{12}$/},'{B,bLagre}');
     return k=>{x.B.L.push(k==='feilet'?'c111111111111':'c222222222222');x.bLagre()}
   },'c222222222222','c111111111111','c0123456789ab'],

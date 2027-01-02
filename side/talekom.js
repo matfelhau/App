@@ -93,7 +93,7 @@ function tlkHvilket(T){
   for(const t of T){const L=t&&askLes(t),S=L&&askSlag(L);if(!S?.navn||/(?:^| )å |^(?:to|en|et) |^\d+$/.test(S.navn+' ')||S.navn.split(' ').length>5||S.navn.split(' ').every(o=>ASKVANLIG.has(o)||ASKALLE.has(o)))continue;
     const N=S.k==='reset'?askGacha():L.N,med=new Set(N),q=tlkLyd(S.navn),lik=n=>Math.max(...[vis(n),vis(n).split(' ')[0]].map(x=>tlkLik(tlkLyd(x),q))),naar=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';
     const G=[...N.map(n=>[lik(n),n]).filter(x=>x[0]>=.5).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),...gameSess().map(x=>x.n).reverse().filter(n=>med.has(n)),...N];
-    const V=[...new Set(G)].slice(0,3);/* Navn på spill høres ofte helt galt. Ligner ingen, er de tre siste det beste MAYA kan foreslå. */return V.length?{h:V.length>1?'Which game?':'',svak:true,velg:V.map(n=>({b:vis(n),ik:ico(n),gjor:()=>{tlkLukk();sqbSok(S.uke?`When does the week in ${vis(n)} reset?`:askSpm(S.k,n,naar))}}))}:null}
+    const V=[...new Set(G)].slice(0,3);/* Navn på spill høres ofte helt galt. Ligner ingen, er de tre siste det beste MAYA kan foreslå. */return V.length?{h:V.length>1?'Which game?':'',svak:true,velg:V.map(n=>({b:vis(n),ik:ico(n),gjor:()=>hsvVis(S.uke?`When does the week in ${vis(n)} reset?`:askSpm(S.k,n,naar))}))}:null}
   return null;
 }
 /* ---------- Det kommandoene gjør ---------- */
@@ -129,8 +129,8 @@ async function tlkSlett(){
   try{await desk.fs.writeFile('opptakslett:',x.id);oqBorte(x.id,'');if(TLK===T)tlkFerdig('Deleted '+(x.navn?`“${x.navn}”`:'the clip'),{u:'It is in the Recycle Bin'})}catch(e){if(TLK===T)tlkFeil('Couldn’t delete it',/FRAKOBLET/.test(e.message)?'The disk it is on is not connected':grunn(e))}
 }
 function tlkUtfor(r,tekst){
-  if(hesTa(r))return;  const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
-  if(S){tlkLukk();return sqbSok(S.replace(/[.!?…]+$/,''))}
+  if(hesTa(r)||sifTa(r,tekst))return;  const v=tlkTolk(r.no,r.en),S=typeof mayaSvar==='function'&&(!v||v.svak)?[r.no,r.en].find(t=>{try{return t&&mayaSvar(t.replace(/[.!?…]+$/,''))}catch{return false}}):'';
+  if(S)return hsvVis(S.replace(/[.!?…]+$/,''));
   const x=(!v||v.svak)&&tlkHvilket([r.no,r.en].filter(Boolean).map(t=>t.replace(/[.!?…]+$/,'')))||v;
   if(!x){const V=tmnLike(r.no,r.en);return V?tlkTil('uklar',{velg:V,h:'What did you mean?',u:`“${tekst}”`,laer:tekst,sp:true}):tlkFeil('MAYA doesn’t know that one',`“${tekst}”`)}if(x.velg)return tlkTil('uklar',{velg:x.velg,h:x.h,u:`“${tekst}”`,laer:x.svak?tekst:''});x.gjor();
 }
@@ -187,13 +187,13 @@ async function tlkHor(){
   const tekst=tlkTekst(r);tlkTil('hort',{o:tekst});const H=TLK;setTimeout(()=>{if(TLK===H)playing()?tlkSpillNaa():tlkUtfor(r,tekst)},350);
 }
 /* ---------- Pillen ---------- */
-const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']],['AI chats',['Si til, prosjektet og beskjeden']]];
+const TLKLISTE=[['Music',['Spill, og navnet på sangen','Neste sang','Pause']],['Pages',['Åpne Performance','Vis klippene mine']],['Games',['Vis Star Rail i november','Start Daily run','Åpne, og navnet på en snarvei']],['Clips',['Ta vare på det siste klippet','Slett det siste klippet']],['AI chats',['Si til, prosjektet og beskjeden']]];
 function tlkInni(){
   const T=TLK,lk=`<button class="bt ikon" data-do="tlkut" aria-label="Close" title="Close">${ic('x')}</button>`,rad=(i,k,b,u='',x='')=>`<div class="tlkr"><span class="tlki ${k}">${i}</span><div class="tlkt"><b>${esc(b)}</b>${u?`<small class="m">${esc(u)}</small>`:''}</div>${x}</div>`,sp=`<button class="bt ikon" data-do="tlkhjelp" aria-expanded="${tlkHjelp}" aria-label="What you can say" title="What you can say">${ic('help')}</button>`,hj=tlkHjelp?`<div class="tlkh">${TLKLISTE.map(([h,L])=>`<div><h6>${h}</h6>${L.map(x=>`<p>${x}</p>`).join('')}</div>`).join('')}</div>`:'',bol='<span class="tlkb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',under=x=>`<div class="tlku">${x}</div>`;
   if(T.t==='aapner'||T.t==='lytt'||T.t==='tenk')return rad(bol,T.t==='tenk'?'tenk':'',T.o||(T.t==='tenk'?'One moment…':T.t==='aapner'?'Getting ready…':'Listening…'),T.t==='lytt'&&T.o2?`“${T.o2} …”`:'',(T.t==='lytt'?sp:'')+lk)+(T.t==='lytt'?hj:'');
   if(T.t==='hort')return rad(bol,'tenk',T.o,'',lk);if(T.t==='spill')return rad(ic('gamepad-2'),'graa','Maya listens when the game is closed','',lk);
   if(T.t==='feil')return rad(ic('mic'),'graa',T.b,T.u,sp+lk)+hj;if(T.t==='uklar')return rad(ic('mic'),T.sp?'graa':'',T.h||(T.velg.length>1?'Which one?':'Did you mean this?'),T.u,(T.sp?sp:'')+lk)+under(T.velg.map((x,i)=>`<button class="bt" data-do="tlkvelg" data-id="${i}">${x.ik||''}${esc(x.b)}</button>`).join(''))+(T.sp?hj:'');
-  if(T.t==='til')return hesInni(lk);
+  if(T.t==='til')return hesInni(lk);if(T.t==='svar')return hsvInni(T,lk);
   if(T.t==='spor')return rad(ic('trash-2'),'',T.b,T.u)+under('<button class="bt red" data-do="tlkslett">Delete</button><button class="bt" data-do="tlkut">Cancel</button>');
   if(T.t==='hent'){const h=taSt?.hv==='kommando'&&taSt.M.kommando?.st==='henter',f=taSt?.hv==='kommando'&&TAF[taSt.feil]||'',mb=taSt?.M.kommando?.mb||0;return rad(ic('mic'),'',h?`${taSt.vent?'Paused while you play':'Downloading'}, ${taSt.pst}%`:T.igjen?'Download it again':'Speak to Maya',h?'You can close this. It goes on by itself':f||`Needs a download of ${mb} MB, once. Your voice never leaves this PC`,lk)+(h?`<div class="tlkp"><i style="width:${taSt.pst}%"></i></div>`:under(`<button class="bt bk" data-do="tlkhent">Download</button><button class="bt" data-do="tlkut">Not now</button>`))}
   return rad(T.venter?aySpinn:ic('check'),T.venter?'':'gjort',T.b,T.u,(T.ang?`<button class="bt" data-do="tlkangre">${T.angT||'Undo'}</button>`:'')+lk);

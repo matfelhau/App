@@ -20,6 +20,16 @@ module.exports=({fs,path,DIR,les,gir,skriv,kall,spiller,gang,bort,varer,naa=Date
   const medaljer=async(o,g)=>{
     if(!o.m)return null;const M=(await kall(o.k,'/user/medals?cat=all')).medals;sjekk(g);if(!Array.isArray(M)||!M.some(m=>m?.progress))return null;
     return M.filter(m=>m&&m.is_unlocked===false&&N(m.progress?.target)>0&&N(m.progress.current)>0&&m.progress.current<m.progress.target).map(m=>[N(m.id),tekst(m.name,60),tekst(m.description,120),m.progress.current,m.progress.target]).sort((a,b)=>b[3]/b[4]-a[3]/a[4]).slice(0,4)};
+  /* Hva formuen består av (tn-formue, valgt av Mathias 2.1.2027): {dag: [når, [ting, aksjer, eiendom, penger]]}. Høyst ti tall i hvert kall, så en dag er to kall. En dag som er over, hentes bare én gang.
+     Resten regner siden ut fra networth selv, så delene alltid stemmer med tallet over. Stemmer de ikke med networth fra samme dag, vises de ikke. */
+  const DELER=[['networthitems','networthdisplaycase','networthbazaar','networthitemmarket','networthauctionhouse'],['networthstockmarket'],['networthproperties'],['networthwallet','networthvault','networthbank','networthcayman','networthpiggybank','networthpending']],KALL=[['networth',...DELER.slice(0,3).flat(),'networthloan','networthunpaidfees'],DELER[3]];
+  const deler=async D=>{
+    const g=gang(),o=await nokkel(g),i=Math.floor(naa()/864e5);if(D.some(d=>d>i))throw Error('EINVAL: torn');const c=lager().deler;if(!o.h||c&&c.l===null&&c.t<=naa()&&naa()-c.t<864e5)return JSON.stringify({t:naa(),l:null});const H={...(c?.l||{})};
+    try{for(const d of D){const h=H[d];if(Array.isArray(h)&&(d<i?h[0]>=(d+1)*864e5:h[0]<=naa()&&naa()-h[0]<216e5))continue;const v={};
+      for(const S of KALL){const j=await kall(o.k,'/user/personalstats?stat='+S.join()+(d===i?'':'&timestamp='+d*86400));sjekk(g);const R=L(j.personalstats).filter(x=>S.includes(x?.name)&&Number.isFinite(x.value));if(R.length<3)throw Error('TORN: svar');for(const x of R)v[x.name]=x.value}
+      const s=DELER.map(M=>M.reduce((a,n)=>a+N(v[n]),0)),eier=N(v.networth)+Math.abs(N(v.networthloan))+Math.abs(N(v.networthunpaidfees));if(!(v.networth>0)||s.reduce((a,x)=>a+x,0)>eier*1.02)throw Error('TORN: svar');H[d]=[naa(),s]}
+    }catch(e){if(e.message==='TORN: nokkel'&&g===gang())bort();if(e.message==='TORN: nivaa')return JSON.stringify(gjem('deler',null));throw e}
+    return JSON.stringify(gjem('deler',Object.fromEntries(Object.entries(H).sort((a,b)=>b[1][0]-a[1][0]).slice(0,40))))};
   const HENT={aksjer,medaljer};let koe=Promise.resolve();
   const hent=async k=>{
     const g=gang(),o=await nokkel(g),c=lager()[k];if(c&&Array.isArray(c.l)&&c.t<=naa()&&naa()-c.t<HVER[k])return JSON.stringify(c);
@@ -28,6 +38,6 @@ module.exports=({fs,path,DIR,les,gir,skriv,kall,spiller,gang,bort,varer,naa=Date
   const priser=async ider=>{const g=gang(),o=await les();sjekk(g);const I=L((await kall(o.k,`/torn/${ider}/items`)).items);if(g!==gang())throw Error('TORN: mangler');return JSON.stringify({t:naa(),p:Object.fromEntries(I.filter(x=>x&&Number.isInteger(x.id)&&N(x.value?.market_price)>0).map(x=>[x.id,x.value.market_price]))})};
   const rad=f=>{const r=koe.catch(()=>{}).then(f);koe=r;return r};
   return{FIL,les:async p=>{
-    let m=/^(aksjer|medaljer)(\|lager)?$/.exec(p);if(m){if(m[2]){await les();return JSON.stringify(lager()[m[1]]||{})}return rad(()=>hent(m[1]))}
+    let m=/^deler\|(\d{5})(?:,(\d{5}))?$/.exec(p);if(m){const D=[...new Set(m.slice(1).filter(Boolean).map(Number))];return rad(()=>deler(D))}m=/^(aksjer|medaljer|deler)(\|lager)?$/.exec(p);if(m&&(m[2]||m[1]!=='deler')){if(m[2]){await les();return JSON.stringify(lager()[m[1]]||{})}return rad(()=>hent(m[1]))}
     if(p==='varer')return JSON.stringify(await varer());
     m=/^pris\|(\d{1,7}(?:,\d{1,7}){0,19})$/.exec(p);if(m)return rad(()=>priser(m[1]));throw Error('EINVAL: torn')}}};

@@ -39,9 +39,9 @@ try{
    for(let i=0;i<1826;i++)days[new Date(tid-i*864e5).toISOString().slice(0,10)]=dag({[n]:15});
    const p=await side(L,{days,skjulte:['Skjult']});const v=await p.innerText('#view');
    ok('lange navn, constructor og skjulte',v.includes(navn)&&v.includes('constructor')&&!v.includes('Skjult'),v.slice(-400));
-   const k='.gqR .gqn';await p.kn(k);const rad=p.locator('.gqL li').filter({has:p.locator('.gqk.bred')}).first();
-   ok('lite og stort kort har samme energi',await rad.locator('.gqr.liten b').textContent()==='20'&&await rad.locator('.gqk .gqr b').textContent()==='20'&&(await rad.locator('.gqr.liten').getAttribute('data-tip')).includes('20 of 200'));
-   await p.kn('.gqk.bred '+hake);ok('haken i raden følger kortet',await rad.locator(hake).evaluateAll(K=>K.length===2&&K.every(e=>e.getAttribute('aria-pressed')==='true')));
+   const k='.gkrs .gkrk',sm=p.locator('.gkrs').last(),id=await sm.getAttribute('data-gkr'),e0=await sm.locator('.gqr b').textContent();await p.kn('.gkrs[data-gkr="'+id+'"] '+hake);const h0=await p.locator('[data-gkr="'+id+'"] '+hake).getAttribute('aria-pressed');await p.kn('.gkrs[data-gkr="'+id+'"] .gkrk');
+   ok('lite og stort kort har samme energi',e0==='20'&&await p.locator('.gkra').getAttribute('data-gkr')===id&&await p.locator('.gkra .gqr b').textContent()==='20',[e0,id]);
+   ok('haken på det smale kortet følger med når det åpnes',h0==='true'&&await p.locator('.gkra '+hake).getAttribute('aria-pressed')==='true',h0);
    const t=await p.evaluate(k=>{const a=__ekteTid();for(let i=0;i<4;i++){document.querySelector(k).click();void document.querySelector('#view').offsetHeight}return (__ekteTid()-a)/4},k);
    console.log('Fem år, ms per tegning med oppsett',Math.round(t));await p.context().close()
  }

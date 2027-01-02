@@ -25,5 +25,5 @@ function oaTabell(L){
   const h=k=>{const[t]=OAKOL[k],på=oaSort.k===k;return`<th scope="col" ${k==='tid'&&!opnSynes()?'colspan="2"':''} aria-sort="${på?oaSort.ned?'descending':'ascending':'none'}">${k==='dag'?osmAlle():''}<button data-do="oasort" data-id="${k}">${t}${på?ic(oaSort.ned?'arrow-down':'arrow-up'):''}</button></th>`};
   smkTegnet();return`<section class="oat${L.some(oforTil)?' oafo':''}"><table><thead><tr>${Object.keys(OAKOL).map(h).join('')}</tr></thead>${ut.join('')}</table>${!spill&&L.length>oaAnt?`<div class="oam2"><button class="bt" data-do="oamer">Show ${nf(Math.min(50,L.length-oaAnt))} more</button><span class="m">${nf(oaAnt)} of ${nf(L.length)}</span></div>`:''}</section>`;
 }
-const oaAlle=L=>(valgteS.length===1?alleGraf():'')+oaTabell(L);
+const oaAlle=L=>sifO?sifOkter(L)+oaTabell(L):(valgteS.length===1?alleGraf():'')+oaTabell(L);
 const OATDO={oasort:k=>{oaSort={k,ned:oaSort.k===k?!oaSort.ned:!!OAKOL[k][2]};oaAnt=50;draw()},oasam:k=>{oaSam=k;oaAnt=50;oaOp.clear();draw()},oagap:n=>{const op=trykket?.getAttribute('aria-expanded')==='true';oaOp.set(n,op?0:50);draw()},oagmer:n=>{oaOp.set(n,(oaOp.get(n)||50)+50);draw()},oamer:()=>{oaAnt+=50;draw()}};
