@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:25:56Z",
+ "updated": "2027-01-02T00:26:00Z",
  "teams": [
   {
    "id": "development",
@@ -304,9 +304,14 @@
    "id": "planning",
    "name": "Planning",
    "status": "working",
-   "doing": "Handing out the next tasks and keeping the Progress board current",
-   "updated": "2027-01-01T22:52:28Z",
+   "doing": "Running the night plan: releases first, then fixes, then suggestions",
+   "updated": "2027-01-02T00:25:59Z",
    "log": [
+    [
+     "working",
+     "Handing out the next tasks and keeping the Progress board current",
+     "2027-01-01T22:52:28Z"
+    ],
     [
      "working",
      "Sorting the new choices into the next two versions",
@@ -351,11 +356,6 @@
      "working",
      "Handing out tasks and keeping the overview up to date",
      "2027-01-01T06:51:14Z"
-    ],
-    [
-     "working",
-     "Setting up how Grok hands over what it finds",
-     "2027-01-01T05:51:13Z"
     ]
    ]
   },
