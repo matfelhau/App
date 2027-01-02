@@ -102,7 +102,7 @@ function vTorn(V){
 function vRader(V){const T=V.filter(v=>v.t==='torn');return V.map(v=>v.t!=='torn'?vRad(v):v===T[0]?vTorn(T):'').join('')}
 function vListe(){
   const L=synVarsler(),må=L.filter(v=>v.t==='feil'||v.t==='disk'),G=new Map(må.length?[['Needs you',må]]:[]);for(const v of L)if(!må.includes(v)){const d=near(until(key(v.at))*-1);G.set(d,[...(G.get(d)||[]),v])}
-  return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div>`+
+  return`<div class="vat"><h2>Notifications</h2>${ulesteVarsler()?'<button class="bt liten" data-do="vlest">Mark all as read</button>':''}<button class="bt liten ikon" data-do="vvalg" aria-label="Choose what you get told" title="Choose what you get told">${ic('settings')}</button></div><div id="bnow" hidden><h6>Right now</h6></div>`+
     ([...G].map(([d,V])=>`<h6>${esc(d)}</h6>${vRader(V)}`).join('')||`<div class="vtom">${ic('bell')}<b>Nothing new</b><span class="m">What happens while you play waits here.</span></div>`);
 }
 // Delen i Settings. Bjella fører hit. En rad er [navnet, varslene den styrer, radene i Next den styrer]. Det en rad ikke kan, har ingen bryter.
@@ -114,11 +114,15 @@ const vDel=P=>P('Notifications','bell',[`<div class="vab" data-alltid aria-hidde
   return`<div class="var vav"><div><b>${T}</b>${V.includes('torn')?`<button class="bt liten" data-do="tnvelg">Choose which ones</button>`:''}${V.includes('daglig')?itValg():''}</div>${[['m','in MAYA'],['w','from Windows']].map(([k,n])=>{const L=V.filter(t=>k==='w'?!KUNMAYA.has(t):!KUNWIN.has(t));return`<span>${L.length?b(`vb-${L[0]}-${k}`,`data-vars="${L.join('+')}-${k}"`,n,L.map(t=>!!vValg(t)[k])):''}</span>`}).join('')}<span>${N.length?b(`nxt-${N[0]}`,`data-nxtk="${N.join('+')}"`,'in Next',N.map(k=>!nxtAv().includes(k))):''}</span></div>`}),...vsRader()]);
 function tegnVarsler(){
   const n=demo?0:ulesteVarsler(),b=$('bja');ikonTall(n);b.hidden=!n;nyTekst(b,n>9?'9+':n);$('bj').setAttribute('aria-label',n?`Notifications, ${n} not read`:'Notifications');$('bj').setAttribute('aria-expanded',!!vApen);
-  const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const e=document.activeElement,d=e.dataset,f=$('vp').contains(e)&&(e.id?'#'+CSS.escape(e.id):d.do?`[data-do="${CSS.escape(d.do)}"]`+(d.id!==undefined?`[data-id="${CSS.escape(d.id)}"]`:''):'');vHtml=h;$('vp').innerHTML=h;if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
+  const h=vApen?vListe():'';$('vp').hidden=!vApen;if(h!==vHtml){const e=document.activeElement,d=e.dataset,f=$('vp').contains(e)&&(e.id?'#'+CSS.escape(e.id):d.do?`[data-do="${CSS.escape(d.do)}"]`+(d.id!==undefined?`[data-id="${CSS.escape(d.id)}"]`:''):'');const B=$('bnow');vHtml=h;$('vp').innerHTML=h;if(B)$('bnow')?.replaceWith(B);if(f)($('vp').querySelector(f)||$('vp').querySelector('button'))?.focus()}
+  if(vApen){bnowTegn();bnowTikk()}
 }
+// Peker du på listen, eller er du i den med tastaturet, står alt der det sto.
+const vOver=()=>{const P=$('vp'),a=document.activeElement;return P.matches(':hover')||fmTast&&a!==P&&P.contains(a)};
+document.getElementById('vp').addEventListener('mouseleave',()=>{if(vApen)tegnVarsler()});
 const vLest=()=>{const nye=new Set(synVarsler().filter(v=>!v.l));if(!nye.size)return;store.varsler=store.varsler.map(v=>nye.has(v)?{...v,l:true}:v);if(loaded)save()};
 // Det du har sett, er lest når du lukker listen.
-function vLukk(){if(!vApen)return;if(vApen==='l'){vLest();aiSettRad=true}vApen='';tegnVarsler()}
+function vLukk(){if(!vApen)return;if(vApen==='l'){vLest();aiSettRad=true}vApen='';bnowStopp();tegnVarsler()}
 const VARDO={varsler:()=>{if(vApen)vLukk();else{vApen='l';tegnVarsler()}},vlest:()=>{vLest();tegnVarsler()},vvalg:()=>{vLukk();ylV=null;velgDel('Notifications');gaaTil('innstillinger')()},
   vgjor:id=>{const v=(store.varsler||[]).find(x=>x.id===id);if(!v?.k)return;const g=v.k[1];vLukk();if(g[0]==='#')location.hash=g.slice(1);else VGJOR[g]?.(id)}};
 // Et trykk på varselet i Windows åpner det samme som knappen i raden, og raden er lest. Oppdateringen settes aldri i gang av det.

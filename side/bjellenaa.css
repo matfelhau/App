@@ -1,0 +1,5 @@
+/* «Right now» øverst i bjella. */
+#bnow[hidden],#bnow [hidden],#vp .vtom[hidden]{display:none}#vp .bnowr{min-height:68px;padding-block:7px}#vp .bnowr b{font-weight:500}.bnowh{display:flex;align-items:baseline;gap:12px}.bnowh b{flex:1;min-width:0}
+.bnowt{flex:none;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.bnowr .m{font-variant-numeric:tabular-nums}
+.bnowb{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--fill);overflow:hidden}.bnowb>i{display:block;height:100%;border-radius:3px;background:var(--d-valgt)}
+@media(prefers-reduced-motion:no-preference){.bnowb>i{transition:width .4s}}
