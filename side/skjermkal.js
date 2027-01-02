@@ -1,7 +1,7 @@
 /* Screenshots som en kalender: måneden med et bilde på hver dag du spilte eller tok et bilde. Settes inn foran start.js av build.py. */
-// sbkV er visningen: '' (Grid), '1' (Calendar) eller 'mo' (Moments, i skjermmoment.js), sbkM måneden ('' er den nyeste med bilder), og sbkD dagen som er åpen.
-let sbkV='',sbkM='',sbkD='';try{const v=localStorage.getItem('altmulig-sbkal');if(v==='1'||v==='mo')sbkV=v}catch{}
-const sbkVelger=na=>`<div class="ss" role="group" aria-label="Show">${[['','Grid'],['1','Calendar'],...(MO.size?[['mo','Moments']]:[])].map(([k,n])=>`<button data-do="sbkvis" data-id="${k}" aria-pressed="${na===k}">${n}</button>`).join('')}</div>`;
+// sbkV er visningen: '' (Grid), '1' (Calendar) 'mo' (Moments, i skjermmoment.js) eller 'spill' (By game, i skjermmer.js), sbkM måneden ('' er den nyeste med bilder), og sbkD dagen som er åpen.
+let sbkV='',sbkM='',sbkD='';try{const v=localStorage.getItem('altmulig-sbkal');if(['1','mo','spill'].includes(v))sbkV=v}catch{}
+const sbkVelger=na=>`<div class="ss" role="group" aria-label="Show">${[['','Grid'],['1','Calendar'],['spill','By game'],...(MO.size?[['mo','Moments']]:[])].map(([k,n])=>`<button data-do="sbkvis" data-id="${k}" aria-pressed="${na===k}">${n}</button>`).join('')}</div>`;
 // Kalenderen har alt fra dagen: skjermbilder, klipp og det du spilte. Følger søket og spillet du har valgt.
 // Dagen et tidspunkt hører til. Det som skjedde etter midnatt, står på kvelden det var en del av, med samme regel som kveldFor.
 let sbkKv=new Map;const sbkHvilken=(t,e=t)=>{const k=key(t),f=dagFraFem(t);if(f===k)return k;if(!sbkKv.has(f))sbkKv.set(f,kveldFor(f));return sbkKv.get(f).some(x=>t>=x.s-6e4&&t<=x.e+GAP)?f:k};

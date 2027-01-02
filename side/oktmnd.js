@@ -45,7 +45,22 @@ function mndSide(S,L){
   const rute=k=>{const Q=D.get(k),t=`<b>${+k.slice(8)}${fem&&(k===a||k.endsWith('-01'))?`<small>${mnavn(k.slice(0,7),{month:'short'}).slice(0,3)}</small>`:''}</b>`;if(!fem&&!k.startsWith(mnd))return`<div class="ute">${t}</div>`;if(!Q)return`<div class="${k>nå?'kom':''}">${t}${klokke(k)}</div>`;const s=delSum(Q),P=perSpill(Q);
     return`<button data-do="mndag" data-id="${k}" aria-pressed="${k===apen}" class="${k===nå?'nå':''}" style="--s:${(8+22*s/top).toFixed(0)}%" aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}, ${Q.length?`${dur(s)} in ${P.slice(0,3).map(p=>esc(vis(p[0]))).join(', ')}`:'deleted'}">${t}<span class="m">${Q.length?dur(s).replace(/ min$/,s>=60?'':' min'):'–'}</span>${klokke(k)}</button>`};
   const side=`<aside><span class="m">${fem?femSpenn(fra,til):mnd===nå.slice(0,7)?'This month':mnavn(mnd,{month:'long',year:'numeric'})}</span><strong>${dur(sum)}</strong>${fem?motFem(L,fra,sum):motMnd(L,mnd,sum)}<span class="m">${fl([...D.values()].filter(q=>q.length).length,'day')} with games, ${fl(antOkter(V),'session')}</span>${mndPlass(S,L)}${G.length?`<div class="odl">${G.slice(0,6).map(([n,m])=>`<div style="--q:${spillfarge(n)}">${ico(n)}<span><span><b class="el">${tilSpill(n)}</b><span>${dur(m)}</span></span>${bar(m/G[0][1]*100)}</span></div>`).join('')}</div>`:''}${l?`<button class="mdx" data-do="oktlang" data-id="${mid(l)}"><span class="m">Longest session</span><b class="el">${esc(vis(l.n))}, ${dur(l.m)}</b><span class="m">${fmt(l.s,{weekday:'long',day:'numeric',month:'long'})}</span></button>`:''}</aside>`;
-  return`<section class="mdv"><div><div class="t"><h2>${fem?'Last 5 weeks':mnavn(mnd,{month:'long',year:'numeric'})}</h2><div class="pil">${pil(-1,'Month before',!fem&&mnd<=først)}${pil(1,'Month after',fem)}</div></div><div class="mdk2"><div class="mdu" aria-hidden="true">${WD.map(d=>`<span>${d}</span>`).join('')}<span></span></div><div class="odr">${Array.from({length:N},(_,i)=>rute(pluss(a,i))+(i%7===6?uke(pluss(a,i-6)):'')).join('')}</div></div>${V.length||slettet?'':`<p class="m mdt">No sessions ${fem?'in the last 5 weeks':'this month'}.</p>`}</div>${side}</section>${aapenDag(D,L)}`;
+  return`<section class="mdv"><div><div class="t"><h2>${fem?'Last 5 weeks':mnavn(mnd,{month:'long',year:'numeric'})}</h2><div class="pil">${pil(-1,'Month before',!fem&&mnd<=først)}${pil(1,'Month after',fem)}</div></div><div class="mdk2"><div class="mdu" aria-hidden="true">${WD.map(d=>`<span>${d}</span>`).join('')}<span></span></div><div class="odr" data-mnd="${mnd}">${Array.from({length:N},(_,i)=>rute(pluss(a,i))+(i%7===6?uke(pluss(a,i-6)):'')).join('')}</div></div>${V.length||slettet?'':`<p class="m mdt">No sessions ${fem?'in the last 5 weeks':'this month'}.</p>`}</div>${side}</section>${aapenDag(D,L)}`;
+}
+/* Bytter du måned, glir rutene sideveis: den før kommer fra venstre og den neste fra høyre (Mathias valgte A 2.1.2027, an-maaned). */
+// Den første er rutene som gjelder. Resten er kopier av måneder på vei ut, som ligger i samme del.
+const mndbFor=()=>{const L=glAlle('#view .odr');return L.length?{m:L[0].dataset.mnd,hG:glGaar(document.querySelector('.mdv h2')),L:L.map(e=>({e,x:new DOMMatrix(getComputedStyle(e).transform).m41,h:e.offsetHeight,G:glGaar(e)}))}:null};
+function mndbGli(F){
+  const o=document.querySelector('#view .odr');if(!F||!o)return;const h=document.querySelector('.mdv h2'),del=o.parentElement,[g,...K]=F.L,m=o.dataset.mnd;
+  // Den samme måneden tegnet på nytt: alt går videre der det er. Kopiene er de samme elementene, så de flyttes bare med.
+  if(m===F.m){if(g.e!==o){glVidere(o,g.G);glVidere(h,F.hG);del.append(...K.map(k=>k.e))}return}if(!glFersk())return;
+  // De siste fem ukene ligger etter måneden som går.
+  const d=(m||'9')>(F.m||'9')?1:-1,w=o.offsetWidth,W=w+22,fra=g.x+d*W,T={duration:400,easing:GLSTOR},plass=del.parentElement.getBoundingClientRect().bottom-o.getBoundingClientRect().top,sted=`position:absolute;margin:0;left:${o.offsetLeft}px;top:${o.offsetTop}px;width:${w}px;`;
+  // Klippet flytter seg motsatt vei av rutene, så kanten står stille. 4 px ekstra er til rammen rundt i dag.
+  const S=(x,b=-4)=>({transform:`translateX(${x}px)`,clipPath:`inset(-4px ${x-4}px ${b}px ${-x-4}px)`});
+  glSpill(o,[S(fra),S(0)],T);glSpill(h,[{opacity:0},{opacity:1}],{duration:260});
+  // Snur du midt i, ligger måneden du går tilbake til, alt der den nye begynner. Den kopien trengs ikke. En rad mer enn det er plass til, legger seg ikke oppå det som står under.
+  for(const{e,x,h}of F.L)if(Math.abs(x-fra)>=1){const b=Math.max(-4,h-plass);e.style.cssText=sted+`height:${h}px`;glUt(e,del,{k:[S(x,b),S(x-fra,b)],tid:400,easing:GLSTOR})}
 }
 /* ---------- Longest ---------- */
 function lengsteSide(L){

@@ -16,10 +16,10 @@ function eSerier(g,P){
   const en=g.mk&&!A.length&&L.length===1&&hvOkt(L[0][1])&&L[0][1]!==ALLE?L[0][1]:'';
   if(en){
     const fra=+dayAt(P[0]?.a||0),T=new Map;for(const x of gameSess())if(x.n===en&&x.s>=fra)T.set(x.k||'',(T.get(x.k||'')||0)+x.m);const uten=T.delete(''),K=rank(T).map(x=>x[0]);
-    return[...K.slice(0,4).map((k,i)=>({id:k,navn:k,f:EGRA[i],pk:'ekp'+i,...eTall(en,g.v,P,k)})),...(K.length>4?[{id:EREST,navn:'Other tags',f:'#f0982c',pk:'ekp4',rest:1,...eTall(en,g.v,P,new Set(K.slice(4)))}]:[]),...(uten||!K.length?[{id:'',navn:'No tag',f:'var(--mut)',pk:'ekp5',rest:1,...eTall(en,g.v,P,'')}]:[])].map(s=>({...s,ico:ePrikk(s.f)}));
+    return[...K.slice(0,4).map((k,i)=>({id:k,navn:k,f:EGRA[i],pk:'ekp'+i,...eTall(en,g.v,P,k)})),...(K.length>4?[{id:EREST,navn:'Other tags',f:'#f0982c',pk:'ekp4',rest:1,...eTall(en,g.v,P,new Set(K.slice(4)))}]:[]),...(uten||!K.length?[{id:'',navn:'No tag',f:'var(--mut)',pk:'ekp5',rest:1,...eTall(en,g.v,P,'')}]:[])].map(s=>({...s,hva:en,ico:ePrikk(s.f)}));
   }
   const F=eFarger(L.map(x=>x[1])),R=L.map(([id,n],i)=>({id,navn:eNavn(n),ico:eIko(n),f:egen(id)||F[i],spill:n,...(n===ALLE?{rest:1,pk:'ekpa'}:hvType(n)?{pk:hvPrikk(n)}:{}),...eTall(n,g.v,P)}));
-  if(A.length)R.push({id:EREST,navn:'Others',ico:eAnIko(A),f:'var(--mut)',pk:'ekp5',rest:1,...eTall(A,g.v,P)});return R;
+  if(A.length)R.push({id:EREST,navn:'Others',ico:eAnIko(A),f:'var(--mut)',pk:'ekp5',rest:1,hva:[...A].sort().join('|'),...eTall(A,g.v,P)});return R;
 }
 /* ---------- Linjen nederst på kortet ---------- */
 function eSetning(g,S){
@@ -59,12 +59,14 @@ const ekPekBort=()=>{if(!ekHer)return;ekHer='';document.querySelectorAll('.epl>.
 function ekPek(e,i,X,Y){
   const id=e.dataset.ekd,d=EKD.get(id);if(!d||!d.P.length)return ekPekBort();i=Math.max(0,Math.min(d.P.length-1,i));
   if(ekHer!==id+' '+i){
-    ekPekBort();ekHer=id+' '+i;const R=[],sett=new Set;
+    ekPekBort();ekHer=id+' '+i;const L=[],sett=new Set;
     for(const q of document.querySelectorAll('.epl[data-ekd]')){
       const o=EKD.get(q.dataset.ekd);if(!o||o.gruppe!==d.gruppe||!o.P[i])continue;const x=o.n>1?i/(o.n-1)*100:50,l=document.createElement('i');l.className='gzkl';l.style.left=x+'%';q.append(l);
       for(const s of o.S){const m=s.D[i],h=(s.V||s.D)[i];if(h!==null&&h!==undefined){const p=document.createElement('i');p.className='ekd';p.style.cssText=`left:${x}%;top:${100-h/o.Y*100}%;--f:${s.f}`;q.append(p)}
-        if(o.navn&&o.S.length>1&&q!==e)continue;const n=o.navn&&o.S.length===1?o.navn:s.navn,k=n+' '+o.v;if(sett.has(k))continue;sett.add(k);R.push(`<div class="ttr">${o.navn&&o.S.length===1&&!s.spill?'':s.ico}<span class="el">${esc(n)}</span><b>${eVis(o.v,m??null)}</b></div>`)}
+        if(o.navn&&o.S.length>1&&q!==e)continue;const n=o.navn&&o.S.length===1?o.navn:s.navn,k=n+' '+o.v,en=k+' '+(s.hva||'');if(sett.has(en))continue;sett.add(en);L.push({k,n,ico:o.navn&&o.S.length===1&&!s.spill?'':s.ico,t:eVis(o.v,m??null),g:eFinn(q.dataset.ekd.slice(1))?.navn})}
     }
+    // To grafer kan ha hver sin Others eller den samme merkelappen i to spill. Da sier raden hvilken graf den er fra.
+    const R=L.map(x=>`<div class="ttr">${x.ico}<span class="el">${esc(x.g&&L.some(y=>y!==x&&y.k===x.k)?`${x.n}, ${x.g}`:x.n)}</span><b>${x.t}</b></div>`);
     const b=document.createElement('div');b.id='ekboks';b.className='meny';b.setAttribute('role','status');b.innerHTML=`<h6>${esc((d.navn&&d.S.length>1?d.navn+', ':'')+d.P[i].full)}</h6>${R.slice(0,12).join('')}${R.length>12?`<p class="m">and ${R.length-12} more</p>`:''}`;document.body.append(b);
   }
   const b=$('ekboks'),r=e.getBoundingClientRect(),x=X??r.left+(d.n>1?i/(d.n-1):.5)*r.width,y=Y??r.top+r.height/2;b.style.left=(x+18+b.offsetWidth>innerWidth-8?Math.max(8,x-18-b.offsetWidth):x+18)+'px';b.style.top=Math.max(8,Math.min(innerHeight-b.offsetHeight-8,y+14))+'px';
@@ -81,8 +83,8 @@ function eDelt(g,S,P){
   if(g.de==='u'){const dow=(dayAt(0).getDay()+6)%7,uker=Math.floor((siste-dow+6)/7);n=0;R=EDAG.map((t,d)=>{const Q=[];for(let w=uker;w>=0;w--){const k=dow-d+w*7;if(k<=siste&&k>=0)Q.push({a:k,b:k,l:fmt(dayAt(k),SH),full:w>1?`The week of ${fmt(dayAt(dow+w*7),SH)}`:w?'Last week':'This week'});else Q.push(null)}n=Math.max(n,Q.length);const ekte=Q.filter(Boolean),T=hent(ekte).map(s=>{let i=0;return{...s,D:Q.map(q=>q?s.D[i++]:null)}});return{t,S:T,P:Q.map(q=>q||{l:'',full:'Not tracked'}),snitt:1}})}
   if(g.de==='m'){const M=new Map;for(let k=siste;k>=0;k--){const d=dayAt(k),y=key(d).slice(0,7);M.has(y)||M.set(y,[]);M.get(y).push({a:k,b:k,dag:d.getDate()})}n=31;
     R=[...M].map(([y,Q])=>{const f=new Date(+y.slice(0,4),+y.slice(5)-1,1),T=hent(Q).map(s=>{const D=Array(31).fill(null);Q.forEach((q,i)=>{D[q.dag-1]=s.D[i]});return{...s,D}});return{t:fmt(f,{month:'long'}),S:T,P:Array.from({length:Q.at(-1).dag},(_,i)=>({l:String(i+1),full:`Day ${i+1}`})),fot:['1','16','31']}})}
-  // Tallet øverst: snittet av ukedagen, ellers summen. Er alle spillene samlet med, er det tallet for dem.
-  for(const r of R)if(r.tall===undefined){const L=alt?r.S.filter(s=>s.spill===ALLE):r.S,D=L.flatMap(s=>s.D);r.tall=v==='s'?L.length===1?snitt(D):null:r.snitt?add(L.map(s=>snitt(s.D)||0)):add(D.map(x=>x||0))}
+  // Tallet øverst: snittet av ukedagen, ellers summen. Session length er snittet av øktene, ikke av dagene. Er alle spillene samlet med, er det tallet for dem.
+  for(const r of R)if(r.tall===undefined){const L=alt?r.S.filter(s=>s.spill===ALLE):r.S,D=L.flatMap(s=>s.D);r.tall=v==='s'?L.length===1?L[0].sum:null:r.snitt?add(L.map(s=>snitt(s.D)||0)):add(D.map(x=>x||0))}
   const naa=g.de==='g'&&eNaaDel(g),topp=Math.max(0,...R.flatMap(r=>r.S.flatMap(s=>[...s.D,naa?naaVist(s.D.at(-1),naa):0].map(x=>x||0)))),mest=Math.max(...R.map(r=>r.tall||0));
   const tall=m=>m===null?'':v==='o'?nf(m,m%1?1:0):m>=1?dur(m):'–';
   return`<div class="edt">${R.map((r,i)=>`<div class="edl" tabindex="0" role="img" aria-label="${esc(`${r.t}, ${tall(r.tall)}`)}"><span class="edh">${r.ico||''}<b class="el">${esc(r.t)}</b><span class="${r.tall===mest&&mest>=1&&R.length>1?'emst':'m'}"${r.snitt&&v!=='s'?' data-tip="Average"':''}>${tall(r.tall)}</span></span>${eTegn('d'+i,r.S,r.P,{n,topp,v,gruppe:'delt',akse:true,fot:r.fot||eFot(r.P.filter(p=>p.l)),navn:g.de==='g'?'':r.t,naa})}</div>`).join('')}</div>`;
@@ -92,7 +94,7 @@ function eBrikker(g){
   const alle=toNavn(),fins=hvFinnes(),A=(g.an||[]).filter(fins),B=(id,navn,iko,ekstra='')=>`<span class="bt egp" data-egd="${esc(id)}" ${id===EREST?'':'draggable="true"'}><button data-do="gfarger" data-id="${esc(id)}" aria-haspopup="true">${iko}<span class="el">${esc(navn)}</span>${ekstra}</button><button class="egx" data-do="gbort" data-id="${esc(id)}" aria-label="Remove ${esc(navn)}">${ic('plus')}</button></span>`;
   return g.n.map(id=>{const n=eSpill(id,alle,fins);return B(id,eNavn(n||id),n?eIko(n):'',has(EFOLG,id)?`<span class="m egf">${EFOLG[id]}</span>${ic('repeat')}`:'')}).join('')+(A.length?B(EREST,'Others',eAnIko(A)):'');
 }
-const eTilRest=(...L)=>{const T=L.filter(x=>x!==EREST).map(x=>eSpill(x)).filter(n=>n&&n!==ALLE&&!hvType(n));if(!T.length)return;eg.an=[...new Set([...(eg.an||[]),...T])].slice(0,20);eg.n=eg.n.filter(x=>!L.includes(x)&&!T.includes(x));draw()};
+const eTilRest=(...L)=>{const T=L.filter(x=>x!==EREST).map(x=>eSpill(x)).filter(n=>n&&n!==ALLE&&!hvType(n));if(!T.length)return;eg.an=[...new Set([...(eg.an||[]),...T])];eg.n=eg.n.filter(x=>!L.includes(x)&&!T.includes(x));draw()};
 let egDrar='';
 const egRydd=()=>{document.querySelectorAll('.egp.mot').forEach(x=>x.classList.remove('mot'))},egMaal=e=>{const m=egDrar&&e.target.closest?.('.egp');return m&&m.dataset.egd!==egDrar&&m.dataset.egd!==ALLE&&!hvType(m.dataset.egd)?m:null};
 document.addEventListener('dragstart',e=>{const k=e.target.closest?.('[data-egd]');if(!k)return;if(k.dataset.egd===ALLE||hvType(k.dataset.egd))return e.preventDefault();egDrar=k.dataset.egd;drar='graf';tip.hidden=true;tittBort();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','')});

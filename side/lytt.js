@@ -63,7 +63,7 @@ function lySett(m,nå=Date.now()){
 function lyTom(s){laMusSlett(s);delete s.lytt;delete s.sjanger;delete s.sjegen;for(const k in s.days||{})if(s.days[k]?.ly!==undefined)delete s.days[k].ly}
 // Sletter du tiden til én musikkapp, går bare det den spilte. Raden tømmes og blir stående, for numrene regnes aldri om. Sangene i øktene sier ikke hvilken app de kom fra, så det slås opp her. Står de ikke her, er de fra den gangen bare Spotify ble husket.
 function musSlett(s,N){
-  const A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n));if(!A.length)return;if(s===store)lySist=null;
+  const A=['Spotify','Apple Music','TIDAL','YouTube Music'].filter(n=>N.includes(n));if(!A.length)return;if(s===store)lySist=null;endrUtenMus(s);
   const S=Array.isArray(s.lytt)?s.lytt:[],vk=x=>x[0]+'\n'+x[1],ut=x=>A.includes(lyAppen({ap:x[4]})),app=S.filter(x=>x?.[0]).reduce((M,x)=>M.set(vk(x),(M.get(vk(x))??true)&&ut(x)),new Map),bort=i=>!S[i]?.[0]||ut(S[i]);
   if(!S.some((x,i)=>!bort(i)))lyTom(s);else{
     for(const k in s.days||{}){const L=s.days[k]?.ly;if(!Array.isArray(L))continue;const M=[];for(let i=0;i+2<L.length;i+=3)if(!bort(L[i]))M.push(L[i],L[i+1],L[i+2]);if(M.length)s.days[k].ly=M;else delete s.days[k].ly}

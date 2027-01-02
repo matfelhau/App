@@ -381,7 +381,18 @@ module.exports=()=>{
   // En karakter på lån, fra en prøve, teateret eller en venn, er ikke din. I Genshin står «Trial» på de små bildene øverst (sett i et opptak 1.1.2027). Er bare noen av dem på lån, vet vi ikke hvem siden gjelder, så da tas ingen med.
   // I de andre spillene er merket ikke sett ennå. Der gjelder det når en linje er akkurat «Trial» eller «Trial Character».
   const KARAKTER=/^(karakter|stats|vaapen|talenter|artifakter|constellation|affinitiv|relikk|merke|forsvar|drakt)$/,paaLaan=(S,L)=>L.some(x=>x.p>=.6&&(S.navn==='Genshin Impact'?x.y<30&&x.x>450&&x.x<1400&&/\btrial\b/i.test(x.t):/^\W*trial(?:\s*character)?\W*$/i.test(x.t)));
-  const bilde=(S,L,px)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}if(!ut.some(e=>KARAKTER.test(e.type))||!paaLaan(S,L))return ut.filter(e=>!e.ukjent);return[...ut.filter(e=>!KARAKTER.test(e.type)),...[...new Set(ut.filter(e=>KARAKTER.test(e.type)).map(e=>e.d.hvem||e.k.split(' | ')[0]))].map(k=>({type:'laan',k,d:{}}))]};
+  // En kode du løser inn i spillet (Mathias valgte ga-kodesett A 2.1.2027). K er kodene MAYA kjenner til spillet, med små bokstaver. Bare de ses etter, og ingen annen tekst på siden tas med.
+  // Vinduet må ha navnet sitt, og koden må stå tegn for tegn. Beskjeden fra spillet er ikke sett i et opptak ennå, så den kjennes på flere måter. Sier spillet noe annet, blir koden stående i MAYA.
+  const KODESIDE=/^\W*(?:redemption\s*code|redeem\s*(?:a\s*|the\s*|your\s*)?codes?|code\s*redemption|exchange\s*codes?|(?:enter|input)\s*(?:a\s*|the\s*|your\s*)?(?:coupon|code|redemption\s*code|exchange\s*code)s?|coupon(?:\s*code)?|gift\s*code)\W*$/i,
+    KODENEI=/invalid|expired|incorrect|wrong|(?:doesn|does\s*n|don|isn|hasn|was\s*n|can)\W?t\b|cannot|\bnot\b|already|fail|unable|error|limit|too\s*(?:many|often|frequent)|try\s*again|unsuccessful/i,
+    KODEJA=/\b(?:redeem|redemption|redeemed|exchange|exchanged|coupon|code|claim|claimed)\b.{0,40}\b(?:success(?:ful|fully)?|complete[d]?)\b|\bsuccess(?:ful|fully)?\b.{0,20}\b(?:redeem|redeemed|redemption|exchange|exchanged|claimed|used)\b|\b(?:code|coupon)\s*(?:has\s*been\s*|was\s*)?(?:redeemed|exchanged|used\s*successfully)\b|\b(?:rewards?|items?)\s*(?:have\s*been|has\s*been|were|was)?\s*(?:sent|delivered|issued)\b/i;
+  const kodeles=(L,K)=>{const ut=[];if(L.some(x=>KODESIDE.test(x.t)))ut.push({type:'kodeside',k:'',d:{}});for(const k of new Set(L.map(x=>x.t.replace(/\s/g,'').toLowerCase()).filter(t=>K.has(t))))ut.push({type:'kodefelt',k,d:{}});const nei=L.filter(x=>KODENEI.test(x.t)).length,ja=L.filter(x=>!KODENEI.test(x.t)&&KODEJA.test(x.t)).length;if(nei)ut.push({type:'kodenei',k:'',d:{v:nei}});if(ja)ut.push({type:'kodeja',k:'',d:{v:ja}});return ut.some(e=>e.type!=='kodenei')?ut:[]};
+  // Koden gjelder når det sto én kode i vinduet, og spillet så sa ja innen tjue sekunder. Et nei, eller en annen kode, begynner på nytt.
+  // Vinduet kan ha en hjelpetekst som ligner, for eksempel «rewards are sent by mail». Derfor må det komme en linje til etter at vinduet var åpent uten svar. fast er hvor mange som sto der da.
+  const koder=R=>{const ut=[];let side=-99,f=null,sagt='',fast=null;for(const{t,e}of R){const er=n=>e.find(x=>x.type===n),F=e.filter(x=>x.type==='kodefelt');const nei=er('kodenei')?.d.v||0,ja=er('kodeja')?.d.v||0;if(er('kodeside')){if(t-side>20)fast=null;side=t;if(!fast)fast={nei,ja}}
+      if(F.length>1)f=null;else if(F.length&&t-side<20&&F[0].k!==sagt)f={k:F[0].k,t,fra:f?.k===F[0].k?f.fra:t};if(fast&&nei>fast.nei){f=null;continue}
+      if(f&&fast&&ja>fast.ja&&t-f.t<=20){ut.push({t:f.fra,til:t,type:'kode',k:f.k,d:{},n:1,sikker:true});sagt=f.k;f=null}else if(ja<=(fast?.ja||0)&&!F.length)sagt=''}return ut},uten=R=>R.map(r=>({...r,e:r.e.filter(x=>!/^kode(?:side|felt|ja|nei)$/.test(x.type))}));
+  const bilde=(S,L,px,K)=>{const G=god(L),ut=K?.size?kodeles(G,K):[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}if(!ut.some(e=>KARAKTER.test(e.type))||!paaLaan(S,L))return ut.filter(e=>!e.ukjent);return[...ut.filter(e=>!KARAKTER.test(e.type)),...[...new Set(ut.filter(e=>KARAKTER.test(e.type)).map(e=>e.d.hvem||e.k.split(' | ')[0]))].map(k=>({type:'laan',k,d:{}}))]};
   // Mens siden åpnes, kan et bilde mangle merket. Det som står om den samme karakteren rett før og etter, er også på lån.
   const utenLaan=R=>{const A=R.flatMap(r=>r.e.filter(e=>e.type==='laan').map(e=>({t:r.t,k:e.k})));return A.length?R.map(r=>({...r,e:r.e.filter(e=>e.type!=='laan'&&!(KARAKTER.test(e.type)&&A.some(a=>a.k===(e.d.hvem||e.k.split(' | ')[0])&&Math.abs(a.t-r.t)<60)))})):R};
   // Bildene samles til funn. Det samme på rad er ett funn. Det er sikkert når det sto likt i minst to bilder, eller når det er en setning spillet bare viser et øyeblikk (ett).
@@ -423,6 +434,7 @@ module.exports=()=>{
     for(const a of L)for(const b of L){if(a.s!==b.s||a.f.k===b.f.k||!naer(a,b))continue;if(a.egne){if(a.varte<=b.varte)U.add(a.f);if(b.varte<=a.varte)U.add(b.f);continue}
       const ny=(x,y)=>x.f.type===y.f.type&&x.f.k===y.f.k&&x.s!==y.s;if(a.varte<2.5&&a.varte<b.varte&&L.some(x=>ny(x,a)&&naer(x,a)))U.add(a.f);if(b.varte<2.5&&b.varte<a.varte&&L.some(x=>ny(x,b)&&naer(b,x)))U.add(b.f)}return U};
   function samle(R0){
+    const KR=koder([...R0].sort((a,b)=>a.t-b.t));R0=uten(R0);
     R0=utenLaan(R0);R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
     // Samme figur kan stå på flere rader i bildet. Hvert kast har sin egen tid.
     for(const{t,e}of R)for(const x of e){
@@ -433,7 +445,7 @@ module.exports=()=>{
     }
     // Kampen får navnet på stedet du gikk inn, også når du tar den om igjen med en gang.
     let sted=null;for(const f of F.filter(f=>f.type==='domene'||f.type==='kamp').sort((a,b)=>a.t-b.t))if(f.type==='domene')sted=f;else if(sted&&f.t-sted.til<120){f.k=sted.k;sted={k:f.k,til:f.til}}
-    const usikre=overgang(F);return[...laant(bytter(F)).map(f=>{const{s,ett,...x}=f;return{...x,sikker:!usikre.has(f)&&(f.type==='merke'?f.n>1&&f.til-f.t>=.9:f.n>1||!!ett)}}),...ting(R0)].sort((a,b)=>a.t-b.t)}
+    const usikre=overgang(F);return[...laant(bytter(F)).map(f=>{const{s,ett,...x}=f;return{...x,sikker:!usikre.has(f)&&(f.type==='merke'?f.n>1&&f.til-f.t>=.9:f.n>1||!!ett)}}),...ting(R0),...KR].sort((a,b)=>a.t-b.t)}
   /* ---------- Tall som ikke kan stemme ---------- */
   // Reglene gjelder når tallene brukes, ikke når de lagres, så de virker også på det som er lest før, og en regel kan endres uten å lese på nytt. Ingenting rettes: det som ikke kan stemme, er bare ikke sikkert.
   // Energien kan stå over taket sitt. Alt annet som har et tak, kan ikke det.
@@ -488,13 +500,13 @@ module.exports=()=>{
     return[...fire.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true})),...h.map(e=>({t:e.t,til:e.til,felt:'daglig',v:4,tak:4,n:e.n,sikker:true,hentet:1}))].sort((a,b)=>a.t-b.t)};
   // Bestemmer hvilke bilder det er verdt å lese teksten i. Får ti bilder i sekundet som ruter med lysstyrke, og svarer 0 (hopp over), 1 (les) eller 2 (les igjen i en annen størrelse). ulike(a,b,g) er hvor stor del av rutene som skiller mer enn g.
   // En side som åpnes, gir et sprang og så ro. Da leses den med en gang. Vanlig spill uten noen side sjekkes sjeldnere.
-  const vakt=ulike=>{let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false,etter=0;return{
-    se(r,t){const u=ulike(r,sist,6);sist=r;if(u>.35){sprang=t;etter=0}
+  const vakt=ulike=>{let ro=0;let sist,lest,lestT=-9,sprang=-9,svar='',likt=0,tomt=0,to=false,etter=0;return{
+    se(r,t){const u=ulike(r,sist,6);ro=u<.0015?ro+1:0;sist=r;if(u>.35){sprang=t;etter=0}
       // Noen sider åpnes med en lang bevegelse bak teksten, som karakterene i Neverness to Everness. Derfor sjekkes det tre ganger etter et sprang, også mens det rører seg.
       if(u>.12&&!(likt&&u<.35)){if(u>.35||etter>2||t-sprang<[.4,1.2,2.2][etter]||t-lestT<.35)return 0;etter++;to=false;lest=r;lestT=t;return 1}const v=ulike(r,lest,4),ny=v>.03,gikk=t-lestT;
       if(v<.0015&&lest){if(to||!likt)return 0;to=true;lestT=t;return 2}
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},
-    svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
+    svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s},stille:()=>ro>=3}};
   return{VERSJON,SPILL,KARAKTER,paaLaan,ett,finnSpill,bilde,samle,umulig,motsagt,fold,navnerett,lysnavn,likeNavn,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
 };

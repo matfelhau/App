@@ -254,3 +254,16 @@ const pzFold=(sel,ut)=>ut?gqFold(sel,()=>1,draw,()=>[]):draw();
 const PZDO={pzatter:pzAtterInn,pzny:()=>pzSkjema(),pzabo:()=>pzAbo(),pzabovis:id=>pzAboEndre(id),pzaar:y=>pzVelgAar(y),pzmnd:m=>pzVelg(()=>{pzMV=pzMV===m?'':m},`[data-pzm="${m}"]`),pzspv:id=>pzVelg(()=>{const n=pzAlt().find(x=>x.id===id)?.n||'';pzSpV=pzSpV===n?'':n},`[data-do=pzspv][data-id="${CSS.escape(id)}"]`),pzlukk:()=>pzLukk(),pzhvor:()=>pzFold('.pzl1',pzHvorAlle=!pzHvorAlle),pzkomalle:()=>pzFold('.pzl3',pzKomAlle=!pzKomAlle),pzalle:()=>pzFold('.pzl2',pzAlle=!pzAlle),pzendre:id=>pzEndre(id),pzslett:id=>dobbelt()||pzSlett(id),pzja:id=>dobbelt()||pzSvar(id,true),pznei:id=>dobbelt()||pzSvar(id,false),pzigjen:id=>{if(dobbelt())return;const x=pzP().kj.find(x=>x.id===id);if(x)pzInn({d:key(Date.now()),n:x.n,t:x.t,p:x.p,b:x.b,k:'selv'})}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
 const pzProve=()=>{const d=k=>key(dayAt(k)),G='Genshin Impact',H='Honkai: Star Rail',kj=[],K=(k,n,t,p,b)=>kj.push({id:'e'+kj.length,d:d(k),n,t,p,b,k:'selv'});for(let k=322;k>0;k-=30)K(k,G,'kort','Blessing of the Welkin Moon',59);for(const k of[143,113,83,53,23])K(k,H,'kort','Express Supply Pass',59);for(const k of[276,234,192,150,108,66,24])K(k,G,'pass','Gnostic Hymn',119);for(const k of[300,170,40])K(k,G,'topp','1980 Genesis Crystals',379);for(const k of[215,95,8])K(k,H,'topp','980 Oneiric Shards',199);return{val:'kr',kj,ab:[{id:'a1',n:'ChatGPT',p:'Plus',pr:[[d(319),249]],h:'mnd'},{id:'a2',n:'Claude',p:'Pro',pr:[[d(176),229]],h:'mnd'}]}};
+/* Søylene går fra det gamle beløpet til det nye når du bytter år eller velger et spill, og tallet følger toppen (Mathias valgte A 2.1.2027, an-aarsbytte). */
+// T er hele søylen, S er abonnementene nederst i den. Imens vises et lag oppå søylen, klippet ved bunnlinjen. Der flyttes flatene bare med transform, så bunnlinjen står stille.
+const pzsoDeler=u=>glAlle(':scope>:is(i,b)',u),pzsoKol=()=>glAlle('#view .pzg .pzso').map(u=>{const h=s=>u.querySelector(':scope>'+s)?.getBoundingClientRect().height||0,S=h('.pza');return{u,S,T:S+h('.pzs'),l:u.querySelector('.pzgl')}});
+const pzsoFor=()=>pzsoKol().map(x=>{if(!x.l)return x;const[T,S]=[...x.l.children].map(i=>parseFloat(x.l.style.height)-new DOMMatrix(getComputedStyle(i).transform).m42);return{...x,naa:{T,S},G:pzsoDeler(x.u).map(glGaar)}});
+function pzsoGli(F){
+  const N=pzsoKol(),fersk=glFersk(),o={duration:400,easing:GLSTOR};if(F.length!==N.length)return;
+  N.forEach(({u,T,S},n)=>{
+    const f=F[n],D=pzsoDeler(u);if(Math.abs(T-f.T)<1&&Math.abs(S-f.S)<1){if(f.l&&f.u!==u){u.append(f.l);D.forEach((e,j)=>glVidere(e,f.G[j]||[]))}return}if(!fersk)return;
+    const a=f.naa||f,H=Math.max(T,a.T),l=document.createElement('u');l.className='pzgl'+(S&&T-S>=1?' to':'');l.setAttribute('aria-hidden','true');l.style.height=H+'px';l.innerHTML='<i class="pzs"></i><i class="pza"></i>';u.append(l);
+    [[a.T,T],[a.S,S]].forEach(([fra,til],i)=>glSpill(l.children[i],[{transform:`translateY(${H-fra}px)`},{transform:`translateY(${H-til}px)`}],{...o,fill:'forwards'}).finished.finally(()=>l.remove()));
+    for(const e of D)if(e.matches('i'))glSpill(e,[{opacity:0},{opacity:0}],o);else if(T){glSpill(e,[{transform:`translateY(${T-a.T}px)`},{transform:'none'}],o);glSpill(e,[{opacity:0},{opacity:1}],{duration:240})}
+  });
+}

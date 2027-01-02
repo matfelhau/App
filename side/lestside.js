@@ -15,7 +15,7 @@ async function lsLes(){
   // Kan listen ikke leses akkurat nå, prøves det igjen etter ti sekunder.
   catch(e){lsFeil=grunn(e);lsSvikt=Date.now();setTimeout(()=>{if(page==='lest')lsLes()},1e4)}
  
-  lsHenter=false;if(nr!==lsNr)return lsLes();if(page==='lest')soft();else kvsTegn()}
+  lsHenter=false;if(nr!==lsNr)return lsLes();if(page==='lest'||page==='gacha'&&drnNaa()?.st==='done')soft();else kvsTegn()}
 addEventListener('hashchange',()=>{if(location.hash==='#lest')lsNytt();/* Fra et tall til videoen og tilbake: den samme raden er åpen. */else if(!location.hash.startsWith('#klippvis/')){lsApen=lsEndre='';lsMer=0;lsLaert=null;lsUte=[]}});
 // Det siste svaret: hvor mange andre usikre tall som falt bort av det. Listen fra før svaret holdes opp mot den nye.
 let lsLaert=null,lsUte=[];const lsAlleUsikre=()=>(lsL||[]).flatMap(x=>lsUsikre(x).map(c=>x.id+'¤'+c.nr));

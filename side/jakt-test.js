@@ -43,7 +43,7 @@ async()=>{ // Bak, over datoen, nådd, siste dag og for lite tall
    en({...jevn('Valheim',30,60),...Object.fromEntries(Array.from({length:40},(_,k)=>[dag(k),{}]))},J('2027-02-20'),'ikke spilt på fire uker',/You haven’t played it in the last four weeks/),
    en({},{},'tomt',/No cards yet/),
    en(jevn('Valheim',1400,44),{apps:sp('Valheim')},'alt i obsidian',/Every frame/),en(jevn('Valheim',600,29),{apps:sp('Valheim')},'etter holo kommer ruby',/to Ruby/),
-   ...[[],'x',{n:5},{n:'Valheim',r:'Platinum',til:'2027-01-01'},{n:'Valheim',r:'Gold',til:'snart'},{n:'Borte',r:'Gold',til:'2027-01-01'}].map((j,i)=>en(jevn('Valheim',30,29),{apps:sp('Valheim'),jakt:j},'skadet jakt '+i,/^\s*Press a card to follow it/))])},
+   ...[[],'x',{n:5},{n:'Valheim',r:'Platinum',til:'2027-01-01'},{n:'Valheim',r:'Gold',til:'snart'},{n:'Borte',r:'Gold',til:'2027-01-01'}].map((j,i)=>en(jevn('Valheim',30,29),{apps:sp('Valheim'),jakt:j},'skadet jakt '+i,/^\s*Closest first/))])},
 async()=>{ // En dato rett etter nyttår: det er bare noen dager å spille på
   const p=await apne(data(jevn('Valheim',90,25),{apps:sp('Valheim')}),'jakten',1280);await p.click('.kzk [data-id=Valheim]');await p.clock.runFor(100);await p.click('[data-do=jdato][data-id=Valheim]');await p.clock.runFor(50);const dra=async v=>{await p.evaluate(v=>{const i=document.getElementById('jegen');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))},v);return p.t('#jnaa')};
   ok('3. januar er timer i alt',/3 January10 h in all/.test(await dra(8)),await dra(8));ok('20. januar er timer i uka',/20 January.*a week/.test(await dra(25)),await dra(25));await p.context().close()},

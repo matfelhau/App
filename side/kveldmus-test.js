@@ -5,7 +5,7 @@ const kode=K.slice(0,slutt).replace(UR,"require('./testhjelp.js').rolig(p);await
 b=await chromium.launch();
 const S=[['Salt and Timber','Low Harbour',200,'First Light'],['Clear Fruit','Glass Orchard',208,'Orchard Nights'],['Paper Boats','Low Harbour',190,'Second Tide'],['Lamplighter','Low Harbour',180,'First Light']];
 const t=(h,m=0)=>h*3600+m*60,rekke=(L,fra,til,i=0)=>{for(let s=fra;s<til;s+=210){L.push(i++%4,s,200)}return L};
-const tekst=p=>p.evaluate(()=>document.getElementById('view').innerText.replace(/\\s+/g,' ')),stunder=p=>p.evaluate(()=>[...document.querySelectorAll('.his .hih b')].map(e=>e.textContent).join()),ant=p=>p.evaluate(()=>[...document.querySelectorAll('.him')].reduce((a,e)=>a+parseInt(e.textContent),0));
+const tekst=p=>p.evaluate(()=>document.getElementById('view').innerText.replace(/\\s+/g,' ')),stunder=p=>p.evaluate(()=>[...document.querySelectorAll('.his .hih b')].map(e=>e.textContent).join()),ant=p=>p.evaluate(()=>[...document.querySelectorAll('.hinv small')].reduce((a,e)=>a+ +/(\\d+) songs?$/.exec(e.textContent)[1],0));
 const D=ly=>{const d=data({lytt:S});for(const k in d.days)delete d.days[k].ly;for(const k in ly)(d.days[dag(k)]??={a:{},h:Array(24).fill(0),ai:[]}).ly=ly[k];return d};
 const hist=async(ly,kl)=>{globalThis.KL=kl;const pr=apne(D(ly),{hash:'musikk',w:1400,F:{'musikk:':'{"s":"ingen"}'}}),p=await pr;globalThis.KL=0;await p.e("muFane='muhist';draw()");await p.vent(300);return p};
 /* ---------- Kvelden over midnatt ---------- */
