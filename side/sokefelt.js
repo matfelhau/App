@@ -16,10 +16,17 @@ function sokRad(h,i,q){
 function find(){medBuf(finnNaa)}let sokEnter='',sokHusket='';const sokNokkel=h=>h?h[1]+'\n'+(h[2]||'')+'\n'+(h[4]?.to||''):'';
 // Tastene nederst gjelder raden som er valgt.
 function sokTaster(){const v=hits[sokI];return v&&(q0()||sokVed)?`<p class="svt m">${sokVed?'<span><kbd>Esc</kbd>Back to the results</span>':`<span><kbd>Enter</kbd>${v[4]?.enter||sokEnter||'Open'}</span>${v[4]?.valg?'<span><kbd>Tab</kbd>More choices</span>':''}${hits.length>1?'<span><kbd>Alt</kbd>Show numbers</span>':''}`}</p>`:''}
+// Det grå merket glir fra raden du var på til den du går til. Er det alt på vei, går det videre derfra. Plassen regnes i lista, så det følger med når den ruller.
+const sokMerket=()=>{const H=$('hits'),e=H.querySelector('.sokpl')||H.querySelector('[data-hit].on');if(!e||H.hidden)return null;const r=e.getBoundingClientRect(),h=H.getBoundingClientRect();return r.width?{x:r.left-h.left+H.scrollLeft-H.clientLeft,y:r.top-h.top+H.scrollTop-H.clientTop,w:r.width,h:r.height}:null};
+function sokGli(f){
+  const H=$('hits');H.querySelector('.sokpl')?.remove();const n=f&&sokMerket();if(!n||Math.abs(f.x-n.x)+Math.abs(f.y-n.y)<1)return;const i=document.createElement('i');i.className='sokpl';i.setAttribute('aria-hidden','true');
+  i.style.cssText=`left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;border-radius:${getComputedStyle(H.querySelector('[data-hit].on')).borderRadius}`;H.append(i);const bort=()=>i.remove();
+  glSpill(i,[{translate:`${f.x-n.x}px ${f.y-n.y}px`,width:f.w+'px',height:f.h+'px'},{translate:'0 0',width:n.w+'px',height:n.h+'px'}],{duration:150}).finished.then(bort,bort);
+}
 // Flytter merket uten å lete på nytt.
 function sokVelg(i){
-  sokI=i;sokHusket=sokNokkel(hits[i]);for(const e of $('hits').querySelectorAll('[data-hit]')){const p=+e.dataset.hit===i;e.classList.toggle('on',p);e.setAttribute('aria-selected',p)}
-  for(const e of $('hits').querySelectorAll('.amny'))e.classList.remove('amny');$('hits').querySelector('.svt')?.remove();$('hits').insertAdjacentHTML('beforeend',sokTaster());medBuf(soktVis);sokMerk();
+  const fra=glRolig()?null:sokMerket();sokI=i;sokHusket=sokNokkel(hits[i]);for(const e of $('hits').querySelectorAll('[data-hit]')){const p=+e.dataset.hit===i;e.classList.toggle('on',p);e.setAttribute('aria-selected',p)}
+  for(const e of $('hits').querySelectorAll('.amny'))e.classList.remove('amny');$('hits').querySelector('.svt')?.remove();$('hits').insertAdjacentHTML('beforeend',sokTaster());medBuf(soktVis);sokMerk();sokGli(fra);
 }
 function finnNaa(){
   if(askStaar())return;const q=q0(),D=sokDeler(q);hits=[...(D.F||[]),...D.G].flatMap(g=>g[1]);if(q!==sokGml){sokGml=q;sokHusket='';sokI=q&&!(D.A?.ingen&&!D.F.length)||sokVed?0:-1}
