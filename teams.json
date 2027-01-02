@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:23:05Z",
+ "updated": "2027-01-02T12:23:08Z",
  "teams": [
   {
    "id": "development",
@@ -127,11 +127,17 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "idle",
-   "doing": "0.217.0 passed every test",
-   "updated": "2027-01-02T12:23:05Z",
-   "version": "0.217.0",
+   "status": "working",
+   "doing": "Trying Claude in the cloud and the new music pages",
+   "updated": "2027-01-02T12:23:07Z",
+   "next": "The whole round on 0.218.0",
+   "version": "0.218.0",
    "log": [
+    [
+     "idle",
+     "0.217.0 passed every test",
+     "2027-01-02T12:23:05Z"
+    ],
     [
      "working",
      "Running every Windows test on 0.217.0. The pages already look right",
@@ -176,11 +182,6 @@
      "working",
      "Testing new things in Arcade, Cards and Achievements",
      "2027-01-02T08:05:06Z"
-    ],
-    [
-     "working",
-     "Trying a small fix for cloud uploads before it goes out",
-     "2027-01-02T07:37:40Z"
     ]
    ]
   },
