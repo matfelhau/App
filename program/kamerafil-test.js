@@ -1,7 +1,7 @@
 // Bare syntetiske filer. Windows-sammenligning prøves også på Linux.
 const fs=require('node:fs'),path=require('node:path'),a=require('node:assert/strict');
 const DIR=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'kamera-')),m=path.join(DIR,'MAYA Clips','Test'),f=path.join(DIR,'opptak','liste.json');
-const start=()=>require('./src/opptak.js')({DIR,HOME:DIR,win32:true,fs,path,videoer:()=>DIR,si(){},papirkurv:async p=>fs.unlinkSync(p)});
+const start=()=>require('./src/opptak.js')({DIR,HOME:DIR,win32:true,fs,path,videoer:()=>DIR,venter:()=>false,si(){},papirkurv:async p=>fs.unlinkSync(p)});
 (async()=>{
   try{
     fs.mkdirSync(m,{recursive:true});

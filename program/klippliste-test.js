@@ -6,7 +6,7 @@ let kopier,ffFeil='',bytt='',st={},vist=0;
 // Liksom-FFmpeg skriver filen den ble bedt om. Med ffFeil skriver den litt og stopper, som når disken blir full.
 const spawn=(p,a)=>{const c=new EventEmitter;c.stderr=new EventEmitter;c.kill=()=>{};setTimeout(()=>{fs.writeFileSync(a.at(-1),'video');const galt=ffFeil&&a.at(-1).endsWith('.mp4');if(galt)c.stderr.emit('data',ffFeil);c.emit('close',galt?1:0)},5);return c};
 const FS={...fs,renameSync:(a,b)=>{if(bytt&&b===LISTE)throw Object.assign(Error(bytt+': simulert'),{code:bytt});return fs.renameSync(a,b)}};
-const ny=(papirkurv=async f=>fs.rmSync(f))=>require(path.resolve(process.argv[2]||path.join(__dirname,'src/opptak.js')))({fs:FS,path,crypto,DIR,HOME:H,win32:false,spawn,fetch(){},videoer:()=>VID,nedlastinger:()=>NED,si:t=>st=JSON.parse(t),taster(){},pip(){},vis:()=>vist++,...(kopier?{kopier}:{}),papirkurv,ffmpeg:'/bin/true',kodere:['libx264']});
+const ny=(papirkurv=async f=>fs.rmSync(f))=>require(path.resolve(process.argv[2]||path.join(__dirname,'src/opptak.js')))({fs:FS,path,crypto,DIR,HOME:H,win32:false,venter:()=>false,spawn,fetch(){},videoer:()=>VID,nedlastinger:()=>NED,si:t=>st=JSON.parse(t),taster(){},pip(){},vis:()=>vist++,...(kopier?{kopier}:{}),papirkurv,ffmpeg:'/bin/true',kodere:['libx264']});
 const paa=()=>{try{return JSON.parse(fs.readFileSync(LISTE,'utf8'))}catch{return[]}},prov=async f=>{try{return await f()}catch(e){return e}},er=(e,t)=>e instanceof Error&&e.message.includes(t);
 const x=(id,q={})=>{const f=path.join(MP,id+'.mp4');fs.writeFileSync(f,'x');return{id,type:'okt',n:'Valheim',s:18e11,l:180,b:9,f,spor:[],m:[],...q}};
 (async()=>{
