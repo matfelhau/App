@@ -3,7 +3,7 @@
 let bhT=0;const bhNytt=()=>{bhT||=setTimeout(()=>{bhT=0;bhFyll()},120)};
 function bhFyll(){
   if(document.hidden)return;for(const e of document.querySelectorAll('#view .spk .bi.uten')){const k=e.closest('.spk'),x=VIST.get(k.dataset.spill);if(!x)continue;const staa=k.classList.contains('os');if(!(staa?staaBilde(x):spillBilde(x)))continue;
-    const n=document.createElement('span');n.className='bi bhinn';n.dataset[staa?'stp':'pic']=x.id;e.replaceWith(n);settBilder(n.parentElement)}
+    const n=document.createElement('span');n.className=glRolig()?'bi':'bi bhinn';n.dataset[staa?'stp':'pic']=x.id;e.replaceWith(n);settBilder(n.parentElement)}
 }
 // Et spill MAYA ikke kjenner fra Steam, for eksempel et fra Epic, kan likevel ha bilde i butikken der. Navnet slås opp én gang, og bare et helt likt navn godtas.
 // BNAVN={navn: [id eller '', når]}. Fantes det ikke, spørres det igjen etter en måned. Har du valgt bilde selv, gjelder det.

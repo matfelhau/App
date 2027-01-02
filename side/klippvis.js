@@ -28,7 +28,7 @@ function kvSangTegn(t){
   const e=$('klvs');if(!e||!kvSL.length)return;const i=kvSL.length===1&&oqX.sang&&!oqX.sp?0:kvSangNr(t),v=kvSL[i];if(e.dataset.i===String(i))return;const ny='i'in e.dataset;e.dataset.i=i;
   const inn=v?`${kvBi(v)}<span><b>${esc(v[2])}</b><small>${esc(v[3])}</small></span>`:`<span class="klvtom">${ic('music')}</span><span>No music here</span>`;$('klvsr').innerHTML=v?.[3]?`<a href="${sangAdr(v[3],v[2])}">${inn}${ic('chevron-right')}</a>`:`<div>${inn}</div>`;
   if(ny&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('klvsr').firstElementChild.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
-  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny?'smooth':'auto'})}
+  for(const b of document.querySelectorAll('.klvsl [data-nr]')){const her=b.dataset.nr===String(i);if(her===b.hasAttribute('aria-current'))continue;if(her)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');const l=b.parentElement;if(her&&!l.matches(':hover'))l.scrollTo({top:b.offsetTop-l.clientHeight/2+b.offsetHeight/2,behavior:ny&&!glRolig()?'smooth':'auto'})}
   settAlbum();
 }
 const kvSangRad=()=>kvSL.length?`<div class="klvs" id="klvs"><div id="klvsr"></div>${kvSL.length>1?`<span>${kvKnapp('klvsteg','skip-back','The song before','data-id="-1"',' uten')}${kvKnapp('klvsteg','skip-forward','The next song','data-id="1"',' uten')}</span>`:''}</div>`:'';
