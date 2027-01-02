@@ -91,7 +91,7 @@ function utfAlt(){
     const x=UFRAD[k](),navn=UTFNAVN[k],i=`<i class="ufi ${UFFARGE[k]}">${ic(UFIKON[k])}</i>`,strek=x.pst===undefined?'':bar(Math.max(0,Math.min(100,x.pst))),åpne=`<button class="bt" data-do="${x.gjor||'fane'}" data-id="${k}" aria-label="${x.knapp?`${x.knapp}, ${navn}`:`Open ${navn}`}">${x.knapp||'Open'}</button>`;
     if(x.tom)return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button></h2>${x.tt?`<b>${x.tt}</b>`:''}<p class="m">${x.tom}</p></div><div class="uf3">${x.merke?`<span class="m">${x.merke}</span>${strek}`:''}</div>${åpne}</section>`;
     return`<section class="uft ${UFFARGE[k]}">${i}<div class="uf1"><h2><button data-do="fane" data-id="${k}">${navn}</button>${T.has(k)?'<i class="ufp" role="img" aria-label="Counting now"></i>':''}</h2><b title="${x.stort}">${x.stort}</b><span class="m">${x.under}</span></div><div class="uf2" aria-hidden="true">${x.graf}</div><div class="uf3"><span class="m">Next</span><b>${x.neste}</b>${x.merke?`<span class="m">${x.merke}</span>`:''}${strek}</div>${åpne}</section>`};
-  return[n?`${TALLORD[n]} of them ${n===1?'counts':'count'} ${vis(G)} right now`:'They run by themselves while you use the PC',utfRekke().map(rad).join('')];
+  return[n?`${TALLORD[n]} of them ${n===1?'counts':'count'} ${vis(G)} right now`:'They run by themselves while you use the PC',ogvDel()+utfRekke().map(rad).join('')];
 }
 const UFDO={ufregel:k=>{const e=document.querySelector('.ufq');if(e)tittFast&&tittVed==='regel'+k?tittBort():tittVis(e,'regel'+k,ufRegel(k),true)}};
 document.addEventListener('change',e=>{const k=e.target.dataset?.ufv;if(k)venterPåFil()?draw():ufVis(k)});

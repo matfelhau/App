@@ -1,0 +1,32 @@
+// Arcade: hva den siste økta ga deg. Bare oppdiktede spill og dager. Kjør etter build.py: node side/oktgav-test.js [bildemappe]
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('node:fs'),{rolig}=require('./testhjelp.js'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
+const mock=les('test.js').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),html=les('index.html').replace('</script></body>',()=>';window.__ut=s=>eval(s);</script></body>'),mappe=process.argv[2];
+const NU=+new Date('2026-12-30T22:00:00+01:00'),F='~/AppData/Local/AltMulig/app/data.json',dag=k=>new Date(NU-k*864e5).toISOString().slice(0,10);
+let n=0,feil=0;const errs=[],ok=(t,v,x)=>{v?n++:(feil++,console.log('FAIL',t,x===undefined?'':JSON.stringify(x)))};
+// L er [dager siden, spill, klokkeslett, minutter].
+const data=(L,mer={})=>{const days={[dag(0)]:{a:{},h:Array(24).fill(0),ai:[]}},sess=[];for(const[k,g,kl,m]of L){const d=days[dag(k)]||={a:{},h:Array(24).fill(0),ai:[]};d.a[g]=(d.a[g]||0)+m;const s=+new Date(dag(k)+'T'+kl+':00+01:00');sess.push({n:g,s,e:s+m*6e4,m})}
+  return{v:1,imported:true,hide:[],links:[],apps:Object.fromEntries(L.map(x=>[x[1],{c:'Spill'}])),days,sess:sess.sort((a,b)=>a.s-b.s),...mer}};
+const UKE=[...Array(55).keys()].flatMap(k=>[[k+3,'Alfa','15:00',60],[k+3,'Beta','17:00',50],[k+3,'Gamma','19:00',40]]);
+// Åtte spill fra måneden før, så War er i gang.
+const KRIG=['Delta','Epsilon','Zeta','Eta','Theta','Iota'].map((g,i)=>[40,g,String(8+i).padStart(2,'0')+':00',58+i+4]);
+(async()=>{
+  const b=await chromium.launch();
+  const ny=async(d,o={})=>{const c=await b.newContext({viewport:{width:o.w||1400,height:o.h||1000},colorScheme:o.mork?'dark':'light',timezoneId:'Europe/Oslo',locale:'nb-NO'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,[F]:JSON.stringify(d)})})`);rolig(p);await p.clock.install({time:NU});p.setDefaultTimeout(1e4);await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(900);
+    p.ut=s=>p.evaluate(s=>window.__ut(s),s);p.r=()=>p.$$eval('.ogvr>button',E=>Object.fromEntries(E.map(e=>{const[a,b,c]=[...e.children].map(x=>x.textContent.trim());return[a,[b,c]]})));
+    p.utenfor=()=>p.evaluate(()=>{const m=document.querySelector('main');return m.scrollWidth-m.clientWidth});p.b=async t=>{if(mappe)await p.screenshot({path:mappe+'/'+t+'.png'})};p.lukk=()=>c.close();return p};
+  await Promise.all([async()=>{
+    const p=await ny(data([...KRIG,...UKE,[2,'Alfa','15:00',50],[1,'Beta','15:00',80],[0,'Gamma','12:00',30],[0,'Alfa','17:19',117]],{nykurs:{d:dag(30),f:'prove',o:dag(25),m:dag(29),kd:dag(25),t:dag(25)},mynt:{d:dag(20),u:{}}})),r=await p.r();await p.b('okta');
+    ok('økta står øverst',/Your last session, 17:19–19:16/.test(await p.textContent('.ogvb'))&&/Alfa/.test(await p.textContent('.ogvb'))&&await p.evaluate(()=>document.querySelector('.ogv').getBoundingClientRect().top<document.querySelector('.uft').getBoundingClientRect().top),await p.textContent('.ogvb'));
+    ok('seks ruter',Object.keys(r).join()==='Boss,World,War,Game Market,League,Cards',r);ok('World: 10 000 km i timen',r.World[0]==='19,500 km',r.World);ok('Cards: tiden og neste ramme',r.Cards[0]==='1 h 57 min'&&/ to [A-Z]/.test(r.Cards[1]),r.Cards);
+    const s=await p.ut("(()=>{const x=ogvSist(),b=bossSjekk();return{hele:add((b?.treff||[]).filter(t=>t.slag[0]==='Alfa').map(t=>t.skade)),igjen:b?.igjen}})()");ok('Boss: bare skaden fra økta, ikke fra mandag',/damage$/.test(r.Boss[0])&&parseInt(r.Boss[0].replace(/,/g,''))>0&&parseInt(r.Boss[0].replace(/,/g,''))<s.hele-1,[r.Boss,s]);
+    ok('League: plassen nå, og før økta',r.League[0]==='1st place'&&/^(Up from (2nd|3rd)|of 3)$/.test(r.League[1]),r.League);ok('Game Market: lønnen for økta er mindre enn for hele dagen',await p.ut("(()=>{const x=ogvSist(),k=key(x.s),T=myTid(k,mkOkter);return myDagen(k)>0?T(x.e)-T(x.s)<myDagen(k):false})()")&&/^\+\d+ coins?$/.test(r['Game Market'][0]),r['Game Market']);
+    ok('War: feltene den dagen, og hvor mange i alt',/^([+−]\d+ tiles?|0 tiles)$/.test(r.War[0])&&/^\d+ in all$/.test(r.War[1]),r.War);ok('like høye ruter',await p.$$eval('.ogvr>button',E=>new Set(E.map(e=>Math.round(e.offsetHeight))).size)===1);ok('ingenting utenfor',await p.utenfor()<=1);
+    await p.click('.ogvr>[data-id=league]');await p.clock.runFor(300);ok('trykk går til League',await p.ut('fane')==='league');await p.ut("velgFane('alt');draw();1");await p.click('.ogvr'+'>[data-do=tilkort]');await p.clock.runFor(500);ok('Cards åpner kortet',await p.evaluate(()=>location.hash==='#samlekort'),await p.evaluate(()=>location.hash));
+    await p.evaluate(()=>{document.querySelector('dialog[open]')?.close();location.hash='challenges'});await p.clock.runFor(500);await p.ut("velgFane('alt');draw();1");await p.click('.ogvb');await p.clock.runFor(500);ok('bildet åpner økta',await p.ut('page')==='okt',await p.evaluate(()=>location.hash));await p.lukk()},
+  async()=>{const p=await ny(data([...UKE,[0,'Alfa','17:19',117],[0,'Hemmelig','20:00',60]],{skjulte:['Hemmelig']}));ok('et skjult spill vises aldri',/Alfa/.test(await p.textContent('.ogv'))&&!/Hemmelig|Hidden/.test(await p.textContent('.ogv')));
+    await p.ut("ufVis('krig');1");await p.clock.runFor(300);ok('en fane som er tatt bort, er borte her også',!(await p.r()).War,await p.r());await p.lukk()},
+  async()=>{const p=await ny(data(UKE)),r=await p.r();await p.b('eldre');ok('økt fra forrige uke: Boss og League sier hvorfor',r.Boss[0]==='–'&&r.League[0]==='–'&&!!r.Boss[1]&&!!r.League[1],r);ok('dagen står der',/Your last session, [^\d]*\d* ?\w*, 19:00/.test(await p.textContent('.ogvb')),await p.textContent('.ogvb'));await p.lukk()},
+  async()=>{const p=await ny(data([]));ok('ingen økter, ingen del',!await p.locator('.ogv').count());await p.lukk()},
+  ...[[420,1],[900,0]].map(([w,mork])=>async()=>{const p=await ny(data([...UKE,[0,'Alfa et veldig langt navn som ikke får plass noe sted',"17:19",117]]),{w,mork});await p.b('okta-'+w);ok('ingenting utenfor '+w,await p.utenfor()<=1,await p.utenfor());ok('tallene får plass '+w,await p.$$eval('.ogvr b',E=>E.every(e=>e.scrollWidth<=e.clientWidth+1)));await p.lukk()})].map(f=>f().catch(e=>{feil++;console.log('FAIL stoppet',e.message.slice(0,300))})));
+  ok('ingen feil på siden',!errs.length,errs);console.log(n+' ok '+feil+' feil');await b.close();process.exit(feil?1:0)})();
