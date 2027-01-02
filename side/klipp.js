@@ -15,6 +15,7 @@ function renskOpptak(s){
   for(const[k,L]of[['psek',OQSEK],['pkval',OQKVAL]])if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])){const E=Object.entries(o[k]).filter(([,v])=>L.some(x=>x[0]===v));if(E.length)r[k]=Object.fromEntries(E)}
   if(Array.isArray(o.ute)){const U=o.ute.filter((n,i,A)=>typeof n==='string'&&n.length<61&&oqNorm(n)&&A.findIndex(x=>typeof x==='string'&&oqNorm(x)===oqNorm(n))===i).slice(0,200);if(U.length)r.ute=U}
   // Eldre versjoner lagret visningsnavnet. Flere med samme navn får beholde av, men ikke et felles samtykke.
+  if(Array.isArray(o.ikkeles)){const U=[...new Set(o.ikkeles.filter(n=>typeof n==='string'&&n.trim()&&n.length<121))].slice(0,200);if(U.length)r.ikkeles=U}
   if(r.spill&&s.apps){
     const L=new Map;
     for(const [n,a] of Object.entries(s.apps)){
@@ -29,13 +30,13 @@ function renskOpptak(s){
   s.opptak=r;
 }
 // Får et spill et nytt navn i målingen, eller slås to sammen, følger valget med. Off på ett av dem gjelder for begge, og et valg på et annet spill slår ikke på et fra Riot.
-function oqBytt(s,g,n){for(const k of['psek','pkval']){const E=s.opptak?.[k];if(E&&has(E,g)){if(!has(E,n))E[n]=E[g];delete E[g];if(s===store)queueMicrotask(oqSend)}}const V=s.opptak?.spill;if(!V||!has(V,g))return;const v=V[g];delete V[g];if(v==='nei'||!has(V,n)&&(!oqRiot(n,s)||oqRiot(g,s)))V[n]=v;if(s===store)queueMicrotask(oqSend)}
+function oqBytt(s,g,n){if(s.opptak?.ikkeles?.includes(g)){s.opptak.ikkeles=[...new Set(s.opptak.ikkeles.map(x=>x===g?n:x))];if(s===store)queueMicrotask(oqSend)}for(const k of['psek','pkval']){const E=s.opptak?.[k];if(E&&has(E,g)){if(!has(E,n))E[n]=E[g];delete E[g];if(s===store)queueMicrotask(oqSend)}}const V=s.opptak?.spill;if(!V||!has(V,g))return;const v=V[g];delete V[g];if(v==='nei'||!has(V,n)&&(!oqRiot(n,s)||oqRiot(g,s)))V[n]=v;if(s===store)queueMicrotask(oqSend)}
 // Valgene sendes til hovedprogrammet når de endres, og når MAYA starter.
-const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return true;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}))}catch(e){say('Couldn’t change recording: '+grunn(e));return false}
-  try{await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0');return true}catch(e){say('Couldn’t change the reading of recordings: '+grunn(e));return'les'}};
+let oqUtSendt=null;const oqSend=async()=>{if(!own||!loaded||!store.opptak&&!OQ)return true;try{await desk.fs.writeFile('opptakvalg:',JSON.stringify({...oq(),paa:oqPaa()}))}catch(e){say('Couldn’t change recording: '+grunn(e));return false}
+  try{/* Bare når noe er valgt, for et program fra før har ikke dette valget. */if(oq().ikkeles||oqUtSendt)await desk.fs.writeFile('lestute:',JSON.stringify(oqUtSendt=oq().ikkeles||[]));await desk.fs.writeFile('lestvalg:',oq().les!==false&&oqPaa()?'1':'0');return true}catch(e){say('Couldn’t change the reading of recordings: '+grunn(e));return'les'}};
 // Går det ikke, settes valget tilbake, så siden aldri viser noe annet enn det opptaket gjør.
 // Opptaket og lesingen svikter hver for seg: er opptaket først slått av, blir det stående av selv om lesingen ikke svarer.
-const oqLagre=async o=>{const f=oq();store.opptak={...f,...o};save();const gikk=await oqSend();if(gikk===true||gikk==='les'&&!has(o,'les'))return true;const n={...oq()};for(const k in o)if((gikk!=='les'||k==='les')&&n[k]===o[k])if(has(f,k))n[k]=f[k];else delete n[k];
+const oqLagre=async o=>{const f=oq();store.opptak={...f,...o};save();const gikk=await oqSend();if(gikk===true||gikk==='les'&&!has(o,'les')&&!has(o,'ikkeles'))return true;const n={...oq()};for(const k in o)if((gikk!=='les'||k==='les'||k==='ikkeles')&&n[k]===o[k])if(has(f,k))n[k]=f[k];else delete n[k];
   store.opptak=Object.keys(n).length?n:undefined;save();desk.fs.writeFile('opptakvalg:',JSON.stringify({...n,paa:oqPaa()})).catch(()=>{});return false};
 // Uten tegn røres ikke siden bak et åpent vindu. Da går fokus tilbake til knappen når det lukkes.
 const oqSett=(o,tegn=true)=>{const v=oqLagre(o).then(ok=>{if(!ok&&tegn)draw();oqNr=-1;oqLes();return ok});if(tegn)draw();return v};
