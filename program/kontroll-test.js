@@ -17,6 +17,13 @@ let kall=0,TAKET=0;const VIS=[];const lag=()=>{const m=require(src('leseopptak.j
   prov('et usikkert tall vises ikke når det samme er lest sikkert',!A.some(k=>k.k==='Mora'&&k.v===9));prov('navn uten tall er ikke med',!A.some(k=>k.felt==='eier'));
   prov('kampene: sterkeste angrep og poengene',JSON.stringify(ett('bbbbbb').K.map(k=>[k.felt,k.v]))==='[["skade",2500],["poeng",3000]]',ett('bbbbbb').K);
   prov('de to tallene som ble lest på samme sted',JSON.stringify(A[0].andre)==='[46]'&&A.slice(1).every(k=>!k.andre),A[0]);
+  // Lest på to måter, og bare det ene kan stemme: MAYA velger selv. Filene røres ikke.
+  {const S=(id,s,E)=>{const i=L.findIndex(x=>x.id===id);if(i<0)L.push({id,n:G,type:'okt',s,l:60,f:V});skriv('sider',id,{v:SD.versjon(G),n:G,type:'okt',s,l:60,e:E});M=lag()},rang=(v,t,sikker)=>e('rang','Adventure Rank',{v},t,sikker),R=id=>ett(id).K.find(k=>k.felt==='rang'),brukt=()=>JSON.parse(M.LES['lestsider:']()).filter(x=>x.type==='rang').map(x=>x.d.v).join();
+    S('nnnnn1',T0-9e7,[rang(44,5)]);prov('begge er høyere enn før: den spør',!R('aaaaaa').sikker&&!R('aaaaaa').mv);
+    S('nnnnn1',T0-9e7,[rang(46,5)]);const r=R('aaaaaa'),fil=fs.readFileSync(path.join(ROT,'sider/aaaaaa.json'),'utf8');prov('et nivå går aldri ned: det andre velges, med grunnen',r.sikker&&r.v===46&&r.mv.fra===46&&r.mv.ikke===45&&r.mv.kl===T0-9e7+5e3&&!r.rettet,r);prov('og brukes ellers i MAYA',brukt()==='46,46,46',brukt());prov('filen er som før',/"v":45/.test(fil)&&!/mv/.test(fil));
+    S('nnnnn1',T0-9e7,[rang(47,5)]);prov('ingen av dem kan stemme: den spør',!R('aaaaaa').sikker);S('nnnnn1',T0-9e7,[rang(40,5)]);S('nnnnn2',T0+9e7,[rang(45,5)]);prov('det neste sikre tallet teller også',R('aaaaaa').v===45&&R('aaaaaa').mv.ikke===46&&R('aaaaaa').mv.fra===45,R('aaaaaa'));
+    S('nnnnn2',T0+9e7,[]);S('nnnnn1',T0-9e7,[rang(46,5)]);prov('svarer du selv, gjelder det',await rett('aaaaaa',R('aaaaaa').nr,45)==='ok'&&R('aaaaaa').v===45&&R('aaaaaa').rettet===1&&!R('aaaaaa').mv&&!R('aaaaaa').galt,R('aaaaaa'));await rett('aaaaaa',R('aaaaaa').nr,44);prov('noe annet enn det som ble lest, teller som galt',R('aaaaaa').galt===1,R('aaaaaa'));
+    for(const id of['nnnnn1','nnnnn2']){L.splice(L.findIndex(x=>x.id===id),1);fs.rmSync(path.join(ROT,'sider',id+'.json'))}skriv('sider','aaaaaa',JSON.parse(fil));M=lag()}
   // Rettelser
   prov('usikkert tall som er riktig',await rett('aaaaaa',A[0].nr,45)==='ok'&&ett('aaaaaa').st==='ferdig'&&ett('aaaaaa').K.find(k=>k.felt==='rang').rettet===1);
   prov('et nivå kan rettes, og går videre til statistikken',await rett('aaaaaa',A[2].nr,62)==='ok'&&JSON.parse(M.LES['lestsider:']()).some(x=>x.type==='karakter'&&x.d.niva===62));
