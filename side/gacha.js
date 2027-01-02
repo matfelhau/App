@@ -172,6 +172,18 @@ addEventListener('keydown',e=>{
 // Et trykk eller et steg med Tab utenfor ringen og Save lar det gamle stå. Går du ut av MAYA og tilbake, står det du skrev.
 for(const t of['pointerdown','focusin'])addEventListener(t,e=>{if(gqiN&&!gqiRute(gqiN)?.contains(e.target.closest?.('.gqr,.gqup')))gqiAv()},true);
 addEventListener('mousedown',e=>{if(gqiN&&e.target.id!=='gqri'&&e.target.closest?.('.gqe'))e.preventDefault()});
+// Alt du kan legge til, bak Add øverst. Event og månedskort hører til et gacha-spill. Har du ingen, velger du først, og går rett videre.
+function gqLegg(){
+  const k=document.querySelector('[data-do=gqlegg]').getBoundingClientRect(),medSpill=f=>()=>gqSpill().length?f():gqVelg(()=>gqSpill().length&&f());
+  meny([['ticket','Battle pass',()=>passSkjema()],['calendar','Monthly card',medSpill(gqKortSkjema)],['calendar-days','Event',medSpill(()=>gqEvent('|'))],['coins','Purchase',()=>pzSkjema()]],k.right-190,k.bottom+6);
+  $('smeny').style.left=Math.max(8,k.right-$('smeny').offsetWidth)+'px';
+}
+const gqSpillFelt=(N,n)=>`<label>Game<select class="in" id="gqs">${N.map(g=>`<option value="${esc(g)}" ${g===n?'selected':''}>${esc(vis(g))}</option>`).join('')}</select></label>`;
+// Spillet først, så det samme vinduet som Add på kortet åpner. Har du bare ett spill, er det valgt.
+function gqKortSkjema(){
+  const N=gqOrden();if(N.length<2)return N[0]&&pzKjopI(N[0]);
+  skjema('Add monthly card',gqSpillFelt(N,N.find(n=>!gqKortet(n))),'Next',()=>pzKjopI($('gqs').value));$('gqs').focus();
+}
 function gqKort(n,M=gqSum(key(Date.now()).slice(0,7)),bred=false){
   const x=gqX(n),I=gqValg(n,x),F=gqFerdig(n,x,I),p=gqPass(n),k=gqKortet(n),y=medNavn(n),idag=iDag('a:'+n),l=gqLestI(n)||{},lp=l.pass,ld=l.daglig?.tak>0&&gqDag(I.nt,l.daglig.kl)===gqDag(I.nt)?l.daglig:null,m=M(n);VIST.set(y.id,y);
   const igjen=u=>u?`${fl(u,'day')} left`:'Ends today';
@@ -194,11 +206,11 @@ function gqRadH(n,M){
 }
 /* ---------- Siden ---------- */
 function gachaside(){
-  const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha games">'+ic('settings')+'Choose games</a>',kj=`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button><button class="bt" data-do="pzny">${ic('plus')}Add purchase</button>`;
-  if(!N.length)return['Gacha','',`<button class="bt" data-do="pny">${ic('plus')}Add battle pass</button>`,`<section>${tomSide('star','No gacha games yet','Play one MAYA knows, like Genshin Impact, or choose your own.','<button class="bt bk" data-do="gqvelg">Choose games</button>')}</section>${passDel1()}`];
+  const N=gqOrden(),inn='<a class="bt" href="#innstillinger" data-del="Gacha games">'+ic('settings')+'Choose games</a>',legg=`<button class="bt" data-do="gqlegg" aria-haspopup="menu">${ic('plus')}Add${ic('chevron-down')}</button>`;
+  if(!N.length)return['Gacha','',legg,`<section>${tomSide('star','No gacha games yet','Play one MAYA knows, like Genshin Impact, or choose your own.','<button class="bt bk" data-do="gqvelg">Choose games</button>')}</section>${passDel1()}`];
   const nå=Date.now(),få=N.length<4,A=få?N:N.filter(n=>nå-gqSist(n)<14*GQDAG||gqPass(n).length),S=få?[]:N.filter(n=>!A.includes(n)),K=få?N:A.slice(0,3),R=A.filter(n=>!K.includes(n)),M=gqSum(key(nå).slice(0,7));
   const liste=L=>`<ul class="gqL">${L.map(n=>gqRadH(n,M)).join('')}</ul>`;
-  return['Gacha','',inn+kj,drnDel()+(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+
+  return['Gacha','',inn+legg,drnDel()+(K.length?`<section class="gqs3"><div class="gq" style="--k:${K.length}">${K.map(n=>gqKort(n,M)).join('')}</div></section>`:'')+(R.length?`<section>${hdr('Other games','')}${liste(R)}</section>`:'')+
     (S.length?`<section class="gqS"><button data-do="gqliten" aria-expanded="${gqLiten}"><b>Not played lately</b><span class="m">${fl(S.length,'game')}</span>${ic('chevron-down')}</button>${gqLiten?liste(S):''}</section>`:'')+
     passDel1(N)];
 }
@@ -227,17 +239,17 @@ function gqSjekk(n){
 }
 function gqEvent(id){
   const[i,...R]=id.split('|'),n=R.join('|'),N=gqOrden(),x=i&&gqX(n).ev?.find(e=>e[0]===i);if(i&&!x)return;
-  skjema(x?'Edit event':'Add event',`${x?'':`<label>Game<select class="in" id="gqs">${N.map(g=>`<option value="${esc(g)}" ${g===n?'selected':''}>${esc(vis(g))}</option>`).join('')}</select></label>`}<label>Name<input class="in" id="gqi" maxlength="60" required value="${esc(x?.[1]||'')}"></label><label>Last day<input class="in" id="gqd" type="date" min="${key(Date.now())}" required value="${x?.[2]||''}"></label>${x?'<button type="button" class="bt red pfj" id="gqx">Delete event</button>':''}`,x?'Save':'Add',()=>{
+  skjema(x?'Edit event':'Add event',`${x?'':gqSpillFelt(N,n)}<label>Name<input class="in" id="gqi" maxlength="60" required value="${esc(x?.[1]||'')}"></label><label>Last day<input class="in" id="gqd" type="date" min="${key(Date.now())}" required value="${x?.[2]||''}"></label>${x?'<button type="button" class="bt red pfj" id="gqx">Delete event</button>':''}`,x?'Save':'Add',()=>{
     const t=$('gqi').value.trim(),d=$('gqd').value,g=x?n:$('gqs').value;if(!t||!pzErDag(d))return;gqEndre(g,y=>{const e=[x?.[0]||uid(),t,d];y.ev=x?y.ev.map(v=>v[0]===i?e:v):[...(y.ev||[]),e]},`${t} is ${x?'changed':'added'}.`)});
   if(x)$('gqx').onclick=()=>gqEndre(n,y=>{y.ev=y.ev.filter(v=>v[0]!==i);if(!y.ev.length)delete y.ev},`${x[1]} is deleted.`);
 }
 // Alle spillene du har, og de du har valgt før. De MAYA kjenner som gacha, står først.
-function gqVelg(){
+function gqVelg(så){
   const har=new Set(gqSpill().map(likt)),M=new Map;for(const n of[...gqL().map(x=>x.n),...Object.keys(store.apps).filter(n=>catOf(n)==='Spill'),...bibliotek().filter(x=>x.s==='ok').map(x=>x.m||x.n)])if(!M.has(likt(n)))M.set(likt(n),n);
   const N=[...M.values()].sort((a,b)=>(har.has(likt(b))-har.has(likt(a)))||erGacha(b)-erGacha(a)||vis(a).localeCompare(vis(b)));
   skjema('Choose games',`${N.length>10?'<label class="sfl sflb">'+ic('search')+'<input class="in" id="gqf" type="search" placeholder="Find a game" aria-label="Find a game"></label>':''}<div class="gqV">${N.map((n,i)=>`<label>${ico(n)}<span class="el">${esc(vis(n))}</span><input type="checkbox" class="sw" data-gq="${i}" ${har.has(likt(n))?'checked':''}></label>`).join('')||empty('Play a game first, and it shows up here.')}</div>`,'Save',()=>{
     const V=[...$('dlg').querySelectorAll('[data-gq]')].map(e=>[N[+e.dataset.gq],e.checked]).filter(([n,på])=>på!==har.has(likt(n)));if(!V.length)return $('dlg').close();if(venterPåFil())return;
-    const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());for(const[n,på]of V){let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});if(på){delete x.av;x.lagt=Date.now()}else x.av=true}undone=tilFør({gacha:før});gqRad=[];$('dlg').close();if(loaded)save();draw();say('Your games on Gacha are changed.',true)});
+    const før=store.gacha&&structuredClone(store.gacha);store.gacha=structuredClone(gqL());for(const[n,på]of V){let x=store.gacha.find(x=>likt(x.n)===likt(n));if(!x)store.gacha.push(x={n});if(på){delete x.av;x.lagt=Date.now()}else x.av=true}undone=tilFør({gacha:før});gqRad=[];$('dlg').close();if(loaded)save();draw();say('Your games on Gacha are changed.',true);så?.()});
   if($('gqf'))$('gqf').oninput=()=>{const q=likt($('gqf').value);for(const l of $('dlg').querySelectorAll('.gqV label'))l.hidden=!likt(l.textContent).includes(q)};
 }
 // Det som kan være feil i listen vår: når dagen og uken begynner, og hvor fort energien fylles.
@@ -265,7 +277,7 @@ function gqFold(sel,nk,gjor,rest){
     const A=glSpill(e,[{height:f+'px',clipPath},{height:h+'px',clipPath}],{duration:280,easing:GLSTOR,fill:'forwards'});A.finished.catch(()=>{}).then(()=>{for(const b of B)b.remove();A.cancel()});
   }
 }
-const GQDO={gqnyev:n=>gqEvent('|'+n),gqflere:n=>{gqFlere=gqFlere===n?'':n;draw()},gqhak:id=>gqHak(id.slice(2),id[0]),gqsett:gqSett,gqring:gqiApne,gqrlagre:gqiLagre,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:gqVelg,gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
+const GQDO={gqnyev:n=>gqEvent('|'+n),gqflere:n=>{gqFlere=gqFlere===n?'':n;draw()},gqhak:id=>gqHak(id.slice(2),id[0]),gqlegg:gqLegg,gqsett:gqSett,gqring:gqiApne,gqrlagre:gqiLagre,gqsjekk:gqSjekk,gqev:gqEvent,gqvelg:()=>gqVelg(),gqtider:gqTider,gqliten:()=>gqFold('.gqS',()=>1,()=>{gqLiten=!gqLiten;draw()},e=>[e.querySelector('.gqL')]),gqapne:n=>gqFold('.gqL>li',e=>e.querySelector('.gqn').dataset.id,()=>{gqApen=gqApen===n?'':n;draw()},e=>[e.querySelector('.gqk')]),
   gqkjop:n=>pzKjopI(n),gqnypass:n=>{const l=gqLestI(n)?.pass;passSkjema(l?.sikker&&l.max>0&&gqLestSlutt(l)>=Date.now()?{n,max:l.max,nivaa:l.v,slutt:l.igjenMin>0?gqPassDag(l):''}:{n})},gqmeny:gqMeny,
   gqniva:id=>{const[i,v]=id.split('|'),p=passer().find(p=>p.id===i);if(!p||venterPåFil())return;passSettNiva(p,+v)}};
 /* ---------- Eksempler, til siden vises uten appen ---------- */
