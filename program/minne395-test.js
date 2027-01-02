@@ -9,7 +9,7 @@ function last(n){
   const m={exports:{}},kode=fs.readFileSync(path.join(__dirname,'src',n+'.js'),'utf8');brukte.add(n);
   // Svake referanser påvirker ikke hvilke tabeller som overlever en runde.
   const spor=K=>class extends K{constructor(...v){super(...v);(sett[n]??=[]).push(new WeakRef(this))}};
-  const hent=k=>{if(['path','fs','crypto','zlib'].includes(k))return require(k);throw Error('Uventet modul '+k)};
+  const hent=k=>{if(['path','fs','crypto','zlib','worker_threads'].includes(k))return require(k);throw Error('Uventet modul '+k)};
   new Function('module','require','process','Date','setTimeout','clearTimeout','Map','Set','__dirname',kode)(
     m,hent,{env:{}},Klokke,vent,id=>senere.delete(id),['appbilde','mappeflytt'].includes(n)?spor(Map):Map,n==='nylogg'?spor(Set):Set,path.join(__dirname,'src'));
   return m.exports
@@ -43,7 +43,7 @@ async function hovedprogram(){
   const hent=k=>{
     if(k==='electron')return api;if(k==='fs')return disk;if(k==='child_process')return{spawn(){starter++;throw Error('start')}};
     if(k==='os')return{homedir:()=>'H',cpus:()=>[{}]};if(['module','./lib','http'].includes(k))return stub;
-    if(['crypto','path','stream','url','zlib','util','events'].includes(k))return require(k);throw Error(k)
+    if(['crypto','path','stream','url','zlib','util','events','worker_threads'].includes(k))return require(k);throw Error(k)
   };
   function kjør(n){
     const m={exports:{}};brukte.add(n);
@@ -78,7 +78,7 @@ async function uke(DIR){
   const lag=(n,x)=>last(n)({...d,...x}),app=lag('appbilde'),flytt=lag('mappeflytt',{disk:()=>false}),endret=lag('endringer'),kilde=lag('bildekilde'),
     om=lag('omspill',{mappe:DIR,steamvarer:async I=>I.map(appid=>({appid,tags:[{tagid:19,weight:10}]}))}),spillfiler=lag('spillfiler'),
     forslag=lag('ideer'),grok=lag('grokfunn'),prosjekt=lag('prosjekt'),utkast=lag('utkast'),saker=lag('saker'),slett=lag('slettmappe',{mappeTil:async()=>fil('borte')}),
-    kopi=lag('kopi'),sang=lag('sangko'),tale=lag('tale'),twitch=lag('twitch'),ikon=lag('typeikon',{hentJs:()=>last('srnavn')}),
+    kopi=lag('kopi'),sang=lag('sangko'),tale=lag('tale'),språk=lag('sangsprak',{pinyin:''}),twitch=lag('twitch'),ikon=lag('typeikon',{hentJs:()=>last('srnavn')}),
     lib=last('lib'),skall=last('skall'),bilde=last('lesbilde'),kamp=last('kamper'),pass=last('battlepass'),O=last('oppskrifter')(pass),SD=last('sider')(),
     plass=lag('vindusplass',{screen:{getPrimaryDisplay:()=>({workArea:{x:0,y:0,width:1920,height:1080}})}}),
     opptak={liste:()=>[{id:'abc123',n:'Genshin Impact',s:nå,l:60,type:'okt',f}],logg(){}},
@@ -114,7 +114,7 @@ async function uke(DIR){
       await utkast.SKRIV['utkast:'](JSON.stringify({ac:{[id]:id}}));a.equal(JSON.parse(await utkast.LES['utkast:']()).ac[id],id);
       await prosjekt.LES['regler:']();await forslag.LES['ideer:'](id);await grok.LES['grokfunn:']();await slett.LES['prosjektslett:'](id);
       await saker.LES['aisaker:']('test/p'+h);await kopi.LES['kopiutgaver:']();await twitch.LES['twitchsist:']('navn'+h);
-      await tale.LES['tale:']();await ikon.LES['typeikon:']('sr|trekk|'+(1000+h)+' skill');
+      await tale.LES['tale:']();a.ok(JSON.parse(await språk.LES['uttale:'](JSON.stringify({sp:'ko',L:['사랑'+h]}))).L[0]);await ikon.LES['typeikon:']('sr|trekk|'+(1000+h)+' skill');
       sang.LES['sanglenker:'](JSON.stringify([[id,'Artist']]));await spillfiler.epicbilde('a:'+id+':b');
       a.equal(JSON.parse(await om.lik(String(h)))[h][1][0],'Action');kilde.rot(id+' Complete Edition');
       a.ok(O.finnSpill('Genshin Impact'));a.ok(SD.versjon('Genshin Impact'));kamp.sted([{t:id,p:1}]);
@@ -127,7 +127,7 @@ async function uke(DIR){
     const r=await mål(7);
     a.ok(r.appbilde>0&&r.appbilde<=256,'for mange bildesøk');
     a.ok(r.mappeflytt>0&&r.mappeflytt<=512,'for mange ventetider');
-  }finally{kø.slutt()}
+  }finally{kø.slutt();språk.lukk()}
 }
 const rot=fs.mkdtempSync(path.join(os.tmpdir(),'uke395-'));
 uke(rot).catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(rot,{recursive:true,force:true}));
