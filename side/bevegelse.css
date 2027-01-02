@@ -8,6 +8,8 @@
 .glvalgt{background:none!important;box-shadow:none!important;border-color:#0000!important}
 .glut,.glreise{pointer-events:none}
 .glreise{position:fixed;z-index:20;overflow:hidden;border-radius:var(--d-hjorne);contain:strict}.glreise img{display:block;width:100%;height:100%;object-fit:cover}
+/* Bildet på vei tilbake fra ruten til raden i Library. */
+.blr{position:relative}.osb.bibfk{position:absolute;left:0;top:0;z-index:4;transform-origin:0 0;margin:0}.bibfk>.bi{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-width:none}
 /* Merket i søket mens det glir, under radene. */
 #hits>.sokpl{position:absolute;z-index:-1;background:var(--fill);pointer-events:none}#hits:has(>.sokpl) .on{background:none}
 .spopp{left:0;top:0;border-radius:0;transform-origin:0 0;will-change:transform}.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
