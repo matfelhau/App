@@ -170,6 +170,8 @@ function alsSynlig(n,a,b=a){
 function alsStaa(){
   const t=alsTrykk;alsTrykk=null;const n=t&&t.h===location.hash&&page==='stats'&&document.querySelector('.alsv');if(!n)return;const a=[...n.querySelectorAll('a')].filter(e=>e.hash===t.h),e=(t.spill?a[0]:a.at(-1));if(!e)return;const M=$('main'),bred=getComputedStyle(n).position==='sticky';
   if(bred&&t.m)M.scrollTop=Math.min(t.m,n.parentElement.getBoundingClientRect().top-M.getBoundingClientRect().top+M.scrollTop);
+  // Er siden så kort at toppen står fast, ville starten av den ligget skjult under den.
+  toppFast();if(M.classList.contains('stt'))M.scrollTop=0;
   const r=e.getBoundingClientRect();n.scrollTop+=r.top-t.y;if(!bred)n.scrollLeft+=r.left-t.x;alsSynlig(n,e,t.spill?e.nextElementSibling?.matches('.sttun')?e.nextElementSibling:e:e);alsRulle=[location.hash,n.scrollLeft,n.scrollTop];
 }
 let alsLyser=null;
