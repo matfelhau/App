@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T05:43:43Z",
+ "updated": "2027-01-02T05:44:34Z",
  "teams": [
   {
    "id": "development",
@@ -685,9 +685,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Building the next round of music improvements",
-   "updated": "2027-01-02T05:02:59Z",
+   "doing": "Checking the new lyrics view on Windows",
+   "updated": "2027-01-02T05:44:33Z",
    "log": [
+    [
+     "working",
+     "Building the next round of music improvements",
+     "2027-01-02T05:02:59Z"
+    ],
     [
      "working",
      "Adding the last twelve months to Achievements",
@@ -732,11 +737,6 @@
      "working",
      "Testing Music by adding faults on purpose",
      "2027-01-02T00:39:39Z"
-    ],
-    [
-     "working",
-     "Writing suggestions for Music and voice",
-     "2027-01-02T00:25:42Z"
     ]
    ]
   },
