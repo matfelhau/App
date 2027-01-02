@@ -40,6 +40,26 @@ const glSkyv=e=>{const t=e.closest('[data-rute]')||e;return parseFloat(getComput
 function glRader(){
   return glKart(glRadene().flatMap(([s,d])=>glAlle('#view '+s).map(e=>{const r=e.getBoundingClientRect();return[s+e.dataset[d],{x:r.left,y:r.top,syn:glSynlig(r)}]})));
 }
+// Lister du kan samle i grupper: radene gjør plass, og overskriftene kommer fram i mellomrommet (Mathias valgte A 2.1.2027, an-allgr). [lista, nøkkelen til en rad, hva den er samlet på].
+const GLSAM=[['.oat','okt',()=>document.querySelector('[data-do=oasam][aria-pressed=true]')?.dataset.id]];
+const glSamRader=(l,d)=>glAlle('tbody tr',l).map(e=>[e.dataset[d]||'g'+e.textContent,e]);
+const glSamFor=()=>GLSAM.map(([s,d,paa])=>{const l=document.querySelector('#view '+s);if(!l)return null;const gaar=l.getAnimations({subtree:true}).some(a=>a.id==='glid'),R=glSamRader(l,d);return{v:paa(),n:R.map(r=>r[0]).join('\n'),gaar,M:glKart(R.map(([k,e])=>[k,{r:e.getBoundingClientRect(),G:gaar?glGaar(e):[]}]))}});
+// Svarer med listene den har tatt seg av, så radene ikke også glir som i GLRAD.
+function glSamGli(F){
+  const tatt=new Set,P=[],m=innerHeight/2;GLSAM.forEach(([s,d,paa,fjern],i)=>{
+    const f=F[i],l=document.querySelector('#view '+s);if(!f||!l)return;const ny=f.v!==paa();if(!ny&&!f.gaar)return;const R=glSamRader(l,d);
+    if(!ny){if(R.map(r=>r[0]).join('\n')!==f.n)return;tatt.add(s);for(const[k,e]of R)P.push([e,f.M.get(k)?.G]);return}
+    if(!glFersk())return;tatt.add(s);const b=(l.querySelector('table')||l).getBoundingClientRect();
+    for(const[k,e]of R){
+      const g=f.M.get(k),r=e.getBoundingClientRect(),y=g&&g.r.top-r.top;if(!glSynlig(r)&&!(g&&glSynlig(g.r)))continue;
+      // Det som er nytt, eller skulle krysset mange andre på veien, toner inn når radene har gjort plass.
+      if(!g||fjern&&Math.abs(y)>fjern){P.push([e,[[[{opacity:0},{opacity:0,offset:.35},{opacity:1}],{duration:400,easing:'linear'},null]]]);continue}if(Math.abs(y)<1)continue;
+      // Aldri utenfor lista, som i glFlytt.
+      const z={background:'var(--card)',position:'relative',zIndex:y>0?3:1},y1=Math.max(b.top-r.top,Math.min(b.bottom-r.bottom,Math.max(-m,Math.min(m,y))));P.push([e,[[[{transform:`translateY(${y1}px)`,...z},{transform:'none',...z}],{duration:420,easing:GLSTOR},null]]]);
+    }
+  });
+  for(const[e,G]of P)if(G)glVidere(e,G);return tatt;
+}
 // Et tall som bare går et hårstrå mens tiden løper, er ingen endring.
 const glUlik=(a,b)=>{const A=a.match(/-?[\d.]+/g)||[],B=b.match(/-?[\d.]+/g)||[];return A.length!==B.length||A.some((v,i)=>Math.abs(v-B[i])>.15)};
 const GLSOY='#plot.dsy .col[data-t]>p',GLBUE='.gqr circle.f,.hlv path[data-rt]',glBueId=e=>e.dataset.rt||'g'+(e.closest('article')?.querySelector('[data-spill]')?.dataset.spill||'');
@@ -49,7 +69,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),oar:oarFor(),pzso:pzsoFor(),cmku:cmkuFor(),boss:bossFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),mnd:mndbFor(),oar:oarFor(),pzso:pzsoFor(),cmku:cmkuFor(),boss:bossFor(),gr:glGrupper(),rad:glRader(),sam:glSamFor(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -200,7 +220,7 @@ function glEtter(F){
   hbGli(F.hode); // Før radene måles, så de følger toppen og ikke glir en gang til.
   for(const e of glAlle('#view .sw')){const f=F.bryt.get(glBryt(e));if(!f)continue;const t=glStil(e,'::after'),b=glStil(e);if(f[1]!==t||f[2]!==b){glSpill(e,[{translate:f[1]},{translate:t}],{duration:180,pseudoElement:'::after'});glSpill(e,[{backgroundColor:f[2]},{backgroundColor:b}],{duration:180})}}
   const fersk=glFersk(),pil=fersk&&glPil;glPil=null;
-  const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
+  F.tatt=glSamGli(F.sam);const nye=F.bpan===bpan&&!pil&&!drar?glFlytt(F):[];
   // Det som er nytt i en liste du nettopp endret, toner inn mens resten gjør plass. Er alt nytt, er det en annen liste.
   glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov'))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
   if(fersk&&!pil)for(const e of glAlle('#view .uk .ud'))if(!F.ud?.has(glUd(e)))glSpill(e,[{clipPath:'inset(0 0 100% 0)',opacity:.3},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:280,easing:GLSTOR});
