@@ -23,7 +23,7 @@ const TGVAR={
   graf:[()=>[eg,gfPer,gfValgt,gfT,gfMer],v=>{[eg,gfPer,gfValgt,gfT,gfMer]=v}],
   utenom:[()=>[utPer,utNavn,utAlle],v=>{[utPer,utNavn,utAlle]=v}],
   'pc-tid':[()=>[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen],v=>{[pcSort,pcDag,pcBare,pcMot,pcUt,pq,typeInne,pdR,pdU,pdAlleSpill,pdAlleProg,pkU,pkF,pkNatt,pkS,pvType,lopPer,lopHva,lopType,toppApen]=v}],
-  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane]=v}],
+  musikk:[()=>[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane,msQ,msSj,msSort],v=>{[msPer,msBak,msAntall,msDag,hiDag,hiQ,hiAlt,hiSok,abPan,abQ,abSj,abVis,arPer,arBak,arFane,saFane,msQ,msSj,msSort]=v}],
   ai:[()=>[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer],v=>{[aiFlere,aiSok,aiGraf,pjsFane,pjsW,pjsMer]=v}],
   events:[()=>[evlRull,evlValgt,evlAlt],v=>{[evlRull,evlValgt,evlAlt]=v}],
   clips:[()=>[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok],v=>{[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok]=v}],
