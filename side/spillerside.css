@@ -25,3 +25,5 @@
 .gsoy.gsot{gap:.6%}.gsot>.gsok:last-child>s{left:auto;right:0;translate:none}.fzuk h2{white-space:nowrap}
 /* War: hvem ruta ble tatt fra. */
 .twb:has(.twfra){width:max-content;min-width:236px;max-width:252px}.twb .twfra{align-items:center;gap:8px}.twfra .app{flex:none;width:22px;height:22px;border-radius:5px}.twfra span{flex:1;text-align:right}
+/* Boss: skaden ved hvert navn når du velger laget. */
+.ukbossvt{display:flex;justify-content:space-between;gap:12px}.ukbossvalg>button>.el{min-width:0}.ukbossvalg em{margin-left:auto;flex:none;font-style:normal;font-size:12px;line-height:18px;padding:3px 8px;border-radius:var(--d-hjorne);background:light-dark(#dff3fb,#15384a);color:light-dark(#0b6283,#7ad3f3)}.ukbossvalg b{min-width:34px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ukbossvalg .el+b{margin-left:auto}
