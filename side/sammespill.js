@@ -13,6 +13,11 @@ const spsFelles=n=>{const s=sammeSom(n);return s!==n?s:spsNavn(n)};
 const spsM=new Map,spsNok=n=>{let l=spsM.get(n);if(l===undefined){l=likt(spsNavn(n));if(spsM.size>5e3)spsM.clear();spsM.set(n,l)}return l};
 // Navnet tiden føres på. Er spillet målt før under et av de andre navnene («The Sims™ 4»), fortsetter det der.
 const spsMaalt=n=>{if(has(store.apps,n)||has(store.samme||{},n))return n;const t=spsNavn(n);if(has(store.apps,t))return t;const l=likt(t);return l&&Object.keys(store.apps).find(k=>store.apps[k]?.c==='Spill'&&spsNok(k)===l)||t};
+// Har du skjult spillet under det gamle navnet før det er målt, skjules det under det nye i stedet, så det gjelder overalt, også når du spiller det. Er et av navnene målt, står begge som de er (spsRydd).
+const spsSkjul=(g,n)=>{
+  if(!loaded||demo||!store.skjulte?.length)return;const a=likt(g),b=likt(n),S=store.skjulte;if(a===b||!S.some(x=>likt(x)===a)||Object.keys(store.apps).some(k=>likt(k)===a||spsNok(k)===b))return;
+  store.skjulte=[...new Set(S.map(x=>likt(x)!==a?x:x===a?b:n))];dirty=true;
+};
 // Mappen over et spill laget med Unreal heter ofte bare «Windows» eller «p1». Da er det mappen til selve spillet som har navnet.
 const SPSSVAK=/^(?:windows(?:noeditor|client)?|win(?:32|64)?|builds?|dist|release|shipping|output|p?\d{1,2}|v?\d+(?:[._-]\d+)+)$/i,spsMappe=(a,b)=>SPSSVAK.test(a)&&b&&!SPSSVAK.test(b)&&!/^(?:game|client|project|engine)$/i.test(b)?b:a;
 // Det samme når spillet ikke er laget med Unreal: den nærmeste mappen over som har et ordentlig navn. Spill i mappene til butikkene har alltid det.

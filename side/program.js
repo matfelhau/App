@@ -18,7 +18,7 @@ const KJENT=new Set; // programfiler som Windows selv har registrert som spill
 function who(m){
   if(SKIP.test((m.n||'').toLowerCase()))return null;if(m.t&&(has(TAGS,m.t)||nsHar(m.t)||ktNett.includes(m.t)))return[m.t,TAGS[m.t]||ktType(m.t)||'Nett'];
   // Bare nettleseren kan gi tid til et spill i nettleseren. Et program med samme navn er det andre spillet, og heter det samme som i Library.
-  const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}if(w[1]==='Spill')w[0]=spsMaalt(spsSti(w[0],m.p));return w;
+  const w=whoProg(m);if(nettSp(w[0])){const e=BIB.find(e=>iMappen(m.p,e.d));w[0]=e?e.n:butNavn(w[0],/\\steamapps\\/i.test(m.p||'')?'Steam':'PC')}if(w[1]==='Spill'){const g=spsSti(w[0],m.p);w[0]=spsMaalt(g);if(w[0]!==g)spsSkjul(g,w[0])}return w;
 }
 function whoProg(m){
   const k=(m.n||'').toLowerCase();if(NTEVINDU.test(k))return['NTE launcher','Annet'];if(has(GAMES,k))return[GAMES[k],'Spill'];
