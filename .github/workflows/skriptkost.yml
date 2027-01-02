@@ -2,7 +2,7 @@ name: Hva hver del av måleskriptet koster
 on:
   push:
     branches: ['claude/project-thread-lwhulc']
-    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', 'program/maaleblind-test.js', '.github/workflows/skriptkost.yml']
+    paths: ['program/skriptkost.js', 'program/maalelik-test.js', 'side/maling.js', 'program/skjermkort-test.js', 'program/maaleutsett-test.js', 'program/maaleblind-test.js', 'program/haand-test.js', '.github/workflows/skriptkost.yml']
 permissions:
   contents: read
 concurrency: { group: 'skriptkost-${{ github.sha }}' }
@@ -51,6 +51,8 @@ jobs:
       - run: node ../side/titler-test.js
       - if: always()
         run: node skjermkort-test.js
+      - if: always()
+        run: node haand-test.js
       - if: always()
         run: node installert-test.js
       - if: always()
