@@ -34,7 +34,7 @@ function salSnu(navn,b){
 // x er raden fra sokInnst: [navnet, delen, ordene, ordene, ordene, bryteren].
 function salRad([n,d,,,,b],f){
   const til=d?'Settings, '+d:'Settings';if(!b)return[sokSy('settings'),n,til,f];const paa=salPaa(b),snu=()=>salSnu(n,b),t=paa?'Turn off':'Turn on';
-  return[sokSy('settings'),n,'',snu,{to:til,bli:true,enter:t,ekstra:`<span class="salb${paa?' paa':''}"></span><span class="skjul">${paa?'On':'Off'}</span>`,valg:()=>[[sokSy('check'),t,'',snu],[sokSy('settings'),'Open in Settings','',f]],titt:()=>{soktF=[['check',t,snu,1],['settings','Settings',f]];return`<div class="soki">${sokSy('settings')}</div><div class="sktb"><b class="saln">${esc(n)}</b>${b.om?`<p class="m">${esc(b.om)}</p>`:''}<p class="saln2"><span>Now</span><b>${paa?'On':'Off'}</b></p>${sktKnapper()}</div>`}}];
+  return[sokSy('settings'),n,'',snu,{to:til,bli:true,bryter:true,litt:paa?'On':'Off',enter:t,ekstra:`<span class="salb${paa?' paa':''}"></span><span class="skjul">${paa?'On':'Off'}</span>`,valg:()=>[[sokSy('check'),t,'',snu],[sokSy('settings'),'Open in Settings','',f]],titt:()=>{soktF=[['check',t,snu,1],['settings','Settings',f]];return`<div class="soki">${sokSy('settings')}</div><div class="sktb"><b class="saln">${esc(n)}</b>${b.om?`<p class="m">${esc(b.om)}</p>`:''}<p class="saln2"><span>Now</span><b>${paa?'On':'Off'}</b></p>${sktKnapper()}</div>`}}];
 }
 /* ---------- Prosjektene, chattene og sakene ---------- */
 // Bare navn og titler som alt er framme i MAYA. Et prosjekt du har skjult, og en tittel med et spill du har skjult, er ikke med.
@@ -50,12 +50,12 @@ const salChatInn=id=>setTimeout(()=>acApne(id));
 const salTilPro=(w,f)=>()=>{aiFane='aipro';aiValgt=aiVId(w);if(f){pjsF();pjsFane=f}gaaTil('ai')();$('main').scrollTop=0},salFarge=(t,k)=>t?`<span class="salk ${k}">${esc(t)}</span>`:'';
 function salPro(p,s){
   const r=[...SKD].find(([r])=>aprProAv(r)===p.w),n=r?r[1].L.filter(x=>!x.lukket&&!x.pr).length:0,til=salTilPro(p.w),st=s?.vent?[`${s.vent} ${s.vent===1?'needs':'need'} you`,'vent']:s?.jobb?[`${s.jobb} working`,'jobb']:['',''],to=[p.O.length?fl(p.O.length,'chat'):'',n?fl(n,'open issue'):''].filter(Boolean).join(', ');
-  return[sokSy(aprIkon(p.w)),aprNavn(p.w),'',til,{to,ekstra:salFarge(...st),enter:'Open project',titt:()=>{
+  return[sokSy(aprIkon(p.w)),aprNavn(p.w),'',til,{to,litt:st[0],ekstra:salFarge(...st),enter:'Open project',titt:()=>{
     const sp=(AINAA?.L||[]).find(r=>aiW2(r.id)===p.w&&(rsAlle(r)||rsVent(r))),k=sp&&rsKort(sp),ja=sp&&rsJaNei(sp);soktF=[['arrow-right','Open project',til],...(sp?[['message-circle','Open the chat',()=>salChatInn(sp.id)]]:p.w!==APRMAYA&&!ideUten(p.w)&&p.O.length?[['plus','New chat',()=>nyApne(aiProOkt(p))]]:[])];const i=soktF.length,kn=sktKnapper();if(ja)soktF.push(...RSJN.map(v=>['',v,()=>salSvar(sp,v)]));
     return`<div class="soki">${sokSy(aprIkon(p.w))}</div><div class="sktb"><b class="saln">${esc(aprNavn(p.w))}</b><p class="m">${p.e?`Last used ${esc(lav0(nearT(p.e)))}`:esc(to)}</p>${sp?`<div class="salq">${rsVent(sp)?'':`<p class="m">${esc(aiProg(sp.id))} asks</p>`}<p>${k.html?k.q:esc(k.q)}</p>${ja?`<div class="soktk">${RSJN.map((v,j)=>`<button type="button" class="bt" data-sokt="${i+j}">${v}</button>`).join('')}</div>`:''}</div>`:''}${kn}</div>`}}];
 }
 function salChat({w,o,r,t,k}){
-  const st=k==='vent'?['Needs you','vent']:k==='jobb'?['Working','jobb']:null;return[ayLogo(o.id),t,st?'':stor1(lav0(nearT(r?.svart||o.e))),()=>salChatInn(o.id),{to:[w?aprNavn(w):'',aiProg(o.id)].filter(Boolean).join(', '),ekstra:st?salFarge(...st):'',enter:'Open the chat',knapp:'Open the chat'}];
+  const st=k==='vent'?['Needs you','vent']:k==='jobb'?['Working','jobb']:null;return[ayLogo(o.id),t,st?'':stor1(lav0(nearT(r?.svart||o.e))),()=>salChatInn(o.id),{to:[w?aprNavn(w):'',aiProg(o.id)].filter(Boolean).join(', '),litt:st?.[0]||'',ekstra:st?salFarge(...st):'',enter:'Open the chat',knapp:'Open the chat'}];
 }
 const salSak=({r,w,x})=>[sokSy('git-branch'),x.t,`#${x.nr}`,()=>{salTilPro(w,'saker')();setTimeout(()=>skApne(x.nr,r))},{to:aprNavn(w),enter:'Read it',knapp:'Read it'}];
 // Det samme vernet som når du svarer på raden under AI (rsSend i radsvar.js): står det noe annet i chatten nå, sendes ingenting, og chatten åpnes i stedet.
@@ -73,7 +73,7 @@ function salTall(m,q){
 }
 const salDag=(o,k)=>({pc:()=>smkPc(k),games:()=>svDagen(k),music:()=>smkMus(k),ai:()=>smkAi(k)}[o]);
 function salTal(t){
-  const r=t.rad,k=r.naar?.k,dag=k&&!r.naar.slutt&&salDag(t.o,k),alle=()=>alsGaa(t),om=ALSNAVN[t.o];return[sokSy(SALIKO[t.o]),t.navn,'',dag||alle,{to:[om,t.under].filter(Boolean).join(', '),ekstra:`<span class="salv">${esc(t.v)}</span>`,enter:dag?'Open the day':'Open in Stats',titt:()=>{
+  const r=t.rad,k=r.naar?.k,dag=k&&!r.naar.slutt&&salDag(t.o,k),alle=()=>alsGaa(t),om=ALSNAVN[t.o];return[sokSy(SALIKO[t.o]),t.navn,'',dag||alle,{to:[om,t.under].filter(Boolean).join(', '),litt:t.v,ekstra:`<span class="salv">${esc(t.v)}</span>`,enter:dag?'Open the day':'Open in Stats',titt:()=>{
     soktF=[...(dag?[['calendar','Open the day',dag]]:[]),['chart-column',dag?`All ${om.replace(/^The /,'')} stats`:'Open in Stats',alle]];const H=t.o==='pc'&&r.id==='mest'&&k?hver(-until(k)):null,M=!H&&alsKan(r)?(alsHusk('m'+t.id,r.mnd)||[]).slice(-12).filter(x=>typeof x[1]==='number'):[],V=H||M.map(x=>x[1]),topp=Math.max(0,...V);
     const navn=x=>fmt(from(x+'-01'),{month:'short',year:'numeric'}),snitt=H&&alsRegn('pc').flatMap(g=>g.rader).find(x=>x.id==='snitt'),T=[...(snitt?[[alsT(snitt.v,snitt.f),'average day']]:[]),...(r.uke!==undefined&&r.uke!==null?[[(r.pluss&&r.uke>0?'+':'')+alsT(r.uke,r.f),r.naar?'best this week':'this week']]:[])];
     return`${V.length>1&&topp>0?`<div class="salg"><div role="img" aria-label="${H?'Hour by hour':'Month by month'}">${V.map(v=>`<i style="height:${v>0?Math.max(3,Math.round(v/topp*100)):2}%"></i>`).join('')}</div><p class="m">${H?'<span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>':`<span>${navn(M[0][0])}</span><span>${navn(M.at(-1)[0])}</span>`}</p></div>`:`<div class="soki">${sokSy(SALIKO[t.o])}</div>`}<div class="sktb"><b>${esc(t.v)}</b><p class="m">${esc([t.navn,dag?svLang(k):t.under].filter(Boolean).join(', '))}</p>${T.length?sktTall(T):''}${sktKnapper()}</div>`}}];
@@ -86,4 +86,5 @@ function salInn(ut,m,q){
   const B=salBannere(m,q),P=salProsjekt(m,q),T=salTall(m,q),tall=T.L.length?[['Your numbers',T.L]]:[],i=ut.findIndex(g=>g[0]==='Characters')+1,j=ut.findIndex(g=>g[0]==='Screenshots');
   return[...(B.foran?B.G:[]),...ut.slice(0,i),...(B.foran?[]:B.G),...P.P,...(P.P.length?P.C:[]),...(T.foran?tall:[]),...ut.slice(i,j),...(P.P.length?[]:P.C),...(T.foran?[]:tall),...ut.slice(j)];
 }
-const SALFORAN=['On now','After that','Projects'];
+// I det lille vinduet kommer MAYA fram når du velger en av disse.
+const SALFORAN=['On now','After that','Projects'],SALVINDU=[...SALFORAN,'Chats','Issues','Your numbers'];
