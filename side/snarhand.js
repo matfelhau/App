@@ -19,13 +19,13 @@ function gjrKjor(l){
   if(h==='koder'){if(!kdrAlle().some(([n])=>n===v))return borte();kdrFilt=v;gaaTil('koder')();return true}return borte();
 }
 /* ---------- Flisene ---------- */
-const snFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span>${lenkeIko(l)}</span><em>${esc(snNavn(l))}</em></button>`;
+const snhFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span>${lenkeIko(l)}</span><em>${esc(snNavn(l))}</em></button>`;
 // Spillene har bildet sitt og når du spilte sist. Det andre har ikonet sitt, stort på en rolig farge.
 function gjrStor(l){
   const x=erSpill(l)&&snNavn(l)!==SKJULTNAVN&&medNavn(l.u.slice(6));if(x)VIST.set(x.id,x);
   return`<button class="snfi gjrf" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span class="gjrb">${x?spillPynt(x):`<i>${lenkeIko(l)}</i>`}</span><em>${esc(snNavn(l))}</em>${x?`<small>${kjorer(x)?'Playing now':x.sist?near(dagerSiden(key(x.sist))):x.min>=1?'Played before MAYA':'Not played yet'}</small>`:''}</button>`;
 }
 const gjrNy=(k,stor)=>`<button class="snfi${stor?' gjrf':''}" data-do="${k}"><span${stor?' class="gjrb"':''}><i class="snny">${ic('plus')}</i></span><em>Add</em></button>`;
-const gjrAlle=()=>{const F=festede(),A=F.filter(erGjor),V=F.filter(l=>!erGjor(l));return`<h2>Pinned</h2><div class="snfl gjrg">${V.map(gjrStor).join('')}${gjrNy('newlink',true)}</div>${A.length?`<h2 class="gjrh">Actions</h2><div class="snfl">${A.map(snFlis).join('')}${gjrNy('gjrny')}</div>`:''}`};
+const gjrAlle=()=>{const F=festede(),A=F.filter(erGjor),V=F.filter(l=>!erGjor(l));return`<h2>Pinned</h2><div class="snfl gjrg">${V.map(gjrStor).join('')}${gjrNy('newlink',true)}</div>${A.length?`<h2 class="gjrh">Actions</h2><div class="snfl">${A.map(snhFlis).join('')}${gjrNy('gjrny')}</div>`:''}`};
 // Menyen har plass til seks, og tre av dem som gjør noe.
 const gjrMeny=()=>{const F=festede();return[...F.filter(l=>!erGjor(l)).slice(0,6),...F.filter(erGjor).slice(0,3)]};
