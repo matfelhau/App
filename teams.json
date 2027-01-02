@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:41:06Z",
+ "updated": "2027-01-02T14:42:05Z",
  "teams": [
   {
    "id": "development",
@@ -609,10 +609,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Checked the fourth merge for the next version, nothing was lost",
-   "updated": "2027-01-02T13:53:59Z",
-   "next": "Check number five and six when they are ready",
+   "doing": "Checked all merges so far for the next version",
+   "updated": "2027-01-02T14:42:04Z",
+   "next": "Check number seven and the final one",
    "log": [
+    [
+     "waiting",
+     "Checked the fourth merge for the next version, nothing was lost",
+     "2027-01-02T13:53:59Z"
+    ],
     [
      "waiting",
      "Checked three merges for the next version and fixed one",
@@ -657,11 +662,6 @@
      "waiting",
      "Checked everything in MAYA that deletes by itself, and the next version",
      "2027-01-02T09:30:50Z"
-    ],
-    [
-     "waiting",
-     "Read new code for the next version and found two things to fix before release",
-     "2027-01-02T09:14:12Z"
     ]
    ]
   },
