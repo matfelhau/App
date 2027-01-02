@@ -38,7 +38,7 @@ function kantMerk(){
 /* ---------- Plassen til måneden ---------- */
 // De siste tolv månedene på rekke, med plassen etter timer. Måneden som går, får ingen plass før den er over.
 function mndPlass(S,L){
-  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
+  const nå=mkey(Date.now()),forst=mndForst(S),slutt=mnd&&mnd<mndFlytt(nå,-11)?mnd:nå,T=new Map;for(const x of L){const k=mkey(x.s);T.set(k,(T.get(k)||0)+delMin(x))}
   const K=Array.from({length:12},(_,i)=>mndFlytt(slutt,-i)).filter(k=>k>=forst),F=K.filter(k=>k<nå).sort((a,b)=>(T.get(b)||0)-(T.get(a)||0)||(a<b?1:-1));if(F.length<2)return'';
   const R=[...K].reverse(),top=Math.max(1,...R.map(k=>T.get(k)||0)),i=F.indexOf(mnd),n=k=>mnavn(k,{month:'long'}),over=F[i-1],d=over?Math.round((T.get(over)||0)-(T.get(mnd)||0)):0;
   return`<div class="mdp"><b>${i<0?`The last ${K.length} months`:`${n(mnd)} is number ${i+1} of ${F.length}`}</b>${over?`<span class="m">${d?`${dur(d)} less than ${n(over)}`:`The same as ${n(over)}`}</span>`:''}<div style="--n:${R.length}">${R.map(k=>`<button data-do="mndtil" data-id="${k}" aria-pressed="${k===mnd}" class="${k===nå?'na':''}" data-tip="${mnavn(k,{month:'long',year:'numeric'})}\t${T.has(k)?dur(T.get(k)):'No sessions'}${k===nå?'\nNot over yet':`\nNumber\t${F.indexOf(k)+1}`}"><u><i style="height:${Math.max(2,(T.get(k)||0)/top*100).toFixed(1)}%"></i></u>${mnavn(k,{month:'short'})[0]}</button>`).join('')}</div></div>`;
