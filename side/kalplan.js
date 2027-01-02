@@ -31,7 +31,7 @@ function planRad(){
 // Det som er planlagt på dagen du har valgt, en rad for hvert spill.
 function planListe(k,idag){
   const L=planSynlig(k);if(!L.length||!kalVises('plan'))return'';
-  return`<div class="kliste kpr3">${L.map(n=>{const x=medNavn(n),m=planSpilt(k,x);VIST.set(x.id,x);return`<div class="krad" data-spill="${esc(x.id)}">${spillIko(x)}<span><b class="el">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${m>=1?`Played ${dur(m)}`:k<idag?'Not played':k===idag?'Planned for today':'Planned'}</span></span>${k===idag&&m<1&&x.v&&x.s==='ok'?spillKnapp(x):''}<button class="bt ikon" data-do="planbort" data-id="${esc(k+'|'+n)}" aria-label="Take ${esc(visX(x))} off this day" title="Take off this day">${ic('x')}</button></div>`}).join('')}</div>`;
+  return`<div class="kliste kpr3">${L.map(n=>{const x=medNavn(n),m=planSpilt(k,x);VIST.set(x.id,x);return`<div class="krad" data-spill="${esc(x.id)}">${spillIko(x)}<span><b class="el">${tilSpill(sideFor(x),esc(visX(x)))}</b><span class="m el">${m>=1?`Played ${dur(m)}`:k<idag?'Not played':k===idag?'Planned for today':'Planned'}</span></span>${k===idag&&m<1&&x.v&&x.s==='ok'?spillKnapp(x):''}${pfFra(k,x)?`<button class="bt ikon" data-do="planfbak" data-id="${esc(k+'|'+n)}" aria-label="Move ${esc(visX(x))} back to ${dagNavn(pfFra(k,x))}" title="Move back to ${dagNavn(pfFra(k,x))}">${ic('rotate-ccw')}</button>`:''}<button class="bt ikon" data-do="planbort" data-id="${esc(k+'|'+n)}" aria-label="Take ${esc(visX(x))} off this day" title="Take off this day">${ic('x')}</button></div>`}).join('')}</div>`;
 }
 
 /* Vanlige timer: snittet av de siste åtte like ukedagene, som på Overview. Med færre enn fire vises ingenting. */
@@ -85,7 +85,7 @@ const kalOver=e=>drar==='plan'&&e.target.closest?.('.kru>button[data-id],.kuxd')
 document.addEventListener('dragover',e=>{const b=kalOver(e),ok=b&&kalDagen(b)>=key(Date.now());for(const o of document.querySelectorAll('.kover'))if(o!==b)o.classList.remove('kover');if(ok){e.preventDefault();b.classList.add('kover')}});
 document.addEventListener('drop',e=>{const b=kalOver(e);if(!b)return;e.preventDefault();const n=kalTatt,f=kalFlytt;drar='';kalTatt=kalFlytt='';planGjor(kalDagen(b),n,f)});
 document.addEventListener('dragend',()=>{if(drar==='plan'||kalFlytt){drar='';kalTatt=kalFlytt='';draw()}});
-const kalNullstill=()=>{kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
+const kalNullstill=()=>{avVist={};kalPlan=false;kalTatt='';kalSok=null;kalSteg=0;kalDag='';if(kalHusk){const[s,d]=kalHusk.split('|');kalSteg=+s||0;kalDag=d;kalHusk=null}};
 const KPLDO={kalmnd:s=>{kalSteg=+s;kalDag='';draw()},kalplan:()=>{kalPlan=!kalPlan;kalTatt='';kalGli();if(kalPlan)document.querySelector('.kalpr [data-kpl]')?.focus()},kaltatt:n=>{kalTatt=kalTatt===n?'':n;draw()},
   planbort:t=>{const[k,...N]=t.split('|'),n=N.join('|');undone=planBort(k,n);save();kalGli();say(`${medNavn(n).n} is off ${dagNavn(k)}.`,true)},
   kalsok:()=>{kalSok='';draw();$('kalq')?.focus()},

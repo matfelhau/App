@@ -88,6 +88,15 @@ function flett(gml,ny){
   return{E:[...før,...ny,...etter].sort((a,b)=>naar(a)-naar(b)),nye:ny.filter(x=>!G.has(x.u)).length,endret:ny.filter(x=>G.has(x.u)&&!lik(x,G.get(x.u))).length,borte:gml.length-før.length-etter.length-gml.filter(x=>N.has(x.u)).length,etter:etter.length,til};
 }
 
+// Det som ble annerledes, dag for dag: N[dag] er vaktene slik du så dem sist, og en tom liste er en ny vakt. Bare dager fra i dag som den gamle filen også dekket, ellers ville hver ny måned sett ut som nye vakter.
+// Kommer det enda en fil før du har sett merkene, står det du så sist, og er vakten tilbake der den var, går merket bort.
+const dagN=x=>x.d?x.a:dag(midnatt(x.a)-new Date(midnatt(x.a)).getTimezoneOffset()*6e4),jobbPaa=(E,k)=>E.filter(x=>x.s!=='fri'&&dagN(x)===k).map(({a,b,d})=>({a,b,...(d?{d}:{})}));
+function merker(gml,E,ny,N={},nå=Date.now()){
+  const idag=dagN({a:nå}),ut={};for(const k in N)if(k>=idag)ut[k]=N[k];if(!gml.length)return ut;
+  const D=L=>L.map(dagN).sort(),G=D(gml),F=D(ny),fra=[G[0],F[0],idag].sort().at(-1),til=[G.at(-1),F.at(-1)].sort()[0],s=L=>JSON.stringify(L);
+  for(const k of new Set([...G,...F])){if(k<fra||k>til)continue;const før=ut[k]||jobbPaa(gml,k);if(s(før)===s(jobbPaa(E,k)))delete ut[k];else ut[k]=før}return ut;
+}
+
 module.exports=d=>{
   const{fs,path,DIR,hent,laas,spiller}=d,FIL=path.join(DIR,'kalender.bin'),G=d.google||GOOGLE,feil=k=>Error('KALENDER: '+k),nå=()=>Date.now();
   let minne=null,for_=null,kø=Promise.resolve();
@@ -97,7 +106,7 @@ module.exports=d=>{
   const etter=f=>{const p=kø.then(f,f);kø=p.catch(()=>{});return p};
   const skriv=async o=>{if(!o.L.length&&!o.J&&o.ned&&!o.m)laas.slett(FIL);else{if(!await laas.kan())throw feil('kryptering');if(!await laas.lagre(FIL,JSON.stringify(o)))throw feil('lagre')}minne=o};
   // Det siden får. Aldri adressene.
-  const vis=o=>JSON.stringify({K:[...o.L.map(x=>({id:x.id,n:x.n,t:x.t,...(x.f?{f:x.f}:{})})),...(o.J?[{id:'jobb',n:'Work',t:o.J.t,til:o.J.E.length?naar(o.J.E.at(-1)):0}]:[])],ned:o.ned,E:[...o.L.flatMap(x=>x.E.map(e=>({...e,k:x.id}))),...(o.J?o.J.E.map(({u,s,...e})=>({...e,k:'jobb',s:s||'jobb'})):[])]});
+  const vis=o=>JSON.stringify({K:[...o.L.map(x=>({id:x.id,n:x.n,t:x.t,...(x.f?{f:x.f}:{})})),...(o.J?[{id:'jobb',n:'Work',t:o.J.t,til:o.J.E.length?naar(o.J.E.at(-1)):0}]:[])],ned:o.ned,N:o.J?.N||{},E:[...o.L.flatMap(x=>x.E.map(e=>({...e,k:x.id}))),...(o.J?o.J.E.map(({u,s,...e})=>({...e,k:'jobb',s:s||'jobb'})):[])]});
   const spor=async u=>{
     let r,t;try{r=await hent(u)}catch{throw feil('nett')}if([401,403,404,410].includes(r.status))throw feil('borte');if(!r.ok)throw feil('svar');try{t=Buffer.from(await r.arrayBuffer()).toString('utf8')}catch{throw feil('nett')}
     const ut=les(t);if(!ut)throw feil('svar');return{navn:ut.navn,E:avtaler(ut,nå()-62*DOGN,nå()+400*DOGN)}};
@@ -107,7 +116,7 @@ module.exports=d=>{
   // Svikter én, beholder den avtalene sine, og de andre hentes likevel.
   const hentAlle=()=>etter(async()=>{const o=await hentInn();if(spiller())throw feil('spill');const L=[];for(const x of o.L)try{const s=await spor(x.u);L.push({id:x.id,n:x.n,u:x.u,t:nå(),E:s.E})}catch(e){L.push({...x,f:kode(e)})}if(L.length)await skriv({...o,L});return vis(minne)});
   const leggInn=async(f,m)=>{let t;try{if((await fs.promises.stat(f)).size>FILMAKS)throw feil('fil');t=await fs.promises.readFile(f,'utf8')}catch(e){throw/^KALENDER/.test(e.message)?e:feil('fil')}
-    const ut=les(t);if(!ut)throw feil('fil');if(!/gatsoft/i.test(ut.prod))throw feil('ikkevakt');const N=vakter(ut);if(!N.length)throw feil('tom');const o=await hentInn(),r=flett(o.J?.E||[],N);for_=o.J;await skriv({...o,m,J:{E:r.E,t:nå()}});const{E,...s}=r;return s};
+    const ut=les(t);if(!ut)throw feil('fil');if(!/gatsoft/i.test(ut.prod))throw feil('ikkevakt');const N=vakter(ut);if(!N.length)throw feil('tom');const o=await hentInn(),r=flett(o.J?.E||[],N);for_=o.J;await skriv({...o,m,J:{E:r.E,t:nå(),N:merker(o.J?.E||[],r.E,N,o.J?.N,nå())}});const{E,...s}=r;return s};
   const velg=()=>etter(async()=>{const f=await d.velg();if(!f)return'';let m=nå();try{m=(await fs.promises.stat(f)).mtimeMs}catch{}return JSON.stringify(await leggInn(f,m))});
   // Bare filer som heter det MinGat kaller dem, også den første gangen. Det er på til du slår det av (Mathias 1.1.2027). Filen leses, og røres ellers ikke.
   const ned=()=>etter(async()=>{const o=await hentInn();if(!o.ned||spiller())return'';const D=d.nedlastinger();let N=[];try{N=(await fs.promises.readdir(D)).filter(n=>/^ShiftCalendar.*\.ics$/i.test(n))}catch{return''}let b=null;for(const n of N)try{const f=path.join(D,n),s=await fs.promises.stat(f);if(s.isFile()&&s.mtimeMs>o.m&&(!b||s.mtimeMs>b.m))b={f,m:s.mtimeMs}}catch{}
@@ -117,6 +126,8 @@ module.exports=d=>{
   const angre=()=>etter(async()=>{const o=await hentInn();/* Tiden til filen (m) beholdes, ellers ville den samme filen blitt hentet inn igjen. */await skriv({...o,J:for_});for_=null;return true});
   // Vakter etter den siste dagen i filen, når du sier at de skal bort.
   const kort=t=>etter(async()=>{const o=await hentInn(),til=+t;if(o.J&&til>0)await skriv({...o,J:{...o.J,E:o.J.E.filter(x=>naar(x)<=til)}});return true});
-  return{LES:{'avtaler:':async()=>{await kø;return vis(await hentInn())},'avthent:':hentAlle,'avtvelg:':velg,'avtned:':ned},SKRIV:{'avtny:':ny,'avtbort:':bort,'avtsettned:':settNed,'avtangre:':angre,'avtkort:':kort}};
+  // Dagene du har sett merkene på.
+  const sett=t=>etter(async()=>{const o=await hentInn(),D=t.split(',');if(!o.J?.N||!D.some(k=>Object.hasOwn(o.J.N,k)))return true;await skriv({...o,J:{...o.J,N:Object.fromEntries(Object.entries(o.J.N).filter(([k])=>!D.includes(k)))}});return true});
+  return{LES:{'avtaler:':async()=>{await kø;return vis(await hentInn())},'avthent:':hentAlle,'avtvelg:':velg,'avtned:':ned},SKRIV:{'avtny:':ny,'avtbort:':bort,'avtsettned:':settNed,'avtangre:':angre,'avtkort:':kort,'avtsett:':sett}};
 };
-Object.assign(module.exports,{les,avtaler,vakter,flett,gjenta});
+Object.assign(module.exports,{les,avtaler,vakter,flett,merker,gjenta});
