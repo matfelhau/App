@@ -18,21 +18,23 @@ function utbSats(K,g,uke){
 }
 // Andelene i snitt fra mandag kl. 06:00 til mandagen etter. H er [tid, andeler inn eller ut]. Dagene før regelen kom, gir ingenting.
 function utbSnitt(H,uke){const a=utbKl(uke),b=utbKl(pluss(uke,7)),f=Math.max(a,+from(pluss(store.mynt.d,1)));let s=0;for(const[t,n]of H)if(t<b)s+=n*(b-Math.max(t,f));return Math.max(0,s/(b-a))}
-const utbMine=(K,g,uke)=>{const sats=utbSats(K,g,uke);return{sats,c:utbSnitt(handler().filter(h=>h[1]===g).map(h=>[h[0],h[2]]),uke)*naa(K,g)*sats}};
+const utbMine=(K,g,uke)=>{const sats=utbSats(K,g,uke);return{sats,c:utbSnitt(hrRad(g).map(h=>[h[0],h[2]]),uke)*naa(K,g)*sats}};
 // Uken det neste utbyttet er for, eller tomt når regelen ikke er i gang.
 function utbUke(nå=Date.now()){if(!store.mynt)return'';const m=mandag(nå);return nå<utbKl(m)&&myPaa(pluss(m,-1))?pluss(m,-7):m}
 /* ---------- Utbetalingen ---------- */
 const utbValg=g=>store.mynt?.ug?.[g]||(store.mynt?.uc?'c':'m');
 // Valget følger med når et spill får nytt navn.
 function utbNavn(s,g,n){const V=s.mynt?.ug;if(!V||!has(V,g))return;if(!has(V,n))V[n]=V[g];delete V[g]}
+// Den siste uken du var på før en lang pause, når den aldri ble betalt ut, eller tomt. ut er mandagen det sist kom, så en uke som er betalt, kommer aldri med.
+function utbPause(mon,ut=store.mynt.ut){for(let u=pluss(mon,-14);knStille(pluss(u,6))&&myPaa(pluss(u,6))&&!(ut>u);u=pluss(u,-7))for(let j=0;j<7;j++)if(!bkAv(pluss(u,j)))return u;return''}
 let utbSist=0;
 function utbSjekk(nå=Date.now()){
   if(demo||!loaded||!store.mynt||nå-utbSist<2e4&&nå>=utbSist)return;utbSist=nå;const m=store.mynt,mon=mandag(nå);if(m.ut===mon||nå<utbKl(mon))return;
-  // Bare uken som nettopp er over. Uker MAYA ikke var åpen etterpå, hentes ikke inn.
-  const R=[];if(!(m.ut>mon)&&myPaa(pluss(mon,-1))){const K=kurser(),grunn='u'+mon;for(const g of new Set(handler().map(h=>h[1]))){
-    if(!K.has(g)||!omsettes(g)||handler().some(h=>h[1]===g&&h[4]===grunn))continue;const c=myRund(utbMine(K,g,pluss(mon,-7)).c);if(c<.01)continue;
+  // Uken som nettopp er over, og den siste før en lang pause. Andre uker MAYA ikke var åpen etterpå, hentes ikke inn.
+  const R=[],P=m.ut>mon?'':utbPause(mon),uker=[...(P?[pluss(P,7)]:[]),...(!(m.ut>mon)&&myPaa(pluss(mon,-1))?[mon]:[])];for(const til of uker){const K=kurser(),grunn='u'+til;for(const g of new Set(handler().map(h=>h[1]))){
+    if(!K.has(g)||!omsettes(g)||handler().some(h=>h[1]===g&&h[4]===grunn))continue;const c=myRund(utbMine(K,g,pluss(til,-7)).c);if(c<.01)continue;
     if(eier(g)>0&&utbValg(g)==='m')R.push([nå,g,Math.round(c/naa(K,g)*1e6)/1e6,0,grunn,c]);else R.push([nå,g,0,c,grunn,c])}}
-  const F=!(m.ut>mon)?fiUke(mon,nå):[];m.ut=mon;dirty=true;if(!R.length&&!F.length)return;if(R.length)store.market=[...handler(),...R];save();
+  const F=!(m.ut>mon)?[...(P?fiUke(pluss(P,7),nå,true):[]),...fiUke(mon,nå)]:[];m.ut=mon;dirty=true;if(!R.length&&!F.length)return;if(R.length)store.market=[...handler(),...R];save();
   if(F.length){const s=utbVist([...R.map(h=>h[5]),...F.map(x=>x.c)]);if(s>=.05)varsle('utfordring',{id:'utb'+mon,T:`You got ${utbTall(s)} coins`,s:R.length?'From your company and your shares':'From your company',k:['Show',R.length?'utbvis':'fivis']});return}
   const sum=utbVist(R.map(h=>h[5])),best=[...R].sort((a,b)=>b[5]-a[5])[0];varsle('utfordring',{id:'utb'+mon,T:`Your shares paid ${utbTall(sum)} coins`,s:R.length>1?`Most from ${cnNavn(best[1])}`:`From ${cnNavn(best[1])}`,k:['Show','utbvis']});
 }

@@ -24,9 +24,9 @@ module.exports=d=>{
     if(!kjent().includes(s)){if(!(await steder()).some(x=>x.sti===s))throw Error('EINVAL: disk');husk(s)}
     if(!await finnes(path.dirname(s)))throw Error(await finnes(path.parse(s).root)?'ENOENT: folder':'ENOENT: disk');return s};
   const velg=async()=>{let m=await d.velgMappe();if(!m)return'';m=path.resolve(m);if(under(m,DIR))throw Error('EINVAL: own folder');const S=(await steder()).find(x=>x.rot===m);if(S)m=S.sti;else if(path.dirname(m)===m)m=path.join(m,'MAYA backup');husk(m);return JSON.stringify({sti:m,sky:await sky(m)})};
-  const mine=async(M,tmp)=>(await P.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'\\.tmp':''}$`).test(x)).sort();
+  const mine=async(M,tmp)=>(await P.readdir(M).catch(e=>{if(e.code==='ENOENT'&&!dev)return[];throw e})).filter(x=>new RegExp(`^MAYA \\d{4}-\\d\\d-\\d\\d ${inst()}\\.json${tmp?'(?:\\.\\d+)?\\.tmp':''}$`).test(x)).sort();
   // Venter på en kopi som er på vei til samme sted. Ellers la den seg der igjen etter slettingen, med de gamle tallene.
-  const slett=async s=>{const M=await mappe(s);return iKo(M,async()=>{let feil;for(const n of[...await mine(M),...await mine(M,true)])try{await P.rm(path.join(M,n),{force:true})}catch(e){feil||=e}if(feil)throw feil;return true})};
+  const slett=async s=>{const M=await mappe(s);return iKo(M,async her=>{let feil;for(const n of[...await mine(M),...await mine(M,true)])try{her();await P.rm(path.join(M,n),{force:true})}catch(e){feil||=e}if(feil)throw feil;return true})};
   /* Innholdet. Nøklene til Steam og Torn ligger i egne filer som aldri tas med. Adresser som virker som en nøkkel, tas ut av teksten. */
   const SMAA=[['prestasjoner.json',DATA],['verdener.json',DATA],['liste.json',path.join(DIR,'opptak')],['aimapper.json',DIR]],HEMMELIG=/https:\/\/[^\s"\\]*(?:\/api\/webhooks\/|hooks\.slack\.com\/)[^\s"\\]*/gi,rent=t=>t.replace(HEMMELIG,''),summen=o=>crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
   const objekt=o=>o!==null&&typeof o==='object'&&!Array.isArray(o),gyldig=D=>objekt(D)&&objekt(D.days);
@@ -59,18 +59,18 @@ module.exports=d=>{
     await P.rm(path.join(DATA,n),{force:true});return true
   };
   const vent=ms=>new Promise(r=>setTimeout(r,ms));
-  async function bytt(f,t){
-    const tmp=f+'.tmp';
+  async function bytt(f,t,her){
+    const tmp=`${f}.${++forsok}.tmp`;
     try{
       const h=await P.open(tmp,'w');try{
-        await h.writeFile(t);
+        await h.writeFile(t);her();
         // Virtuelle disker kan avvise sync med ulike koder. Les alltid filen tilbake før byttet.
         try{await h.sync()}catch(e){
           if(['ENOSPC','EDQUOT','EIO','EROFS'].includes(e.code))throw e
         }
       }finally{await h.close()}
       if(await P.readFile(tmp,'utf8')!==t)throw Error('EIO: copy');
-      for(let i=0;;i++)try{await P.rename(tmp,f);return}catch(e){
+      for(let i=0;;i++)try{her();await P.rename(tmp,f);return}catch(e){
         const kode=e.code||/\b(?:EBUSY|EPERM|EACCES)\b/.exec(e.message)?.[0];
         if(!i)console.warn('Backup rename:',kode||'unknown');
         if(i>=8||!['EPERM','EACCES','EBUSY'].includes(kode))throw e;
@@ -78,26 +78,26 @@ module.exports=d=>{
       }
     }catch(e){await P.rm(tmp,{force:true}).catch(x=>console.warn('Backup cleanup:',x.code));throw e}
   }
-  // To bestillinger for samme sted må ikke rydde hverandres arbeidsfil.
-  const kø=new Map;
-  const lag=async linje=>{const M=await mappe(String(linje).split('\n')[0]);return iKo(M,()=>lagHer(M,linje))};
+  // To bestillinger for samme sted må ikke rydde hverandres arbeidsfil. Slutter disken å svare uten å gi feil, slippes den neste til etter noen minutter. Hver kopi har sin egen arbeidsfil, og en som våkner senere, stopper ved her() før den bytter eller sletter noe.
+  const kø=new Map,GRENSE=d.grense||3e5;let forsok=0;
+  const lag=async linje=>{const M=await mappe(String(linje).split('\n')[0]);return iKo(M,her=>lagHer(M,linje,her))};
   const iKo=async(M,f)=>{
-    const jobb=(kø.get(M)||Promise.resolve()).catch(()=>{}).then(f);kø.set(M,jobb);
+    const jobb=(kø.get(M)||Promise.resolve()).catch(()=>{}).then(()=>{let slutt=false;const j=f(()=>{if(slutt)throw Error('ETIMEDOUT')});return tid(j,GRENSE).catch(e=>{slutt=true;j.catch(()=>{});throw e.message==='ETIMEDOUT'?Error('EIO: copy'):e})});kø.set(M,jobb);
     try{return await jobb}finally{if(kø.get(M)===jobb)kø.delete(M)}
   };
-  const lagHer=async(M,linje)=>{const[,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
+  const lagHer=async(M,linje,her)=>{const[,...X]=String(linje).split('\n'),n=new Date,naa=dagen(n),dag=X.length?X.join('\n'):naa;if(!Array.from({length:8},(_,i)=>dagen(new Date(n.getFullYear(),n.getMonth(),n.getDate()-i))).includes(dag))throw Error('EINVAL: day');
     const f=path.join(M,`MAYA ${dag} ${inst()}.json`);
     await P.mkdir(M,{recursive:true});
     for(const g of await mine(M,true))await P.rm(path.join(M,g),{force:true}).catch(e=>console.warn('Backup cleanup:',e.code));
     if(dag<naa&&(await mine(M)).includes(path.basename(f)))return true;
-    const t=await innhold(M);await bytt(f,t);
+    const t=await innhold(M);her();await bytt(f,t,her);
     // Klokken kan ha gått bakover. Hold dagens fil utenfor sorteringen og behold seks andre.
     const egne=await mine(M),navn=path.basename(f);if(!egne.includes(navn))throw Error('EIO: copy');
     // Bare en kjent skadet fil går foran den eldste i køen. Ikke hent gamle skyfiler for å rydde.
     const andre=egne.filter(g=>g!==navn),vernet=sjekket.get(M);
     if(vernet)andre.sort((a,b)=>Number(b===vernet.skadet)-Number(a===vernet.skadet)||Number(a===vernet.god)-Number(b===vernet.god));
     // Er en gammel låst, er dagens likevel tatt. Den gamle ryddes ved neste kopi.
-    for(const g of andre.slice(0,1-BEHOLD))await P.rm(path.join(M,g),{force:true}).catch(e=>console.warn('Backup cleanup:',e.code));
+    for(const g of andre.slice(0,1-BEHOLD)){her();await P.rm(path.join(M,g),{force:true}).catch(e=>console.warn('Backup cleanup:',e.code))}
     await P.access(f);return true};
   /* Hente inn en kopi. Filen leses bare. Siden viser hva som skjer, og bytter først når du sier ja. */
   // Opererer også i kopitråden. Alt den trenger kommer inn som argumenter.

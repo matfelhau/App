@@ -9,6 +9,7 @@ const kopiTid=()=>document.kopi,kopier=()=>{document.ant++;kopiert=key(Date.now(
 ${rad('start','const dayAt=')}
 ${rad('liga','const LAG=')}
 ${rad('program','const day=')}
+${rad('lagring','const erLive=')}
 ${rad('lagring','function lagreTekst(')}
 ${les('lagrelite')}
 ${les('logg').slice(les('logg').indexOf('function soneDogn'),les('logg').indexOf('function loggAi()'))}

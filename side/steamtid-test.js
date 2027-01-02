@@ -23,5 +23,12 @@ async function test(){
     }
     await p.trykk('#undo');a.deepEqual((await p.data()).steam,[n]);await p.close();
   }
+  // Timer for hånd på et nytt spill. Er spillet målt før du trykker Undo, blir det stående.
+  for(const maalt of [false,true]){
+    const p=await apne({apps:{},days:{}},{});await p.til('innstillinger');
+    await p.trykk('[data-do=timerhand]');await p.fill('#hn','Nytt');await p.fill('#ht','2');await p.trykk('#hf .bk');
+    if(maalt)await p.i('Nytt','D:\\\\spill\\\\nytt.exe',2);
+    await p.trykk('#undo');const d=await p.data(),tid=Object.values(d.days).some(x=>x.a.Nytt>0);a.deepEqual([!!d.apps.Nytt,tid,d.foer?.Nytt||0],[maalt,maalt,0]);await p.close();
+  }
 }
 new AsyncF('require','__dirname',h.start()+new Function('return`'+h.hode()+'`')()+'\ntry{await ('+test.toString()+')();console.log("OK #250")}finally{await b.close()}')(require,__dirname).catch(e=>{console.error(e);process.exitCode=1});

@@ -41,17 +41,6 @@ function hvTimer(n){
   const T=Array(24).fill(0);for(let k=84;k>=0;k--)for(const[a,t]of progTimer(k))if(hvMed(n,a))for(const h in t)if(+h>=0&&+h<24)T[h]+=t[h];return T;
 }
 const hvLagAv=(...L)=>{const D=[...new Set(L.flatMap(hvDeler))].slice(0,LAGMAKS);return D.length>1?'l:'+D.join('|'):D[0]};
-/* ---------- Dagens par ---------- */
-// To som ligger nær hverandre i alt, det samme paret hele dagen, og et nytt i morgen. Minst ett av dem er et spill.
-function hvDagens(){
-  const L=[...samling().filter(x=>x.m>=30).map(x=>[x.n,x.m,1]),...hvProg().filter(x=>x[1]>=30).map(x=>[...x,0])].sort((a,b)=>b[1]-a[1]).slice(0,40),P=[];
-  for(let i=0;i<L.length;i++)for(let j=i+1;j<Math.min(L.length,i+5);j++)if(L[i][2]||L[j][2]){const d=(L[i][1]-L[j][1])/L[i][1];if(d<=.35)P.push([d,L[i],L[j]])}
-  if(P.length<2)return null;P.sort((a,b)=>a[0]-b[0]||(a[1][0]+a[2][0]<b[1][0]+b[2][0]?-1:1));const V=P.slice(0,14),nr=Math.round(+from(key(Date.now()))/864e5);return V[nr*5%V.length].slice(1).map(x=>({n:x[0],m:x[1]}));
-}
-function hvDagensRad(){
-  const P=hvDagens();if(!P)return'';const[a,b]=P,F=ulikeFarger([a.n,b.n]),d=visDiff(a.m,b.m);
-  return`<div class="hvd"><b>Today’s match-up</b><span class="hvp" data-tip="${esc(`After ${fl(Math.max(0,age())+1,'day')}\n${hvTip(a.n)}\t${dur(a.m)}\n${hvTip(b.n)}\t${dur(b.m)}`)}">${ico(a.n)}<span class="el">${hvE(a.n)}</span><u><i style="flex:${a.m};background:${F[0]}"></i><i style="flex:${b.m};background:${F[1]}"></i></u><span class="el">${hvE(b.n)}</span>${ico(b.n)}</span><span class="m">${d<1?'Level':`${hvE(a.n)} is ${dur(cmSkiller(a.m,b.m))} ahead`}</span><button class="bt" data-do="hvapne">Open</button></div>`;
-}
 /* ---------- To på samme lag ---------- */
 // Plusset inne i valget. Den som er på laget, kan tas av i den samme listen.
 function hvPluss(i,n){
@@ -64,6 +53,5 @@ document.addEventListener('dragover',e=>{if(hvDrar<0)return;const m=hvMaal(e);if
 document.addEventListener('drop',e=>{const m=hvMaal(e);if(!m)return;e.preventDefault();const i=+m.dataset.hvi,fra=hvDrar;hvDrar=-1;drar='';hvRydd();toS[i]=hvLagAv(toS[i],toS[fra]);toS=toS.filter((_,q)=>q!==fra);toHusk();draw()});
 document.addEventListener('dragend',()=>{if(hvDrar>=0){hvDrar=-1;drar='';hvRydd()}});
 document.addEventListener('change',e=>{const m=/^tlag([0-3])$/.exec(e.target.id),v=e.target.value;if(!m||!v)return;const i=+m[1];toS[i]=v[0]==='-'?hvLagAv(...hvDeler(toS[i]).filter(x=>x!==v.slice(1))):hvLagAv(toS[i],v);toHusk();draw()});
-const HVDO={hvapne:()=>{const P=hvDagens();if(P)toÅpne(P.map(x=>x.n))()}};
 // Ikonet i valget kan dras over på et annet. Et vanlig trykk på det åpner listen.
 document.addEventListener('click',e=>{const s=e.target.closest?.('.hvg')?.parentElement.querySelector('select');if(s)vsKan(s)?vsApne(s):s.showPicker?.()});
