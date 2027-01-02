@@ -162,14 +162,15 @@ function msGraf(p,P,F){
   return`<section class="mqg">${hdr(mnd?'Hours a month':'Hours a day','',F?`<div class="mqt"><span><i style="--f:var(--acc)"></i>${esc(p.n)}</span><span><i class="pr2"></i>${esc(F.n)}</span></div>`:'')}${linjer(S,L,{flate:true,tekst:true,naa:mnd&&!F&&L.at(-1).k===key(Date.now()).slice(0,7),ord:'Listened',tom:'Not counted yet'})}</section>`;
 }
 /* ---------- Når på dagen, og hva du gjorde imens ---------- */
-// Sekundene i hver time på klokka. Et vanlig døgn er 24 like timer fra midnatt. Der klokka stilles, og etter midnatt, leses timen av klokka.
-const msTimer=P=>msRegn('timer',P,()=>Array(24).fill(0),(H,P)=>{
-  let k='',t0=0,helt=false;for(const x of P){if(x.k!==k){k=x.k;t0=+from(k)/1e3;helt=+from(pluss(k,1))/1e3-t0===86400}
-    for(let t=x.s,e=x.s+x.m;t<e;){const q=helt&&t>=t0&&t-t0<86400?Math.floor((t-t0)/3600):-1,d=q<0&&new Date(t*1e3),n=Math.min(e,q<0?new Date(t*1e3).setMinutes(60,0,0)/1e3:t0+(q+1)*3600);H[q<0?d.getHours():q]+=n-t;t=n}}
-  return H},H=>[...H]);
+// Sekundene i hver time på klokka, for hver ukedag fra mandag. Et vanlig døgn er 24 like timer fra midnatt. Der klokka stilles, og etter midnatt, leses timen av klokka.
+const msTimer=P=>msRegn('uketimer',P,()=>Array.from({length:7},()=>Array(24).fill(0)),(H,P)=>{
+  let k='',t0=0,helt=false,u=0;for(const x of P){if(x.k!==k){k=x.k;const d=from(k);u=(d.getDay()+6)%7;t0=+d/1e3;helt=+from(pluss(k,1))/1e3-t0===86400}
+    for(let t=x.s,e=x.s+x.m;t<e;){const q=helt&&t>=t0&&t-t0<86400?Math.floor((t-t0)/3600):-1,d=q<0&&new Date(t*1e3),n=Math.min(e,q<0?new Date(t*1e3).setMinutes(60,0,0)/1e3:t0+(q+1)*3600);H[q<0?(d.getDay()+6)%7:u][q<0?d.getHours():q]+=n-t;t=n}}
+  return H},H=>H.map(r=>[...r]));
+const UKEDAGER=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'];
 function msNaar(P){
-  const H=msTimer(P),M=Math.max(1,...H),h=H.indexOf(M),I=msImens(P),s=I.spill+I.kode+I.annet,rad=(i,n,m)=>m>=60?`<li>${ic(i)}<div>${n}</div><span>${msTid(m)}</span><span class="mqf m">${msPst(m,s)}</span></li>`:'';
-  return`<section>${hdr('When you listen',M>1?`Most between ${p2(h)}:00 and ${p2((h+1)%24)}:00`:'')}<div class="mqh" role="img" aria-label="Hours of the day">${H.map((m,i)=>`<u data-tip="${p2(i)}:00 to ${p2((i+1)%24)}:00\nListened\t${msTid(m)}"><i class="${i===h?'na':''}" style="height:${(m/M*100).toFixed(1)}%"></i>${i%6?'':`<s>${p2(i)}</s>`}</u>`).join('')}</div>${msListe([rad('gamepad-2','While gaming',I.spill),rad('terminal','While coding',I.kode),rad('monitor','Everything else',I.annet)])}</section>`;
+  const H=msTimer(P),M=Math.max(1,...H.flat()),d=H.findIndex(r=>r.includes(M)),h=d<0?0:H[d].indexOf(M),I=msImens(P),s=I.spill+I.kode+I.annet,rad=(i,n,m)=>m>=60?`<li>${ic(i)}<div>${n}</div><span>${msTid(m)}</span><span class="mqf m">${msPst(m,s)}</span></li>`:'',kl=h=>p2(h%24)+':00',naar=`on ${UKEDAGER[d]} between ${kl(h)} and ${kl(h+1)}`;
+  return`<section>${hdr('When you listen',d<0?'':'Most '+naar)}<div class="mukr" role="img" aria-label="Hours of the week${d<0?'':', most '+naar}">${H.map((r,u)=>`<b>${WD[u]}</b>${r.map((m,i)=>`<i${m>=60?` style="--v:${Math.round(16+84*m/M)}%"`:''} data-tip="${UKEDAGER[u]}, ${kl(i)} to ${kl(i+1)}\nListened\t${m>=60?msTid(m):'Nothing'}"></i>`).join('')}`).join('')}<b></b>${H[0].map((_,i)=>`<s>${i%6?'':p2(i)}</s>`).join('')}</div>${msListe([rad('gamepad-2','While gaming',I.spill),rad('terminal','While coding',I.kode),rad('monitor','Everything else',I.annet)])}</section>`;
 }
 const sjVenter=P=>`${hdr('Genres','')}<p class="m">${lyPaa()&&P.length?'Your genres show up here soon.':'No genres in this period.'}</p>`;
 function msSjanger(P){
