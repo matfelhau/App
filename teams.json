@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:36:44Z",
+ "updated": "2027-01-02T07:37:41Z",
  "teams": [
   {
    "id": "development",
@@ -152,10 +152,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying everything for the next two big updates together",
-   "updated": "2027-01-02T07:07:43Z",
-   "next": "The final package of the next big update",
+   "doing": "Trying a small fix for cloud uploads before it goes out",
+   "updated": "2027-01-02T07:37:40Z",
+   "next": "The next two big updates",
+   "version": "0.215.1",
    "log": [
+    [
+     "working",
+     "Trying everything for the next two big updates together",
+     "2027-01-02T07:07:43Z"
+    ],
     [
      "working",
      "Checking that private things stay covered in pictures you send",
@@ -200,11 +206,6 @@
      "working",
      "Testing recording in the next big update",
      "2027-01-02T04:12:09Z"
-    ],
-    [
-     "working",
-     "Testing all of 0.215.0 on Windows",
-     "2027-01-02T03:51:26Z"
     ]
    ]
   },
