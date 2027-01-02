@@ -14,7 +14,7 @@ module.exports=d=>{
   async function finn(id){
     if(!ID.test(id))throw Error('EINVAL: chat');const m0=await d.mappeTil(id);if(!m0||!path.isAbsolute(m0)||!d.erMappe(m0))throw Error('flyttet');const m=await rot(m0);if(lik(m,HOME)||path.dirname(path.resolve(m))===path.resolve(m))throw Error('rot');
     if((await les(path.join(m,'AGENTS.override.md')))?.trim())throw Error('overstyrt');const F=[],ekte=await P.realpath(m);
-    for(const n of FILER){const f=path.join(m,n);let r=f,s=null;try{s=await P.lstat(f)}catch(e){if(e.code!=='ENOENT')throw e}
+    for(const n of FILER){const f=path.join(m,n);let r=path.join(ekte,n),s=null;try{s=await P.lstat(f)}catch(e){if(e.code!=='ENOENT')throw e}
       // En lenke til en annen av dem i samme mappe er vanlig. Peker den ut av prosjektet, rører vi den ikke.
       if(s?.isSymbolicLink()){r=await P.realpath(f).catch(()=>{throw Error('lenke')});if(!lik(path.dirname(r),ekte))throw Error('lenke')}else if(s&&!s.isFile())throw Error('lenke');
       if(F.some(x=>lik(x.r,r)||s&&x.ino===s.ino&&s.ino))continue;const t=await les(r);F.push({n,r,ino:s&&!s.isSymbolicLink()?s.ino:0,t,...del(t)})}
