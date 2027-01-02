@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:20:38Z",
+ "updated": "2027-01-02T14:24:47Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Trying the same hints on every page, and calmer pages",
-   "updated": "2027-01-02T13:49:34Z",
+   "doing": "Going through every page again with more content",
+   "updated": "2027-01-02T14:24:46Z",
    "next": "The whole round for 0.218.0",
    "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Trying the same hints on every page, and calmer pages",
+     "2027-01-02T13:49:34Z"
+    ],
     [
      "waiting",
      "Every part of 0.219.0 handed in so far is tried. Waiting for 0.218.0 to be packed",
@@ -177,11 +182,6 @@
      "working",
      "Testing four small layout fixes on the page for a game",
      "2027-01-02T11:19:48Z"
-    ],
-    [
-     "waiting",
-     "Checked tonight's deliveries. Waiting for the last Windows runs and two small fixes",
-     "2027-01-02T11:14:48Z"
     ]
    ]
   },
