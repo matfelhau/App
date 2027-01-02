@@ -55,7 +55,7 @@ function utfFaner(){
 /* ---------- Alle på én side ---------- */
 const TALLORD=['None','One','Two','Three','Four','Five','Six'];
 // Myntene dag for dag, eldst først. Den siste er nå.
-function verdiRekke(K,n){const H=handler(),G=[...new Set(H.map(h=>h[1]))],P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til)+fiVerdi(K,k)-bnkGjeld(til)+G.reduce((s,g)=>s+eier(g,til)*(K.get(g)?.at(-1-k)??10),0):verdi(K))}return P}
+function verdiRekke(K,n){const G=[...hrHandler().R.keys()].map(g=>[hrLoper(hrAv(g),eierTall),K.get(g)]),F=hrLoper(store.firma?hrRader(fiRader()):null),B=hrLoper(store.laan?hrRader(bnkRader()):null),H=hrLoper(hrAlt()),P=[];for(let k=n-1;k>=0;k--){const til=+dayAt(k-1);P.push(k?ubrukt(til,F(til),B(til),H(til))+fiVerdi(K,k)-bnkGjeld(til)+G.reduce((s,[e,V])=>s+e(til)*(V?.at(-1-k)??10),0):verdi(K))}return P}
 // En endring på under en prosent fyller ikke hele høyden, så «Same as yesterday» ser ikke ut som et fall.
 const ufStreng=(P,kl)=>{const lo0=Math.min(...P),hi=Math.max(...P),d=Math.max(hi-lo0,Math.abs(hi)*.01)||1,lo=(lo0+hi-d)/2,Q=P.map((v,i)=>[i/(P.length-1)*100,hi===lo0?60:92-(v-lo)/d*80]);return`<svg class="ufs ${kl}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${curve(Q)}L100 100L0 100Z"/><path class="st" d="${curve(Q)}"/></svg>`};
 const TRINN=[1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1e6,2e6,3e6,5e6,1e7,2e7,5e7,1e8,2e8,5e8,1e9];

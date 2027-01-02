@@ -8,6 +8,10 @@ const knPaa=k=>typeof store.nykurs?.kd==='string'&&k>store.nykurs.kd,knLaast=g=>
 const knVent=(M,i)=>add(M.slice(0,i))<KN.LITE?KN.KORT:KN.VENT;
 // Det som er igjen av grunnverdien når f av en dag i fritt fall er gått. Spilles det litt, bremser det, og ti minutter stopper det.
 const knFall=(s,m,f)=>2**(-f/KN.HALV*Math.max(0,1-m/Math.max(.01,KN.MIN-s.kts)));
+// store.nykurs.p er dagen pausene ble mildere. Den gjelder fra midnatt etter: det som er i fritt fall, står stille de dagene PC-en er av (og musikk de dagene ingenting er hørt), og den siste uken før pausen gir utbytte (utbytte.js).
+// s.fra er hvor langt ut i dagen fallet begynner, og 1 er hele dagen. Musikk venter til den første sangen den dagen, og tar så igjen dagens fall, så ingenting hopper ved midnatt og en dag med musikk ender som før. Det som står stille, svinger som alt annet, og ikke mer.
+const knStille=k=>typeof store.nykurs?.p==='string'&&k>store.nykurs.p,knFra=(fra,f)=>fra<1?Math.max(0,(f-fra)/(1-fra)):0;
+const knSving=(s,fro,f)=>{const a=bkSvingFor(s.S,fro,f,{...s.o,u:s.o.u/RT.FALLURO});return a+knFra(s.fra,f)*(bkSving(s.S,fro,f,s.o)-a)};
 // Dagene uten bruk. Dager PC-en var av, eller du hadde pause, teller ikke.
 const knTell=(s,m,k,pause)=>{if(!knPaa(k)||pause)return{tom:s.tom||0,kts:s.kts||0};const t=(s.kts||0)+m;return t>=KN.MIN?{tom:0,kts:0}:{tom:(s.tom||0)+1,kts:t}};
 // K.kon er [første dag borte, dagen det kom tilbake eller null] for hvert spill, som plasser i prisene.
@@ -37,14 +41,16 @@ function knSjekk(nå=Date.now()){
     store.varselMinne={...store.varselMinne,kn:{...M,[g]:id}};ny=true;varsle('utfordring',{id,n:g,T:sist?`${mkVis(g)} is about to go bankrupt`:`${mkVis(g)} may go bankrupt`,s:`${mxEr(g)||catOf(g)==='Spill'?'Play':'Use'} it or sell, or you lose your ${krAnt(eier(g))}`,k:['Show','knvis']})}
   if(ny){dirty=true;save()}
 }
-const knKost=(g,t)=>{let n=0,k=0;for(const[s,h,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(h===g&&s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
+const knKost=(g,t)=>{let n=0,k=0;for(const[s,,a,p]of[...hrRad(g)].sort((a,b)=>a[0]-b[0]))if(s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
 /* ---------- Det du ser ---------- */
 const knMerke=(K,g)=>knFare(K,g)?'<span class="knm">At risk</span>':'';
+// Det som gjenstår før det er reddet. Minuttene du alt har brukt det, er trukket fra, også for en sang.
+const knRedd=(K,g)=>{const igjen=KN.MIN-K.st.get(g).at(-1).kts-(K.min.get(g)?.at(-1)||0),n=Math.max(1,Math.ceil(igjen/(mxEr(g)?MX.MIN[mxSlag(g)]:1)-1e-9));return`${n} ${igjen<KN.MIN?'more ':''}${n===1?'minute':'minutes'}${mxEr(g)?' of listening':''} saves it.`};
 // Under prisen på et spill i fare, eller et som er borte.
 function knLinje(K,g){
   if(knBorte(K,g))return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>Bankrupt since ${fmt(dayAt(K.get(g).length-1-K.kon.get(g).at(-1)[0]),{day:'numeric',month:'long'})}</b><span class="m">${mxEr(g)?'Play it ten times in four weeks':`${catOf(g)==='Spill'?'Play':'Use'} it`}, and it comes back with new owners.</span></div></div>`;
   const f=knFare(K,g);if(!f)return'';const n=eier(g),s=mxEr(g)||catOf(g)==='Spill';
-  return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>At risk of going bankrupt</b><span class="m">${s?'Not played':'Not used'} for ${fl(f.tom+1,'day')}. ${mxEr(g)?mxRedd(g):`${KN.MIN} minutes saves it.`}${n>0?` If not, you lose your ${krAnt(n)}.`:''}</span></div></div>`;
+  return`<div class="kna" role="status">${ic('triangle-alert')}<div><b>At risk of going bankrupt</b><span class="m">${s?'Not played':'Not used'} for ${fl(f.tom+1,'day')}. ${knRedd(K,g)}${n>0?` If not, you lose your ${krAnt(n)}.`:''}</span></div></div>`;
 }
 // Det som har gått konkurs de siste 30 dagene.
 function knNylig(K,G){

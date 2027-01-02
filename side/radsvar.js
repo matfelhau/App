@@ -1,6 +1,6 @@
 /* Spørsmålet på raden under AI, Now, og svaret rett der (Mathias valgte A 1.1.2027 kl. 18.44 UTC, skisser/forbedringer-1). Settes inn foran start.js av build.py.
    r.sp er {q: spørsmålet, V: valgene når svaret har en nummerert liste, l: svaret er langt} fra core.js. Det ligger bare i minnet, og vises bare når setningen har spørsmålstegn. */
-// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet}. Listen står stille så lenge den er åpen.
+// RS er raden som står åpen: {id, t: når, d: samtalen, R: rekkefølgen på radene da den ble åpnet, pan: den står i panelet i Team (laget.js), ikke på en rad}. Listen står stille så lenge den er åpen.
 let RS=null,rsSender='';
 // Spørsmålet kjennes på teksten og når det kom. Et som er besvart, kommer ikke tilbake før AI-en har svart på nytt.
 const RSB=new Map,rsNr=r=>r?.sp?r.sp.q+'\n'+r.svart:'',rsBesvart=id=>{const n=rsNr(AINAA?.L.find(r=>r.id===id));if(n)RSB.set(id,n)};
@@ -11,9 +11,10 @@ const rsVent=r=>!rsAlle(r)&&aiKol(r)==='vent';
 const rsKort=r=>{const q=rsQ(r);if(rsVent(r))return{q:aiStatT(r,'vent'),n:0};if(!q)return{q:r.sp.q,n:(r.sp.V||[]).length};if(!q.V)return{q:acTit(q),n:0,html:true};return{q:q.b?.T?`${q.b.T.replace(/[.!]$/,'')}. ${q.V[0].q}`:q.V.length>1?`${q.V.length} questions for you`:aspKort(q.V[0].q,240),n:q.V.length>1?0:q.V[0].o.length}};
 // De som spør, står først, og de nyeste øverst. Er en rad åpen, holder alle plassen sin, og nye kommer nederst.
 function rsRekke(L){
-  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;const aa=S.find(r=>r.id===RS.id),nr=rsQ(aa)?'':rsNr(aa);if(nr){if(RS.nr&&RS.nr!==nr)rsNytt(aa);RS.nr=nr;RS.V=aa.sp.V||[]}
+  const spor=r=>rsAlle(r)||rsVent(r),S=[...L].sort((a,b)=>spor(b)-spor(a)||b.e-a.e);if(RS&&!S.some(r=>r.id===RS.id&&rsAlle(r)))RS=null;if(!RS)return S;rsNyttNr(S.find(r=>r.id===RS.id));
   const n=id=>{const i=RS.R.indexOf(id);return i<0?1e6:i};return S.sort((a,b)=>n(a.id)-n(b.id));
 }
+const rsNyttNr=aa=>{const nr=rsQ(aa)?'':rsNr(aa);if(nr){if(RS.nr&&RS.nr!==nr)rsNytt(aa);RS.nr=nr;RS.V=aa.sp.V||[]}};
 const rsKan=()=>['skriv','bak','felles'].includes(RS?.d?.kan);
 // Chatten spør om noe nytt mens raden er åpen: det du valgte, gjaldt det forrige. Har du skrevet selv, står teksten, men den sendes ikke før du har rørt den igjen.
 function rsNytt(){
@@ -39,12 +40,12 @@ function rsRad(r){
 }
 // Etter hver tegning: teksten din og knappen, og fokus første gang raden åpnes.
 function rsEtter(){
-  if(RS&&!document.querySelector('#view .rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
+  if(RS&&!document.querySelector(RS.pan?'.lt-rsqp':'#view .rsq.rsut'))RS=null;const f=$('rsf');if(f&&RS){const t=acUtk.get(RS.id)||'';if(f.value!==t)f.value=t;rsKnapp()}
   if(RS&&!RS.fokus&&(RS.d||acSpor(RS.id).length)){RS.fokus=true;const m=RS;
     // Tegningen setter fokus tilbake der det var, så dette må komme etterpå.
-    queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector('#view :is(.rsvg button,.rsi .aqf input)')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
+    queueMicrotask(()=>{if(RS!==m)return;const a=document.activeElement;if(!a||a===document.body||a.closest('.rsq'))(document.querySelector(':is(#view,.lt-rsqp) :is(.rsvg button,.rsi .aqf input)')||$('rsf'))?.focus({preventScroll:true});rsSyn()})}
 }
-const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll('#view .rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t)};
+const rsKnapp=()=>{const t=(acUtk.get(RS.id)||'').trim();if($('rss'))$('rss').disabled=!t||rsSender===RS.id||RS.sperr||!rsKan();if($('rsf'))$('rsf').readOnly=rsSender===RS.id;for(const b of document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button'))b.setAttribute('aria-pressed',b.textContent.slice(1)===t)};
 const rsSyn=()=>{const e=document.querySelector('#view .rsut.rsq');if(!e)return;const m=$('main'),h=m.getBoundingClientRect(),r=e.getBoundingClientRect(),y=glSkyv(e)/* Glir den opp, er det plassen den får som teller. */,n=Math.min(r.bottom-y-h.bottom+16,r.top-y-h.top-12);if(n>0)m.scrollBy({top:n,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function rsLes(){
   const m=RS;if(!m||playing()||acSpor(m.id).length)return;let d=null;try{d=await acLes('aichat',m.id)}catch{}if(RS!==m)return;
@@ -90,9 +91,9 @@ async function rsFolg(id,t,n=0){
 }
 document.addEventListener('input',e=>{if(e.target.id!=='rsf'||!RS)return;acUtk.set(RS.id,e.target.value);RS.sperr=false;utkSend();rsKnapp()});
 document.addEventListener('keydown',e=>{
-  if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut')))return;
-  if(e.key==='Escape'&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
-  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll('#view .rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
+  if(!RS||page!=='ai'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||!(e.target===document.body||e.target.closest?.('.rsq.rsut,.lt-rsqp')))return;
+  if(e.key==='Escape'&&!RS.pan&&!$('smeny')&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();rsAapne('')}else if(e.target.id==='rsf'){if(e.key==='Enter'&&!e.repeat){e.preventDefault();acKlikk=1;rsSend(RS.id)}}
+  else if(/^[1-9]$/.test(e.key)&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)){const b=document.querySelectorAll(':is(#view,.lt-rsqp) .rsvg button')[e.key-1];if(b){e.preventDefault();b.click()}}
 },true);
 addEventListener('hashchange',()=>{if(RS&&location.hash!=='#ai')RS=null});
 const RSDO={rsaapne:id=>rsAapne(id),rssend:id=>rsSend(id),rsvalg:i=>{const r=RS&&AINAA?.L.find(r=>r.id===RS.id),v=r?.sp?.V?.[+i];if(!v||rsSender===RS.id)return;RS.sperr=false;acUtk.set(RS.id,v);utkSend();$('rsf').value=v;rsKnapp();$('rsf').focus({preventScroll:true})}};
