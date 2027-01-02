@@ -17,7 +17,7 @@ function prlHtml(x){
   // Linjen dras der det ikke står en pris under.
   const hx=[72,60,48,36,24].find(h=>V.every(b=>Math.abs(b.m-h)>15))||72,u=prlNaa(x),naaY=Y(olnPris(x)),maks=prlMaks(x);
   return`<div class="prlb" data-prl="${x.s}"><div class="prlg" style="--y:${Y(u*100).toFixed(2)}%;--h:${hx}%"><div class="prla" aria-hidden="true">${Array.from({length:Math.round(tak/st)+1},(_,k)=>`<span style="top:${100-k*st/tak*100}%">${nf(k*st)} kr</span>`).join('')}</div>
-    <div class="prlf${olnRab(x)?' ned':''}"><div class="prlu"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Price of ${n} since ${fmt(F,{day:'numeric',month:'long',...medAar(+F)})}. Lowest ${olnKr(lav)}"><path d="${d}"/></svg><i class="prlp" style="top:${naaY}%"></i>${V.map(b=>`<span class="prln${b.v===lav?' lav':''}" style="left:${b.m.toFixed(1)}%;top:${Y(b.v).toFixed(1)}%">${olnKr(b.v)}, ${fmt(from(b.d),{day:'numeric',month:'long'})}</span>`).join('')}<span class="prln prlnn" style="top:${naaY}%">${olnKr(olnPris(x))} now</span>
+    <div class="prlf${olnRab(x)?' ned':''}"><div class="prlu"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Price of ${n} since ${fmt(F,{day:'numeric',month:'long',...medAar(+F)})}. Lowest ${olnKr(lav)}"><path d="${d}"/></svg><i class="prlp" style="top:${naaY}%"></i>${V.map(b=>`<span class="prln${b.v===lav?' lav':''}" style="left:${b.m.toFixed(1)}%;top:${Y(b.v).toFixed(1)}%">${olnKr(b.v)}, ${fmt(from(b.d),{day:'numeric',month:'long'})}</span>`).join('')}<span class="prln prlnn${Y(u*100)>naaY&&Y(u*100)-naaY<15?' opp':''}" style="top:${naaY}%">${olnKr(olnPris(x))} now</span>
     <div class="prll"></div><button type="button" class="prlh${prlSatt(x)?' satt':''}" role="slider" aria-label="Tell me when ${n} is this price or less" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="${maks}" aria-valuenow="${u}" aria-valuetext="${nf(u)} kr${prlSatt(x)?'':', not set'}">Tell me at ${nf(u)} kr</button></div>
     <div class="prlm m" aria-hidden="true">${M.map(([p,t])=>`<span style="left:${p.toFixed(1)}%">${t}</span>`).join('')}<span class="prlmi">Today</span></div></div></div>`;
 }
@@ -32,10 +32,10 @@ function prlLagre(){
 }
 const prlSett=(x,u,sa)=>{if(u===undefined)delete x.u;else x.u=u;if(sa===undefined)delete x.sa;else x.sa=sa};
 const prlFinn=e=>{const b=e.target.closest?.('[data-prl]');return b&&(demo?OLNPROVE():olnL()).find(x=>x.s===b.dataset.prl)};
-// Folder ut raden. fokus: linjen får fokus, så piltastene flytter den med en gang.
-function prlAapne(s,fokus){
-  const lukk=prlApen===s&&!fokus,ro=matchMedia('(prefers-reduced-motion:reduce)').matches,var_=prlApen===s,f=()=>document.querySelector(`[data-prl="${prlApen||s}"]`);if(prlDra)prlLagre();const ferdig=()=>{prlApen=lukk?'':s;OLNH.delete(s);glBort();draw();
-    if(lukk)return document.querySelector(`.oln[data-s="${s}"] [data-do=olnunder]`)?.focus({preventScroll:true});const e=f();if(!e)return;if(!ro&&!var_)e.animate([{height:0,opacity:0},{height:e.offsetHeight+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.22,.8,.24,1)'});e.querySelector('.prlh').focus({preventScroll:true});setTimeout(()=>f()?.scrollIntoView({block:'nearest',behavior:ro?'auto':'smooth'}),ro?0:270)};
+// Folder raden ut og sammen. Fokus blir på raden, og linjen er neste stopp med Tab.
+function prlAapne(s){
+  const lukk=prlApen===s,ro=glRolig(),f=()=>document.querySelector(`.oln[data-s="${s}"] .olnmer`);if(prlDra)prlLagre();
+  const ferdig=()=>{const inni=lukk&&f()?.contains(document.activeElement);prlApen=lukk?'':s;OLNH.delete(s);glBort();draw();if(inni)document.querySelector(`.oln[data-s="${s}"] .olnb`)?.focus({preventScroll:true});if(lukk)return;const e=f();if(!e)return;if(!ro)e.animate([{height:0,opacity:0},{height:e.offsetHeight+'px',opacity:1}],{duration:260,easing:'cubic-bezier(.22,.8,.24,1)'});setTimeout(()=>f()?.scrollIntoView({block:'nearest',behavior:ro?'auto':'smooth'}),ro?0:270)};
   const e=lukk&&!ro&&f();if(e)e.animate([{height:e.offsetHeight+'px',opacity:1},{height:0,opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).finished.then(ferdig,ferdig);else ferdig();
 }
 function prlAv(s){const x=olnX(s);if(!x||venterPåFil())return;const før=[x.u,x.sa];prlDra=null;prlSett(x);varselBorte(i=>i==='onske'+s);undone=()=>prlSett(x,...før);save();draw();document.querySelector('.prlh')?.focus({preventScroll:true});say(`MAYA doesn’t follow the price of ${visX(x)}.`,true)}
@@ -45,9 +45,10 @@ document.addEventListener('pointerdown',e=>{
   document.addEventListener('pointermove',flytt);document.addEventListener('pointerup',slutt);document.addEventListener('pointercancel',slutt);
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!prlDra&&prlApen&&!$('smeny')&&!$('dlg').open&&e.target.closest?.('.olnut')){e.preventDefault();e.stopPropagation();return prlAapne(prlApen)}
   const x=e.target.closest?.('[data-prl]')&&prlFinn(e);if(!x||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(prlDra){clearTimeout(prlT);prlDra=null;return draw()}return prlAapne(x.s)}
   if(!e.target.matches('.prlh'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!prlDra)prlFlytt(x,prlNaa(x));return prlLagre()}
   const st=e.shiftKey?1:prlSteg(x),d={ArrowUp:st,ArrowRight:st,ArrowDown:-st,ArrowLeft:-st,PageUp:st*10,PageDown:-st*10}[e.key],v=e.key==='Home'?1:e.key==='End'?prlMaks(x):d?prlNaa(x)+d:0;if(!v&&!d)return;e.preventDefault();prlFlytt(x,v);clearTimeout(prlT);prlT=setTimeout(prlLagre,900);
 });
 // Går du videre før det er lagret, lagres det da.
-document.addEventListener('focusout',e=>{if(prlT&&e.target.matches?.('.prlh')&&e.target.isConnected)prlLagre()});addEventListener('hashchange',()=>{if(prlT)prlLagre();if(location.hash!=='#wishlist')prlApen=''});
+document.addEventListener('focusout',e=>{if(prlT&&e.target.matches?.('.prlh')&&e.target.isConnected)prlLagre()});addEventListener('hashchange',()=>{if(prlT)prlLagre();if(location.hash!=='#wishlist'){prlApen='';olnForlat()}});
