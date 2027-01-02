@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:42:28Z",
+ "updated": "2027-01-02T00:46:30Z",
  "teams": [
   {
    "id": "development",
@@ -65,9 +65,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Making the Gacha cards even, and fixing the close button on dialogs",
-   "updated": "2027-01-01T23:51:36Z",
+   "doing": "Even Gacha cards are with Test. Writing ideas for the night list",
+   "updated": "2027-01-02T00:46:30Z",
    "log": [
+    [
+     "working",
+     "Making the Gacha cards even, and fixing the close button on dialogs",
+     "2027-01-01T23:51:36Z"
+    ],
     [
      "waiting",
      "Round three is with Test: Events dates, Gacha, dialogs and speed",
@@ -112,11 +117,6 @@
      "idle",
      "Page fixes are approved and wait for the next version",
      "2027-01-01T12:27:30Z"
-    ],
-    [
-     "waiting",
-     "Three outdated checks are fixed, and with the test team",
-     "2027-01-01T12:03:54Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
