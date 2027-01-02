@@ -48,7 +48,7 @@ function oqLinje(A){
   const V=oqValgte();if(V.length){const spill=new Set(V.map(x=>x.n)).size,h=oqAlleHold(V);return`<div class="oqlin valg" id="oqlin" role="toolbar" aria-label="Selected recordings"><button class="bt ikon" data-do="oqingen" aria-label="Clear the selection">${ic('x')}</button><b>${nf(V.length)} selected</b><span class="m">${oqGB(add(V.map(x=>x.b)))}</span><span class="oqf1"></span><button class="bt" data-do="oqholdv" aria-pressed="${h}">${ic('star')}Keep</button><button class="bt" data-do="oqmappev" ${spill>1?sperret('Show in folder','Each game has its own folder. Select recordings from one game'):''}>${ic('folder-open')}<span>Show in folder</span></button><button class="bt oqfare" data-do="oqslettv">${ic('trash-2')}Delete</button></div>`}
   return(OQ?.tar?`<div class="oqlin">${oqTar()}</div>`:'')+(A.length||oqSpill||oqSok||oqType?`<div class="oqlin" id="oqlin">${oqFilter(A)}${OQL?.length?oqPlass():''}</div>`:'');
 }
-const oqTreffene=(A,L)=>oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
+const oqTreffene=(A,L)=>oqMnLinje(L)+oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
 // Uten opptak i det hele tatt sier siden hvordan du får det første. Er opptak av, står det, og skjermbildene er der likevel.
 // Skjermbildene hentes ikke mens et spill er åpent. Da venter ikke siden på dem.
 const clBildeKlar=()=>!!SB||!!playing();
@@ -82,9 +82,38 @@ function oqLeggTil(){
 // Bildene beholdes som elementer, så de ikke lastes på nytt når siden tegnes.
 function oqSettBilde(e){const id=e.dataset.oq,u=OQB.get(id);if(!u||e.querySelector(':scope>img'))return;let b=OQE.get(id);if(!b||b.isConnected){b=new Image;b.alt='';b.decoding='async';b.src=u;OQE.set(id,b)}e.querySelector(':scope>i')?.replaceWith(b)}
 function oqEtter(){
+  oqMnSett();
   oqSe?.disconnect();oqSe=null;if(oqPek&&!oqPek.v.isConnected)oqStopp();const e=$('oqmere');if(!e)return;const r=faRuller();
   oqSe=new IntersectionObserver(E=>{if(E.some(x=>x.isIntersecting))oqLeggTil()},{root:r===document.scrollingElement?null:r,rootMargin:'900px 0px'});oqSe.observe(e);
 }
+/* ---------- Linjen med månedene ---------- */
+// Linjen langs kanten, når det er mer enn to måneder. En dag får plass etter hvor høy den er, regnet fra antallet, så dager som ikke er tegnet, også har sitt sted. Går du dit, tegnes alt fram til dagen først.
+let oqMn=null,oqMnT=0,oqMnDrar=false;const oqMnDag=k=>fmt(from(k),{day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})});
+function oqMnLinje(L){
+  const D=new Map;clOrden(L).forEach((x,i)=>{const k=key(x.s),d=D.get(k)||D.set(k,{k,o:0,a:0,til:0}).get(k);d[x.type==='okt'?'o':'a']++;d.til=i+1});oqMn=null;const M=new Set([...D.keys()].map(k=>k.slice(0,7)));if(M.size<3)return'';
+  let tot=0;const R=[...D.values()].map(d=>{const h=70+Math.ceil(d.a/4)*165+(d.o?Math.ceil(d.o/4)*165+(d.a?34:0):0),r={...d,fra:tot,h};tot+=h;return r});oqMn={R,tot};const sett=new Set;
+  return`<div class="oqmn"><div id="oqmn" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Go to a month" aria-valuemin="1" aria-valuemax="${R.length}">${R.filter(d=>!sett.has(d.k.slice(0,7))&&sett.add(d.k.slice(0,7))).map(d=>`<span data-m="${d.k.slice(0,7)}" style="top:${(d.fra/tot*100).toFixed(2)}%">${fmt(from(d.k),{month:'short'})}</span>`).join('')}<i></i><b hidden></b></div></div>`;
+}
+const oqMnPaa=p=>oqMn.R.findLast(d=>d.fra/oqMn.tot<=p)||oqMn.R[0];
+// Der du er nå: den øverste dagen som synes, og hvor langt ned i den du er.
+function oqMnHer(){
+  const e=$('oqmn');if(!e||!oqMn||oqMnDrar)return;const r=faRuller(),topp=(r===document.scrollingElement?0:r.getBoundingClientRect().top)+14,S=document.querySelectorAll('#oqres>.oqdag');let a=0,b=S.length;while(a<b){const m=a+b>>1;S[m].getBoundingClientRect().bottom>topp?b=m:a=m+1}
+  const s=S[Math.min(a,S.length-1)],i=oqMn.R.findIndex(d=>d.k===s?.dataset.dag),d=oqMn.R[i];if(!d)return;const q=s.getBoundingClientRect();oqMnMerk(i,(d.fra+Math.max(0,Math.min(.99,(topp-q.top)/q.height))*d.h)/oqMn.tot)}
+function oqMnMerk(i,p){const e=$('oqmn'),d=oqMn.R[i];e.style.setProperty('--p',(p*100).toFixed(2)+'%');e.setAttribute('aria-valuenow',i+1);e.setAttribute('aria-valuetext',oqMnDag(d.k));for(const s of e.querySelectorAll('[data-m]'))s.classList.toggle('her',s.dataset.m===d.k.slice(0,7))}
+function oqMnTil(d){
+  if(OQBIT*(oqMer+1)<d.til+8){oqMer=Math.ceil((d.til+8)/OQBIT)-2;oqLeggTil()}const s=document.querySelector(`#oqres>.oqdag[data-dag="${d.k}"]`);if(!s)return;const r=faRuller();r.scrollTop+=s.getBoundingClientRect().top-(r===document.scrollingElement?0:r.getBoundingClientRect().top)-6;
+}
+// Navnene som ville stått oppå hverandre, får bare streken.
+function oqMnSett(){
+  const e=$('oqmn');if(!e)return;{const r=faRuller(),t=r===document.scrollingElement?0:r.getBoundingClientRect().top;e.style.setProperty('--h',Math.round(r.clientHeight-(e.parentElement.getBoundingClientRect().top-t+r.scrollTop))+'px')}const H=e.clientHeight;let f=-99;for(const s of e.querySelectorAll('[data-m]')){const y=parseFloat(s.style.top)/100*H,tett=y-f<20;s.classList.toggle('tett',tett);if(!tett)f=y}oqMnHer();if(e.dataset.klar)return;e.dataset.klar=1;
+  const b=e.querySelector('b'),pek=v=>{const r=e.getBoundingClientRect(),p=Math.max(0,Math.min(.9999,(v.clientY-r.top)/r.height)),d=oqMnPaa(p);b.hidden=false;b.textContent=oqMnDag(d.k);b.style.top=p*100+'%';return[d,p]};let sist='',neste=null;
+  const gaa=v=>{const[d,p]=pek(v);oqMnMerk(oqMn.R.indexOf(d),p);if(sist===d.k)return;sist=d.k;if(!neste)requestAnimationFrame(()=>{const d=neste;neste=null;if(oqMn?.R.includes(d))oqMnTil(d)});neste=d};
+  e.addEventListener('pointerdown',v=>{if(v.button)return;v.stopPropagation();v.preventDefault();e.setPointerCapture(v.pointerId);oqMnDrar=true;sist='';gaa(v)});e.addEventListener('pointermove',v=>oqMnDrar?gaa(v):v.pointerType==='mouse'&&pek(v));
+  for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{if(!oqMnDrar)return;requestAnimationFrame(()=>{oqMnDrar=false;if(!e.matches(':hover'))b.hidden=true;oqMnHer()})});e.addEventListener('pointerleave',()=>{if(!oqMnDrar)b.hidden=true});
+  e.addEventListener('keydown',v=>{const i=+e.getAttribute('aria-valuenow')-1,R=oqMn.R,m=R[i]?.k.slice(0,7),F=R.filter((d,j)=>!j||R[j-1].k.slice(0,7)!==d.k.slice(0,7)),n=F.findIndex(d=>d.k.slice(0,7)===m),d=v.key==='ArrowDown'||v.key==='PageDown'?F[n+1]:v.key==='ArrowUp'||v.key==='PageUp'?F[n-1]:v.key==='Home'?F[0]:v.key==='End'?F.at(-1):null;if(!/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(v.key))return;v.preventDefault();v.stopPropagation();if(d){oqMnTil(d);oqMnHer()}});
+}
+document.addEventListener('scroll',()=>{if(!oqMn||oqMnT||!$('oqmn'))return;oqMnT=requestAnimationFrame(()=>{oqMnT=0;oqMnHer()})},{capture:true,passive:true});
+addEventListener('resize',()=>{if($('oqmn'))oqMnSett()});
 /* ---------- Videoen når du peker ---------- */
 function oqStopp(){clearTimeout(oqPekT);oqPekT=0;const p=oqPek;oqPek=null;if(!p)return;p.v.pause();p.v.removeAttribute('src');p.v.load();p.v.remove();p.s.remove()}
 function oqSpillAv(e){

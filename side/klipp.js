@@ -86,7 +86,10 @@ const oqUtvalg=(A=(OQL||[]).filter(oqSkjult()))=>A.filter(x=>(!oqSpill||clNavn(x
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='oqpsok')oqPSok(t.value)});
 // Bildene hentes to om gangen, og aldri mens et spill er foran.
-function settOpptak(){OQK.length=0;for(const e of document.querySelectorAll('[data-oq]'))OQB.has(e.dataset.oq)?oqSettBilde(e):OQK.push(e.dataset.oq);oqKjor();oqEtter();settKlippvis();pviSett()}
+// Er det mange, hentes bildene først når de er i nærheten av det du ser, og de siste du kom til, først.
+let oqLat=null;
+function settOpptak(){OQK.length=0;oqLat?.disconnect();oqLat=null;const V=[];for(const e of document.querySelectorAll('[data-oq]'))OQB.has(e.dataset.oq)?oqSettBilde(e):V.push(e);
+  if(V.length<=120)OQK.push(...V.map(e=>e.dataset.oq));else{const r=faRuller(),S=oqLat=new IntersectionObserver(E=>{const ny=[];for(const{target:e,isIntersecting:i}of E)if(i){S.unobserve(e);OQB.has(e.dataset.oq)?oqSettBilde(e):ny.push(e.dataset.oq)}OQK.unshift(...ny);oqKjor()},{root:r===document.scrollingElement?null:r,rootMargin:'900px 0px'});for(const e of V)S.observe(e)}oqKjor();oqEtter();settKlippvis();pviSett()}
 function oqKjor(){if(playing())return;while(oqJobb<2&&OQK.length){const id=OQK.shift();if(OQB.has(id))continue;oqJobb++;desk.fs.readFile('opptakbilde:'+id).then(u=>{if(!/^data:image\/jpeg;base64,/.test(u))return;OQB.set(id,u);for(const e of document.querySelectorAll(`[data-oq="${id}"]`))oqSettBilde(e)}).catch(()=>{}).finally(()=>{oqJobb--;oqKjor()})}}
 /* ---------- Settings ---------- */
 const oqDisker=()=>(info?.disks||[]).filter(d=>/^[A-Z]:$/i.test(d[0])&&d[2]>0).map(d=>[d[0].toUpperCase(),d[1]]);
