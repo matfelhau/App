@@ -19,6 +19,6 @@ const klikk=async(p,s)=>{await p.evaluate(s=>document.querySelector(s).click(),s
  await bib(p,'vegg');await klikk(p,'[data-do=osvegg][data-id=gb]');await tom(p,'vegg uten plass','No sizes yet');
  await bib(p,'aar');await klikk(p,'[data-do=bahva][data-id=gb]');await tom(p,'aaret uten plass','No sizes yet');
  await fane(p,'league');ok('med ett spill står raden og en liten linje',!await p.locator('#view .tms').count()&&/Play two more games to start the league/.test(await p.t('#view')));await p.context().close()}
-{const p=await apne(data({[dag(400)]:{Alfa:60}},{apps:sp('Alfa')}),'spill');await bib(p,'aar');await klikk(p,'[data-do=bahva][data-id=tid]');await tom(p,'aaret uten tid','No time yet');await p.context().close()}
+{const p=await apne(data({[dag(400)]:{Alfa:60}},{apps:sp('Alfa')}),'spill');await bib(p,'aar');await klikk(p,'[data-do=bahva][data-id=tid]');await tom(p,'aaret uten tid','No time in the last 12 months');await p.context().close()}
 ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)`;
 new AsyncF('require','__dirname','process',kode)(require,__dirname,process);
