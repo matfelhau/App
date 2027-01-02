@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:05:58Z",
+ "updated": "2027-01-02T08:08:42Z",
  "teams": [
   {
    "id": "development",
@@ -273,10 +273,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking sources for the next round of features",
-   "updated": "2027-01-02T08:05:09Z",
+   "status": "waiting",
+   "doing": "Waiting for the next research answers to check",
+   "updated": "2027-01-02T08:08:41Z",
    "log": [
+    [
+     "working",
+     "Checking sources for the next round of features",
+     "2027-01-02T08:05:09Z"
+    ],
     [
      "waiting",
      "Waiting for the next research answers to check",
@@ -321,11 +326,6 @@
      "idle",
      "Relic, lyrics and code answers are with the teams that build them",
      "2027-01-02T04:56:24Z"
-    ],
-    [
-     "working",
-     "Looking into relic pictures, translated lyrics and code end dates",
-     "2027-01-02T04:53:29Z"
     ]
    ]
   },
