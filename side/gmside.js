@@ -14,7 +14,7 @@ function gmsRekke(K,g,tett=1){
   return[...L,p];
 }
 // Endringen siden perioden begynte, eller siden spillet kom på børsen.
-const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsPstT=e=>`${gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%`,gmsPst=e=>`<span class="${gmsNed(e)?'ned':'opp'}">${gmsPstT(e)}</span>`;
+const gmsEndring=L=>{const i=L.lastIndexOf(null)+1,f=L[i];return i<L.length-1&&f>0?L.at(-1)/f-1:0},gmsNed=e=>e<=(bsV==='x'?-.00005:-.0005),gmsLik=e=>!gmsNed(e)&&e<(bsV==='x'?.00005:.0005),gmsPstT=e=>`${gmsLik(e)?'':gmsNed(e)?'−':'+'}${Math.abs(e*100).toFixed(bsV==='x'?2:1)}%`,gmsPst=e=>`<span class="${gmsLik(e)?'m':gmsNed(e)?'ned':'opp'}">${gmsPstT(e)}</span>`;
 // Den samme endringen, husket så lenge prisene er de samme, for listen, kartet og toppen spør om den hver sin gang. Har prisen vært der hele perioden, trengs bare det første tallet.
 const gmsEHusk=new WeakMap;
 function gmsE(K,g){
@@ -73,7 +73,7 @@ const gmsToEndring=(K,g)=>{if(bsV!=='x')return gmsE(K,g);const V=bsRegn(K,g,bsRo
 function gmsHode(K){
   const g=aksje,med=gmsMed(K),p=naa(K,g);
   if(med){const F=ulikeFarger([g,med]);return`<div class="gmsh gmsvs">${[g,med].map((n,i)=>`<div><i class="gmsp" style="background:${F[i]}"></i>${mkIko(n)}<h2 class="el">${esc(mkVis(n))}</h2><span class="gmse">${gmsPst(gmsToEndring(K,n))}</span>${i?`<button class="kpl" data-do="gmsmed" data-id="" aria-label="Stop comparing">${ic('x')}</button>`:''}</div>`).join('')}</div>`}
-  const e=gmsE(K,g);return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}${mxHvem(g)?`<small class="el">${esc(mxHvem(g))}</small>`:''}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
+  const e=gmsE(K,g);return`<div class="gmsh">${mkIko(g)}<h2 class="el">${esc(mkVis(g))}${mxHvem(g)?`<small class="el">${esc(mxHvem(g))}</small>`:''}</h2><b class="pris"><span data-pris>${visPris(g,p)}</span></b>${knBorte(K,g)?'':`<span class="bsdd ${gmsLik(e)?'':gmsNed(e)?'ned':'opp'}">${gmsPst(e)}</span>`}</div>`;
 }
 /* ---------- Fire grafer ---------- */
 function gmsRuter(K,G){

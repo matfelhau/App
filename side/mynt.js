@@ -62,6 +62,6 @@ function renskMynt(s){
 }
 /* ---------- Store tall ---------- */
 // 9,950, så 12.4K, 1.3M og 2.1B.
-const mtal=v=>{const a=Math.abs(v);if(a<9999.5)return nf(v);const[d,b]=a<999950?[1e3,'K']:a<999.95e6?[1e6,'M']:[1e9,'B'],x=v/d;return nf(x,Math.abs(x)<100?1:0)+b},mtFl=v=>{const n=Math.round(v);return Math.abs(n)<1e4?fl(n,'coin'):`${mtal(v)} coins`};
+const mtal=v=>{if(v<0){const t=mtal(-v);return t==='0'?t:'−'+t}const a=v;if(a<9999.5)return nf(v);const[d,b]=a<999950?[1e3,'K']:a<999.95e6?[1e6,'M']:[1e9,'B'],x=v/d;return nf(x,x<100?1:0)+b},mtFl=v=>{const n=Math.round(v);return Math.abs(n)<1e4?fl(n,'coin').replace('-','−'):`${mtal(v)} coins`};
 // Neste jevne tall oppover: 1, 2 eller 5 og så nuller.
 const myTrinn=v=>{const t=10**Math.floor(Math.log10(Math.max(1e-9,v)));return[1,2,5,10].map(x=>x*t).find(x=>x>=v-1e-9)};

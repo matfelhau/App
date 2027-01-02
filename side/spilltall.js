@@ -24,12 +24,13 @@ function sgtBoks(L){
 }
 const sgtLukk=()=>{if(sgtI<0)return null;const k=document.querySelector(`[data-do=sgtall][data-id="${sgtI}"]`);sgtI=-1;document.querySelector('.sgtb')?.remove();k?.setAttribute('aria-expanded','false');return k};
 /* ---------- Plassen i League og kursen i Game Market, på About ---------- */
+// sgBors regner ut alle kursene. Rett etter start og for en gammel dag ventes det til knappen trykkes, ellers stopper siden opp.
 function sgtLiga(n){const l=loaded||demo?liga():null;return l&&Array.isArray(l.lag)&&l.lag.length>=3&&l.lag.includes(n)&&Array.isArray(l.hist)&&l.uke===mandag(Date.now())?l:null}
 const sgtPris=()=>sgDato?sgDatoK.pris||(()=>null):sgPriser(),sgtOmHar=x=>{const n=sideFor(x);return sgErSpill(x)&&(!!sgtLiga(n)||!!sgtPris()(n))};
 function sgtOm(x){
   const n=sideFor(x),K=[],d=sgMot(n),l=sgErSpill(x)&&sgtLiga(n),pris=sgErSpill(x)?sgtPris():()=>null;
   if(l){const T=stilling(l,l.uke),p=T.findIndex(y=>y.n===n),f=l.hist.at(-1)?.L.indexOf(n)??-1,q=d?T.findIndex(y=>y.n===d):-1;K.push(['trophy','or','League',plassNr(p+1),`<button class="kf sgk2" data-do="sgliga" aria-label="Open League"></button>`,q>=0?sgForskjell(q-p,`${fl(q-p,'place')} ahead`,`${fl(p-q,'place')} behind`):f<0?l.hist.length?'New this week':'The first week':f===p?'Same as last week':`${f>p?'Up':'Down'} ${Math.abs(f-p)===1?'one place':fl(Math.abs(f-p),'place')}`])}
-  if(pris(n)){const e=eier(n),[nå,igår]=pris(n),q=d&&pris(d);K.push(['trending-up','gr','Game Market',nå===null?'–':ett(nå),(igår===null?'':`<span class="d">${pst(nå,igår)}</span>`)+(nå!==null&&sgBors(n)?`<button class="kf sgk2" data-do="sgbors" aria-label="Open ${esc(vis(n))} on Game Market"></button>`:''),nå!==null&&q&&q[0]!==null?(q=>sgForskjell(q,`${ett(q)} points higher`,`${ett(-q)} points lower`))(Math.round((nå-q[0])*10)/10):e?fl(e,'share'):'No shares'])}
+  if(pris(n)){const e=eier(n),[nå,igår]=pris(n),q=d&&pris(d);K.push(['trending-up','gr','Game Market',nå===null?'–':ett(nå),(igår===null?'':`<span class="d">${pst(nå,igår)}</span>`)+(nå!==null&&(sgDato||sgKursVent()?!mkSkjult(n):sgBors(n))?`<button class="kf sgk2" data-do="sgbors" aria-label="Open ${esc(vis(n))} on Game Market"></button>`:''),nå!==null&&q&&q[0]!==null?(q=>sgForskjell(q,`${ett(q)} points higher`,`${ett(-q)} points lower`))(Math.round((nå-q[0])*10)/10):e?fl(e,'share'):'No shares'])}
   return K.length?kpi(K):'';
 }
 document.addEventListener('pointerdown',e=>{if(sgtI>=0&&!e.target.closest?.('.sgtb,.sgtn,#smeny,#sunder,#dlg'))sgtLukk()});
