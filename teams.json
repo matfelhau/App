@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:21:40Z",
+ "updated": "2027-01-02T12:23:05Z",
  "teams": [
   {
    "id": "development",
@@ -127,11 +127,16 @@
   {
    "id": "testing",
    "name": "Testing",
-   "status": "working",
-   "doing": "Running every Windows test on 0.217.0. The pages already look right",
-   "updated": "2027-01-02T11:44:45Z",
+   "status": "idle",
+   "doing": "0.217.0 passed every test",
+   "updated": "2027-01-02T12:23:05Z",
    "version": "0.217.0",
    "log": [
+    [
+     "working",
+     "Running every Windows test on 0.217.0. The pages already look right",
+     "2027-01-02T11:44:45Z"
+    ],
     [
      "working",
      "Testing new Spending and boss changes, and the next version's layout",
@@ -176,11 +181,6 @@
      "working",
      "Trying a small fix for cloud uploads before it goes out",
      "2027-01-02T07:37:40Z"
-    ],
-    [
-     "working",
-     "Trying everything for the next two big updates together",
-     "2027-01-02T07:07:43Z"
     ]
    ]
   },
