@@ -23,7 +23,7 @@ function gpUke(u){
 }
 // Dagen forstørret, med øktene på klokkeslettet. Bare når grafen fyller vinduet.
 function gpLupe(i){
-  const b=GRAF?.[i];if(!b||b.a!==b.b||b.no||!grafStor||page!=='spill')return'';const k=b.a,a=+dayAt(k),S=dagsS(k).filter(s=>med(s.n,'Spill',uten.size?'v:Spill':'c:Spill')),L=rank(group(k,k,uten.size?'v:Spill':'c:Spill','a')).filter(x=>x[1]>=1);if(!L.length)return'';
+  const b=GRAF?.[i];if(!b||b.a!==b.b||b.no||!grafStor||page!=='spill')return'';const k=b.a,S=dagsS(k).filter(s=>med(s.n,'Spill',uten.size?'v:Spill':'c:Spill')),L=rank(group(k,k,uten.size?'v:Spill':'c:Spill','a')).filter(x=>x[1]>=1);if(!L.length)return'';
   const T=S.flatMap(s=>[dagTime(k,s.s),dagTime(k,s.e)]),h0=T.length?Math.max(0,Math.min(21,Math.floor(Math.min(...T)/3)*3)):0,h1=T.length?Math.max(h0+6,Math.min(30,Math.ceil(Math.max(...T)/3)*3)):24,N=[...new Set(S.map(s=>s.n))],F=ulikeFarger(N),p=h=>(h-h0)/(h1-h0)*100;
   return gpTopp(k?fmt(dayAt(k),{weekday:'long',day:'numeric',month:'long'}):'Today',add(L.map(x=>x[1])))+(S.length?`<div class="gpb">${S.map(s=>`<i style="left:${p(dagTime(k,s.s))}%;width:${Math.max(.8,p(dagTime(k,s.e))-p(dagTime(k,s.s)))}%;background:${F[N.indexOf(s.n)]}"></i>`).join('')}</div><div class="gpa">${Array.from({length:(h1-h0)/3+1},(_,j)=>`<span>${p2((h0+j*3)%24)}</span>`).join('')}</div>`:'<p class="m">The hours are not known for this day.</p>')+`<div class="gpl">${L.slice(0,4).map(([n,m])=>`<span>${ico(n)}${dur(m)}</span>`).join('')}</div>`;
 }

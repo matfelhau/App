@@ -130,7 +130,7 @@ function settSteder(L){
 const kopiTil=d=>{d=stedRen(d);if(!kopiSted().some(x=>x.toLowerCase()===d.toLowerCase()))return settSteder([...kopiSted(),d]);draw();say('MAYA already copies to that place.')};
 function kopiFra(d){
   const V=kopiSted();if(V.length<2)return say('This is the only place left. Use the switch to turn the copy off.');
-  settSteder(V.filter(x=>x!==d));undone=()=>{if(!kopiSted().includes(d))settSteder(kopiSted().length?V.filter(x=>x===d||kopiSted().includes(x)):[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
+  settSteder(V.filter(x=>x!==d));undone=()=>{const N=kopiSted();if(!N.includes(d))settSteder(N.length?[...V.filter(x=>x===d||N.includes(x)),...N.filter(x=>!V.includes(x))]:[d])};say(`No new copies ${erDisk(d)?'on '+d:'in '+stedNavn(d)}. The ones there stay.`,true);
 }
 async function velgMappe(){let m;try{const t=await desk.fs.readFile('kopimappe:','utf8');if(!t)return draw();m=JSON.parse(t)}catch(e){draw();return say(/own folder/.test(e.message)?'That is MAYA’s own folder. Choose another one.':'Couldn’t use that folder: '+grunn(e))}if(venterPåFil())return draw();kopiSky.set(m.sti,m.sky);return kopiTil(m.sti)}
 /* Gå tilbake til en kopi */
@@ -194,7 +194,7 @@ async function gaaTilbake(x){
   // Undo tar også bort sletteordren som kom med det som angres. Ellers ville tallene fra opptakene gå likevel. En ordre fra før det står.
   if(x.f===FOER&&Array.isArray(s.lestVenter)){s.lestVenter=x.d.lestVenter==='alt'?s.lestVenter:s.lestVenter.filter(n=>x.d.lestVenter?.includes(n));if(!s.lestVenter.length)delete s.lestVenter}
   try{
-    const t=JSON.stringify(s),tmp=FILE+'.tmp',f=DIR+foerNy;
+    const t=JSON.stringify(utenLive(s)),tmp=FILE+'.tmp',f=DIR+foerNy;
     await desk.fs.writeFile(tmp,t,'utf8');
     if(await desk.fs.readFile(tmp,'utf8')!==t)throw Error('EIO: restore');
     await desk.fs.copyFile(FILE,f);

@@ -24,8 +24,8 @@ function gmsStrek(L,topp=6,flate=false){
 const gmsHører=(K,g,hva)=>!fnEr(g)&&!inEr(g)&&catOf(g)!==HIDE&&mkSlag(g)===hva&&(!mkSkjult(g)||eier(g)>0)&&!knBorte(K,g);
 // hvem er sant når artisten står under sangen, og sanger er antallet sanger som ligger under en artist.
 function gmsRad(K,g,hvem=false,sanger=0){
-  const L=gmsRekke(K,g),e=gmsEndring(L),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':hvem&&mxHvem(g)?`<small>${esc(mxHvem(g))}</small>`:n?`<small>${gmsAndel(n)}</small>`:sanger?`<small>${fl(sanger,'song')}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)&&ktEgen(K,g)?'<small>New</small>':'';
-  return`<button class="gmsr" data-do="${sanger?'mxart':'maksje'}" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''} ${sanger?`aria-expanded="${mxApen.has(g)}"`:''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${sanger?u.replace('</small>',ic('chevron-down')+'</small>'):u}</span><i class="gmsk ${gmsNed(e)?'ned':'opp'}">${gmsStrek(L).svg}</i><em><b>${ettStor(naa(K,g))}</b>${n&&bsSort.k==='eier'&&!likt(gmsQ)?gmsTjent(K,g):gmsPst(e)}</em></button>`;
+  const e=gmsEndring(gmsRekke(K,g)),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':hvem&&mxHvem(g)?`<small>${esc(mxHvem(g))}</small>`:n?`<small>${gmsAndel(n)}</small>`:sanger?`<small>${fl(sanger,'song')}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)&&ktEgen(K,g)?'<small>New</small>':'';
+  return`<button class="gmsr" data-do="${sanger?'mxart':'maksje'}" data-id="${esc(g)}" ${g===aksje?'aria-current="true"':''} ${sanger?`aria-expanded="${mxApen.has(g)}"`:''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${sanger?u.replace('</small>',ic('chevron-down')+'</small>'):u}</span><em><b>${ettStor(naa(K,g))}</b>${n&&bsSort.k==='eier'&&!likt(gmsQ)?gmsTjent(K,g):gmsPst(e)}</em></button>`;
 }
 const gmsAnt=n=>{n=+n.toFixed(2);return n>=1e4?mtal(n):n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})},gmsAndel=n=>`${gmsAnt(n)} ${gmsAnt(n)==='1'?'share':'shares'}`;
 // Det du har tjent siden du kjøpte, i hele coins. Står i raden når listen er sortert etter Your shares, og ved Worth.
@@ -74,7 +74,7 @@ function gmsRuter(K,G){
 const gmsSalg=(g,p)=>hnDelv?hnDelv===1?eier(g):Math.floor(eier(g)*hnDelv*1e6)/1e6:hnSalg(g,p);
 function gmsKnapp(K,g){
   const p=naa(K,g),U=ubrukt(),har=eier(g),b=hnCoins(),borte=knBorte(K,g),kj=!borte&&b>0&&b<=U+1e-6?hnAndeler(p,b):0,se=borte?0:gmsSalg(g,p);
-  return`<div class="gmso"><div><b>${har?gmsAndel(har):'No shares'}</b>${har?`<span class="m">Worth ${ettStor(har*p)}</span>`:''}</div>${har?`<div><b>${gmsTjent(K,g)}</b><span class="m">Since you bought</span></div>`:''}</div><div class="kjs"><button class="bt kjop" data-do="mkjop" ${kj?`aria-label="Buy ${gmsAnt(kj)} shares"`:sperret('Buy',borte?'It is bankrupt':b>0?'You don’t have that many coins':'Type how many coins')}>Buy${kj?`<small>${gmsAnt(kj)}</small>`:''}</button><button class="bt selg" data-do="mselg" ${se?`aria-label="Sell ${gmsAnt(se)} shares"`:sperret('Sell',borte?'It is bankrupt':'You don’t own any shares in this one yet')}>Sell${se?`<small>${gmsAnt(se)}</small>`:''}</button></div>`;
+  return`<div class="gmso"><div><b>${har?gmsAndel(har):'No shares'}</b>${har?`<span class="m">Worth ${ettStor(har*p)}</span>`:''}</div>${har?`<div><b>${gmsTjent(K,g)}</b><span class="m">Since you bought</span></div>`:''}</div><div class="kjs"><button class="bt kjop" data-do="mkjop" ${kj?`aria-label="Buy ${gmsAndel(kj)}"`:sperret('Buy',borte?'It is bankrupt':b>0?'You don’t have that many coins':'Type how many coins')}>Buy${kj?`<small>${gmsAnt(kj)}</small>`:''}</button><button class="bt selg" data-do="mselg" ${se?`aria-label="Sell ${gmsAndel(se)}"`:sperret('Sell',borte?'It is bankrupt':'You don’t own any shares in this one yet')}>Sell${se?`<small>${gmsAnt(se)}</small>`:''}</button></div>`;
 }
 const gmsBelop=()=>nf(Math.floor(hnCoins()+1e-6));
 function gmsHandel(K,g){

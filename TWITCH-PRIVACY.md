@@ -8,10 +8,10 @@ MAYA can show when streamers you choose are live on Twitch. This is optional, an
 
 - The sign-in is stored encrypted, outside the data file. The page that shows MAYA never gets to read it.
 - The names in your list, and who you have turned notifications off for, are stored until you remove them.
-- When a stream started, and the notification about it, are deleted after 24 hours.
-- Schedules, earlier broadcasts, names and profile pictures are stored encrypted for up to 24 hours, so your list shows at once. Anything older is deleted the next time MAYA starts, if it was closed.
+- When a stream started, and the notification about it, are stored encrypted for up to 24 hours. They are never part of the data file or its backups.
+- Schedules, earlier broadcasts, names and profile pictures are stored encrypted for up to 24 hours, so your list shows at once. Anything older is deleted while MAYA is open, or the next time it starts, if it was closed.
 - Titles, numbers of viewers and pictures of the streams are only kept in memory, and are gone when MAYA closes.
 
-**How to delete it.** Settings, Connections, Disconnect. MAYA then asks Twitch to cancel the sign-in, and deletes it together with everything that came from Twitch. You can also remove MAYA on Twitch, under Settings, Connections.
+**How to delete it.** Settings, Connections, Disconnect. MAYA then asks Twitch to cancel the sign-in, and deletes it together with everything that came from Twitch. You can also remove MAYA on Twitch, under Settings, Connections. MAYA then deletes the same the next time it asks Twitch.
 
 Questions: open an issue in this repository. MAYA is not made by or affiliated with Twitch.

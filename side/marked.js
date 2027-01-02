@@ -39,7 +39,7 @@ let selgSist=0;
 // Er klokka stilt tilbake, sjekkes det videre fra nå. h er hvor langt det alt var sjekket, så de dagene aldri sjekkes en gang til når klokka er riktig igjen.
 const sgKlokke=(o,nå)=>{if(o.t<=nå)return false;o.h=Math.max(o.h||0,o.t);o.t=nå;dirty=true;return true},sgFram=(o,nå)=>{if(o.h<=nå){o.t=Math.max(o.t,o.h);delete o.h}return o.t};
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);knSjekk(nå);mxSjekk(nå);
+  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);stStart(nå);knSjekk(nå);mxSjekk(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;if(klBak(nå))return;const K=kurser();
   for(const g of Object.keys(selgved())){
@@ -88,5 +88,5 @@ function nykommer(K,G){
   const x=medNavn(g),p=naa(K,g);VIST.set(x.id,x);return`<section class="nyk"><div>${spillPynt(x)}<div><span class="m opp">${knTilbake(K,g)?'Back on the market, with new owners':'New on the market today'}</span><b class="el">${esc(mkVis(g))}</b><span class="m">${nyKurs(key(Date.now()))?'Started at 20.0':p<10.05?'Starts at 10.0, the lowest price there is':'Started at 10.0, the lowest price there is'}</span></div><button class="bt kjop" data-do="mkjopny" data-id="${esc(g)}" ${p>ubrukt()+1e-6?'disabled':''}>Buy at ${ett(p)}</button></div></section>`;
 }
 // Snittprisen på andelene du har nå. Selger du alt og kjøper igjen, begynner den på nytt.
-function kostnad(g){let n=0,k=0;for(const[,s,a,p]of[...handler()].sort((a,b)=>a[0]-b[0]))if(s===g){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
+function kostnad(g){let n=0,k=0;for(const[,,a,p]of[...hrRad(g)].sort((a,b)=>a[0]-b[0])){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k}
 const MARKDO={mkjopny:g=>{if(klStopp())return;if(handle(g,1))say(`Bought 1 share of ${mkVis(g)} at ${nf(store.market.at(-1)[3],3)} coins.`);else say('You don’t have enough coins for that.');draw()}};

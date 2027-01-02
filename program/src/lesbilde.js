@@ -43,15 +43,25 @@ module.exports=async({ort,finn,les,traader})=>{
     const n=Math.max(1,Math.min(LES.maks,Math.ceil(LES.h*BB/HH))),full=Math.max(LES.min,Math.ceil(n/8)*8),g=await kjor(L,skaler(bilde,[X,Y,BB,HH],n,LES.h,full),LES.h,full),[,steg,antall]=g.dims;if(antall!==T.length)throw Error('MODELL');
     let t='',sum=0,ant=0,før=0;for(let i=0;i<steg;i++){let k=0,v=-1;for(let j=0,p=i*antall;j<antall;j++,p++)if(g.data[p]>v){v=g.data[p];k=j}if(k&&k!==før){t+=T[k];sum+=v;ant++}før=k}
     return{t:t.trim(),p:ant?Math.round(sum/ant*1000)/1000:0}};
+  // Linjene fra de siste bildene huskes. Står akkurat den samme linjen på samme sted, er svaret det samme, og modellen slipper å lese den en gang til. Et siffer som er byttet, gir mye større forskjell enn 12 i minst én piksel.
+  // Hver størrelse det letes i, har sine egne, for et tall som leses på nytt i en annen størrelse, skal leses for ekte.
+  const husk=()=>{const M=new Map;let nr=0,spart=0,lest=0;return{
+    ny:()=>{nr++},tall:()=>({spart,lest}),
+    finn({w,h,d},[x,y,b,hh],lang){for(const e of M.get(lang)||[]){if(Math.abs(e.x-x)>2||Math.abs(e.y-y)>2||Math.abs(e.x+e.b-x-b)>2||Math.abs(e.y+e.h-y-hh)>2||e.x+e.b>w||e.y+e.h>h)continue;let lik=true;
+        for(let j=0,q=0;lik&&j<e.h;j++)for(let p=((e.y+j)*w+e.x)*4,s=p+e.b*4;p<s;p+=4,q+=4){const u=d[p]-e.d[q],v=d[p+1]-e.d[q+1],z=d[p+2]-e.d[q+2];if(u>12||u<-12||v>12||v<-12||z>12||z<-12){lik=false;break}}
+        if(lik){e.nr=nr;spart++;return e.r}}lest++;return null},
+    ta({w,d},[x,y,b,hh],lang,r){const D=Buffer.allocUnsafe(b*hh*4);for(let j=0;j<hh;j++)D.set(d.subarray(((y+j)*w+x)*4,((y+j)*w+x+b)*4),j*b*4);let L=M.get(lang)||[];L=L.filter(e=>nr-e.nr<4);L.push({x,y,b,h:hh,d:D,r,nr});if(L.length>500)L.splice(0,L.length-500);M.set(lang,L)}}};
   // Uten utsnitt leses hele bildet. Utsnittet er [x, y, bredde, høyde]. Med lang satt letes det i et mindre bilde, som er raskere når teksten er stor nok.
-  const lesBilde=async(bilde,utsnitt,lang)=>{
+  const lesBilde=async(bilde,utsnitt,lang,H0)=>{H0?.ny();
     const{w,h,d}=bilde;if(!(w>0&&h>0&&d?.length>=w*h*4))throw Error('BILDE');
     const[x0,y0,b0,h0]=utsnitt||[0,0,w,h],ux=Math.max(0,Math.floor(x0)),uy=Math.max(0,Math.floor(y0)),uw=Math.floor(Math.min(b0,w-ux)),uh=Math.floor(Math.min(h0,h-uy));if(!(uw>0&&uh>0))throw Error('BILDE');
     let s=Math.max(1,FINN.kort/Math.min(uw,uh));s=Math.min(s,(lang||FINN.lang)/Math.max(uw,uh));const m=n=>Math.max(32,Math.round(n*s/32)*32),b=m(uw),hh=m(uh);
     const kart=(await kjor(F,skaler(bilde,[ux,uy,uw,uh],b,hh),hh,b)).data,ut=[];
     for(const[x,y,B,H]of bokser(kart,b,hh)){
-      const X=Math.floor(ux+x*uw/b),Y=Math.floor(uy+y*uh/hh),BB=Math.max(1,Math.min(w-X,Math.round(B*uw/b))),HH=Math.max(1,Math.min(h-Y,Math.round(H*uh/hh))),r=await linje(bilde,[X,Y,BB,HH]);if(r.t&&r.p>=.5)ut.push({t:r.t,x:X,y:Y,b:BB,h:HH,p:r.p})}
+      const X=Math.floor(ux+x*uw/b),Y=Math.floor(uy+y*uh/hh),BB=Math.max(1,Math.min(w-X,Math.round(B*uw/b))),HH=Math.max(1,Math.min(h-Y,Math.round(H*uh/hh))),u=[X,Y,BB,HH],kjent=H0?.finn(bilde,u,lang),r=kjent||await linje(bilde,u);if(H0&&!kjent)H0.ta(bilde,u,lang,r);if(r.t&&r.p>=.5)ut.push({t:r.t,x:X,y:Y,b:BB,h:HH,p:r.p})}
     return ut.sort((a,b)=>a.y-b.y||a.x-b.x)};
-  return{les:lesBilde,linje,slutt:async()=>{await F.release();await L.release()}};
+  // Hvor mange linjer som ser ut til å stå der, i et lite bilde. Koster en firedel av å lete i hele.
+  const antall=async(bilde,lang=960)=>{const s=lang/Math.max(bilde.w,bilde.h),m=n=>Math.max(32,Math.round(n*s/32)*32),b=m(bilde.w),h=m(bilde.h);return bokser((await kjor(F,skaler(bilde,[0,0,bilde.w,bilde.h],b,h),h,b)).data,b,h).length};
+  return{les:lesBilde,antall,linje,husk,slutt:async()=>{await F.release();await L.release()}};
 };
 Object.assign(module.exports,{tegnsett,skaler,bokser});

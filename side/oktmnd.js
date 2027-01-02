@@ -1,6 +1,6 @@
 /* Sessions: kurven med månedene, visningen Month, og de lengste øktene i hvert spill. Settes inn foran start.js av build.py. */
-// mndSort er '' (måned for måned) eller 'timer' (mest først), og langN hvor mange spill Longest viser.
-let mndSort='',langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
+// langN er hvor mange spill Longest viser.
+let langN=3,mndGraf=false;try{mndGraf=localStorage.getItem('altmulig-mndgraf')==='1'}catch{} // mndGraf: kurven i stedet for strekene
 // Visningene ligger i sidehodet. Tiden på døgnet ligger i menyen med spillene. Linjen under har bare valgene som gjelder visningen du er i, og vises ikke uten.
 const oktVelger=()=>sideFaner('Sessions','oktvis2',oktV,UNDER.okter.L());
 const delVelger=()=>`<div class="vk gvd" role="group" aria-label="Time of day">${[...DELER,...(delV.includes('-')?[[delV,delNavn()]]:[])].map(([k,n])=>`<button data-do="del" data-id="${k}" aria-pressed="${delV===k}" ${k&&!k.includes('-')?`data-tip="${p2(k)}:00–${p2(+k+6)}:00"`:''}>${n}</button>`).join('')}</div>`;
@@ -11,7 +11,7 @@ const mndSummer=L=>{MSUM=new Map;for(const x of L){const k=tidDato(x.s).slice(0,
 const mndDelt=L=>{let a=1,b=0;return L.flatMap(x=>{
   // De fleste øktene ligger i samme måned som den før. Da holder det å se på grensene.
   if(x.s>=a&&x.e<=b)return[x];const g=tidDato(x.s).slice(0,7);a=+from(g+'-01');b=+from(mndFlytt(g,1)+'-01');if(g===mkey(x.e-1)||!(x.e>x.s))return[x];const B=[];
-  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:(e-s)/(x.e-x.s)*x.m,hele:x};if(delMin(b)>=.5)B.unshift(b)}
+  for(let k=g;+from(k+'-01')<x.e;k=mndFlytt(k,1)){const s=Math.max(x.s,+from(k+'-01')),e=Math.min(x.e,+from(mndFlytt(k,1)+'-01')),b={...x,s,e,m:delAv(x,s,e),hele:x};if(delMin(b)>=.5)B.unshift(b)}
   return B.length?B:[x];
 })};
 const heleOkt=x=>x.hele||x,antOkter=V=>new Set(V.map(heleOkt)).size,erRest=x=>!!x.hele&&x.s>x.hele.s;
@@ -28,11 +28,6 @@ function maneder(S,L){
   return topp+opnMed(oktV==='mnd'?mndSide(S,M):!L.length&&!slettet?ingenOkter(S):oktV==='alle'?oaAlle(L):oktV==='vaner'?vaneSide(S,L):oktV==='lengst'?langVis?dagerSide(S,L):lengsteSide(L):`<div class="ukw"><div class="tbk" hidden><div><b></b><span class="m"></span><button class="bt" data-do="tilidag">${ic('arrow-up')}Today</button></div></div><div class="okuw"><div class="okul">${ukedagV===null?uker(L):ukedagSide(L)}</div>${opnSynes()?'':mndKant(S,M)}</div></div>`,L);
 }
 const mndForst=S=>mkey(S[0].s);
-// Veien til neste runde tall for all spillingen. Samme sum som kortene under All time.
-function rundtTall(){
-  const t=add(samling().map(x=>x.m))/60;if(t<1)return'';const n=rundeTimer(t),f=t<10?0:t<25?10:t<50?25:t<1000?Math.floor(t/50)*50:Math.floor(t/100)*100;
-  return`<a class="mrt2" href="#snart" aria-label="${dur((n-t)*60)} to ${nf(n)} hours of games. Open Coming up"><span class="m">${nf(f)} h</span>${bar((t-f)/(n-f)*100)}<span class="m">${dur((n-t)*60)} to <b>${nf(n)} h</b></span></a>`;
-}
 /* ---------- Month ---------- */
 function mndSide(S,L){
   const nå=key(Date.now()),først=mndForst(S);if(!mnd||mnd<først||mnd>nå.slice(0,7))mnd=nå.slice(0,7);
@@ -56,6 +51,6 @@ function lengsteSide(L){
 }
 // Det du åpner, ruller fram, så du ser hvor på siden det ligger.
 const oktSyn=(e,block='nearest')=>e?.scrollIntoView({block,behavior:glRolig()?'instant':'smooth'});
-const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mndsort:k=>{mndSort=k;draw()},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
+const OKMDO={mndgraf:()=>{mndGraf=!mndGraf;bsHusk('mndgraf',mndGraf?'1':'');draw()},oktvis2:k=>{const ny=k!==oktV&&page==='okter';svUt=null;oktV=k;vaE='';apen='';rettV='';oktMrk='';shown=30;langN=3;asUt=null;oaV=0;oaAnt=50;if(k==='mnd')mnd='';ukeBare('');if(page==='okter'){draw();if(ny)faRuller().scrollTo({top:0,behavior:'instant'})}else location.hash='okter'},mnd:k=>{if(oktV==='mnd'&&mnd===k){oktV='';mnd=''}else{oktV='mnd';mnd=k}apen='';oktMrk='';draw()},
   mndbla:d=>{const S=gameSess(),m=mndFlytt(mnd,+d);if(!S.length||m<mndForst(S)||m>mkey(Date.now()))return;mnd=m;apen='';draw()},mndag:k=>{apen=apen===k?'':k;rettV='';oktMrk='';draw();oktSyn(document.querySelector('.mdd'))},
   langmer:()=>{langN+=3;draw()},oktlang:id=>{const x=merkOkt(id);if(!x)return;const G=valgteS;UDO.ukokt(key(x.s));valgteS=G;oktMrk=id;draw()}};
