@@ -86,14 +86,16 @@ function angreNavn(s,G,n,gjør){
     bibGlemTid();cur=null
   }
 }
-function slaaSammen(a,b){
-  const n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),s=store,h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n);
-  const tilbake=angreNavn(s,G,n,()=>{
-  s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;for(const x of G)s.samme[x]=n;
+// Selve sammenslåingen: alt på navnene G følger med over til n. husk: navnene måles på det samme spillet også senere.
+function slaaInn(s,a,n,husk=true,b={m:n,n,k:[]}){
+  const G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),f=foer(a.m)||foer(a.n),g=foer(b.m)||foer(b.n),h=egneTimer(a)+egneTimer(b),stoppet=vsAv(n),sti=s.apps[a.m]?.p;
+  s.samme={...s.samme};delete s.samme[n];for(const k in s.samme)if(G.includes(s.samme[k]))s.samme[k]=n;if(husk)for(const x of G)s.samme[x]=n;if(!Object.keys(s.samme).length)delete s.samme;
   mkSplitt(()=>{for(const x of G)flyttSpill(s,x,n)});if(!stoppet)vsPaa(n);if(b.n!==n&&has(s.foer||{},b.n))delete s.foer[b.n];if(f+g>0)s.foer={...s.foer,[n]:f+g};if(s.haand||h){s.haand={...s.haand};for(const x of[...G,n,b.n])delete s.haand[x];if(h)s.haand[n]=h}
   koSammen(s,[...G,b.n,n],n);for(const x of s.fullfort||[])if(G.some(q=>likt(q)===likt(x.n)))x.n=navnEkte(n);
-  if(has(s.apps,n)&&s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1};
-  });
+  if(has(s.apps,n)){if(husk&&sti&&!s.apps[n].p)s.apps[n].p=sti;if(s.apps[n].c==='Annet')s.apps[n]={...s.apps[n],c:'Spill',u:1}}
+}
+function slaaSammen(a,b){
+  const n=b.m||b.n,G=[...new Set([a.m,a.n,...a.k.map(e=>e.n)])].filter(g=>g&&g!==n),s=store,tilbake=angreNavn(s,G,n,()=>slaaInn(s,a,n,true,b));
   cur=null;undone=()=>{tilbake();oqSend()};save();draw();say(`${visX(a)} is now part of ${visX(b)}.`,true);
 }
 function slaaSkjema(a,b){
