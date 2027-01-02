@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:36:56Z",
+ "updated": "2027-01-02T00:37:43Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing cloud copies of starred clips",
-   "updated": "2027-01-02T00:32:01Z",
-   "next": "Writing ideas for the morning",
+   "doing": "Testing AI pages and less background work",
+   "updated": "2027-01-02T00:37:43Z",
+   "next": "Testing the next round of fixes",
    "log": [
+    [
+     "working",
+     "Testing cloud copies of starred clips",
+     "2027-01-02T00:32:01Z"
+    ],
     [
      "working",
      "Testing the new Music pages, and waiting for the last fix for approval questions",
@@ -174,11 +179,6 @@
      "idle",
      "Checked the faster start",
      "2027-01-01T18:28:37Z"
-    ],
-    [
-     "idle",
-     "Approved 0.214.1",
-     "2027-01-01T17:56:27Z"
     ]
    ]
   },
