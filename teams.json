@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:26:21Z",
+ "updated": "2027-01-02T13:29:23Z",
  "teams": [
   {
    "id": "development",
@@ -248,10 +248,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Measuring how full each page has become",
-   "updated": "2027-01-02T13:21:57Z",
+   "status": "waiting",
+   "doing": "Ready to measure the version after next when it is put together",
+   "updated": "2027-01-02T13:29:23Z",
    "log": [
+    [
+     "working",
+     "Measuring how full each page has become",
+     "2027-01-02T13:21:57Z"
+    ],
     [
      "working",
      "Checking the next version for speed, memory and dates",
@@ -296,11 +301,6 @@
      "waiting",
      "Waiting for the next version to be ready for speed tests",
      "2027-01-02T08:56:58Z"
-    ],
-    [
-     "working",
-     "Testing how long events without an end date should stay",
-     "2027-01-02T08:54:14Z"
     ]
    ]
   },
