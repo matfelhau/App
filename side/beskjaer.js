@@ -11,7 +11,7 @@ function bkjApne(){
   f.hidden=true;f.insertAdjacentHTML('afterend',`<div class="sbf bkjf" id="bkjf"><div><b>Crop</b><span class="m" id="bkjt"></span></div><button class="bt" data-do="bkjav">Cancel</button><button class="bt" data-do="bkjlagre">Save a copy</button><button class="bt bk" data-do="bkjkopi">${ic('copy')}Copy</button></div>`);bkjVis();$('bkjr').focus({preventScroll:true});
 }
 function bkjUt(fokus){const var_=!!bkjR;bkjR=bkjB=null;bkjJobb=false;if(!var_)return;$('bkja')?.remove();$('bkjf')?.remove();$('sbs')?.classList.remove('bkjs');const f=document.querySelector('#sbv>.sbf:not(.bkjf)');if(f)f.hidden=false;if(fokus)$('bkjk')?.focus({preventScroll:true})}
-const bkjLerret=()=>{const p=bkjPx(),c=document.createElement('canvas');c.width=p.b;c.height=p.h;c.getContext('2d').drawImage(bkjB,p.x,p.y,p.b,p.h,0,0,p.b,p.h);return c};
+const bkjLerret=()=>{const p=bkjPx(),c=document.createElement('canvas');c.width=p.b;c.height=p.h;c.getContext('2d').drawImage(shuKilde(bkjB,SBV[sbApen]),p.x,p.y,p.b,p.h,0,0,p.b,p.h);return c};
 // Et trykk til mens det første går, gjør ingenting. Lukker du imens, står ikke rammen igjen.
 async function bkjGjor(jobb){if(!bkjR||bkjJobb)return;bkjJobb=true;const x=SBV[sbApen];try{await jobb(x,bkjLerret());if(SBV[sbApen]===x||SBV[sbApen]?.id===x?.id)bkjUt(true);return true}catch(e){bkjJobb=false;console.warn(e);return false}}
 const BKJDO={
