@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:57:14Z",
+ "updated": "2027-01-02T04:01:16Z",
  "teams": [
   {
    "id": "development",
@@ -625,11 +625,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reading the code for tomorrow's update before it ships",
-   "updated": "2027-01-02T03:54:05Z",
-   "next": "Send findings to the owners",
+   "status": "waiting",
+   "doing": "Checked the code for tomorrow's update, two small things to fix",
+   "updated": "2027-01-02T04:01:15Z",
+   "next": "Check the next update when it is out",
    "log": [
+    [
+     "working",
+     "Reading the code for tomorrow's update before it ships",
+     "2027-01-02T03:54:05Z"
+    ],
     [
      "idle",
      "The small fix to Codex tasks is out and passed on Windows",
@@ -674,11 +679,6 @@
      "waiting",
      "Waiting for the Windows test of the new checks",
      "2027-01-02T01:18:20Z"
-    ],
-    [
-     "working",
-     "Testing three fixes and faster tests on Windows",
-     "2027-01-02T01:01:09Z"
     ]
    ]
   },
