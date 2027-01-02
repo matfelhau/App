@@ -25,7 +25,7 @@ const ntVelg=L=>{ntProv=new Set;const K=kurser();ntProv=new Set(L.map(e=>e.g).fi
 function ntRydd(){
   for(const g of Object.keys(store.notert||{})){
     if(has(store.apps,g))continue;const m=medNavn(g)?.m;if(!m||m===g)continue;const d=store.notert[g];delete store.notert[g];if(!has(store.notert,m))store.notert[m]=d;
-    if(store.nykurs)store.nykurs.n={...store.nykurs.n,[m]:store.nykurs.n?.[g]??g};flyttSpill(store,g,m);dirty=true}
+    if(store.nykurs)store.nykurs.n={...store.nykurs.n,[m]:store.nykurs.n?.[g]??g};if(store.nykurs)vrFlytt(store.nykurs,g,m);flyttSpill(store,g,m);dirty=true}
 }
 function ntRensk(s){if(s.notert===undefined)return;s.notert=s.notert&&typeof s.notert==='object'&&!Array.isArray(s.notert)?Object.fromEntries(Object.entries(s.notert).filter(([g,d])=>g&&typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))):{}}
 /* ---------- Velgeren: søk, og grupper med ett trykk ---------- */
