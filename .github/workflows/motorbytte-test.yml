@@ -2,14 +2,14 @@ name: Prøv byttet av motor på Windows
 # Hele veien fra gammel til ny Electron med ekte MAYA. Ingenting herfra gis ut: nøkkelen lages i kjøringen, og filene slettes etter en dag.
 on:
   push:
-    branches: ['claude/project-thread-h4btm9']
+    branches: ['prove/motor-4583']
     paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
 permissions: { contents: read }
 env:
-  GAMMEL: 07690cd0
-  NY: 97823f766bedbd6bfe8231f1c1644b4aaa41fdef
-  FRA: 45.8.1
-  TIL: 45.8.2
+  GAMMEL: d0748cf6b59da69f00dafff3ed9414fd5e31334c
+  NY: 9d6bb71091b9fa3bff2c8ac611557b71fc6ce0bb
+  FRA: 45.8.2
+  TIL: 45.8.3
 jobs:
   bygg:
     runs-on: windows-latest
@@ -40,7 +40,7 @@ jobs:
     needs: bygg
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [bak] } }
+    strategy: { fail-fast: false, matrix: { del: [vanlig, synlig, nett, spill, bak, av, disk, laast, strom, svikt] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

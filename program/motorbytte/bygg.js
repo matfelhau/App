@@ -1,7 +1,7 @@
 // Lager alt prøven av motorbyttet trenger, på Windows i GitHub: node bygg.js <mappe med 0.113.0> <mappe med den nye koden> <ut>
 // Nøkkelen lages her, finnes bare under kjøringen, og bare den offentlige delen følger med ut. Den ekte nøkkelen er aldri i nærheten.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{execFileSync,execSync}=require('child_process');
-const[GML,NY,UT]=process.argv.slice(2).map(x=>path.resolve(x)),FRA=process.env.FRA,TIL=process.env.TIL,V='0.200.0',les=f=>fs.readFileSync(f,'utf8');
+const[GML,NY,UT]=process.argv.slice(2).map(x=>path.resolve(x)),FRA=process.env.FRA,TIL=process.env.TIL,V='0.900.0',les=f=>fs.readFileSync(f,'utf8');
 fs.mkdirSync(UT,{recursive:true});
 const nokkel=n=>{const d=path.join(process.env.RUNNER_TEMP,n),k=crypto.generateKeyPairSync('ed25519');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(d+'/privat.pem',k.privateKey.export({type:'pkcs8',format:'pem'}));fs.writeFileSync(d+'/offentlig.pem',k.publicKey.export({type:'spki',format:'pem'}));return d};
 const K=nokkel('prove-nokkel'),FEIL=nokkel('feil-nokkel');
