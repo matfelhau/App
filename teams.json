@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:51:23Z",
+ "updated": "2027-01-02T03:51:32Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Collecting the last fixes for 0.215.0, out this afternoon",
-   "updated": "2027-01-02T03:22:50Z",
+   "doing": "Testing 0.215.0 on Windows and preparing the branch for 0.216.0",
+   "updated": "2027-01-02T03:51:24Z",
    "log": [
+    [
+     "working",
+     "Collecting the last fixes for 0.215.0, out this afternoon",
+     "2027-01-02T03:22:50Z"
+    ],
     [
      "idle",
      "0.214.6 is out",
@@ -53,11 +58,6 @@
      "waiting",
      "0.214.5 is being tested on Windows before it goes out",
      "2027-01-02T00:25:30Z"
-    ],
-    [
-     "working",
-     "Measuring how much memory MAYA uses after a whole day",
-     "2027-01-01T23:51:28Z"
     ]
    ]
   },
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing the next big update",
-   "updated": "2027-01-02T03:20:37Z",
-   "next": "Pictures of the one after that",
+   "doing": "Testing all of 0.215.0 on Windows",
+   "updated": "2027-01-02T03:51:26Z",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Testing the next big update",
+     "2027-01-02T03:20:37Z"
+    ],
     [
      "working",
      "Testing speed with five years of data",
@@ -174,21 +179,21 @@
      "working",
      "Testing fewer approval questions for cloud tasks",
      "2027-01-01T23:14:03Z"
-    ],
-    [
-     "working",
-     "Testing dictation, backup messages and lighter background work",
-     "2027-01-01T22:52:28Z"
     ]
    ]
   },
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "190 new suggestions are ready for answers",
-   "updated": "2027-01-02T02:56:12Z",
+   "status": "working",
+   "doing": "Checking new pages against the chosen sketches",
+   "updated": "2027-01-02T03:51:31Z",
    "log": [
+    [
+     "waiting",
+     "190 new suggestions are ready for answers",
+     "2027-01-02T02:56:12Z"
+    ],
     [
      "working",
      "Reading the answers and drawing new suggestions",
@@ -233,11 +238,6 @@
      "working",
      "Checking that tonight's design fixes are in",
      "2027-01-01T23:51:20Z"
-    ],
-    [
-     "idle",
-     "Music, AI and Clips are checked with a lot in them",
-     "2027-01-01T22:54:45Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
@@ -364,9 +364,16 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Checking the new Team page and merging it",
-   "updated": "2027-01-02T03:05:41Z",
+   "doing": "Running every test on Windows for the new Team page and Game Market",
+   "updated": "2027-01-02T03:51:26Z",
+   "next": "The approved ideas for Projects",
+   "version": "0.215.0",
    "log": [
+    [
+     "working",
+     "Checking the new Team page and merging it",
+     "2027-01-02T03:05:41Z"
+    ],
     [
      "working",
      "Building the new Team page with helpers inside each team",
@@ -411,11 +418,6 @@
      "waiting",
      "Prices stay right when an old day is removed, now with the testers",
      "2027-01-01T13:51:09Z"
-    ],
-    [
-     "waiting",
-     "Game Market opens faster after midnight, now with the testers",
-     "2027-01-01T11:51:06Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
