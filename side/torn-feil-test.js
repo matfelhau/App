@@ -1,4 +1,5 @@
 // Torn når noe går galt: slettet nøkkel, mindre tilgang, Torn nede, for mange kall, uten nett, dvale, byttet nøkkel og spill i gang. Alt er oppdiktet. Kjør etter build.py: node side/torn-feil-test.js
+require('./testhjelp.js').raskKlokke('torn-feil-test.js');
 const{chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs');const mock=eval(fs.readFileSync(__dirname+'/test.js','utf8').match(/const mock=(\(seed\)=>\{[\s\S]*?\n fs:[\s\S]*?\}\}\}\}\}\});/)[1]),FIL='~/AppData/Local/AltMulig/data.json',APP='~/AppData/Local/AltMulig/app/data.json';
 // Siden er én modul, så variablene i den er stengt inne. Her får prøven lese og sette dem.
 const SIDE=__dirname+'/torn-feil-'+process.pid+'-side.html',HTML=fs.readFileSync(__dirname+'/index.html','utf8'),SL=HTML.lastIndexOf('</script>');fs.writeFileSync(SIDE,HTML.slice(0,SL)+'\n;globalThis.INNE=s=>eval(s);\n'+HTML.slice(SL));

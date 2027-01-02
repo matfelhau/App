@@ -74,7 +74,7 @@ function tpPlass(){
   if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}
 }
 // Mens du flyr, skrives bare tallet på nytt hvert sekund. Blir det kortere eller er du framme, tegnes linjen en gang.
-let tpTikker=0;const tpTikk=paa=>{if(!paa){clearInterval(tpTikker);tpTikker=0}else tpTikker||=setInterval(()=>{if(document.hidden||playing())return;let ny=false;for(const b of document.querySelectorAll('#tpt [data-tpan]')){const t=+b.dataset.tpan-Date.now(),v=tpNed(t);if(t<=0||v.length!==b.textContent.length)ny=true;b.textContent=v}if(ny)tegnTopptall()},1e3)};
+let tpTikker=0;const tpTikk=paa=>{if(!paa){clearInterval(tpTikker);tpTikker=0}else tpTikker||=setInterval(()=>{if(roBorte()||playing())return;let ny=false;for(const b of document.querySelectorAll('#tpt [data-tpan]')){const t=+b.dataset.tpan-Date.now(),v=tpNed(t);if(t<=0||v.length!==b.textContent.length)ny=true;b.textContent=v}if(ny)tegnTopptall()},1e3)};
 addEventListener('resize',()=>{if(loaded||demo){tegnTopptall()}});document.fonts?.ready.then(()=>tpPlass());
 function tpLukk(fokus){if(!tpApen)return;const id=tpApen;tpApen=false;tpDrag=null;tegnTopptall();if(fokus)($('tpt').querySelector(`[data-nk="tp${CSS.escape(id)}"]`)||$('tpt').querySelector('button'))?.focus()}
 document.addEventListener('click',e=>{if(tpApen&&!tpSlapp&&e.target.isConnected&&!e.target.closest('#tpt'))tpLukk()});

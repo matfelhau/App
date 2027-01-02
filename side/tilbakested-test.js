@@ -17,7 +17,7 @@ const likt2=(a,b)=>Math.abs(a.r-b.r)<2&&['h','f','v','s'].every(k=>a[k]===b[k])&
 const ANNET={'':'spill/'+encodeURIComponent('Game Z25')};
 // En side: gå dit, gjør dette, rull ned, gå vekk til to andre sider, og kom tilbake. Så fram og tilbake igjen.
 async function proev(p,navn,h,gjor,{y=700,min=200,bort=[ANNET[''],'versjoner']}={}){
-  await til(p,'oversikt');await til(p,h);const topp=await her(p);if(gjor)await gjor(p);await rull(p,y);const a=await her(p);ok(navn+': kan rulles',a.r>=min,a.r);if(process.env.ALT)console.log('   ',navn,a.r);
+  await til(p,'oversikt');await til(p,h);const topp=await her(p);if(gjor)await gjor(p);await rull(p,y);let a=await her(p);/* Det som ennå blir hentet, skal være på plass før siden måles. */for(let i=0,lik=0;i<12&&lik<2;i++){await p.vent();const b=await her(p);lik=b.n===a.n?lik+1:0;a=b}ok(navn+': kan rulles',a.r>=min,a.r);if(process.env.ALT)console.log('   ',navn,a.r);
   for(const b of bort){await til(p,b);if(b===bort[0])ok(navn+': den neste siden begynner øverst',(await her(p)).r===0,await her(p))}
   for(let i=0;i<bort.length;i++)await tilb(p);const b=await her(p);ok(navn+': tilbake er du der du var',likt2(a,b),[a,b]);ok(navn+': uten hopp',Math.abs(await p.e('VED')-a.r)<2,[a.r,await p.e('VED')]);
   await tilb(p,true);await tilb(p);ok(navn+': også etter fram og tilbake',likt2(a,await her(p)),[a,await her(p)]);ok(navn+': ingen feil',!p.feil.length,p.feil.splice(0));return{topp,a};

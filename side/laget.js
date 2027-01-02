@@ -74,7 +74,7 @@ const LT=(()=>{
     // Det siste sjefen gjorde, står der også når teamene har skrevet mye.
     const nyest=(a,b)=>b[0]-a[0],B=L.filter(x=>!x[1]).sort(nyest).slice(0,2);return[...B,...L.filter(x=>!B.includes(x)).sort(nyest).slice(0,(smal()?4:6)-B.length)].sort(nyest);
   }
-  const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`},NETT={nett:'No internet, tries again',inn:'Sign in to GitHub again',git:'Git isn’t on this PC',feil:'Couldn’t get the tasks, tries again'};
+  const GRUNN={kvote:k=>`Waits, the rest of ${NV[k]} is kept for you`,trykk:()=>'Waits for you to press Go on',kvoteukjent:k=>`Waits, can’t see how much is left of ${NV[k]}`,flyttet:()=>'Can’t find the folder',uten:k=>`${NV[k]} isn’t on this PC`,feil:()=>'Couldn’t answer, tries again',nett:()=>'No internet, tries again',spill:()=>'Waits while you play',perbruk:k=>`Waits, ${NV[k]} is paid for each use here`},NETT={nett:'No internet, tries again',inn:'Sign in to GitHub again',git:'Git isn’t on this PC',feil:'Couldn’t get the tasks, tries again'};
   // Hva sjefen gjør eller venter på. Oppgavene fra skyen går til Codex her, og de andre chattene og teamene er ikke dens.
   function gjør(p,N){
     const s=p.k==='s',k=s?'x':p.k,t=talt(s?N.filter(x=>p.H.some(h=>h.s==='oppgave'&&h.id===x.id)):N),g=p.grunn;if(!p.paa)return'Stopped';if(p.spor)return'Needs you';if(s&&t)return t;

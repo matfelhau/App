@@ -14,10 +14,10 @@ function pjsSist(){if(pjsSistLest||!own||demo||!loaded)return;pjsSistLest=true;c
 let pjsSett='';const pjsGml=new Set,pjsHusk=()=>{const E={};for(const[w,x]of[...PJSE].slice(-12))if(x.st==='ok')E[w]=x.L.slice(0,40);const v={I:Object.fromEntries(IDEANT),E},h=JSON.stringify(v);if(h!==pjsSett){pjsSett=h;sistGjem('prosjektsider',v)}};
 // Hvor mange idéer som venter i hvert prosjekt, hentet samlet når AI åpnes. Da står tallet der før du åpner prosjektet.
 let pjsTallT=0;
-async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||document.hidden||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
+async function pjsTall(){if(!own||demo||!loaded||page!=='ai'||roBorte()||playing()||iVente(pjsTallT,3e5))return;const P=aprListe().filter(p=>p.O.length&&p.w&&!ideUten(p.w)).slice(0,12).map(p=>[p.w,aiProOkt(p)]);if(!P.length)return;pjsTallT=Date.now()+3e5;
   try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+P.map(x=>x[1]).join()));let nytt=false;for(const[w,id]of P)if(o[id]>=0&&+o[id]!==IDEANT.get(w)&&!ideSkriver.has(w)){IDEANT.set(w,+o[id]);nytt=true}if(nytt){pjsHusk();if(pjsI())soft()}}catch{}}
 async function pjsHent(){
-  if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||document.hidden||playing())return;
+  if(!own||demo||!pjsI()||!pjsNavn()||aiValgt===APRMAYA||roBorte()||playing())return;
   const w=pjsNavn();if(pjsHenter.has(w))return;const id=pjsId();if(!id)return;
   const vis=()=>{if(pjsI()&&pjsNavn()===w)soft()};
   pjsHenter.add(w);pjsGml.delete(w);
@@ -25,12 +25,12 @@ async function pjsHent(){
     const før=JSON.stringify(PJSE.get(w));
     try{const o=JSON.parse(await desk.fs.readFile('aiendringer:'+id));PJSE.set(w,{st:String(o.st),L:(Array.isArray(o.L)?o.L:[]).filter(x=>Array.isArray(x)&&x[1]>0).map(x=>[String(x[0]),+x[1],String(x[2])])})}catch(e){if(!/EBUSY/.test(e?.message)&&!PJSE.has(w))PJSE.set(w,{st:'feil',L:[]})}
     if(JSON.stringify(PJSE.get(w))!==før)vis();
-    if(document.hidden||playing())return;
+    if(roBorte()||playing())return;
     try{const o=JSON.parse(await desk.fs.readFile('ideeantall:'+id));if(o[id]>=0&&+o[id]!==IDEANT.get(w)){IDEANT.set(w,+o[id]);vis()}}catch{}
     pjsHusk();
   }finally{pjsHenter.delete(w)}
 }
-setInterval(pjsHent,3e4);
+setInterval(pjsHent,3e4);roNaar(pjsHent);
 /* ---------- Chats ---------- */
 const pjsTit=(o,r)=>r?aiTit(r):esc(AUN.get(o.id)||`Chat from ${lav0(`${nearT(o.s)}, ${klok(o.s)}`)}`);
 function pjsEndringer(v){

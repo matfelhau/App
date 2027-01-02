@@ -43,7 +43,7 @@ module.exports=()=>{
       const e=L.map(x=>/weekly\s*exp\s*limit\s*(\d[\d,]*)\s*\/\s*(\d[\d,]*)/i.exec(x.t)).filter(Boolean);const ev=e.length===1?[helt(e[0][1]),helt(e[0][2])]:[];if(ev[1]&&ev[0]!==null&&ev[0]<=ev[1])ut.push({type:'uke',k:'Battle Pass EXP',d:{v:ev[0],tak:ev[1]}});return ut},
     function figur(L){const h=L.map(x=>x.y<70&&x.x<400?ELEMENT.exec(x.t):null).filter(Boolean)[0],n=h&&navn(h[2]);if(!n)return[];const ut=[],d={element:stor(h[1])},H=L.filter(x=>x.x>1380);
       const lv=H.map(x=>/^\W*level\s*(\d{1,3})\s*\/\s*(\d{2,3})\W*$/i.exec(x.t)).filter(Boolean),rad=re=>{const a=har(H,re);if(!a)return null;const v=H.filter(x=>x!==a&&x.x>a.x+a.b&&Math.abs(midt(x)-midt(a))<14).map(x=>helt(x.t)).filter(x=>x!==null);return v.length===1?v[0]:null};
-      if(lv.length===1&&gkNiva(+lv[0][1],+lv[0][2])){d.niva=+lv[0][1];d.maks=+lv[0][2];for(const[k,re]of[['hp',/^\W*max\s*hp\W*$/i],['atk',/^\W*atk\W*$/i],['def',/^\W*def\W*$/i],['em',/^\W*elemental\s*mastery\W*$/i],['vennskap',/^\W*friendship\W*$/i]]){const v=rad(re);if(v!==null&&(k!=='vennskap'||v>=1&&v<=10))d[k]=v}ut.push({type:'karakter',k:n,d})}
+      if(lv.length===1&&gkNiva(+lv[0][1],+lv[0][2])){d.niva=+lv[0][1];d.maks=+lv[0][2];for(const[k,re]of[['hp',/^\W*max\s*hp\W*$/i],['atk',/^\W*atk\W*$/i],['def',/^\W*def\W*$/i],['em',/^\W*elemental\s*mastery\W*$/i],['vennskap',/^\W*friendship\W*$/i]]){const v=rad(re);if(v!==null&&(k!=='vennskap'||v>=1&&v<=10))d[k]=v}/* På dine egne står Friendship, eller knappen som hever nivået. Traveler har ikke vennskap, men kjennes på teksten. Mangler alt, er det trolig en annens, og da tas tallene ikke med. */const min=d.hp===undefined||d.atk===undefined||d.def===undefined||har(H,/^\W*(friendship|ascend|level\s*up)\b/i)||har(H,/traveler\s*from\s*another/i);ut.push({type:'karakter',k:n,d,...(min?{}:{ukjent:1})})}
       // Talentene: nivået står under navnet. De tre første er de som kan heves.
       const T=H.map(x=>({x,m:/^\W*lv\W{0,2}(\d{1,2})\W*$/i.exec(x.t)})).filter(o=>o.m).sort((a,b)=>a.x.y-b.x.y);if(T.length===3&&har(L,/^\W*tal.nts\W*$/i,x=>x.x<400)&&T.every(o=>+o.m[1]>=1&&+o.m[1]<=15))ut.push({type:'talenter',k:n,d:{element:d.element,nivaer:T.map(o=>+o.m[1])}});
       return ut},
@@ -377,7 +377,12 @@ module.exports=()=>{
   const SPILL=[{re:/genshin/i,navn:'Genshin Impact',les:genshin},{re:/neverness\s*to\s*everness|^\W*(?:neverness|nte|htgame)\W*$/i,navn:'Neverness to Everness',les:nte,kamp:NTEKAMP,v:7},{re:/honkai:?\s*star\s*rail|^\W*starrail\W*$/i,navn:'Honkai: Star Rail',les:starrail,naer:srNaer,v:7},{re:/^\W*(?:arknights\W*)?endfield\W*$/i,navn:'Arknights: Endfield',les:endfield,linjer:efLinjer},{re:/silver\s*palace/i,navn:'Silver Palace',les:silver,folk:folkliste(SPFOLK)},{re:/wuthering\s*waves/i,navn:'Wuthering Waves',les:wuwa,folk:folkliste(WWFOLK),kalles:{Shorekeeper:'The Shorekeeper'}},{re:/brown\s*dust\s*(?:2|ii)/i,navn:'Brown Dust 2',les:brown,folk:folkliste(BDFOLK),v:7},{re:/zenless/i,navn:'Zenless Zone Zero',les:zenless,folk:folkliste(ZZFOLK),kalles:ZZKALLES},{re:/(?:^|\W)nikke(?:\W|$)/i,navn:'NIKKE',les:nikke,folk:folkliste(NIFOLK),kalles:NIKALLES},{re:/star\s*savior/i,navn:'StarSavior',les:savior,folk:folkliste(SSFOLK),kalles:SSKALLES}],finnSpill=n=>SPILL.find(s=>s.re.test(n))||null,versjon=n=>finnSpill(n)?.v||VERSJON; // v står når bare opptakene av ett spill skal leses på nytt.
   // Alt ett bilde sier. En oppskrift som feiler, skal ikke ta med seg de andre.
   // px(x,y,fra,til) er lysstyrken i en ring rundt et punkt.
-  const bilde=(S,L,px)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}return ut};
+  // En karakter på lån, fra en prøve, teateret eller en venn, er ikke din. I Genshin står «Trial» på de små bildene øverst (sett i et opptak 1.1.2027). Er bare noen av dem på lån, vet vi ikke hvem siden gjelder, så da tas ingen med.
+  // I de andre spillene er merket ikke sett ennå. Der gjelder det når en linje er akkurat «Trial» eller «Trial Character».
+  const KARAKTER=/^(karakter|stats|vaapen|talenter|artifakter|constellation|affinitiv|relikk|merke|forsvar|drakt)$/,paaLaan=(S,L)=>L.some(x=>x.p>=.6&&(S.navn==='Genshin Impact'?x.y<30&&x.x>450&&x.x<1400&&/\btrial\b/i.test(x.t):/^\W*trial(?:\s*character)?\W*$/i.test(x.t)));
+  const bilde=(S,L,px)=>{const G=god(L),ut=[];for(const f of S.les)try{ut.push(...f(G,px))}catch{}if(!ut.some(e=>KARAKTER.test(e.type))||!paaLaan(S,L))return ut.filter(e=>!e.ukjent);return[...ut.filter(e=>!KARAKTER.test(e.type)),...[...new Set(ut.filter(e=>KARAKTER.test(e.type)).map(e=>e.d.hvem||e.k.split(' | ')[0]))].map(k=>({type:'laan',k,d:{}}))]};
+  // Mens siden åpnes, kan et bilde mangle merket. Det som står om den samme karakteren rett før og etter, er også på lån.
+  const utenLaan=R=>{const A=R.flatMap(r=>r.e.filter(e=>e.type==='laan').map(e=>({t:r.t,k:e.k})));return A.length?R.map(r=>({...r,e:r.e.filter(e=>e.type!=='laan'&&!(KARAKTER.test(e.type)&&A.some(a=>a.k===(e.d.hvem||e.k.split(' | ')[0])&&Math.abs(a.t-r.t)<60)))})):R};
   // Bildene samles til funn. Det samme på rad er ett funn. Det er sikkert når det sto likt i minst to bilder, eller når det er en setning spillet bare viser et øyeblikk (ett).
   // Belønningene bygges opp mens de vises, så alle bildene av samme liste regnes sammen. En ting er med når den sto likt i minst to av dem.
   const ting=R=>{const G=[],ut=[];for(const{t,e}of R)for(const x of e)if(x.type==='fikk-ting'){const g=G.at(-1);g&&t-g.til<12?(g.til=t,g.L.push(x)):G.push({t,til:t,L:[x]})}
@@ -417,7 +422,7 @@ module.exports=()=>{
     for(const a of L)for(const b of L){if(a.s!==b.s||a.f.k===b.f.k||!naer(a,b))continue;if(a.egne){if(a.varte<=b.varte)U.add(a.f);if(b.varte<=a.varte)U.add(b.f);continue}
       const ny=(x,y)=>x.f.type===y.f.type&&x.f.k===y.f.k&&x.s!==y.s;if(a.varte<2.5&&a.varte<b.varte&&L.some(x=>ny(x,a)&&naer(x,a)))U.add(a.f);if(b.varte<2.5&&b.varte<a.varte&&L.some(x=>ny(x,b)&&naer(b,x)))U.add(b.f)}return U};
   function samle(R0){
-    R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
+    R0=utenLaan(R0);R0=rett([...R0].sort((a,b)=>a.t-b.t));const R=R0.map(r=>({t:r.t,e:r.e.filter(x=>x.type!=='fikk-ting')})),F=[],siste=new Map;
     // Samme figur kan stå på flere rader i bildet. Hvert kast har sin egen tid.
     for(const{t,e}of R)for(const x of e){
       const s=JSON.stringify(x.d),n=x.type+'|'+x.k+(x.type==='kast'?'|'+s:x.type==='kamp'?'|'+x.fra:''),f=siste.get(n);
@@ -490,5 +495,5 @@ module.exports=()=>{
       if(ny?likt?gikk<(likt>3?.5:.15):t-sprang<.45?gikk<(tomt>12?.35:.15):gikk<(tomt>20?1.6:.6):gikk<(likt?likt>2?3:.6:.9))return 0;
       to=false;lest=r;lestT=t;return 1},
     svar(e){const s=JSON.stringify(e);if(e.length){likt=s===svar?likt+1:1;tomt=0}else{likt=0;tomt++}svar=s}}};
-  return{VERSJON,SPILL,finnSpill,bilde,samle,umulig,motsagt,fold,navnerett,lysnavn,likeNavn,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
+  return{VERSJON,SPILL,KARAKTER,paaLaan,ett,finnSpill,bilde,samle,umulig,motsagt,fold,navnerett,lysnavn,likeNavn,daglig,vakt,kampvakt,versjon,merke,valgtMerke,rensMaler,lagnavn};
 };
