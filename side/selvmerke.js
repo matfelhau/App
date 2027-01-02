@@ -43,4 +43,4 @@ setInterval(()=>{if(page==='okter'&&oktV==='alle'&&loaded&&!demo&&smkNye().lengt
 const SMKUTEN=' ',SMKIKON=8,smkNokkel=x=>x.k?x.k.toLowerCase():SMKUTEN,smkRekke=(a,b)=>(a[0]===SMKUTEN)-(b[0]===SMKUTEN)||delSum(b[1])-delSum(a[1]);
 const smkGruppe=(g,Q)=>`<b class="el">${g===SMKUTEN?'No tag':esc(Q[0].k)}</b>`,smkIkoner=Q=>`<span class="smki" aria-hidden="true">${perSpill(Q).slice(0,SMKIKON).map(([n])=>ico(n)).join('')}</span>`;
 // Merket i tabellen er en knapp, så det endres der det står.
-const smkRute=x=>`<td class="m el smkt">${x.k?`<button class="el" data-do="merkvelg" data-id="${mid(x)}" title="${esc(x.k)}" aria-label="Change tag, ${esc(x.k)}, ${esc(vis(x.n))}, ${oaDagTekst(x)}">${esc(x.k)}</button>`:''}</td>`;
+const smkRute=x=>`<td class="m el smktd">${x.k?`<button class="el" data-do="merkvelg" data-id="${mid(x)}" title="${esc(x.k)}" aria-label="Change tag, ${esc(x.k)}, ${esc(vis(x.n))}, ${oaDagTekst(x)}">${esc(x.k)}</button>`:''}</td>`;

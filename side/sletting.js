@@ -2,7 +2,7 @@
    side/kveldsvakt-test.js feiler når et felt i koden verken står her eller i listen over det som skal slettes, så ingen glemmer å velge. */
 const SLETTIKKE=[
   // Utseendet, sidene og menyene
-  /^(theme|lagvis|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|kosort|kortsort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aisyn|aivis|brikke)$/,
+  /^(theme|lagvis|farge|ramme|hjorne|storetall|looks|tekst|tidsform|tidstor|meny|menyrekke|faner|rad|oppsett|oktrute|oktpc|utf|fold|hide|linje|linjetall|topptall|egettall|graf|topp|mestkol|kmnd|dagfest|samle|kosort|kortsort|sbkol|sbuten|bibdeler|bibmeny|lyrside|morkt|morktTil|morktV|aisyn|aivis|brikke)$/,
   // Hvordan MAYA måler, varsler og lagrer
   /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|varselav|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|lstetter|moslutt|npregler|aipro|sakrep|idepanel|ringmaya|ringav|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|diskforr|diskmer|kopidisk|slettdisk|valg|vanlige)$/,
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
