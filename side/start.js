@@ -6,7 +6,8 @@ const SH={day:'numeric',month:'short'},add=a=>a.reduce((x,y)=>x+y,0),uid=()=>Dat
 // Minuttene slik de står på skjermen. Forskjellen mellom to tall regnes av disse, så det stemmer med det du ser.
 const visMin=m=>Math.floor(m+.05),visDiff=(m,w)=>visMin(m)-visMin(w);
 const dur=m=>{m=visMin(m);const e=egenTid(m);if(e)return e;const h=Math.floor(m/60),q=m%60;return h?`${nf(h)} h${q&&h<100?` ${q} min`:''}`:`${q} min`};
-const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k)},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
+let ntPaa=0; // nattdag.js
+const dayAt=k=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-k-(ntPaa&&k>=0?1:0))},key=t=>{const d=new Date(t);return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},from=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
 // Datoene slås opp mange tusen ganger når siden tegnes, og er de samme hele dagen. De huskes til midnatt.
 // Bytter PC-en tidssone, er det kanskje en annen dag, så det sjekkes hvert sekund.
 let dnFra=0,dnTil=0,dnSett=0,dnSone=0,dnNk=new Map,dnTilD=new Map,dnDagT=new Map;

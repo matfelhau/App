@@ -6,7 +6,7 @@ function hodeSpill(){
   // I Week og Month gjelder toppen hele perioden. Spiller du nå, er den like høy som i Today.
   if(heVis){const P=htPeriode();if(P)return{...P,hoy:!!G&&!!ok(G.n)}}
   if(G){const x=ok(G.n);if(x)return{x,G}}
-  const i=key(Date.now()),o=gameSess().findLast(o=>key(o.e)===i&&o.m>=1&&ok(o.n));return o?{x:ok(o.n),o}:null;
+  const i=medNatt(()=>+dayAt(0)),o=gameSess().findLast(o=>o.e>=i&&o.m>=1&&ok(o.n));return o?{x:ok(o.n),o}:null;
 }
 // Er brikken øverst slått av, står klokka og veien tilbake til spillet her.
 function hodeLinje({x,G,o,L}){

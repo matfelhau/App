@@ -11,7 +11,7 @@ function zbStykker(k){
     // Et kort bytte midt i noe langt ligger under det lange. Det lengste stykket får plassen sin, og de andre det som er igjen.
     for(const x of A.sort((p,q)=>q.b-q.a-(p.b-p.a))){let{a,b}=x;for(const u of U){if(a>=u.a&&b<=u.b){b=a;break}if(a<u.a&&b>u.a)b=u.a;else if(a<u.b&&b>u.b)a=u.b}if(b-a>=ZBMIN)U.push({...x,a,b})}
   }else{
-    const T=progTimer(k).filter(([n])=>zbMed(n));for(let h=0;h<24;h++){let p=h*3600;for(const[n,m]of T.map(([n,o])=>[n,Math.min(60,o[h]||0)]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1])){const b=Math.min((h+1)*3600,p+m*60);if(b-p>=ZBMIN)U.push({n,a:p,b,m});p=b}}
+    const T=progTimer(k).filter(([n])=>zbMed(n));for(let h=0;h<dgN(k);h++){let p=h*3600;for(const[n,m]of T.map(([n,o])=>[n,Math.min(60,o[h]||0)]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1])){const b=Math.min((h+1)*3600,p+m*60);if(b-p>=ZBMIN)U.push({n,a:p,b,m});p=b}}
   }
   return U.sort((x,y)=>x.a-y.a);
 }
@@ -36,8 +36,8 @@ function zbKlokke(k){
   return U.sort((a,b)=>a.a-b.a)
 }
 const zbKl=s=>p2(Math.floor(s/3600)%24)+':'+p2(Math.floor(s/60)%60),zbId=x=>x.n+'|'+(x.s??x.a);
-function zbTid(k,x,kjent){const h=Math.floor(x.a/3600);return kjent?`${zbKl(x.a)} to ${!k&&cur?.n===x.n&&zbNaa()-x.b<90?'now':zbKl(x.b)}`:`Between ${p2(h)}:00 and ${p2((h+1)%24)}:00`}
-const zbNaa=()=>{const d=new Date;return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+function zbTid(k,x,kjent){const h=Math.floor(x.a/3600);return kjent?`${zbKl(x.a)} to ${!k&&cur?.n===x.n&&zbNaa()-x.b<90?'now':zbKl(x.b)}`:`Between ${p2(h%24)}:00 and ${p2((h+1)%24)}:00`}
+const zbNaa=()=>{const d=new Date;return dgH()*3600+d.getMinutes()*60+d.getSeconds()};
 function zbBand(k){
   const L=zbKlokke(k),kjent=zbKjent(k);if(!L.length)return'<p class="tomt">'+(kjent||kjentTime(k)?'Nothing of this kind that day':'Only the hours were tracked back then, not the programs')+'</p>';
   const a=Math.floor(L[0].a/3600)*3600,slutt=k?Math.ceil(L.reduce((b,x)=>Math.max(b,x.b),0)/3600)*3600:L.reduce((b,x)=>Math.max(b,x.b),zbNaa()),b=Math.max(slutt,a+3600),P=s=>(s-a)/(b-a)*100,t=(b-a)/3600,hv=[1,2,3,4,6].find(s=>t/s<=8)||6,M=[];for(let h=a;h<=b;h+=hv*3600)if(k||P(h)<93)M.push([P(h),zbKl(h)]);if(!k)M.push([100,'Now']);
@@ -46,13 +46,13 @@ function zbBand(k){
     return`<button data-do="zbvelg" data-id="${esc(zbId(x))}" class="${x.m<6?'zbk':''} ${bi?'zbm':''}" style="--a:${P(x.a)}%;--b:${P(x.b)-P(x.a)}%;--m:${Math.min(120,Math.round(x.m))};--t:${g?spillfarge(x.n):`light-dark(color-mix(in srgb,${typeFarge(catOf(x.n))} 22%,#fff),color-mix(in srgb,${typeFarge(catOf(x.n))} 34%,#1c1c1f))`}" aria-pressed="${x===valgt}" ${g?'data-g':''} data-tip="${esc(`${vis(x.n)}\t${dur(x.m)}${kjent?'\n'+zbTid(k,x,kjent):''}`)}">${bi?`<span class="bi" data-stp="${esc(g.id)}"></span>`:''}${x.m<6?'':`<span class="zbi">${ico(x.n)}</span><span class="zbt"><b class="el">${n}</b><span>${dur(x.m)}</span></span>`}</button>`}).join('')}</div><div class="zbx" aria-hidden="true">${M.map(([p,s])=>`<span class="${s==='Now'?'na':''}" style="left:${p}%">${s}</span>`).join('')}</div>${valgt?zbUnder(k,valgt,kjent,L):''}`;
 }
 function zbUnder(k,x,kjent,L){
-  const g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&spillBilde(g),økt=g&&kjent&&gameSess().some(s=>s.n===x.n&&key(s.s)===key(dayAt(k))),i=L.indexOf(x),pil=(d,t,ik)=>`<button class="bt ikon liten" data-do="zbgaa" data-id="${d}" aria-label="${t}" ${L[i+d]?'':'disabled'}>${ic(ik)}</button>`;
+  const g=catOf(x.n)==='Spill'&&medNavn(x.n),bi=g&&spillBilde(g),økt=g&&kjent&&gameSess().some(s=>s.n===x.n&&s.s>=+dayAt(k)&&s.s<+dayAt(k-1)),i=L.indexOf(x),pil=(d,t,ik)=>`<button class="bt ikon liten" data-do="zbgaa" data-id="${d}" aria-label="${t}" ${L[i+d]?'':'disabled'}>${ic(ik)}</button>`;
   return`<div class="zbu ${bi?'mb1':''}" style="--t:${g?spillTone(g):'var(--fill)'}">${bi?`<span class="bi" data-pic="${esc(g.id)}"></span>`:''}<div class="zbh"><div>${bi?'':ico(x.n)}<div><h3>${esc(vis(x.n))}</h3><p>${zbTid(k,x,kjent)}</p></div></div><div>${pil(-1,'The one before','chevron-left')}${pil(1,'The next one','chevron-right')}</div></div><div class="zbh"><dl><div><dt>${kjent?g?'This session':'This time':'That hour'}</dt><dd>${dur(x.m)}</dd></div><div><dt>${k?'That day':'Today'}</dt><dd>${dur(mins(k,'a:'+x.n))}</dd></div><div><dt>Last 7 days</dt><dd>${dur(span(6,0,'a:'+x.n))}</dd></div></dl>${økt?`<button class="bt" data-do="oktdag" data-id="${key(dayAt(k))}">Open in Sessions</button>`:g?`<a class="bt" href="${sideAdr(x.n)}">Open its page</a>`:kanApne(x.n)?`<button class="bt" data-do="aapne" data-id="${esc(x.n)}">Open ${esc(vis(x.n))}</button>`:''}</div></div>`;
 }
 // Ingenting er målt i dag ennå. Det samme feltet i alle visningene.
 const zbTomt=()=>`<div class="zbn"><i>${ic('monitor')}</i><div><b>Nothing yet today</b><p class="m">The day begins when you use a program.</p></div>${mins(1)>=1?`<button class="bt" data-do="dagv" data-id="${key(dayAt(1))}">Show yesterday</button>`:''}</div>`;
 const zbFokus=()=>[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===zbV)?.focus({preventScroll:true});
-const ZBDO={zbvelg:id=>{zbV=zbV===id?'':id;draw();[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},zbgaa:d=>{const L=zbKlokke(dagK()),x=L[L.findIndex(q=>zbId(q)===zbV)+ +d];if(!x)return;zbV=zbId(x);draw();document.querySelector(`[data-do=zbgaa][data-id="${d}"]:enabled`)?.focus({preventScroll:true})||zbFokus()}};
+const ZBDO={zbvelg:id=>{zbV=zbV===id?'':id;draw();[...document.querySelectorAll('.zbb button')].find(b=>b.dataset.id===id)?.focus({preventScroll:true})},zbgaa:d=>{const L=medNatt(()=>zbKlokke(dagK())),x=L[L.findIndex(q=>zbId(q)===zbV)+ +d];if(!x)return;zbV=zbId(x);draw();document.querySelector(`[data-do=zbgaa][data-id="${d}"]:enabled`)?.focus({preventScroll:true})||zbFokus()}};
 // Pilene går til det neste feltet, og tar med seg det som er åpent.
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('.zbb button');if(!b)return;const d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key],A=[...document.querySelectorAll('.zbb button')],n=d&&A[A.indexOf(b)+d];if(n){e.preventDefault();if(zbV){zbV=n.dataset.id;draw();zbFokus()}else n.focus()}else if(e.key==='Escape'&&zbV){const id=zbV;zbV='';draw();A.length&&[...document.querySelectorAll('.zbb button')].find(x=>x.dataset.id===id)?.focus({preventScroll:true})}});
 addEventListener('hashchange',()=>{zbV=''});

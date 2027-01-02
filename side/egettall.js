@@ -9,14 +9,15 @@ const etFinnes=h=>h===''||etS(h)||(h[0]==='c'?alleTyper().includes(h.slice(2)):!
 const etIko=h=>h[0]==='a'?ico(h.slice(2)):h===''?`<i class="bl">${ic('monitor')}</i>`:`<i class="${hueC(h.slice(2))}">${ic(TIKON[h.slice(2)]||'layout-grid')}</i>`;
 const etTittel=t=>etS(t.hva)?ETSPES[t.hva]:`${esc(etNavn(t.hva))}, ${etTid(t.naar)}`;
 // Et ferdig tall: ikonet, verdien og linjen under.
-function etSpes(h){
+const etSpes=h=>h==='s:rekke'?ntRekke(()=>etSpesTall(h)):etSpesTall(h);
+function etSpesTall(h){
   if(h==='s:rekke'){const[st,best]=streak();return{i:`<i class="or">${ic('flame')}</i>`,v:`<b>${st}</b>${st>1&&st===best?'<span class="d up">Record</span>':''}`,u:rpLinje()||(best?sjuDager():'&nbsp;')}}
   const s=otStd(h==='s:lengst'?6:7);return{i:`<i class="${s.h}">${ic(s.ik)}</i>`,v:`<b>${s.v}</b>`,u:s.u};
 }
 const etSpesFlis=(h,i)=>{const s=etSpes(h);return`<div class="etf"><h3>${s.i}<span class="el">${ETSPES[h]}</span></h3><div class="v">${s.v}</div><p class="el">${s.u||'&nbsp;'}</p>${h==='s:rekke'?'<button class="kfp" data-do="rekkepause" aria-label="Days in a row. Pause it for days you are away"></button>':''}${i===undefined?'':etBlyant(i)}</div>`};
 // Dagene perioden har til nå, og dagene før den som den måles mot: like mange, fra starten av perioden før.
 function etSpenn(naar){
-  const nå=new Date(),y=nå.getFullYear(),m=nå.getMonth(),i=k=>-until(key(k));
+  const nå=dayAt(0),y=nå.getFullYear(),m=nå.getMonth(),i=k=>-until(key(k));
   if(naar==='d0')return{a:0,A:1,B:1,før:'yesterday'};if(naar==='d7')return{a:6,A:13,B:7,før:'the 7 days before'};
   if(naar==='uke'){const a=(nå.getDay()+6)%7;return{a,A:a+7,B:7,før:'last week'}}
   const mnd=naar==='mnd',s=mnd?new Date(y,m,1):new Date(y,0,1),f=mnd?new Date(y,m-1,1):new Date(y-1,0,1),slutt=mnd?new Date(y,m-1,Math.min(nå.getDate(),new Date(y,m,0).getDate())):new Date(y-1,m,Math.min(nå.getDate(),new Date(y-1,m+1,0).getDate()));
@@ -56,7 +57,7 @@ const etMot=n=>n==='d0'?[['f','Yesterday'],['v',`A usual ${ukedag(0)}`],['n','No
 const etKnapp=(g,id,t,på,i='')=>`<button type="button" data-do="${g}" data-id="${esc(id)}" aria-pressed="${på}">${i}<span class="el">${esc(t)}</span></button>`;
 const etValg=L=>L.length?L.map(h=>etKnapp('ethva',h,etNavn(h),etV.hva===h,h[0]==='a'?ico(h.slice(2)):'')).join(''):'<p class="m">Nothing found</p>';
 function etTegn(){
-  const e=$('etv');if(!e)return;const M=etMot(etV.naar);if(!M.some(x=>x[0]===etV.mot))etV.mot='f';const s=etS(etV.hva)&&etSpes(etV.hva),r=etV.hva===null?null:s||etRegn(etV),fok=document.activeElement?.closest?.('#etv [data-do]')?.dataset;
+  const e=$('etv');if(!e)return;const M=etMot(etV.naar);if(!M.some(x=>x[0]===etV.mot))etV.mot='f';const s=etS(etV.hva)&&medNatt(()=>etSpes(etV.hva)),r=etV.hva===null?null:s||medNatt(()=>etRegn(etV)),fok=document.activeElement?.closest?.('#etv [data-do]')?.dataset;
   e.innerHTML=`<div class="etg"><div><h4>Show</h4><div class="vk">${etV.mer?'':etValg(etForslag())}${etV.mer?'':Object.keys(ETSPES).map(h=>etKnapp('ethva',h,ETSPES[h],etV.hva===h)).join('')+etAlle().filter(t=>t.plass>3&&etFinnes(t.hva)&&!etAlle().some(x=>x.plass<4&&x.hva===t.hva&&x.naar===t.naar)).map(t=>etKnapp('ethent',t.plass,`${etNavn(t.hva)}, ${etTid(t.naar)}`,etV.hva===t.hva&&etV.naar===t.naar,t.hva[0]==='a'?ico(t.hva.slice(2)):'')).join('')+etKnapp('etmer','','More',false)}</div>${etV.mer?`<label class="sfl sflb">${ic('search')}<input class="in" id="etq" placeholder="Find a game, program or type" aria-label="Find a game, program or type" autocomplete="off" value="${esc(etSok)}"></label><div class="vk" id="etl">${etValg(etTreff())}</div>`:''}<div ${etS(etV.hva)?'inert style="visibility:hidden"':''}><h4>For</h4><div class="vk">${Object.entries(ETNAAR).map(([k,t])=>etKnapp('etnaar',k,t,etV.naar===k)).join('')}</div><h4>Compared with</h4><div class="vk">${M.map(([k,t])=>etKnapp('etmot',k,t,etV.mot===k)).join('')}</div></div></div>
     <div class="etp"><h4>The box</h4><div class="kp"><div>${r?`<h3>${s?s.i:etIko(etV.hva)}<span class="el">${etTittel(etV)}</span></h3><div class="v">${s?s.v:`<b>${dur(r.m)}</b>`}</div><p class="el">${r.u||'&nbsp;'}</p>`:'<h3 class="m">Choose what to show</h3><div class="v"><b>–</b></div><p>&nbsp;</p>'}</div></div></div></div>
     <div class="end">${etPaa(etV.plass)?'<button type="button" class="bt ven" data-do="etnull">Reset to ${ETNORM(etV.plass)}</button>':''}<button type="button" class="bt" data-do="close">Cancel</button><button type="button" class="bt bk" data-do="etbruk" ${r?'':'disabled'}>Save</button></div>`;

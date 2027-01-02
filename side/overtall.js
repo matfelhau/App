@@ -25,7 +25,7 @@ function rekordTekst(f,r){
 }
 /* ---------- Uka i boksen ved et tall ---------- */
 function ukeDel(f){
-  const n=(new Date().getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDagSum(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
+  const n=(dayAt(0).getDay()+6)%7,D=Array.from({length:n+1},(_,i)=>n-i).map(k=>[k,k?mins(k,f):iDagSum(f)]),sum=add(D.map(d=>d[1])),M=Math.max(...D.map(d=>d[1]));if(!n||sum<1)return'';
   return`${ttL('This week',dur(sum))}<div class="otu">${D.map(([k,m])=>`<div class="${k?'':'na'}"><span>${k?ukedag(k):'Today'}</span><i><u style="width:${(m/M*100).toFixed(1)}%"></u></i><b>${Math.round(m/sum*100)}%</b></div>`).join('')}</div>`;
 }
 const igarLinje=f=>{if(age()<1)return'';const d=visMin(iDag(f))-visMin(mins(1,f));return d?ttL(d>0?'More than yesterday':'Less than yesterday',dur(Math.abs(d))):ttL('Yesterday','The same')};
