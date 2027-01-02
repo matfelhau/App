@@ -1105,7 +1105,7 @@ while($true){
     aiBestilling=last('nylogg.js',{svar:x=>aichat.fraLogg(x),avslag:x=>aichat.fraLogg(x)});
     for(const e of ['suspend','resume'])powerMonitor.on(e,()=>aiBestilling?.dvale())
   }
-  const skysjef=aichat?.SJEF?last('skysjef.js',{lager:m=>mappeRep(m)||'matfelhau/App',A:aichat.SJEF,nokkel:SKYNOKKEL,spiller:()=>spiller||spillApent,minide:{mappe:async()=>minide?minide.mappe():'',hent:async t=>minide?minide.hent(t):'uten',klar:async()=>minide?.klar()}}):null;
+  const skysjef=aichat?.SJEF?last('skysjef.js',{utgave:bundle.v,lager:m=>mappeRep(m)||'matfelhau/App',A:aichat.SJEF,nokkel:SKYNOKKEL,spiller:()=>spiller||spillApent,minide:{mappe:async()=>minide?minide.mappe():'',hent:async t=>minide?minide.hent(t):'uten',klar:async()=>minide?.klar()}}):null;
   const sjef=aichat?.SJEF?last('sjef.js',{sky:skysjef,A:aichat.SJEF,kopi:last('prosjektkopi.js',{spiller:()=>spiller||spillApent}),spiller:()=>spiller||spillApent,grense:async()=>JSON.parse(await prosjekt.LES['aigrense:']())}):null;
   const saker=last('saker.js',{nettJson,tekst,spiller:()=>spiller,foran:()=>!!win?.isFocused()});
   // Idéene til prosjektene dine, i mappen .maya i hvert prosjekt. Siden sier bare hvilken økt eller valgt mappe det gjelder.
