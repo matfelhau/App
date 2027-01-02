@@ -12,7 +12,7 @@
 /* Menyene i Settings */
 .mfv svg.mft{--a:light-dark(color-mix(in srgb,var(--acc) 34%,var(--frame)),color-mix(in srgb,var(--acc) 62%,var(--frame)))!important}
 /* Month: summen for uka får plass. */
-@media(min-width:601px){.mdv .mdu,.odr{grid-template-columns:repeat(7,minmax(0,1fr)) 90px}}
+@media(min-width:601px){#view .mdv .mdu,#view .odr{grid-template-columns:repeat(7,minmax(0,1fr)) 90px}}
 @media(max-width:600px){
 .uvl.uvl{width:min(340px,calc(100vw - 48px))}
 /* Compare, Months: de to månedene står ved siden av hverandre, aldri med «vs» alene på slutten av en linje. */
