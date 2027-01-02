@@ -3,7 +3,7 @@
 // kvFra er sekundet videoen skal begynne på, når du kommer fra et bestemt sted i den.
 let kvFra=0,oqX=null,kvEl=null,kvKutt=null,kvMer=false,kvKam=true,kvRo=0,kvDrar=false,kvBilder='',kvFart=1,kvLyd=(()=>{try{const v=JSON.parse(localStorage.getItem('altmulig-klipplyd'));return{v:v.v>=0&&v.v<=1?v.v:1,m:v.m===true}}catch{return{v:1,m:false}}})();
 const kvHer=()=>page==='klippvis'?location.hash.split('/')[1]||'':'',oqVis=id=>{location.hash='klippvis/'+id},oqV=()=>$('oqv'),kvNavn=x=>x.navn||oqAuto(x)||vis(x.n),kvLen=x=>oqV()?.duration||x.l;
-const kvRolig=()=>page==='klippvis'&&!!oqX&&oqX.id===kvHer()&&!!$('oqw')&&(y=>!y||!y.u===!oqX.u)(oqFinn(oqX.id));
+const kvRolig=()=>page==='klippvis'&&kvtPaa()?$('kvtm')?.dataset.t===kvtTegn():page==='klippvis'&&!!oqX&&oqX.id===kvHer()&&!!$('oqw')&&(y=>!y||!y.u===!oqX.u)(oqFinn(oqX.id));
 // Ligger videoen bare i skyen, står bildet der den pleier å være, med knappen som henter den. Framdriften står i knappen.
 const skyB=x=>OQS?.ub?.[x.id]||x.b,skyHent=id=>desk.fs.writeFile('skyhent:',id).then(()=>desk.fs.readFile('sky:','utf8')).then(skyStatus).catch(e=>say(SKYFEIL[skyKode(e)]||SKYFEIL.nett)),skyAvbryt=id=>desk.fs.writeFile('skyhent:',id+'|0').then(()=>desk.fs.readFile('sky:','utf8')).then(skyStatus).catch(e=>say(grunn(e))),
   kvHent=x=>{const p=OQS?.ned?.[x.id],f=OQS?.nedfeil?.[x.id];return p===undefined?`${f?`<p role="alert">${SKYFEIL[f]||SKYFEIL.nett}</p>`:`<p>${ic('cloud')}Only in the cloud</p>`}<button class="bt bk" data-do="skyhent">${ic('download')}${f?'Try again':'Get it back'}, ${oqGB(skyB(x))}</button>`:`<p>${ic('cloud')}Only in the cloud</p><button class="bt bk henter" data-do="skyavbryt" style="--p:${Math.max(0,p)}%" aria-label="Stop getting it back"><span>${p<0?BJ?.hvorfor==='spill'||playing()?'Waiting until the game is closed':BJ?.pause?'Waiting, the queue is paused':'Starting…':`Getting it back, ${p}%`}</span>${ic('x')}</button>`},
@@ -139,6 +139,7 @@ const kvSide=x=>{const O=x.u?[]:kvOy(x),F=[...(O.length?[['o','Moments']]:[]),..
 // De neste klippene, med samme søk og filter som på Clips. Er du nær slutten, begynner den forfra.
 const kvNeste=x=>{const L=oqUtvalg(),i=L.findIndex(y=>y.id===x.id),A=i<0?[x,...L]:[...L.slice(i),...L.slice(0,i)];return A.slice(0,8)};
 function klippvisside(){
+  if(kvtPaa()){if(kvEl)kvSlutt();oqX=null;return kvtSide()}
   oqLes();const id=kvHer(),x=oqFinn(id);if(oqX?.id!==id||x&&!x.u!==!oqX.u){kvPekUt();if(kvEl)kvHuskSted();kvBiBort();kvStartet=x&&!kvFra&&kvStedFor(x)?id:'';kvEkstraUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre=''}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
   kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}<span class="klvdl">${kvKnapp('klvdel','download','Share',`${x.u?'disabled ':''}id="klvdb" aria-haspopup="dialog" aria-expanded="false"`)}</span>${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2||x.u?' disabled':''}>${ic('scissors')}Cut</button>`;
@@ -146,6 +147,7 @@ function klippvisside(){
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
 function settKlippvis(){
+  if(kvtSett())return;
   if(!kvRolig()&&!$('klvp')){if(kvEl)kvSlutt();return}const x=oqX,ny=!kvEl,spilte=kvEl?.querySelector('#oqv')?.paused===false;
   if(ny){const t=document.createElement('template');t.innerHTML=kvRamme(kvKilde());kvEl=t.content.firstElementChild}$('klvp').replaceWith(kvEl);const v=oqV(),k=$('oqk');if(!ny&&spilte)v?.play().catch(()=>{});
   const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn${kvNavn(x).length>28?' langt':''}" data-do="klvnavn" title="Change the name"><span>${esc(kvNavn(x))}</span></button>`;
@@ -220,7 +222,66 @@ async function kvForleng(x,K){
     if(OQS?.ids?.includes(x.id)){bekreft('Delete the old clip?','The longer one is saved. The old file goes to the Recycle Bin.','Delete','oqslettja',x.id);skyKryss([x.id]);return}
     await desk.fs.writeFile('opptakslett:',x.id).then(()=>{OQL=OQL.filter(y=>y.id!==x.id);oqNr=-1;oqVent=0;draw();say('The longer clip is saved. The old one is in the Recycle Bin.')},()=>say('The longer clip is saved. The old one is still here too.'))}catch{}
 }
-const KVDO={skyhent:()=>{const b=document.querySelector('#klvhent button');if(b)b.disabled=true;skyHent(oqX.id).finally(()=>{if(b?.isConnected)b.disabled=false})},skyavbryt:()=>skyAvbryt(oqX.id),klvtilbake:()=>clGaa(oqType,oqSpill,oqSok,oqMer),
+/* ---------- To forsøk side om side ---------- */
+// #klippvis/to/<id>,<sekund>~<id>,<sekund>: begge begynner på sitt sekund og styres av de samme knappene. Det eldste står til venstre, og lyden er fra den du peker på.
+let kvT=null;const kvtPaa=()=>kvHer()==='to',kvtAdr=P=>'klippvis/to/'+P.map(([id,t])=>id+','+Math.round(t*10)/10).join('~'),kvtVis=P=>{location.hash=kvtAdr(P)};
+// Kampen som begynner der, eller den første som ligger inni et klipp. {t: sekundet i videoen, l: varigheten, n: navnet, p: poengene, k: kampen i Star Rail}.
+function kvtKamp(x,t){
+  const fra=x.fra?.[1]??0,ids=[x.id,...(x.fra?[x.fra[0]]:[])],F=[...(SVSPILL.test(x.n)?svData(x.n)?.K||[]:[]).filter(k=>Number.isFinite(k.t)&&k.sekunder>=5).map(k=>({id:k.id,t:k.t,s:k.s,l:k.sekunder,n:k.hva,p:k.poeng??k.sum,k})),...gkL.filter(e=>e.type==='kamp'&&e.d?.sek>=5&&clNavn(e.spill)===clNavn(x.n)&&Number.isFinite(e.t)).map(e=>({id:e.id,t:Math.max(0,e.t-e.d.sek),s:e.kl-e.d.sek*1e3,l:e.d.sek,n:e.d.hva||'Fight',p:null}))]
+    .map(f=>({...f,t:f.id===x.id?f.t:f.id===ids[1]?f.t-fra:(f.s-x.s)/1e3})).filter(f=>f.t>-3&&f.t<x.l-1).sort((a,b)=>a.t-b.t);
+  const f=t===undefined?F[0]:F.find(f=>Math.abs(f.t-t)<1.5);return f&&{...f,t:Math.max(0,f.t)}}
+const kvtStart=x=>x.type==='okt'?null:[x.id,kvtKamp(x)?.t||0],kvtValgt=V=>V.length===2&&V.every(x=>x.type==='klipp'&&!x.u);
+function kvtDeler(){return(location.hash.split('/')[2]||'').split('~').slice(0,2).map(s=>{const[id,t]=s.split(','),x=oqFinn(id),s0=Math.max(0,+t||0);if(!x||x.u||s0>=x.l)return null;const k=kvtKamp(x,s0);return{x,s:s0,k,l:Math.max(1,Math.min(x.l-s0,k?k.l+2:1/0)),kl:x.s+s0*1e3}})}
+const kvtTegn=()=>JSON.stringify([location.hash,...kvtDeler().map(d=>d&&[d.l,d.k?.n,d.k?.p,kvNavn(d.x)])]),kvtNavn=A=>{const N=A.map(a=>a.k?.n||kvNavn(a.x));return N[0]===N[1]?N[0]:A[0].x.n===A[1].x.n?vis(A[0].x.n):'Two clips'};
+const kvtPoeng=a=>a.k&&a.k.p!==null&&a.k.p!==undefined?`<b>${nf(a.k.p)}</b><span>points</span>`:a.k?`<b>${kvkVarighet(a.k.l)}</b>`:`<b class="el">${esc(kvNavn(a.x))}</b>`;
+// De andre forsøkene på den samme noden, så du kan bytte ut det ene. [navn, adressen]
+function kvtAndre(i){
+  const A=kvT?.A,k=A?.[i].k?.k;if(!k?.runde||k.sum===null)return[];const D=svData(A[i].x.n),n=(k.node||1)-1;
+  return svForsok(D,k).map(a=>a.K[n]).filter(Boolean).flatMap(q=>{const S=oqStedI(q.id,q.t);if(!S||S[0]===A[1-i].x.id&&Math.abs(S[1]-A[1-i].s)<1.5)return[];const P=A.map(a=>[a.x.id,a.s]);P[i]=S;return[[`${oqTid({s:q.s})}, ${q.poeng===null?svVar(q.sekunder):nf(q.poeng)+' points'}`,P,q.id===k.id&&q.t===k.t]]})}
+function kvtSide(){
+  oqLes();const D=kvtDeler();if(D.length<2||D.some(d=>!d))return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','One of them isn’t here','It may have been moved or deleted.','<button class="bt" data-do="klvtilbake">Back to Clips</button>'):empty('Looking for your clips…')}</section>`];
+  const A=[...D].sort((a,b)=>a.kl-b.kl),nk=A.map(a=>a.x.id+a.s).join();if(kvT?.nk!==nk){kvtSlutt();kvT={nk,A,t:0,lyd:1,gaar:true,el:null}}else kvT.A=A;kvT.L=Math.max(...A.map(a=>a.l));
+  return[kvtNavn(A),'','',`<div class="klv kvto"><div class="klvm" id="kvtm" data-t="${esc(kvtTegn())}"><div id="kvtp"></div><div class="kvtu">${A.map((a,i)=>`<div><span class="kvtn">${kvtPoeng(a)}</span>${kvtAndre(i).length>1?`<button class="lnk" data-do="kvtbytt" data-id="${i}" aria-haspopup="menu">${oqTid({s:a.kl})}</button>`:`<span class="m">${oqTid({s:a.kl})}</span>`}</div>`).join('')}</div><div class="klvu"><div class="klvt" id="kvtt" role="slider" tabindex="0" aria-label="Position in both videos"><u></u><s></s></div><div class="klvc">${kvKnapp('kvtspill','pause','Pause','id="kvtsp"',' uten')}<span id="kvttid"></span><span class="klvh">${kvKnapp('kvtlyd','volume-2','Mute','id="kvtly"',' uten')}<input type="range" id="kvtvol" min="0" max="1" step="0.05" value="${kvLyd.v}" aria-label="Volume"><button class="bt uten" data-do="kvtfart" id="kvtfa" title="Speed" aria-label="Speed">${kvFart}x</button>${kvKnapp('kvtmer','ellipsis','More','aria-haspopup="menu"',' uten')}${kvKnapp('kvtfull','maximize','Full screen','',' uten')}</span></div></div></div></div>`];
+}
+const kvtV=()=>[...kvT?.el?.querySelectorAll('video')||[]];
+function kvtSett(){
+  if(page!=='klippvis'||!kvtPaa()){if(kvT)kvtSlutt();return false}if(kvEl)kvSlutt();if(!$('kvtp'))return true;const ny=!kvT.el;
+  if(ny){const e=kvT.el=document.createElement('div');e.className='kvtv';e.innerHTML=kvT.A.map((a,i)=>`<div data-i="${i}"><video preload="auto" disablepictureinpicture playsinline src="app://alt/opptak/${a.x.id}.mp4" aria-label="${i?'The newest':'The oldest'}, ${esc(oqTid({s:a.kl}))}"></video></div>`).join('');
+    e.querySelectorAll('video').forEach((v,i)=>{const a=kvT.A[i],T=kvT;v.muted=true;v.addEventListener('loadedmetadata',()=>{if(v.videoWidth)v.parentElement.style.setProperty('--f',v.videoWidth/v.videoHeight);if(Number.isFinite(v.duration))a.l=Math.max(1,Math.min(a.l,v.duration-a.s));v.currentTime=a.s+T.t;if(v.audioTracks&&a.x.lydav?.length&&v.audioTracks.length===a.x.spor?.length+1){const p=a.x.spor.findIndex(s=>!a.x.lydav.includes(s))+1;for(let j=0;j<v.audioTracks.length;j++)v.audioTracks[j].enabled=j===p;a.stum=!p}if(T===kvT)kvtFart()});v.addEventListener('error',()=>{if(T===kvT&&v.getAttribute('src'))v.parentElement.innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});v.addEventListener('click',()=>KVDO.kvtspill())});
+    for(const d of e.children)d.addEventListener('pointerenter',()=>{if(kvT?.el===e){kvT.lyd=+d.dataset.i;kvtLyd()}})}
+  $('kvtp').replaceWith(kvT.el);const h=document.querySelector('#head h1');if(h&&kvT.A[0].x.n===kvT.A[1].x.n)h.innerHTML=spillIko(medNavn(kvT.A[0].x.n))+`<span class="klvnavn kvth"><span>${esc(kvtNavn(kvT.A))}</span></span>`;
+  kvtDra();kvtLyd();kvtFart();kvtGaa(kvT.gaar);kvtMal();return true}
+function kvtSlutt(){const T=kvT;kvT=null;if(!T?.el)return;cancelAnimationFrame(T.raf);for(const v of T.el.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}T.el.remove()}
+// Klokka følger den videoen som har lyden. Den andre holdes ved siden av. Er den ene ferdig, står den på det siste bildet mens den andre går videre.
+function kvtGang(){
+  const T=kvT,V=kvtV();if(!T?.gaar||V.length<1)return;if(!T.dra){const inne=V.filter(v=>{const i=+v.parentElement.dataset.i;return T.t<T.A[i].l-.05}),sjef=inne.find(v=>+v.parentElement.dataset.i===T.lyd)||inne[0];
+    if(!sjef)return kvtGaa(false);const s=T.A[sjef.parentElement.dataset.i];if(!sjef.seeking&&sjef.readyState>1)T.t=Math.max(0,sjef.currentTime-s.s);
+    // Er den ene ikke klar, venter den andre. Små avvik hentes inn med farten, for et hopp i videoen synes.
+    const venter=inne.some(v=>v.readyState<2||v.seeking);
+    for(const v of V){const a=T.A[v.parentElement.dataset.i],maal=a.s+Math.min(T.t,a.l-.05),ferdig=T.t>=a.l-.05,d=maal-v.currentTime;if(ferdig||venter){if(!v.paused)v.pause()}else if(v.paused)v.play().catch(()=>{});
+      if(v.seeking||v.readyState<1)continue;if(v!==sjef&&Math.abs(d)>.5)v.currentTime=maal;const f=v===sjef||ferdig||Math.abs(d)<.04?kvFart:kvFart*(1+Math.max(-.1,Math.min(.1,d*.5)));if(Math.abs(v.playbackRate-f)>.004)v.playbackRate=f}
+    if(T.t>=T.L-.06)return kvtGaa(false);kvtMal()}
+  T.raf=requestAnimationFrame(kvtGang)}
+function kvtGaa(paa){const T=kvT;if(!T)return;cancelAnimationFrame(T.raf);if(paa&&T.t>=T.L-.06)kvtHopp(0);T.gaar=paa;for(const v of kvtV()){const a=T.A[v.parentElement.dataset.i];if(paa&&T.t<a.l-.05)v.play().catch(()=>{});else v.pause()}if(paa)T.raf=requestAnimationFrame(kvtGang);kvtMal()}
+function kvtHopp(t){const T=kvT;if(!T)return;T.t=Math.max(0,Math.min(T.L-.05,t));for(const v of kvtV()){const a=T.A[v.parentElement.dataset.i];v.currentTime=a.s+Math.min(T.t,a.l-.05)}kvtMal()}
+function kvtLyd(){const T=kvT;if(!T)return;for(const v of kvtV()){const i=+v.parentElement.dataset.i;v.volume=kvLyd.v;v.muted=kvLyd.m||i!==T.lyd||!!T.A[i].stum}kvtMal()}
+const kvtFart=()=>{for(const v of kvtV())v.playbackRate=kvFart},kvtHusk=()=>{try{localStorage.setItem('altmulig-klipplyd',JSON.stringify(kvLyd))}catch{}kvtLyd()};
+function kvtMal(){const T=kvT,F=$('kvtt');if(!T||!F)return;F.style.setProperty('--p',(T.t/T.L*100).toFixed(3)+'%');F.setAttribute('aria-valuemin',0);F.setAttribute('aria-valuemax',Math.round(T.L));F.setAttribute('aria-valuenow',Math.round(T.t));F.setAttribute('aria-valuetext',`${oqLen(T.t)} of ${oqLen(T.L)}`);const n=`${oqLen(T.t)} <em>/ ${oqLen(T.L)}</em>`;if($('kvttid').innerHTML!==n)$('kvttid').innerHTML=n;
+  const stum=kvLyd.m||!kvLyd.v;for(const[e,i,t]of[[$('kvtsp'),T.gaar?'pause':'play',T.gaar?'Pause':'Play'],[$('kvtly'),stum?'volume-x':'volume-2',stum?'Turn the sound on':'Mute']])if(e&&e.dataset.i!==i){e.dataset.i=i;e.innerHTML=ic(i);e.title=t;e.setAttribute('aria-label',t)}}
+function kvtDra(){const F=$('kvtt');if(!F||F.dataset.klar)return;F.dataset.klar=1;const til=e=>{const r=F.getBoundingClientRect();kvtHopp(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*kvT.L)};
+  F.addEventListener('pointerdown',e=>{if(e.button||!kvT)return;kvT.dra=true;for(const v of kvtV())v.pause();F.setPointerCapture(e.pointerId);F.focus({preventScroll:true});til(e);e.preventDefault()});F.addEventListener('pointermove',e=>{if(kvT?.dra)til(e)});for(const n of['pointerup','pointercancel'])F.addEventListener(n,()=>{if(kvT?.dra){kvT.dra=false;kvtGaa(kvT.gaar)}})}
+document.addEventListener('input',e=>{if(e.target.id!=='kvtvol')return;kvLyd={v:+e.target.value,m:false};kvtHusk()});
+document.addEventListener('keydown',e=>{if(!kvT||!kvtPaa()||$('dlg').open||$('smeny')||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,select,textarea,#top'))return;const pil={ArrowLeft:-5,ArrowRight:5}[e.key];
+  if(pil)kvtHopp(kvT.t+pil);else if(e.key===' '&&!e.target.closest('button,a'))KVDO.kvtspill();else if((e.key===','||e.key==='.')&&!e.target.closest('button,a')){kvtGaa(false);kvtHopp(kvT.t+(e.key==='.'?1:-1)/30)}else if(e.key==='m')KVDO.kvtlyd();else if(e.key==='f')KVDO.kvtfull();else return;e.preventDefault()});
+document.addEventListener('pointermove',()=>{const m=$('kvtm');if(!m)return;m.classList.remove('ro');clearTimeout(kvRo);if(document.fullscreenElement===m)kvRo=setTimeout(()=>{if(kvT?.gaar&&!kvT.dra)m.classList.add('ro')},2500)});
+const KVTDO={kvtspill:()=>kvtGaa(!kvT.gaar),kvtlyd:()=>{kvLyd=kvLyd.m||!kvLyd.v?{v:kvLyd.v||1,m:false}:{...kvLyd,m:true};if($('kvtvol'))$('kvtvol').value=kvLyd.v;kvtHusk()},kvtfart:()=>{const L=[1,1.5,2,.25,.5];kvFart=L[(L.indexOf(kvFart)+1)%L.length];kvtFart();$('kvtfa').textContent=kvFart+'x'},
+  kvtfull:()=>document.fullscreenElement?document.exitFullscreen():$('kvtm').requestFullscreen().catch(()=>{}),
+  kvtbytt:i=>{const r=trykket.getBoundingClientRect();meny(kvtAndre(+i).map(([n,P,na])=>[na?'check':'',n,()=>{if(!na)kvtVis(P)}]),r.left,r.bottom+6)},
+  kvtmer:()=>{const r=trykket.getBoundingClientRect(),A=kvT.A;meny(A.map((a,i)=>['play',`Open the ${i?'right':'left'} one alone`,()=>OQDO.oqfra(a.x.id+'|'+(a.s+(kvT?.t||0)+3))]),r.left,r.top-90)},
+  kvtto:id=>{const P=id.split('~').map(p=>p.split(','));kvtVis(P.map(([i,t])=>[i,+t]))},kvtvalgte:()=>{const V=oqValgte();if(!kvtValgt(V))return;const P=V.map(kvtStart);oqValgt.clear();kvtVis(P)}};
+// Knappen fra forsøkene i Endgame og fra to kamper mot hverandre. Tom når en av dem ikke kan ses.
+const kvtKnapp=(a,b)=>{const P=[a,b].map(k=>k&&oqStedI(k.id,k.t));return OQL&&P.every(Boolean)&&P.every(([id])=>!oqFinn(id)?.u)?`<button class="bt" data-do="kvtto" data-id="${esc(P.map(p=>p[0]+','+Math.round(p[1]*10)/10).join('~'))}">${ic('play')}Watch side by side</button>`:''};
+const KVDO={...KVTDO,skyhent:()=>{const b=document.querySelector('#klvhent button');if(b)b.disabled=true;skyHent(oqX.id).finally(()=>{if(b?.isConnected)b.disabled=false})},skyavbryt:()=>skyAvbryt(oqX.id),klvtilbake:()=>clGaa(oqType,oqSpill,oqSok,oqMer),
   klvspill:()=>{const v=oqV();if(!v)return;if(v.paused){if(kvKutt&&(v.currentTime<kvKutt.a||v.currentTime>=kvKutt.b-.1))v.currentTime=kvKutt.a;v.play().catch(()=>{})}else v.pause()},
   // Har klippet flere kilder, åpner knappen valget av lyd. Er lyden av, slår den på, som før. M demper alltid.
   klvlyd:()=>{const v=oqV();if(v&&(v.muted||!v.volume)||!kvHarSpor(oqX))return kvStum();if(!kvSporLukk()){$('klvspor').hidden=false;$('klvly').setAttribute('aria-expanded','true')}},

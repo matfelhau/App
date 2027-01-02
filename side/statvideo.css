@@ -87,3 +87,5 @@
 .stttb .sttar.paa td:last-child{background:color-mix(in srgb,var(--acc) 5%,var(--card))}
 .alsR section[data-alsg=relics] .stttb table{table-layout:auto}.alsR section[data-alsg=relics] .stttb :is(th,td):first-child{width:42%}.alsR section[data-alsg=relics] .stttb td:nth-child(n+2){white-space:nowrap}
 .alsR section[data-alsg=relics] .stttb :is(th,td):nth-child(n+3){width:1%;padding-left:22px}.alsR section[data-alsg=relics] .stttb th{white-space:nowrap}@container alsr (max-width:640px){.alsR section[data-alsg=relics] .stttb table{min-width:0}.alsR section[data-alsg=relics] .stttb th{white-space:nowrap}.alsR section[data-alsg=relics] .stttb :is(th,td):nth-child(n+3){padding-left:0}}
+
+.svfh:has(.bt){display:flex;align-items:center;justify-content:space-between;gap:16px}.svtov{display:flex;margin:0 0 14px auto}
