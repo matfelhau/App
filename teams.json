@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:45:09Z",
+ "updated": "2027-01-02T04:45:51Z",
  "teams": [
   {
    "id": "development",
@@ -505,10 +505,15 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Six more things for Clips and Stats are ready for testing",
-   "updated": "2027-01-02T03:51:15Z",
+   "status": "working",
+   "doing": "Building the small Stats ideas from round two",
+   "updated": "2027-01-02T04:45:50Z",
    "log": [
+    [
+     "idle",
+     "Six more things for Clips and Stats are ready for testing",
+     "2027-01-02T03:51:15Z"
+    ],
     [
      "working",
      "Building moments beside the video",
@@ -553,11 +558,6 @@
      "working",
      "Testing Clips on Windows and a new version of the recorder",
      "2027-01-01T21:51:27Z"
-    ],
-    [
-     "working",
-     "Testing the new Clips page and safer recording",
-     "2027-01-01T20:51:17Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
