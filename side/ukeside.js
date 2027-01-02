@@ -18,8 +18,9 @@ function ukeTall(u,k0,k1,nå,S){
 // Bildet av spillet fyller søylen. Er den lavere enn 24 piksler, eller har spillet ikke noe bilde, står ikonet der, mindre når søylen er lav.
 // Hver dag med timene over og forskjellen fra uka før under. før sier om uka før ble målt. Dagen i dag er ikke ferdig, og sammenlignes ikke.
 function ukeDager(k0,k1,før){
+  if(ukvNaa()!=='spill')return ukvDager(k0,k1);
   const D=Array.from({length:7},(_,i)=>{const k=k0-i,L=k<k1?[]:rank(group(k,k,'c:Spill','a')).filter(x=>x[1]>=1);return{k,L,m:add(L.map(x=>x[1])),f:før&&k>0?mins(k+7,'c:Spill'):null}}),top=Math.max(...D.map(d=>d.m)),B=D.find(d=>d.m===top),H=178,mot=d=>{if(d.f===null||d.m<1&&d.f<1)return'';const x=visMin(d.m)-visMin(d.f);return`<em class="${x>0?'up':''}">${x?(x>0?'+':'−')+dur(Math.abs(x)):'Same'}</em>`};
-  return hdr('Day by day',(top>=1?`${B.k?fmt(dayAt(B.k),{weekday:'long'}):'Today'} was the big one`.replace('Today was','Today is'):'No games yet'))+`<div class="ukd ${før?'mf':''} ${D.some(d=>key(dayAt(d.k))===ukdag&&d.m)?'vlg':''}">${D.map((d,i)=>{
+  return hdr('Day by day',(top>=1?`${B.k?fmt(dayAt(B.k),{weekday:'long'}):'Today'} was the big one`.replace('Today was','Today is'):'No games yet'),ukvKnapper())+`<div class="ukd ${før?'mf':''} ${D.some(d=>key(dayAt(d.k))===ukdag&&d.m)?'vlg':''}">${D.map((d,i)=>{
     const blokk=([n,m])=>{const y=h(m),x=n&&y>=24?medNavn(n):null;if(x&&spillBilde(x)){VIST.set(x.id,x);return`<i class="blokk ukbi" style="height:${y}px"><span class="bi" data-pic="${esc(x.id)}"></span></i>`}return`<i class="blokk${y<32?' ukli':''}" style="height:${y}px;${y<32?`--u:${Math.min(22,Math.floor(y-6))}px;`:''}--q:${n?spillfarge(n):'var(--ga)'}">${y>=32?n?ico(n):`<b>+${d.L.length-3}</b>`:n&&y>=16?ico(n):''}</i>`},V=d.L.length>4?[...d.L.slice(0,3),['',add(d.L.slice(3).map(x=>x[1]))]]:d.L,h=m=>Math.max(6,m/top*H),k=key(dayAt(d.k)),op=ukdag===k&&d.m>0;
     return`<div class="ukc ${op?'op':''} ${i>3?'vn':''}"><${d.m?'button':'div'} class="ukk ${d.k<k1?'kom':''}" ${d.m?`data-do="ukdag" data-id="${k}" aria-expanded="${op}" ${op?'data-lukk':'data-tip'}="${esc(fmt(dayAt(d.k),{weekday:'long',day:'numeric',month:'long'}))}${d.L.slice(0,6).map(([n,m])=>`\n${esc(vis(n))}\t${dur(m)}`).join('')}"`:''}>${ukMål(d,B,H,top)}${V.map(blokk).join('')||'<i class="tom"></i>'}<span>${d.k?WD[i]:'Today'}</span></${d.m?'button':'div'}>${mot(d)}${op?ukeDag(k):''}</div>`}).join('')}</div>`;
 }
@@ -33,11 +34,10 @@ function ukeDag(k){
   const a=+from(k),b=+from(pluss(k,1)),del=x=>delAv(x,a,b),S=gameSess().filter(x=>x.e>a&&x.s<b&&del(x)>=1);
   return`<div class="kal ukp" role="dialog" aria-label="Sessions that day"><div class="t"><b>${fmt(a,{weekday:'long',day:'numeric',month:'long'})}</b><b>${dur(mins(dagerSiden(k),'c:Spill'))}</b></div><div class="ukq">${S.map(x=>`<div>${ico(x.n)}<div><b class="el">${esc(vis(x.n))}</b><span class="m">${klok(x.s)}–${klokE(x)}</span></div><b>${dur(del(x))}</b></div>`).join('')||'<p class="m">Only short stops that day.</p>'}</div><button class="bt" data-do="ukokt" data-id="${k}">Open in Sessions</button></div>`;
 }
-// Alle ukene som er målt, med timene.
+// Knappen med uka, og året som søyler bak den (ukekart.js).
 function ukeVelger(første,denne){
-  const M=new Map;if(uvApen)for(const k of maalteDager()){let s=0;for(const n in store.days[k].a)if(catOf(n)==='Spill')s+=store.days[k].a[n];const u=mandag(+from(k));M.set(u,(M.get(u)||0)+s)}
-  const U=[];if(uvApen)for(let u=denne;u>=første;u=pluss(u,-7))U.push(u);const år=u=>from(pluss(u,3)).getFullYear(),navn=u=>`Week ${week(from(u))}${år(u)===år(denne)?'':', '+år(u)}`;
-  return`<span class="kalw ukvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}" ${uvApen?'':`data-tip="${ukeSpenn(uke)}"`}>${ic('calendar-days')}${navn(uke)}${ic('chevron-down')}</button>${uvApen?`<div class="kal meny gvl uvl" role="group" aria-label="Choose a week">${U.map(u=>`<button data-do="uke" data-id="${u}" aria-pressed="${u===uke}"><b>${navn(u)}</b><span class="m el">${ukeSpenn(u).replace(/ \d{4}$/,'')}</span><b>${M.get(u)>=1?dur(M.get(u)):'–'}</b></button>`).join('')}</div>`:''}</span>`;
+  const år=u=>from(pluss(u,3)).getFullYear(),navn=`Week ${week(from(uke))}${år(uke)===år(denne)?'':', '+år(uke)}`;
+  return`<span class="kalw ukvw"><button class="bt" id="uvelg" data-do="uvelg" aria-expanded="${uvApen}" ${uvApen?'':`data-tip="${ukeSpenn(uke)}"`}>${ic('calendar-days')}${navn}${ic('chevron-down')}</button>${uvApen?ukmKart(første,denne):''}</span>`;
 }
 function ukeListe(u,k0,k1,nå){
   const l=store.league&&Array.isArray(store.league.lag)&&Array.isArray(store.league.hist)?liga():null,i=l?nå?l.hist.length:l.hist.findIndex(h=>h.u===u):-1;
@@ -74,7 +74,7 @@ function ukPanel(tegn){
   const e=er(),j=e?nr(e):-1;if(j===i)return;if(e)glInn(e,e.parentElement.getBoundingClientRect().left);const C=glAlle('#view .ukc')[i];if(g&&C)glUt(g,C);
 }
 const UDO={uke:u=>{uke=u;ukdag='';uvApen=false;if(page==='uka')draw();else location.hash='uka'},ukesteg:d=>{const u=pluss(uke,7*d);if(u>=forsteUke()&&u<=pluss(mandag(Date.now()),7)){uke=u;ukdag='';draw()}},
-  uvelg:()=>{uvApen=!uvApen;draw();document.querySelector('.uvl [aria-pressed=true]')?.scrollIntoView({block:'nearest'})},ukdag:k=>ukPanel(()=>{ukdag=ukdag===k?'':k;draw()}),
+  uvelg:()=>{uvApen=!uvApen;ukmBak=null;ukmPek='';draw()},ukdag:k=>ukPanel(()=>{ukdag=ukdag===k?'':k;draw()}),
   ukokt:k=>{svUt=null;apen=k;mnd='';oktV='';oktMrk='';valgteS=[];delV='';shown=30;ukeBare(k);location.hash='okter';setTimeout(()=>document.querySelector(`.ur[data-id="${k}"]`)?.scrollIntoView({block:'center'}),60)}};
 document.addEventListener('click',e=>{const t=e.target;if(uvApen&&!t.closest?.('.ukvw')||ukdag&&!t.closest?.('.ukc')){uvApen=false;if(!t.closest?.('.ukc'))ukdag='';if(page==='uka')ukPanel(draw)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||page!=='uka')return;if(uvApen){uvApen=false;draw();$('uvelg')?.focus()}else if(ukdag){const k=ukdag;ukdag='';ukPanel(draw);document.querySelector(`[data-do=ukdag][data-id="${k}"]`)?.focus()}});
