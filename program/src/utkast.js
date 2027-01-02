@@ -13,7 +13,7 @@ module.exports=d=>{
   const legg=async(f,o)=>{const n=f+'.ny';await P.rm(n,{force:true});await P.writeFile(n,JSON.stringify(o));await P.rename(n,f)};
   // Var filen låst da MAYA ble lukket, ligger teksten i en fil ved siden av. Den er nyere enn den låste.
   const ekstra=async()=>{let t;try{const s=await P.lstat(F2);if(!s.isFile()||s.size>MAKS*2)return true;t=await P.readFile(F2,'utf8')}catch(e){return e.code==='ENOENT'}
-    try{samle(ren(JSON.parse(t)))}catch{}await P.rm(F2,{force:true}).catch(()=>{});return true};
+    try{samle(ren(JSON.parse(t)))}catch{try{await P.copyFile(F2,F2+'.skadet')}catch{return false}}await P.rm(F2,{force:true}).catch(()=>{});return true};
   const fraFil=async()=>{
     let t;
     for(let i=0;;i++)try{const s=await P.lstat(F);if(!s.isFile()||s.size>MAKS*2)return false;t=await P.readFile(F,'utf8');break}

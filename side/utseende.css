@@ -1,0 +1,4 @@
+/* Hva en ny utgave venter på, i kortet nederst i menyen. Hører til utseende.js. */
+#uc .utv:not([hidden]){display:flex;align-items:flex-start;gap:8px;margin-top:3px}#uc .utv span{min-width:0;overflow-wrap:anywhere}#uc .utv .app,#uc .utv svg.i{width:16px;height:16px;flex:none;margin-top:1px}#uc .utv .app svg.i{width:10px;height:10px;margin:0}
+/* Den smale menyen har bare plass til ikonet. Teksten står når du peker. */
+[data-smal] #uc .utv:not([hidden]){justify-content:center}[data-smal] #uc .utv span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

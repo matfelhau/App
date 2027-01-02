@@ -60,19 +60,30 @@ function snHake(l){
 const snHakeBort=l=>document.querySelectorAll(`[data-id="${CSS.escape(l.id)}"] .snhk`).forEach(e=>e.remove());
 /* ---------- Feltet på Home: det du holdt på med sist, og de seks første festede (Mathias valgte B 30.12.2026) ---------- */
 // Den siste økta huskes, så feltet ikke flytter seg når listen over øktene kommer noen sekunder etter starten.
-let hjAi=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsett'));if(o&&/^[cx][0-9a-f]{12}$/.test(o.id)&&typeof o.t==='string'&&typeof o.p==='string')hjAi=o}catch{}
+const hjRent=o=>o&&/^[cx][0-9a-f]{12}$/.test(o.id)&&typeof o.t==='string'&&typeof o.p==='string';
+let hjAi=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsett'));if(hjRent(o))hjAi=o}catch{}
 // Venter en samtale på deg, er det den. Ellers den siste.
 function hjSist(){
-  if(!AINAA)return own&&!demo?hjAi:null;const L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>b.e-a.e),r=L.find(aiVenter)||L[0],ny=r?{id:r.id,t:aiTitR(r),p:aiW2(r.id)||''}:null;
+  if(!AINAA)return own&&!demo?hjAi:null;const N=r=>r.skrev||r.e,L=AINAA.L.filter(r=>!ayFast(r)&&!aiSkjult(r)).sort((a,b)=>N(b)-N(a)),r=L.find(aiVenter)||L[0],ny=r?{id:r.id,t:aiTitR(r),p:aiW2(r.id)||'',e:N(r)}:null;
   if(JSON.stringify(ny)!==JSON.stringify(hjAi)){hjAi=ny;if(own&&!demo)try{ny?localStorage.setItem('altmulig-fortsett',JSON.stringify(ny)):localStorage.removeItem('altmulig-fortsett')}catch{}}return ny;
 }
-const hjRad=(gjor,id,b,n,s,slutt)=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b>${n}</b><small>${s}</small></span>${slutt}</button>`,
+// Spillelisten MAYA spilte sist, og hvor langt den var kommet. Sangen må fortsatt stå i lista.
+let hjMus=null;try{const o=JSON.parse(localStorage.getItem('altmulig-fortsettmus'));if(o&&typeof o.id==='string'&&typeof o.t==='string'&&o.i>=0)hjMus=o}catch{}
+function hjHusk(s){
+  if(!own||demo||!s.id||s.s!=='spiller'||hjMus?.id===s.id&&hjMus.i===s.i&&hjMus.t===s.t)return;const l=store.lister?.find(l=>l.id===s.id);if(!l||l.s[s.i]?.[0]!==s.t)return;
+  hjMus={id:s.id,i:s.i,t:s.t};try{localStorage.setItem('altmulig-fortsettmus',JSON.stringify(hjMus))}catch{}tegnMeny();
+}
+function hjListe(){
+  const l=lstKan()&&hjMus&&store.lister?.find(l=>l.id===hjMus.id);if(!l)return null;const i=l.s[hjMus.i]?.[0]===hjMus.t?hjMus.i:l.s.findIndex(x=>x[0]===hjMus.t);return i<0?l.s.length?{l,i:0}:null:{l,i};
+}
+const hjRad=(gjor,id,b,n,s,slutt,hele='')=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b title="${hele||n}">${n}</b><small>${s}</small></span>${slutt}</button>`,
   // Fra du trykker Play til spillet er i gang, men høyst så lenge MAYA venter på det.
   hjAapner=x=>START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,x.v)?5e3:child?3e4:1e4);
 function hjFelt(){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
-  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(vis(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'')}
-  if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r));h+=hjRad('hjai',a.id,`<i class="aim" style="--f:${a.id[0]==='c'?'#d97757':'#111114'}">${ic(a.id[0]==='c'?'sparkles':'terminal')}</i>`,esc(a.t),v?'Waiting for you':aiNavn(a.p),v?'<i class="tkp tkpv"></i>':'')}
+  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(dlrNavn(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'',esc(vis(n)))}
+  if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r)),p=a.p?aiNavn(a.p):'',t=a.e?aiNaarT(a.e):'';h+=hjRad('hjai',a.id,ico(a.id[0]==='c'?'Claude':'ChatGPT'),esc(a.t),v?'Waiting for you':p?`<span class="hjnt"><span class="el">${esc(p)}</span>${t?`<i>, ${t}</i>`:''}</span>`:esc(t.charAt(0).toUpperCase()+t.slice(1)),v?'<i class="tkp tkpv"></i>':ic('arrow-right'))}
+  const m=hjListe();if(m){const paa=lstKo()&&LSTS.id===m.l.id&&MUS?.s==='spiller';h+=hjRad('hjmusikk',m.l.id,`<i class="aim hjmu">${ic('music')}</i>`,esc(m.l.n),paa?'Playing now':`Song ${m.i+1} of ${m.l.s.length}`,paa?'':ic('play'))}
   const F=gjrMeny();return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${snTip(snNavn(l),22)}>${lenkeIko(l)}<span>${esc(snNavn(l))}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
@@ -119,9 +130,9 @@ function grSkjema(){
 function grLagre(e){
   e.preventDefault();if(venterPåFil())return;const g=gred.g,n=$('gen').value.trim(),o=$('geo').value.trim(),feil=t=>{$('gee').textContent=t;$('gee').hidden=false},A=grpNavn().filter(x=>x!==g),opptatt=o&&A.find(x=>likt(grp(x).ord||'')===likt(o)||likt(navnEkte(x))===likt(o));
   if(!n)return feil('The set needs a name.');if(A.some(x=>navnEkte(x)===n||likt(n)&&likt(navnEkte(x))===likt(n)))return feil('You already have a set with that name.');if(!gred.L.length)return feil('Add at least one program.');if(o&&!likt(o))return feil('Use letters or numbers in the word.');if(opptatt)return feil(`${navnEkte(opptatt)} already uses that word.`);
-  const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;
+  const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;tmnSettNavn(g,til);
   const P={...store.grp},M={...store.medspill};if(g){delete P[g];delete M[g]}if(o)P[til]={ord:o};const med=[...(gred.s&&$('gesa').checked?[fastNavn(medNavn(gred.s))]:[]),...gred.M.filter(m=>!gredSpill(m))];if(med.length)M[til]=med;store.grp=P;store.medspill=M;snAapnet.delete(g);
-  $('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Saved ${navnEkte(til)}.`,true);
+  $('dlg').close();const angre=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});undone=()=>{tmnSettNavn(til,g);return angre()};save();draw();say(`Saved ${navnEkte(til)}.`,true);
 }
 function grSlett(g){
   if(venterPåFil())return;const gml={l:store.links,p:store.grp,m:store.medspill},P={...store.grp},M={...store.medspill};delete P[g];delete M[g];store.links=gml.l.filter(l=>l.g!==g);store.grp=P;store.medspill=M;if($('dlg').open)$('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Deleted ${navnEkte(g)}.`,true);
@@ -162,4 +173,4 @@ document.addEventListener('change',e=>{const t=e.target;if(!gred||!t.value)retur
 addEventListener('hashchange',()=>snAapnet.clear());
 const GRDO={gjrny:()=>linkForm('',true),group:g=>openAll(g),grendre:grEndre,nysett:()=>grEndre(),grslett:grSlett,snfest:snFest,
   geprut:i=>{gred.L.splice(+i,1);grSkjema()},gesput:()=>{gred.s='';$('gesa').checked=false;grSkjema()},genaa:()=>{gred.L.push(...gred.naa);grSkjema()},gemut:m=>{const N=navnene(medNavn(m));gred.M=gred.M.filter(x=>x!==m&&!N.includes(x));grSkjema()},
-  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Venter den på deg, åpnes spørsmålet, og ikke bare siden. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id&&aiVenter(r)))acApne(id);else location.hash='ai/'+id}};
+  hjspill:n=>{const x=medNavn(n);aapentSpill()?.n!==n&&x.v&&x.s==='ok'?startSpill(x):location.hash=sideAdr(sideFor(x)).slice(1)},/* Samtalen åpnes. Ingenting skrives i den. */hjai:id=>{if(own&&AINAA?.L.some(r=>r.id===id))acApne(id);else location.hash='ai/'+id},/* Går lista alt, vises den. Ellers fortsetter den med sangen den var kommet til. */hjmusikk:id=>{const m=hjListe();if(!m||m.l.id!==id)return;if(lstKo()&&LSTS.id===id&&MUS?.s==='spiller')location.hash=lstAdr(m.l).slice(1);else lstSpill(m.l.s,m.i,id)},hodeplay:id=>{const x=finnSpill(id);if(x?.v&&x.s==='ok')startSpill(x)}};

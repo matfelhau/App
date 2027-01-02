@@ -22,7 +22,7 @@ const erNettleser=n=>catOf(n)!=='Spill'&&KIND.Nett.test(String(store.apps[n]?.p|
 const nsValg=n=>nsHar(n)?[['undo-2','Stop counting on its own',()=>nsBort(n)]]:erNettleser(n)?[['globe','Count a website on its own',()=>nsNy(n)]]:[];
 function nsMer(n){
   const x=nsFinn(n);if(x)return`<div class="nsm"><span class="m">Counts on its own since ${lav(near(-until(key(x.fra))))} at ${new Date(x.fra).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><button class="bt" data-do="nsbort" data-id="${esc(n)}">Stop counting on its own</button></div>`;
-  return erNettleser(n)?`<div class="nsm"><button class="bt" data-do="nsny" data-id="${esc(n)}">${ic('globe')}Count a website on its own</button></div>`:'';
+  return'';
 }
 /* ---------- Vinduet ---------- */
 // Hva som er galt med navnet. Er det sett i vinduet nå, er korte navn og navn med punktum i orden, som VG og FINN.no.
@@ -48,8 +48,10 @@ function nsNy(b){
   $('dlg').querySelector('.bk').id='nsok';$('nsv').oninput=nsSkrevet;$('nsv').focus();$('dlg').addEventListener('close',()=>{nsProv=nsSettI='';nsSkriv()},{once:true});nsTegn();
 }
 function nsLagre(b){
-  const v=nsRent($('nsv').value);if(!v||nsFeil(v)||venterPåFil())return;const n=NSFORSLAG.find(x=>x.toLowerCase()===v.toLowerCase())||v,før=store.nettsted,sett=nsSettI||b;nsProv='';
-  store.nettsted=[...nsAlle(),{n,fra:Date.now(),b:sett}];$('dlg').close();undone=()=>{nsTilbake(n,sett,før)};save();nsSkriv();draw();say(`${n} gets its own row from now on.`,true);
+  const v=nsRent($('nsv').value);if(!v||nsFeil(v)||venterPåFil())return;const n=NSFORSLAG.find(x=>x.toLowerCase()===v.toLowerCase())||v,sett=nsSettI||b;nsProv='';$('dlg').close();nsLegg(n,sett);
+}
+function nsLegg(n,sett){
+  const før=store.nettsted;store.nettsted=[...nsAlle(),{n,fra:Date.now(),b:sett}];undone=()=>{nsTilbake(n,sett,før)};save();nsSkriv();draw();say(`${n} gets its own row from now on.`,true);
 }
 // Tiden nettstedet har fått, går til nettleseren den ble tatt fra.
 function nsTilbake(n,b,L){if(b&&has(store.apps,n)){if(!has(store.apps,b))store.apps[b]={c:'Nett'};flyttSpill(store,n,b);delete store.apps[n]}if(L?.length)store.nettsted=L;else delete store.nettsted;cur=null;if(b&&pcProg()===n)history.replaceState(history.state,'',progAdr(b));nsSkriv()}

@@ -39,7 +39,7 @@ let selgSist=0;
 // Er klokka stilt tilbake, sjekkes det videre fra nå. h er hvor langt det alt var sjekket, så de dagene aldri sjekkes en gang til når klokka er riktig igjen.
 const sgKlokke=(o,nå)=>{if(o.t<=nå)return false;o.h=Math.max(o.h||0,o.t);o.t=nå;dirty=true;return true},sgFram=(o,nå)=>{if(o.h<=nå){o.t=Math.max(o.t,o.h);delete o.h}return o.t};
 function selgSjekk(nå=Date.now()){
-  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);stStart(nå);knSjekk(nå);mxSjekk(nå);
+  bkStart(nå);bkStartApen(nå);knStart(nå);rtStart(nå);stStart(nå);vrStart(nå);vrSjekk(nå);knSjekk(nå);mxSjekk(nå);
   if(!demo&&loaded&&!store.hvile){store.hvile=key(nå);dirty=true}
   if(demo||!loaded||![selgved(),kjopved()].some(o=>Object.values(o).some(x=>!x.av))||nå-selgSist<2e4&&nå>=selgSist)return;selgSist=nå;if(klBak(nå))return;const K=kurser();
   for(const g of Object.keys(selgved())){

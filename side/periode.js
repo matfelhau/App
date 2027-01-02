@@ -92,7 +92,7 @@ addEventListener('resize',()=>plasserKal());
 // Alle menyene på siden holder seg inne på siden, uansett hvor knappen står. En liste som er skjult, har ingen plass å måle, og skal ikke flyttes. Listen på Overview blir der du har dratt den.
 function plasserKal(){
   const M=$('main'),l=M.getBoundingClientRect().left,m={left:l,right:l+M.clientLeft+M.clientWidth};for(const e of document.querySelectorAll('#main .kal')){
-    if(getComputedStyle(e).position==='fixed')continue;const[x,y]=e.matches('.opl')?oppPos:[0,0];e.style.translate=x||y?`${x}px ${y}px`:'';if(!e.getClientRects().length)continue;
+    if(getComputedStyle(e).position==='fixed')continue;const[x,y]=e.matches('.opl')?oppPos:[0,0];e.style.translate=x||y?`${x}px ${y}px`:'';if(!e.getClientRects().length)continue;if(e.matches('.uvl'))e.style.maxWidth=m.right-m.left-20+'px';
     const r=e.getBoundingClientRect(),d=r.left<m.left+10?m.left+10-r.left:r.right>m.right-10?Math.max(m.left+10-r.left,m.right-10-r.right):0;if(d)e.style.translate=`${x+d}px ${y}px`}
 }
 // Når dagen skifter mens MAYA står åpen, følger sidene med: den som så på denne uken, måneden eller året, ser på den nye. Det du har valgt lenger tilbake, står.

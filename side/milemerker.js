@@ -57,6 +57,17 @@ const MMIGJEN=[['uke','15-hour week','calendar-days','Hours','Fifteen hours or m
   ['holo','A card in holo','sparkles','Collection','A card that reached 250 hours'],['gull','100 hours in one game','trophy','Collection','A game that reached a hundred hours'],['igjen','Back again','rotate-ccw','Collection','You played a game you had not opened for a month'],['jul','Christmas Day','star','Collection','You played on Christmas Day'],['ferdig','A finished game','flag','Collection','A game you marked as finished']];
 const mmNivaa=n=>MMTRAPP.filter(t=>t<=n).length,mmFarge=l=>RANG.find(r=>r[0]===(l>=5?'Gold':l>=3?'Silver':'Bronze'))[3],mmMerke=(x,l)=>`<span class="mmr" style="--r:linear-gradient(135deg,${mmFarge(l)})"><i>${ic(x.ikon)}</i><b aria-label="Level ${l}">${l}</b></span>`;
 const mmNaar=k=>until(k)===0?'today':until(k)===-1?'yesterday':jDag(k),mmGanger=n=>n===1?'Once':n===2?'Twice':`${nf(n)} times`;
+// Spillet du spilte mest sist du klarte det: i hele uka eller måneden når det er den som teller, ellers den dagen. Et skjult spill får aldri bildet sitt her, da står det neste.
+function mmSist(x){
+  const[k,n,,r]=x.treff.at(-1);if(n)return skjultSpill(n)?'':n;const S=Object.create(null),ta=d=>{const a=store.days[d]?.a;for(const q in a)if(a[q]>=1)S[q]=(S[q]||0)+a[q]},nå=key(Date.now());
+  if(x.id==='uke')for(let i=0;i<7;i++){const d=pluss(r,i);if(d<=nå)ta(d)}else if(x.id==='mnd')for(let d=r+'-01';d.startsWith(r)&&d<=nå;d=pluss(d,1))ta(d);else ta(k);
+  return Object.entries(S).sort((a,b)=>b[1]-a[1]).find(([q])=>catOf(q)==='Spill'&&!skjultSpill(q))?.[0]||'';
+}
+// En sang viser coveret sitt.
+function mmBilde(x){
+  const s=x.id==='sang'&&x.treff.at(-1)[3].x,n=s?'':mmSist(x),y=n&&medNavn(n);if(y)VIST.set(y.id,y);
+  return`<span class="mmbi" aria-hidden="true">${s?omsl(s.a,s.al||s.t,'plate'):y?spillPynt(y):''}</span>`;
+}
 const mileTopp=()=>kortVelger('milepaeler');
 function mileside(){
   const id=location.hash.split('/')[1]||'',I=mmIgjen(),e=I.find(x=>x.id===id&&x.treff.length);if(e)return mmEn(e);
@@ -65,16 +76,27 @@ function mileside(){
   // Til neste rekke mangler det du ikke har i rekka nå, ikke i rekorden.
   const v=f.n-f.har,dato=f.fart>0&&milNylig('')?jFramme(Math.ceil(v/f.fart),[]):'',nær=`<section><div class="mmn" style="--q:${f.farge}"><i>${ic(f.ikon)}</i><div><span class="m">Closest</span><h2>${f.igjen(v)} ${nf(f.n)} ${f.av}</h2>${bar(Math.min(99.5,f.har/f.n*100))}<p class="m">${dato&&until(dato)<400?`Around ${jDag(dato)}, if you carry on as usual`:`You are at ${f.vis(f.har)}`}</p></div><div><span class="m">Then</span><b>${f.tekst(f.etter)}</b></div></div></section>`;
   const tall=`<section><div class="mmg mmgt">${T.map(x=>`<div style="--q:${x.farge}"><span class="mmt"><i>${ic(x.ikon)}</i><span><b>${x.navn}</b>${x.trinn?`<span class="m">Level ${x.trinn}</span>`:''}</span></span><span class="mmv"><b>${x.vis(x.v)}</b><span class="m">Next: ${x.vis(x.n)}</span></span>${bar(x.p)}</div>`).join('')}</div></section>`;
-  const igjen=Å.length?`<section>${hdr('Again and again','')}<div class="mmg">${Å.map(x=>{const n=x.treff.length,l=mmNivaa(n),neste=MMTRAPP[l];return`<button data-do="mmapne" data-id="${x.id}"><span class="mmt">${mmMerke(x,l)}<span><b>${x.navn}</b><span class="m">${mmGanger(n)}</span></span></span>${bar(neste?n/neste*100:100)}<span class="m mmu"><span>${neste?`${nf(neste-n)} more to level ${l+1}`:'The highest level'}</span><span>${{today:'Today',yesterday:'Yesterday'}[mmNaar(x.treff.at(-1)[0])]||'Last '+mmNaar(x.treff.at(-1)[0])}</span></span></button>`}).join('')}</div></section>`:'';
+  const igjen=Å.length?`<section>${hdr('Again and again','')}<div class="mmg">${Å.map(x=>{const n=x.treff.length,l=mmNivaa(n),neste=MMTRAPP[l];return`<button data-do="mmapne" data-id="${x.id}">${mmBilde(x)}<span class="mmt">${mmMerke(x,l)}<span><b>${x.navn}</b><span class="m">${mmGanger(n)}</span></span></span>${bar(neste?n/neste*100:100)}<span class="m mmu"><span>${neste?`${nf(neste-n)} more to level ${l+1}`:'The highest level'}</span><span>${{today:'Today',yesterday:'Yesterday'}[mmNaar(x.treff.at(-1)[0])]||'Last '+mmNaar(x.treff.at(-1)[0])}</span></span></button>`}).join('')}</div></section>`:'';
   const skjult=H.length?`<section>${hdr('Not discovered yet','')}<div class="mmg mmh">${H.map(x=>`<div><i>${ic('lock')}</i><span><span><b>Hidden</b><span class="m">${Math.floor(x.naer*100)}%</span></span>${bar(x.naer*100)}</span></div>`).join('')}</div></section>`:'';
   return[...topp,nær+tall+igjen+skjult];
+}
+// Spillene bak en uke, en måned eller en dag, mest først: [navnet, minuttene]. De skjulte slås sammen uten navn og står sist.
+function mmBak(x,t,skj){
+  const D=x.id==='uke'?Array.from({length:7},(_,i)=>pluss(t[3],i)):x.id==='mnd'?Array.from({length:31},(_,i)=>t[3]+'-'+p2(i+1)):[t[0]],S=new Map;let borte=0;
+  for(const k of D)for(const[n,m]of Object.entries(store.days[k]?.a||{}))if(m>=1&&catOf(n)==='Spill'){if(skj.has(likt(n)))borte+=m;else S.set(n,(S.get(n)||0)+m)}
+  return[...[...S].sort((a,b)=>b[1]-a[1]),...(borte?[[SKJULTNAVN,borte]]:[])];
+}
+// Linjen er delt på spillene. Er en del for smal til ikonet, står navnet når du peker på den.
+function mmDelt(L,mest){
+  const sum=add(L.map(x=>x[1])),T=L.map(([n,m])=>`${n===SKJULTNAVN?n:vis(n)}, ${dur(m)}`);
+  return`<span class="mmbak"><span role="img" aria-label="${esc(T.join('; '))}" style="width:${Math.min(100,sum/mest*100)}%">${L.map(([n,m],i)=>`<i data-tip="${esc(T[i])}" style="flex:${Math.round(m)} 1 0;${n===SKJULTNAVN?'':`background:${spillfarge(n)}`}">${n===SKJULTNAVN?skjultIko():ico(n)}</i>`).join('')}</span></span>`;
 }
 // Én milepæl: nivåene på en strek, og alle gangene med den nyeste først.
 function mmEn(x){
   const n=x.treff.length,l=mmNivaa(n),neste=MMTRAPP[l],V=[...x.treff].map((t,i)=>[...t,MMTRAPP.includes(i+1),i]).reverse(),mest=Math.max(1,...x.treff.map(t=>t[2])),maal=MMTRAPP.slice(Math.max(0,l-3),l+1),m1=maal.at(-1),tid=['uke','dag','mnd','okt','natt'].includes(x.id),
-    tekst=t=>x.id==='uke'?`${kvDag(t[3])} to ${kvDag(pluss(t[3],6))}`:x.id==='mnd'?mNavn(t[3],true):jDag(t[0]),sg=x.id==='sang',tall=t=>tid?dur(t[2]):sg?fl(t[2],'play'):x.id==='igjen'?`${fl(t[2],'day')} away`:'',vist=V.slice(0,mmAlle?1e4:40);
+    tekst=t=>x.id==='uke'?`${kvDag(t[3])} to ${kvDag(pluss(t[3],6))}`:x.id==='mnd'?mNavn(t[3],true):jDag(t[0]),sg=x.id==='sang',tall=t=>tid?dur(t[2]):sg?fl(t[2],'play'):x.id==='igjen'?`${fl(t[2],'day')} away`:'',vist=V.slice(0,mmAlle?1e4:40),skj=skjulteNavn(),delt=['uke','dag','mnd','tre','jul'].includes(x.id),Bak=new Map(delt?vist.map(t=>[t,mmBak(x,t,skj)]):[]),lengst=Math.max(1,mest,...[...Bak.values()].map(L=>add(L.map(q=>q[1]))));
   return[x.navn,x.tekst,'<a class="bt" href="#milepaeler">All milestones</a>',`<section class="mme">${mmMerke(x,l)}<div><h2>Level ${l}</h2><p class="m">${mmGanger(n)}, the first ${until(x.treff[0][0])>=-1?'':'on '}${mmNaar(x.treff[0][0])}</p><div class="mmst" role="img" aria-label="${n} of ${m1}"><u style="width:${Math.min(100,n/m1*100)}%"></u>${maal.map((t,i)=>`<i class="${n>=t?'ja':''}" style="left:${t/m1*100}%"></i>${i&&(t-maal[i-1])/m1<.09&&i<maal.length-1?'':`<span class="m" style="left:${t/m1*100}%">${t}</span>`}`).join('')}</div></div>${neste?`<div class="mmnl"><b>${nf(neste-n)} more to level ${l+1}</b><span class="m">Level ${l+1} is ${nf(neste)} times</span></div>`:''}</section>
-  <section>${hdr('Every time','')}<div class="mmo">${vist.map(t=>`<button data-do="ukokt" data-id="${t[0]}">${sg?omsl(t[3].x.a,t[3].x.al||t[3].x.t,'app'):t[1]?ico(t[1]):`<i class="mmi">${ic(x.ikon)}</i>`}<span><b class="el">${sg?esc(t[3].x.t):t[1]?esc(vis(t[1])):tekst(t)}</b>${sg||t[1]?`<span class="m">${tekst(t)}</span>`:''}</span>${tid?bar(t[2]/mest*100):'<span></span>'}<b>${tall(t)}</b><span class="mmp">${t.at(-2)?`<i title="This one gave a new level" role="img" aria-label="New level">${ic('arrow-up')}</i>`:''}</span></button>`).join('')}</div>${V.length>vist.length?`<button class="bt" data-do="mmalle">Show all ${nf(V.length)}</button>`:''}</section>`];
+  <section>${hdr('Every time','')}<div class="mmo ${delt?'mmod':''}">${vist.map(t=>`<button data-do="ukokt" data-id="${t[0]}">${sg?omsl(t[3].x.a,t[3].x.al||t[3].x.t,'app'):t[1]?ico(t[1]):Bak.get(t)?.length?Bak.get(t)[0][0]===SKJULTNAVN?skjultIko():ico(Bak.get(t)[0][0]):`<i class="mmi">${ic(x.ikon)}</i>`}<span><b class="el">${sg?esc(t[3].x.t):t[1]?esc(vis(t[1])):tekst(t)}</b>${sg||t[1]?`<span class="m">${tekst(t)}</span>`:''}</span>${Bak.get(t)?.length?mmDelt(Bak.get(t),lengst):tid?bar(t[2]/mest*100):'<span></span>'}<b>${tall(t)}</b><span class="mmp">${t.at(-2)?`<i title="This one gave a new level" role="img" aria-label="New level">${ic('arrow-up')}</i>`:''}</span></button>`).join('')}</div>${V.length>vist.length?`<button class="bt" data-do="mmalle">Show all ${nf(V.length)}</button>`:''}</section>`];
 }
 /* Åpner du en milepæl, vokser merket fra kortet til toppen av siden, og streken fylles (Mathias valgte A 2.1.2027, an-mile). */
 // Delene som beveger seg, merket først. Siden toner ikke inn som helhet, bare det rundt merket.

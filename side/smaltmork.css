@@ -14,7 +14,7 @@
 /* Month: summen for uka får plass. */
 @media(min-width:601px){#view .mdv .mdu,#view .odr{grid-template-columns:repeat(7,minmax(0,1fr)) 90px}}
 @media(max-width:600px){
-.uvl.uvl{width:min(340px,calc(100vw - 48px))}
+
 /* Compare, Months: de to månedene står ved siden av hverandre, aldri med «vs» alene på slutten av en linje. */
 #head .ctl:has(>.sel>#cmm0){display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);width:100%;align-items:center;gap:6px}#head .ctl:has(>.sel>#cmm0)>.sel,#head .ctl:has(>.sel>#cmm0)>.sel select{width:100%;min-width:0;max-width:none}
 /* Sessions, All: hele tabellen får plass. Stolpen viser det samme som lengden ved siden av. */

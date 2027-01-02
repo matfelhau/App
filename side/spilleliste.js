@@ -130,8 +130,10 @@ let lstSendt=null;function lstEndret(){
   const l=LSTS.paa&&lstSendt&&store.lister?.find(l=>l.id===lstSendt.id);if(l&&l.s!==lstSendt.s){lstSendt.s=l.s;desk.fs.writeFile('sangkostyr:','liste '+JSON.stringify({id:l.id,L:l.s.map(x=>x.slice(0,5))}),'utf8').catch(()=>{})}
 }
 // Plassen i lista huskes i l.sto=[sang, artist, nummeret fra 0] mens den spiller, så Continue fortsetter der. Er lista ferdig, og MAYA spiller videre med sanger du liker, begynner den på toppen neste gang. Med shuffle er det ingen plass å fortsette fra.
-function lstStopp(s,før){
-  const l=s.paa&&!s.sh&&s.s==='spiller'&&store.lister?.find(l=>l.id===(s.id||før.id));if(!l)return;
+let lstIdSist='';function lstStopp(s,før){
+  // Mens Spotify starter den neste sangen, er lista alt borte fra svaret. Den som nettopp ble ferdig, huskes til den spiller.
+  if(s.id)lstIdSist=s.id;else if(!s.paa)lstIdSist='';
+  const l=s.paa&&!s.sh&&s.s==='spiller'&&store.lister?.find(l=>l.id===(s.id||før.id||lstIdSist));if(!l)return;if(!s.id)lstIdSist='';
   if(!s.id){if(l.sto&&l.s.length&&lstNk(l.sto)===lstNk(l.s.at(-1))&&!(LSTS.ko||[]).length&&s.i>=(s.egne??1e9)){delete l.sto;dirty=true}return}
   const x=l.s[s.i];if(!x?.[0]||s.t&&lstNk(x)!==lstNk([s.t,s.a])||l.sto&&l.sto[2]===s.i&&lstNk(l.sto)===lstNk(x))return;l.sto=[x[0],x[1],s.i];dirty=true;
 }
@@ -141,7 +143,7 @@ const lstHvor=l=>{if(!l.sto)return 0;const k=lstNk(l.sto),x=l.s[l.sto[2]];return
 let lstTopp='';
 // Et svar som var på vei da du trykket på noe nytt, gjelder det forrige, og brukes ikke.
 async function lstSjekk(){
-  clearTimeout(lstT);const nr=lstNr0;let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}if(nr!==lstNr0)return;const før=LSTS;LSTS=s;if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
+  clearTimeout(lstT);const nr=lstNr0;let s;try{s=JSON.parse(await desk.fs.readFile('sangko:','utf8'))}catch{return}if(nr!==lstNr0)return;const før=LSTS;LSTS=s;hjHusk(s);if(før.t===s.t)s.al??=før.al;if(s.s==='spiller'&&(før.s!=='spiller'||før.i!==s.i)&&lstUten().length)lstNavnHent();
   if(s.s==='aapnet'&&s.kald&&før.s!=='aapnet')say(`Opening Spotify, then ${lstDen(s)} starts…`);if(has(LSTORD,s.s))say(LSTORD[s.s](s));else if(s.s==='spiller'&&['finner','aapnet'].includes(før.s))lstBesk('Playing',{t:s.t||før.t,a:s.a||før.a,al:før.al},2);
   lstStopp(s,før);lstVenter(s);if(s.hopp&&s.hopp!==før.hopp)say(`${fl(s.hopp,'song')} skipped, not found on Spotify.`);if(s.nett&&s.nett!==før.nett)say(`Couldn’t check ${fl(s.nett,'song')} right now. The rest plays on.`);
   if(page==='musikk'&&(før.s!==s.s||før.i!==s.i||før.id!==s.id||lstNx(før)!==lstNx(s)))spOpp(før,soft);if(før.paa!==s.paa||før.sh!==s.sh||før.re!==s.re)lstLinje();kviTegn();lstEndret();if(lstGaar())lstT=setTimeout(lstSjekk,s.s==='spiller'?1500:250);

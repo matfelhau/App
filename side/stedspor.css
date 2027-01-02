@@ -1,0 +1,9 @@
+/* Tilbake og fram ved søket (stedspor.js). Søket står der det sto: knappene ligger i luften foran det. */
+#tbk{display:flex;gap:7px;flex:none;app-region:no-drag}#tbk .bt{width:var(--d-vanlig);height:var(--d-vanlig);padding:0;justify-content:center;border-color:var(--edge);background:var(--card)}#tbk .bt svg.i{width:17px;height:17px}#tbk [aria-disabled=true]{opacity:.5;cursor:default}
+@media(min-width:1280px){#tbk{position:absolute;right:calc(50% + 234px)}#top>#where{max-width:max(0px,calc(50vw - 605px))}}
+@media(min-width:861px) and (max-width:1279px){/* Luften etter navnet på appen blir mindre, så søket står der det sto. */#top:has(#tpt[hidden])>.brand{width:137px}}
+@media(max-width:600px){#tbk{display:none}}[data-meny=mob] #tbk{display:none}@media(max-width:690px){#top:has(#tpt:not([hidden]))>#tbk{display:none}}
+#smeny.tbkl{width:330px;max-width:calc(100vw - 16px)}#smeny.tbkl button{min-height:50px;gap:12px;color:var(--ink);font-size:14px;line-height:19px}#smeny.tbkl .el>small{display:block;font-size:13px;line-height:18px;color:var(--mut)}#smeny.tbkl button>:is(.app:not(.smb),.sy){flex:none;width:28px;height:28px;margin:0}#smeny.tbkl .sy{display:grid;place-items:center;border-radius:5px;background:var(--fill);color:var(--mid)}
+/* Med tall øverst i et vindu som ikke er bredt nok, tar søket plassen til knappene av seg selv på venstre side, så like mange tall får plass som før. */
+@media(min-width:1280px) and (max-width:1619px){#top:has(#tpt:not([hidden])){--tbks:440px}#top:has(#tpt:not([hidden]))>#sf#sf:not(.stor){width:calc(var(--tbks) - 83px);margin-left:41.5px}#top:has(#tpt:not([hidden]))>#tbk{right:calc(50% + var(--tbks)/2 - 75px)}@container style(--rv:1){@media(max-width:1360px){#top:has(#tpt:not([hidden])){--tbks:400px}}}}
+@media(min-width:761px) and (max-width:1279px){#top:has(#tpt:not([hidden]))>#sf#sf:not(.stor){min-width:133px}}

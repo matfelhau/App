@@ -11,9 +11,9 @@ async function sjekk(){
     };
     await velg('longest','See all sessions');await p.locator('#view .svl').waitFor();
     await velg('habits','Habits');await vis('Habits','.vad');
-    await velg('mont','MonthSessions');await vis('Month','.okmk');
+    await velg('mont','MonthSessions');await vis('Month','.okti');
     await p.goBack();await vis('Habits','.vad');
-    await p.goForward();await vis('Month','.okmk');
+    await p.goForward();await vis('Month','.okti');
     await p.context().close();console.log('ok',w,'Sessions etter søk, tilbake og frem')
   }
   if(errs.length)throw Error(errs.join(', '))

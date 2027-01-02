@@ -49,5 +49,19 @@ module.exports=d=>{
     // En svært lang melding kuttes, men aldri slik at treffet faller bort.
     const kutt=t=>{if(t.length<=8000)return[t,0];re.lastIndex=0;const x=re.exec(t),a=x&&x.index>7000?Math.max(0,x.index-2000):0;return[(a?'… ':'')+t.slice(a,a+8000),1]};
     return JSON.stringify({st:'ok',fra,til,av:S.length,T:treff(S,re),S:S.slice(fra,til).map(([a,t,n])=>{const[x,l]=kutt(t);return[a,x,n,l]})})};
-  return{LES:{'aisok:':sok,'aisokvindu:':vindu,'aisokslutt:':()=>{jobb++;return'ok'}},_:{C}};
+  /* ---------- Oppgaver du gir ofte ---------- */
+  // Den første meldingen i hver samtale de siste 400 loggene. Ligger bare i minnet, og slippes når listen er laget. Hver logg leses én gang så lenge MAYA er åpen.
+  const FM=new Map,HODE=2e6;let oKo=Promise.resolve();
+  const forste=async f=>{const gml=FM.get(f.f);if(gml!==undefined)return gml;const h=await P.open(f.f,'r'),m={S:[]};let hel=true;try{let rest=Buffer.alloc(0),o=0;while(!m.S.some(s=>s[0]==='m')&&o<HODE){if(d.spiller())return null;const b=Buffer.allocUnsafe(131072),{bytesRead:n}=await h.read(b,0,b.length,o);if(!n){hel=false;break}o+=n;const B=Buffer.concat([rest,b.subarray(0,n)]);let a=0;for(let i;(i=B.indexOf(10,a))>=0&&!m.S.some(s=>s[0]==='m');a=i+1){const l=B.subarray(a,i);if(l.length&&!tom(l,f.k))d.linje(m,l.toString('utf8'),f.k)}rest=Buffer.from(B.subarray(a))}}finally{await h.close()}
+    const s=m.S.find(s=>s[0]==='m'),t=s?d.lesbar(s[1]).replace(/\s+/g,' ').trim():'',O=t.length<=300&&!/^[\/<]/.test(t)?ord(t):[];let ut=O.length>2?{t,n:s[2]||Math.round(f.t),O:new Set(O),h:nr(O.join(' '))}:0;
+    if(ut&&f.k==='x')try{if((await d.hode(f.f))?.source?.subagent)ut=0}catch{}if(hel||s)FM.set(f.f,ut);return ut};
+  const ord=t=>t.toLowerCase().normalize('NFC').match(/[\p{L}\p{N}]+/gu)||[],nr=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+  const likt=(a,b)=>{let n=0;for(const x of a)if(b.has(x))n++;return n/(a.size+b.size-n)>=.8};
+  // Høyst ett sekund om gangen. «mer» betyr at siden skal spørre igjen. Det som er sendt til begge AI-ene på likt, teller én gang.
+  const ofteLes=async()=>{const frist=nå()+TID;if(d.spiller())return'{"st":"spill"}';const L=(await finn()).slice(0,400),V=[];let lest=0;
+    for(const f of L){if(d.spiller())return'{"st":"spill"}';if(!FM.has(f.f)&&lest&&nå()>frist)return'{"st":"mer"}';let x=null;const ny=!FM.has(f.f);try{x=await forste(f)}catch{}if(x)V.push(x);if(ny){lest++;await pust()}}
+    const A=[];for(const x of V.sort((a,b)=>b.n-a.n)){const g=A.find(g=>g.some(y=>y.h===x.h||likt(y.O,x.O)));if(!g)A.push([x]);else if(!g.some(y=>y.h===x.h&&Math.abs(y.n-x.n)<12e4))g.push(x)}
+    return JSON.stringify({st:'ok',L:A.filter(g=>g.length>2).sort((a,b)=>b.length-a.length||b[0].n-a[0].n).slice(0,12).map(g=>({t:g[0].t,n:g.length,H:[...new Set(g.map(x=>x.h))].slice(0,40)}))})};
+  const ofte=()=>{const p=oKo.catch(()=>{}).then(ofteLes);oKo=p.catch(()=>{});return p};
+  return{LES:{'aiofte:':ofte,'aisok:':sok,'aisokvindu:':vindu,'aisokslutt:':()=>{jobb++;return'ok'}},_:{C}};
 };

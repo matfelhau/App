@@ -68,7 +68,7 @@ function tegnTopptall(){
 function tpPlass(){
   const e=$('tpt'),P=e.querySelector('.tpp');if(!P||e.hidden)return;const s=$('sf'),mob=menyForm()==='mob';e.classList.remove('uplass');P.classList.remove('bareikon','utenhvor');
   if(mob){P.style.maxWidth='';const n=document.querySelector('#mobk .el');if(n&&n.scrollWidth>n.clientWidth&&!tpApen)e.classList.add('uplass');return}
-  P.style.maxWidth='';if(!s.classList.contains('stor')&&!sokVed)$('q').placeholder=sokTom();if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,s.getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
+  P.style.maxWidth='';if(!s.classList.contains('stor')&&!sokVed)$('q').placeholder=sokTom();if(!s.classList.contains('stor'))P.style.maxWidth=Math.max(0,($('tbk').offsetWidth?$('tbk'):s).getBoundingClientRect().left-P.getBoundingClientRect().left-14)+'px';
   const K=[...P.children],bredde=P.clientWidth;if(K.some(b=>b.offsetTop>K[0].offsetTop))P.classList.add('utenhvor');
   // Er det ikke plass til det første tallet, står bare ikonet, så veien til panelet er der.
   if(K[0].offsetWidth>bredde+1)P.classList.add('bareikon');for(const b of K)b.inert=b.offsetTop>K[0].offsetTop;if(K[0].offsetWidth>bredde+1){e.classList.add('uplass');K[0].inert=true}

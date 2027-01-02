@@ -1,7 +1,7 @@
 // begge.json: parene fra før står når filen var låst ved start (#384).
 {
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('fs'),path=require('path'),os=require('os');
-const k=fs.readFileSync(path.join(__dirname,'src','aichat.js'),'utf8'),kode=k.slice(k.indexOf('  let bUlest='),k.indexOf(',lesSett=(id,paa)'));
+const k=fs.readFileSync(path.join(__dirname,'src','aichat.js'),'utf8'),kode=k.slice(k.indexOf('  const jGyldig='),k.indexOf(',lesSett=(id,paa)'));
 for(const [navn,ganger] of [['kort lås',1],['låst ved start',4],['hele tiden',1e9]])for(const code of ['EBUSY','EPERM','EACCES'])test('begge.json '+navn+' '+code,t=>{
   const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'begge-')),BFIL=path.join(DIR,'begge.json');t.after(()=>fs.rmSync(DIR,{recursive:true,force:true}));
   const nå=Date.now(),gml={P:[{c:'c0123456789ab',x:'x0123456789ab',t:nå-5}],L:['x0123456789ab'],R:{x0123456789ab:{approvalPolicy:'never',sandbox:{type:'dangerFullAccess'}}}},nytt={c:'c123456789abc',x:'x123456789abc',t:nå};fs.writeFileSync(BFIL,JSON.stringify(gml));
@@ -14,7 +14,7 @@ for(const [navn,ganger] of [['kort lås',1],['låst ved start',4],['hele tiden',
 {
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto');
 const k=fs.readFileSync(path.join(__dirname,'src','aichat.js'),'utf8'),ut=(fra,til)=>{const i=k.indexOf(fra),j=k.indexOf(til,i);a.ok(i>=0&&j>i,fra);return k.slice(i,j)};
-const kode=ut('  let bUlest=',',lesSett=(id,paa)')+';\n'+ut('  const beggeValg=','\n');
+const kode=ut('  const jGyldig=',',lesSett=(id,paa)')+';\n'+ut('  const beggeValg=','\n');
 for(const feil of ['skriving','bytte','låst fra start'])for(const valg of ['c','x',''])test('beggeValg '+feil+' '+(valg||'ingen'),t=>{
   const DIR=fs.mkdtempSync(path.join(os.tmpdir(),'valg-')),BFIL=path.join(DIR,'begge.json');t.after(()=>fs.rmSync(DIR,{recursive:true,force:true}));
   const par={c:'c0123456789ab',x:'x0123456789ab',t:Date.now()-5};fs.writeFileSync(BFIL,JSON.stringify({P:[par],L:[],R:{}}));
