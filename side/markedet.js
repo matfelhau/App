@@ -117,7 +117,7 @@ function* lmGang(K,GG,ny,n,varm){
     // Dagene før det levende markedet følger de gamle reglene, og handlene derfra blir stående.
     const h=lmHusk,står=h&&h.m<n&&h.nk===spNk(h.m)&&Sp.every(g=>knLik(g,h.G.get(g))),dM=n-1-iM,SG=Sp.map(g=>GG.get(g));let L;
     if(står){for(const g of Sp)lmHent(K,GG.get(g),g,iM,h.G.get(g));L=lmKopi(h.L)}
-    else{L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));for(let k=a;k>dM;k--)LDRS.forEach((B,i)=>ldrDag(K,Sp,B,L[i],k,økt));myFriske.clear()}
+    else{L=LDRS.map(()=>({c:COINS,E:new Map,kost:{},N:[],V:[]}));for(let k=a;k>dM;k--){LDRS.forEach((B,i)=>ldrDag(K,Sp,B,L[i],k,økt));yield}myFriske.clear()}
     for(let i=står?h.m:iM;i<n-1;i++){const d=n-1-i;myDag(K,GG,ny.D,i);for(const G of SG)G.apne(i);if(d<=a)knTom(K,L,d);if(d<=a&&(!ny.D[i].av||ny.D[i].tr))lmHandle(K,Sp,L,d,lmRuter(ny.D[i].k),økt,spilt);for(const G of SG)G.lukk(i);if(d<=a)for(const o of L)o.V.push(o.c+add([...o.E].map(([g,m])=>m*(K.get(g)?.[i]??BK.NY))));yield}
     lmHusk={merke,rot:står?h.rot:{},nk:spNk(n-1),m:n-1,L,dag:null,E:new Map(lmEgen),G:new Map(Sp.map(g=>[g,lmGjem(K,GG.get(g),g,iM,n-1)]))};
   }else for(const[g,G]of GG)lmHent(K,G,g,iM,lmHusk.G.get(g)||lmHusk.E.get(g));
