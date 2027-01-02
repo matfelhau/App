@@ -76,7 +76,7 @@ module.exports=d=>{
     try{const L=JSON.parse(t);if(f===MAPPER)return L.filter(x=>typeof x==='string');return ulike(L.filter(x=>x&&typeof x.id==='string'&&/^[0-9a-z]{6,24}$/.test(x.id)&&typeof x.f==='string'))}catch(e){logg(`${path.basename(f)} can’t be read: ${e.message}`);fs.copyFileSync(f,f+'.skadet');return null}};
   const lesListe=()=>{if(!liste){const L=lesFil(LISTE)||lesFil(LISTE+'.kopi')||[];liste=L;skrevet=JSON.stringify(L)}return liste},skrivListe=(ny=liste)=>{if(!ny)return;const t=JSON.stringify(ny);try{fs.mkdirSync(ROT,{recursive:true});skrivTrygt(LISTE,t)}catch(e){liste=JSON.parse(skrevet);throw e}liste=ny;skrevet=t;try{skrivTrygt(LISTE+'.kopi',t)}catch(e){logg('copy of the list: '+e.message)}nr++};
   // Det som er slettet, i MAYA eller utenfor, huskes i 90 dager. Hentes filen tilbake fra papirkurven, eller flyttes mappen tilbake, står opptaket i Clips igjen med navnet og stjernen.
-  const BORTE=path.join(ROT,'borte.json');let vekk=null;const lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6),skrivVekk=L=>{L=L.slice(-1000);skrivTrygt(BORTE,JSON.stringify(L));vekk=L},
+  const BORTE=path.join(ROT,'borte.json');let vekk=null;const /* Det som fortsatt ligger i skyen, blir stående til det er slettet der også. */skyHar=id=>{try{return!!d.skyHar?.(id)}catch{return true}},lesVekk=()=>vekk||=(lesFil(BORTE)||[]).filter(x=>Date.now()-x.vekk<7776e6||skyHar(x.id)),skrivVekk=L=>{if(L.length>1000){const n=L.length-1000;L=L.filter((x,i)=>i>=n||skyHar(x.id))}skrivTrygt(BORTE,JSON.stringify(L));vekk=L},
     husk=X=>{if(X.length)try{const I=new Set(X.flatMap(x=>[x.id,filnavn(x.f)]));skrivVekk([...lesVekk().filter(x=>!I.has(x.id)&&!I.has(filnavn(x.f))),...X.map(x=>({...x,vekk:Date.now()}))])}catch(e){logg('deleted list: '+e.message)}};
   const ledig=async m=>{while(!await finnes(m)){const o=path.dirname(m);if(o===m)break;m=o}const s=await P.statfs(m);return s.bavail*s.bsize},ledigNaa=d.ledig||ledig;
   const status=()=>{const s={paa:!!V.paa,verktoy,pst,koder,tar:S&&S.t0?{n:S.n,fra:S.t0,okt:S.okt||0,kam:!!S.kam&&!S.kamAv,sek:sekFor(S),...(S.igjen?{igjen:S.igjen}:{})}:null,venter:!!S&&!S.t0,lagrer:bygger+slutter,feil:bruddet,tastFeil,nr,ryddet,tatt,rester:{n:rester.size,b:[...rester.values()].reduce((a,b)=>a+b,0)}},t=JSON.stringify(s);if(t!==forrigeStatus){forrigeStatus=t;d.si(t)}return t};
@@ -370,8 +370,8 @@ module.exports=d=>{
         }
         if(!delt(x,x.f)&&!await slettFil(x,x.f)){skrivListe();continue}
         logg(`deleted a session from ${new Date(x.s).toISOString().slice(0,10)}, more than ${V.plass} GB`);
-        await borteBilde(x.id);
-        x=hent();if(x){liste=liste.filter(y=>y!==x);skrivListe();ryddet++}
+        const sky=skyHar(x.id);if(!sky)await borteBilde(x.id);
+        x=hent();if(x){liste=liste.filter(y=>y!==x);skrivListe();if(sky)husk([x]);ryddet++}
       }finally{ryddes=null}
     }
   }
@@ -436,7 +436,7 @@ module.exports=d=>{
           }
           throw e
         }
-        await borteBilde(id);liste=liste.filter(y=>y!==x);if(hoved)slettet.push(gml);d.glem?.(id)
+        if(!skyHar(id))await borteBilde(id);liste=liste.filter(y=>y!==x);if(hoved||skyHar(id))slettet.push(gml);d.glem?.(id)
       }catch(e){feil??=e}
     }finally{fri?.();skrivListe();husk(slettet);status()}
     if(feil)throw feil;return true
@@ -462,7 +462,16 @@ module.exports=d=>{
   const stripe=async(f,t,til,del)=>{await klar();await P.mkdir(path.dirname(til),{recursive:true});const u=await kjor(exe,['-hide_banner','-y','-v','info','-ss',String(t),'-i',f,'-frames:v','1','-vf',`crop=iw:trunc(min(iw/1920\\,ih/1080)*1080*${del}/2+1)*2:0:0`,til],6e4),m=/Video:.*?\b\d{3,5}x(\d{3,5})\b/.exec(u);return{h:m?+m[1]:1080}};
   const fil=async(navn,range)=>{const m=/^([0-9a-z]{6,24})(-k)?\.mp4$/.exec(navn),x=m&&lesListe().find(x=>x.id===m[1]),f=x&&(m[2]?x.k:x.f);if(!f)return null;let n;try{n=(await P.stat(f)).size}catch{return null}const r=/^bytes=(\d*)-(\d*)$/.exec(range||'');let a=0,b=n-1;if(r&&(r[1]||r[2])){if(r[1]){a=+r[1];if(r[2])b=Math.min(b,+r[2])}else a=Math.max(0,n-+r[2])}if(a>b)return{kode:416,hode:{'content-range':`bytes */${n}`}};
     return{kode:r?206:200,strom:()=>fs.createReadStream(f,{start:a,end:b}),hode:{'content-type':'video/mp4','accept-ranges':'bytes','content-length':String(b-a+1),...(r?{'content-range':`bytes ${a}-${b}/${n}`}:{})}}};
-  const LES={'opptak:':()=>status()||forrigeStatus,'opptakliste:':async()=>{let L;try{await sjekkListe();L=lesListe()}catch(e){L=!liste&&lesFil(LISTE+'.kopi');if(!L)throw e}return JSON.stringify({l:L.map(({f,k,...x})=>({...x,k:k?1:0,e:d.funn?.(x.id)||[]})),ledig:await ledigNaa(utmappe()).catch(()=>0),mappe:skjul(utmappe())})},'opptakbilde:':async id=>{const x=finn(id),f=path.join(BILDER,x.id+'.jpg');try{return'data:image/jpeg;base64,'+(await P.readFile(f)).toString('base64')}catch{if(S||!await godkjent())return'';try{return'data:image/jpeg;base64,'+(await P.readFile(await lagBilde(x))).toString('base64')}catch{return''}}},'opptakstripe:':async id=>{const x=finn(id);return'data:image/jpeg;base64,'+(await P.readFile(path.join(BILDER,x.id+'-s.jpg'))).toString('base64')},'opptakkameraer:':kameraer,'opptaklogg:':async()=>(await P.readFile(LOGG,'utf8').catch(()=>'')).split('\n').slice(-300).join('\n')};
+  /* ---------- Det som bare ligger i skyen ---------- */
+  // Raden ligger i listen over slettede opptak, og vises så lenge kopien er i skyen. sky.js laster ned og sier fra her.
+  const iSkyen=()=>{const I=new Set(lesListe().map(x=>x.id)),L=lesVekk();return L.length?L.filter(x=>!I.has(x.id)&&d.skyHar&&skyHar(x.id)):[]},finnSky=id=>iSkyen().find(x=>x.id===id),finnAlt=id=>lesListe().find(x=>x.id===id)||finnSky(id)||finn(id);
+  // Filen skal tilbake der den lå. Er disken borte, legges den i mappen som brukes nå. Ligger det noe annet der, får den et nytt navn.
+  const skyMaal=async id=>{const x=finnSky(id);if(!x)return null;const m=await finnes(path.parse(x.f).root||'/')?path.dirname(x.f):path.join(utmappe(),path.basename(path.dirname(x.f))),ledigNavn=async f=>{const e=path.extname(f),b=path.join(m,path.basename(f,e));for(let i=1;;i++){const g=b+(i>1?` (${i})`:'')+e;if(!await finnes(g)&&!lesListe().some(y=>filnavn(y.f)===filnavn(g)||y.k&&filnavn(y.k)===filnavn(g)))return g}};return{f:await ledigNavn(x.f),...(x.k?{k:await ledigNavn(x.k)}:{}),ledig:await ledigNaa(m)}};
+  const skyTilbake=async(id,f,k)=>{const x=finnSky(id);if(!x)throw Error('ENOENT: no such recording');const{vekk:_,...y}=x;y.f=f;y.b=(await P.stat(f)).size;if(k){y.k=k;y.b+=(await P.stat(k)).size}else for(const q of['k','ka','ks','kb','kp'])delete y[q];
+    skrivListe([...lesListe().filter(z=>z.id!==id),y].sort((a,b)=>a.s-b.s));skrivVekk(lesVekk().filter(z=>z.id!==id));logg('a recording is back from the cloud');status()};
+  // Kopien i skyen er slettet. Finnes ikke opptaket på PC-en heller, trengs ikke bildet lenger.
+  const skySlettet=async id=>{if(!lesListe().some(x=>x.id===id))await borteBilde(id)},skyNytt=()=>{nr++;status()};
+  const LES={'opptak:':()=>status()||forrigeStatus,'opptakliste:':async()=>{let L;try{await sjekkListe();L=lesListe()}catch(e){L=!liste&&lesFil(LISTE+'.kopi');if(!L)throw e}const rad=({f,k,vekk,...x})=>({...x,k:k?1:0,e:d.funn?.(x.id)||[]}),U=(()=>{try{return iSkyen()}catch{return[]}})();return JSON.stringify({l:L.map(rad),...(U.length?{u:U.map(x=>({...rad(x),u:1}))}:{}),ledig:await ledigNaa(utmappe()).catch(()=>0),mappe:skjul(utmappe())})},'opptakbilde:':async id=>{const x=finnAlt(id),f=path.join(BILDER,x.id+'.jpg');try{return'data:image/jpeg;base64,'+(await P.readFile(f)).toString('base64')}catch{if(S||!await godkjent()||x.vekk)return'';try{return'data:image/jpeg;base64,'+(await P.readFile(await lagBilde(x))).toString('base64')}catch{return''}}},'opptakstripe:':async id=>{const x=finnAlt(id);return'data:image/jpeg;base64,'+(await P.readFile(path.join(BILDER,x.id+'-s.jpg'))).toString('base64')},'opptakkameraer:':kameraer,'opptaklogg:':async()=>(await P.readFile(LOGG,'utf8').catch(()=>'')).split('\n').slice(-300).join('\n')};
   // Fra en sikkerhetskopi: bare det som mangler i listen, og bare videoer som finnes i mappene MAYA bruker. En kopi kan aldri peke MAYA til en annen fil.
   const hentInn=async t=>{const L=JSON.parse(t),nye=[];if(!Array.isArray(L))throw Error('EINVAL: list');const M=[...new Set([utmappe(),...lesMapper().map(m=>path.dirname(m))])],lov=f=>typeof f==='string'&&/\.mp4$/i.test(f)&&path.isAbsolute(f)&&path.resolve(f)===f&&(M.some(m=>f.startsWith(m+path.sep))||win32&&/^[a-z]:\\MAYA Clips\\/i.test(f));
     // På en ny PC heter hjemmemappen noe annet. Da prøves den samme filen under mappen for klipp her.
@@ -480,10 +489,10 @@ module.exports=d=>{
       });
       skrivListe(L.sort((a,b)=>a.s-b.s));status()
     }return klar.length};
-  const endreRad=(id,endre)=>{if(ryddes===id)throw Error('This recording is being deleted.');const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
+  const endreRad=(id,endre)=>{if(ryddes===id)throw Error('This recording is being deleted.');const u=finnSky(id);if(u){const y={...u};endre(y);skrivVekk(lesVekk().map(r=>r===u?y:r));skyNytt();return true}const x=finn(id),y={...x};endre(y);skrivListe(liste.map(r=>r===x?y:r));status();return true};
   const SKRIV={'opptakhent:':hentInn,'opptakvalg:':valg,'opptakspill:':t=>{const x=t?JSON.parse(t):null;if(x&&!(typeof x.n==='string'&&x.n.length<200&&(x.valg===undefined||typeof x.valg==='string'&&x.valg.length>0&&x.valg.length<200)&&/^[^\\/\t\r\n]{1,100}$/.test(x.exe)))throw Error('EINVAL: game');if(x)x.sang=erSang(x.sang)?x.sang:undefined;spill(x);return true},'opptaksang:':sanger,'opptakhort:':hort,'opptakklipp:':()=>{if(!klipp())throw Error('INGENTING');return true},'opptakokt:':t=>{if(!okt(t==='1'))throw Error('INGENTING');return true},'opptakslett:':slett,'opptakglem:':glem,'opptakrester:':resterGjor,'opptakskjermbilde:':()=>{if(!bilde())throw Error('INGENTING');return true},'opptakhold:':t=>{const[id,v]=t.split('|');return endreRad(id,x=>{if(v==='1')x.hold=1;else delete x.hold})},'opptaknavn:':t=>{const i=t.indexOf('|');return endreRad(t.slice(0,i),x=>{x.navn=t.slice(i+1).replace(/\s+/g,' ').trim().slice(0,80)})},'opptaksnitt:':utsnitt,'opptakdel:':dele,'opptakvis:':async t=>{if(t){const f=finn(t).f;await P.access(f);d.vis(f)}else{fs.mkdirSync(utmappe(),{recursive:true});d.apne(utmappe())}return true}};
   // sovner sier fra akkurat når PC-en sovner, så økten slutter på sekundet.
-  return{LES,SKRIV,fil,status,bildejobb,nyttVerktoy,liste:lesListe,glemVekk:()=>{fs.rmSync(BORTE,{force:true,maxRetries:3});vekk=[]},kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.kamptider=l.kamptider;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=klokka(S)},opptatt:()=>!!S||bygger+slutter>0,
+  return{LES,SKRIV,fil,status,bildejobb,nyttVerktoy,liste:lesListe,skyen:{alle:iSkyen,finn:finnSky,maal:skyMaal,tilbake:skyTilbake,slettet:skySlettet,nytt:skyNytt,koble:f=>{d.skyHar=f;vekk=null}},glemVekk:()=>{fs.rmSync(BORTE,{force:true,maxRetries:3});vekk=[]},kobl:l=>{d.venter=l.venter;d.glem=l.glem;d.funn=l.funn;d.kamptider=l.kamptider;d.slipp=l.slipp},klar,logg,exe,rydd,stripe,sovner:()=>{if(S&&!S.stopper)S.puls=klokka(S)},opptatt:()=>!!S||bygger+slutter>0,
     // Tastene gjelder bare mens noe tas opp. Tasten for skjermbilder gjelder når et spill er foran. Windows sier bare fra om akkurat disse.
     taster:reg=>{tastFeil=false;if(kanBilde(sisteSpill)&&!reg(V.bildetast,bilde))tastFeil=true;if(!S?.t0)return status();if(!reg(V.tast,klipp))tastFeil=true;if(V.okttast&&!reg(V.okttast,()=>okt(!S?.okt)))tastFeil=true;status()},
     // Når MAYA avslutter: stopp pent, og la det som ikke er lagret ferdig, vente til neste gang.

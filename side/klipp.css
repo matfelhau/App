@@ -53,3 +53,5 @@ dialog:has(.clry){width:min(680px,94vw);padding:24px 28px}.clryl{max-height:min(
 #oqmn::before{content:'';position:absolute;inset:0 4px 0 auto;border-right:1px solid var(--line)}#oqmn>span{position:absolute;right:16px;translate:0 -50%;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap}#oqmn>span::after{content:'';position:absolute;right:-16px;top:50%;width:9px;border-top:2px solid var(--mut);translate:0 -50%;opacity:.7}#oqmn>span.her{color:var(--ink);font-weight:500}#oqmn>span.tett{font-size:0}
 #oqmn>i{position:absolute;right:-4px;top:var(--p,0);width:18px;height:3px;border-radius:2px;background:var(--acc);translate:0 -50%}#oqmn>b{position:absolute;right:24px;translate:0 -50%;z-index:3;padding:6px 12px;border-radius:var(--d-hjorne);background:#1c1d22;color:#fff;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;pointer-events:none}
 @media(max-width:700px){#oqres:has(>.oqmn){padding-right:44px}#oqmn{margin-right:8px}}
+:is(.oqt.sky .oqb,.oqb[data-u]) img{opacity:.55}
+.oqb[data-u]>span{display:flex;align-items:center;gap:5px}.oqb[data-u]>span svg.i{width:15px;height:15px}
