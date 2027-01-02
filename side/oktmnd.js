@@ -47,9 +47,18 @@ function mndSide(S,L){
   return`<section class="mdv"><div><div class="t"><h2>${fem?'Last 5 weeks':mnavn(mnd,{month:'long',year:'numeric'})}</h2><div class="pil">${pil(-1,'Month before',!fem&&mnd<=først)}${pil(1,'Month after',fem)}</div></div><div class="mdk2"><div class="mdu" aria-hidden="true">${WD.map(d=>`<span>${d}</span>`).join('')}<span></span></div><div class="odr">${Array.from({length:N},(_,i)=>rute(pluss(a,i))+(i%7===6?uke(pluss(a,i-6)):'')).join('')}</div></div>${V.length||slettet?'':`<p class="m mdt">No sessions ${fem?'in the last 5 weeks':'this month'}.</p>`}</div>${side}</section>${aapenDag(D,L)}`;
 }
 /* ---------- Longest ---------- */
+// De tre lengste på tvers av spillene. Har økta et skjermbilde eller et klipp, ligger det over bildet av spillet, så det aldri er tomt mens det hentes.
+function lengstBilde(x,g){
+  if(!own||demo||skjultX(g))return'';hentSkjerm(3e5);if(!OQL)oqLes();const B=eoBilder(x),b=B.find(q=>q.f)||B[0];if(b)return`<span class="sbk" data-sb="${esc(b.id)}"><i></i></span>`;
+  const n=likt(navnEkte(x.n)),k=(OQL||[]).filter(oqSkjult()).find(k=>k.type==='klipp'&&likt(k.n)===n&&k.s+k.l*1e3>=x.s&&k.s<=x.e);return k?`<span class="sbk" data-oq="${esc(k.id)}"><i></i></span>`:'';
+}
+function lengstTopp(L){
+  const T=L.map(x=>[x,delMin(x)]).filter(r=>r[1]>=.5).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0].s-a[0].s).slice(0,3);
+  return T.length?`<section class="ltp">${T.map(([x,m])=>{const g=medNavn(x.n);VIST.set(g.id,g);return`<button class="odb" data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}" style="--t:${spillTone(g)}">${spillPynt(g)}${lengstBilde(x,g)}<span><strong>${dur(m)}</strong><span class="el">${esc(vis(x.n))}</span><span>${fmt(x.s,{...SH,weekday:'short',year:'numeric'}).replace(',','')}, ${klok(x.s)} to ${pagar(x)?'now':klokE(x)}</span></span></button>`}).join('')}</section>`:'';
+}
 function lengsteSide(L){
   const G=new Map;for(const x of L){G.has(x.n)||G.set(x.n,[]);G.get(x.n).push(x)}const A=[...G].map(([n,Q])=>[n,Q,delSum(Q)]).sort((a,b)=>b[2]-a[2]),V=A.slice(0,langN);
-  return`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}).replace(',','')}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}${valgteS.length===1?foerNaa():''}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
+  return lengstTopp(L)+`<section class="lge${V.length===1?' en':''}">${V.map(([n,Q])=>{const B=Q.map(x=>[x,delMin(x)]).sort((a,b)=>visMin(b[1])-visMin(a[1])||b[0].s-a[0].s).slice(0,8);return`<div style="--q:${spillfarge(n)}"><div class="n">${ico(n)}<div><b class="el">${tilSpill(n)}</b><span class="m">${fl(Q.length,'session')}</span></div></div>${B.map(([x,m],i)=>`<button data-do="oktlang" data-id="${mid(x)}" data-okt="${mid(x)}"><em>${i+1}</em><span><span><b>${dur(m)}</b><span class="m">${fmt(x.s,{weekday:'short',day:'numeric',month:'short',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})}).replace(',','')}</span></span>${bar(m/B[0][1]*100)}</span></button>`).join('')}</div>`}).join('')}${valgteS.length===1?foerNaa():''}</section>${A.length>V.length?'<section><button class="bt" data-do="langmer">Show more games</button></section>':''}`;
 }
 // Det du åpner, ruller fram, så du ser hvor på siden det ligger.
 const oktSyn=(e,block='nearest')=>e?.scrollIntoView({block,behavior:glRolig()?'instant':'smooth'});
