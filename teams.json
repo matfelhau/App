@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T11:29:07Z",
+ "updated": "2027-01-02T11:31:01Z",
  "teams": [
   {
    "id": "development",
@@ -670,10 +670,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Finishing a calmer Music page, and music that keeps playing",
-   "updated": "2027-01-02T10:52:44Z",
-   "next": "Play in the same place on every music page",
+   "doing": "Checking the calmer pages on Windows",
+   "updated": "2027-01-02T11:31:01Z",
    "log": [
+    [
+     "working",
+     "Finishing a calmer Music page, and music that keeps playing",
+     "2027-01-02T10:52:44Z"
+    ],
     [
      "working",
      "Building a calmer Music page",
@@ -718,11 +722,6 @@
      "working",
      "Adding the last twelve months to Achievements",
      "2027-01-02T04:40:04Z"
-    ],
-    [
-     "waiting",
-     "Releases from your artists and the boss fight day by day are with Test",
-     "2027-01-02T04:40:00Z"
     ]
    ]
   },
