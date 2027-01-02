@@ -17,6 +17,12 @@ async()=>{ // Et punkt med flere dager
   await p.click('[data-do=zoomut]');await p.vent(200);ok('Zoom out går tilbake til 30 dager',await p.e('per===30&&!peri'));
   await p.focus('#plot>.col >> nth=5');await p.keyboard.press('Enter');await p.vent(300);ok('Enter på et punkt gjør det samme',await p.e('!!zoom&&len()===3'));await p.keyboard.press('Escape');await p.vent(200);ok('Escape går ut igjen',await p.e('!zoom&&per===30'));
   await per(p,7);await p.click('#plot>.col >> nth=3');await p.vent(300);ok('én dag åpner fortsatt Sessions',await p.e('page')==='okter');ok('ingen feil',!p.feil.length,p.feil);await p.context().close()},
+async()=>{ // Månedene i grafen: fra den første som er målt til denne, i rekkefølge, og med riktig sum i hver
+  for(const[n,sett]of[[230,'velgPeri(null,0)'],[100,'velgPeri(null,0)'],[500,'velgPeri(null,365)']]){
+    const p=await tid(n);await p.e(sett+',1');await p.vent(300);const G=JSON.parse(await p.e("JSON.stringify(GRAF.map(b=>({full:b.full,fra:key(dayAt(b.a)),til:key(dayAt(b.b)),m:b.m})))")),d=JSON.parse(await p.e("JSON.stringify(Object.fromEntries(Object.entries(store.days).map(([k,d])=>[k,Object.entries(d.a).reduce((s,[n,m])=>s+(catOf(n)==='Spill'?m:0),0)])))")),antall=sett.includes('365')?365:n;
+    const K=Object.keys(d).sort().slice(-antall),V=[];for(const k of K){const m=k.slice(0,7);if(V.at(-1)?.m!==m)V.push({m,fra:k,til:k,s:0});const v=V.at(-1);v.til=k;v.s+=d[k]}
+    const navn=m=>new Date(m+'-15T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    ok(n+' dager: månedene fra den første til denne',G.map(g=>g.full).join()===V.map(v=>navn(v.m)).join(),[G.map(g=>g.full),V.map(v=>v.m)]);ok(n+' dager: hver måned har sine egne dager',G.map(g=>g.fra+' '+g.til).join()===V.map(v=>v.fra+' '+v.til).join(),[G,V]);ok(n+' dager: og riktig sum',G.every((g,i)=>Math.abs(g.m-V[i]?.s)<.01),G.map((g,i)=>[g.m,V[i]?.s]));ok(n+' dager: søylene på siden står i samme rekkefølge',await p.locator('#plot>.col').count()===V.length);await p.context().close()}},
 async()=>{ // Alt fra du begynte
   for(const n of[100,230,760]){const p=await tid(n),r=await p.e('[Math.round(GRAF.reduce((s,b)=>s+b.m,0)),Math.round(span(age(),0,"c:Spill")),document.querySelector("#grain [aria-pressed=true]").textContent,GRAF.length]');ok(n+' dager: grafen har like mye som tallet øverst',r[0]===r[1]&&r[2]==='Month'&&r[0]>1000,r);await bilde(p,'alt-'+n);
     await p.click('#grain [data-id=u]');await p.vent(200);ok(n+' dager: Week virker som før',await p.e('GRAF.length')===12);await p.context().close()}

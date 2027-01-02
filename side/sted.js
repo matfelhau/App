@@ -29,7 +29,7 @@ const TGVAR={
   clips:[()=>[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok],v=>{[oqSpill,oqSok,oqMer,sbBunke,sbBare,sbSok]=v}],
   spending:[()=>[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV],v=>{[pzAar,pzAuto,pzValgt,pzAlle,pzHvorAlle,pzKomAlle,pzMV,pzSpV]=v}],
   challenges:[()=>[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg],v=>{[mvis,aksje,gmsQ,ldrApen,inValgt,lgDag,lgAarValg]=v}],
-  ytelse:[()=>[ytDag,ytAlle],v=>{[ytDag,ytAlle]=v}],
+  ytelse:[()=>[ytDag,ytAlle,ytUke,ytApent],v=>{[ytDag,ytAlle,ytUke,ytApent]=v}],
   versjoner:[()=>[vlVis,vlSok,vlAlle],v=>{[vlVis,vlSok,vlAlle]=v}],
   lest:[()=>[lsApen,lsMer],v=>{[lsApen,lsMer]=v}],
   innstillinger:[()=>[valgtDel(),idSok,idFra],v=>{velgDel(v[0]);[,idSok,idFra]=v}]

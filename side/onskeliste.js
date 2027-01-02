@@ -7,7 +7,7 @@ const olnL=()=>store.onsker?.l||[],olnMed=x=>!x.x&&(x.e||x.w&&slPaa('o')),olnVis
 const olnTall=(v,maks=1e9)=>Number.isFinite(v)&&v>=0&&v<maks;
 function renskOnsker(s){
   if(s.onsker===undefined)return;const o=s.onsker,I=new Set,L=(erObj(o)&&Array.isArray(o.l)?o.l:[]).filter(x=>erObj(x)&&/^\d{1,10}$/.test(x.s)&&typeof x.n==='string'&&x.n&&!I.has(x.s)&&I.add(x.s)).map(x=>({s:x.s,n:x.n,d:typeof x.d==='string'&&DATO.test(x.d)?x.d:'',...Object.fromEntries(['e','w','x','k','g'].filter(k=>x[k]===1).map(k=>[k,1])),p:olnTall(x.p)?x.p:null,f:olnTall(x.f)?x.f:null,til:olnTall(x.til,1e14)?x.til:0,
-    ...(olnTall(x.u)?{u:x.u}:{}),...(olnTall(x.sa)?{sa:x.sa}:{}),h:(Array.isArray(x.h)?x.h:[]).filter(r=>Array.isArray(r)&&/^\d{4}-\d\d-\d\d$/.test(r[0])&&olnTall(r[1]))}));
+    ...(olnTall(x.u)?{u:x.u}:{}),...(olnTall(x.sa)?{sa:x.sa}:{}),...(x.bl===1?{bl:1}:{}),...(typeof x.wb==='string'&&DATO.test(x.wb)?{wb:x.wb}:{}),...(erObj(x.ny)?{ny:{e:x.ny.e===1?1:0,k:typeof x.ny.k==='string'?x.ny.k:''}}:{}),h:(Array.isArray(x.h)?x.h:[]).filter(r=>Array.isArray(r)&&/^\d{4}-\d\d-\d\d$/.test(r[0])&&olnTall(r[1]))}));
   if(L.length)s.onsker={t:olnTall(o.t,1e14)?o.t:0,l:L};else delete s.onsker;
 }
 /* ---------- Prisen ---------- */
@@ -50,37 +50,35 @@ async function olnHent(bare){
 // Ønskelisten fra Steam, fra det samme svaret som fyller Coming soon (onske.js). Kjenner Steam bare igjen noen få, blir de som mangler, stående.
 function olnInn(liste,alle=0){
   if(!Array.isArray(liste))return;const I=new Set,R=liste.filter(r=>/^\d{1,10}$/.test(r?.[0])&&typeof r[1]==='string'&&r[1]&&!I.has(r[0])&&I.add(r[0])).slice(0,OLNMAKS);store.onsker??={t:0,l:[]};const L=olnL(),M=new Map(L.map(x=>[x.s,x]));
-  if(R.length>=alle/2)for(const x of L)if(x.w&&!I.has(x.s))delete x.w;
-  for(const[s,n,d]of R){const x=M.get(s);if(x)x.w=1;else L.push({s,n:n.slice(0,120),d:DATO.test(d)?d:'',w:1,p:null,f:null,til:0,h:[]})}
+  if(R.length>=alle/2)for(const x of L)if(x.w&&!I.has(x.s)){delete x.w;/* Steam tar et kjøpt spill av listen før det er lastet ned (kjoptspor.js). */if(!x.x)x.wb=key(Date.now())}
+  for(const[s,n,d]of R){const x=M.get(s);if(x){x.w=1;delete x.wb}else L.push({s,n:n.slice(0,120),d:DATO.test(d)?d:'',w:1,p:null,f:null,til:0,h:[]})}
   if(L.some(x=>x.w&&x.p===null&&!x.h.length))store.onsker.t=0;olnProvd=0;setTimeout(()=>olnHent(),50);
 }
 setInterval(()=>olnHent(),6e4);
 /* ---------- Listen ---------- */
 // Navnet og tallet slås opp én gang for hvert spill, ikke for hver sammenligning.
-// Spill som ikke er ute, står etter dato bak de andre, og de uten dato til slutt. Har de rabatt eller pris, står de der den sier.
-const OLNABC=new Intl.Collator('en'),olnUteNaar=x=>x.k?olnNaar(x.d)==='No date yet'?1e6:until(spenn(x.d)[1]):-1e6,olnListe=()=>(demo?OLNPROVE():olnVises()).map(x=>{const r=olnRab(x),p=olnPris(x);return[x,visX(x),olnSort==='rab'?-r:olnSort==='pris'?p??1e9:0,olnSort==='rab'&&!r||olnSort==='pris'&&p===null?olnUteNaar(x):0]}).sort((a,b)=>a[2]-b[2]||a[3]-b[3]||OLNABC.compare(a[1],b[1])).map(r=>r[0]);
-// Trappen går fra den første dagen MAYA så prisen, høyst et år tilbake, og til i dag.
+// Tilbudene står for seg øverst, resten rolig under (Mathias valgte A 2.1.2027, bi-onskero). Rekkefølgen gjelder i hver gruppe. Spill som ikke er ute, står etter dato, og de uten dato til slutt.
+const OLNGR=['On sale','Not on sale','Not out yet','In your library'],olnGr=(x,har)=>har(x)?3:olnRab(x)?0:x.k?2:1;
+const OLNABC=new Intl.Collator('en'),olnUteNaar=x=>x.k?olnNaar(x.d)==='No date yet'?1e6:until(spenn(x.d)[1]):-1e6,olnListe=(har=()=>false)=>(demo?OLNPROVE():olnVises()).map(x=>{const r=olnRab(x),p=olnPris(x);return[x,olnGr(x,har),visX(x),olnSort==='rab'?-r:olnSort==='pris'?p??1e9:0,olnSort==='rab'&&!r||olnSort==='pris'&&p===null?olnUteNaar(x):0]}).sort((a,b)=>a[1]-b[1]||a[3]-b[3]||a[4]-b[4]||OLNABC.compare(a[2],b[2])).map(r=>r[0]);
 // Lavere enn alle prisene MAYA har sett før. Sies først når prisen er fulgt i tretti dager og har endret seg minst én gang før, så det aldri bare er den første rabatten.
 function olnLavest(x){
   const p=olnPris(x),H=x.h.filter(r=>r[0]<=key(Date.now()));if(!(p>0)||!H.length||H[0][0]>key(dayAt(30)))return false;let i=H.length;while(i&&H[i-1][1]===p)i--;
   const F=H.slice(0,i).map(r=>r[1]);return F.length>1&&F.some(v=>v!==F[0])&&F.every(v=>v>p)}
-function olnGraf(x){
-  const i=key(Date.now()),fra=key(dayAt(365)),alle=x.h.filter(r=>r[0]<=i),før=alle.findLast(r=>r[0]<fra),H=[...(før?[[fra,før[1]]]:[]),...alle.filter(r=>r[0]>=fra)],a=H[0]?.[0];if(!a||a===i)return'<span class="olngr"></span>';
-  const nå=olnPris(x)??H.at(-1)[1],V=[...H.map(r=>r[1]),nå],m=Math.max(...V)*1.03||1,mi=Math.min(...V)*.85,T=from(a),dl=from(i)-T,X=d=>((from(d)-T)/dl*162).toFixed(1),y=v=>(40-(v-mi)/(m-mi)*36).toFixed(1),lav=Math.min(...V),ld=H.findLast(r=>r[1]===lav);
-  let d=`M0 ${y(H[0][1])}`;for(const[k,v]of H.slice(1))d+=`H${X(k)}V${y(v)}`;d+=`H162${nå===H.at(-1)[1]?'':`V${y(nå)}`}`;const t=lav===Math.max(...V)?`${olnKr(lav)} since ${fmt(from(a),{day:'numeric',month:'long'})}`:`Lowest ${olnKr(lav)}, ${ld?fmt(from(ld[0]),{day:'numeric',month:'long'}):'now'}`;
-  const b=prlKan(x);return`${b?`<button class="olngb" data-do="olngraf" data-id="${x.s}" aria-expanded="false" data-tip="${esc(t)}">`:''}<svg class="olngr${olnRab(x)?' ned':''}" viewBox="0 0 170 44" ${b?'aria-hidden="true"':`role="img" tabindex="0" data-tip="${esc(t)}"`}><path d="${d}"/>${olnLavest(x)?`<circle class="olnla1" cx="162" cy="${y(nå)}" r="6"/>`:''}<circle cx="162" cy="${y(nå)}" r="3"/></svg>${b?'</button>':''}`;
-}
-function olnBjelle(x){
-  const n=esc(visX(x));if(x.g||olnPris(x)===0)return'<span></span>';
-  if(olnPris(x)===null)return x.k?`<button class="bt olnbj${x.u===0?'':' paa'}" data-do="olnute" data-id="${x.s}" aria-pressed="${x.u!==0}" aria-label="Tell me when ${n} is out">${ic('bell')}When it is out</button>`:'<span></span>';
-  return`<button class="bt olnbj${x.u>0?' paa':''}" data-do="olnunder" data-id="${x.s}" aria-expanded="false" aria-label="${x.u>0?`MAYA tells you when ${n} is ${nf(x.u)} kr or less`:`Tell me when ${n} is cheaper`}">${ic('bell')}${x.u>0?`${nf(x.u)} kr or less`:'Tell me'}</button>`;
-}
 // Steam svarer ikke med en gang et spill er ute. Datoen sier det selv, med de samme ordene som Up next.
 const olnNaar=d=>!d||until(spenn(d)[1])<0&&d.length!==10?'No date yet':erUte({d})?until(d)?`Came out ${slippTekst(d,true)}`:'Out today':`Comes out ${slippTekst(d,true)}`;
+// Raden er rolig til du trykker på den. Da folder prishistorien seg ut (prislinje.js), med det du kan gjøre med spillet. Prisen du venter på, står på raden når du har satt en.
+// Den gamle prisen står bare når den falt mens du så på (an-prisfall), til du går fra siden.
+const olnFalt=new Set;const olnForlat=()=>{olnFalt.clear();olnpSist=new Map},olnFaltNaa=()=>{for(const[s,x]of olnKart){const f=olnpSist.get(s),p=olnPris(x);if(f&&p!==null&&f!==olnKr(p))olnRab(x)?olnFalt.add(s):olnFalt.delete(s)}};
 function olnRad(x,har){
-  const gf=har(x)?null:gkfPris(x),p=olnPris(x),r=olnRab(x),n=esc(visX(x)),under=har(x)?'In your library':r?x.til?`Until ${olnDag(x.til)}`:'On sale':x.k?olnNaar(x.d):p===null?x.g?'Free to play':'':'Not on sale';
-  const ut=!har(x)&&prlApen===x.s&&prlKan(x);return`<li class="oln${gf&&gnNy(gf)?' olnny':''}${ut?' olnut':''}" data-s="${x.s}"><button class="olnb" data-do="olnapne" data-id="${x.s}" aria-label="Open ${n} on Steam"><i data-olnb="${x.s}"></i><span><b>${n}</b><span class="m">${esc(under)}</span></span></button>${ut?`<div class="olnkn">${x.u>0?`<button class="bt" data-do="prlav" data-id="${x.s}">${ic('bell-off')}Turn off</button>`:''}<button class="bt ikon" data-do="olnunder" data-id="${x.s}" aria-expanded="true" aria-label="Close the price of ${n}">${ic('chevron-down')}</button></div>`:olnGraf(x)+(har(x)?'<span></span>':olnBjelle(x))}<div class="olnp">${!har(x)&&olnLavest(x)?'<span class="olnla">Lowest yet</span>':''}${r?`<em>-${r}%</em>`:''}${r?`<s>${nf(Math.round(x.f/100))}</s>`:''}${x.g||p!==null?`<strong>${x.g?'Free':olnKr(p)}</strong>`:`<span class="m">${x.k||x.h.length||x.f!==null?'No price yet':olnGang||!store.onsker?.t?'':'No price'}</span>`}${gkfLenke(gf)}</div><button class="bt ikon olnx" data-do="olnbort" data-id="${x.s}" aria-label="Remove ${n}">${ic('x')}</button>${ut?prlHtml(x):''}</li>`;
+  const h=har(x),gf=h?null:gkfPris(x),p=olnPris(x),r=h?0:olnRab(x),n=esc(visX(x)),ut=prlApen===x.s,pris=x.g?'Free':p===null?'':olnKr(p),lav=!h&&olnLavest(x),si=!h&&x.u>0&&p!==0?`tells you at ${nf(x.u)} kr`:'';
+  const under=[h?'':r&&x.til?`Until ${olnDag(x.til)}`:x.k&&p===null?olnNaar(x.d):'',si].filter(Boolean).join(', ');
+  return`<li class="oln${r?' olnsa':''}${gf&&gnNy(gf)?' olnny':''}${ut?' olnut':''}" data-s="${x.s}"><div class="olnh"><button class="olnb" data-do="olnunder" data-id="${x.s}" aria-expanded="${ut}" aria-label="${[n,r?`${r}% off`:'',pris].filter(Boolean).join(', ')}"><i data-olnb="${x.s}"></i><span><b>${n}</b>${under||lav?`<span class="m">${esc(stor1(under))}${lav?`${under?' ':''}<span class="olnla">Lowest yet</span>`:''}</span>`:''}</span></button><button class="bt ikon olnx" data-do="olnbort" data-id="${x.s}" aria-label="Remove ${n}">${ic('x')}</button>${gkfLenke(gf)}<div class="olnp">${r?`<em>-${r}%</em>`:''}<span>${r&&olnFalt.has(x.s)?`<s>${nf(Math.round(x.f/100))}</s>`:''}${pris?`<strong>${pris}</strong>`:''}</span></div></div>${ut?olnMer(x,h):''}</li>`;
 }
+// Det som folder seg ut: prisen over tid når den er kjent, og knappene.
+const olnMer=(x,h)=>`<div class="olnmer">${!h&&prlKan(x)?prlHtml(x):''}<div class="olnkn"><button class="bt" data-do="olnapne" data-id="${x.s}">${ic('arrow-up-right')}Open on Steam</button>${h?'':x.u>0?`<button class="bt" data-do="prlav" data-id="${x.s}">${ic('bell-off')}Turn off</button>`:x.k&&!x.g&&olnPris(x)===null?`<button class="bt" data-do="olnute" data-id="${x.s}" aria-pressed="${x.u!==0}">${ic('bell')}Tell me when it is out</button>`:''}<button class="bt olnfj" data-do="olnbort" data-id="${x.s}">${ic('x')}Remove</button></div></div>`;
+// Radene samlet under overskriftene.
+function olnGrupper(V,har,rad){let g=-1,ut='';V.forEach((x,i)=>{const k=olnGr(x,har);if(k!==g){ut+=`${g<0?'':'</ul>'}<h2 class="olnhd" data-g="${k}">${OLNGR[k]}</h2><ul>`;g=k}ut+=rad(x,i)});return ut&&ut+'</ul>'}
+const olnMeny=()=>{const r=$('olnmeny').getBoundingClientRect();meny(OLNORD.map(([k,n])=>['',n,()=>OLNDO.olnsort(k),{valgt:olnSort===k}]),r.right-200,r.bottom+6)};
 // Med «Show all» fylles bare radene nær skjermen. De andre holder plassen sin og fylles når de er på vei inn, så 1000 ønsker er like raske som 40.
 const OLNNAER=900,OLNTOPP=12,OLNH=new Map;let olnKart=new Map,olnHar=()=>false,olnSpor='',olnVer=0,olnFok='',olnSer=null,olnBredde=0;
 const olnTom1=x=>`<li class="oln olntom" data-s="${x.s}"></li>`;
@@ -92,11 +90,11 @@ function olnFyll(e){
 // En rad langt unna slippes igjen, men aldri den du står på.
 function olnSlipp(e){if(e.matches('.olntom')||e.contains(document.activeElement))return;const h=e.offsetHeight;OLNH.set(e.dataset.s,h);e.style.minHeight=h+'px';e.className='oln olntom';e.replaceChildren()}
 function olnSynlig(){
-  const T=[...document.querySelectorAll('.olntom')];if(!T.length){olnSer?.disconnect();olnSer=null;return}if(olnSer?.ul===T[0].parentElement)return;olnSer?.disconnect();
+  const T=[...document.querySelectorAll('.olntom')];if(!T.length){olnSer?.disconnect();olnSer=null;return}if(olnSer?.ul===T[0].closest('.olnli'))return;olnSer?.disconnect();
   const b=T[0].parentElement.clientWidth;if(b!==olnBredde){olnBredde=b;OLNH.clear()}for(const e of T)if(OLNH.has(e.dataset.s))e.style.minHeight=OLNH.get(e.dataset.s)+'px';
   // Det som er på skjermen nå, fylles før siden vises. Les alle plassene først, så siden bare regnes ut én gang.
   const N=T.filter(e=>{const r=e.getBoundingClientRect();return e.dataset.s===olnFok||r.bottom>-200&&r.top<innerHeight+200});for(const e of N)olnFyll(e);
-  const r=faRuller();olnSer=new IntersectionObserver(E=>{let ny=false;for(const o of E)if(!o.target.isConnected)continue;else if(o.isIntersecting){ny||=o.target.matches('.olntom');olnFyll(o.target)}else olnSlipp(o.target);if(ny)setTimeout(gkfPaaSkjermen,300)},{root:r===document.scrollingElement?null:r,rootMargin:OLNNAER+'px 0px'});olnSer.ul=T[0].parentElement;for(const e of T)olnSer.observe(e);
+  const r=faRuller();olnSer=new IntersectionObserver(E=>{let ny=false;for(const o of E)if(!o.target.isConnected)continue;else if(o.isIntersecting){ny||=o.target.matches('.olntom');olnFyll(o.target)}else olnSlipp(o.target);if(ny)setTimeout(gkfPaaSkjermen,300)},{root:r===document.scrollingElement?null:r,rootMargin:OLNNAER+'px 0px'});olnSer.ul=T[0].closest('.olnli');for(const e of T)olnSer.observe(e);
 }
 // Høyst tre gratis spill øverst, de som slutter først, og bare dem du ikke har.
 function olnGratis(){
@@ -105,10 +103,10 @@ function olnGratis(){
 }
 const olnFunn=()=>!olnQ.trim()||olnTreff===null?'':`<div class="olnf">${olnTreff==='sok'?'<p class="m">Searching…</p>':olnTreff==='feil'?'<p class="m">Couldn’t search right now. Try again.</p>':olnTreff.length?olnTreff.map((r,i)=>{const har=olnL().some(x=>x.s===r.s&&olnMed(x));return`<button type="button" data-do="olnlegg" data-id="${i}"${i===rkNr?' class="rkvalgt"':''} ${har?'disabled':''}><i data-olnb="${r.s}"></i><span><b>${esc(r.n)}</b>${r.o?`<span class="m">${esc(r.o)}</span>`:''}</span>${har?'<span class="m">Added</span>':ic('plus')}</button>`}).join(''):'<p class="m">Nothing on Steam with that name.</p>'}</div>`;
 function onskeside(){
-  hentGratis();hentSteamliste();const L=olnListe(),H=new Set(L.length?bibliotek().filter(x=>x.k.length).flatMap(navnene):[]),har=x=>H.has(likt(x.n)),V=olnAlle?L:L.slice(0,OLNVIS),fyll=(x,i)=>i<(V.length>OLNVIS?OLNTOPP:OLNVIS)?olnRad(x,har):olnTom1(x),steam=k=>demo||slPaa('o')?'':`<button class="bt${k}" data-do="olnsteam">${ic('download')}Get your Steam wishlist</button>`;
-  olnKart=new Map(V.map(x=>[x.s,x]));olnpSist=olnpPriser();olnHar=har;olnFok=document.activeElement?.closest?.('.oln')?.dataset.s||'';
-  const felt=`<div class="olnlin"><div class="olnsok"><label class="sfl">${ic('plus')}<input class="in" id="olnsok" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Add a game" aria-label="Add a game" value="${esc(olnQ)}"></label><div id="olnf" role="status">${olnFunn()}</div></div>${L.length>1?`<div class="ss" role="group" aria-label="Order">${OLNORD.map(([k,n])=>`<button data-do="olnsort" data-id="${k}" aria-pressed="${olnSort===k}">${n}</button>`).join('')}</div>`:''}</div>`;
-  return['Wishlist','',gkfKnapp(gkfPriser().filter(([x])=>!har(x)).length,'gkfpris')+(L.length?steam(''):''),olnGratis()+`<section class="olns">${felt}${L.length?`<ul${V.length>OLNVIS?` data-v="${olnMerk(V)}"`:''}>${V.map(fyll).join('')}</ul>${L.length>V.length?`<button class="bt olnm" data-do="olnalle">Show all ${nf(L.length)}</button>`:''}`:'</section><section>'+tomSide('heart','No games yet',steam(' bk')?'Add a game, or bring in the ones you have on Steam.':'Add a game to follow its price on Steam.',steam(' bk'))}</section>`];
+  hentGratis();hentSteamliste();const H=new Set((demo||olnVises().length)?bibliotek().filter(x=>x.k.length).flatMap(navnene):[]),har=x=>H.has(likt(x.n)),L=olnListe(har),V=olnAlle?L:L.slice(0,OLNVIS),fyll=(x,i)=>i<(V.length>OLNVIS?OLNTOPP:OLNVIS)?olnRad(x,har):olnTom1(x),steam=k=>demo||slPaa('o')?'':`<button class="bt${k}" data-do="olnsteam">${ic('download')}Get your Steam wishlist</button>`;
+  olnKart=new Map(V.map(x=>[x.s,x]));olnFaltNaa();olnpSist=olnpPriser();olnHar=har;olnFok=document.activeElement?.closest?.('.oln')?.dataset.s||'';
+  const felt=`<div class="olnlin"><div class="olnsok"><label class="sfl">${ic('plus')}<input class="in" id="olnsok" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Add a game" aria-label="Add a game" value="${esc(olnQ)}"></label><div id="olnf" role="status">${olnFunn()}</div></div>${L.length>1?`<button class="bt ikon" id="olnmeny" data-do="olnmeny" aria-haspopup="menu" aria-label="Order" title="Order">${ic('sorter')}</button>`:''}</div>`;
+  return['Wishlist','',gkfKnapp(gkfPriser().filter(([x])=>!har(x)).length,'gkfpris')+(L.length?steam(''):''),olnGratis()+`<section class="olns">${felt}${kspLinjer()}${L.length?`<div class="olnli"${V.length>OLNVIS?` data-v="${olnMerk(V)}"`:''}>${olnGrupper(V,har,fyll)}</div>${L.length>V.length?`<button class="bt olnm" data-do="olnalle">Show all ${nf(L.length)}</button>`:''}`:'</section><section>'+tomSide('heart','No games yet',steam(' bk')?'Add a game, or bring in the ones you have on Steam.':'Add a game to follow its price on Steam.',steam(' bk'))}</section>`];
 }
 function settOnsker(){setTimeout(gkfPaaSkjermen,300);olnBilder(document);olnSynlig()}
 // Bildet beholdes som element, så det ikke pakkes ut på nytt hver gang siden tegnes. Brukes også av gratisspillene (slipp.js).
@@ -132,7 +130,7 @@ document.addEventListener('focusin',e=>{if(e.target.id==='olnsok'&&olnTreff===nu
 const olnX=s=>olnL().find(x=>x.s===s);
 // Legger spillet på ønskelisten og henter prisen. Brukes også av Add a game på Up next (kodel.js).
 function olnTa(r){
-  let x=olnX(r.s);if(x){delete x.x;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
+  let x=olnX(r.s);if(x){delete x.x;delete x.ny;delete x.wb;x.e=1}else{store.onsker??={t:0,l:[]};x={s:r.s,n:r.n.slice(0,120),d:DATO.test(r.d)?r.d:'',e:1,p:null,f:null,til:0,h:[]};store.onsker.l.push(x)}
   save();olnHent(new Set([r.s]));return x;
 }
 function olnLegg(r){
@@ -157,7 +155,7 @@ function olnpGli(F){
     glSpill(p,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:260,delay:180,fill:'backwards'});if(em)glSpill(em,[{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none'}],{duration:220,delay:240,fill:'backwards'});
   }
 }
-const OLNDO={olnsort:k=>{olnSort=k;glBort();try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>prlAapne(s,prlApen!==s),olngraf:s=>prlAapne(s),prlav:s=>prlAv(s),
+const OLNDO={olnsort:k=>{olnSort=k;glBort();try{localStorage.setItem('altmulig-onskesort',k)}catch{}draw()},olnalle:()=>{olnAlle=true;draw()},olnmeny:olnMeny,olnlegg:i=>olnLegg(Array.isArray(olnTreff)&&olnTreff[i]),olnunder:s=>prlAapne(s),prlav:s=>prlAv(s),
   olnute:s=>{const x=olnX(s);if(!x)return;if(x.u===0)delete x.u;else x.u=0;save();draw()},olnapne:s=>{const x=(demo?OLNPROVE():olnL()).find(x=>x.s===s);if(x)launch({n:visX(x),u:'https://store.steampowered.com/app/'+s})},
   olnbort:s=>{const x=olnX(s);if(!x)return;const e=x.e;x.x=1;delete x.e;varselBorte(i=>i==='onske'+s||i==='onskeute'+s);undone=()=>{delete x.x;if(e)x.e=1;glBort()};const K=()=>[...document.querySelectorAll('.oln')],a=document.activeElement,i=a?.matches('.olnx')?K().indexOf(a.closest('.oln')):-1;save();glBort();draw();if(i>=0){const r=K()[Math.min(i,K().length-1)];olnFyll(r);(r?.querySelector('.olnx')||$('olnsok'))?.focus()}say(`Removed ${visX(x)}.`,true)},
   olnsteam:()=>{if(!own||demo)return say('Works in the app on your PC.');if(!sjekkNokkel()){velgDel('Connections');location.hash='innstillinger';return say('Connect Steam first.',null,'',{slag:'info'})}slBytt('o',true)}};

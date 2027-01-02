@@ -38,7 +38,7 @@ function tlkKlippOrd(T){
 }
 /* ---------- Det som kan velges ---------- */
 // Hver av dem er {b: det pillen spør om, n: navnene, gjor}. Skjulte spill er aldri med.
-const tlkPrg=()=>{const S=nSkjult();return store.links.filter((l,i,A)=>!l.g&&!erSide(l)&&!S(l.n)&&!S(snProg(l))&&A.findIndex(x=>x.u===l.u)===i)};
+const tlkPrg=()=>{const S=nSkjult();return store.links.filter((l,i,A)=>!l.g&&!erSide(l)&&!erGjor(l)&&!S(l.n)&&!S(snProg(l))&&A.findIndex(x=>x.u===l.u)===i)};
 function tlkSteder(){
   const L=[],sett=new Set,inn=(n,navn,gjor)=>{const k=tlkLyd(n);if(!sett.has(k)){sett.add(k);L.push({id:'s'+n,b:'Open '+n,n:[n,...navn],gjor})}};
   for(const l of tlkPrg())inn(l.n,[],()=>tlkProgram(l));for(const g of grpNavn())if(aapnes(g).length)inn(vis(g),[grp(g).ord].filter(Boolean),()=>{openAll(g)?tlkFerdig('Opening '+vis(g)):tlkLukk()});

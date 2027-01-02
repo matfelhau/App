@@ -22,7 +22,7 @@ function milepaeler(){
   const[st,best]=streak();if(st>=3){const base=mins(0,'c:Spill')>=1?0:-1,til=n=>key(dayAt(-(n-st)-base-0)),n=MILDAGER.find(x=>x>st);if(n&&n!==best+1)legg({id:'rad',i:'flame',h:'or',T:`${n} days in a row`,kort:`${n} days in a row`,hva:'Day streak',s:`You are on ${st}, and it counts as long as you play every day.`,igjen:fl(n-st,'day'),p:st/n*100,dato:til(n)});if(best>st)legg({id:'rekord',i:'flame',h:'or',T:'Longest day streak ever',kort:'Longest streak ever',hva:`${best+1} days in a row`,s:`Your record is ${best} days, you are on ${st}.`,igjen:fl(best+1-st,'day'),p:st/(best+1)*100,dato:til(best+1)})}
   for(const x of S){
     const q=x.m>=60?nesteRamme(ÅR.get(x.n)):null,r=over(x.m),dg=Math.max(0,x.dg),nd=[50,100,200,300,400,500,750,1000].find(v=>v>dg);let k=0;for(let i=0;i<d;i++)if(mins(i,'a:'+x.n)>=1)k++;
-    if(q){const v=dur(q.r[1]*60-Math.round(q.m)),navn=q.r[0].toLowerCase()+(q.ny?` in ${q.ny}`:'');legg({id:'r'+x.n,n:x.n,T:`${vis(x.n)} ${q.ny?'reaches':'in'} ${navn}`,kort:q.ny?`${q.r[0]} in ${q.ny}`:`In ${navn}`,hva:vis(x.n),s:q.ny?jNytt(q.ny):`${v} left on the card.`,igjen:v,p:q.m/(q.r[1]*60)*100,dato:q.dato})}
+    if(q){const v=dur(q.r[1]*60-Math.round(q.m)),navn=q.r[0].toLowerCase()+(q.ny?` in ${q.ny}`:'');legg({id:'r'+x.n,n:x.n,ramme:q.ny?null:q.r,T:`${vis(x.n)} ${q.ny?'reaches':'in'} ${navn}`,kort:q.ny?`${q.r[0]} in ${q.ny}`:`In ${navn}`,hva:vis(x.n),s:q.ny?jNytt(q.ny):`${v} left on the card.`,igjen:v,p:q.m/(q.r[1]*60)*100,dato:q.dato})}
     if(!r){const t=MILTIMER.find(t=>t*60>x.m);if(t)legg({id:'t'+x.n,n:x.n,T:`${vis(x.n)}, ${nf(t)} hours`,kort:`${nf(t)} hours`,hva:vis(x.n),s:`You are at ${nf(Math.floor(x.m/60))} hours.`,igjen:dur(t*60-Math.round(x.m)),p:x.m/(t*60)*100,dato:milDato(x.n,t*60-Math.round(x.m))})}
     if(nd&&dg>=20)legg({id:'d'+x.n,n:x.n,T:`${nd} days with ${vis(x.n)}`,kort:`${nd} days played`,hva:vis(x.n),s:`You have played it on ${dg} days.`,igjen:fl(nd-dg,'day'),p:dg/nd*100,dato:k&&milNylig(x.n)?jFramme(Math.ceil((nd-dg)/(k/d)),[]):''});
   }
@@ -38,11 +38,16 @@ function milLinje(L,dager){
   const S=dager>60?Array.from({length:12},(_,i)=>{const n=new Date,d=new Date(n.getFullYear(),n.getMonth()+i+1,1);return[-Math.round((dayAt(0)-d)/864e5),fmt(d,{month:'short'})]}):[1,2,3,4,5].map(u=>[u*7,fmt(dayAt(-u*7),SH)]);
   return[vis.map(v=>v.m),`<div class="mil"><u></u><s style="left:0">Today</s>${S.filter(([d])=>d>dager*.06&&d<=dager*.97).map(([d,t])=>`<s style="left:${d/dager*100}%">${t}</s>`).join('')}${vis.map(({m,x,v,s})=>`<i class="mlp" style="left:${x/w*100}%"></i><i class="mls ${s?'u':''}" style="left:${x/w*100}%"></i><div class="mlk ${s?'u':''}" style="left:${v/w*100}%">${milIko(m)}<div><b class="el">${esc(m.kort)}</b><span class="m"><i class="el">${esc(m.hva)}</i><s>, ${m.dager?fmt(from(m.dato),SH):'today'}</s></span></div></div>`).join('')}</div>`];
 }
+// Er det neste en ramme, vises kortet slik det blir, foran det du har nå. Teksten ved siden av sier det samme, så kortene leses ikke opp. Kortene tegnes som alle andre kort (samlekort.js).
+function milKortvei(f){
+  const x=f.ramme&&aarets().find(x=>x.n===f.n);if(!x||f.ramme[1]*60<=x.m)return'';const{ramme,...nå}=x;
+  return`<div class="mlkk" aria-hidden="true">${kort(nå,false,'M0')}${kort({...nå,m:f.ramme[1]*60},false,'M1')}</div>`;
+}
 function snartSide(){
   const L=milepaeler(),i=new Date,år=i.getFullYear()+(i.getMonth()===11?1:0),knapper=`<div class="ss" role="group" aria-label="Show">${[['5','Next 5 weeks'],['a',år]].map(([k,t])=>`<button data-do="milv" data-id="${k}" aria-pressed="${milV===k}">${t}</button>`).join('')}</div>`,topp=['Cards',''];
   if(!L||!L.length)return[...topp,kortVelger('snart'),`<section>${tomSide('calendar','Nothing to show yet',L?'Play a few games, and this page shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`];
   const dager=milV==='5'?35:until(`${år}-12-31`),D=L.filter(x=>x.dager!==null),inn=D.filter(x=>x.dager<=dager),f=D[0],[vist,linje]=milLinje(inn,dager),bred=($('main').clientWidth||900)>=720,rest=L.filter(x=>!(bred&&vist.includes(x))&&x!==f);
-  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milIko(f)}</section>`:'')+
+  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milKortvei(f)||milIko(f)}</section>`:'')+
     (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'')}${linje}</section>`:'')+
     (rest.length?`<section>${hdr(rest.some(x=>x.dager!==null&&x.dager<=dager)?'More coming up':'Further ahead')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
 }

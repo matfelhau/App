@@ -80,7 +80,7 @@ function ligaDager(l,T0){
 const LIGDO={...LGBDO,lgvis:k=>{lgVis=k;draw()},lgokt:g=>{const e=[...document.querySelectorAll('.lgt')].find(e=>e.dataset.id===g);if(!e)return;tittFast&&tittVed==='okt'+g?tittBort():tittVis(e,'okt'+g,ligaOkter(g),true)},lgapne:()=>{lgApen=!lgApen;draw();if(lgApen)document.querySelector('.lgm [aria-current=true]')?.focus();else $('lgb')?.focus()},lguke:u=>{lgSide='u';lgUke=u;lgDag=0;lgApen=false;draw();$('lgb')?.focus()},lhva:k=>{if(lgApp){lgAppHva=k==='dager'?k:'tid';return draw()}const l=liga();if(!l||!has(LHVA,k))return;if(k==='tid')delete l.hva;else l.hva=k;if(loaded)save();draw()}};
 document.addEventListener('click',e=>{if(lgApen&&e.target.isConnected&&!e.target.closest('.lgw')){lgApen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lgApen){e.stopImmediatePropagation();lgApen=false;draw();$('lgb')?.focus()}});
-addEventListener('hashchange',()=>{lgApen=false;lgDag=0});
+addEventListener('hashchange',()=>{lgVinn='';lgVinnAlle=false;lgApen=false;lgDag=0});
 // Ukene i Places er ett stopp med Tab. Pilene går fra uke til uke, og boksen følger med, som når du peker.
 document.addEventListener('keydown',e=>{
   const p=e.target.closest?.('.plk');if(!p||e.ctrlKey||e.altKey||e.metaKey)return;const A=[...p.parentElement.querySelectorAll('.plk')],i=A.indexOf(p),n=A[{ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:A.length-1}[e.key]];
