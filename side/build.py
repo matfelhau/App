@@ -16,7 +16,15 @@ kopi=lambda c:re.sub(r'(?<!:has\()(?<!>)#(smeny|mpop|bfil|vp|msg)(?![\w-])',r':i
 hover=lambda c:kopi(re.sub(r'(?<!\(hover):hover(?![\w-])',':hover:where(:not(:disabled,[aria-disabled=true]))',c))
 # Tegningene våre til spill i nettleseren (bare Torn nå): liggende og stående.
 NETTB={'Torn':{f:'data:image/jpeg;base64,'+base64.b64encode(open(D+f'nettbilder/torn-{f}.jpg','rb').read()).decode() for f in 'ls'}}
-js='const NETTBILDER='+json.dumps(NETTB)+',NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(json.loads(r('nyheter/logg.json')),ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
+# En linje i loggen er en tekst, eller {"t": teksten, "s": stedet der det nye er} (visfram.js). Siden får tekstene som før, og stedene for seg: s = {teksten: stedet}.
+def vlogg(L):
+    for x in L:
+        s={t['t']:t['s'] for k in 'nr' for t in x[k] if isinstance(t,dict) and t.get('s')}
+        for k in 'nr':x[k]=[t['t'] if isinstance(t,dict) else t for t in x[k]]
+        if s:x['s']=s
+    return L
+VLOGG=vlogg(json.loads(r('nyheter/logg.json')))
+js='const NETTBILDER='+json.dumps(NETTB)+',NYBILDER='+json.dumps(NY)+',VLOGG='+json.dumps(VLOGG,ensure_ascii=False,separators=(',',':'))+';\n'+''.join(r(f+'.js') for f in FILER);assert '</script' not in js
 # Samme kontroller i bakgrunnen som ved innlasting. Bygget skal feile hvis en grense flyttes.
 def delkode(f,a,b=None):
     s=r(f+'.js')
