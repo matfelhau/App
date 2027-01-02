@@ -22,3 +22,6 @@ async function start(L){
   ok('ingen feil på siden',!errs.length,errs);console.log(R.pass+' ok '+R.feil+' feil');process.exit(R.feil?1:0);
 }
 module.exports={start,data,les,dag,NAA,DAG,G,S,Z,N,PNG};
+// Et banner eller et event, slik det ligger i store.evdato.
+module.exports.ev=(k,y,n,a,b,x={})=>({i:`${k}:${y}:${n.toLowerCase().replace(/\W/g,'')}:${dag(-a)}`,k,y,n,a:dag(-a)+'T12:008',b:b===null?'':dag(-b)+'T20:008',u:'1',...x});
+module.exports.evd=(l,x={})=>({evdato:{t:{gi:NAA,sr:NAA,zz:NAA,nte:NAA},l,f:{},...x}});
