@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:03:19Z",
+ "updated": "2027-01-02T03:05:41Z",
  "teams": [
   {
    "id": "development",
@@ -384,10 +384,14 @@
    "id": "sessions",
    "name": "Sessions",
    "status": "working",
-   "doing": "Building the new Team page with helpers inside each team",
-   "updated": "2027-01-01T23:51:37Z",
-   "next": "Long breaks cost a little less in Game Market",
+   "doing": "Checking the new Team page and merging it",
+   "updated": "2027-01-02T03:05:41Z",
    "log": [
+    [
+     "working",
+     "Building the new Team page with helpers inside each team",
+     "2027-01-01T23:51:37Z"
+    ],
     [
      "working",
      "Making the Game Market list simpler, as chosen",
@@ -432,14 +436,10 @@
      "waiting",
      "Game Market opens faster after midnight, now with the testers",
      "2027-01-01T11:51:06Z"
-    ],
-    [
-     "idle",
-     "Artists and songs in Game Market are out in 0.212.0",
-     "2027-01-01T09:51:09Z"
     ]
    ],
-   "asked": "2026-12-29T15:51:17Z"
+   "asked": "2026-12-29T15:51:17Z",
+   "helped": "2027-01-02T03:05:41Z"
   },
   {
    "id": "game-pages",
