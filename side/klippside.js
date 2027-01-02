@@ -123,6 +123,7 @@ function oqKryss(id){
 // Stjernen på ett eller flere. Bare de som ble lagret, endres.
 async function oqHold(L,v){
   let feil=null;for(const x of L)if(!!x.hold!==!!v)try{await desk.fs.writeFile('opptakhold:',`${x.id}|${v?1:0}`);x.hold=v?1:0}catch(e){feil=e}
+  kvSkyNy();
   oqVent=Date.now();if(feil)say('Couldn’t change it: '+grunn(feil));if(!oqPaaSiden()||oqType==='beholdt')return draw();
   for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }
