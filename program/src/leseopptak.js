@@ -35,7 +35,7 @@ module.exports=d=>{
   };
   // Er et klipp en del av en økt som også er tatt opp, står alt i økten.
   const dekket=(x,A)=>x.type==='klipp'&&A.some(o=>o.type==='okt'&&o.n===x.n&&o.s<=x.s+1e3&&o.s+o.l*1e3>=x.s+x.l*1e3-1e3);
-  const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&!x.ku&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
+  const ugjort=()=>{if(!paa)return[];let L;try{L=opptak.liste()}catch{return[]}const A=[...L,...[...funn().values()]];return L.filter(x=>O.finnSpill(x.n)&&!x.ku&&!x.bi&&fs.existsSync(x.f)&&!funn().get(x.id)?.slettet&&!((funn().get(x.id)?.v||0)>=O.VERSJON)&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
 
   const sum=f=>new Promise((r,j)=>{const h=crypto.createHash('sha256');fs.createReadStream(f).on('data',b=>h.update(b)).on('end',()=>r(h.digest('hex'))).on('error',j)});
   const innen=(p,ms=d.stille||6e4)=>{let k;return Promise.race([p,new Promise((_,j)=>k=setTimeout(()=>j(Error('NETT stopped')),ms))]).finally(()=>clearTimeout(k))};
@@ -163,7 +163,7 @@ module.exports=d=>{
     // Skal økten holdes unna plassgrensen? Ja, til alt er lest. Er den gitt opp etter tre forsøk, kan den bare slettes når en eldre utgave har lest den. Ellers ble det som står i den, borte for godt. Er lesingen slått av, gjelder grensen som vanlig, og er selve disken full, stopper opptaket. Kampene og sidene leses ikke når den første lesingen er gitt opp.
     venter:x=>paa&&[[()=>ugjort().some(y=>y.id===x.id),()=>funn().get(x.id)?.v>0],[()=>KJ?.ugjort(x.id),()=>KJ.har(x.id)],[()=>KS?.ugjort(x.id),()=>KS.har(x.id)]].some(([u,har])=>u()&&!(har()&&feilet(x.id))),
     // Er opptaket lest ferdig med den nyeste utgaven av oppskriftene? Opplasting skal spørre om dette først.
-    ferdig:id=>!!opptak.liste().find(x=>x.id===id)?.ku||(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
+    ferdig:id=>opptak.liste().some(x=>x.id===id&&(x.ku||x.bi))||(funn().get(id)?.v||0)>=O.VERSJON&&(!KJ||KJ.ferdig({id,n:funn().get(id).n}))&&(!KS||KS.ferdig({id,n:funn().get(id).n})),funn:id=>funn().get(id)?.e||[],
     // Det ryddlest.js trenger å vite om en økt: om MAYA leser spillet, om lesingen feilet, hvor mange tall som venter på svar, og hvor i videoen kampene, trekkene og dagens oppgaver er (sekunder i den opprinnelige videoen).
     // En økt ryddes tidligst et døgn etter at den er over. Da er et usikkert tall for dagen eller energien for gammelt til å spørre om, som på kontrollsiden.
     // kan: bokstavene for det MAYA leser i spillet. Kan den ikke finne noe du vil beholde, blir økta stående hel.

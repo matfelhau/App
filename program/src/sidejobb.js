@@ -32,7 +32,7 @@ module.exports=({fs,path,ROT,spawn,ledig,opptak,SD,klar,kjor,les,skriv,iro,slett
   const alle=()=>{if(cache)return cache;const M=new Map;let N;try{N=iro(()=>fs.readdirSync(MAPPE))}catch(e){if(e.code!=='ENOENT')throw e;N=[]}
     for(const n of N){const m=/^([0-9a-z]{6,24})\.json$/.exec(n);if(!m)continue;const t=iro(()=>fs.readFileSync(path.join(MAPPE,n),'utf8'));try{const o=JSON.parse(t);if(!gyldig(o))throw 0;o.e=folk(o.n,o.e);M.set(m[1],o)}catch{skadet.add(m[1]);logg(`${n} is damaged`)}}friNavn(M);return cache=M};
   const borte=id=>slettet(id)||alle().get(id)?.slettet;
-  const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}/* En økt som er lest og så slettet, dekker fortsatt klippene fra den. */const A=[...L,...alle().values()];return L.filter(x=>SD.finnSpill(x.n)&&!x.ku&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=vn(x.n))&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
+  const ugjort=()=>{if(!paa())return[];let L;try{L=opptak.liste()}catch{return[]}/* En økt som er lest og så slettet, dekker fortsatt klippene fra den. */const A=[...L,...alle().values()];return L.filter(x=>SD.finnSpill(x.n)&&!x.ku&&!x.bi&&fs.existsSync(x.f)&&!borte(x.id)&&!((alle().get(x.id)?.v||0)>=vn(x.n))&&!dekket(x,A)).sort((a,b)=>b.s-a.s)};
   // Med mange kjerner leses fire minutter for seg i hver sin prosess. To tråder i hver gir mye mer enn mange tråder i én. Antallet følges mens det leses: kommer du tilbake til PC-en, stoppes de ekstra, og delene deres fortsetter der de slapp.
   // Kampene i Neverness to Everness følges fra bilde til bilde, så de leses i ett.
   const DEL=240,iDeler=(x,A,stopp,pst)=>new Promise((r,j)=>{

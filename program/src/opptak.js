@@ -462,13 +462,14 @@ module.exports=d=>{
     if(feil)throw feil;return true
   };
   // Et utsnitt av noe som er tatt opp. Bildet kopieres, så det begynner på nærmeste hele bilde, høyst to sekunder før.
-  const utsnitt=t=>{const o=JSON.parse(t),x=finn(o.id),gml=o.av?finn(o.av):null,a=Math.max(0,+o.a),b=Math.min(x.l,+o.b);if(!(b-a>=1))throw Error('EINVAL: length');return ibygg(async()=>{await klar();return(await lagDel(x,a,b,gml)).id},1).then(id=>gml?id:true)};
+  const utsnitt=t=>{const o=JSON.parse(t);if(o.biter)return biterKlipp(o);const x=finn(o.id),gml=o.av?finn(o.av):null,a=Math.max(0,+o.a),b=Math.min(x.l,+o.b);if(!(b-a>=1))throw Error('EINVAL: length');return ibygg(async()=>{await klar();return(await lagDel(x,a,b,gml)).id},1).then(id=>gml?id:true)};
   // `streng` når resten av økta skal slettes etterpå: da må også kameraet bli med, så langt det varte (kl, i sekunder).
-  const lagDel=async(x,a,b,gml,streng)=>{const id=nyId(Math.round(x.s+a*1e3).toString(36)+'u'+(nr%36).toString(36),lesListe());
-    const brukt=new Set(lesListe().flatMap(y=>[y.f,y.k])),opptatt=f=>brukt.has(f)||P.access(f).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e});
+  const klippfil=async x=>{const brukt=new Set(lesListe().flatMap(y=>[y.f,y.k])),opptatt=f=>brukt.has(f)||P.access(f).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e});
     if(!/\.mp4$/i.test(x.f))throw Error("EINVAL: filename");
     let i=0,f,g;
-    do{f=x.f.replace(/\.mp4$/i,` clip ${++i}.mp4`);g=f.replace(/\.mp4$/,' camera.mp4')}while(await opptatt(f)||await opptatt(g));
+    do{f=x.f.replace(/\.mp4$/i,` clip ${++i}.mp4`);g=f.replace(/\.mp4$/,' camera.mp4')}while(await opptatt(f)||await opptatt(g));return[f,g]};
+  const lagDel=async(x,a,b,gml,streng)=>{const id=nyId(Math.round(x.s+a*1e3).toString(36)+'u'+(nr%36).toString(36),lesListe());
+    const[f,g]=await klippfil(x);
     const lag=(inn,ut,a,l)=>utfil(ut,['-hide_banner','-n','-v','error','-ss',a.toFixed(3),'-i',inn,'-t',l.toFixed(3),'-map','0','-c','copy','-movflags','+faststart',ut]);await lag(x.f,f,a,b-a);let k={},n=(await P.stat(f)).size;
     if(x.k&&b>x.ka&&!(streng&&a-x.ka>=streng.kl-1))try{await lag(x.k,g,Math.max(0,a-x.ka),b-Math.max(a,x.ka));n+=(await P.stat(g)).size;k={k:g,ka:Math.max(0,x.ka-a),ks:x.ks,kb:x.kb,...(x.kp?{kp:x.kp}:{})}}catch(e){if(streng){await borte(f);throw e}logg('camera: '+e.message)}const sp=spilt(x.sp,a,b-a,1e3),sist=sp.at(-1),sang=x.sp?sist&&sist.slice(2):x.sang;const y={id,type:'klipp',fra:[x.id,Math.round(opprinnelig(x,a)*100)/100],n:x.n,s:Math.round(x.s+opprinnelig(x,a)*1e3),l:Math.round((b-a)*100)/100,b:n,f,...k,spor:x.spor,...(x.lydav?{lydav:x.lydav}:{}),...(sang?{sang}:{}),...(sp.length?{sp}:{}),...(gml?.navn?{navn:gml.navn}:{}),...(gml?.hold?{hold:gml.hold}:{}),...(gml?.lydav&&!x.lydav?{lydav:gml.lydav}:{}),m:[]};await lagBilde(y).catch(()=>{});try{skrivListe([...lesListe(),y])}catch(e){for(const g of[f,k.k])if(g)await borte(g);throw e}return y};
   // Behold bare noen deler av en økt: {id, deler: [[fra, til, navn]]}. Alle delene lages og sjekkes først. Økta går i papirkurven først når hver del er hel, og bare når den er ferdig lest og ikke har stjerne.
@@ -481,6 +482,20 @@ module.exports=d=>{
         sjekk()}
       catch(e){for(const y of nye){for(const f of[y.f,y.k])if(f)await borte(f).catch(()=>{});await borteBilde(y.id)}if(nye.length){liste=lesListe().filter(r=>!nye.some(y=>y.id===r.id));skrivListe()}throw e}
       logg(`kept ${nye.length} parts of a session`);try{await slett(x.id)}catch(e){logg('the session is still there: '+e.message);throw Error('BLEIGJEN')}return true},1)};
+  // Ett klipp av to til åtte biter: {id, biter: [[fra, til]]}, i sekunder i filen. Bildet kodes på nytt, så hver bit begynner og slutter akkurat der den er merket. Opptaket den er fra, røres aldri.
+  // Raden får `bi`, bitene i den opprinnelige tiden. En bit etter den første står ikke der klokka i klippet sier, så MAYA leser ingenting fra et slikt klipp (økta er lest).
+  const biterKlipp=o=>{const x=finn(o.id),B=(Array.isArray(o.biter)?o.biter:[]).map(q=>[Math.max(0,+q?.[0]),Math.min(x.l,+q?.[1])]).sort((p,q)=>p[0]-q[0]);if(B.length<2||B.length>8||B.some(([a,b],i)=>!(b-a>=1)||i&&a<B[i-1][1]))throw Error('EINVAL: parts');if(S)throw Error('OPPTATT');
+    const l=B.reduce((n,[a,b])=>n+b-a,0),r2=v=>Math.round(v*100)/100;
+    return ibygg(async()=>{await klar();if(S)throw Error('OPPTATT');if(finn(x.id).f!==x.f)throw Error('ENOENT: the recording has changed');const sp=x.b/x.l*8e-6/(koder.startsWith('av1')?1:1.8),m=Math.min(80,Math.max(kvalFor(x)[2],sp)),[f,g]=await klippfil(x);if(await ledigNaa(path.dirname(x.f))<l*parseFloat(maksbit(koder,m))*1.25e5*1.3+GB/2)throw Error('ENOSPC: no room for the clip');
+      const sett=async(inn,ut,D,m,navn)=>{const A=navn.length,ls=D.map((_,i)=>`[${i}:v:0]`+navn.map((_,j)=>`[${i}:a:${j}]`).join('')).join('');
+        await utfil(ut,['-hide_banner','-n','-v','error',...D.flatMap(([a,b])=>['-ss',a.toFixed(3),'-t',(b-a).toFixed(3),'-i',inn]),'-filter_complex',`${ls}concat=n=${D.length}:v=1:a=${A}[v]${navn.map((_,j)=>`[a${j}]`).join('')};[v]format=nv12[u]`,'-map','[u]',...navn.flatMap((n,j)=>['-map',`[a${j}]`,'-metadata:s:a:'+j,'handler_name='+n]),...kodevalg(koder,m),...(A?['-c:a','aac','-b:a','160k']:[]),'-movflags','+faststart',ut]);
+        const ny=await filmLengde(ut),skal=D.reduce((n,[a,b])=>n+b-a,0);if(!(Math.abs(ny-skal)<=1)){await borte(ut);throw Error(`the clip is ${ny} s, not ${skal.toFixed(1)} s`)}};
+      await sett(x.f,f,B,m,x.spor?.length>1?['All',...x.spor]:x.spor||[]);let k={},n=(await P.stat(f)).size;
+      // Kameraet begynner og slutter for seg, men er helt imellom, så bitene av det henger sammen i klippet også.
+      if(x.k)try{const kl=await filmLengde(x.k)||0,K=[];let p=0,ka=0;for(const[a,b]of B){const c=Math.max(a,x.ka),e=Math.min(b,x.ka+kl);if(e-c>=.2){if(!K.length)ka=p+c-a;K.push([c-x.ka,e-x.ka])}p+=b-a}if(K.length){await sett(x.k,g,K,2.5,[]);n+=(await P.stat(g)).size;k={k:g,ka:r2(ka),ks:x.ks,kb:x.kb,...(x.kp?{kp:x.kp}:{})}}}catch(e){logg('camera: '+e.message)}
+      let p=0;const sang=B.flatMap(([a,b])=>{const H=spilt(x.sp,a,b-a,1e3).map(([f,t,...v])=>[Math.round((f+p)*1e3)/1e3,Math.round((t+p)*1e3)/1e3,...v]);p+=b-a;return H}),sist=x.sp?sang.at(-1)?.slice(2):x.sang,a=B[0][0];
+      const y={id:nyId(Math.round(x.s+a*1e3).toString(36)+'u'+(nr%36).toString(36),lesListe()),type:'klipp',fra:[x.id,r2(opprinnelig(x,a))],bi:B.map(([a,b])=>[r2(opprinnelig(x,a)),r2(opprinnelig(x,b))]),n:x.n,s:Math.round(x.s+opprinnelig(x,a)*1e3),l:r2(l),b:n,f,...k,spor:x.spor,...(x.lydav?{lydav:x.lydav}:{}),...(sist?{sang:sist}:{}),...(sang.length?{sp:sang}:{}),m:[]};
+      await lagBilde(y).catch(()=>{});try{skrivListe([...lesListe(),y])}catch(e){for(const q of[f,k.k])if(q)await borte(q);throw e}return y.id},1)};
   // Lyden uten det som er slått av (lydav). Filen har først alt blandet, og så hver kilde for seg i samme rekkefølge som spor. Er bare noen av dem på, blandes de på samme måte som i opptaket.
   const lydvalg=x=>{const S=x.spor||[],A=S.map((t,i)=>x.lydav?.includes(t)?0:i+1).filter(Boolean);if(S.length<2||A.length===S.length)return{kart:['-map','0:a:0?'],kode:['-c:a','copy']};if(!A.length)return{kart:['-an'],kode:[]};if(A.length===1)return{kart:['-map',`0:a:${A[0]}`],kode:['-c:a','copy']};
     return{fc:A.map(i=>`[0:a:${i}]`).join('')+`amix=inputs=${A.length}:normalize=0:duration=longest,alimiter=limit=0.95:level=0[lyd]`,kart:['-map','[lyd]'],kode:['-c:a','aac','-b:a','160k']}};

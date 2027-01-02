@@ -221,7 +221,7 @@ function oqMeny(id){
 }
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
 // Et sted i et opptak: [id, sekund]. Er økta borte, men den delen av den beholdt, er det klippet som gjelder. Ellers null.
-const oqStedI=(id,t)=>{if(!OQL)return[id,t];const o=OQL.find(x=>x.id===id);if(o){const n=oqTil(o,t);return n===null?null:[id,n]}const x=OQL.find(x=>x.fra?.[0]===id&&+t>=x.fra[1]-3&&+t<=x.fra[1]+x.l);return x?[x.id,Math.max(0,+t-x.fra[1])]:null},oqDekk=(id,t)=>oqStedI(id,t)||[id,0];
+const oqStedI=(id,t)=>{if(!OQL)return[id,t];const o=OQL.find(x=>x.id===id);if(o){const n=oqTil(o,t);return n===null?null:[id,n]}for(const x of OQL){if(x.fra?.[0]!==id)continue;let p=0;for(const[a,b]of x.bi||[[x.fra[1],x.fra[1]+x.l]]){if(+t>=a-3&&+t<=b)return[x.id,p+Math.max(0,+t-a)];p+=b-a}}return null},oqDekk=(id,t)=>oqStedI(id,t)||[id,0];
 /* ---------- Moments: hver kamp og hvert trekk fra alle øktene ---------- */
 // Bitene er de samme som «Keep the best parts» og ryddingen beholder (kvkDeler i klippvis.js), så lengden på kortet er det som blir liggende. Er økta ryddet, ligger biten i et beholdt klipp, og da gjelder tiden der. Finnes økta fortsatt, vises den bare derfra.
 const MOMANT=12;let momAlle=new Set,momK=[],momL=[];
