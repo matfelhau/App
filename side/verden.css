@@ -41,3 +41,7 @@
 @media(max-width:699px){.bokamp{padding:18px 14px}}
 /* Raden på Arcade: navnene på avstandene er lengre enn byene var, og går på to linjer */
 .uf2 .ufve>span>b{max-width:80px;white-space:normal;text-align:center;line-height:16px;overflow:visible}
+/* Hva som flyttet deg, dag for dag */
+.vefl{margin:20px -22px 0;padding:22px 22px 0;border-top:1px solid var(--line)}.vefl header{flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:0}.vepas .vefl header span{font-size:13.5px;color:var(--ink);min-width:0}.vefl .gsol{flex-wrap:wrap;min-width:0}.vefl .gsol b{font-weight:400;max-width:180px}.vefl .gsoy.gsoa{height:190px;margin:24px 0 32px 80px;gap:1.2%}.vefl .gsok>i{min-height:2px}.vefl .gl em{white-space:nowrap}
+@container(max-width:690px){.vefl{margin:20px -14px 0;padding:18px 14px 0}.vefl .gsol{justify-content:flex-start}.vefl .gsoy.gsoa{margin-left:76px}.vefl .gsok:nth-last-child(even)>s{display:none}}
+@container(min-width:691px){.vefl .gsoy.gsot>.gsok:last-child>s{left:50%;right:auto;translate:-50% 0}}@container(max-width:460px){.vefl .gsok:not(:nth-last-child(4n+1))>s{display:none}}

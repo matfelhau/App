@@ -5,6 +5,13 @@ const veDato=k=>fmt(from(k),{day:'numeric',month:'short',year:'numeric'});
 function veLukk(){veDag='';veAlle=false;veSist=null}
 // Bildene siden trenger nå, i den rekkefølgen de tegnes første gang.
 function veBilder(){const R=verdenReise(),n=vePassert(verdenKm(R.m)),s=Math.max(0,...R.spill.values());return['taake','stjerner','jord','maal-'+Math.min(n,VESTEG.length-1),...(n>1?['mane']:[]),...VESTEG.slice(0,n+2).map((_,i)=>'kort-'+i),...(s?[veStrek(verdenKm(s))[1]]:[])]}
+// Hva som flyttet deg: de fjorten dagene fram til den du ser på, delt på spillene. De fem du spilte mest, har hver sin farge.
+function veKilder(til){
+  const er=veTeller(),G=new Map,D=Array.from({length:14},(_,i)=>pluss(til,i-13)).map(k=>{const M=new Map;for(const[n,m]of Object.entries(store.days[k]?.a||{})){const s=m>0&&er(n);if(s){M.set(s,(M.get(s)||0)+verdenKm(m));G.set(s,(G.get(s)||0)+verdenKm(m))}}return[k,M]});
+  const N=rank(G).map(x=>x[0]),V=N.length>6?N.slice(0,5):N,F=ulikeFarger(V),andre=N.length>V.length,R=[...V.map((n,i)=>[esc(vis(n)),F[i]]),...(andre?[['Other games','var(--ga)']]:[])];
+  const L=D.map(([k,M])=>{const s=add([...M.values()]),T=V.map(n=>M.get(n)||0);return[k,andre?[...T,s-add(T)]:T,s]}),mest=Math.max(1e4,...L.map(x=>x[2])),ti=10**Math.floor(Math.log10(mest)),Y=[1,2,4,6,8,10].find(q=>q*ti>=mest-1e-6)*ti;
+  return`<div class="vefl"><header><h2>What moved you</h2><div class="gsol">${R.map(([n,f])=>`<span><i style="background:${f}"></i><b class="el">${n}</b></span>`).join('')}</div></header>${gmSoyler(L.map(([k,T,s])=>({l:until(k)===0?'Today':fmt(from(k),SH),tip:nLang(k)+(s>0?T.map((v,i)=>v>=.5?`\n${i<V.length?vis(V[i]):'Other games'}\t${nf(v)} km`:'').join(''):'\n0 km'),D:T.map((v,i)=>[v,R[i][1]])})),Y,Y/2,' km')}</div>`;
+}
 function norgeside(){
   const R=verdenReise(),V=R.V;if(veDag&&(!V.length||veDag>=V.at(-1).k||veDag<V[0].k))veDag='';
   const km=verdenKm(verdenTil(R,veDag)),n=vePassert(km),maal=VESTEG[n]||VESTEG.at(-1),framme=!VESTEG[n],under=veTurer(km,'2 times'),i=veDag?V.findLastIndex(v=>v.k<=veDag):V.length-1,til=veDag||R.idag;
@@ -12,7 +19,7 @@ function norgeside(){
     <div class="veher" aria-hidden="true"><i></i><b>You are here</b></div><div class="vekm"><b>${nf(km)}<small>km</small></b>${under?`<span>${under}</span>`:''}</div>${n>1?`<div class="vemn"><b>The Moon</b>${nf(VEMAANE)} km</div>`:''}
     <div class="veny">${framme?'':'<small>Next</small>'}<b>${maal[0]}</b>${framme?`<small>${nf(maal[1])} km</small>`:`<span>${veIgjen(maal[1]-km)} left</span>`}</div></div>
     <div class="vepas"><header><h2>Passed</h2>${n?`<span>${fl(n,'distance')}</span>`:''}</header><div class="vekort">${VESTEG.slice(0,n+2).map((s,i)=>veKort(R,km,s,i)).join('')}</div>
-    ${V.length>1?`<div class="velinje"><label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(i,0,V.length-1)}" min="0" max="${V.length-1}" value="${i}" aria-valuetext="${nLang(til)}"></label><span>${veDato(til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button></div>`:''}</div></div>${veSpillene(R)}`;
+    ${V.length>1?`<div class="velinje"><label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(i,0,V.length-1)}" min="0" max="${V.length-1}" value="${i}" aria-valuetext="${nLang(til)}"></label><span>${veDato(til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button></div>`:''}${V.length?veKilder(til):''}</div></div>${veSpillene(R)}`;
   veSide={km,n,maal:maal[1]};return['',h];
 }
 function veKort(R,km,[navn,m],i){
