@@ -23,7 +23,7 @@ function mbtSjef(f,t){
     if(H.length<4&&n===L.length)for(const h of L)ut.push([h.t,h.id,h.T]);else ut.push([L[0].t,L[0].id,s==='oppgave'?`Gave out ${fl(L.length,'task')}`:`Checked ${n>1?fl(n,'chat'):LT.navnet(L[0].id)}${L.length>n?`, ${fl(L.length,'time')}`:''}`])}
   return{n:H.length,L:ut.sort((a,b)=>b[0]-a[0])};
 }
-const mbtVenter=()=>rsRekke((AINAA?.L||[]).filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)&&(rsAlle(r)||aiKol(r)==='vent'))).map(r=>{const k=rsKort(r);return[r.e,r.id,k.html?k.q:rsVent(r)?k.q:esc(k.q)]});
+const mbtVenter=()=>rsRekke((AINAA?.L||[]).filter(r=>!ayFast(r)&&!aiSkjult(r)&&!aiVekk(r)&&!beI(r.id)&&!ovsEr(r.id)&&(rsAlle(r)||aiKol(r)==='vent'))).map(r=>{const k=rsKort(r);return[r.e,r.id,k.html?k.q:rsVent(r)?k.q:esc(k.q)]});
 const mbtKl=t=>{const d=key(t)===key(Date.now())?'':`${nearT(t)} `;return d+klok(t)};
 function mbtVis(){
   const m=own&&!demo?mbtLes():null;if(!m?.f)return'';const F=mbtFerdig(m.f,m.t),S=mbtSjef(m.f,m.t),V=mbtVenter(),D=[['check','gr','Finished',F.length,F],['bot','bl','Your boss answered',S.n,S.L],['message-circle','or','Needs you',V.length,V]].filter(d=>d[3]);

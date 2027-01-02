@@ -117,9 +117,9 @@ function grSkjema(){
 function grLagre(e){
   e.preventDefault();if(venterPåFil())return;const g=gred.g,n=$('gen').value.trim(),o=$('geo').value.trim(),feil=t=>{$('gee').textContent=t;$('gee').hidden=false},A=grpNavn().filter(x=>x!==g),opptatt=o&&A.find(x=>likt(grp(x).ord||'')===likt(o)||likt(navnEkte(x))===likt(o));
   if(!n)return feil('The set needs a name.');if(A.some(x=>navnEkte(x)===n||likt(n)&&likt(navnEkte(x))===likt(n)))return feil('You already have a set with that name.');if(!gred.L.length)return feil('Add at least one program.');if(o&&!likt(o))return feil('Use letters or numbers in the word.');if(opptatt)return feil(`${navnEkte(opptatt)} already uses that word.`);
-  const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;
+  const til=n===navnEkte(g)?g:n,gml={l:store.links,p:store.grp,m:store.medspill},ny=[...gred.L.map(l=>({...l,id:l.id||uid(),g:til})),...(gred.s?[{id:uid(),n:navnEkte(gred.s),u:'spill:'+gred.s,g:til}]:[])],i=store.links.findIndex(l=>g&&l.g===g),R=store.links.filter(l=>!g||l.g!==g);R.splice(i<0?R.length:i,0,...ny);store.links=R;tmnSettNavn(g,til);
   const P={...store.grp},M={...store.medspill};if(g){delete P[g];delete M[g]}if(o)P[til]={ord:o};if(gred.M.length)M[til]=gred.M;store.grp=P;store.medspill=M;snAapnet.delete(g);
-  $('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Saved ${navnEkte(til)}.`,true);
+  $('dlg').close();const angre=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});undone=()=>{tmnSettNavn(til,g);return angre()};save();draw();say(`Saved ${navnEkte(til)}.`,true);
 }
 function grSlett(g){
   if(venterPåFil())return;const gml={l:store.links,p:store.grp,m:store.medspill},P={...store.grp},M={...store.medspill};delete P[g];delete M[g];store.links=gml.l.filter(l=>l.g!==g);store.grp=P;store.medspill=M;if($('dlg').open)$('dlg').close();undone=tilFør({links:gml.l,grp:gml.p,medspill:gml.m});save();draw();say(`Deleted ${navnEkte(g)}.`,true);
