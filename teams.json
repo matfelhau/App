@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:01:50Z",
+ "updated": "2027-01-02T13:03:28Z",
  "teams": [
   {
    "id": "development",
@@ -674,12 +674,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "working",
-   "doing": "Fixing the last tests after joining Music with 0.218.0",
-   "updated": "2027-01-02T12:52:20Z",
-   "next": "Its turn in 0.219.0",
-   "version": "0.219.0",
+   "status": "waiting",
+   "doing": "Calmer pages are approved, waiting for my turn to merge",
+   "updated": "2027-01-02T13:03:28Z",
    "log": [
+    [
+     "working",
+     "Fixing the last tests after joining Music with 0.218.0",
+     "2027-01-02T12:52:20Z"
+    ],
     [
      "working",
      "Keeping Music open for eight hours to see that nothing grows",
@@ -724,11 +727,6 @@
      "working",
      "Building search by a line you remember",
      "2027-01-02T06:21:46Z"
-    ],
-    [
-     "working",
-     "Checking the new lyrics view on Windows",
-     "2027-01-02T05:44:33Z"
     ]
    ]
   },
