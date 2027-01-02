@@ -149,7 +149,7 @@ function klippvisside(){
   if(kvtPaa()){if(kvEl)kvSlutt();oqX=null;return kvtSide()}
   oqLes();const id=kvHer(),x=oqFinn(id);if(oqX?.id!==id||x&&!x.u!==!oqX.u){kvPekUt();if(kvEl)kvHuskSted();kvBiBort();kvStartet=x&&!kvFra&&kvStedFor(x)?id:'';kvEkstraUt();kvKutt=null;kvEl=null;kvFart=1;kvKam=true;kvMer=false;kvHoyre=''}oqX=x||null;
   if(!x)return[OQL?'Clip not found':'Clips','','',`<section>${OQL?tomSide('video','It isn’t here','It may have been moved or deleted.',`<button class="bt" data-do="klvtilbake">Back to Clips</button>`):empty('Looking for your clips…')}</section>`];
-  kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${!!x.hold}"`):''}<span class="klvdl">${kvKnapp('klvdel','download','Share',`${x.u?'disabled ':''}id="klvdb" aria-haspopup="dialog" aria-expanded="false"`)}</span>${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2||x.u?' disabled':''}>${ic('scissors')}Cut</button>`;
+  kvSanger(x);const kn=kvKutt?`<button class="bt" data-do="klvavbryt">Cancel</button><button class="bt bk" id="oqlag" data-do="oqlag">${ic('scissors')}Save clip</button>`:`${x.type==='okt'?kvKnapp('oqhold','star',x.hold?'Kept. MAYA never deletes it':'Keep it, so MAYA never deletes it',`id="oqho" data-id="${x.id}" aria-pressed="${oqAlleHold(klDelene(x))}"`):''}<span class="klvdl">${kvKnapp('klvdel','download','Share',`${x.u?'disabled ':''}id="klvdb" aria-haspopup="dialog" aria-expanded="false"`)}</span>${kvKnapp('oqslett','trash-2','Delete')}<button class="bt bk" data-do="klvkutt"${x.l<2||x.u?' disabled':''}>${ic('scissors')}Cut</button>`;
   return[kvNavn(x),'',kn,`<div class="klv${kvSL.length&&!x.u?' mus':''}${x.u?' sky':''}"><div class="klvm" id="klvm"><div class="klvp2" id="klvp2"><div id="klvp"></div></div><div class="klvu">${kvLinje(x)}${kvKontroll(x)}</div></div><div class="klvo2">${kvFraOkt(x)}<div class="klvsvar" id="klvsvar"></div>${x.u?'':kvSangRad()+kvOm(x)}</div>${kvSide(x)}</div>`];
 }
 // Etter tegning: videoen settes inn, og tittelen kan trykkes på for å gi klippet et navn.
@@ -160,6 +160,8 @@ function settKlippvis(){
   const h=document.querySelector('#head h1');if(h)h.innerHTML=`${spillIko(medNavn(x.n))}<button class="klvnavn${kvNavn(x).length>28?' langt':''}" data-do="klvnavn" title="Change the name"><span>${esc(kvNavn(x))}</span></button>`;
   if(x.u){oqSettBilde(kvEl.querySelector('.oqb'));kvEl.querySelector('.klvhent').dataset.h=kvHent(x);$('klvtid').innerHTML=`0:00 <em>/ ${oqLen(x.l)}</em>`;for(const e of document.querySelectorAll('.klvc button,.klvc input'))e.disabled=true;const t=$('klvt');t.removeAttribute('tabindex');t.setAttribute('aria-disabled','true');t.querySelectorAll('button').forEach(b=>b.disabled=true);$('klvsp').innerHTML=ic('play');kvFra=0;return}
   if(ny){if(!kvKutt?.mor)adSpilt(x.id);if(kvKutt?.mor)v.currentTime=kvKutt.a;else if(kvFra)v.currentTime=kvFra;else if(kvStartet===x.id)v.currentTime=kvStedFor(x);kvFra=0;kvStedSist=Date.now();v.addEventListener('pause',kvHuskSted);v.addEventListener('timeupdate',()=>{if(Date.now()-kvStedSist>1e4){kvStedSist=Date.now();kvHuskSted()}});
+    // Er økta delt på flere filer, går videoen videre til den neste.
+    v.addEventListener('ended',()=>{const n=oqX===x&&!kvKutt&&klNeste(x);if(!n)return;kvHuskSted();kvFra=.001;location.replace('#klippvis/'+n.id)});
     v.volume=kvLyd.v;v.muted=kvLyd.m;v.addEventListener('error',()=>{if(oqX===x&&oqV()===v)$('oqw').innerHTML='<p>Couldn’t play this one. It may have been moved or deleted.</p>'});
     // Rammen får samme form som videoen. Ellers vises det svarte bak den som en kant.
     v.addEventListener('loadedmetadata',()=>{kvSpor();if(v.videoWidth)$('oqw')?.style.setProperty('--f',v.videoWidth/v.videoHeight);kvTegn()});
@@ -227,10 +229,10 @@ document.addEventListener('fullscreenchange',()=>{const m=$('klvm'),b=m?.querySe
 const kvStum=()=>{const v=oqV();if(!v)return;if(!v.volume){v.volume=1;$('klvvol').value=1;v.muted=false}else v.muted=!v.muted;kvLagreLyd()};
 // Klipper du i et klipp fra en økt, er det økta som spilles, så videoen byttes.
 function kvBytt(K){kvEkstraUt();if(kvEl)for(const v of kvEl.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}const e=kvEl;kvEl=null;e?.replaceWith(Object.assign(document.createElement('div'),{id:'klvp'}));kvKutt=K;draw()}
-// Er det nye kortere enn klippet, blir begge liggende, som når du klipper ellers. Er det lengre, tar det nye plassen til det gamle, som går i papirkurven.
+// Er det nye kortere enn klippet, blir begge liggende, som når du klipper ellers. Dekker det hele det gamle og mer, tar det nye plassen til det gamle, som går i papirkurven.
 async function kvForleng(x,K){
-  const r=v=>Math.round(v*100)/100,lengre=K.a<K.d-.3||K.b>K.d+x.l+.3;kvBytt(null);say('Saving the clip…');
-  try{const id=await oqGjor('opptaksnitt:',JSON.stringify(lengre?{id:K.mor.id,a:r(K.a),b:r(K.b),av:x.id}:{id:x.id,a:Math.max(0,r(K.a-K.d)),b:Math.min(x.l,r(K.b-K.d))}),'Couldn’t save the clip');oqNr=-1;oqVent=0;if(!lengre)return say('The clip is saved.');
+  const r=v=>Math.round(v*100)/100,ute=K.a<K.d-.3||K.b>K.d+x.l+.3,lengre=ute&&K.a<=K.d+.3&&K.b>=K.d+x.l-.3;kvBytt(null);say('Saving the clip…');
+  try{const id=await oqGjor('opptaksnitt:',JSON.stringify(ute?{id:K.mor.id,a:r(K.a),b:r(K.b),...(lengre?{av:x.id}:{})}:{id:x.id,a:Math.max(0,r(K.a-K.d)),b:Math.min(x.l,r(K.b-K.d))}),'Couldn’t save the clip');oqNr=-1;oqVent=0;if(!lengre)return say('The clip is saved.');
     await oqLes();const ny=oqFinn(id),her=kvHer()===x.id;if(ny&&her)oqVis(id);
     // Ligger det gamle i skyen også, spør MAYA om det skal bort der.
     if(OQS?.ids?.includes(x.id)){bekreft('Delete the old clip?','The longer one is saved. The old file goes to the Recycle Bin.','Delete','oqslettja',x.id);skyKryss([x.id]);return}
