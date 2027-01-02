@@ -42,3 +42,7 @@ button.gqre{height:48px;margin-left:-8px;padding:0 8px;border-radius:var(--d-hjo
 .gqe{padding-block:16px}@media(max-width:1480px){.gqe{gap:12px;padding-inline:14px}}
 @media(max-width:1390px){.gqk .gqr:not(.liten){width:68px;height:68px}.gq:has(.gqe .m+.m) .gqe{min-height:137px}}
 @media(max-width:1320px){.gq[style*="--k:3"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+
+/* Energien skrives rett i ringen. Knappen på tallet dekker hele ringen, og feltet tar den samme plassen som tallet. */
+.gqrb{display:block;padding:0 6px;border-radius:6px;position:relative}.gqrb::after{content:"";position:absolute;inset:-30px -18px}.gqr:has(.gqrb:hover) .gqrb{background:var(--d-peker)}.gqrb b{display:block}
+.in.gqri{position:relative;z-index:1;width:46px;height:26px;margin:-7px 0 1px;padding:0;border-color:var(--d-valgt);border-radius:6px;background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--d-valgt) 22%,transparent);outline:0;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
