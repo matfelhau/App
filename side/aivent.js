@@ -12,18 +12,20 @@ const avtVed=t=>{const s=avtKl(t);return/^\d\d:/.test(s)?'at '+s:/^\d/.test(s)?'
 const AVTFEIL=(v,n=aiProg(v.k))=>({flyttet:'The folder of this project has been moved',uten:`${n} wasn’t found on this PC`,vindu:'The chat is open somewhere else',annet:'The chat belongs to another app',borte:'The log of this chat is gone',full:'Too many messages are waiting in this chat'})[v.f]||`${n} didn’t start`;
 // Hva raden sier. Andre verdi er sant når den ikke kommer videre uten deg.
 function avtSier(v){
-  const x=v.e?avtTit(v.e):'',gaar=v.h==='ny'?'starts':'continues';
+  const x=v.e?avtTit(v.a||v.e):'',gaar=v.h==='ny'?'starts':'continues';
   if(v.i)return[v.h==='ny'?'Starting now':'Continuing now',false];if(v.st==='nei')return[AVTFEIL(v),true];if(v.st==='sent')return[`MAYA was closed ${avtVed(v.kl)}`,true];
   if(v.st==='spor')return[`Waits, because ${x} has a question for you`,true];if(v.st==='feil')return[`Waits, because ${x} stopped before it was done`,true];if(v.st==='borte')return['The chat it waited for is gone',true];
   if(v.st==='grense'){const t=avtTomTil(v.k);return[`Waits until the ${AGN[v.k]} limit resets${t?` ${avtVed(t)}`:''}`,false]}
-  return[avtStor(v.e?`${gaar} after ${x}`:`${gaar} ${avtVed(v.kl)}`),false];
+  return[avtStor(v.E?`${gaar} when the others are done`:v.e?`${gaar} after ${x}`:`${gaar} ${avtVed(v.kl)}`),false];
 }
 const avtNavn=v=>{if(v.h==='send'&&avtRad(v.id))return aiTit(avtRad(v.id));const t=v.tekst.trim().split('\n')[0].slice(0,140);return nevnerSkjult(t)?'A new chat':esc(t)};
 function avtEn(v){
   const[t,held]=avtSier(v),kl=!v.e&&!held;
-  return`<li class="aprc avtr" data-ay="v${v.nr}"><div>${ayLogo(v.k)}<span><b>${avtNavn(v)}</b><small>${v.i?aySpinn:ic(kl||v.st==='grense'?'clock':held?'triangle-alert':'hourglass')}<span>${aiNavn(v.w)}, ${t.startsWith('MAYA')||/^(Claude|Codex|“)/.test(t)?t:lav0(t)}</span></small></span></div>${held?`<button class="bt" data-do="vntnaa" data-id="${v.nr}">${v.h==='ny'?'Start now':'Continue now'}</button>`:''}${v.i?'':`<button class="bt ikon avtx" data-do="vntbort" data-id="${v.nr}" aria-label="Don’t ${v.h==='ny'?'start':'continue'} ${avtNavn(v)}" title="Remove">${ic('x')}</button>`}</li>`;
+  return`<li class="aprc avtr" data-ay="v${v.nr}"><div>${ayLogo(v.k)}<span><b>${avtNavn(v)}</b><small>${v.i?aySpinn:ic(kl||v.st==='grense'?'clock':held?'triangle-alert':'hourglass')}<span>${aiNavn(v.w)}, ${t.startsWith('MAYA')||/^(Claude|Codex|“)/.test(t)?t:lav0(t)}</span></small></span></div>${held?`<button class="bt" data-do="vntnaa" data-id="${v.nr}">${v.h!=='ny'?'Continue now':v.E&&v.st!=='nei'?'Start anyway':'Start now'}</button>`:''}${v.i?'':`<button class="bt ikon avtx" data-do="vntbort" data-id="${v.nr}" aria-label="Don’t ${v.h==='ny'?'start':'continue'} ${avtNavn(v)}" title="Remove">${ic('x')}</button>`}</li>`;
 }
-const avtHtml=(w=null)=>{const L=AVT.filter(v=>w===null||v.w===w);return L.length?`<section class="aprgr avtl"><h2>Starts later<span>${L.length}</span></h2><ul>${L.map(avtEn).join('')}</ul></section>`:''};
+// En del av en oppgave som ikke kommer videre uten deg, står under Your turn der det finnes.
+const avtDeg=(w=null)=>AVT.filter(v=>v.E&&(w===null||v.w===w)&&!v.i&&avtSier(v)[1]);
+const avtHtml=(w=null,uten=[])=>{const L=AVT.filter(v=>(w===null||v.w===w)&&!uten.includes(v));return L.length?`<section class="aprgr avtl"><h2>Starts later<span>${L.length}</span></h2><ul>${L.map(avtEn).join('')}</ul></section>`:''};
 const avtTegn=()=>{if(page==='ai')draw();if(NY)nyTegn()};
 async function avtBort(nr){
   const s=await avtGjor({gjor:'bort',nr:+nr});if(s==='feil')return say('Couldn’t remove it. Try again.');AVT=AVT.filter(v=>v.nr!==+nr);avtTegn();avtHent();

@@ -2,9 +2,9 @@
    Ett trykk lar Codex lese det Claude har endret, eller omvendt. Den kan bare lese (program/src/aichat.js, sjekk). Det den finner, sendes ikke videre før du trykker. Navnene begynner med ovs. */
 // OVS=[{id, s, t, u}]: chatten, den som leser, når, og om funnene er sendt videre. ovsD er samtalen til den som leser.
 let OVS=[],ovsHenter=false,ovsGaar=false;const ovsD=new Map,ovsApen=new Set;
-const ovsTa=o=>{OVS=(Array.isArray(o.J)?o.J:[]).filter(j=>j&&beId.test(j.id)&&beId.test(j.s)&&Number.isSafeInteger(j.t));for(const s of ovsD.keys())if(!OVS.some(j=>j.s===s))ovsD.delete(s)};
+const ovsTa=o=>{dltTa(o);OVS=(Array.isArray(o.J)?o.J:[]).filter(j=>j&&beId.test(j.id)&&beId.test(j.s)&&Number.isSafeInteger(j.t));for(const s of ovsD.keys())if(!OVS.some(j=>j.s===s))ovsD.delete(s)};
 // Den som leser, hører til kortet i den andre chatten, og står ikke som en egen chat på Now.
-const ovsEr=id=>OVS.some(j=>j.s===id);
+const ovsEr=id=>OVS.some(j=>j.s===id)||dltHar.has(id);
 // Har du skrevet noe etterpå, gjelder det den fant, noe som er forbi.
 const ovsHer=()=>{const j=OVS.find(j=>j.id===acId);return j&&!j.u&&!(acD?.S||[]).some(m=>m[0]==='m'&&m[2]>j.t)?j:null};
 const ovsSt=j=>{const d=ovsD.get(j.s);if(!d)return'jobb';if(!beOver(d)&&(/^(sender|ko|ser)$/.test(d.kan)||d.iGang||acG.has(j.s)))return'jobb';return beSvar(d).length&&!['feil','stoppet','angret'].includes(d.send?.st)?'ferdig':'stopp'};
