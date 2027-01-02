@@ -6,7 +6,7 @@ const atInnst=(row,sw)=>row('Cloud teams','Show them on the AI page',sw('skyteam
 // Når klokken stilles tilbake, er oppslag fra fremtiden ikke lenger ferske.
 const atFersk=(nå,t,grense)=>t>0&&t<=nå&&nå-t<grense;
 // Om et team venter på svaret ditt, og hva det spør om: det samme på For you, Team, Chats og prosjektkortet. Noe du kan prøve, stopper ikke teamet, så det teller ikke.
-const atVenter=(x,nå=Date.now())=>{const S=(x[4]?.sp||[]).filter(s=>s[3]>0&&nå-s[3]<FDGML&&s[3]-nå<36e5),s=S.filter(s=>s[0]!=='try').sort((a,b)=>b[3]-a[3])[0];return s?{t:s[1],naar:s[3]}:!S.length&&atFersk(nå,x[4]?.du,ATGML)?{t:x[2],naar:x[4].du}:null};
+const atVenter=(x,nå=Date.now())=>{const S=(x[4]?.sp||[]).filter(s=>s[3]>0&&nå-s[3]<FDGML&&s[3]-nå<36e5),s=S.filter(s=>s[0]!=='try').sort((a,b)=>b[3]-a[3])[0];return s?{t:s[1],naar:s[3],s:s[2]}:!S.length&&atFersk(nå,x[4]?.du,ATGML)?{t:x[2],naar:x[4].du}:null};
 async function atHent(){
   if(atHenter||page!=='ai'||roBorte()||playing()&&!document.hasFocus()||atFersk(Date.now(),atT,atFeil?6e4:3e5)||!own||demo)return;atHenter=true;atT=Date.now();
   try{if(store.skyteam===undefined&&!atPaa()&&!SKR)await skRep();if(!atMed())return;const o=JSON.parse(await desk.fs.readFile('aiteam:'));atFeil=o?'':'spill';if(Array.isArray(o?.L)){atTa(o);sistGjem('teamene',{L:o.L,opp:o.opp,J:o.J,jopp:o.jopp})}}catch{atFeil='nett'}finally{atHenter=false;if(page==='ai'&&atMed())soft()}
