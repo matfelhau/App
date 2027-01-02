@@ -8,6 +8,7 @@ function avForrige(t){
   return t.slag==='dag'?{slag:'dag',a:før,b:før}:t.slag==='kuke'?(key(Date.now())<=t.b?askUke(-1):null):t.slag==='mnd'?svTid(fmt(from(før),{month:'long',year:'numeric'}).toLowerCase()):t.slag==='aar'?svTid(før.slice(0,4)):null;
 }
 function askVidere(q){
+  const A=askAiMer(q);if(A)return A;
   const L=askLes(q),S=L&&askSlag(L);if(!S||L.t?.velg)return[];let n=L.n;if(S.navn){const A=askLikt(S.navn,S.k==='reset'?askGacha():L.N);if(!A.sikker)return[];n=A.L[0]}
   const k=S.k,t=L.t||{slag:'alt'},alt={slag:'alt'},uke=askUke(0),f=avForrige(t),U=[];
   const inn=(k,n,t,navn)=>{if(!t&&!['sist','reset','lengst'].includes(k))return;const naar=t?askNaar(t):'',sp=askSpm(k,n,naar==='in all'&&n?'':naar.replace(/^on \w+ /,'on '));if(askRen(sp)===askRen(q)||U.some(u=>u[2]===sp))return;const a=mayaSvar(sp);if(!a||a.valg||a.vet||/^(?:Not |No |Nothing|0 min$)/.test(a.stor))return;U.push([n?ico(n):sokSy(ASKVI[k]),navn||`${ASKVT[k](n)} ${naar}`,sp,a.kort||a.stor])};
