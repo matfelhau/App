@@ -24,28 +24,26 @@ try{
  for(const ant of [0,1]){const p=await side(liste('Alfa',ant));ok(ant+' økter, ingen vaner eller rekker',!await p.locator('.vak,.vrk').count()&&(!ant||await p.locator('.vnt,.tms').count()===1));await p.context().close()}
  for(const [sone,kl] of [['Europe/Oslo','14:00'],['America/New_York','08:00']]){
    const navn='<&🎮'+'a'.repeat(135),p=await side(liste(navn,56),sone);
-   const r=p.locator('.vrk button').first(),t=await r.getAttribute('data-tip');
-   ok('56 dager og 28 timer i hint og kort '+sone,t.includes('56 days')&&t.includes('28 h')&&(await p.textContent('.vtl')).includes('56 days'+navn),t);
+   const rad=await p.textContent('.vhb');await p.locator('.vhb').first().press('Enter');await p.clock.runFor(100);const r=p.locator('.vrk button').first(),t=await r.getAttribute('data-tip');
+   ok('56 dager og 28 timer i hint og rad '+sone,t.includes('56 days')&&t.includes('28 h')&&rad.includes(navn)&&rad.includes('56 days'),[t,rad]);
    // I New York er 31. oktober fremdeles sommertid. Den første av 56 økter ligger klokka 09.
-   const snitt=sone==='Europe/Oslo'?30:Math.round(30*55/56),start=await p.textContent('.val');
-   ok('vanlig start i vane, døgn og hint '+sone,(await p.textContent('.vak')).includes('around '+kl)&&start.includes(kl)&&!!await p.locator('.vad [data-tip^="'+kl+'"][data-tip$="'+snitt+' min"]').count(),start);
+   const snitt=sone==='Europe/Oslo'?30:Math.round(30*55/56),start=await p.textContent('section:has(.vad)');
+   ok('vanlig start i døgn og hint '+sone,start.includes('Usually '+kl)&&!!await p.locator('.vad [data-tip^="'+kl+'"][data-tip$="'+snitt+' min"]').count(),start);
    await r.press('Enter');await p.clock.runFor(100);const tekst=await p.textContent('.okud .t');
    ok('samme tid bak rekka',tekst.includes('56 days of '+navn)&&tekst.includes('28 h'),tekst);
    ok('tastaturet følger inn i rekka',await p.locator(tilbake).evaluate(e=>e===document.activeElement));
    await p.locator(tilbake).press('Enter');await p.clock.runFor(100);
    ok('tastaturet tilbake på valgt rekke',await r.evaluate(e=>e===document.activeElement));
-   const kort=p.locator('.vtl button').first();await kort.press('Enter');await p.clock.runFor(100);await p.locator(tilbake).press('Enter');await p.clock.runFor(100);
-   ok('tilbake på kortet ved åpning derfra',await kort.evaluate(e=>e===document.activeElement));
    await p.context().close()
  }
  {const S=['2025-12-30','2025-12-31','2026-01-01'].map(k=>okt('constructor',Date.parse(k+'T23:05Z')));
-   const p=await side(S);const t=await p.textContent('#view');ok('lokal dato over nyttår med constructor',t.includes('3 daysconstructor')&&t.includes('31 Dec to 2 Jan'),t.slice(-550));await p.context().close()}
+   const p=await side(S);const t=await p.textContent('#view');ok('lokal dato over nyttår med constructor',/constructor.*3 days31 Dec to 2 Jan/.test(t),t.slice(-550));await p.context().close()}
  {const p=await side([...liste('Alfa',56),okt('Alfa',Date.parse('2026-12-26T15:00Z'),120)]);
-   const b=p.locator('.lnb button[data-id="2"]');
+   await p.locator('.vhb').first().press('Enter');await p.clock.runFor(100);const b=p.locator('.lnb button[data-id="2"]');
    ok('søyle og navn viser 56 halvtimer',await b.textContent().then(t=>t.startsWith('56'))&&(await b.getAttribute('aria-label')).includes('56 sessions'));
    await b.press('Enter');await p.clock.runFor(100);ok('56 økter bak søylen',(await p.textContent('.ln')).includes('56 sessions, newest first'));
    await p.evaluate(()=>__send({k:'t',n:'Alfa',p:'D:\\Alfa.exe',t:'',i:0}));await p.clock.runFor(5000);await p.locator(vis).press('Enter');await p.clock.runFor(100);
-   const t=await p.textContent('.ln');ok('pågående økt ikke blant ferdige',t.includes('56 sessions, last')&&t.includes('56 sessions, newest first'),t);
+   const t=await p.textContent('.vaa');ok('pågående økt ikke blant ferdige',t.includes('56 sessions, last')&&t.includes('56 sessions, newest first'),t);
    await p.context().close()
  }
  {const S=liste('Alfa',1000);for(const x of S.slice(-10))x.n='Skjult';
@@ -53,8 +51,8 @@ try{
    ok('ingen skjulte navn i vaner eller hint',!(await p.innerText('#view')).includes('Skjult')&&!await p.locator('#view [data-tip*="Skjult"]').count());
    const t=await p.evaluate(s=>{const a=__ekteTid();for(let i=0;i<3;i++){document.querySelector(s).click();void document.querySelector('#view').offsetHeight}return (__ekteTid()-a)/3},vis);
    console.log('Fem år og tusen økter, ms per tegning med oppsett',Math.round(t));
-   const k=p.locator('.vtl button').first();await k.focus();await p.clock.runFor(5200);
-   ok('kortet beholder fokus ved ny tegning',await k.evaluate(e=>e===document.activeElement));
+   await p.locator('.vhb').first().press('Enter');await p.clock.runFor(100);const k=p.locator('.vrk button').first();await k.focus();await p.clock.runFor(5200);
+   ok('rekka beholder fokus ved ny tegning',await k.evaluate(e=>e===document.activeElement));
    await k.dblclick();await p.clock.runFor(100);ok('dobbelttrykk åpner én detalj',await p.locator('.okud').count()===1);await p.context().close()
  }
  ok('ingen sidefeil',!errs.length,errs);console.log(pass,'ok',fail,'feil');if(fail)process.exitCode=1

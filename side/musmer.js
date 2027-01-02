@@ -20,8 +20,8 @@ const IGANTALL=6;function igValg(){
 }
 function igRad(){
   if(!lstKan()||MUS?.s==='spiller')return'';const V=igValg();if(V.length<3)return'';
-  const kort=(b,n,u,href,kn,l='')=>`<div${l}>${b}<div><a class="el" href="${href}"><b>${esc(n)}</b></a><span class="m">${u}</span></div>${kn}</div>`,ik=ic('play');
-  return`<section class="igs">${hdr('Play again','')}<div class="igg">${V.map(x=>x.h==='lst'?kort(lstBilde(x.l),x.l.n,'Playlist',lstAdr(x.l),`<button class="abp" data-do="lstspill" aria-label="Play ${esc(x.l.n)}" title="Play">${ik}</button>`,` data-l="${x.l.id}"`):x.h==='alb'?kort(omsl(x.a,x.al),x.al,'Album',albAdr(x.a,x.al),`<button class="abp" data-do="albspill" data-id="${esc(x.a+'\n'+x.al)}" aria-label="Play ${esc(x.al)}" title="Play">${ik}</button>`):kort(artBolge(x.ar),x.a,'Artist',artAdr(x.a),`<button class="abp" data-do="abspill" data-id="${esc(x.ar)}" aria-label="Play ${esc(x.a)}" title="Play">${ik}</button>`)).join('')}</div></section>`;
+  const kort=(b,n,u,href,kn,l='')=>`<div${l}><button class="igb" ${kn} aria-label="Play ${esc(n)}" title="Play">${b}<i>${ic('play')}</i></button><div><a class="el" href="${href}"><b>${esc(n)}</b></a><span class="m">${u}</span></div></div>`;
+  return`<section class="igs">${hdr('Play again','')}<div class="igg">${V.map(x=>x.h==='lst'?kort(lstBilde(x.l),x.l.n,'Playlist',lstAdr(x.l),'data-do="lstspill"',` data-l="${x.l.id}"`):x.h==='alb'?kort(omsl(x.a,x.al),x.al,'Album',albAdr(x.a,x.al),`data-do="albspill" data-id="${esc(x.a+'\n'+x.al)}"`):kort(artBolge(x.ar),x.a,'Artist',artAdr(x.a),`data-do="abspill" data-id="${esc(x.ar)}"`)).join('')}</div></section>`;
 }
 /* ---------- Plassen måned for måned ---------- */
 let arGraf='t';const arGrafValg=()=>`<div class="ss" role="group" aria-label="Show">${[['t','Hours'],['p','Place']].map(([k,t])=>`<button data-do="argraf" data-id="${k}" aria-pressed="${arGraf===k}">${t}</button>`).join('')}</div>`;

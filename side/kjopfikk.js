@@ -46,4 +46,5 @@ function kjfVis(id){
   const igjen=()=>{if($('dlg').open&&$('kjf')?.dataset.id===id)kjfTegn(id)};if(!svTekst||alderNaa(svSist)>6e4)svLes().then(igjen,igjen);if(!OQL)oqLes().then(igjen,igjen);
 }
 // pzendre er trykket på et kjøp, både i listene og i grafen for spillet.
-Object.assign(PZDO,{pzendre:kjfVis,kjfrett:pzEndre,kjfalle:()=>{kjfAlle=true;const id=$('kjf').dataset.id;kjfTegn(id);$('dlg').querySelectorAll('.kjfl li')[KJFVIS]?.querySelector('button')?.focus({preventScroll:true})},kjfse:k=>{$('dlg').close();DO.oqfra(k)}});
+// Et dobbelttrykk på Delete skal ikke åpne kjøpet som glir opp under.
+Object.assign(PZDO,{pzendre:id=>{if(Date.now()-pzSlettT>=600)kjfVis(id)},kjfrett:pzEndre,kjfalle:()=>{kjfAlle=true;const id=$('kjf').dataset.id;kjfTegn(id);$('dlg').querySelectorAll('.kjfl li')[KJFVIS]?.querySelector('button')?.focus({preventScroll:true})},kjfse:k=>{$('dlg').close();DO.oqfra(k)}});

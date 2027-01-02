@@ -5,7 +5,7 @@ b=await chromium.launch();const p=await apne(data({}),{w:1300,hash:'okter'}),R='
 await p.evaluate(()=>document.addEventListener('focusin',()=>window.__hint=document.getElementById('tip').textContent));
 const sjekk=async navn=>{const r=await p.evaluate(()=>{const e=document.activeElement.getBoundingClientRect(),t=document.getElementById('tip'),b=t.getBoundingClientRect();return{rad:!!document.activeElement.dataset.hp,syn:!t.hidden,inne:e.top>=0&&e.bottom<=innerHeight,ved:Math.round(Math.min(Math.abs(b.bottom-e.top),Math.abs(b.top-e.bottom))),over:b.left<=e.right&&b.right>=e.left}});ok(navn,r.rad&&r.syn&&r.inne&&r.ved<40&&r.over,r)};
 const utenfor=()=>p.evaluate(R=>{for(const e of document.querySelectorAll('*'))if(e.scrollTop)e.scrollTop=0;return document.querySelector(R).getBoundingClientRect().top>innerHeight},R);
-await p.setViewportSize({width:1300,height:420});await p.vent(300);
+await p.setViewportSize({width:1300,height:420});await p.evaluate(()=>document.querySelector('#view').style.paddingTop='500px');await p.vent(300);
 // Piltasten når raden er rullet ut av bildet.
 await p.evaluate(R=>document.querySelector(R+'[tabindex="0"]').focus({preventScroll:true}),R);ok('raden ligger utenfor bildet',await utenfor());await p.vent(200);await p.keyboard.press('ArrowRight');await p.vent(300);await sjekk('pil: raden rulles inn, og hintet står ved ruten');
 await p.keyboard.press('ArrowRight');await p.vent(200);await sjekk('neste pil');

@@ -17,7 +17,9 @@ function nypListe(){
 const nypDag=d=>{const n=dagerSiden(d);return n===0?'today':n===1?'yesterday':fmt(from(d),{day:'numeric',month:'short'})},nypId=x=>'ny:'+x.k;
 function nypRad(p){
   const nå=key(Date.now());if(!nypLest)queueMicrotask(nypHent);if(p.a>nå||p.b<nå)return'';const L=nypListe();if(!L.length)return'';
-  return`<section>${hdr('New from your artists','')}<div class="ara lstg npr">${L.map(x=>{const g=LSTS.id===nypId(x)&&lstGaar(),v=nypLaster===x.k||g&&['finner','aapnet'].includes(LSTS.s),sp=g&&!v&&MUS?.s==='spiller',t=sp?'Pause':'Play';return`<div><a href="${albAdr(x.a,x.n)}"><span class="lstb n1">${omsl(x.a,x.n,'stor')}</span><b class="el">${esc(x.n)}</b><span class="m el">${esc(x.a)}</span><span class="m">${x.slag}, ${nypDag(x.d)}</span></a>${lstKan()?`<button class="lstp" data-do="${g&&!v?'lstpause':'npspill'}" data-id="${esc(x.k)}" aria-label="${t} ${esc(x.n)}" title="${t}"${v?' aria-busy="true"':''}>${v?aySpinn:ic(sp?'pause':'play')}</button>`:''}</div>`}).join('')}</div></section>`;
+  return`<section>${hdr('New from your artists','')}${msListe(L.map(x=>{
+    const g=LSTS.id===nypId(x)&&lstGaar(),v=nypLaster===x.k||g&&['finner','aapnet'].includes(LSTS.s),sp=g&&!v&&MUS?.s==='spiller',t=sp?'Pause':'Play',b=omsl(x.a,x.n);
+    return`<li class="npr">${lstKan()?`<button class="igb${g||v?' paa':''}" data-do="${g&&!v?'lstpause':'npspill'}" data-id="${esc(x.k)}" aria-label="${t} ${esc(x.n)}" title="${t}"${v?' aria-busy="true"':''}>${b}<i>${v?aySpinn:ic(sp?'pause':'play')}</i></button>`:b}<div><a class="el" href="${albAdr(x.a,x.n)}" title="${esc(x.n)}"><b>${esc(x.n)}</b></a><small>${artLenke(x.a)}</small></div><span class="m" data-tip="Out ${nypDag(x.d)}" tabindex="0">${x.slag}</span></li>`}))}</section>`;
 }
 // Sangene på platen slås opp når du trykker. En singel uten liste er sangen med samme navn.
 async function nypSpill(k){
