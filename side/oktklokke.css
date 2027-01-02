@@ -116,3 +116,7 @@
 #view .mdgs .okx:not(:has(.rtf)):is(:hover,:hover+.okx){border-top-color:#0000}
 /* Med en økt åpen i panelet også er rutene smale. Da står bare dagen og ikonet, og tiden ved peking. */
 @media(max-width:1800px){.bpi .mdv:has(.mdgs) .odr>button>.m,.bpi .mdv:has(.mdgs) .okti em{display:none}}
+/* «What happened» på kvelden: klokkeslettet, bildet av opptaket, hva det var, laget og Watch. Strekene i kvelden står på de samme klokkeslettene. */
+.khl{list-style:none;margin:8px 0 0;padding:0}.khl li{display:flex;align-items:center;gap:20px;padding:11px 0}.khl li+li{border-top:1px solid var(--line)}.khl time{width:50px;flex:none;font-variant-numeric:tabular-nums}.khl .oqb{width:134px;flex:none}.khl .oqb>svg.i{position:absolute;right:6px;bottom:6px;width:26px;height:26px;padding:7px;border-radius:50%;background:#000000b3;color:#fff;fill:#fff}.khl li>div{flex:1;min-width:0}.khl b{display:block;font-weight:500;overflow-wrap:anywhere}.khl div>.m{display:block;margin-top:2px}.khl .svlag>span{width:41px;height:41px}.khl .svlag .svb i{font-size:13px}
+.khls{position:absolute;inset-block:0;width:4px;translate:-50%;background:var(--ink);box-shadow:0 0 0 2px var(--card);pointer-events:none}.khls.kort{top:auto;height:12px}
+@media(max-width:700px){.khl li{display:grid;grid-template-columns:42px 86px minmax(0,1fr) auto;gap:8px 12px}.khl .oqb{width:86px}.khl .svlag{grid-column:3/-1;grid-row:2}.khl .svlag>span{width:34px;height:34px}}
