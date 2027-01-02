@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:01:05Z",
+ "updated": "2027-01-02T13:01:50Z",
  "teams": [
   {
    "id": "development",
@@ -191,9 +191,14 @@
    "id": "ideas",
    "name": "Ideas",
    "status": "idle",
-   "doing": "Checked the news for 0.218.0, two things are not in it yet",
-   "updated": "2027-01-02T12:41:12Z",
+   "doing": "Checked 0.218.0 in dark mode and tried the new things",
+   "updated": "2027-01-02T13:01:49Z",
    "log": [
+    [
+     "idle",
+     "Checked the news for 0.218.0, two things are not in it yet",
+     "2027-01-02T12:41:12Z"
+    ],
     [
      "waiting",
      "Pictures of your yes answers are ready, next is 0.218.0 page by page",
@@ -238,11 +243,6 @@
      "waiting",
      "New sketches of substats and the relics page are ready",
      "2027-01-02T08:55:02Z"
-    ],
-    [
-     "working",
-     "New sketches of substats and the relics page",
-     "2027-01-02T08:45:36Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
