@@ -62,6 +62,27 @@ function pvKart(){
   // Tiden går ned på en skjult linje når den ikke får plass ved siden av navnet, så de aldri ligger oppå hverandre. Da står den når du peker.
   return`<div class="pvk" style="height:${H}px">${R.map(t=>{const L=G.get(t.n),s=sum(t.n),w=t.w/100*W-6,h=t.h/100*H-32,tid=hode(t.n)+7+pvBredde(dur(s),400,13)<=w;return`<div class="${hueC(t.n)}" style="left:${nf2(t.x)}%;top:${nf2(t.y)}%;width:${nf2(t.w)}%;height:${nf2(t.h)}%"><button data-do="pvtype" data-id="${pvType?'':esc(t.n)}" aria-label="${pvType?'Show the whole map':`Only ${esc(visT(t.n))}, ${dur(s)}`}" ${tid?'':`data-tip="${esc(`${visT(t.n)}\t${dur(s)}`)}"`}>${pvType?ic('arrow-left'):'<i></i>'}<b>${esc(visT(t.n))}</b>${tid?`<span class="m">${dur(s)}</span>`:''}</button><div>${pvProgram(L,w,h,pvType?14:8).map(r=>rute(r,w,h,t.n)).join('')}</div></div>`}).join('')}</div>`;
 }
+/* Trykker du på en type, vokser programmene fra de små rutene sine til hele kartet, og resten tones bort under dem. Tilbake går samme vei (Mathias valgte A 2.1.2027, an-kartzoom). */
+// Typen kjennes på navnet sitt og programmet på adressen. Kopiene som toner bort (.glut) er med for seg, så et nytt trykk midt i går videre derfra det står.
+const PVKT={duration:440,easing:'cubic-bezier(.32,.72,0,1)'},pvkDeler=o=>[...o.children].filter(e=>!e.matches('.glut')).map(e=>[e.querySelector('button>b').textContent,e]),pvkHele=o=>!!o.querySelector(':scope>div:not(.glut)>button:not([data-id=""])'),pvkSe=e=>+getComputedStyle(e).opacity,pvkRuter=e=>[...e.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a]);
+function pvkFor(){
+  const o=document.querySelector('#view .pvk');if(!o)return null;const K=[...o.querySelectorAll(':scope>.glut')].filter(k=>k.getAnimations().length),D=pvkDeler(o);
+  return{o,r:o.getBoundingClientRect(),hele:pvkHele(o),K,ko:new Map(K.flatMap(k=>pvkRuter(k).map(([h,a])=>[h,pvkSe(k)*pvkSe(a)]))),D:new Map(D.map(([n,e])=>[n,{e,o:pvkSe(e),G:glGaar(e)}])),A:new Map(D.flatMap(([,e])=>pvkRuter(e).map(([h,a])=>[h,{r:a.getBoundingClientRect(),o:pvkSe(a),G:glGaar(a)}])))};
+}
+function pvkGli(F){
+  const o=document.querySelector('#view .pvk');if(!F||!o||o===F.o)return;const hele=pvkHele(o),D=pvkDeler(o);
+  // Tegnes siden på nytt imens, går alt videre derfra, også det som toner bort.
+  if(hele===F.hele){for(const[n,e]of D){glVidere(e,F.D.get(n)?.G||[]);for(const[h,a]of pvkRuter(e))glVidere(a,F.A.get(h)?.G||[])}o.append(...F.K);return}
+  if(!glFersk())return;const typen=hele?[...F.D.keys()][0]:D[0][0],O=o.getBoundingClientRect(),inn=(x,delay=200)=>[[{opacity:x},{opacity:1}],x?{duration:240}:{duration:240,delay,fill:'backwards'}],S=[],igjen=new Set;
+  for(const[n,e]of D){
+    if(n!==typen){S.push([e,...inn(F.ko.get(pvkRuter(e)[0]?.[0])||0,60)]);continue}S.push([e,[{zIndex:1},{zIndex:1}],PVKT]);const p=e.lastElementChild.getBoundingClientRect();
+    for(const[h,a]of pvkRuter(e)){const f=F.A.get(h);if(!f){S.push([a,...inn(F.ko.get(h)||0)]);continue}igjen.add(h);const r=a.getBoundingClientRect(),P=(r,l,t)=>({left:r.left-l+'px',top:r.top-t+'px',width:r.width+'px',height:r.height+'px'});
+      S.push([a,[{...P(f.r,F.r.left-O.left+p.left,F.r.top-O.top+p.top),opacity:f.o},{...P(r,p.left,p.top),opacity:1}],PVKT])}
+  }
+  // Det som ikke er med videre, blir liggende under og toner bort.
+  for(const{e,o:x}of F.D.values()){for(const[h,a]of pvkRuter(e))if(igjen.has(h))a.remove();else if(F.A.get(h)?.o<1)a.style.opacity=F.A.get(h).o;if(!e.lastElementChild.childElementCount)continue;e.firstElementChild.style.visibility='hidden';glUt(e,o,{k:[{opacity:x},{opacity:0}],tid:240,easing:GLK})}
+  for(const[e,K,T]of S)glSpill(e,K,T);
+}
 // Hvor lenge du blir om gangen, av gangene og tiden på dager med nøyaktige tider. S er {program: [ganger, minutter]}.
 function pvGanger(){
   const dg=pcDagK(),e=dg<0?pB():dg,a=dg<0?Math.min(age(),e+len()-1,e+PVUKER-1):dg,S={};for(let k=a;k>=e;k--){const D=pbDag(key(dayAt(k)));if(D)for(const n in D){const s=S[n]||=[0,0];s[0]+=D[n][0];s[1]+=D[n][1]/60}}return S;

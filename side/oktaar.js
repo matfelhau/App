@@ -34,11 +34,11 @@ function oaSide(S,L){
 }
 /* Bytter du år, viskes det gamle bort dag for dag: fra venstre når du går tilbake og fra høyre når du går fram, mens rutene står stille (Mathias valgte A 2.1.2027, an-aar). */
 // Den første er rutenettet som gjelder. Resten er kopier av år på vei bort, og ligger oppå. Tallet er hvor mye av kopien som er klippet bort fra venstre og høyre, i prosent.
-const oarFor=()=>{const L=glAlle('#view .oar');return L.length?{a:L[0].dataset.aar,L:L.map(e=>{const k=getComputedStyle(e).clipPath.match(/-?[\d.]+(?:px|%)?/g)||[];return{e,a:e.dataset.aar,v:parseFloat(k[3]??k[1])||0,h:parseFloat(k[1])||0}})}:null};
+const oarFor=()=>{const L=glAlle('#view .oar');return L.length?{a:L[0].dataset.aar,farge:oarfFor(L[0]),L:L.map(e=>{const k=getComputedStyle(e).clipPath.match(/-?[\d.]+(?:px|%)?/g)||[];return{e,a:e.dataset.aar,v:parseFloat(k[3]??k[1])||0,h:parseFloat(k[1])||0}})}:null};
 function oarGli(F){
   const o=document.querySelector('#view .oar');if(!F||!o)return;const[g,...K]=F.L,a=o.dataset.aar,del=o.parentElement;
   // Det samme året tegnet på nytt: kopiene er de samme elementene og går videre der de er.
-  if(a===F.a||!glFersk()){if(a===F.a&&g.e!==o)del.append(...K.map(k=>k.e));return}
+  if(a===F.a||!glFersk()){if(a===F.a&&g.e!==o){del.append(...K.map(k=>k.e));oarfGli(F.farge,o)}return}
   // De siste tolv månedene ligger etter alle årene. Snur du midt i, går kanten tilbake derfra den er, og kopien av året du går tilbake til, trengs ikke.
   const bak=(+a||1e4)<(+F.a||1e4),snu=K.find(k=>k.a===a),fra=snu?100-(bak?snu.h:snu.v):0,R=o.getBoundingClientRect(),P=del.getBoundingClientRect(),topp=o.querySelector('.oam').getBoundingClientRect().top-R.top-1,S=p=>({clipPath:`inset(${topp}px ${bak?0:p}% 0px ${bak?p:0}%)`});
   g.e.style.cssText=`position:absolute;margin:0;background:var(--card);left:${R.left-P.left-del.clientLeft}px;top:${R.top-P.top-del.clientTop}px;width:${R.width}px;height:${R.height}px`;
@@ -46,6 +46,18 @@ function oarGli(F){
   glUt(g.e,del,{k:[S(fra),S(100)],tid:480,easing:'cubic-bezier(.45,.05,.3,1)'});
   for(const x of glAlle('[aria-pressed]',del.lastElementChild))x.dataset.do='mndag'; // fargen på rutene henger på denne, og kopien tar ikke trykk
   del.append(...K.filter(k=>k!==snu).map(k=>k.e));
+}
+/* Bytter du mellom Hours og Start time, skifter rutene farge fra den første i måneden til den siste (Mathias valgte A 2.1.2027, an-aarfarge). Nøkkelen er datoen. */
+// Fargene leses bare når du nettopp gjorde noe, eller når de alt er på vei, for det er opptil 366 ruter.
+const oarfRuter=o=>glAlle(':scope>[data-do=mndag]',o).map(e=>[e.dataset.id,e]),oarfVis=()=>document.querySelector('#view [data-do=oafarge][aria-pressed=true]')?.dataset.id;
+const oarfFor=o=>{const G=new Map;for(const a of o.getAnimations({subtree:true}))if(a.id==='glid'&&a.effect.target.parentElement===o)G.set(a.effect.target.dataset.id,glGaar(a.effect.target));return{v:oarfVis(),G,M:new Map(glFersk()||G.size?oarfRuter(o).map(([k,e])=>[k,getComputedStyle(e).backgroundColor]):[])}};
+function oarfGli(F,o){
+  const v=oarfVis(),samme=v===F.v;if(samme?!F.G.size:!glFersk()||v==='spill'||F.v==='spill')return;const L=oarfRuter(o).map(([k,e])=>[k,e,getComputedStyle(e).backgroundColor]);
+  for(const[k,e,til]of L){
+    // Har ruta fått en annen farge siden sist, for eksempel fordi du valgte et spill, gjelder den nye med en gang.
+    if(samme){const G=F.G.get(k);if(G?.[0]?.[0].at(-1).backgroundColor===til)glVidere(e,G);continue}
+    const f=F.M.get(k);if(f&&f!==til)glSpill(e,[{backgroundColor:f},{backgroundColor:til}],{duration:260,delay:(+k.slice(8)-1)*7,fill:'backwards',easing:'ease-out'});
+  }
 }
 /* ---------- Søylene for alle øktene ---------- */
 // Alle øktene i ett spill, eldst først, og de som er med i utsnittet.

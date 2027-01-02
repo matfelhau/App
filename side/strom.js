@@ -125,12 +125,38 @@ function stOrden(L){
   const i=x=>{const j=stRekke.L.indexOf(x[0]);return j<0?1e3:j};return[...L].sort((a,b)=>i(a)-i(b));
 }
 function stSide(){
-  const L=stL(),S=stSender(),paa=stPaa(),V=vValg('live'),topp=hdr('Streamers',!paa?stFeil==='igjen'&&!demo?STFEIL.igjen:'Not connected to Twitch yet':stFeil&&!demo?STFEIL[stFeil]:!demo&&L.length&&!stFersk(stLive?.t??-Infinity,12e5)?playing()?'Waits until you close the game':'Asking Twitch…':S.length?`${S.length} of ${L.length} live now`:L.length?'Nobody is live right now':'',`<div class="ctl"><button class="bt" data-do="stny" ${L.length>=STMAKS?'disabled':''}>${ic('plus')}Add a streamer</button></div>`);
+  const L=stL(),S=stSender();if(!document.querySelector('.stlst'))stApnet=Date.now();stVist={L:L.map(x=>x[0]).join(),ser:stPaa()&&stFersk(stLive?.t??-Infinity,12e5)&&stSist>stApnet};
+  const paa=stPaa(),V=vValg('live'),topp=hdr('Streamers',!paa?stFeil==='igjen'&&!demo?STFEIL.igjen:'Not connected to Twitch yet':stFeil&&!demo?STFEIL[stFeil]:!demo&&L.length&&!stFersk(stLive?.t??-Infinity,12e5)?playing()?'Waits until you close the game':'Asking Twitch…':S.length?`${S.length} of ${L.length} live now`:L.length?'Nobody is live right now':'',`<div class="ctl"><button class="bt" data-do="stny" ${L.length>=STMAKS?'disabled':''}>${ic('plus')}Add a streamer</button></div>`);
   const kobling=paa?'':`<div class="stko"><div><b>Connect Twitch to see who is live</b><span class="m">You do it once, in Settings</span></div><a class="bt bk" href="#innstillinger" data-del="Games">Open Settings</a></div>`;
   const rad=([l])=>{const s=S.find(x=>x.l===l),n=esc(stNavn(l)),av=!!stS().av?.[l];return`<div class="str ${s?'paa':''}">${stHode(l)}<div><b class="el">${n}${s?tag('Live','rd'):''}</b><span class="m">${stLinje(l,s)}</span></div>${stStripe(l)}<button class="bt liten ikon" data-do="stvarsel" data-id="${l}" aria-pressed="${!av}" aria-label="Tell me when ${n} goes live" title="${av?'You don’t get told':'You get told'} when ${n} goes live">${ic(av?'bell-off':'bell')}</button><button class="bt liten ikon" data-do="stse" data-id="${l}" aria-label="Open ${n} on Twitch" title="Open on Twitch">${ic('arrow-up-right')}</button><button class="bt liten ikon" data-do="stbort" data-id="${l}" aria-label="Remove ${n}" title="Remove">${ic('x')}</button></div>`};
   const harTid=L.some(([l])=>stOm(l)?.for?.length);
   if(!L.length)return`<section>${topp}${kobling}${tomSide('radio','No streamers yet','Add someone to see when they are live.')}</section>`;
   return`<section>${topp}${kobling}${S.length?`<div class="stgr">${S.map(stKort).join('')}</div>`:''}</section><section>${hdr('When they stream','',V.m||V.w?'':`<button class="bt" data-do="stbjelle">${ic('bell-off')}Notifications are off</button>`)}<div class="stlst">${harTid?`<div class="str stak" aria-hidden="true"><span></span><span></span><div>${[0,6,12,18].map(h=>`<span style="left:${h/24*100}%">${p2(h)}</span>`).join('')}</div></div>`:''}${stOrden(L).map(rad).join('')}</div></section>`;
+}
+/* Bevegelse, kalt fra bevegelse.js. Når noen går live eller slutter mens du ser på: kortene glir til side, det nye kommer fram på plassen sin, og merket Live dukker opp i listen under (Mathias valgte A 2.1.2027, an-live). */
+// stVist er det som står på skjermen: hvem du følger, og om det er hentet etter at du åpnet siden eller vinduet kom fram igjen. Den første hentingen etter det sier hvem som alt var i gang, og flytter ingenting. Det gjør heller ikke et nytt utvalg, for stNytt setter stSist til 0.
+let stApnet=0,stVist={};roNaar(()=>{stApnet=Date.now();stVist.ser=false});
+// Kortene måles fra midten, så et kort som vokser fram, ikke ser ut til å ha flyttet seg.
+const stMidt=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,syn:glSynlig(r)}},stMerker=()=>glAlle('#view .str.paa').map(e=>[e.querySelector('[data-do=stse]').dataset.id,e.querySelector('b>.st')]);
+const stKortene=()=>glAlle('#view .stk2').map(e=>[e.querySelector('.stb').dataset.id,e]);
+function stFor(){
+  const l=document.querySelector('#view .stlst'),s=l?.closest('section');if(!l)return null;
+  return{...stVist,l,K:new Map(stKortene().map(([k,e])=>[k,{...stMidt(e),G:glGaar(e)}])),M:new Map(stMerker().map(([k,e])=>[k,glGaar(e)])),y:s.getBoundingClientRect().top,G:glGaar(s)};
+}
+function stGli(F){
+  const l=document.querySelector('#view .stlst'),s=l?.closest('section');if(!F||!l||F.l===l)return;
+  const K=stKortene().map(([k,e])=>[e,F.K.get(k),stMidt(e)]),M=stMerker().map(([k,e])=>[e,F.M.get(k)]);
+  // De samme kortene tegnet på nytt: det som er på vei, går videre der det var.
+  if(K.length===F.K.size&&K.every(x=>x[1])){for(const[e,f]of K)glVidere(e,f.G);for(const[e,G]of M)glVidere(e,G||[]);return glVidere(s,F.G)}
+  if(!F.ser||!stVist.ser||F.L!==stVist.L)return;
+  const T={duration:420,easing:GLSTOR},d=F.y-s.getBoundingClientRect().top;
+  for(const[e,f,m]of K){
+    if(!f){if(m.syn)glSpill(e,[{opacity:0,transform:'scale(.92)'},{opacity:0,transform:'scale(.94)',offset:.5},{opacity:1,transform:'none'}],{...T,duration:480});continue}
+    // Kom det fram nettopp, fortsetter det med det mens det glir videre.
+    glVidere(e,f.G.filter(g=>'opacity'in g[0][0]));const x=f.x-m.x,y=f.y-m.y;if(Math.abs(x)+Math.abs(y)>1&&(f.syn||m.syn))glSpill(e,[{translate:`${x}px ${y}px`},{translate:'0 0'}],T);
+  }
+  if(Math.abs(d)>1)glSpill(s,[{translate:`0 ${d}px`},{translate:'0 0'}],T);
+  for(const[e,G]of M)if(G)glVidere(e,G);else glSpill(e,[{opacity:0,transform:'scale(.6)'},{opacity:0,transform:'scale(.6)',offset:.3},{opacity:1,transform:'none'}],T);
 }
 /* ---------- Koble til ---------- */
 function stSkjema(){

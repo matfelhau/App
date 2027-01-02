@@ -150,11 +150,11 @@ function cmkuDel(){
 }
 // Midt i en bevegelse er det formen den har nå, som teller.
 const cmkuNaa=e=>e.getAnimations().length?getComputedStyle(e).d.replace(/^path\("|"\)$/g,''):e.getAttribute('d')||'';
-const cmkuFor=()=>{const x=cmkuDel();return x&&{...x,P:x.C.map(e=>{const G=glGaar(e);return{G,d:cmkuNaa(e)}}),G:x.L.map(glGaar)}};
+const cmkuFor=()=>{const x=cmkuDel(),cdu=cduFor();return!x?cdu&&{cdu}:{...x,cdu,P:x.C.map(e=>{const G=glGaar(e);return{G,d:cmkuNaa(e)}}),G:x.L.map(glGaar)}};
 // 360 punkter, så kurven er myk hele veien. De 96 i glPunkter gir synlige knekk i så store buer. Med bunn lukkes den ned til aksen, så flaten under kan følge den.
 const cmkuFin=(d,bunn=false)=>{const P=glRegnPunkter(d);if(!P||P.length<2||!(P.at(-1)[0]>P[0][0]))return null;const a=P[0][0],b=P.at(-1)[0],Y=[];let j=0;for(let i=0;i<=360;i++){const x=a+(b-a)*i/360;while(j<P.length-2&&P[j+1][0]<x)j++;const[p,q]=[P[j],P[j+1]],t=q[0]>p[0]?Math.max(0,Math.min(1,(x-p[0])/(q[0]-p[0]))):0;Y.push([x,p[1]+(q[1]-p[1])*t])}return`path("${glSti({Y,bunn})}")`};
 function cmkuGli(F){
-  const N=F&&cmkuDel();if(!N||N.f!==F.f)return;
+  if(F?.cdu)cduGli(F.cdu);const N=F?.C&&cmkuDel();if(!N||N.f!==F.f)return;
   if(N.k===F.k){if(N.t!==F.t){N.C.forEach((e,i)=>glVidere(e,F.P[i].G));N.L.forEach((e,i)=>glVidere(e,F.G[i]||[]))}return}if(!glFersk())return;
   const K=N.C.map((e,i)=>[e,cmkuFin(F.P[i].d),cmkuFin(e.getAttribute('d'))]),L=N.L.map(e=>[e,getComputedStyle(e).opacity]);
   for(const[e,a,b]of K)if(a&&b)glSpill(e,[{d:a},{d:b}],{duration:420,easing:GLSTOR});for(const[e,opacity]of L)glSpill(e,[{opacity:0},{opacity:0,offset:.45},{opacity}],{duration:420,easing:'linear'});
