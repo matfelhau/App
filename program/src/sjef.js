@@ -68,7 +68,8 @@ module.exports=d=>{
         // Et annet prosjekt kan ha gitt den siste oppgaven imens.
         if(!e.ja&&teller()[k]>=W[k].d){p.V.shift();if(e.sky)d.sky.venter(e.sky,'grense').catch(()=>{});return spor(p,e,sendes(e),SEND,svart(p,e,fullt(k)+'\n'+e.tekst,{ja:true}),{full:e.tekst,...fraSky(e),hv:fullt(k)})}
         // Prosjektet kopieres i git før hver oppgave, så alt kan hentes tilbake. Går det ikke, sendes ikke oppgaven før du har sagt ja til det.
-        // En oppgave fra skyen til Codex kan bare skrive i sin egen mappe, hentet fra GitHub, og den sikres i skysjef.js. Da trengs ingen kopi av mappen din (Mathias sa ja 1.1.2027 kl. 19.50 UTC).
+        // En oppgave fra skyen til Codex jobber i sin egen mappe, som sikres i skysjef.js. Mappen din kopieres likevel, uten å spørre (Mathias 1.1.2027 kl. 19.50 UTC). Går det ikke, går oppgaven videre.
+        if(d.kopi&&e.sky&&k==='x'&&!(Date.now()-e.kopiT<6e4)){e.kopiT=Date.now();try{await d.kopi.kopier(p.mappe,'oppgave',true)}catch(x){console.warn('cloud task: no copy of the project folder,',KOPIFEIL[x?.message]||'some of it couldn’t be read')}if(!ok()||p.V[0]!==e)return;if(d.spiller())return igjen(p)}
         if(d.kopi!==undefined&&!(e.sky&&k==='x')&&!e.utenKopi&&!(Date.now()-e.kopiT<6e4)){let f='';try{if(!d.kopi)throw Error('feil');const k=await d.kopi.kopier(p.mappe),M=k.U.filter(u=>!['lages','lenke'].includes(u[1])).map(u=>u[0]),s=JSON.stringify(M);e.kopiT=Date.now();
             // Noe ble ikke med. Har du sagt ja til akkurat det før, spørres du ikke igjen.
             if(M.length&&p.mangler!==s){f=`${M.slice(0,3).join(', ')}${M.length>3?` and ${M.length-3} more`:''} couldn’t be saved`;e.mangler=s}}catch(x){f=KOPIFEIL[x?.message]||'some of it couldn’t be read'}if(!ok()||p.V[0]!==e)return;

@@ -55,7 +55,7 @@ function selgSjekk(nå=Date.now()){
 // Tre desimaler bare i Live, der de viser at tallet beveger seg.
 const visTall=v=>gmsPaa()&&bsV!=='x'?v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):tre(v),visPris=(g,p)=>pSist.g===g&&!demo&&Date.now()-pSist.t<4e3&&Date.now()>=pSist.t?visTall(pSist.v):(pSist={g,v:p,t:Date.now()},visTall(p));
 function prisTikk(){
-  const E=document.querySelectorAll('[data-pris]');if(!E.length||!pSist.g){clearInterval(prisKl);prisKl=0;return}if(document.hidden)return;
+  const E=document.querySelectorAll('[data-pris]');if(!E.length||!pSist.g){clearInterval(prisKl);prisKl=0;return}if(roBorte())return;
   const K=kurser();if(!K.has(pSist.g))return;const nå=Date.now(),p=naa(K,pSist.g),d=p-pSist.v,sov=nå-pSist.t>4e3||nå<pSist.t;pSist.t=nå;pSist.v=sov||Math.abs(d)<.0015||matchMedia('(prefers-reduced-motion:reduce)').matches?p:kr3(pSist.v+d*(.2+Math.random()*.6));
   // De små hoppene er bare for øyet, og de står stille mens et spill er foran.
   const rolig=blStille(),ny=nyKurs(key(nå));if(ny){pSist.v=p;if(rolig&&nå-pRolig<1e4&&nå>=pRolig)return;pRolig=nå}
