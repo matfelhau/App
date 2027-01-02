@@ -11,7 +11,7 @@ const dpKlar=(t,trengs)=>`<section>${tomSide('calendar',t,`Ready on ${fmt(dayAt(
 /* ---------- Striper med vinduer du drar i ---------- */
 // W er vinduene [{a, b, f, nr}] i dager siden i dag. Kurven er snittet per dag, i høyst 60 punkter.
 function dpStripe(W,f){
-  const n=dpN(),g=Math.max(1,Math.ceil(n/60)),A=[];for(let k=n-1;k>=0;k-=g){const b=Math.max(0,k-g+1);A.push(span(k,b,f)/(k-b+1))}const[st,Y]=linjeAkse(Math.max(20,...A),true),P=A.map((m,i)=>[i/Math.max(1,A.length-1)*100,100-m/Y*100]),c=P.length>1?curve(P):'',M=[];
+  const n=dpN(),g=Math.max(1,Math.ceil(n/60)),A=[];for(let k=n-1;k>=0;k-=g){const b=Math.max(0,k-g+1);A.push(span(k,b,f)/(k-b+1))}const[,Y]=linjeAkse(Math.max(20,...A),true),P=A.map((m,i)=>[i/Math.max(1,A.length-1)*100,100-m/Y*100]),c=P.length>1?curve(P):'',M=[];
   for(let k=n-1;k>=0;k--)if(dayAt(k).getDate()===1)M.push(k);const hv=Math.max(1,Math.ceil(M.length/(($('main').clientWidth||900)<620?4:9))),merker=M.length>1?M.filter((_,i)=>(M.length-1-i)%hv===0).map(k=>[k,fmt(dayAt(k),{month:'short'})]):[[n-1,fmt(dayAt(n-1),SH)],[0,'Today']];
   return`<div class="dpst" data-dpn="${n}">${[Y,Y/2].map(v=>`<i class="gl" style="bottom:${v/Y*100}%"><em>${akseTid(v)||(v<60?Math.round(v)+' min':nf(v/60,1)+' h')}</em></i>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${c}L100 100L0 100Z"/><path d="${c}"/></svg>${W.map(w=>`<div class="dpvi" data-dpv="${w.nr}" tabindex="0" role="slider" aria-label="${w.navn}" aria-valuemin="0" aria-valuemax="${n-1}" aria-valuenow="${n-1-w.a}" aria-valuetext="${esc(dpNavn(w.a,w.b))}" style="--c:${w.f};left:${(n-1-w.a)/n*100}%;width:${(w.a-w.b+1)/n*100}%"><i data-dpk="v"></i><i data-dpk="h"></i></div>`).join('')}<span class="dpak" aria-hidden="true">${merker.map(([k,t])=>`<s style="left:${dpKlem((n-1-k)/n*100,2,98)}%">${t}</s>`).join('')}</span></div>`;
 }
@@ -129,12 +129,10 @@ function dpSide(){
   if(!hvFinnes()(dpHva))dpHva=ALLE;const[valg,html]={to:dpTo,dag:dpFoer,flyt:dpFlyt,en:dpEn}[dpVis]();
   return['Compare','',cmFane(),`<section class="cmvl dpvl"><div class="ss" role="group" aria-label="Any dates">${DPV.map(([k,t])=>`<button data-do="dpvis" data-id="${k}" aria-pressed="${dpVis===k}">${t}</button>`).join('')}</div><div class="ctl">${valg}</div></section>${html}`];
 }
-// Fra Time and stats, med dagene du har dratt over der.
-const dpFraStripe=()=>{const b=pB(),n=dpN(),l=Math.min(len(),n-b);dpS.e=dpFra(b+l-1);dpS.el=l;dpAapen='';dpVis='en';cmVis='dato';location.hash='to'};
 const DPEDO={dpkal:nr=>{dpKal=dpKal[0]===nr?'':`${nr}|${dpFra(dpVinduer()[+nr].a).slice(0,7)}`;draw();dpKalFokus(`[data-do=dpkal][data-id="${nr}"]`)},
   dpkbla:d=>{const nå=dpFra(0).slice(0,7),f=dpFra(dpN()-1).slice(0,7),ny=mndFlytt(dpKal.slice(2),+d);dpKal=dpKal.slice(0,2)+(ny<f?f:ny>nå?nå:ny);draw();if(!document.activeElement?.closest?.('.dpkl')||document.activeElement.disabled)dpKalFokus('.dpkl .kpl:enabled')},
   dpkdag:k=>{const nr=dpKal[0],w=dpVinduer()[+nr],l=w.a-w.b+1;dpSett(+nr,dpKlem(dpK(k),l-1,dpN()-1),l);dpKal='';dpAapen='';draw();dpKalFokus(`[data-do=dpkal][data-id="${nr}"]`)},
-  dpvis:k=>{dpVis=DPV.some(x=>x[0]===k)?k:'to';gfValgt='';dpAapen='';draw()},dpaapne:k=>{dpAapen=dpAapen===k?'':k;draw();[...document.querySelectorAll('.dpdg [data-do=dpaapne]')].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},dpstripe:dpFraStripe,
+  dpvis:k=>{dpVis=DPV.some(x=>x[0]===k)?k:'to';gfValgt='';dpAapen='';draw()},dpaapne:k=>{dpAapen=dpAapen===k?'':k;draw();[...document.querySelectorAll('.dpdg [data-do=dpaapne]')].find(b=>b.dataset.id===k)?.focus({preventScroll:true})},
   dpdag:()=>{const r=trykket.getBoundingClientRect();meny([...dpHendelser().filter(h=>dpNok(h.k)>=7).map(h=>[h.ik,h.t,()=>{dpDag=h.id;draw()},{h:dpD(h.k)+(h.s?`, ${h.s}`:''),valgt:h.id===dpDag}]),null,['calendar','Pick any day',dpVelgDag]],r.left,r.bottom+6)}};
 document.addEventListener('change',e=>{
   const t=e.target,v=t.value;if(t.id==='dphva')dpHva=v;else if(t.id==='dpl'){const W=dpVinduer(),l=+v,n=dpN(),slutt=dpKlem(W[1].b,0,n-l);dpS.l=l;dpS.b=dpFra(slutt+l-1);dpS.a=dpFra(dpKlem(W[0].b+l-1,l-1,n-1))}else if(t.id==='dpdl')dpDagL=+v;else if(/^dpm[01]$/.test(t.id)){const i=+t.id[3];if(dpM[1-i]===v)dpM[1-i]=dpM[i];dpM[i]=v;gfValgt=''}else return;draw();

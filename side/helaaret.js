@@ -67,7 +67,7 @@ function haRekDel(){
 }
 const haPeriode=()=>haAarene().map(y=>`<button data-do="haaar" data-id="${y}" aria-pressed="${haAar===y}" class="psi">All of ${y}</button>`).join('');
 const baKan=()=>BIB.length>0||demo;
-const HADO={haaar:y=>{if(!haAar)perSteg();haAar=y;haV=null;haRek='';perApen='';draw();$('main').scrollTo(0,0)},haut:()=>{haAar='';haV=null;draw()},
+const HADO={haaar:y=>{if(!haAar)perSteg();haAar=y;haV=null;haRek='';perApen='';draw();$('main').scrollTo(0,0)},
   havelg:x=>{const i=x.indexOf('|'),s=x.slice(0,i),v=x.slice(i+1);if(haV?.[s]===v)haUt(s);else{const n={...haV};delete n[s];haV={...n,[s]:v}}const f=document.activeElement?.dataset?.id;draw();document.querySelector('.hai')?.scrollIntoView({block:'center'});if(f)[...document.querySelectorAll('[data-do=havelg]')].find(b=>b.dataset.id===f)?.focus({preventScroll:true})},hanull:()=>{haV=null;draw()},haut1:s=>{haUt(s);draw();document.querySelector('.hac,.hab>button:enabled')?.focus({preventScroll:true})},haalle:()=>{haAlle=!haAlle;draw()},harekv:k=>{haRek=haRek===k?'':k;draw()},
   haokter:()=>{const v=haV;mnd=v.mnd||'';oktV=v.mnd?'mnd':'';if(!v.mnd)ukeBare('');valgteS=v.spill!==undefined?[v.spill]:[];delV=v.time!==undefined?`${+v.time*60}-${(+v.time+1)*60}`:'';apen='';oktMrk='';shown=30;location.hash='okter'},
   habilder:()=>{bform='aar';sfane='bib';tsHusk('bibform','aar');draw();$('main').scrollTo(0,0)},

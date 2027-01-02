@@ -31,6 +31,16 @@ try{
   await p.tast('[data-do=pzaar][data-id="2025"]');await p.tast('#undo');
   ok('Angre etter årsbytte gjenoppretter kjøpet uten å flytte året',await p.locator('[data-do=pzendre]').count()===1&&(await p.kpi(1)).includes('202540 kr'),await p.kpi(1));await p.tast('[data-do=pzaar][data-id="2026"]');ok('kjøpet er tilbake i sitt eget år',await p.locator('[data-do=pzendre]').count()===2);await p.tast('[data-do=pzaar][data-id="2025"]');
   await p.fill('#q','Pack a');await p.clock.runFor(150);ok('ikke beløp i søk',!(await p.t('#hits')).includes('125.25 kr'));await p.close()}
+ {const t=(d,m)=>[d,{a:{Alfa:m},h:Array(24).fill(0),ai:[]}],days=Object.fromEntries([t('2025-11-30',600),t('2025-12-20',300),t('2026-12-20',120)]);
+  const p=await side([rad('a','Alfa',100),rad('b','Alfa',300,'2025-12-02')],[],{days,apps:{Alfa:{c:'Spill'}}}),r=async()=>(await p.t('.pzl1 li')).replace(/\u00a0/g,' ');
+  ok('pris per time deler årets penger på årets timer',(await r()).includes('50 kr per hour')&&(await p.kpi(2)).includes('50 kr'),[await r(),await p.kpi(2)]);
+  await p.tast('[data-do=pzaar][data-id="2025"]');ok('og det samme for året før',(await r()).includes('20 kr per hour'),await r());await p.close()}
+ {const p=await side([rad('a','Alfa',7313)],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-01',7373]]}]),M=[],m=async()=>M.push((await p.t('#msg')).replace(/[\u00a0,.]/g,'')),lagre=async()=>{await p.locator('#pzf .bk').click();await p.clock.runFor(200);await m()};
+  await p.tast('[data-do=pzendre]');await p.fill('#pzb','7413');await lagre();await p.tast('[data-do=pzabovis]');await p.fill('#pzb','7473');await lagre();await p.tast('[data-do=pzabovis]');await p.tast('#pzst');await m();await p.tast('[data-do=pzslett]');await m();
+  ok('ingen beløp i beskjedene når noe rettes, stoppes eller slettes',M.length===4&&M.every(t=>t.trim()&&!/7[34][17]3|kr/.test(t))&&new Set(M).size===4,M);await p.close()}
+ {const H='Honkai: Star Rail',p=await side([{...rad('a',H,59),t:'kort',p:'Supply'},rad('b',H,20)],[],{skjulte:[H],apps:{[H]:{c:'Spill'}},penger:{val:'kr',kj:[{...rad('a',H,59,'2026-12-01'),t:'kort',p:'Supply'},rad('b',H,20)],ab:[],f:[{id:'q',d:'2026-12-25',n:H,t:'topp',p:'Shards',b:30}]}});
+  const les=()=>p.evaluate(()=>{const e=document.querySelector('#view');return[e.textContent,...[...e.querySelectorAll('*')].flatMap(x=>['title','aria-label','data-tip','alt'].map(a=>x.getAttribute(a)||''))].join(' ')}),t=await les();
+  ok('et skjult spill heter Hidden game alle steder på siden',!t.includes(H)&&(await p.locator('#view .pzl b,#view .pzl small').allTextContents()).filter(x=>x.includes('Hidden game')).length===5,t.slice(0,900));await p.close()}
  for(const [sone,navn,beløp] of [['Europe/Oslo','January','71 kr'],['America/New_York','December','30 kr']]){
   const p=await side([rad('a','Alpha',11,'2027-01-01')],[{id:'x',n:'Plan',h:'mnd',pr:[['2026-12-01',30],['2027-01-01',60]]}],{},sone,'2026-12-31T23:30Z');
   const t=await p.kpi(0),h=await p.getAttribute('.pzg .na','data-tip');ok('midnatt, nyttår og endret pris i '+sone,t.includes(navn+beløp)&&h.includes(navn+'\t'+beløp),[t,h]);await p.close()}

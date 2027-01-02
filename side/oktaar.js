@@ -16,7 +16,7 @@ const oaVidere=(L,re)=>{const n=oaDager(L).find(k=>k>re);return!!n&&n.slice(0,4)
 /* ---------- Year ---------- */
 function oaSide(S,L){
   const nå=key(Date.now()),iår=+nå.slice(0,4),f=+key(S[0].s).slice(0,4);if(!oaV||oaV>iår||oaV<f)oaV=iår;
-  const y=String(oaV),V=L.filter(x=>tidDato(x.s).startsWith(y)),D=perDag(V),alle=perDag(mndDelt(S).filter(x=>tidDato(x.s).startsWith(y)&&delMin(x)>=.5)),K=[...D.keys()].sort(),G=perSpill(V),ett=valgteS.length===1&&valgteS[0];
+  const y=String(oaV),V=L.filter(x=>tidDato(x.s).startsWith(y)),D=perDag(V),alle=perDag(mndDelt(S).filter(x=>tidDato(x.s).startsWith(y)&&delMin(x)>=.5)),K=[...D.keys()].sort(),ett=valgteS.length===1&&valgteS[0];
   if(slettet?.k.startsWith(y)&&!D.has(slettet.k))D.set(slettet.k,[]);if(apen&&!D.has(apen))apen='';
   const fra=[y+'-01-01',Object.keys(store.days).sort()[0]||nå,key(S[0].s)].sort(),start=fra[0]===y+'-01-01'?[y+'-01-01',[fra[1],fra[2]].sort()[0]].sort()[1]:y+'-01-01',slutt=oaV===iår?nå:y+'-12-31',dager=Math.round((until(slutt)-until(start))/1)+1;
   const[rk,re,rs]=oaRekke(oaDager(L),y),l=lengstI(V),dm=k=>fmt(from(k),{day:'numeric',month:'long'});
@@ -48,7 +48,7 @@ function asMaaneder(Q){
 const asTittel=V=>{const a=key(V[0].s),b=key(V.at(-1).s),y=b.startsWith(iAar())?{}:{year:'numeric'};return a.slice(0,7)===b.slice(0,7)?asUt[2]?mnavn(asUt[2],{month:'long',...y}):a===b?fmt(from(a),{day:'numeric',month:'long',...y}):`${+a.slice(8)}–${fmt(from(b),{day:'numeric',month:'long',...y})}`:`${fmt(from(a),{...SH,...(a.slice(0,4)===b.slice(0,4)?{}:{year:'numeric'})})} – ${fmt(from(b),{...SH,...y})}`};
 const typiskM=Q=>{const M=Q.filter(x=>x.m>=5).map(x=>delMin(x)).sort((a,b)=>a-b);return M.length?M[Math.floor((M.length-1)/2)]:0};
 function alleGraf(){
-  const Q=asListe(),n=valgteS[0];if(!Q.length)return'';const V=asValgt(Q);if(!V.length)asUt=null;const U=V.length?V:Q,l=U.reduce((a,x)=>delMin(x)>delMin(a)?x:a),t=typiskM(U),over=U.filter(x=>delMin(x)>=120).length,dt=x=>fmt(x.s,{day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})});
+  const Q=asListe();if(!Q.length)return'';const V=asValgt(Q);if(!V.length)asUt=null;const U=V.length?V:Q,l=U.reduce((a,x)=>delMin(x)>delMin(a)?x:a),t=typiskM(U),over=U.filter(x=>delMin(x)>=120).length,dt=x=>fmt(x.s,{day:'numeric',month:'long',...(key(x.s).startsWith(iAar())?{}:{year:'numeric'})});
   return`<section class="ass">${hdr('From the first to the last',Q.length>1?'':'The next ones show up here')}${asGraf(Q,V,0,asMaaneder(Q))}</section>${V.length?`<section class="ass">${hdr(asTittel(V),`${fl(V.length,'session')}, ${dur(delSum(V))}`,'<button class="bt" data-do="asalle">Show all</button>')}${asGraf(V,[],Q.indexOf(V[0]),V.length<=62?V.map((x,i)=>i%Math.ceil(V.length/($('main').clientWidth>700?16:7))?'':`<span style="left:${((i+.5)/V.length*100).toFixed(2)}%">${+key(x.s).slice(8)}</span>`).join(''):asMaaneder(V))}</section>`:''}`+
   kpi([['history','bl','Sessions',nf(U.length),'',V.length?`of ${nf(Q.length)}`:`Since ${dt(Q[0])}`],['timer','or','The longest',dur(delMin(l)),'',dt(l)],['clock','li','Usual length',t?dur(t):'–','','The one in the middle'],['trending-up','gr','Over two hours',nf(over),'',`${Math.round(over/U.length*100)}% of the sessions`]]);
 }
