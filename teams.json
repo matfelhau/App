@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:54:12Z",
+ "updated": "2027-01-02T08:04:57Z",
  "teams": [
   {
    "id": "development",
@@ -275,10 +275,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Checking new research answers and measuring page speed",
-   "updated": "2027-01-02T07:35:01Z",
+   "status": "waiting",
+   "doing": "Waiting for the next research answers to check",
+   "updated": "2027-01-02T08:04:56Z",
    "log": [
+    [
+     "working",
+     "Checking new research answers and measuring page speed",
+     "2027-01-02T07:35:01Z"
+    ],
     [
      "waiting",
      "Waiting for new research answers",
@@ -323,11 +328,6 @@
      "idle",
      "Checked Torn and Discord for the newest ideas: all four can be built",
      "2027-01-02T04:45:08Z"
-    ],
-    [
-     "working",
-     "Checking what Torn and Discord allow for the newest ideas",
-     "2027-01-02T04:43:07Z"
     ]
    ]
   },
