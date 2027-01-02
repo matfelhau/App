@@ -254,7 +254,7 @@ function askRett(tekst){
 }
 const mayaSvar=tekst=>{const a=askSvar(tekst);if(a)return a;const r=askRett(tekst);return r?askSvar(r):null};
 function askSvar(tekst){
-  const P=askPenger(tekst);if(P)return P;
+  const P=askPenger(tekst)||askFri(tekst);if(P)return P;
   const L=askLes(tekst),S=L&&askSlag(L);if(!S)return null;const perTekst=L.t?askNaar(L.t).replace(/^on \w+ /,'on '):'';let n=L.n;
   if(S.navn){
     const A=askLikt(S.navn,S.k==='reset'?askGacha():L.N);if(!A.L.length)return null;if(A.sikker)n=A.L[0];

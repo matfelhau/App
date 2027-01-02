@@ -63,6 +63,19 @@ function upRundt(u,P){
 /* ---------- Sessions ---------- */
 // Bak øktene på linjen for dagen. P er den samme omregningen fra klokke til plass som øktene bruker, og I er øktene. Dekker en økt navnet, står det bare når du peker.
 const avBak=(k,a,b,P,I)=>!kalVises('avtale')||!AV.E.length&&!demo?'':avRorer(k,a,b).filter(x=>x.b>x.a).map(x=>{const s=P(x.a),w=P(x.b)-s;return w>0?`<span class="avb" style="left:${s}%;width:${w}%" data-tip="${esc(avNavn(x))}\t${avTid(x)}">${I.some(o=>P(o.s)<s+9&&P(o.e)>s)?'':`<span>${esc(avNavn(x))}</span>`}</span>`:''}).join('');
+/* ---------- Events ---------- */
+// Dagene med vakt ligger skygget bak tidslinjen. Uten vakter ser siden ut som før.
+const avJobb=k=>kalVises('avtale')&&avPaa(k).some(x=>x.s==='jobb');
+function avSkygge(slutt){
+  let u='';for(let d=-EVLFOR;d<slutt;d++){if(!avJobb(key(dayAt(-d))))continue;let n=1;while(d+n<slutt&&avJobb(key(dayAt(-d-n))))n++;u+=`<i class="avsk" style="left:${(d+EVLFOR)*EVLDAG}px;width:${n*EVLDAG}px"></i>`;d+=n}return u;
+}
+// Kveldene du har fri før det er over. Vaktfilen går bare så langt den går, og da står det til hvilken dag.
+function avKvelder(x){
+  const nå=Date.now(),J=AV.K.find(k=>k.id==='jobb');if(!kalVises('avtale')||!J?.til||!x.b||x.b<=nå)return'';
+  const sist=new Date(x.b).getHours()>=20?key(x.b):pluss(key(x.b),-1),til=key(J.til),slutt=sist>til?til:sist,fra=key(Math.max(nå,x.a)),D=[];for(let k=fra;k<=slutt&&D.length<49;k=pluss(k,1))D.push(k);if(!D.length||!D.some(avJobb))return'';
+  const n=D.filter(avKveldFri).length,siste=D.at(-1);
+  return`<div class="avkv"><p><b>${n?fl(n,'free evening'):'No free evenings'} ${siste===sist?'before it ends':`until ${fmt(from(siste),{day:'numeric',month:'long'})}`}</b></p><div>${WD.map(d=>`<span class="m" aria-hidden="true">${d[0]}</span>`).join('')}${D.map((k,i)=>{const fri=avKveldFri(k);return`<span class="${fri?'avgr':'avop'}" ${i?'':`style="grid-column:${(from(k).getDay()+6)%7+1}"`} aria-label="${fmt(from(k),{weekday:'long',day:'numeric',month:'long'})}, ${fri?'free':'work'}">${+k.slice(8)}${fri?'':'<small>Work</small>'}</span>`}).join('')}</div></div>`;
+}
 /* ---------- Henting ---------- */
 // Hver time, aldri mens et spill er foran. Det som ble hentet sist, vises med en gang. Svikter det, prøves det igjen etter ti minutter.
 async function avHent(naa){
