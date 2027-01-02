@@ -11,7 +11,8 @@ function zbStykker(k){
     // Et kort bytte midt i noe langt ligger under det lange. Det lengste stykket får plassen sin, og de andre det som er igjen.
     for(const x of A.sort((p,q)=>q.b-q.a-(p.b-p.a))){let{a,b}=x;for(const u of U){if(a>=u.a&&b<=u.b){b=a;break}if(a<u.a&&b>u.a)b=u.a;else if(a<u.b&&b>u.b)a=u.b}if(b-a>=ZBMIN)U.push({...x,a,b})}
   }else{
-    const T=progTimer(k).filter(([n])=>zbMed(n));for(let h=0;h<24;h++){let p=h*3600;for(const[n,m]of T.map(([n,o])=>[n,Math.min(60,o[h]||0)]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1])){const b=Math.min((h+1)*3600,p+m*60);if(b-p>=ZBMIN)U.push({n,a:p,b,m});p=b}}
+    // Natten klokka stilles tilbake, er timen 02 på to timer. Da fyller to timer hele timen på klokka.
+    const T=progTimer(k).filter(([n])=>zbMed(n)),d=dayAt(k);for(let h=0;h<24;h++){const tak=Math.max(60,(dagPunkt(d,h+1)-dagPunkt(d,h))/6e4);let p=h*3600;for(const[n,m]of T.map(([n,o])=>[n,Math.min(tak,o[h]||0)]).filter(x=>x[1]>=1).sort((x,y)=>y[1]-x[1])){const b=Math.min((h+1)*3600,p+m*3600/tak);if((b-p)*tak/60>=ZBMIN)U.push({n,a:p,b,m});p=b}}
   }
   return U.sort((x,y)=>x.a-y.a);
 }

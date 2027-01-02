@@ -3,7 +3,7 @@
 let doListe=null;
 function doAlt(){
   if(doListe)return doListe;const S=gameSess(),D=new Map,U=[],E=new Map;for(const x of S){const k=key(x.s);D.set(k,(D.get(k)||0)+x.m);E.has(x.n)||E.set(x.n,[]);E.get(x.n).push(x)}
-  const sett=(k,t,n,ord)=>U.push([k,t,n,(ord+' '+(n?n+' '+vis(n)+' '+forbokst(vis(n)):'')).toLowerCase().replace(/’/g,'')]);
+  const sett=(k,t,n,ord)=>U.push([k,t,n,(ord+' '+(n?n+' '+vis(n)+' '+forbokst(vis(n)):'')).toLowerCase().replace(/[’']/g,'')]);
   for(const[x,r]of eoRammer(S))sett(key(x.s),`${esc(vis(x.n))} went ${r[0].toLowerCase()} at ${r[1]} h`,x.n,r[0]+' frame');
   for(const k of D.keys()){const h=helligdag(k);if(h)sett(k,h[0],'',h.join(' '))}
   for(const[n,L]of E){const l=L.reduce((a,x)=>x.m>a.m?x:a);sett(key(L[0].s),`The first session with ${esc(vis(n))}`,n,'first');if(L.length>1){sett(key(L.at(-1).s),`The last session with ${esc(vis(n))}`,n,'last latest');sett(key(l.s),`The longest session with ${esc(vis(n))}, ${dur(l.m)}`,n,'longest session')}}

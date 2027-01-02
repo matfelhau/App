@@ -68,7 +68,7 @@ function adTungt(m,nå=Date.now()){
 }
 // Kalles med hvert stykke mikrofonen var i bruk. Økta som går, er målt noen sekunder bakover.
 function adPrat(fil,p,q){
-  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=aktiv(s,Math.max(p,s.s),Math.min(q,e))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*100)/100;dirty=true}}
+  if(!/^discord/i.test(fil))return;const nå=Date.now();for(const s of store.sess.slice(-20)){if(catOf(s.n)!=='Spill')continue;const e=nå-s.e<3e4?nå:s.e,m=aktiv(s,Math.max(p,s.s),Math.min(q,e))/6e4;if(m>0){s.mi=Math.round(((s.mi||0)+m)*1e4)/1e4;dirty=true}}
 }
 /* ---------- Formuen og bruken av MAYA ---------- */
 function adFormue(nå=Date.now()){if(!adKan()||playing())return;const k=key(nå),v=[Math.round(ubrukt()*100)/100,Math.round(verdi(kurser())*100)/100],F=store.formue||={};if(JSON.stringify(F[k])!==JSON.stringify(v)){F[k]=v;dirty=true}}
