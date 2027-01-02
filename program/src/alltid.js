@@ -12,6 +12,8 @@ module.exports=({fs,path,DIR,win32,crypto,sletter})=>{
   const SKRIPT=/\.(?:js|mjs|cjs|ts|mts|cts|py|sh|bash|ps1|bat|cmd)$/i,INNE=x=>!!x&&x[0]!=='-'&&x.length<200&&!/^(?:[a-z]:|[\\/~])/i.test(x)&&!x.split(/[\\/]/).includes('..');
   // Ordene i kommandoen, eller null når den er satt sammen av flere, har jokertegn, anførsel eller variabler.
   const del=k=>typeof k==='string'&&k.length<=300&&/^[A-Za-z0-9][\w@.:=+,/\\ -]*$/.test(k)&&k===k.trim()?k.split(/ +/):null;
+  // Starter et skript med node eller lignende uten å si hvilken fil på en måte MAYA kan lese, er svaret nei.
+  const TOLK=/^(?:node|nodejs|bun|deno|tsx|ts-node|python3?|py|bash|sh|zsh|pwsh|powershell|ruby|perl|php)(?:\.exe)?$/i;
   const PAKKE=/^(?:npm|pnpm|yarn|bun)$/i;
   // Hva kommandoen starter: {skript: navnet i package.json} eller {fil: et skript} eller {}. null er ukjent.
   const kjent=A=>{
@@ -28,9 +30,15 @@ module.exports=({fs,path,DIR,win32,crypto,sletter})=>{
   const skriptOk=async(m,navn,n,sett)=>{
     if(n>5)return false;let S;try{S=JSON.parse(await lesF(path.join(m,'package.json'))).scripts}catch{return false}if(!S||typeof S!=='object'||typeof S[navn]!=='string'||!Object.hasOwn(S,navn))return false;
     for(const x of['pre'+navn,navn,'post'+navn]){const t=Object.hasOwn(S,x)?S[x]:'';if(typeof t!=='string')return false;if(!t||sett.has('s:'+x))continue;sett.add('s:'+x);if(t.length>2e3||/[`$<]|%\w+%|https?:/.test(t)||UT.test(t)||UTKODE.test(t))return false;
-      for(const d of t.split(/&&|\|\||[;&|\n]/)){const A=d.trim().split(/\s+/).map(y=>y.replace(/^["']|["']$/g,''));if(PAKKE.test(A[0])){const k=/^(?:run|run-script)$/.test(A[1])?A[2]:A[1]==='t'?'test':A[1];if(k&&Object.hasOwn(S,k)&&!await skriptOk(m,k,n+1,sett))return false}for(const y of A)if(SKRIPT.test(y)&&!/[*?{]/.test(y)&&!await filOk(m,y,sett))return false}}
+      for(const d of t.split(/&&|\|\||[;&|\n]/)){const A=d.trim().split(/\s+/).map(y=>y.replace(/^["']|["']$/g,''));if(PAKKE.test(A[0])){const k=/^(?:run|run-script)$/.test(A[1])?A[2]:A[1]==='t'?'test':A[1];if(k&&Object.hasOwn(S,k)&&!await skriptOk(m,k,n+1,sett))return false}const tolk=A.findIndex(y=>TOLK.test(y));if(tolk>=0){const R=A.slice(tolk+1);if(!R.some(y=>SKRIPT.test(y)||y==='--test')&&!(R[0]==='-m'&&PYVERK.test(R[1]||'')))return false}for(const y of A)if(SKRIPT.test(y)&&!/[*?{]/.test(y)&&!await filOk(m,y,sett))return false}}
     return true};
-  const filOk=async(m,f,sett)=>{if(!INNE(f))return false;if(sett.has('f:'+f))return true;sett.add('f:'+f);const t=await lesF(path.join(m,f));return t!==null&&!UTKODE.test(t)};
+  // Filene i prosjektet som en fil henter inn, leses også. Peker den ut av mappen, eller finnes den ikke, er svaret nei.
+  const HENT=/(?:\brequire\s*\(|\bimport\s*\(|\bimport\b|\bfrom\b)\s*(['"`])(\.[^'"`]*)\1/g,PYHENT=/^[ \t]*(?:from[ \t]+(\.*[\w.]*)[ \t]+import[ \t]+([\w, \t]+)|import[ \t]+([\w., \t]+))/gm,ENDER=['','.js','.cjs','.mjs','.ts','.mts','.cts','.tsx','.jsx','.json','/index.js','/index.ts'];
+  const hentet=async(m,f,t)=>{const ut=[],D=path.dirname(f),inne=x=>!path.isAbsolute(x)&&!x.split(/[\\/]/).includes('..');
+    if(/\.py$/i.test(f)){for(const[,fra,hva,rett]of t.matchAll(PYHENT)){const opp=fra?Math.max(0,fra.match(/^\.*/)[0].length-1):0,base=(fra||'').replace(/^\.+/,''),navn=(hva||rett).split(',').map(x=>x.trim().split(/\s/)[0]).filter(Boolean);
+      for(const x of fra?[base,...navn.map(y=>base?base+'.'+y:y)]:navn)if(x)for(const r of[path.join(D,'../'.repeat(opp)),'.'])for(const e of['.py','/__init__.py']){const g=path.join(r,x.replace(/\./g,'/')+e);if(inne(g)&&await lesF(path.join(m,g))!==null)ut.push(g)}}return ut}
+    for(const[,,x]of t.matchAll(HENT)){let g=null;for(const e of ENDER){const y=path.join(D,x+e);if(!inne(y))return null;if(await lesF(path.join(m,y))!==null){g=y;break}}if(!g&&/\.[cm]?js$/.test(x)){const y=path.join(D,x.replace(/js$/,'ts'));if(await lesF(path.join(m,y))!==null)g=y}if(!g)return null;ut.push(g)}return ut};
+  const filOk=async(m,f,sett)=>{if(!INNE(f))return false;f=path.normalize(f);if(sett.has('f:'+f))return true;sett.add('f:'+f);if(sett.size>80)return false;const t=await lesF(path.join(m,f));if(t===null||UTKODE.test(t))return false;if(/\.json$/i.test(f))return true;const H=await hentet(m,f,t);if(!H)return false;for(const g of H)if(!await filOk(m,g,sett))return false;return true};
   // Kan du velge Always for dette? Det samme spørres hver gang regelen skal brukes.
   const kan=async(v,inn,mappe)=>{
     if(!sletter||v!=='Bash'&&v!=='PowerShell'||!inn||typeof inn!=='object'||Object.keys(inn).some(k=>!['command','description','timeout'].includes(k))||typeof mappe!=='string'||!path.isAbsolute(mappe))return false;
