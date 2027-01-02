@@ -3,6 +3,8 @@
 process.env.TZ='Europe/Oslo';
 const fs=require('fs'),path=require('path'),os=require('os'),http=require('http'),{_electron}=require(process.env.PLAYWRIGHT||'playwright'),{byggSrc,ps,win32,J}=require('./winhjelp.js');
 const DEL=process.argv[2]||'vaar',EKTE=win32&&!!process.env.GITHUB_ACTIONS,MAN=DEL==='host'?[2027,9,25]:[2027,2,22];if(win32&&!EKTE){console.log('På Windows kjøres prøven bare på GitHub, for klokken flyttes.');process.exit(1)}
+// GitHub får ikke svaret hvis klokken står feil når prøven er ferdig (sertifikatet er «ikke gyldig ennå»), så den stilles tilbake uansett.
+const start0=Date.now(),opp0=process.hrtime.bigint(),slutt=k=>{if(EKTE)try{ps(`Set-Date -Date ([DateTimeOffset]::FromUnixTimeMilliseconds(${start0+Number((process.hrtime.bigint()-opp0)/1000000n)}).LocalDateTime) | Out-Null`);console.log('klokken er tilbake',new Date().toISOString())}catch(e){console.log('klokken ble ikke stilt tilbake',e.message)}process.exit(k)};
 let feil=0;const ok=(n,c,x='')=>{if(!c)feil++;const t=String(typeof x==='string'?x:JSON.stringify(x)).replace(/\s+/g,' ').slice(0,900);console.log((EKTE?`::${c?'notice':'error'}::`:'')+(c?'ok   ':'FAIL ')+n+(c&&!EKTE?'':' '+t))};
 const vent=ms=>new Promise(r=>setTimeout(r,ms)),p2=n=>String(n).padStart(2,'0'),T=(i,kl='00:00')=>+new Date(MAN[0],MAN[1],MAN[2]+i,...kl.split(':').map(Number)),K=i=>{const d=new Date(T(i,'12:00'));return`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`},z=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),lok=(i,kl)=>K(i).replace(/-/g,'')+'T'+kl.replace(':','')+'00';
 /* ---------- Mapper, vaktfiler og en liksom-Google ---------- */
@@ -84,5 +86,5 @@ const bilde=n=>process.env.BILDE?p.screenshot({path:path.join(process.env.BILDE,
   // Mandag, ny uke.
   await klokke(7,'08:00');await tikk();await gaa('uka');ok('mandag: en ny uke er tom, og den forrige står ved siden av',await p.locator('.ukodl').count()===0&&await p.locator('.ukforr').count()>=4,[await p.locator('.ukodl').count(),await p.locator('.ukforr').count()]);ok('onsdagen som kommer, står i planen',await plan(K(7),K(17))===[K(9),K(16)].join(),await plan(K(7),K(17)));
   const raa=fs.readFileSync(path.join(D,'kalender.bin'));ok('ingenting om avtalene ligger åpent på disken',!/Gym|Hemmelig|111111|8133/.test(raa.toString('latin1'))&&!/Gym|Party|A1|jobb|8133/.test(fs.readFileSync(FIL,'utf8')));ok('ingen feil på siden',!errs.length,errs);
-  await stopp();srv.close();console.log(feil?feil+' feil':'alt ok');if(!process.env.BEHOLD)fs.rmSync(SRC,{recursive:true,force:true});process.exit(feil?1:0);
-})().catch(async e=>{ok('prøven kjørte ferdig',false,[e.stack,errs]);if(p)await bilde('feil').catch(()=>{});await a?.close().catch(()=>{});process.exit(1)});
+  await stopp();srv.close();console.log(feil?feil+' feil':'alt ok');if(!process.env.BEHOLD)fs.rmSync(SRC,{recursive:true,force:true});slutt(feil?1:0);
+})().catch(async e=>{ok('prøven kjørte ferdig',false,[e.stack,errs]);if(p)await bilde('feil').catch(()=>{});await a?.close().catch(()=>{});slutt(1)});
