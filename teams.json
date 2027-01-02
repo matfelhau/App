@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T14:03:59Z",
+ "updated": "2027-01-02T14:09:50Z",
  "teams": [
   {
    "id": "development",
@@ -66,12 +66,15 @@
   {
    "id": "improvement",
    "name": "Improvement",
-   "status": "working",
-   "doing": "Joining the tidier pages with the work of four other teams",
-   "updated": "2027-01-02T13:51:37Z",
-   "next": "Handing it on to the next team",
-   "version": "0.219.0",
+   "status": "waiting",
+   "doing": "Merged the next release, waiting for the check by Test",
+   "updated": "2027-01-02T14:09:49Z",
    "log": [
+    [
+     "working",
+     "Joining the tidier pages with the work of four other teams",
+     "2027-01-02T13:51:37Z"
+    ],
     [
      "waiting",
      "Tidied Events, Overview and the empty pages, waiting for the Windows run",
@@ -116,11 +119,6 @@
      "working",
      "Joining short sessions, and four more suggestions for the next update",
      "2027-01-02T08:46:34Z"
-    ],
-    [
-     "working",
-     "Building the next ideas from round two, and fixing what the code review found",
-     "2027-01-02T07:51:33Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
