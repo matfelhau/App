@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:10:12Z",
+ "updated": "2027-01-02T04:12:10Z",
  "teams": [
   {
    "id": "development",
@@ -146,10 +146,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing all of 0.215.0 on Windows",
-   "updated": "2027-01-02T03:51:26Z",
-   "version": "0.215.0",
+   "doing": "Testing recording in the next big update",
+   "updated": "2027-01-02T04:12:09Z",
+   "next": "Pictures of the one after that",
    "log": [
+    [
+     "working",
+     "Testing all of 0.215.0 on Windows",
+     "2027-01-02T03:51:26Z"
+    ],
     [
      "working",
      "Testing the next big update",
@@ -194,11 +199,6 @@
      "working",
      "Testing the new Music pages, and waiting for the last fix for approval questions",
      "2027-01-01T23:51:37Z"
-    ],
-    [
-     "working",
-     "Testing fewer approval questions for cloud tasks",
-     "2027-01-01T23:14:03Z"
     ]
    ]
   },
