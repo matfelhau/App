@@ -1,5 +1,5 @@
 // «While you were away», feltet øverst på AI, «Where your limits went» og «While your AIs worked». Alt er oppdiktet. Kjør etter build.py: node side/nyttai-test.js  (BILDER=mappe gir bilder)
-const fs=require('fs'),S=fs.readFileSync(__dirname+'/aisiden-test.js','utf8');let INN='';
+const fs=require('fs'),S=fs.readFileSync(__dirname+'/aisiden-test.js','utf8');
 // En liksom-utgave av starten på en chat: window.__start er svaret, og det som sendes, havner i __sendt.
 const UTENFOR=`(${(()=>{const bruk=claude.use;window.__sendt=[];claude.use=async n=>{const d=await bruk(n);if(n!=='desktop'||!d||d.__na)return d;d.__na=1;const les=d.fs.readFile,skriv=d.fs.writeFile;
  d.fs.readFile=async(f,...x)=>{f=String(f);if(f==='prosjektmulig:')return window.__mulig||'{}';if(f.startsWith('aichat:'))return JSON.stringify({kan:'skriv',S:[],spor:[]});return les(f,...x)};
@@ -7,8 +7,8 @@ const UTENFOR=`(${(()=>{const bruk=claude.use;window.__sendt=[];claude.use=async
 const prover=async()=>{
  const UKE=10080,G={c:{t:NU-6e4,w:[[UKE,38,NU+3*864e5]]},x:{t:NU-6e4,w:[[UKE,71,NU+2*864e5]]}},L2=L.map(r=>r.id===id('c',4)?{...r,svart:T(21,31)}:r.id===id('x',5)?{...r,svart:T(20,53)}:r);
  const SJ=[{w:'My game',k:'c',paa:true,n:3,H:[{t:T(20,50),s:'oppgave',id:id('c',4)},{t:T(21,20),s:'ferdig',id:id('x',5)}],V:[],G:[]}],J=JSON.stringify;
- const inn=(o={})=>{INN='localStorage.getItem("maya-mensborte")||localStorage.setItem("maya-mensborte",'+J(J(o.m||{s:NU,f:T(19,40),t:NU-1e4}))+');window.__F["sjef:"]='+J(J(o.sjef||SJ))+';window.__F["aigrense:"]='+J(J({st:'ok',t:NU,c:{st:'ok',w:(o.G||G).c.w},x:{st:'ok',w:(o.G||G).x.w}}))+';'};
- const aapne=(o={})=>{inn(o);return apne({w:o.w||1180,h:o.h||900,hash:o.hash||'ai',mork:!!o.mork,svar:{st:'ok',L:o.L||L2},data:{aisyn:undefined,aigrense:o.G||G,...o.data}})},lukk=p=>p.context().close(),skriv=async(p,t)=>{await p.fill('#aflf',t);await p.vent(600)},valg=p=>p.$$eval('.aiflv button',E=>E.map(e=>e.getAttribute('aria-label')));
+ const inn=(o={})=>'localStorage.getItem("maya-mensborte")||localStorage.setItem("maya-mensborte",'+J(J(o.m||{s:NU,f:T(19,40),t:NU-1e4}))+');window.__F["sjef:"]='+J(J(o.sjef||SJ))+';window.__F["aigrense:"]='+J(J({st:'ok',t:NU,c:{st:'ok',w:(o.G||G).c.w},x:{st:'ok',w:(o.G||G).x.w}}))+';';
+ const aapne=(o={})=>apne({INN:inn(o),w:o.w||1180,h:o.h||900,hash:o.hash||'ai',mork:!!o.mork,svar:{st:'ok',L:o.L||L2},data:{aisyn:undefined,aigrense:o.G||G,...o.data}}),lukk=p=>p.context().close(),skriv=async(p,t)=>{await p.fill('#aflf',t);await p.vent(600)},valg=p=>p.$$eval('.aiflv button',E=>E.map(e=>e.getAttribute('aria-label')));
  const spill=(p,paa)=>p.evaluate(paa=>window.__send({k:'t',n:paa?'alfa':'notepad',p:paa?'C:\\Games\\Alfa.exe':'C:\\n.exe',d:paa?'Alfa':'',t:'',i:0}),paa);
  const pcdag=()=>{const D=JSON.parse(J(days)),hh=(a,b=0)=>a*3600+b*60;for(let k=0;k<7;k++){const d=D[dag(k)];d.t={Alfa:{17:60}};d.f={'Visual Studio Code':[hh(10),hh(11,20),hh(12,20),hh(12,55)],Discord:[hh(13),hh(13,40),hh(19,40),hh(20,5)],Alfa:[hh(18,10),hh(19,35),hh(20,50),hh(21,36)]}}return D};
  const gjennom=async o=>{const p=await aapne({...o,hash:'pc-tid',data:{days:pcdag(),apps:{Claude:{c:'AI'},Discord:{c:'Prat'},'Visual Studio Code':{c:'Lage'},Alfa:{c:'Spill'}},sess:[{n:'Alfa',s:T(18,10),e:T(19,35),m:85,p:0}],...o?.data}});await p.trykk('[data-do=pcfane][data-id=pcdogn]');await p.vent(600);return p};
@@ -21,7 +21,7 @@ const prover=async()=>{
   const q=await aapne({sjef:[],L:L});ok('borte: skjedde det ingenting, vises ingenting',!await q.locator('.mbt').count(),await q.locator('.mbt').count());await lukk(q);
   const r=await aapne({m:{s:NU-10*MIN,f:0,t:0}});ok('borte i ti minutter: ingenting vises',!await r.locator('.mbt').count());await lukk(r);
   const s=await aapne({m:{s:T(19,40),f:0,t:0}});await s.keyboard.press('Shift');await s.vent(1500);ok('borte i to timer: vises når du er tilbake',await s.locator('.mbt').count()===1);ok('borte: ingen sideveis rulling',await rett(s));await lukk(s);
-  for(const m of['tull','{"s":"x","f":9e99,"t":null}']){INN='';inn();INN=INN.replace(/localStorage.setItem\("maya-mensborte",.*?\);window/,'localStorage.setItem("maya-mensborte",'+J(m)+');window');const t=await apne({svar:{st:'ok',L:L2},data:{aisyn:undefined}});ok('borte: ødelagt lager gir en vanlig side',!await t.locator('.mbt').count()&&await t.locator('#aflf').count()===1);await lukk(t)}
+  for(const m of['tull','{"s":"x","f":9e99,"t":null}']){const INN=inn().replace(/localStorage.setItem\("maya-mensborte",.*?\);window/,'localStorage.setItem("maya-mensborte",'+J(m)+');window');const t=await apne({INN,svar:{st:'ok',L:L2},data:{aisyn:undefined}});ok('borte: ødelagt lager gir en vanlig side',!await t.locator('.mbt').count()&&await t.locator('#aflf').count()===1);await lukk(t)}
  },async()=>{ // Feltet øverst
   const p=await aapne();ok('felt: tomt er det bare feltet',!(await valg(p)).length);await skriv(p,'Make the enemies in the game faster at night');let v=await valg(p);ok('felt: prosjektet kjennes igjen, og AI-en med mest igjen er valgt',/My game/.test(v[0])&&v[1]==='AI: Claude, 62% left',v);
   await skriv(p,'The website needs a new front page');v=await valg(p);ok('felt: et annet prosjekt',/Website/.test(v[0]),v);ok('felt: ingenting er sendt ennå',!await p.evaluate(()=>window.__sendt.length));
@@ -53,6 +53,6 @@ const prover=async()=>{
   const n=await gjennom({w:420,mork:true});ok('mens: får plass på smal side',await rett(n));await bilde(n,'mens420',false);await lukk(n);
  }].map(async f=>{try{await f()}catch(e){ok('prøven kjørte ferdig',false,String(e.stack||e).slice(0,500))}}));
  ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass+' ok '+feil+' feil');process.exitCode=feil?1:0};
-let kode=S.slice(S.indexOf('const{chromium}'),S.indexOf('await Promise.all([')).replaceAll('__dirname',JSON.stringify(__dirname)).replaceAll("require('./testhjelp.js')",`require(${JSON.stringify(__dirname+'/testhjelp.js')})`).replace("window.__les=[]`);","window.__les=[];${INN}${UTENFOR}`);");
+let kode=S.slice(S.indexOf('const{chromium}'),S.indexOf('await Promise.all([')).replaceAll('__dirname',JSON.stringify(__dirname)).replaceAll("require('./testhjelp.js')",`require(${JSON.stringify(__dirname+'/testhjelp.js')})`).replace('en=EN}={}',"en=EN,INN=''}={}").replace("window.__les=[]`);","window.__les=[];${INN}${UTENFOR}`);");
 if(!kode.includes('${UTENFOR}'))throw new Error('fant ikke oppsettet i aisiden-test.js');
 eval(kode+`await(${prover.toString()})()})()`);
