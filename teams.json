@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:49:29Z",
+ "updated": "2027-01-02T03:49:32Z",
  "teams": [
   {
    "id": "development",
@@ -663,10 +663,15 @@
   {
    "id": "voice",
    "name": "Voice",
-   "status": "waiting",
-   "doing": "The song queue button waits for testing",
-   "updated": "2027-01-02T03:49:28Z",
+   "status": "working",
+   "doing": "Building playlists that fill themselves",
+   "updated": "2027-01-02T03:49:32Z",
    "log": [
+    [
+     "waiting",
+     "The song queue button waits for testing",
+     "2027-01-02T03:49:28Z"
+    ],
     [
      "working",
      "Building six chosen improvements for Music and the world passport",
@@ -711,11 +716,6 @@
      "waiting",
      "Achievements, Cards and Music fixes are with the test team",
      "2027-01-01T21:34:28Z"
-    ],
-    [
-     "working",
-     "Fixing small things in Achievements and artist pages",
-     "2027-01-01T21:26:59Z"
     ]
    ]
   },
