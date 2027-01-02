@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:37:41Z",
+ "updated": "2027-01-02T07:44:03Z",
  "teams": [
   {
    "id": "development",
@@ -212,10 +212,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "29 new suggestions are ready for answers",
-   "updated": "2027-01-02T05:43:43Z",
+   "status": "working",
+   "doing": "Reading the answers to round 4",
+   "updated": "2027-01-02T07:44:02Z",
    "log": [
+    [
+     "waiting",
+     "29 new suggestions are ready for answers",
+     "2027-01-02T05:43:43Z"
+    ],
     [
      "working",
      "Drawing a short new round of suggestions",
@@ -260,11 +265,6 @@
      "waiting",
      "135 suggestions are ready to answer",
      "2027-01-02T01:57:56Z"
-    ],
-    [
-     "working",
-     "Sending what the review found to the teams",
-     "2027-01-02T01:57:43Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
