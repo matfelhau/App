@@ -156,7 +156,7 @@ const GMSDO={mxart:g=>mxArt(g),ktalle:()=>{ktAlle=!ktAlle;draw()},gmsmeny:k=>{gm
   gmsny:()=>NTDO.ntapne(),
   gmsinn:g=>{ntVelg(ntAlle().filter(e=>e.g===g));ntNoter([g]);if(loaded)save();gmsQ='';MDO.maksje(g);ntSagt(g)},
   gmsbort:s=>{const felt=s==='k'?'kjopved':'selgved',g=aksje,o=store[felt]?.[g];if(!o)return;autoFjern(felt,g);if(loaded)save();draw();undone=()=>{store[felt]={...store[felt],[g]:o};if(loaded)save()};say('Removed.',true)}};
-/* Velger du et annet spill, former grafen seg om til den nye kursen, prisen følger enden av linjen, og det valgte feltet glir til raden (an-aksje). Mathias valgte A 2.1.2027. */
+/* Velger du et annet spill, former grafen seg om til den nye kursen, prisen følger enden av linjen, og det valgte feltet glir til raden (an-aksje). Fra én graf til fire krymper den store til sin plass, og de andre kommer fram ved siden av (an-fire). Mathias valgte A for begge 2.1.2027. */
 // k er alt som bestemmer hva grafen viser, lest av det som står på siden, for valget er alt byttet når siden tegnes. a er spillet. Er k likt, er siden bare tegnet på nytt, og da går det videre derfra. E er det som kan være i bevegelse, alltid i den samme rekkefølgen.
 function gmsgDel(){
   const n=page==='challenges'&&$('gmsi');if(!n)return null;const s=n.closest('.gms'),g=s.querySelector('#bsfelt>.bsg'),j=g?.matches('.blj')?g:null,l=j?.querySelector('.bsl'),c=j?.querySelector('path.c'),f=j?.querySelector('.blf'),h=s.querySelector('.gmsh:not(.glut,.gmsvs)'),b=l?.querySelector('b'),i=l?.querySelector('i'),V=glAlle('.gmsf>.gmsg',s);
@@ -186,4 +186,8 @@ function gmsgGli(F){
     glSpill(N.l,[{translate:`0 ${yl}px`},{translate:'0 0'}],T);[N.b,N.i].forEach((e,i)=>glSpill(e,[{backgroundColor:F.farge[i+2]},{backgroundColor:til[i+2]}],T));
     N.T.forEach((e,i)=>glSpill(e,[{opacity:0},{opacity:0,offset:.5},{opacity:O[i]}],{duration:420,easing:'linear'}));
   }
+  if(N.V.length&&!F.V.length&&F.r?.width)N.V.forEach((e,i)=>{
+    const q=Q[i],z={position:'relative',zIndex:3,background:'var(--card)',transformOrigin:'0 0'};if(!e.ariaCurrent)return glSpill(e,[{opacity:0,transform:'scale(.94)'},{opacity:0,transform:'scale(.94)',offset:.45},{opacity:1,transform:'none'}],T);
+    glSpill(e,[{transform:`translate(${F.r.left-q.left}px,${F.r.top-q.top}px) scale(${F.r.width/q.width},${F.r.height/q.height})`,...z},{transform:'none',...z}],T);glSpill(e.firstElementChild,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],T);
+  });
 }
