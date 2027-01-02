@@ -37,7 +37,7 @@ function sklRad(x,navn,to,fra){
   const spill=()=>{kvFra=fra?Math.max(0,fra-3):0;oqVis(x.id)};
   return[sklRute(x),navn,stor1(sbDag(x.s,true)),spill,{to,enter:'Play',titt:()=>{
     soktF=[['play','Play',spill],['star',x.type==='okt'?x.hold?'Kept':'Keep':x.hold?'Remove the star':'Star',()=>Promise.resolve(oqHold([oqFinn(x.id)||x],!x.hold)).then(()=>{sokGml='\0';soktId='';find()}),1],['folder-open','Show file',()=>OQDO.oqmappe(x.id)]];
-    return`<button type="button" class="sklb" data-oq="${esc(x.id)}" data-sokt="0" tabindex="-1" aria-label="Play"><i>${ic('video')}</i><b>${ic('play')}</b></button><div class="sktb"><b class="el">${esc(navn)}</b><p class="m">${esc(`${vis(clNavn(x.n))}, ${oqTid(x).replace(/^[TY]/,c=>c.toLowerCase())}`)}</p>${sktTall([[sklLen(x),'long'],[oqGB(x.b),'on disk']])}${sktKnapper()}</div>`}}];
+    return`<button type="button" class="sklb" data-oq="${esc(x.id)}" data-sokt="0" tabindex="-1" aria-label="Play"><i>${ic('video')}</i><b>${ic('play')}</b></button><div class="sktb"><b class="el">${esc(navn)}</b><p class="m">${esc(`${vis(clNavn(x.n))}, ${oqTid(x).replace(/^(?:Today|Yesterday)\b/,c=>c.toLowerCase())}`)}</p>${sktTall([[sklLen(x),'long'],[oqGB(x.b),'on disk']])}${sktKnapper()}</div>`}}];
 }
 // Bildene ligger på PC-en, og hentes to om gangen slik som på Clips. Aldri mens et spill er foran.
 const SKLBEDT=new Set;
