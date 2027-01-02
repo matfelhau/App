@@ -5,7 +5,7 @@ const les=n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8');
 function lag(idag){
   const store={days:{},apps:{},sess:[]},dag=new Date(idag+'T00:00:00');
   const dayAt=k=>new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()-k),key=d=>new Date(d).toLocaleDateString('sv-SE');
-  const lik=x=>x,tom=()=>'',h={store,dayAt,key,age:()=>60,mins:()=>30,catOf:()=> 'Spill',HIDE:'Ikke mål',skjulteNavn:()=>new Set,likt:lik,vis:lik,esc:lik,dur:lik,ico:tom,ic:tom,rank:M=>[...M].sort((a,b)=>b[1]-a[1]),add:L=>L.reduce((x,y)=>x+y,0),hdr:(t,v)=>t+' '+v,pkFarge:tom,ringF:tom,bar:tom,navnProg:lik,heleTimer:lik,p2:x=>String(x).padStart(2,'0'),pcNaa:()=>false,fmt:tom,pcSpenn:k=>store.pc?.[k],from:k=>new Date(k+'T00:00:00')};
+  const lik=x=>x,tom=()=>'',h={store,dayAt,key,age:()=>60,mins:()=>30,catOf:()=> 'Spill',HIDE:'Ikke mål',skjulteNavn:()=>new Set,likt:lik,vis:lik,esc:lik,dur:lik,ico:tom,ic:tom,rank:M=>[...M].sort((a,b)=>b[1]-a[1]),add:L=>L.reduce((x,y)=>x+y,0),hdr:(t,v)=>t+' '+v,pkFarge:tom,ringF:tom,bar:tom,navnProg:lik,heleTimer:lik,p2:x=>String(x).padStart(2,'0'),pcNaa:()=>false,pdTyper:()=>[],pdTyValg:tom,pdDelt:tom,pdTy:'',fmt:tom,pcSpenn:k=>store.pc?.[k],from:k=>new Date(k+'T00:00:00')};
   return new Function(...Object.keys(h),les('pcdogn').split('function pdHelg')[0]+`
     return {store,dag:k=>key(dayAt(k)),pdStart,pdKl,pdForstSpill,hvem:(f,l,u=-1)=>{pdR=[pdJ(f),pdJ(l)];pdU=u;return pdHvem(3,0)}}`)(...Object.values(h));
 }
