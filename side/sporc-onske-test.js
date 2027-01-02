@@ -24,12 +24,12 @@ try{
    const p=await side([rad('1','constructor'),rad('2','Skjult')],{skjulte:['Skjult']},sone);
    ok('skjult spill utelatt',await p.locator('.oln').count()===1&&await p.textContent('.olnb b')==='constructor');
    ok('pris og lokal sluttdato '+sone,await p.textContent('.olnp strong')==='49 kr'&&await p.textContent('.olnp em')==='-50%'&&await p.textContent('.olnb .m')==='Until '+dato);
-   ok('laveste pris i hintet',(await p.getAttribute('.olngr','data-tip')).includes('Lowest 49 kr, 25 December'));
-   await p.kn('[data-do=olnunder]');ok('samme pris i varselboksen',(await p.textContent('#dlg')).includes('The price is 49 kr now.'));
-   await p.fill('#olnu','40');await p.kn('#dlg .bk');ok('lagret prisgrense',(await p.lagret())[0].u===40&&await p.textContent('.olnbj')==='40 kr or less');
+   ok('laveste pris i hintet',(await p.getAttribute('.olngb','data-tip')).includes('Lowest 49 kr, 25 December'));
+   await p.kn('[data-do=olnunder]');ok('samme pris i grafen',(await p.textContent('.prlb')).includes('49 kr now'));
+   await p.locator('.prlh').press('PageUp');await p.locator('.prlh').press('Enter');await p.clock.runFor(200);ok('lagret prisgrense',(await p.lagret())[0].u===40&&await p.textContent('.prlh')==='Tell me at 40 kr');
    await p.clock.fastForward(Date.parse('2027-01-01T00:00Z')-await p.evaluate(()=>Date.now()));await p.clock.runFor(61000);
    ok('rabatten er over, pris og boks følger med',await p.textContent('.olnp strong')==='98 kr'&&!await p.locator('.olnp em').count());
-   await p.kn('[data-do=olnunder]');ok('normalpris etter nyttår',(await p.textContent('#dlg')).includes('The price is 98 kr now.'));await p.context().close()
+   ok('normalpris etter nyttår',(await p.textContent('.prlb')).includes('98 kr now'));await p.context().close()
  }
  {const p=await side([rad('5','A'),{s:'6',n:'B',e:1,k:1,p:null,f:null,h:[]}]);await p.kn('[data-do=olnbort][data-id="5"]');await p.kn('[data-do=olnute]');
    ok('Undo er synlig etter endring på annet spill',await p.locator('#undo').isVisible());await p.kn('#undo');const L=await p.lagret();ok('angre fjerning beholder ny varselinnstilling på annet spill',!L[0].x&&L[1].u===0&&await p.locator('.oln').count()===2,L);await p.context().close()}

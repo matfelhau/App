@@ -40,8 +40,8 @@ const sosBilde=(a,al)=>`<span class="sos">${omsl(a,al)}<i>${ic('play')}</i></spa
 function sosOmslag(){for(const e of document.querySelectorAll('#hits .sos>[data-omsl],#sokt .sost>[data-omsl]')){const[a,al]=e.dataset.omsl.split('\n'),k=albKey(a,al),eg=mbBilde('b|'+k);if(eg)mbInn(e,eg),delete e.dataset.omsl;else if(eg===undefined&&own&&!demo){const b=KOPI.get(k)||ALBUM.get(k)?.i;if(b)omsSett(e,b);else if(KOPI.get(k)===undefined)kopiLes(a,al).then(sosBilder,()=>{})}}}
 // Artistene i søket har bildet sitt, eller coveret til albumet du har hørt mest på. Også dette bare fra PC-en.
 const SOSART=new Set,sosArtRad=x=>{const side=gaaTil(artAdr(x.n).slice(1));return[`<span class="sos">${artBolge(x.k)}</span>`,x.n,msTid(x.m),side,{titt:()=>{
-  soktF=[['music','Open',side]];return`<div class="sosa">${artBolge(x.k).replace('data-art','data-topp data-art')}</div><div class="sktb"><b class="el">${esc(x.n)}</b><p class="m">Artist</p><div class="skti">${[[nf(x.c),x.c===1?'play':'plays'],[msTid(x.m),'listened']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div><div class="soktk"><button type="button" class="bt ba" data-sokt="0">${ic('music')}Open</button></div></div>`}}]};
-const sosBilder=()=>{sosOmslag();sosArtister()};
+  soktF=[['music','Open',side],...(lstKan()?[['play','Play',sosArtSpill(x)]]:[])];return`<div class="sosa">${artBolge(x.k).replace('data-art','data-topp data-art')}</div><div class="sktb"><b class="el">${esc(x.n)}</b><p class="m">Artist</p><div class="skti">${[[nf(x.c),x.c===1?'play':'plays'],[msTid(x.m),'listened']].map(([v,t])=>`<span><b>${v}</b><small class="m">${t}</small></span>`).join('')}</div><div class="soktk"><button type="button" class="bt ba" data-sokt="0">${ic('music')}Open</button>${soktF[1]?`<button type="button" class="bt" data-sokt="1">${ic('play')}Play</button>`:''}</div></div>`}}]};
+const sosBilder=()=>{sosOmslag();sosArtister();sklBilder()};
 function sosArtister(){
   if(!own||demo)return;for(const e of document.querySelectorAll('#hits .sos>[data-art],#sokt .sosa>[data-art]')){
     const k=e.dataset.art,eg=artEget(e),id=artId(k);if(eg){mbInn(e,eg);delete e.dataset.art;continue}if(eg===null)continue;if(ARTB.get(id)?.i){artSett(e,ARTB.get(id));continue}
@@ -66,7 +66,7 @@ function sosTreff(q,feil){
   const hel=r=>r.no.every(o=>OS.has(o)||OS.has(sosBrett(o))),f=feil?r=>{const s=K.feil(r.w),v=s<1/0?s:nesten(n,r.w.trim())?3:1/0;F.set(r,v);return v<1/0}:r=>m(r.w),poeng=r=>feil?K.hel(r.no)-2*F.get(r):r.nt===n||r.nb===n?3:r.nt.startsWith(n)||r.nb.startsWith(n)||hel(r)?2:m(' '+r.nt+' '+r.nb)?1:0,velg=(L,k)=>(feil?L.slice(0,1500):L).filter(f).map((r,i)=>[r,poeng(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,k).map(x=>x[0]);
   const R=velg(S,4),B=velg(A.filter(r=>O.some(o=>(' '+r.nt+' '+r.nb).includes(' '+o))),2);
   // Spillelistene dine på navn, den du rørte sist først. Enter åpner lista.
-  const P=(store.lister||[]).map(l=>[l,sosKlar(l.n,'')]).filter(([,r])=>feil?K.feil(r.w)<1/0:m(r.w)).sort(([a,x],[b,y])=>(y.nt===n)-(x.nt===n)||(b.at||0)-(a.at||0)).slice(0,3).map(([l])=>[sokSy('list'),l.n,fl(l.s.length,'song'),gaaTil(lstAdr(l).slice(1))]);
+  const P=[...(store.lister||[]),...alLister()].map(l=>[l,sosKlar(l.n,'')]).filter(([,r])=>feil?K.feil(r.w)<1/0:m(r.w)).sort(([a,x],[b,y])=>(y.nt===n)-(x.nt===n)||(b.at||0)-(a.at||0)).slice(0,3).map(([l])=>[sokSy('list'),l.n,fl(l.s.length,'song'),gaaTil(lstAdr(l).slice(1))]);
   const forst=P.some(h=>sosNorm(h[1])===n)&&!R.some(r=>r.nt===n||r.nb===n);
   return[...(forst?[['Playlists',P]]:[]),['Songs',R.map(sosRad)],...(forst?[]:[['Playlists',P]]),['Albums',B.map(r=>[`<span class="sos">${omsl(r.a,r.al)}</span>`,r.al,msTid(r.m),gaaTil(albAdr(r.a,r.al).slice(1)),{to:r.a}])]].filter(g=>g[1].length);
 }
@@ -76,7 +76,12 @@ const sosPasser=(q,T)=>{const m=sosOrd(q);return T.some(([t,H])=>t==='Songs'&&H.
 const sosHeter=(q,T,H)=>T.filter(g=>g[0]==='Songs').map(([t,R])=>[t,R.filter(h=>sosNorm(h[1])===sosNorm(q)&&!H.some(a=>a[1]===h[1]&&a[4]?.to===h[4].to))]).filter(g=>g[1].length);
 // Spill og programmer står først. Begynner navnet på en side på det du skrev, står sidene også foran, hvis ikke en sang heter akkurat det.
 function sosInn(G,M,q){
-  if(!M.length)return G;const n=sosNorm(q),i=G.findIndex(g=>g[0]==='Pages and settings'),j=G.findIndex(g=>!['Your word','Games','Open'].includes(g[0])),side=i>=0&&G[i][1].some(h=>begynner(q,h[1]))&&!M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));
+  const n=sosNorm(q),ar=sosArtHel(n,M);if(ar){
+    // Hele navnet på en artist: artisten først, og sangene rett under. Et spill, et program eller en karakter med det samme navnet står foran.
+    const her=G.find(g=>g[0]==='Artists')?.[1].find(h=>h[1]===ar.n)||sosArtRad(ar),R=G.filter(g=>g[0]!=='Artists'),andre=(G.find(g=>g[0]==='Artists')?.[1]||[]).filter(h=>h!==her),foran=g=>g[0]==='Your word'||['Games','Open','Characters'].includes(g[0])&&g[1].some(h=>sosNorm(h[1])===n);
+    return[...R.filter(foran),['Artists',[her,...andre]],...M,...R.filter(g=>!foran(g))];
+  }
+  if(!M.length)return G;const F=sktForan(q,M),i=G.findIndex(g=>g[0]==='Pages and settings'),j=G.findIndex(g=>!F.includes(g[0])),side=i>=0&&G[i][1].some(h=>begynner(q,h[1]))&&!M.some(g=>g[0]==='Songs'&&g[1].some(h=>sosNorm(h[1])===n));
   return side?[...G.slice(0,i+1),...M,...G.slice(i+1)]:j<0?[...G,...M]:[...G.slice(0,j),...M,...G.slice(j)];
 }
 /* ---------- Sanger du ikke har hørt ---------- */

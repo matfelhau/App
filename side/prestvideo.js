@@ -4,10 +4,12 @@ let pviValgt='',pviEl=null,pviNaa=null,pviStart=false,pviMer=0,pviBorte='';const
 // Opptaket som dekker øyeblikket. En hel økt går foran et klipp, for der er alltid de 15 sekundene før med.
 const pviOpptak=(x,t)=>t&&own?(OQL||[]).filter(r=>r.type!=='bilde'&&(r.n===x.m||r.n===x.n)&&t>=r.s&&t<=r.s+r.l*1e3).sort((a,b)=>(b.type==='okt')-(a.type==='okt')||b.l-a.l)[0]||null:null;
 const pviId=(x,o)=>prId(x)+'|'+o.id,pviTid=t=>Date.now()-t>300*864e5?prNaar(t):`${lav(nearT(t))}, ${klok(t)}`;
+// Dagen på kortet. Klokkeslettet står når du peker på den.
+const pviDag=t=>t?nearT(t):prNaar(t);
 const pviKnapp=(x,o)=>o.t&&pviOpptak(x,o.t)?`<button class="bt" data-do="pvispill" data-id="${esc(pviId(x,o))}">${ic('play')}Watch it</button>`:'';
 const pviRute=(q,r)=>{const T=(q.o.t-r.s)/1e3,a=Math.max(0,T-PVIFOR),b=Math.min(r.l,T+PVIETTER);return{q,r,T,a,b,id:q.id+'|'+q.o.id}};
 /* ---------- Søk og valg av spill ---------- */
-// pviSok er det du har skrevet, og pviSp id-en til spillet. De gjelder bare listen: videoen til høyre står. pviQ er det siden ble tegnet med.
+// pviSok er det du har skrevet, og pviSp id-en til spillet. De gjelder bare listen: videoen over står. pviQ er det siden ble tegnet med.
 let pviSok='',pviSp='',pviQ=null;
 const pviTom=()=>{pviSok='';pviSp=''},pviOrd=()=>pviSok.toLowerCase().split(/\s+/).filter(Boolean),pviMed=(q,O=pviOrd())=>(!pviSp||q.id===pviSp)&&(!O.length||(t=>O.every(w=>t.includes(w)))([q.o.n,q.o.d,q.x.n].join(' ').toLowerCase()));
 const pviVelger=G=>{const V=G.slice(0,12),k=V.map(g=>g.id).join()+G.length,n=pviRom?.k===$('view').clientWidth+'|'+k?pviRom.n:-1;return`<div class="pvf"><label class="sfl">${ic('search')}<input class="in" type="search" id="pvq" placeholder="Find an achievement" aria-label="Find an achievement" value="${esc(pviSok)}" autocomplete="off"></label>${G.length>1?`<div class="pvch" data-av="${G.length}" data-k="${k}" data-n="${n}" role="group" aria-label="Game">${V.map((g,i)=>`<button data-do="pvispillv" data-id="${esc(g.id)}"${n>=0&&i>=n?' inert':''} aria-pressed="${g.id===pviSp}">${ico(g.x.m||g.x.n)}<span class="el" data-t="${esc(vis(g.x.n))}">${esc(vis(g.x.n))}</span></button>`).join('')}</div><span class="pvfl"${n<0||n===G.length?' hidden':''}>${sel('pvflere',pviSp,[['','All games'],...[...G].sort((a,b)=>a.x.n.localeCompare(b.x.n)).map(g=>[g.id,vis(g.x.n)])],'Game')}</span>`:''}<p class="pvst" role="status" id="pvst"></p></div>`};
@@ -23,7 +25,7 @@ function pviListe(){
   const{L,S,v}=pviQ,O=pviOrd(),filter=O.length||pviSp,A=filter?L.filter(q=>pviMed(q,O)):L,m=t=>O.length?alsMerk(t,pviSok):esc(t);if(!A.length)return'<p class="m pvtom">No achievement matches that.</p>';
   // Er den valgte lenger nede enn listen viser, tas den med.
   const V=A.slice(0,PVIVIS*(pviMer+1));if(v&&!filter&&!V.includes(v))V.push(v);
-  const rad=q=>{const id=q.id+'|'+q.o.id,r=S.has(q);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}>${prIkon(q.o)}<span><b class="el">${m(q.o.n)}</b>${O.length&&q.o.d?`<span class="pvd">${m(q.o.d)}</span>`:''}<span class="m">${m(vis(q.x.n))}, ${pviTid(q.o.t)}</span></span>${r?ic('play'):''}</button>`};
+  const rad=q=>{const id=q.id+'|'+q.o.id,r=S.has(q);VIST.set(q.x.id,q.x);return`<button class="pvarad" data-do="${r?'pvispill':'pqboks'}" data-id="${esc(id)}"${r?` aria-pressed="${q===v}"`:''}><span class="pvabi">${osBilde(q.x,false)}${r?`<em>${ic('play')}Watch it</em>`:''}</span>${prIkon(q.o)}<b class="el">${m(q.o.n)}</b><span class="m">${m(q.o.d||'')}</span><span class="m pvaf"><span class="el">${m(vis(q.x.n))}</span><time title="${esc(pviTid(q.o.t).replace(/^./,c=>c.toUpperCase()))}">${pviDag(q.o.t)}</time></span></button>`};
   return V.map(rad).join('')+(A.length>V.length?'<button class="bt pvamer" data-do="pvimer">Show more</button>':'');
 }
 // Bare listen og knappene tegnes, så feltet du skriver i og videoen blir stående.
@@ -35,10 +37,10 @@ document.addEventListener('input',e=>{if(e.target.id!=='pvq')return;pviSok=e.tar
 document.addEventListener('change',e=>{if(e.target.id!=='pvflere')return;pviSp=e.target.value;pviFilter()});
 function pviSide({G,L}){
   oqLes();if(!L.length)return pqTom('No achievements yet',pqVenter());const D=new Set(L.map(q=>q.id)),GD=G.filter(g=>D.has(g.id));if(pviSp&&!D.has(pviSp))pviSp='';
-  const S=new Map;for(const q of L){const r=pviOpptak(q.x,q.o.t);if(r)S.set(q,r)}const har=[...S.keys()],v=har.find(q=>q.id+'|'+q.o.id===pviValgt)||har[0]||null;pviNaa=v&&pviRute(v,S.get(v));
+  const S=new Map;for(const q of L){const r=pviOpptak(q.x,q.o.t);if(r)S.set(q,r)}const har=[...S.keys()],v=har.find(q=>q.id+'|'+q.o.id===pviValgt)||null;pviNaa=v&&pviRute(v,S.get(v));
   pviQ={L,S,v};
-  const N=pviNaa,hoyre=N?`<div class="pvavis${pviBorte===N.r.id?' borte':''}"><div id="pvap"></div><div class="pvakn"><button class="pvasp" data-do="pvipause" id="pvasp" aria-label="Play">${ic('play')}</button><span id="pvat">${oqLen(N.a)}</span><label class="pvalin" style="--m:${((N.T-N.a)/Math.max(1,N.b-N.a)*100).toFixed(2)}%"><i></i><em>${ic('trophy')}</em><input type="range" id="pvar" min="${N.a}" max="${N.b}" step="0.1" value="${N.a}" aria-label="Position in the video"></label><span>${oqLen(N.b)}</span></div><div class="pvatx"><div><b>${esc(v.o.n)}</b>${v.o.d?`<span class="m">${esc(v.o.d)}</span>`:''}</div><button class="bt" data-do="oqvis" data-id="${N.r.id}">${ic('video')}${N.r.type==='okt'?'Open the whole recording':'Open the clip'}</button></div></div>`:'';
-  return`${pviVelger(GD)}<div class="pva${N?'':' uten'}"><div class="pvali">${pviListe()}</div>${hoyre}</div>`;
+  const N=pviNaa,hoyre=N?`<div class="pvavis${pviBorte===N.r.id?' borte':''}"><div id="pvap"></div><div class="pvakn"><button class="pvasp" data-do="pvipause" id="pvasp" aria-label="Play">${ic('play')}</button><span id="pvat">${oqLen(N.a)}</span><label class="pvalin" style="--m:${((N.T-N.a)/Math.max(1,N.b-N.a)*100).toFixed(2)}%"><i></i><em>${ic('trophy')}</em><input type="range" id="pvar" min="${N.a}" max="${N.b}" step="0.1" value="${N.a}" aria-label="Position in the video"></label><span>${oqLen(N.b)}</span></div><div class="pvatx"><div><b>${esc(v.o.n)}</b>${v.o.d?`<span class="m">${esc(v.o.d)}</span>`:''}</div><button class="bt" data-do="oqvis" data-id="${N.r.id}">${ic('video')}${N.r.type==='okt'?'Open the whole recording':'Open the clip'}</button><button class="bt ikon" data-do="pvilukk" aria-label="Close the video" title="Close">${ic('x')}</button></div></div>`:'';
+  return`${pviVelger(GD)}<div class="pva">${hoyre}<div class="pvali">${pviListe()}</div></div>`;
 }
 // Etter tegning: videoen settes inn, eller flyttes over fra forrige tegning.
 function pviSett(){
@@ -66,5 +68,5 @@ document.addEventListener('input',e=>{if(e.target.id!=='pvar')return;const v=$('
 // Piltastene flytter ett sekund, og fem med Page Up og Page Down.
 document.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-5,PageUp:5}[e.key],v=$('pvav'),N=pviNaa;if(e.target.id!=='pvar'||!d||!v||!N)return;e.preventDefault();v.currentTime=Math.max(N.a,Math.min(N.b,v.currentTime+d));pviTegn()});
 addEventListener('hashchange',()=>{if(location.hash!=='#prest'){pviMer=0;pviValgt='';pviTom()}});
-const PVIDO={pvispill:id=>{const samme=pviValgt===id&&!!$('pvav');$('dlg').open&&$('dlg').close();pviValgt=id;pqVis='siste';{const q=pviQ?.L.find(q=>q.id+'|'+q.o.id===id);if(q&&!pviMed(q))pviTom()}if(samme){const v=$('pvav');v.currentTime=pviNaa.a;v.play().catch(()=>{});return}pviStart=true;if(pviEl)pviSlutt();if(page==='prest')draw();else location.hash='prest';if(innerWidth<=700)$('main')?.scrollTo(0,0)},
+const PVIDO={pvispill:id=>{const samme=pviValgt===id&&!!$('pvav');$('dlg').open&&$('dlg').close();pviValgt=id;pqVis='siste';{const q=pviQ?.L.find(q=>q.id+'|'+q.o.id===id);if(q&&!pviMed(q))pviTom()}if(samme){const v=$('pvav');v.currentTime=pviNaa.a;v.play().catch(()=>{});return}pviStart=true;if(pviEl)pviSlutt();if(page==='prest')draw();else location.hash='prest';faRuller().scrollTo(0,0)},pvilukk:()=>{const id=pviValgt;pviValgt='';pviSlutt();draw();document.querySelector(`.pvarad[data-id="${CSS.escape(id)}"]`)?.focus()},
   pvipause:()=>{const v=$('pvav'),N=pviNaa;if(!v||!N)return;if(!v.paused)return v.pause();if(v.currentTime>=N.b-.1||v.currentTime<N.a)v.currentTime=N.a;v.play().catch(()=>{})},pvispillv:id=>{pviSp=pviSp===id?'':id;pviFilter()},pvimer:()=>{pviMer++;draw()}};
