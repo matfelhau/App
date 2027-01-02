@@ -14,7 +14,7 @@ const a=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT|
           nyW:new Map,aiW2:tom,aspMerk:tom,aspKlar:()=>true,beT:()=>0,beTa:tom,beP:[],beTegn:tom,nyLukk:tom,npLukk:tom,skLukkAlt:tom,rsSender:'',rsBesvart:tom,ayPanel:false,LT:{lukk:tom},pjsI:tom,AINAA:null,
           setInterval:tom,setTimeout:tom,vent:()=>new Promise(r=>window.slipp=r)});
       });
-      await p.evaluate(()=>{window.acFunn=null;window.has=(o,k)=>Object.hasOwn(o,k);window.aiW2r=()=>''});await p.addScriptTag({path:__dirname+'/aichat.js'});await p.addScriptTag({path:__dirname+'/nychat.js'});
+      await p.evaluate(()=>{window.acFunn=null;window.plEl=id=>document.getElementById(id);window.plApent=s=>document.querySelector(s);window.sipX=()=>0;window.ayzGli=f=>f();window.has=(o,k)=>Object.hasOwn(o,k);window.aiW2r=()=>''});await p.addScriptTag({path:__dirname+'/aichat.js'});await p.addScriptTag({path:__dirname+'/nychat.js'});
       await p.evaluate(()=>{
         acTegn=window.sfHoyde=()=>{};acFot=()=>({kopi:window.kopi});
         acId='x000000000001';acD={kan:'skriv',S:[]};acHook='av';
