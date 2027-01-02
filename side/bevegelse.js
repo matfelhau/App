@@ -49,7 +49,7 @@ const glBryt=e=>e.id||e.getAttribute('aria-label')||[e.name,...Object.values(e.d
 const glTall=()=>glAlle('#view .kp .v b,#view .hlv>div>b').map(e=>e.querySelector('.lvs')?'':e.childElementCount?null:e.textContent);
 const glCover=()=>{const e=document.querySelector('#slin .mzb');return e?{k:document.querySelector('#slin .mzt b')?.textContent||'',e:e.firstElementChild,r:e.getBoundingClientRect()}:null};
 function glFor(){
-  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
+  const F={side:glVar.h,form:glVar.f,bpan:glVar.b,hode:hbFor(),liga:lgtRader(),pall:lgpFor(),kdr:kdrFor(),oln:olnpFor(),stt:sttFor(),klv:kvReiseFor(),coins:cnFor(),gr:glGrupper(),rad:glRader(),kal:glAlle(GLMENY)};
   F.bryt=glKart(glAlle('#view .sw').map(e=>[glBryt(e),[e.checked,glStil(e,'::after'),glStil(e)]]));
   F.bar=glKart(glAlle('#view .mu>[data-mest]').map(e=>[e.dataset.mest,e.querySelector('.bar>i')?.getBoundingClientRect().width]));
   F.soy=glAlle(GLSOY).map(p=>[...p.children].map(i=>[i.style.background,i.getBoundingClientRect().height]));
@@ -163,10 +163,12 @@ function glVoks(i,S,rute,hjem,slutt){
   let v=glVokser;const C=glHele(S,rute?.a||i.naturalWidth/i.naturalHeight);
   // Midt i en bevegelse går den videre derfra den er.
   const c=v&&getComputedStyle(v.b),naa=v&&{transform:c.transform,clipPath:c.clipPath==='none'?'inset(0px round 0px)':c.clipPath};
+  // Den gamle bevegelsen slippes, ellers ble kopien usynlig når den alt var på vei bort.
+  if(v)for(const a of v.b.getAnimations())a.cancel();
   if(!v){const b=document.createElement('div');b.className='glreise glvoks';b.popover='manual';b.setAttribute('aria-hidden','true');b.style.cssText=`width:${C.w}px;height:${C.h}px;border-radius:${C.r}px`;b.append(i);document.body.append(b);b.showPopover();v={b,w:C.w}}
   glVokser=v={...v,slutt};const b=v.b,ut=()=>{if(glVokser===v)glVoksSlutt()};
   if(!rute)return void glSpill(b,[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).finished.then(ut,()=>{});
-  const K=q=>{const s=q.w/v.w;return{transform:`translate(${q.x}px,${q.y}px) scale(${s})`,clipPath:`inset(${q.k.map(n=>Math.max(0,n/s).toFixed(2)+'px').join(' ')} round ${(q.r/s).toFixed(2)}px)`}},F=[hjem?naa||K(C):K(rute),K(hjem?rute:C)];
+  const K=q=>{const s=q.w/v.w;return{transform:`translate(${q.x}px,${q.y}px) scale(${s})`,clipPath:`inset(${q.k.map(n=>Math.max(0,n/s).toFixed(2)+'px').join(' ')} round ${(q.r/s).toFixed(2)}px)`}},F=[naa||K(hjem?C:rute),K(hjem?rute:C)];
   // Er ikke noe av bildet skjult i ruta, trengs ikke klippet, og nettleseren flytter bildet uten å tegne det på nytt.
   if(!naa&&rute.k.every(n=>n<.5))for(const f of F)delete f.clipPath;
   const A=glSpill(b,F,{duration:320,easing:GLSTOR,fill:'forwards'});
@@ -189,7 +191,7 @@ function glEtter(F){
   if(F.form&&F.form!==glForm()&&F.side.split('|',2).join()===h.split('|',2).join()){glMinutt();glPil=null;return}
   glPlater(F.gr);glMinutt();
   if(h!==F.side){
-    if(!sttGli(F.stt))glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
+    kvReise(F.klv);if(!sttGli(F.stt))glInnSide();glOktInn();const he=page==='spill'&&sideNavn&&document.querySelector('.he[data-spill]');
     if(he&&F.kort?.id===he.dataset.spill)glReise(F.kort.i,F.kort.r,he.getBoundingClientRect());else if(F.he?.i&&!he){const k=glBildeFra(F.he.id);if(k)glReise(F.he.i,F.he.r,k.r)}
     // Bildene i Library kommer ett og ett. Det som reiser fra eller til, venter ikke.
     glAlle('#view .bib .spk .bi img').filter(i=>glSynlig(i.getBoundingClientRect())).slice(0,24).forEach((i,n)=>glSpill(i,[{opacity:0},{opacity:1}],{duration:220,delay:Math.min(n*18,260),fill:'backwards'}));
@@ -202,7 +204,7 @@ function glEtter(F){
   // Det som er nytt i en liste du nettopp endret, toner inn mens resten gjør plass. Er alt nytt, er det en annen liste.
   glOkt(F.okt,nye);if(fersk&&nye.length&&nye.length<30&&F.rad.size)for(const e of nye)if(!e.closest('.aiov'))glSpill(e,[{opacity:0},{opacity:1}],{duration:240});
   if(fersk&&!pil)for(const e of glAlle('#view .uk .ud'))if(!F.ud?.has(glUd(e)))glSpill(e,[{clipPath:'inset(0 0 100% 0)',opacity:.3},{clipPath:'inset(0 0 0 0)',opacity:1}],{duration:280,easing:GLSTOR});
-  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);sttVidere(F.stt);
+  lgtGli(F.liga);lgpGli(F.pall);kdrGli(F.kdr);olnpGli(F.oln);sttVidere(F.stt);kvVidere(F.klv);
   for(const e of glAlle('#view .mu>[data-mest]')){const i=e.querySelector('.bar>i'),f=F.bar.get(e.dataset.mest),w=i?.getBoundingClientRect().width;if(f!=null&&w&&Math.abs(f-w)>1)glSpill(i,[{width:f+'px'},{width:w+'px'}],{duration:320})}
   glSoyler(F.soy);glKurver(F.kurve);
   for(const e of glAlle(GLBUE)){const f=F.bue.get(glBueId(e));if(!f)continue;const c=getComputedStyle(e);if(glUlik(f[0],c.strokeDasharray)||glUlik(f[1],c.strokeDashoffset))glSpill(e,[{strokeDasharray:f[0],strokeDashoffset:f[1]},{strokeDasharray:c.strokeDasharray,strokeDashoffset:c.strokeDashoffset}],{duration:420})}
