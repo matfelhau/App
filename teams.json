@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T03:43:41Z",
+ "updated": "2027-01-02T03:44:52Z",
  "teams": [
   {
    "id": "development",
@@ -723,9 +723,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Building the motion that got a yes",
-   "updated": "2027-01-02T03:02:57Z",
+   "doing": "Building the rest of the approved motion",
+   "updated": "2027-01-02T03:44:51Z",
    "log": [
+    [
+     "working",
+     "Building the motion that got a yes",
+     "2027-01-02T03:02:57Z"
+    ],
     [
      "working",
      "Starting on the approved motions, and drawing new ones",
@@ -770,34 +775,29 @@
      "working",
      "Removing jumps and blinks on AI and Music",
      "2027-01-01T19:51:25Z"
-    ],
-    [
-     "working",
-     "Testing smoother Library, Stats, Game Market and Gacha pages together",
-     "2027-01-01T18:51:10Z"
     ]
    ],
    "helpers": [
     {
-     "n": "Build next song",
+     "n": "Build clips and stats",
      "s": "working",
-     "w": "Cover and queue move up in Music",
-     "at": "2027-01-02T03:02:57Z"
+     "w": "Clip grows from its tile, and the Stats list",
+     "at": "2027-01-02T03:44:51Z"
     },
     {
-     "n": "Build podium and codes",
+     "n": "Build Arcade motion",
      "s": "working",
-     "w": "League, Codes, Wishlist and chat",
-     "at": "2027-01-02T03:02:57Z"
+     "w": "Boss health, map zoom and borders",
+     "at": "2027-01-02T03:44:51Z"
     },
     {
-     "n": "Film new motion",
+     "n": "Build drag and answers",
      "s": "working",
-     "w": "Making new ideas to choose from",
-     "at": "2027-01-02T03:02:57Z"
+     "w": "Dragging songs and answering on the AI page",
+     "at": "2027-01-02T03:44:51Z"
     }
    ],
-   "helped": "2027-01-02T03:02:57Z"
+   "helped": "2027-01-02T03:44:51Z"
   }
  ],
  "jobs": [
