@@ -15,7 +15,9 @@ module.exports=d=>{
   }
   async function sett(id,m,k,t=Date.now()){if(!ID.test(id)||!KOPI.test(k||''))return;L=[...L.slice(1-MAKS),[id,t,k]];
     // Gamle kopier ryddes bort i lageret. Da skal knappen også bort.
-    try{const R=new Set(await kopi.har(m)),B=new Set(await Promise.all(L.filter(x=>x[2]<k&&!R.has(x[2])).map(async x=>{const m2=await d.mappeTil(x[0]).catch(()=>'');return m2&&nokkel(m2)===nokkel(m)?x:null})));L=L.filter(x=>!B.has(x))}catch{}lagre()}
+    try{const R=new Set(await kopi.har(m)),B=new Set(await Promise.all(L.filter(x=>x[2]<k&&!R.has(x[2])).map(async x=>{const m2=await d.mappeTil(x[0]).catch(()=>'');return m2&&nokkel(m2)===nokkel(m)?x:null})));L=L.filter(x=>!B.has(x))}catch{}lagre();
+    // Det som gikk ut av listen, skal også bort fra disken, som etter oppgavene til sjefen.
+    Promise.resolve(kopi.pakk?.(m)).catch(()=>{})}
   const punkter=id=>L.filter(x=>x[0]===id).map(x=>[x[1],x[2]]);
   const gyldig=(id,k)=>{if(!ID.test(id)||!KOPI.test(k))throw Error('EINVAL: copy');return L.some(x=>x[0]===id&&x[2]===k)||ANGRE.get(id)===k};
   const sjekk=async t=>{const[id,k]=String(t).split('|');if(!gyldig(id,k))return'{"st":"borte"}';const m=await d.mappeTil(id);if(!ok(m))return'{"st":"flyttet"}';const x=(await kopi.liste(m)).find(x=>x.id===k);if(!x)return'{"st":"borte"}';return JSON.stringify({st:'ok',...await kopi.sjekk(m,k),U:x.U.filter(u=>!['lages','lenke','arbeid'].includes(u[1])).slice(0,20)})};
