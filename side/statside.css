@@ -37,3 +37,5 @@
 @container alsr (max-width:560px){[data-alsg=naa] .alshd{flex-wrap:wrap;gap:0 18px}[data-alsg=naa] .alshd .m{white-space:normal;text-align:left}}
 .stsaar{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;border-bottom:1px solid var(--line)}.stsaar .bt{font-variant-numeric:tabular-nums}@container alsr (max-width:640px){.stsaar{padding-inline:16px}}
 .stsaar .sttpa:is(*,:hover){background:light-dark(#e6effd,#22304c);border-color:var(--acc)}
+/* Navnet på Light Cone får plassen som er til overs. De andre kolonnene er så smale som det som står i dem. */
+.sttlk table{table-layout:auto}.sttlk :is(th,td){width:1%;white-space:nowrap}.stttb.sttlk :is(th,td):first-child{width:1%;padding-right:18px}.sttlk :is(th,td):nth-child(3){width:auto;white-space:normal;min-width:130px;padding-left:10px}
