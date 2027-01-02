@@ -122,10 +122,11 @@ function oqEtter(){
 /* ---------- Linjen med månedene ---------- */
 // Linjen langs kanten, når det er mer enn to måneder. En dag (en uke på Sessions) får plass etter hvor høy den er, regnet fra antallet, så dager som ikke er tegnet, også har sitt sted. Går du dit, tegnes alt fram til dagen først.
 let oqMn=null,oqMnT=0,oqMnDrar=false;const oqMnDag=k=>oqType==='okt'?clUkeNavn(k):fmt(from(k),{day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})});
+// Er samme måned med to ganger, står årene på linjen i stedet, og månedene har bare streken. Datoen kommer når du peker.
 function oqMnLinje(L){
   const D=new Map;clOrden(L).forEach((x,i)=>{const k=clDag(x),d=D.get(k)||D.set(k,{k,o:0,a:0,til:0}).get(k);d[x.type==='okt'?'o':'a']++;d.til=i+1});oqMn=null;const M=new Set([...D.keys()].map(k=>k.slice(0,7)));if(M.size<3)return'';
-  let tot=0;const R=[...D.values()].map(d=>{const h=70+Math.ceil(d.a/4)*165+(d.o?Math.ceil(d.o/4)*165+(d.a?34:0):0),r={...d,fra:tot,h};tot+=h;return r});oqMn={R,tot};const sett=new Set;
-  return`<div class="oqmn"><div id="oqmn" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Go to a month" aria-valuemin="1" aria-valuemax="${R.length}">${R.filter(d=>!sett.has(d.k.slice(0,7))&&sett.add(d.k.slice(0,7))).map(d=>`<span data-m="${d.k.slice(0,7)}" style="top:${(d.fra/tot*100).toFixed(2)}%">${fmt(from(d.k),{month:'short'})}</span>`).join('')}<i></i><b hidden></b></div></div>`;
+  let tot=0;const R=[...D.values()].map(d=>{const h=70+Math.ceil(d.a/4)*165+(d.o?Math.ceil(d.o/4)*165+(d.a?34:0):0),r={...d,fra:tot,h};tot+=h;return r});oqMn={R,tot};const sett=new Set,aar=new Set,ar=new Set([...M].map(k=>k.slice(5))).size<M.size;
+  return`<div class="oqmn"><div id="oqmn" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Go to a month" aria-valuemin="1" aria-valuemax="${R.length}">${R.filter(d=>!sett.has(d.k.slice(0,7))&&sett.add(d.k.slice(0,7))).map(d=>`<span data-m="${d.k.slice(0,7)}" style="top:${(d.fra/tot*100).toFixed(2)}%">${!ar?fmt(from(d.k),{month:'short'}):aar.has(d.k.slice(0,4))?'':aar.add(d.k.slice(0,4))&&d.k.slice(0,4)}</span>`).join('')}<i></i><b hidden></b></div></div>`;
 }
 const oqMnPaa=p=>oqMn.R.findLast(d=>d.fra/oqMn.tot<=p)||oqMn.R[0];
 // Der du er nå: den øverste dagen som synes, og hvor langt ned i den du er.
@@ -138,7 +139,7 @@ function oqMnTil(d){
 }
 // Navnene som ville stått oppå hverandre, får bare streken.
 function oqMnSett(){
-  const e=$('oqmn');if(!e)return;{const r=faRuller(),t=r===document.scrollingElement?0:r.getBoundingClientRect().top;e.style.setProperty('--h',Math.round(r.clientHeight-(e.parentElement.getBoundingClientRect().top-t+r.scrollTop))+'px')}const H=e.clientHeight;let f=-99;for(const s of e.querySelectorAll('[data-m]')){const y=parseFloat(s.style.top)/100*H,tett=y-f<20;s.classList.toggle('tett',tett);if(!tett)f=y}oqMnHer();if(e.dataset.klar)return;e.dataset.klar=1;
+  const e=$('oqmn');if(!e)return;{const r=faRuller(),t=r===document.scrollingElement?0:r.getBoundingClientRect().top;e.style.setProperty('--h',Math.round(r.clientHeight-(e.parentElement.getBoundingClientRect().top-t+r.scrollTop))+'px')}const H=e.clientHeight;let f=-99;for(const s of e.querySelectorAll('[data-m]:not(:empty)')){const y=parseFloat(s.style.top)/100*H,tett=y-f<20;s.classList.toggle('tett',tett);if(!tett)f=y}oqMnHer();if(e.dataset.klar)return;e.dataset.klar=1;
   const b=e.querySelector('b'),pek=v=>{const r=e.getBoundingClientRect(),p=Math.max(0,Math.min(.9999,(v.clientY-r.top)/r.height)),d=oqMnPaa(p);b.hidden=false;b.textContent=oqMnDag(d.k);b.style.top=p*100+'%';return[d,p]};let sist='',neste=null;
   const gaa=v=>{const[d,p]=pek(v);oqMnMerk(oqMn.R.indexOf(d),p);if(sist===d.k)return;sist=d.k;if(!neste)requestAnimationFrame(()=>{const d=neste;neste=null;if(oqMn?.R.includes(d))oqMnTil(d)});neste=d};
   e.addEventListener('pointerdown',v=>{if(v.button)return;v.stopPropagation();v.preventDefault();e.setPointerCapture(v.pointerId);oqMnDrar=true;sist='';gaa(v)});e.addEventListener('pointermove',v=>oqMnDrar?gaa(v):v.pointerType==='mouse'&&pek(v));
