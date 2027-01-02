@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:54:40Z",
+ "updated": "2027-01-02T10:57:47Z",
  "teams": [
   {
    "id": "development",
@@ -431,10 +431,15 @@
   {
    "id": "game-pages",
    "name": "Game pages",
-   "status": "waiting",
-   "doing": "Clips by week and boss fights in search are with Test",
-   "updated": "2027-01-02T10:44:34Z",
+   "status": "working",
+   "doing": "Building two Gacha features for the next release",
+   "updated": "2027-01-02T10:57:46Z",
    "log": [
+    [
+     "waiting",
+     "Clips by week and boss fights in search are with Test",
+     "2027-01-02T10:44:34Z"
+    ],
     [
      "working",
      "Testing clips by week and boss fights in search",
@@ -479,11 +484,6 @@
      "working",
      "Testing the fix for games that show up twice in Library",
      "2027-01-02T05:52:17Z"
-    ],
-    [
-     "working",
-     "Building the second round of chosen improvements",
-     "2027-01-02T04:47:48Z"
     ]
    ]
   },
