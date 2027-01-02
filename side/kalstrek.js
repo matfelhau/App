@@ -22,7 +22,7 @@ const ksLinjer=(K,k)=>K.paa(k).map(r=>`${ksNavn(r.x)} in ${vis(r.x.g)}, ${k===r.
 /* ---------- De neste sju dagene, på Next ---------- */
 function ksSju(){
   const D=Array.from({length:7},(_,i)=>key(dayAt(-i-1))),H=kalHendelser(D[0],D[6]),S=nSkjult(),E=evlAlle().filter(x=>!S(x.g)),sp=(n,t)=>{const x=medNavn(n);VIST.set(x.id,x);return`<div class="sjs"><span>${spillIko(x)}<b class="el" title="${esc(visX(x))}">${esc(visX(x).replace(/^Honkai: /,''))}</b></span><span class="m">${esc(t)}</span></div>`};
-  const Dg=D.map(k=>{const A=(H.get(k)||[]).toSorted((a,b)=>AVREKKE(a)-AVREKKE(b)),d=A.filter(e=>'ja'.includes(e.k)).map(e=>`<div class="sjs kh-${e.k}"><b class="el">${esc(e.t)}</b>${e.u?`<span>${e.u}</span>`:''}</div>`),
+  const Dg=D.map(k=>{const A=avRad(H.get(k)||[]),d=A.filter(e=>'ja'.includes(e.k)).map(e=>`<div class="sjs kh-${e.k}"><b class="el">${esc(e.t)}</b>${e.u?`<span>${e.u}</span>`:''}</div>`),
       s=[...A.filter(e=>e.k==='p').map(e=>{const t=planKl(k,e.n);return sp(e.n,t===null?'Planned':`Planned, ${skvTid(t)}`)}),...E.flatMap(x=>key(x.a)===k&&x.y!=='o'?[sp(x.g,x.y==='b'?'New banner':x.y==='v'?'New version':`${x.n} starts`)]:x.y!=='v'&&x.b&&ksSlutt(x)===k?[sp(x.g,`${ksNavn(x)} ${/banners$/.test(ksNavn(x))?'end':'ends'}`)]:[]),...A.filter(e=>'gsk'.includes(e.k)&&e.n).map(e=>sp(e.n,e.k==='g'?'Last day for free':e.k==='s'?'Comes out':'Battle pass ends'))];
     return[k,[...d,...s]]});
   if(!Dg.some(d=>d[1].length))return'';
