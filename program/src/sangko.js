@@ -221,6 +221,7 @@ module.exports=d=>{
       const n=`${m.t}\n${m.a}`,p=(m.p||0)+(Date.now()-m.at)/1e3;if(n!==k.før&&n!==k.gml?!k.ende||Date.now()<k.ende-8e3&&k.ende>1:!k.ende&&p<(Date.now()-k.sist)/1e3+1){if(k.nytt!==n){k.nytt=n;k.nyttT=Date.now()}if(Date.now()-k.nyttT<T.midt)return;laer(s,m)}else gammel(k,m)
     }
     if(her&&samme(m,s)&&(m.s==='spiller'||k.hørt)){
+      k.borte=0;
       const p=(m.p||0)+(m.s==='spiller'?(Date.now()-m.at)/1e3:0),rest=m.d>0?m.d-p:1/0;
       // Spotify husker noen ganger hvor du var i en sang, og fortsetter der (Mathias, 28.12.2026). Er den lenger fram enn det har gått tid til, begynner den på nytt. Windows kan henge litt etter, så det må stå slik en liten stund.
       if(!k.hørt&&m.s==='spiller'&&k.midt>=0&&p>(Date.now()-k.sist)/1e3+3){k.midt||=Date.now();if(Date.now()-k.midt<T.midt)return;k.midt=-1;forfra(k)}

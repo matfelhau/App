@@ -83,7 +83,7 @@ function bossLagvalg(){
 }
 function bossVisKort(){
   const x=bossSjekk()?.hist.at(-1);if(!x)return;
-  $('dlg').innerHTML=`<form class="f" method="dialog">${bossKort(x,true)}<div class="end"><button class="bt">Close</button></div></form>`;$('dlg').showModal();
+  $('dlg').innerHTML=`<form class="f" method="dialog">${bossKort(x,true)}${kryss}</form>`;$('dlg').showModal();
 }
 
 try{if(localStorage.getItem('altmulig-fane')==='boss')fane='boss'}catch{}

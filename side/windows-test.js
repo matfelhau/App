@@ -1,4 +1,5 @@
 // Pause, oppgavelinjen, gjem vinduet, kopier, avinstallering og programmer som åpnes med spillet. Kjør etter build.py: node side/windows-test.js
+require('./testhjelp.js').raskKlokke('windows-test.js');
 const fs=require('fs'),felles=fs.readFileSync(__dirname+'/test.js','utf8'),i=felles.indexOf('\n // utseende, alle sider'),AsyncF=Object.getPrototypeOf(async()=>{}).constructor;
 // Bruk både meldingen, vanlig oppdatering og motorens port fra skallet.
 function oppdateringer(d,omstart=false,oppe=999){
@@ -9,7 +10,7 @@ function oppdateringer(d,omstart=false,oppe=999){
  return new Function('d','omstart','process',`
    let spiller=false,spillApent=false,neste=0,next=1,avbrutt=false;
    const p='spiller:',jobber=null,opptak=null,aichat=null,tale=null,utkast=null,quitting=false,annenKode=()=>omstart,state={},asked=0,win={isVisible:()=>false},
-     apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{};
+     apply=()=>neste++,motor={avbryt(){avbrutt=true}},tastReg=()=>{},musSlutt=()=>{},varselBort=()=>{},nyesteProgram=async()=>{};
    ${kode}
    ${motor}
    sideKlar=true;

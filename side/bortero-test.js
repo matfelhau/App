@@ -14,6 +14,8 @@ const P=[
  ['sakene fra GitHub',"page='ai';aiFane='aisak';aiValgt='';SKR=[['app','made/up']];skHenter.clear();skFeil.clear();SKD.clear()",'skHent()',/^aisaker:made\/up/],
  ['mappene til prosjektene',"ideMapG=false;ideMapT=0;store.days[key(Date.now())]={a:{},h:Array(24).fill(0),ai:['caaaaaaaaaaaa'],ak:{caaaaaaaaaaaa:['c','Made up',Date.now()-6e5,Date.now()-3e5]}};page='ai';aiFane='aipro'",'ideMapSe()',/^idemapper:/],
  ['idéene til MAYA',"MI=null;miSkriver=0;miHentT=Date.now();page='ai';aiFane='aipro';aiValgt=APRMAYA;pjsF();pjsFane='ideer';miVis=true;0",'miTikk()',/^minliste:$/],
+ ['spørsmålene og samtalene fra chattene',"page='ai';aiFane='ainaa';aiValgt='';acHenter=false;acSist=0",'acHent()',/^aispor:$/],
+ ['tallene fra teamene',"page='ai';aiFane='ainaa';atHenter=false;atT=0;atFeil='';store.skyteam=true",'atHent()',/^aiteam:$/],
 ];
 for(const[n,opp,runde,re]of P){
  await sett('2',true);await e(opp);let L=await spurt(runde,re);ok('framme hentes '+n,L.length>0,[L,await e('__L')]);
