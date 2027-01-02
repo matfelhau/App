@@ -61,13 +61,13 @@ function veiGli(F){
   const q=k.querySelector('.paa');S.push([q,[{strokeDasharray:q.style.strokeDasharray.replace(/^[\d.]+/,veiGang.l.toFixed(1))},{strokeDasharray:q.style.strokeDasharray}]]);
   const T={duration:500,easing:GLSTOR};for(const[e,K]of S)ny?glSpill(e,K,T):glVidere(e,[[K,T,F.t]]);
 }
-let veiVent=false;
+let veiVent=null;
 function veiTegn(drar){
   const k=$('veik');if(!k)return;const F=glRolig()?null:veiFor();
   // Når du slipper, tegnes bildene på kortene om. Det er tungt, så det venter til kortene er framme.
   // Datoen og skyveren følger med en gang, og flere trykk på rad venter på den samme tegningen.
   $('veidr')?.style.setProperty('--p',veiPro());$('veit').innerHTML=veiTittel();
-  if(!drar&&F?.gaar){if(!veiVent){const fri=()=>{veiVent=false};veiVent=true;veiTur().finished.then(()=>{fri();if(veiSluppet)veiTegn()},fri)}return}
+  if(!drar&&F?.gaar){const a=veiTur();if(veiVent!==a){veiVent=a;a.finished.then(()=>{if(veiVent===a){veiVent=null;if(veiSluppet)veiTegn()}},()=>{})}return}
   k.innerHTML=veiKart(drar);tip.hidden=true;settInn();veiGli(F);
 }
 document.addEventListener('input',e=>{if(e.target.id!=='veidr')return;veiSluppet=false;veiDag=+e.target.value;cancelAnimationFrame(veiAf);veiAf=requestAnimationFrame(()=>veiTegn(true))});
