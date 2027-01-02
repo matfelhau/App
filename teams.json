@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:49:25Z",
+ "updated": "2027-01-02T01:49:31Z",
  "teams": [
   {
    "id": "development",
@@ -744,10 +744,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Merging and testing Arcade and narrow windows",
-   "updated": "2027-01-02T00:51:19Z",
-   "next": "New ideas for motion",
+   "doing": "Checking the new motion on Windows",
+   "updated": "2027-01-02T01:49:26Z",
    "log": [
+    [
+     "working",
+     "Merging and testing Arcade and narrow windows",
+     "2027-01-02T00:51:19Z"
+    ],
     [
      "working",
      "Smoothing Arcade and narrow windows",
@@ -792,14 +796,9 @@
      "waiting",
      "Small windows say what a slow start waits for, approved for 0.214.0",
      "2027-01-01T14:51:30Z"
-    ],
-    [
-     "waiting",
-     "Small windows say what a slow start waits for, now with the testers",
-     "2027-01-01T13:51:09Z"
     ]
    ],
-   "helped": "2027-01-01T23:51:34Z"
+   "helped": "2027-01-02T01:49:26Z"
   }
  ],
  "jobs": [
