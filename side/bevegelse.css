@@ -11,6 +11,9 @@
 /* Merket i søket mens det glir, under radene. */
 #hits>.sokpl{position:absolute;z-index:-1;background:var(--fill);pointer-events:none}#hits:has(>.sokpl) .on{background:none}
 .spopp{left:0;top:0;border-radius:0;transform-origin:0 0;will-change:transform}.glvoks{inset:0 auto auto 0;margin:0;border:0;padding:0;background:none;transform-origin:0 0;will-change:transform}.sbreis>*{opacity:0}
+/* En sang du drar i en spilleliste, løftes opp, og de andre gjør plass. Flere valgte henger sammen, så skyggen går bare rundt. */
+.lstl.lstgp>li{transition:translate .22s cubic-bezier(.22,.8,.24,1)}.lstl.lstgp>li.dras{transition:box-shadow .18s;content-visibility:visible;position:relative;z-index:3;opacity:1;background:var(--card);box-shadow:0 8px 26px #0000002e;border-radius:6px}.lstl.lstgp>li.dras.lvgv{background:var(--lvg);box-shadow:-12px 0 0 var(--lvg),12px 0 0 var(--lvg),0 8px 26px #0000002e}.lstl.lstro>li{transition:none!important}
+.lstl>li.lstfo{clip-path:inset(-40px -40px 0);border-radius:6px 6px 0 0!important}.lstl>li.lstmd{clip-path:inset(0 -40px);border-radius:0!important}.lstl>li.lstsi{clip-path:inset(0 -40px -40px);border-radius:0 0 6px 6px!important}
 /* Bak det store skjermbildet blir det mørkt, uten uskarphet: den halverte antall bilder i sekundet mens bildet vokser. Dialogen står stille, for bildet skal treffe den. */
 dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv):not([open]){pointer-events:none}
 #head>.glbak{pointer-events:none}
