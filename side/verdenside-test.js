@@ -1,123 +1,81 @@
-// node side/verdenside-test.js [bildemappe]. Bare oppdiktede spill og dager.
-const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('node:fs'),a=require('node:assert/strict');
-const mappe=process.argv[2],html=fs.readFileSync(__dirname+'/index.html','utf8');
-function veRammer(){
-  const feil=[];
-  for(const s of document.querySelectorAll('.vews svg')){
-    const ram=s.querySelector('g').lastElementChild,navn=s.querySelector('text').textContent;
-    let y=0;
-    for(const e of s.querySelectorAll('text,g[transform]')){
-      if(e.tagName==="text"&&+e.getAttribute("font-size")<11.5)feil.push([navn,"skrift"]);
-      const b=e.getBBox(),m=e.transform.baseVal.consolidate()?.matrix||new DOMMatrix;
-      const p=new DOMPoint(b.x,b.y).matrixTransform(m),q=new DOMPoint(b.x+b.width,b.y+b.height).matrixTransform(m);
-      if(p.y<y+1||q.y<=p.y)feil.push([navn,'høyde',p.y,y]);
-      for(const x of [p.x-1.6,q.x+1.6])for(const h of [p.y-1.6,q.y+1.6])if(!ram.isPointInFill(new DOMPoint(x,h)))feil.push([navn,'kant',x,h]);
-      y=q.y;
-    }
-  }
-  return feil;
-}
-function vePrøve(n){
-  veLukk();cur=null;demo=false;store=fresh();velgFane('norge');
-  const i=VERDENBYER.findIndex(x=>x.n===(n==='velkommen'?'Luxor':n)),km=n==='tom'?0:n==='start'?25:n==='ferdig'?59894:1901+add(VERDENBYER.slice(0,i+1).map(x=>x.km))+188;
-  store.apps={'Game one':{c:'Spill'},'Game two':{c:'Spill'}};
-  for(let j=n==='start'?1:99;j>0&&km;j--)store.days[key(dayAt(j))]={a:{[j%2?'Game one':'Game two']:40},h:Array(24).fill(0),mus:km*10/(n==='start'?1:99)};
-  const ny=n==='velkommen';
-  if(ny)cur={n:'Game one'};
-  else{verdenStart(key(Date.now()));store.norge.verden.vist=59}
-  draw();
-  if(ny){
-    const før=[!!document.querySelector('.vebrev'),store.norge?.verden?.vist||0];
-    cur=null;
-    const åpent=aapentSpill;
-    try{aapentSpill=()=>({n:'Game one'});draw();før.push(!!document.querySelector('.vebrev'),store.norge.verden.vist||0)}
-    finally{aapentSpill=åpent}
-    draw();return [...før,store.norge.verden.vist];
-  }
-  const g=veHent(),t=verdenTall(g),p=verdenPass(g,t);{/* Regnet på nytt her: veien gjennom Norge, og så til den første byen i Finland. */const i=t.r.P.findIndex(([n])=>n===VERDENBYER.find(x=>x.land==='Finland').n);window.veTilFinland=Math.ceil(t.r.P[i][1]-t.r.km-1e-6).toLocaleString('en-GB')}
-  return [t.r.P[t.r.i][0],p.length,document.querySelectorAll('.vews figure').length,Math.abs(KLODELIB().geoInterpolate([141,43],[-150,61])(.5)[0])];
-}
-const veFold=async()=>{
-  const m=faRuller(),h=e=>document.querySelector(e).offsetHeight,ferdig=()=>Promise.allSettled(document.getAnimations().map(a=>a.finished)),trykk=k=>document.querySelector('[data-do='+k+']').click(),ut=[];
-  for(let i=0;i<2;i++){const f=h('.vews');trykk('vepass');ut.push(Math.abs(h('.vews')-f));await ferdig();ut.push(h('.vews')!==f)}
-  trykk('venorge');m.scrollTop=1e6;const y=m.scrollTop;trykk('venorge');ut.push(Math.abs(m.scrollTop-y));await ferdig();ut.push(m.scrollTop<y,!document.querySelector('.veien'));return ut};
+// World slik siden viser den: reisen, Passed, How far, dagen du drar til, lageret for planetene og smale vinduer. Bare oppdiktede spill og dager. Kjør etter build.py: node side/verdenside-test.js [bildemappe]
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('node:fs'),{rolig,ro,til,raskt}=require('./testhjelp.js'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
+const mock=les('test.js').split('const mock=')[1].split('const D=')[0].trim().replace(/;$/,''),html=les('index.html').replace('</script></body>',()=>';window.__ut=s=>eval(s);</script></body>'),mappe=process.argv[2];
+const NU=+new Date('2026-12-30T22:00:00+01:00'),F='~/AppData/Local/AltMulig/app/data.json',dag=k=>new Date(NU-k*864e5).toISOString().slice(0,10);
+let n=0,feil=0;const errs=[],ok=(t,v,x)=>{v?n++:(feil++,console.log('FAIL',t,x===undefined?'':JSON.stringify(x)))};
+// L er [dager siden, spill, minutter], i rekkefølge.
+const data=(L,mer={})=>{const days={[dag(0)]:{a:{},h:Array(24).fill(0),ai:[]}},sess=[],kl={};for(const[k,g,m]of L){const d=days[dag(k)]||={a:{},h:Array(24).fill(0),ai:[]};d.a[g]=(Object.hasOwn(d.a,g)?d.a[g]:0)+m;const s=kl[k]||+new Date(dag(k)+'T02:00:00+01:00');sess.push({n:g,s,e:s+m*6e4,m});kl[k]=s+m*6e4}
+  return{v:1,imported:true,hide:[],links:[],skjulte:['Hemmelig'],apps:Object.fromEntries([...L.map(x=>x[1]),'Hemmelig',...Object.keys(mer.foer||{})].map(g=>[g,{c:'Spill'}])),days,sess:sess.sort((a,b)=>a.s-b.s),...mer}};
+const KM=x=>x*.006; // minutter for så mange km
 (async()=>{
-  const b=await chromium.launch(),feil=[];
+  const b=await chromium.launch();
+  const åpne=async(d,o={},c=null)=>{
+    c||=await b.newContext({viewport:{width:o.w||1400,height:o.h||1700},colorScheme:o.mork?'dark':'light',reducedMotion:o.ro?'reduce':'no-preference',timezoneId:o.sone||'Europe/Oslo',locale:'nb-NO'});
+    const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    await p.addInitScript(`(${mock})(${JSON.stringify({__own:1,[F]:JSON.stringify(d)})})`);await p.addInitScript(()=>localStorage.setItem('altmulig-fane','norge'));rolig(p);await p.clock.install({time:NU});p.setDefaultTimeout(2e4);
+    await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(400);p.ut=s=>p.evaluate(s=>window.__ut(s),s);p.t=s=>p.locator(s).first().innerText().then(t=>t.replace(/\s+/g,' ').trim());
+    p.alt=s=>p.$$eval(s,E=>E.map(e=>e.innerText.replace(/\s+/g,' ').trim()));p.klare=()=>til(p,()=>p.evaluate(()=>[...document.querySelectorAll('[data-rom]')].every(e=>e.firstChild)),{steg:200,ganger:600});
+    p.bilde=async t=>{if(mappe){await p.klare();await p.screenshot({path:mappe+'/'+t+'.png'})}};p.lukk=()=>c.close();return p};
+  // Det som aldri skal skje, på alle bredder: overlapp, sideveis rulling og merket over en planet.
+  const plass=p=>p.evaluate(()=>{const r=s=>document.querySelector(s)?.getBoundingClientRect(),V=r('#verom'),m=r('.veher b'),f=[],rund=(s,d)=>{const q=r(s);return q&&{x:q.x+q.width/2,y:q.y+q.height/2,r:q.width/2/d}},over=(a,b)=>a&&b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+    const i=+document.querySelector('.vemg').dataset.rom.split('-')[1],K=[['jorda',rund('.vejo',1.36)],['målet',rund('.vemg',[1.72,1.36,1.72,1.36,1,1.72,1.36,1.36,1.9][i])]];for(const[t,c]of K){const dx=Math.max(m.left-c.x,0,c.x-m.right),dy=Math.max(m.top-c.y,0,c.y-m.bottom);if(Math.hypot(dx,dy)<c.r-2)f.push('merket over '+t)}
+    if(m.left<V.left||m.right>V.right)f.push('merket utenfor');for(const[a,c]of[['.vekm','.veny'],['.vekm','.veher b'],['.vemn','.veny'],['.vemn','.veher b'],['.veny','.veher b']])if(over(r(a),r(c)))f.push(a+' over '+c);
+    if(document.documentElement.scrollWidth>innerWidth||document.querySelector('.vefelt').scrollWidth>document.querySelector('.vefelt').clientWidth+1)f.push('sideveis');for(const e of document.querySelectorAll('.vekm,.veny,.vetx>b,.vehd>div')){const q=e.getBoundingClientRect();if(q.width&&(q.right>V.right+1||q.left<V.left-1))f.push('utenfor '+e.className+e.textContent)}
+    if(/NaN|undefined|Infinity|Invalid/.test(document.querySelector('#view').innerText))f.push('rare tall');return f});
   try{
-    for(const tema of ['light','dark']){
-      const p=await b.newPage({colorScheme:tema,timezoneId:'Europe/Oslo',viewport:{width:1400,height:1410}});
-      p.on('pageerror',e=>{console.error(e.stack);feil.push(e.message)});
-      await p.route(/index\.html/,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html.replace('</script></body>',()=>';window.vePrøve='+vePrøve+';window.veIgjen=()=>{veLukk();store=structuredClone(store);renskNorge(store);draw();return store.norge.verden.vist};'+';window.veFold='+veFold+';</script></body>')}));
-      await p.clock.install({time:+new Date('2026-12-30T22:00:00+01:00')});
-      p.setDefaultTimeout(90000);await p.goto('file://'+__dirname+'/index.html#challenges');await p.clock.runFor(300);
-      const vis=n=>p.evaluate(n=>window.vePrøve(n),n);
-      const [by,ant,k,l]=await vis('Luxor');a.equal(by,'Luxor');a.equal(ant,23);a.equal(k,14);
-      // Elleve stempler, og de tre neste landene med veien som er igjen: fra der du er, til den første byen i landet.
-      const neste=await p.evaluate(()=>[...document.querySelectorAll('.vews .tom')].map(e=>[e.querySelector('b').textContent,+e.querySelector('span').textContent.replace(/\D/g,'')]));a.equal(neste.length,3);a.ok(neste.every(([,km],i)=>km>0&&(!i||km>neste[i-1][1])),String(neste));
-      for(const w of [1400,1000,900,640,420]){
-        await p.setViewportSize({width:w,height:w<=640?1610:1410});await p.clock.runFor(400);await vis('Luxor');
-        if(mappe)await p.screenshot({path:mappe+'/'+tema+w+'.jpg',quality:90});
-        a.ok(await p.evaluate(()=>{const c=document.querySelector('#vekart'),x=c.getContext('2d');return c.width>100&&x.getImageData(c.width/2,c.height/2,1,1).data[3]>0&&document.querySelector('.vefelt').scrollWidth<=document.querySelector('.vefelt').clientWidth+1}),String(w));
-        console.log(tema,w,'ok');
-      }
-      await p.setViewportSize({width:1400,height:1410});await vis('start');a.deepEqual(await p.evaluate(()=>[document.querySelectorAll('.vews figure:not(.tom)').length,document.querySelector('.vews .tom').innerText.replace(/\s+/g,' '),document.querySelectorAll('.vews .tom').length]),[1,'Finland '+await p.evaluate(()=>window.veTilFinland)+' km left',6]);if(mappe)await p.screenshot({path:mappe+'/'+tema+'-start.jpg',quality:90});await vis('Luxor');
-      await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
-      await p.locator('#velinje').evaluate(i=>{i.value=0;i.dispatchEvent(new Event('change'))});
-      a.equal(await p.locator('.vews figure:not(.tom)').count(),1);a.equal(await p.locator('.vews .tom').count(),58);
-      await p.click('[data-do=veidag]');a.equal(await p.locator('.vews figure:not(.tom)').count(),23);a.equal(await p.locator('.vews .tom').count(),36);
-      await p.setViewportSize({width:1400,height:1450});
-      const bilde=async n=>{if(!mappe)return;await p.clock.runFor(250);await p.screenshot({path:mappe+'/'+tema+'-'+n+'.jpg',quality:89})};
-      // Passet og Norway folder seg fra høyden de hadde, siden hopper ikke når du lukker nederst, og zoom glir til målet
-      await p.setViewportSize({width:1000,height:700});await vis('Luxor');
-      const fold=await p.evaluate(()=>window.veFold());
-      a.ok(fold[0]<3&&fold[2]<3&&fold[4]<3,String(fold));a.deepEqual([fold[1],fold[3],fold[5],fold[6]],[true,true,true,true]);
-      // Siden teller bildene selv, for på en treg maskin kan glidningen være ferdig før prøven rekker å se.
-      await p.evaluate(()=>{const Z=window.veZ=new Set;let n=0;const g=()=>{Z.add(document.getElementById('vekart').toDataURL());if(++n<12)requestAnimationFrame(g)};document.querySelector('[data-do=vezoom]').click();g()});await p.clock.runFor(1500);const Z=await p.evaluate(()=>window.veZ.size);a.ok(Z>4,'zoom '+Z);
-      await p.setViewportSize({width:1400,height:1450});
-      await vis('Luxor');await p.click('[data-do=vezoom]');await bilde('zoom');
-      await vis('start');await bilde('start');
-      for(const [n,fil] of [['start','nord'],['Luxor','norge']]){
-        await vis(n);await p.click('[data-do=venorge]');await p.clock.runFor(250);
-        const tekst=await p.locator('.kp').first().innerText();
-        if(n==='start')a.ok(tekst.includes(await p.locator('.vewx b').innerText()),tekst);
-        else{a.match(tekst,/Journey complete/);a.doesNotMatch(tekst,/Trips done|Next stop/)}
-        await bilde(fil);
-      }
-      await p.evaluate(()=>document.getElementById('main').scrollTop=0);
-      a.equal((await vis('Sapporo'))[0],'Sapporo');a.equal((await vis('North Cape'))[0],'North Cape');
-      a.equal((await vis('ferdig'))[1],59);a.doesNotMatch(await p.locator('.vewh').innerText(),/km left/);await bilde('oslo');
-      await p.click('[data-do=vepass]');a.equal(await p.locator('.vews figure').count(),59);
-      a.deepEqual(await p.evaluate(veRammer),[]);
-      if(mappe){await p.setViewportSize({width:1400,height:2900});await bilde('pass')}
-      a.equal((await vis('tom'))[1],0);
-      await p.click('[data-do=venorge]');a.equal(await p.locator('#nkart').count(),1);
-      for(const w of [1400,420]){
-        await p.setViewportSize({width:w,height:1410});
-        const opp=()=>p.evaluate(()=>document.getElementById('main').scrollTop=0);
-        await opp();a.deepEqual(await vis('velkommen'),[false,0,false,0,23]);
-        a.equal(await p.locator('#vehei').textContent(),'Welcome to Egypt');
-        await bilde('hei'+w);await p.click('[data-do=vehele]');
-        a.equal(await p.locator('.vews .tom').count(),36);
-        a.equal(await p.locator('.vebrev:not([inert])').count(),0);
-        if(mappe){
-          const høyde=await p.locator('.vewpas').evaluate(e=>e.offsetHeight+240);
-          await p.setViewportSize({width:w,height:høyde});await p.clock.runFor(250);
-          await p.locator('.vewpas').screenshot({path:mappe+'/'+tema+'-hele'+w+'.jpg'});
-          await p.setViewportSize({width:w,height:1410});
-        }
-        a.equal(await p.evaluate(()=>window.veIgjen()),23);a.equal(await p.locator('.vebrev:not([inert])').count(),0);
-        await opp();await vis('velkommen');await p.click('#vehei');a.equal(await p.locator('.vebrev').count(),1);
-        // Esc virker også når fanen har fokus, og ✕ lukker
-        await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Escape');a.equal(await p.locator('.vebrev:not([inert])').count(),0);
-        await opp();await vis('velkommen');await p.click('.vebrev .lx');a.equal(await p.locator('.vebrev:not([inert])').count(),0);await opp();await vis('velkommen');
-        await p.locator('.vebrev').click({position:{x:4,y:4}});a.equal(await p.locator('.vebrev:not([inert])').count(),0);
-        a.equal(await p.locator('.vews.alle').count(),0);a.equal(await p.evaluate(()=>window.veIgjen()),23);
-        a.equal(await p.locator('.vebrev:not([inert])').count(),0);
-        await opp();await vis('start');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),58);
-        await opp();await vis('tom');await p.click('[data-do=vepass]');a.equal(await p.locator('.vews .tom').count(),59);
-      }
-      await p.close();
-    }
-    a.deepEqual(feil,[]);
-  }finally{await b.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+    { // 0 timer
+      const p=await åpne(data([]));ok('0 km og neste er jorda rundt',await p.t('.vekm')==='0km'&&await p.t('.veny')==='Next Around the Earth 40,075 km left',[await p.t('.vekm'),await p.t('.veny')]);ok('bare jorda, ingen måne',await p.locator('.vejo').count()===1&&!await p.locator('.vema,.vemn').count());
+      ok('to avstander foran deg',(await p.alt('.vekort article')).join('|')==='Around the Earth 40,075 km 40,075 km left|The Moon 384,400 km 384,400 km left',await p.alt('.vekort article'));ok('ingen dag å dra i, og ingen spill',!await p.locator('#velinje,.vespl').count());ok('plass',!(await plass(p)).length,await plass(p));
+      ok('globusen, byene og Norway er borte',!await p.locator('#vekart,[data-do=venorge],[data-do=vepass],[data-do=vezoom],.vebrev').count());await p.bilde('tom');await p.lukk()}
+    { // Akkurat på en avstand, og så slettes økten som nådde den, og så hele spillet
+      const L=[[9,'Alfa',KM(40075)-60],[8,'Beta',60]],p=await åpne(data(L));ok('akkurat på jorda rundt',await p.t('.vekm')==='40,075km Around the Earth'&&await p.t('.veny')==='Next The Moon 344,325 km left',[await p.t('.vekm'),await p.t('.veny')]);ok('dagen og spillet',(await p.alt('.vekort article'))[0]==='Around the Earth 40,075 km Beta 22 Dec 2026',await p.alt('.vekort article'));
+      ok('antallet',await p.t('.vepas h2+span')==='1 distance');
+      await p.ut("(()=>{const x=store.sess.find(x=>x.n==='Beta');slettOkt?.(x)})");await p.ut(`(async()=>{store.sess=store.sess.filter(x=>x.n!=='Beta');store.days['${dag(8)}'].a={};save();draw()})()`);await p.clock.runFor(300);
+      ok('økt slettet: ikke lenger nådd',await p.t('.veny')==='Next Around the Earth 10,000 km left'&&!await p.locator('.veda').count()&&!await p.locator('.vepas h2+span').count(),await p.t('.vepas'));await p.lukk();
+      const q=await åpne(data([[9,'Alfa',300],[8,'Beta',60]]));await q.ut("slettNoe(['Alfa']);1");await q.clock.runFor(3000);ok('spill slettet i Settings: borte fra alt',await q.t('.vekm')==='10,000km'&&(await q.alt('.vesp b')).join()==='Beta',[await q.t('.vekm'),await q.alt('.vesp b')]);await q.lukk()}
+    { // En annen tidssone og et farlig navn
+      const p=await åpne(data([[9,'Alfa',200],[8,'constructor',300]]),{sone:'America/New_York'});ok('New York: dagen er den samme',(await p.alt('.vekort article'))[0]==='Around the Earth 40,075 km constructor 22 Dec 2026',await p.alt('.vekort article'));await p.lukk()}
+    { // Skjult spill: ikke i summen, ikke på siden og ikke i bildetekstene
+      const p=await åpne(data([[5,'Alfa',60],[4,'Hemmelig',900]]));ok('skjult spill er i ingen tall',await p.t('.vekm')==='10,000km'&&(await p.alt('.vesp')).length===1);ok('og nevnes ikke',!/Hemmelig/.test(await p.innerHTML('#view')));
+      for(const f of['alt','norge']){await p.ut(`fane='${f}';draw()`);await p.clock.runFor(200);ok('nevnes ikke på '+f,!/Hemmelig/.test(await p.locator('#view').innerHTML()))}await p.lukk()}
+    { // Bare timer fra før MAYA
+      const p=await åpne(data([],{foer:{Alfa:2400}})),K=await p.alt('.vekort article');ok('Before MAYA, uten dag og ikon',K[0]==='Around the Earth 40,075 km Before MAYA'&&K[1].endsWith('Before MAYA')&&!await p.locator('.veda .app').count(),K);ok('ingen dag å dra i',!await p.locator('#velinje').count());ok('spillet er med i How far',await p.t('.vesp')==='Alfa To the Moon 400,000 km',await p.t('.vesp'));await p.lukk()}
+    { // Dagen: dra til den første, tastaturet, og Today
+      const p=await åpne(data([[20,'Alfa',300],[10,'Beta',2100],[3,'Alfa',2400],[0,'Beta',60]])),i='#velinje';ok('sum av spillene er tallet øverst',(await p.alt('.vesp em')).map(x=>+x.replace(/\D/g,'')).reduce((a,c)=>a+c,0)===810000,await p.alt('.vesp em'));
+      ok('fire dager med spill',await p.getAttribute(i,'max')==='3');const sum=await p.t('.vespl');
+      await p.evaluate(()=>{const e=document.querySelector('#velinje');e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}))});ok('datoen følger mens du drar',await p.t('.velinje>span')==='10 Dec 2026');ok('resten venter',await p.t('.vekm b')==='810,000km');
+      await p.evaluate(()=>document.querySelector('#velinje').dispatchEvent(new Event('change',{bubbles:true})));await p.clock.runFor(200);ok('første dag: reisen og kortene følger med',await p.t('.vekm')==='50,000km Around the Earth'&&await p.locator('.vekort article').count()===3&&await p.locator('.veda').count()===1&&!await p.locator('.vema').count(),await p.t('.vekm'));ok('How far er hele tiden',await p.t('.vespl')===sum);ok('fokus er på linjen',await p.evaluate(()=>document.activeElement.id)==='velinje');ok('plass',!(await plass(p)).length,await plass(p));
+      await p.keyboard.press('ArrowRight');await p.clock.runFor(200);ok('piltast er neste dag du spilte',await p.t('.velinje>span')==='20 Dec 2026'&&await p.t('.vekm b')==='400,000km',await p.t('.velinje'));await p.keyboard.press('End');await p.clock.runFor(200);ok('End er i dag',await p.t('.vekm b')==='810,000km'&&await p.evaluate(()=>getComputedStyle(document.querySelector('[data-do=veidag]')).visibility)==='hidden');
+      await p.keyboard.press('Home');await p.clock.runFor(200);await p.focus('[data-do=veidag]');await p.keyboard.press('Enter');await p.clock.runFor(200);ok('Today',await p.t('.vekm b')==='810,000km'&&await p.evaluate(()=>document.activeElement.id)==='velinje');
+      ok('«times» står først fra to',!await p.locator('.vebi span').count());
+      // Skriver ikke noe: store.norge finnes ikke, og filen er den samme.
+      ok('World skriver ingenting',await p.ut('store.norge===undefined'));await p.lukk()}
+    { // Mange spill, farlige navn, See all, tre år og farten
+      const N=Array.from({length:14},(_,i)=>i?'Game '+i:'Test <b>&🎮'+'x'.repeat(95)),L=[];for(let k=1094;k>=0;k--)L.push([k,N[k%14],80],[k,N[k*5%14],70]);
+      const p=await åpne(data(L,{norge:{sett:3,verden:{fra:dag(900),snudd:0,tid:[60,60]}}})),f=JSON.stringify(await p.ut('store.norge'));ok('ti spill først',await p.locator('.vesp').count()===10);await p.focus('[data-do=vealle]');await p.keyboard.press('Enter');await p.clock.runFor(200);ok('See all viser alle',await p.locator('.vesp').count()===14&&await p.t('[data-do=vealle]')==='Show fewer');ok('navn er tekst',!await p.locator('.vesp b b,.veda b b').count());
+      ok('summen er den samme',Math.abs((await p.alt('.vesp em')).map(x=>+x.replace(/\D/g,'')).reduce((a,c)=>a+c,0)-27375000)<=14,await p.alt('.vesp em'));ok('bare The Moon and back har «times»',(await p.alt('.vebi span')).join()==='35 times',await p.alt('.vebi span'));ok('høyst tre streker',await p.locator('.vehd>div').count()<=3);
+      for(const w of[1400,1000,900,760,600,420]){await p.setViewportSize({width:w,height:1700});await p.clock.runFor(200);const f=await plass(p);ok('får plass på '+w,!f.length,f);await p.bilde('lys-'+w)}
+      await p.setViewportSize({width:1400,height:1700});await p.clock.runFor(200);const t=await raskt(()=>p.evaluate(()=>{const t=__ekteTid();for(let i=0;i<4;i++){window.__ut('bibBuf=null;draw()');void document.querySelector('#view').offsetHeight}return(__ekteTid()-t)/4}),t=>t<120);console.log('tre år, ms per tegning',Math.round(t));ok('raskt med tre år',t<120,t);ok('store.norge er urørt',JSON.stringify(await p.ut('store.norge'))===f);
+      const b2=await p.ut("(()=>{const R=verdenReise();return[linjetall?1:0,nf(verdenKm(R.m))]})()").catch(()=>null);
+      // De andre stedene viser de samme kilometerne.
+      await p.ut("fane='alt';draw()");await p.clock.runFor(300);const u=(await p.alt('.uft')).find(x=>/World/.test(x))||'';ok('raden på Arcade har samme tall',/27,375,000 km/.test(u)&&/Venus/.test(u),u);for(const w of[1400,1000,760,420]){await p.setViewportSize({width:w,height:1000});await p.clock.runFor(200);const r=await p.evaluate(()=>{const L=[...document.querySelectorAll('.ufve>span>b')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&e.offsetWidth).map(e=>e.getBoundingClientRect());return L.slice(1).filter((b,i)=>b.left<L[i].right).length});ok('navnene på raden står hver for seg på '+w,!r&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),r);await p.bilde('arcade-'+w)}await p.lukk()}
+    { // Mellom alle avstandene: merket ligger aldri over en planet
+      const V=[1,39000,40075,200000,384399,384400,440000,449197,700000,768800,1400000,1500000,4300000,4371000,37e6,38e6,54e6,54.6e6,149e6,149.6e6,2e8],p=await åpne(data([[3,'Alfa',60]]));for(const w of[1400,900,760,600,420]){await p.setViewportSize({width:w,height:1000});const D=[];for(const v of V){await p.ut(`store.days['${dag(3)}'].a.Alfa=${KM(v)};bibBuf=null;draw()`);await p.clock.runFor(60);D.push(...(await plass(p)).map(x=>v+' '+x))}ok('merket er fritt på '+w,!D.length,D)}
+      ok('alle passert: sola er framme',await p.t('.veny')==='The Sun 149,600,000 km'&&await p.locator('.vekort article').count()===9,await p.t('.veny'));await p.lukk()}
+    { // Lageret: tegnet én gang, aldri under spill, og der med en gang neste gang
+      const d=data([[3,'Alfa',KM(5e6)]]),p=await åpne(d);await p.ut("cur={n:'Alfa',s:Date.now()};1");const ant=()=>p.ut('[...BILI.keys()].filter(k=>k.startsWith("rom:")).length');ok('et spill er i gang',await p.ut("playing()?1:0")===1);await p.clock.runFor(1000);await new Promise(r=>setTimeout(r,300));const m=[await ant(),await p.ut('romGaar?.n||""')];await p.clock.runFor(4e4);m.push(await ant(),await p.ut('romGaar?.n||""'));ok('tegningen står stille mens du spiller',m[0]===m[2]&&m[1]===m[3]&&m[2]<await p.ut('veBilder().length'),m);
+      await p.ut("cur=null;1");await p.clock.runFor(2e4);ok('bildene kommer når du er ferdig',await p.klare());await p.clock.runFor(12e4);await new Promise(r=>setTimeout(r,600));const N=await p.ut('[...BILI.keys()].filter(k=>k.startsWith("rom:")).length');ok('bare de siden trenger',N===await p.ut('veBilder().length'),N);
+      const før=await p.ut('JSON.stringify(Object.keys(store))');ok('ingenting om planetene i data.json',!/rom:|data:image/.test(før+await p.evaluate(F=>window.__F[F],F)));
+      const q=await åpne(d,{},p.context());await q.ut('window.__tegnet=0;romTegn=(f=>n=>{window.__tegnet++;return f(n)})(romTegn);1');await til(q,()=>q.ut('bilHel'),{steg:20,ganger:100});await q.ut('draw()');await q.clock.runFor(100);ok('står der fra lageret neste gang',await q.evaluate(()=>[...document.querySelectorAll('[data-rom]')].every(e=>e.querySelector('img')?.complete)));ok('og ingenting tegnes på nytt',await q.clock.runFor(2000).then(()=>q.evaluate(()=>window.__tegnet))===0&&await q.ut('romKo.length+(romGaar?1:0)')===0);
+      await q.lukk()}
+    { // Prikken glir én gang når du har spilt. Med redusert bevegelse står den der med en gang.
+      for(const stille of[false,true]){const p=await åpne(data([[3,'Alfa',KM(1e6)]]),{ro:stille}),X=()=>p.evaluate(()=>document.querySelector('.veher').style.transform),a=await X();await p.ut(`store.days['${dag(3)}'].a.Alfa=${KM(13e5)};bibBuf=null;draw()`);const s=await X();await p.clock.runFor(1500);const e=await X();ok(stille?'redusert bevegelse: rett dit':'glir dit',e!==a&&(stille?s===e:s!==e),[a,s,e]);await p.ut('draw()');ok('og bare én gang',await X()===e);await p.lukk()}}
+    { // Mørkt
+      const p=await åpne(data([[40,'Alfa',KM(6e5)],[3,'Beta',KM(13e6)]]),{mork:true}),f=await plass(p);ok('mørkt: plass',!f.length,f);const k=await p.evaluate(()=>{const l=s=>{const c=getComputedStyle(document.querySelector(s)).color.match(/\d+/g);return+c[0]+ +c[1]+ +c[2]};return[l('.vekm b'),l('.veny b'),l('.vetx b'),l('.vesp em')]});ok('mørkt: lys tekst',k.every(x=>x>450),k);await p.bilde('mork-1400');await p.setViewportSize({width:420,height:1700});await p.clock.runFor(200);await p.bilde('mork-420');
+      // Spørsmålstegnet har regelen, siden har den ikke.
+      ok('regelen står ikke på siden',!/10,000 km/.test(await p.t('#view')));await p.evaluate(()=>document.querySelector('#head [data-do=ufregel]').click());await p.clock.runFor(300);ok('regelen står under spørsmålstegnet',/10,000 km/.test(await p.evaluate(()=>document.body.innerText)));await p.lukk()}
+    { // Across Norway er der fortsatt, med de samme tallene
+      const d=data([[3,'Alfa',600]],{norge:{verden:{fra:dag(3),snudd:0,tid:[300]}}});d.days[dag(3)].mus=1000;const p=await åpne(d);await p.evaluate(()=>location.hash='milepaeler/norge');await p.clock.runFor(400);ok('Across Norway beholder det du hadde',/Travelled ?400 km/.test(await p.t('#view')),(await p.t('#view')).slice(0,300));await p.lukk()}
+    ok('ingen feil på siden',!errs.length,errs);console.log(n,'ok',feil,'feil');
+  }finally{await b.close()}if(feil)process.exitCode=1;
+})().catch(e=>{console.error(e);process.exit(1)});

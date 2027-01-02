@@ -8,8 +8,8 @@ const verdiDag=(K,k)=>{const til=+dayAt(k-1);return ubrukt(til)+fiVerdi(K,k)-bnk
 function ukeTall(u,k0,k1,nå,S){
   const n=k0-k1+1,tot=span(k0,k1,'c:Spill'),fu=forsteUke(),før=u>fu&&(pluss(u,-7)>fu||!!store.days[fu]),was=før?span(k0+7,k1+7,'c:Spill'):0,R=[['clock','bl','Played',dur(tot),tot<1?'':delta(tot,was),was>=1?nå&&n<7?`${dur(was)} by ${WD[n-1]} last week`:`${dur(was)} the week before`:`${fl(S.length,'session')}`]];
   if(handler().some(h=>h[0]<+dayAt(k1-1))){const K=kurser(),a=verdiDag(K,k0+1),b=verdiDag(K,k1),d=Math.round(b-a);R.push(['trending-up','gr','Game Market',(d>0?'+':d<0?'−':'')+nf(Math.abs(d)),'',`${nf(b)} coins in total`])}
-  const Vtur=veVei().V,mus=k=>Vtur.findLast(q=>q.k<k)?.m||0,m0=mus(u),m1=mus(pluss(u,7));
-  if(m1>m0){const a=reise(m0),b=reise(m1),ny=b.tur>a.tur||b.i>a.i;R.push(['map-pin','li','World',ned0((m1-m0)/10)+' km','',ny&&(b.i||b.tur>a.tur)?`You passed ${b.P[b.i][0]}`:nå?`${opp0(b.igjen)} km to ${b.neste}`:`On the way to ${b.neste}`])}
+  const VR=verdenReise(),til=k=>verdenKm(VR.V.findLast(v=>v.k<k)?.m??VR.foer),m0=til(u),m1=til(pluss(u,7));
+  if(m1>m0){const n=veNeste(m1),i=vePassert(m1);R.push(['rocket','li','World',nf(m1-m0)+' km','',i>vePassert(m0)?`You passed ${VESTEG[i-1][0]}`:!n?'':nå?`${veIgjen(n.igjen)} to ${n.n}`:`On the way to ${n.n}`])}
   if(!utfSkjult('fantasy')&&store.fantasy&&Array.isArray(store.fantasy.hist)){const f=fantasy(),P=x=>x===f.uke&&f.lag.length?fSum(bibliotek(),f.lag,x):f.hist.find(h=>h.u===x)?.p??null,p=P(u),v=nå?null:P(pluss(u,-7)),K=(nå?f.lag:f.hist.find(h=>h.u===u)?.L)?.[0];
     if(p!==null)R.push(['trophy','or','Fantasy',fl(p,'point'),'',v!==null?p===v?'Same as the week before':`${nf(Math.abs(p-v))} ${p>v?'more':'fewer'} than the week before`:K?`${esc(vis(K))} ${nå?'is':'was'} captain`:''])}
   const L=S.reduce((m,x)=>!m||x.m>m.m?x:m,null),D=Array.from({length:n},(_,i)=>mins(k0-i,'c:Spill')).filter(m=>m>=1).length;

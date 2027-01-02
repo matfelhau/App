@@ -1,101 +1,68 @@
-/* World. Stemplets farge og form følger stedet, også når listen snus. */
-function veStempel(a){
-const BL=['#b3372f','#1f5fbf','#1c7a55','#7a3fa8','#b0641a','#0f6f86'],BM=['#ff8d84','#7eb0ff','#6fd6a8','#cba0ff','#f2b16a','#6fd0e6'];
-const st=(c,i,by,d,k='')=>{const F=i%6,o=VERDENKART[c][1],n=c.toUpperCase(),delt=n.length>9&&n.includes(" "),snitt=n==="UNITED ARAB EMIRATES"?11:n.indexOf(" ");const ram=[`<circle cx="80" cy="80" r="74" stroke-width="3"/><circle cx="80" cy="80" r="67" stroke-width="1.200"/>`,`<rect x="6" y="18" width="148" height="124" rx="8" stroke-width="3"/><rect x="12" y="24" width="136" height="112" rx="4" stroke-width="1.200"/>`,`<path d="M80 4 150 42V118L80 156 10 118V42Z" stroke-width="3" stroke-linejoin="round"/>`,`<ellipse cx="80" cy="80" rx="76" ry="62" stroke-width="3"/><ellipse cx="80" cy="80" rx="70" ry="56" stroke-width="1.200"/>`,`<path d="M48 8H112L152 48V112L112 152H48L8 112V48Z" stroke-width="3" stroke-linejoin="round"/><path d="M51 15H109L145 51V109L109 145H51L15 109V51Z" stroke-width="1.200"/>`,`<rect x="16" y="6" width="128" height="148" rx="20" stroke-width="3" stroke-dasharray="7 3"/>`][F];
-  const tett=F===1||F===3,skala=delt?.26:tett?.35:.48;
-  const tekst=(y,str,t,vekt)=>`<text x="80" y="${y}" text-anchor="middle" font-size="${str}" font-weight="${vekt}" fill="currentColor" stroke="none">${t}</text>`;
-  return `<svg class="${k}" viewBox="0 0 160 160" fill="none" stroke="currentColor"><g>${ram}</g>${delt?tekst(tett?43:34,12,n.slice(0,snitt),700)+tekst(tett?61:52,12,n.slice(snitt+1),700):tekst(tett?53:F===2?42:40,n.length>8?11.5:13,n,700)}<g transform="translate(${80-50*skala} ${delt?tett?67:59:tett?59:48}) scale(${skala})" fill="currentColor" stroke="none"><path d="${o}"/></g>${tekst(tett?110:115,by.length>12?11.5:12.5,by,600)}${tekst(tett?128:133,11.5,d,500)}</svg>`};
-const rot=[-6,4,-2,7,-4,2,5,-7];
-  const i=veSteder.indexOf(a.land),j=(i*5+2)%6,d=veDato(a.k),t=[a.land,a.by,veDatoAar(a.k),a.spill&&vis(a.spill)].filter(Boolean).join(', ');
-  return `<figure style="--c:light-dark(${BL[j]},${BM[j]});--r:${rot[i*3%8]}deg" data-tip="${esc(t)}" role="img">${st(a.land,(i*7+1)%6,esc(a.by),d)}</figure>`;
-}
-const veSteder=[...new Set(VERDENBYER.map(x=>x.land))],veDato=k=>fmt(from(k),{day:'numeric',month:'short'}),
-  // Reisen varer over et årsskifte. Et annet år enn i år står med i hintet og i Arrivals, men det er ikke plass på stempelet.
-  veDatoAar=k=>k.slice(0,4)===key(Date.now()).slice(0,4)?veDato(k):veTil(k),veTil=k=>fmt(from(k),{day:'numeric',month:'short',year:'numeric'});
-let veDag='',veValg='',veSist,veSide,veGrunn,veKilde;
-let veHilsen;
-function veLukk(){veHilsen=null;veDag=veValg='';veUtsnitt=null}
-function veHent(){
-  const k=key(Date.now());
-  if(veSpiller())return null;
-  verdenStart(k);
-  if(veKilde!==store||veGrunn?.idag!==k){veGrunn=verdenGrunn(k);veKilde=store}
-  return veGrunn;
-}
-function veMeter(k){return veHent()?.meter(k)??nMus(k)}
-function veVei(){
-  const g=veHent();if(!g)return veKilde===store&&veSist||{V:[],m:0};
-  const i=g.meter(g.idag),m=g.m+i;
-  return veSist={V:i?[...g.V,{k:g.idag,m}]:g.V,m};
+/* World: reisen ut i rommet, avstandene du har passert, og hvor langt hvert spill har tatt deg. Settes inn foran start.js av build.py. */
+// veDag er dagen du har dratt til, og veAlle sier om alle spillene vises. veSist er kilometerne prikken sto på sist, så den kan gli dit den er nå.
+let veDag='',veAlle=false,veSide=null,veSist=null;
+const veDato=k=>fmt(from(k),{day:'numeric',month:'short',year:'numeric'});
+function veLukk(){veDag='';veAlle=false;veSist=null}
+// Bildene siden trenger nå, i den rekkefølgen de tegnes første gang.
+function veBilder(){const R=verdenReise(),n=vePassert(verdenKm(R.m)),s=Math.max(0,...R.spill.values());return['taake','stjerner','jord','maal-'+Math.min(n,VESTEG.length-1),...(n>1?['mane']:[]),...VESTEG.slice(0,n+2).map((_,i)=>'kort-'+i),...(s?[veStrek(verdenKm(s))[1]]:[])]}
+// Hva som flyttet deg: de fjorten dagene fram til den du ser på, delt på spillene. De fem du spilte mest, har hver sin farge.
+function veKilder(til){
+  const er=veTeller(),G=new Map,D=Array.from({length:14},(_,i)=>pluss(til,i-13)).map(k=>{const M=new Map;for(const[n,m]of Object.entries(store.days[k]?.a||{})){const s=m>0&&er(n);if(s){M.set(s,(M.get(s)||0)+verdenKm(m));G.set(s,(G.get(s)||0)+verdenKm(m))}}return[k,M]});
+  const N=rank(G).map(x=>x[0]),V=N.length>6?N.slice(0,5):N,F=ulikeFarger(V),andre=N.length>V.length,R=[...V.map((n,i)=>[esc(vis(n)),F[i]]),...(andre?[['Other games','var(--ga)']]:[])];
+  const L=D.map(([k,M])=>{const s=add([...M.values()]),T=V.map(n=>M.get(n)||0);return[k,andre?[...T,s-add(T)]:T,s]}),mest=Math.max(1e4,...L.map(x=>x[2])),ti=10**Math.floor(Math.log10(mest)),Y=[1,2,4,6,8,10].find(q=>q*ti>=mest-1e-6)*ti;
+  return`<div class="vefl"><header><h2>What moved you</h2><div class="gsol">${R.map(([n,f])=>`<span><i style="background:${f}"></i><b class="el">${n}</b></span>`).join('')}</div></header>${gmSoyler(L.map(([k,T,s])=>({l:until(k)===0?'Today':fmt(from(k),SH),tip:nLang(k)+(s>0?T.map((v,i)=>v>=.5?`\n${i<V.length?vis(V[i]):'Other games'}\t${nf(v)} km`:'').join(''):'\n0 km'),D:T.map((v,i)=>[v,R[i][1]])})),Y,Y/2,' km')}</div>`;
 }
 function norgeside(){
-  const g=veHent();
-  if(!g)return ['',veSide?.s===store?veSide.h:`<section>${tomSide('map','Your trip is waiting','It goes on when you close the game.')}</section>`];
-  if(veDag&&(!verdenDato(veDag)||veDag>=g.idag))veDag='';
-  const t=verdenTall(g,veDag||g.idag),r=t.r,P=r.P,T=P.at(-1)[1],pass=verdenPass(g,t),ant=pass.length+' of '+veSteder.length+' places',j=P.length-VERDENBYER.length;
-  const sted=i=>VERDENBYER[Math.max(0,i-j)],her=sted(r.i),fly=sted(r.i+1)?.fly;
-  const spill=new Map,dag=k=>{
-    if(!spill.has(k))spill.set(k,verdenSpill(k,nSkjult()));
-    return spill.get(k);
+  const R=verdenReise(),V=R.V;if(veDag&&(!V.length||veDag>=V.at(-1).k||veDag<V[0].k))veDag='';
+  const km=verdenKm(verdenTil(R,veDag)),n=vePassert(km),maal=VESTEG[n]||VESTEG.at(-1),framme=!VESTEG[n],under=veTurer(km,'2 times'),i=veDag?V.findLastIndex(v=>v.k<=veDag):V.length-1,til=veDag||R.idag;
+  const h=`<div class="vefelt"><div class="verom" id="verom"><div class="vehim" aria-hidden="true"><i data-rom="taake"></i><i data-rom="stjerner"></i></div><svg aria-hidden="true"></svg><i class="vepl vejo" data-rom="jord" aria-hidden="true"></i>${n>1?'<i class="vepl vema" data-rom="mane" aria-hidden="true"></i>':''}<i class="vepl vemg" data-rom="maal-${Math.min(n,VESTEG.length-1)}" aria-hidden="true"></i>
+    <div class="veher" aria-hidden="true"><i></i><b>You are here</b></div><div class="vekm"><b>${nf(km)}<small>km</small></b>${under?`<span>${under}</span>`:''}</div>${n>1?`<div class="vemn"><b>The Moon</b>${nf(VEMAANE)} km</div>`:''}
+    <div class="veny">${framme?'':'<small>Next</small>'}<b>${maal[0]}</b>${framme?`<small>${nf(maal[1])} km</small>`:`<span>${veIgjen(maal[1]-km)} left</span>`}</div></div>
+    <div class="vepas"><header><h2>Passed</h2>${n?`<span>${fl(n,'distance')}</span>`:''}</header><div class="vekort">${VESTEG.slice(0,n+2).map((s,i)=>veKort(R,km,s,i)).join('')}</div>
+    ${V.length>1?`<div class="velinje"><label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(i,0,V.length-1)}" min="0" max="${V.length-1}" value="${i}" aria-valuetext="${nLang(til)}"></label><span>${veDato(til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button></div>`:''}${V.length?veKilder(til):''}</div></div>${veSpillene(R)}`;
+  veSide={km,n,maal:maal[1]};return['',h];
+}
+function veKort(R,km,[navn,m],i){
+  const t=km+VEKLAR>=m?verdenNaar(R,m):null,x=Math.floor((km+VEKLAR)/VETUR);
+  return`<article><div class="vebi"><i data-rom="kort-${i}" aria-hidden="true"></i>${m===VETUR&&x>1?`<span>${nf(x)} times</span>`:''}</div><div class="vetx"><b>${navn}</b><span>${nf(m)} km</span>${!t?`<div class="vest"><u><i style="width:${km/m*100}%"></i></u>${veIgjen(m-km)} left</div>`:t.k?`<div class="veda">${ico(t.n)}<div><span class="el">${esc(vis(t.n))}</span><small>${veDato(t.k)}</small></div></div>`:'<div class="veda">Before MAYA</div>'}</div></article>`;
+}
+// Strekene bak radene følger det lengste spillet: [km, bildet, teksten].
+const veStrek=km=>km>=VEMAANE?[VETUR,'likmane','Moon and back']:km>=15e4?[VEMAANE,'likmane','The Moon']:[VERUNDT,'likjord','Around the Earth'];
+function veSpillene(R){
+  const L=[...R.spill].map(([n,m])=>[n,verdenKm(m)]).sort((a,b)=>b[1]-a[1]);if(!L.length)return'';
+  const[t,bilde,navn]=veStrek(L[0][1]),Y=Math.max(L[0][1]*1.03,t*1.12),n=Math.floor(Y/t),st=Math.ceil(n/3)||1,S=[1,2,3].map(x=>x*st).filter(x=>x<=n),pst=v=>nf2(v/Y*100)+'%';
+  return`<section class="vespl">${hdr('How far each game has taken you','',L.length>10?`<button class="bt" data-do="vealle" aria-expanded="${veAlle}">${veAlle?'Show fewer':'See all'}</button>`:'')}<div class="verad"><div class="vehd" aria-hidden="true">${S.map(x=>`<div style="left:${pst(x*t)}"><i data-rom="${bilde}"></i>${x===1?navn:nf(x)+' times'}</div>`).join('')}</div><div class="velj" aria-hidden="true">${S.map(x=>`<i style="left:${pst(x*t)}"></i>`).join('')}</div>${L.slice(0,veAlle?1e4:10).map(([g,k])=>`<div class="vesp">${ico(g)}<div><b class="el">${esc(vis(g))}</b>${(u=>u?`<small class="el">${u}</small>`:'')(veTurer(k))}</div><u><i style="width:${pst(k)}"></i></u><em>${nf(k)} km</em></div>`).join('')}</div></section>`;
+}
+/* ---------- Reisen øverst ---------- */
+// Alt står på faste steder i feltet, og regnes ut av bredden. Under 800 punkter er feltet lavere og planetene mindre.
+function veTegn(){
+  const e=$('verom');if(!e||!veSide)return;const W=e.clientWidth;if(!W)return;e.dataset.w=W;
+  const{km,n,maal}=veSide,smal=W<800,H=smal?440:600,k=smal?.62*Math.min(1,W/600):1,J=[W*.152,H*.867],M=[W*.432,H*.62],U=[W*.835,H*.387],S=ROMMAAL*k,q=s=>e.querySelector(s),sett=(s,x,y,b)=>{const o=q(s)?.style;if(o){o.left=nf2(x)+'px';o.top=nf2(y)+'px';if(b)o.width=nf2(b)+'px'}};
+  e.classList.toggle('vesm',smal);e.classList.toggle('vetr',W<720);sett('.vejo',...J,470*k*1.36);sett('.vema',...M,84*k*1.36);sett('.vemg',...U,ROMSTORE[Math.min(n,VESTEG.length-1)][1]*k);sett('.vemn',M[0]+56*k,M[1]-10);const ny=q('.veny').style;if(W<720)ny.top='';else ny.top=nf2(U[1]+S/2+24)+'px';
+  const a=[J[0]+164.5*k,J[1]-166.9*k],b=[U[0]-S*.5,U[1]-S*.05],F=([x,y])=>nf2(x)+' '+nf2(y),D=`M${F(a)}C${F([W*.362,H*.5])} ${F([W*.402,H*.5])} ${F([W*.448,H*.51])}C${F([W*.553,H*.533])} ${F([W*.637,H*.437])} ${F(b)}`,svg=q('svg');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=`<defs><linearGradient id="vegr" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="0" x2="${a[0]+W*.3}" y2="0"><stop stop-color="#ffd24a" stop-opacity=".25"/><stop offset=".5" stop-color="#ffd24a"/></linearGradient><filter id="vebl" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs><path class="h" d="${D}"/><path class="gl" d="${D}"/><path class="g" d="${D}"/>`;
+  const h=svg.querySelector('.h'),L=h.getTotalLength();
+  // Fra jorda til det første målet, og fra månen til det neste når månen er nådd. Over 95 % stopper prikken ved kanten.
+  let fra=0;if(n>1)for(let i=0;i<=L;i++)if(h.getPointAtLength(i).x<=M[0]+4)fra=i;
+  const sted=v=>{const f=n>1?VEMAANE:0;return Math.max(3,fra+(L-fra)*Math.min(.95,Math.max(0,(v-f)/(maal-f))))};
+  const her=q('.veher'),gul=svg.querySelectorAll('.gl,.g');
+  const vis=l=>{
+    const p=h.getPointAtLength(l);for(const g of gul)g.setAttribute('stroke-dasharray',nf2(l)+' 9999');her.style.transform=`translate(${nf2(p.x)}px,${nf2(p.y)}px)`;
+    // Merket står midt over prikken, og skyves til siden når det ellers hadde dekket jorda eller målet.
+    const bu=p.y-18,to=bu-32,b=her.lastElementChild.offsetWidth/2+4,kant=(c,r)=>{const y=Math.max(to,Math.min(bu,c[1]))-c[1];return Math.abs(y)<r?Math.sqrt(r*r-y*y):0},rj=kant(J,235*k),ru=kant(U,S/2),x=Math.max(rj?J[0]+rj+b-p.x:-99,Math.min(ru?U[0]-ru-b-p.x:99,0));
+    her.style.setProperty('--x',nf2(Math.max(12-b,Math.min(b-12,x)))+'px');
   };
-  const A=t.m?P.slice(0,r.i+1).slice(-4).reverse():[],kort=A.map(([n,km])=>{
-    const k=t.naar(km),a=dag(k);
-    return `<div class="vewr">${a?ico(a):`<span class="vewi">${ic('map-pin')}</span>`}<div class="el">${esc(n)}${a?`<small class="el">${esc(vis(a))}</small>`:''}</div><em>${veDatoAar(k)}</em></div>`;
-  }).join('');
-  const valgt=veValg==='pass',norsk=veValg==='norge',V=veVei().V;
-  const h=`<div class="vefelt"><div class="vetopp"><div class="vew"><div class="veflate"><canvas id="vekart" tabindex="0" aria-label="World route, ${esc(P[r.i][0])}"></canvas><div class="vewp" hidden>You are here</div><h2 class="bto">${esc(P[r.i][0])}</h2><span class="vewl">${her.land}</span></div>
-    <div class="bzo vewk">${[[1.3,'plus','Zoom in'],[1/1.3,'minus','Zoom out'],[0,'crosshair','You are here']].map(([f,i,n])=>`<button class="bt ikon" data-do="vezoom" data-id="${f}" aria-label="${n}">${ic(i)}</button>`).join('')}</div>
-    <div class="vewb"><p><b>${ned0(r.km)}</b> of ${nf(T)} km<em>${ant}</em></p><i><u style="width:${100*r.km/T}%"></u></i></div></div>
-    <div class="vewh"><h3>${r.igjen?'Next stop':'Journey complete'}</h3><div class="vewx"><span>${ic(r.igjen?fly?'plane':'footprints':'flag')}</span><div><b>${esc(r.neste)}</b>${r.igjen>0?`<small>${opp0(r.igjen)} km left</small>`:''}</div></div>
-    ${kort?'<h3>Arrivals</h3>'+kort:''}</div></div>
-    <div class="vewpas"><header><h2>Passport</h2><span>${ant}</span><button class="bt" data-do="vepass" aria-expanded="${valgt}">${valgt?'Show fewer':'See all'}</button></header>
-    ${valgt||pass.length?`<div class="vews ${valgt?'alle':''}">${pass.slice().reverse().slice(0,valgt?59:11).map(veStempel).join('')}${veSteder.slice(pass.length,valgt?59:Math.max(pass.length+3,pass.length<5?7:14)).map(l=>veOmriss(l,P[j+VERDENBYER.findIndex(b=>b.land===l)][1]-r.km)).join('')}</div>`:empty('Move the mouse or play a game to get your first stamp.')}
-    <div class="velinje">${V.length>1?`<label>Day <input type="range" class="skyv" id="velinje" style="${skyvP(veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1,0,V.length-1)}" min="0" max="${V.length-1}" value="${veDag?Math.max(0,V.findLastIndex(x=>x.k<=veDag)):V.length-1}" aria-valuetext="${nLang(t.til)}"></label><span>${veTil(t.til)}</span><button class="bt" data-do="veidag" ${veDag?'':'inert style="visibility:hidden"'}>Today</button>`:''}<button class="bt" data-do="venorge" aria-expanded="${norsk}">Norway</button></div></div></div>${norsk?norgedel()[1]:''}`;
-  veSide={s:store,h,t,pass,V};return['',h];
+  cancelAnimationFrame(veTegn.r);const til=sted(km),f=veSist;veSist=km;
+  // Har du spilt siden sist, glir prikken til den nye plassen én gang.
+  if(!f||f>=km||veDag||vePassert(f)!==n||glRolig()||til-sted(f)<1)return vis(til);
+  const f0=sted(f),t0=performance.now(),steg=()=>{const t=Math.min(1,(performance.now()-t0)/700);vis(f0+(til-f0)*(1-(1-t)**3));if(t<1&&e.isConnected)veTegn.r=requestAnimationFrame(steg)};steg();
 }
-// Landene som kommer, med hvor langt det er igjen. Uten «See all» vises de siste stemplene og de neste landene, på én rad med sju eller to.
-function veOmriss(land,km){
-  return `<figure class="tom"><svg viewBox="0 0 160 160"><path transform="translate(40 40) scale(.8)" d="${VERDENKART[land][1]}" fill="none" stroke="currentColor" stroke-width="2"/></svg><b class="el">${esc(land)}</b><span>${opp0(km)} km left</span></figure>`;
-}
-// Bare dagens faktiske reise gir en melding. Rekkefølgen er fast, også etter spoling og omstart.
-function veVelkomst(c,pass){
-  const v=store.norge.verden;
-  if(veDag||!pass.length||document.hidden||aapentSpill())return;
-  if(pass.length>(v.vist||0)){veHilsen={v,n:pass.length};v.vist=pass.length;dirty=true}
-  if(veHilsen?.v!==v||veHilsen.n!==pass.length)return;
-  const a=pass.at(-1),topp=c.closest('.vetopp');
-  topp.insertAdjacentHTML('beforeend',`<div class="vebrev" role="dialog" aria-labelledby="vehei"><div><button class="lx" data-do="vefarvel" aria-label="Close">✕</button>${veStempel(a)}<h3 id="vehei">Welcome to ${esc(a.land)}</h3><p>Place ${pass.length} of ${veSteder.length}</p><button class="bt bk stor" data-do="vehele">See the passport</button></div></div>`);
-  const brev=topp.lastElementChild;
-  for(const el of topp.children)if(el!==brev)el.inert=true;
-  brev.onclick=e=>{if(e.target===brev)veFarvel()};
-  // Etter at siden er ferdig tegnet, ellers tar fanen du trykket på, fokus tilbake. Er du alt et annet sted på siden, blir du der.
-  const h=veHilsen;queueMicrotask(()=>{const a=document.activeElement;if(brev.isConnected&&!brev.contains(a)&&(!h.sett||a===document.body||topp.contains(a))){h.sett=true;brev.querySelector('.bt').focus({preventScroll:true})}});
-}
-// Brevet toner ut over kartet som alt er tegnet under.
-function veBort(tegn){
-  const brev=document.querySelector('.vebrev');veHilsen=null;tegn();
-  const topp=document.querySelector('.vetopp');if(!brev||!topp||glRolig())return;
-  brev.inert=true;brev.setAttribute('aria-hidden','true');topp.append(brev);
-  const bort=()=>brev.remove();glSpill(brev,[{opacity:1},{opacity:0}]).finished.then(bort,bort);
-}
-const veFarvel=()=>{veBort(draw);$('vekart')?.focus({preventScroll:true})};
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape'||$('dlg').open||!document.querySelector('.vebrev:not([inert])'))return;
-  // Er du i noe annet lenger nede på siden, gjelder Esc det.
-  const a=document.activeElement;if(a&&a!==document.body&&!a.closest('.vebrev,#head,#nav'))return;
-  e.preventDefault();veFarvel();
-});
+const veMaal=new ResizeObserver(()=>{const e=$('verom');if(e&&+e.dataset.w!==e.clientWidth)veTegn()});
 function veEtter(){
-  const c=$('vekart');if(!c||!veSide)return;
-  const {t,pass,V}=veSide;
-  const i=$('velinje');
-  // Datoen følger med mens du drar. Kartet venter til du slipper.
-  if(i)i.oninput=()=>{const k=V[+i.value].k;i.setAttribute('aria-valuetext',nLang(k));i.parentElement.nextElementSibling.textContent=veTil(k)};
-  if(i)i.onchange=()=>{veDag=V[+i.value].k;veUtsnitt=null;draw();$('velinje')?.focus({preventScroll:true})};
-  if(veSpiller()){if(veSide.kart)c.parentElement.replaceWith(veSide.kart);return}
-  veSide.kart=c.parentElement;veGlobus(c,t,pass);veVelkomst(c,pass);
+  const e=$('verom');if(!e)return;const V=verdenReise().V,i=$('velinje');veTegn();veMaal.disconnect();veMaal.observe(e);romSett();
+  if(!i)return;
+  // Datoen følger med mens du drar. Resten venter til du slipper.
+  i.oninput=()=>{const k=V[+i.value].k;i.style=skyvP(+i.value,0,V.length-1);i.setAttribute('aria-valuetext',nLang(k));i.parentElement.nextElementSibling.textContent=veDato(k)};
+  i.onchange=()=>{const k=V[+i.value].k;veDag=k===V.at(-1).k?'':k;draw();$('velinje')?.focus({preventScroll:true})};
 }
-const VEDO={vefarvel:veFarvel,vezoom:f=>$('vekart')?.zoom?.(+f),vehele:()=>{veBort(()=>{veValg='pass';draw()});const h=document.querySelector('.vewpas');oktSyn(h,'start');h?.querySelector('button')?.focus({preventScroll:true})},vepass:()=>ufFold('.vews',12,()=>{veHilsen=null;veValg=veValg==='pass'?'':'pass';draw()}),veidag:()=>{veDag='';veUtsnitt=null;draw();$('velinje')?.focus({preventScroll:true})},venorge:()=>{
-  if(veValg!=='norge'){veValg='norge';draw();return oktSyn(document.querySelector('.veien'),'center')}
-  const V=[...$('view').children],B=V.slice(V.findIndex(e=>e.matches('.vefelt'))+1);ufFold('#view',0,()=>{veValg='';draw()},()=>B);
-}};
+const VEDO={veidag:()=>{veDag='';draw();$('velinje')?.focus({preventScroll:true})},vealle:()=>{veAlle=!veAlle;draw()}};
