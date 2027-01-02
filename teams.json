@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:52:55Z",
+ "updated": "2027-01-02T09:54:28Z",
  "teams": [
   {
    "id": "development",
@@ -613,10 +613,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Two parts of MAYA can no longer get the same name by accident",
-   "updated": "2027-01-02T09:38:31Z",
-   "next": "Read the next fixes from the other teams",
+   "doing": "Checked the longer day on Overview and how trips pause your streak",
+   "updated": "2027-01-02T09:54:27Z",
+   "next": "Read the fixes for recordings and split tasks",
    "log": [
+    [
+     "waiting",
+     "Two parts of MAYA can no longer get the same name by accident",
+     "2027-01-02T09:38:31Z"
+    ],
     [
      "waiting",
      "Checked everything in MAYA that deletes by itself, and the next version",
@@ -661,11 +666,6 @@
      "waiting",
      "Found two problems in the next updates before they went out. The other teams are fixing them",
      "2027-01-02T06:53:19Z"
-    ],
-    [
-     "working",
-     "Reading the newest changes to chats and game pages before they go out",
-     "2027-01-02T06:51:34Z"
     ]
    ]
   },
