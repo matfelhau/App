@@ -31,6 +31,7 @@ function oktFraFoer(n){
   const inn=[],ut=new Set;for(const y of ny){
     const i=inn.findIndex(x=>y.s-x.e<GAP&&x.s-y.e<GAP),x=i<0?har.find(x=>!ut.has(x)&&y.s-x.e<GAP&&x.s-y.e<GAP):inn[i];if(!x){inn.push(y);continue}
     const[a,b]=x.s<=y.s?[x,y]:[y,x],z={...x,s:a.s,e:Math.max(a.e,b.e),m:x.m+y.m,b:[...hopp([...(a.b||[])],a.e,b.s),...(b.b||[])].slice(0,200)};
+    if(x.j&&a===y)z.j=x.j.map((p,i)=>i?p:[y.s,p[1],p[2]+y.m,p[3],p[4]]);
     if(i<0){ut.add(x);oktGml.set(z,x);inn.push(z)}else{if(oktGml.has(x))oktGml.set(z,oktGml.get(x));inn[i]=z}
   }
   store.sess=[...store.sess.filter(x=>!ut.has(x)),...inn].sort((a,b)=>a.s-b.s);dirty=true;return inn;
