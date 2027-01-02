@@ -25,7 +25,7 @@ function ukoDag(k,L){
 function ukoDel(o,y,k){
   if(o.rest)return`<button class="ukodl ukorst" style="height:${y}px" data-do="ukdag" data-id="${k}" aria-label="${fl(o.rest,'more session')}">${y>=18?`+${nf(o.rest)}`:''}</button>`;
   const g=medNavn(o.n),kl=o.x?klok(o.fra):'',navn=esc(vis(o.n));VIST.set(g.id,g);
-  return`<button class="ukodl ${!kl||o.m>=UKOKORT?'':'ukokort'} ${y<64?'ukolav':''}" style="height:${y}px" ${o.x?`data-do="eogaa" data-id="${mid(o.x)}"`:`data-do="ukdag" data-id="${k}"`} ${skjultX(g)?'':`data-spill="${esc(g.id)}"`} data-tip="${navn}\t${dur(o.m)}${o.x?`\n${klok(o.x.s)}–${klokE(o.x)}`:''}" aria-label="${navn}, ${kl?kl+', ':''}${dur(o.m)}">${y>=24?upBilde(g):`<span class="bi uten" style="--t:${spillTone(g)};--u:${Math.floor(y-4)}px">${y>=16?ico(o.n):''}</span>`}${kl&&y>=24?`<small>${kl}</small>`:''}</button>`;
+  return`<button class="ukodl ${!kl||o.m>=UKOKORT?'':'ukokort'} ${y<80?'ukolav':''}" style="height:${y}px" ${o.x?`data-do="eogaa" data-id="${mid(o.x)}"`:`data-do="ukdag" data-id="${k}"`} ${skjultX(g)?'':`data-spill="${esc(g.id)}"`} data-tip="${navn}\t${dur(o.m)}${o.x?`\n${klok(o.x.s)}–${klokE(o.x)}`:''}" aria-label="${navn}, ${kl?kl+', ':''}${dur(o.m)}">${y>=24?upBilde(g):`<span class="bi uten" style="--t:${spillTone(g)};--u:${Math.floor(y-4)}px">${y>=16?ico(o.n):''}</span>`}${kl&&y>=24?`<small>${kl}</small>`:''}</button>`;
 }
 function ukeDager(k0,k1,før,nå){
   if(ukvNaa()!=='spill')return ukvDager(k0,k1,før);
@@ -65,7 +65,7 @@ function ukeNytt(u,k1,nå,S){
   const V=alle?L:L.slice(0,Math.max(UKNVIS-F.length,UKNVIS-3));return`<section>${hdr('New this week','',n>UKNVIS?`<button class="bt" data-do="uknalle" data-id="${u}" aria-expanded="${alle}">${alle?'Show fewer':'Show all'}</button>`:'')}<div class="ukrl ukny">${[...V,...F.slice(0,alle?F.length:UKNVIS-V.length).map(ufkRad)].join('')}</div></section>`;
 }
 function ukeside(){
-  const første=forsteUke(),denne=mandag(Date.now());if(!første)return['Your week','Monday to Sunday','',`<section>${empty('Your first week shows up here once the app has tracked for a while.')}</section>`];
+  const første=forsteUke(),denne=mandag(Date.now());if(!første)return['Your week','Monday to Sunday','',`<section>${tomSide('calendar-days','Your first week starts here','It shows up when MAYA has tracked for a while.')}</section>`];
   const neste=pluss(denne,7);if(!(uke>=første&&uke<=neste)||mandag(+from(uke))!==uke)uke=denne;if(uke===pluss(denne,-7))ukeSett(uke);
   const nå=uke===denne,k0=dagerSiden(uke),k1=Math.max(0,k0-6),a=from(uke),b=from(pluss(uke,6)),T=+a,E=+from(pluss(uke,7)),S=gameSess().filter(x=>x.s>=T&&x.s<E),aar=b.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{};
   const pil=(d,n,av)=>`<button class="bt" data-do="ukesteg" data-id="${d}" aria-label="${n}" ${av?'aria-disabled="true"':''}>${ic('chevron-down')}</button>`;

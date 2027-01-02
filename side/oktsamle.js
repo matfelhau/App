@@ -17,8 +17,10 @@ const osmKutt=x=>{if(x.j)osmSettDeler(x,x.j.filter(p=>p[0]<x.e))};
 const osmSiste=x=>x.j?.at(-1)[0]??x.s;
 // Økta med denne starten, også når den nå er en del av en annen. Gamle varsler og lenker finner den slik.
 const osmFinn=(s,n)=>store.sess.findLast(x=>x.n===n&&x.s===s)||store.sess.findLast(x=>x.n===n&&x.j?.some(p=>p[0]===s));
-// Sant når den ene er satt sammen av blant annet den andre. Da skal en kopi aldri legge den inn ved siden av.
-const osmInni=(x,y)=>x.n===y.n&&x.s!==y.s&&!!(x.j?.some(p=>p[0]===y.s)||y.j?.some(p=>p[0]===x.s));
+// Sant når den ene er satt sammen av blant annet den andre, eller dekker noe av den samme tiden. Da skal en kopi aldri legge den inn ved siden av.
+const osmOver=(x,y)=>x.n===y.n&&x.s<y.e-1e3&&y.s<x.e-1e3,osmInni=(x,y)=>x.n===y.n&&x.s!==y.s&&!!(osmOver(x,y)||x.j?.some(p=>p[0]===y.s)||y.j?.some(p=>p[0]===x.s));
+// Pausene i en økt er høyst 200 når det måles. Da går den korteste ut, så tiden du spilte aldri blir til pause. En økt som er satt sammen, kan ha flere.
+const PAUSEMAKS=200,pauseKort=(L,maks=PAUSEMAKS)=>{while(L.length>maks){let k=0;for(let i=1;i<L.length;i++)if(L[i][1]-L[i][0]<L[k][1]-L[k][0])k=i;L.splice(k,1)}return L},pauseInn=(b,a,e)=>{const maks=Math.max(PAUSEMAKS,b.length);b.push([a,e]);return pauseKort(b,maks)};
 /* ---------- To blir én, og én blir flere ---------- */
 // Tiden det var stille (aapent.js), hører til slutten av økta, så den følger alltid den siste delen.
 const osmStille=(a,b)=>{for(const q of['ro','ronei'])if(b[q])a[q]=structuredClone(b[q]);else delete a[q]};
@@ -90,7 +92,7 @@ function osmNy(o,y){
 const osmBle=P=>`${fl(P.ut.length,'session')} became ${nf(P.inn.length)}`;
 // Første gang: øktene fra før settes sammen med den vanlige grensen. Undo gir dem tilbake, og nye økter følger fortsatt grensen.
 function osmStart(){
-  if(store.samle!==undefined)return;store.samle=OSMSTD;dirty=true;const P=osmPlan(store.sess,samleGrense());if(!P.ut.length)return;
+  if(store.samle!==undefined)return;store.samle=OSMSTD;const P=osmPlan(store.sess,samleGrense());if(!P.ut.length)return;dirty=true;
   const angre=osmBytt(P.ut,P.inn);if($('msg').hidden){undone=angre;say(osmBle(P)+'.',true)}
 }
 function osmRens(s){

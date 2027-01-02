@@ -174,7 +174,7 @@ function stsAarTall(y){stsI=y;try{const D=stsDager('').filter(d=>stsMed(d.k)),G=
 function stsMest(D,S){const T=new Map;for(const d of D)for(const g of d.g)if(!S(g))T.set(g,(T.get(g)||0)+store.days[d.k].a[g]);const b=rank(T)[0];return b&&{n:b[0]}}
 function stsForside(){
   const D=stsDager(''),tot=add(D.map(d=>d.m));if(tot<1)return null;const u=stsUke(),U=D.filter(d=>d.k>=u),m=add(U.map(d=>d.m)),n=new Set(U.flatMap(d=>d.g)).size,S=nSkjult(),M=stsSamlet(D,d=>d.k);
-  // Timene fra før MAYA er med, så et spill har samme tall her som i Library og i listen.
+  // Det store tallet og de tre spillene har med timene fra før MAYA, som på siden for et spill. Grafen er bare det som er målt.
   return{v:tot+add(Object.keys(store.foer||{}).filter(x=>catOf(x)==='Spill').map(foer)),f:'tid',under:m>=1?`${dur(m)} this week${n?`, in ${fl(n,'game')}`:''}`:'Nothing this week',topp:stsSpill().sort((a,b)=>b.m-a.m).slice(0,3).map(({n,m})=>({n,m})),mnd:stsMaaneder(D[0].k,m=>M.has(m)?[add(M.get(m).map(d=>d.m)),stsMest(M.get(m),S)]:null).map(x=>[x[0],x[1],x[2]||null])};
 }
 // liste og side: Games har sin egen liste til venstre og sin egen side for ett spill (statside.js).

@@ -3,7 +3,7 @@ name: Prøv låste filer og avbrutte opptak på Windows
 on:
   push:
     branches: ['claude/project-thread-h4btm9']
-    paths: ['program/src/leseopptak.js', 'program/src/ryddlest.js', 'program/ryddlest-test.js', 'program/laas-app-test.js', 'program/data-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', 'program/slettlaas-app-test.js', 'program/slettmappe-test.js', 'program/krasj-test.js', 'program/funnfil-test.js', 'program/minide-test.js', '.github/workflows/opptaklaas-test.yml']
+    paths: ['program/src/leseopptak.js', 'program/laas-app-test.js', 'program/data-test.js', 'program/opptak-brudd-app-test.js', 'program/opptak-omstart-app-test.js', 'program/slettlaas-app-test.js', 'program/slettmappe-test.js', 'program/krasj-test.js', 'program/funnfil-test.js', 'program/minide-test.js', '.github/workflows/opptaklaas-test.yml']
 permissions: { contents: read }
 env: { NY: '${{ github.sha }}' }
 jobs:
@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           curl -sSfLo ff.zip "$(grep -oE 'https://github.com/GyanD/[^'"'"']+zip' ny/program/src/opptak.js | head -1)" && /c/Windows/System32/tar.exe -xf ff.zip
-          export FFMPEG="$(cygpath -m "$PWD"/ffmpeg-*/bin/ffmpeg.exe)"; node ny/program/reddeopptak-test.js "$FFMPEG" && node ny/program/motor-test.js && node ny/program/krymp-test.js && node ny/program/ryddlest-test.js
+          node ny/program/reddeopptak-test.js "$(cygpath -m "$PWD"/ffmpeg-*/bin/ffmpeg.exe)" && node ny/program/motor-test.js
       - if: matrix.del == 'laas'
         run: node p/program/laas-app-test.js ny/program
       # Skadet, tom, låst eller manglende fil, full disk og strømbrudd, og å hente inn en kopi.

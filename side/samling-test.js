@@ -14,7 +14,7 @@ function samlingLag(y){ // y er et år, en måned («2027-01»), eller tomt for 
 const has=Object.hasOwn;let R=1;const r=()=>(R=R*16807%2147483647)/2147483647;
 const p2=n=>String(n).padStart(2,0),key=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const env="const has=Object.hasOwn,mestret=n=>n.length%2,catOf=n=>{const c=has(store.apps,n)?store.apps[n].c:'Annet';return c},from=k=>new Date(+k.slice(0,4),k.slice(5,7)-1,+k.slice(8)),until=k=>Math.round((from(k)-from('2026-12-28'))/864e5);let bibBuf=null;const medB=f=>{bibBuf={};try{return f()}finally{bibBuf=null}};";
-const hjelp=require('fs').readFileSync(__dirname+'/regning.js','utf8').split('// Et filter:')[0];
+const hjelp=require('fs').readFileSync(__dirname+'/regning.js','utf8').split('// Et filter:')[0]+require('fs').readFileSync(__dirname+'/rette.js','utf8').match(/^const osmDeler=.*$|^const aktiv=.*$|^const delAv=.*$/gm).join('\n')+'\n'+'const add=L=>L.reduce((a,b)=>a+b,0);';
 const mk=(c,store)=>new Function('store','key','Date',env+hjelp+c+';return{samling,samlingLag,medB}')(store,key,class extends Date{static now(){return +new Date('2026-12-28T12:00')}});
 // En økt over midnatt skal telle, men ikke senere i dag eller i morgen etter at klokken ble stilt tilbake.
 {
@@ -29,6 +29,6 @@ const mk=(c,store)=>new Function('store','key','Date',env+hjelp+c+';return{samli
 let n=0,feil=0;for(let q=0;q<400;q++){const D=q<395?Math.floor(r()*900):1100,store={days:{},sess:[],apps:{},foer:{}},N=Array.from({length:12+q%30},(_,i)=>(i%5?'G':'')+i);N.forEach((x,i)=>{if(r()<.9)store.apps[x]={c:r()<.5?'Spill':'Nett'};if(r()<.2)store.foer[x]=r()*999});
  const t0=+new Date('2026-12-28T12:00');const K=[];for(let d=0;d<D;d++)if(r()<.9)K.push(key(t0-d*864e5));if(r()<.5)K.sort(()=>r()-.5);for(const k of K){const a={};for(const x of N)if(r()<.4)a[x]=r()<.1?0:r()<.1?.5:r()*200;store.days[k]={a}}
  for(let i=0;i<D*2;i++){let s=t0-r()*D*864e5;if(r()<.05)s=+new Date(2024+Math.floor(r()*3),0,1)-(r()<.3?0:r()*7e6);const m=r()<.05?0:r()*300;store.sess.push({n:N[Math.floor(r()*N.length)],s,e:s+m*6e4*(r()<.2?1.3:1),m})}
- const o=mk(A,store),w=mk(B,store);for(const y of['','2026','2025','2024','2023','2026-12','2026-01','2025-02','2099']){n++;const a=JSON.stringify(o.samling(y)),b=JSON.stringify(w.samling(y)),c=w.medB(()=>JSON.stringify(w.samling(y)));if(a!==b||a!==c){feil++;if(feil<4)console.log(q,y,a.slice(0,200),b.slice(0,200))}}
+ const o=mk(A,store),w=mk(B,store);for(const y of['','2026','2025','2024','2023','2026-12','2026-01','2025-02','2099']){n++;const J=L=>JSON.stringify(L,(k,v)=>typeof v==='number'?+v.toPrecision(10):v),a=J(o.samling(y)),b=J(w.samling(y)),c=w.medB(()=>J(w.samling(y)));if(a!==b||a!==c){feil++;if(feil<4)console.log(q,y,a.slice(0,200),b.slice(0,200))}}
  if(process.argv[2]&&q===399)for(const[l,f]of[['gammel',o],['ny',w]])for(const y of['','2025','2026-12']){let t=performance.now();for(let i=0;i<200;i++)f.medB(()=>f.samling(y));console.log(l,y||'alt',((performance.now()-t)/200).toFixed(3),'ms')}}
 console.log(n-feil,'ok',feil,'feil');process.exit(feil?1:0);

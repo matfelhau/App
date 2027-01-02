@@ -10,10 +10,10 @@ function data(nn=[G,H,Z,'Valheim'],o={},dager=200){const days={},sess=[];for(let
 const L=[ev('sr','v','Version 4.6',20,''),ev('sr','v','Version 4.5',61,20),ev('gi','v','Version 7.2',9,''),ev('gi','v','Version 7.1',50,9),ev('gi','e','Lantern Rite of the Very Long Name That Never Ends',26,17),ev('zz','e','Dance of Fireflies',15,7),ev('zz','e','Short',5,4),ev('zz','b','A Banner',12,2),ev('gi','e','Not Yet',-3,-9)],E=(l=L)=>({evdato:{t:{gi:NU,sr:NU,zz:NU,nte:NU,ss:NU},l,f:{}}});
 const HTML=os.tmpdir()+'/grafhend-'+process.pid+'.html';{const S='../program/src/web/geist.woff2',h=fs.readFileSync(__dirname+'/index.html','utf8').replace(S,()=>require('url').pathToFileURL(path.join(__dirname,S)).href),i=h.lastIndexOf('</script>');fs.writeFileSync(HTML,h.slice(0,i)+';globalThis.INNE=s=>eval(s);'+h.slice(i))}
 const errs=[];let b;
-async function apne(D,{w=1400,tema='light',per=30}={}){
+async function apne(D,{w=1400,tema='light',per=30,faste=false}={}){
   const c=await b.newContext({viewport:{width:w,height:1000},timezoneId:'Europe/Oslo',locale:'en-GB',reducedMotion:'reduce',colorScheme:tema}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));require('./testhjelp.js').rolig(p);await p.clock.install({time:NU});await p.addInitScript(`(${mock})(${JSON.stringify({__own:true,[FIL]:JSON.stringify({...D,theme:tema})})})`);await p.goto('file://'+HTML+'#spill');
   p.e=s=>p.evaluate(s=>INNE(s),s);p.vent=async(n=150)=>{await p.clock.runFor(n);await new Promise(r=>setTimeout(r,8))};for(let i=0;i<80&&!await p.e('!!(store&&loaded)').catch(()=>0);i++)await p.vent(200);
-  p.per=async n=>{await p.e(`(zoom=null,peri=null,per=${n},grain='',sfane='tid',draw(),1)`);await p.vent()};await p.per(per);
+  if(!faste)await p.e('(()=>{for(const k in GHVERS)delete GHVERS[k]})(),1');p.per=async n=>{await p.e(`(zoom=null,peri=null,per=${n},grain='',sfane='tid',draw(),1)`);await p.vent()};await p.per(per);
   // Boksene med navnet som synes, og hvor de står, i prosent av kurven.
   p.bokser=()=>p.evaluate(()=>{const P=document.getElementById('plot')?.getBoundingClientRect();return[...document.querySelectorAll('.ghl>div')].flatMap((r,l)=>[...r.querySelectorAll('.ghb')].map(e=>{const q=e.getBoundingClientRect();return{l,id:e.dataset.id,t:[...e.querySelectorAll('b')].filter(x=>x.getBoundingClientRect().width>1).map(x=>x.textContent).join('|'),v:(q.left-P.left)/P.width*100,h:(q.right-P.left)/P.width*100,tip:e.dataset.tip,bred:q.width}}))});
   p.har=async t=>(await p.bokser()).find(x=>x.tip.startsWith(t));return p;
@@ -42,6 +42,10 @@ const nar=(a,b,d=.7)=>Math.abs(a-b)<d;
   await p.context().close()}
 {const p=await apne(data(undefined,{...E(),skjulte:[H]}));const B=await p.bokser();ok('skjulte spill er ikke med',B.length&&!B.some(x=>/^sr:/.test(x.id))&&!/Star Rail/.test(await p.evaluate(()=>document.querySelector('.ghl').outerHTML)),B);await p.context().close()}
 {const p=await apne(data([G,'Valheim'],{...E(),gacha:[{n:G},{n:H},{n:Z}]}));const B=await p.bokser();ok('bare spill som er spilt i perioden',B.length&&B.every(x=>/^gi:/.test(x.id)),B);await p.context().close()}
+// Versjonene fra 2026 som MAYA ikke har samlet selv: uten dobbelt, med navnet ved peking, og de kan ikke åpnes.
+{const p=await apne(data([G,'Wuthering Waves','Valheim'],{...E([ev('gi','v','Version 7.2',52,'')]),skjulte:[]}),{faste:true,per:90});let B=await p.bokser();const t=B.map(x=>x.tip.split('\n')[0]);
+  ok('versjonene fra før er med',t.includes('Version 7.1, A Rekviem for the Underworld')&&t.some(x=>/^Version 3\.8, Lilies/.test(x)),t);ok('den MAYA har selv, gjelder, og står én gang',t.filter(x=>/^Version 7\.2/.test(x)).join()==='Version 7.2',t);
+  ok('bare den MAYA har selv, kan åpnes',await p.evaluate(()=>[...document.querySelectorAll('.ghb')].every(e=>(e.tagName==='BUTTON')===/Version 7\.2/.test(e.dataset.tip)&&(e.tagName==='BUTTON'||e.tabIndex===0&&!e.dataset.do))));if(BM)await p.screenshot({path:BM+'/ti-faste.png'});await p.per(0);B=await p.bokser();ok('også over hele tiden, høyst tre linjer',B.length>4&&Math.max(...B.map(x=>x.l))<3,B.length);if(BM)await p.screenshot({path:BM+'/ti-faste-alt.png'});await p.context().close()}
 for(const[n,o]of[['uten datoer',{}],['bare bannere',E([ev('gi','b','A Banner',12,2)])],['bare gamle event',E([ev('gi','e','Old',90,80)])]]){const p=await apne(data(undefined,o));ok(n+': ingen tom plass',!await p.locator('.ghl').count());await p.context().close()}
 {const p=await apne(data(['Valheim'],E(),2));ok('nesten ikke noe data',!await p.locator('.ghl').count());await p.context().close()}
 // Datoene blir liggende, bannere ikke.

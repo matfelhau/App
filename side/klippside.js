@@ -66,8 +66,8 @@ function clSamlet(A){
 const clOrden=L=>{clHor=new Map;if(clSaml())return clSamlet(L);const D=new Map;for(const x of clSkjot(L)[0]){const k=key(x.s);(D.get(k)||D.set(k,[[],[]]).get(k))[x.type==='okt'?1:0].push(x)}return[...D.values()].flat(2)},clAntall=([o,k,b])=>[[o,'session'],[k,'clip'],[b,'screenshot']].filter(x=>x[0]).map(x=>fl(...x)).join(', ');
 const clGrupper=X=>{const G=[];for(const x of X){const o=x.type==='okt'?x:clHor.get(x.id);if(o&&G.at(-1)?.o===o)G.at(-1).L.push(x);else G.push({o,L:[x]})}return G.map(g=>g.o?`<div class="oqgru" data-gr="${g.o.id}">${g.L.map(oqRute).join('')}</div>`:oqRute(g.L[0])).join('')};
 // Overskriften teller hele dagen, også det som ikke er tegnet ennå.
-function oqDager(L){
-  const D=new Map,T=new Map;L=clOrden(L);for(const x of L){const k=clDag(x);(T.get(k)||T.set(k,[0,0,0]).get(k))[['okt','klipp','bilde'].indexOf(x.type)]++}for(const x of L.slice(0,OQBIT*(oqMer+1))){const k=clDag(x);D.has(k)?D.get(k).push(x):D.set(k,[x])}
+function oqDager(L,O=clOrden(L)){
+  const D=new Map,T=new Map;L=O;for(const x of L){const k=clDag(x);(T.get(k)||T.set(k,[0,0,0]).get(k))[['okt','klipp','bilde'].indexOf(x.type)]++}for(const x of L.slice(0,OQBIT*(oqMer+1))){const k=clDag(x);D.has(k)?D.get(k).push(x):D.set(k,[x])}
   return[...D].map(([k,X])=>`<section class="oqdag" data-dag="${k}" style="--k:${clSaml()?add(T.get(k)):Math.max(T.get(k)[0],T.get(k)[1]+T.get(k)[2])}"><h2>${oqType==='okt'?clUkeNavn(k):oqDagNavn((clHor.get(X[0].id)||X[0]).s)}<small>${clAntall(T.get(k))}</small></h2>${clSaml()?`<div class="oqgr saml" data-o="0">${clGrupper(X)}</div>`:[0,1].map(o=>{const Y=X.filter(x=>(x.type==='okt')==o);return Y.length?`${o&&T.get(k)[1]+T.get(k)[2]?'<h3>Sessions</h3>':''}<div class="oqgr" data-o="${o}">${Y.map(oqRute).join('')}</div>`:''}).join('')}</section>`).join('')+(L.length>OQBIT*(oqMer+1)?'<i id="oqmere"></i>':'');
 }
 const oqPlass=()=>{const b=oqGB(add((OQL||[]).map(x=>x.b))),m=(oq().plass||100)*1e9,over=add((OQL||[]).map(x=>x.b))>m,M=oqGB(m),lik=b.split(' ')[1]===M.split(' ')[1];return`<span class="oqp${over?' full':''}" data-tip="Clips and everything with a star are never deleted by MAYA\nWhen it is full, the oldest whole sessions go first" tabindex="0">${ic('hard-drive')}<span>${lik?`${b.split(' ')[0]}<span class="oqpm"> of ${M.split(' ')[0]}</span> ${M.split(' ')[1]}`:`${b}<span class="oqpm"> of ${M}</span>`}</span>${bar(Math.min(100,add((OQL||[]).map(x=>x.b))/m*100))}</span>`};
@@ -80,7 +80,7 @@ function oqLinje(A){
   const V=oqValgte();if(V.length){const spill=new Set(V.map(x=>x.n)).size,h=oqAlleHold(V);return`<div class="oqlin valg" id="oqlin" role="toolbar" aria-label="Selected recordings"><button class="bt ikon" data-do="oqingen" aria-label="Clear the selection">${ic('x')}</button><b>${nf(V.length-add([...clDM].filter(([id])=>oqValgt.has(id)).map(([,k])=>k.length-1)))} selected</b><span class="m">${oqGB(add(V.map(x=>x.b)))}</span><span class="oqf1"></span><button class="bt" data-do="oqholdv" aria-pressed="${h}">${ic('star')}Keep</button><button class="bt" data-do="oqmappev" ${spill>1?sperret('Show in folder','Each game has its own folder. Select recordings from one game'):''}>${ic('folder-open')}<span>Show in folder</span></button>${kvtValgt(V)?`<button class="bt" data-do="kvtvalgte">${ic('play')}Watch side by side</button>`:''}<button class="bt oqfare" data-do="oqslettv">${ic('trash-2')}Delete</button></div>`}
   return(OQ?.tar?`<div class="oqlin">${oqTar()}</div>`:'')+(A.length||oqSpill||oqSok||oqType?`<div class="oqlin" id="oqlin">${oqFilter(A)}${OQL?.length?oqPlass():''}</div>`:'');
 }
-const oqTreffene=(A,L)=>oqMnLinje(L)+oqDager(L)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'');
+const oqTreffene=(A,L)=>{const O=clOrden(L);return oqMnLinje(L,O)+oqDager(L,O)+(A.length&&!L.length?`<p class="oqav">Nothing matches. <button class="lnk" data-do="oqalle">Show everything</button></p>`:'')};
 // Uten opptak i det hele tatt sier siden hvordan du får det første. Er opptak av, står det, og skjermbildene er der likevel.
 // Skjermbildene hentes ikke mens et spill er åpent. Da venter ikke siden på dem.
 const clBildeKlar=()=>!!SB||!!playing();
@@ -122,8 +122,8 @@ function oqEtter(){
 /* ---------- Linjen med månedene ---------- */
 // Linjen langs kanten, når det er mer enn to måneder. En dag (en uke på Sessions) får plass etter hvor høy den er, regnet fra antallet, så dager som ikke er tegnet, også har sitt sted. Går du dit, tegnes alt fram til dagen først.
 let oqMn=null,oqMnT=0,oqMnDrar=false;const oqMnDag=k=>oqType==='okt'?clUkeNavn(k):fmt(from(k),{day:'numeric',month:'long',...(k.slice(0,4)===key(Date.now()).slice(0,4)?{}:{year:'numeric'})});
-function oqMnLinje(L){
-  const D=new Map;clOrden(L).forEach((x,i)=>{const k=clDag(x),d=D.get(k)||D.set(k,{k,o:0,a:0,til:0}).get(k);d[x.type==='okt'?'o':'a']++;d.til=i+1});oqMn=null;const M=new Set([...D.keys()].map(k=>k.slice(0,7)));if(M.size<3)return'';
+function oqMnLinje(L,O=clOrden(L)){
+  const D=new Map;O.forEach((x,i)=>{const k=clDag(x),d=D.get(k)||D.set(k,{k,o:0,a:0,til:0}).get(k);d[x.type==='okt'?'o':'a']++;d.til=i+1});oqMn=null;const M=new Set([...D.keys()].map(k=>k.slice(0,7)));if(M.size<3)return'';
   let tot=0;const R=[...D.values()].map(d=>{const h=70+Math.ceil(d.a/4)*165+(d.o?Math.ceil(d.o/4)*165+(d.a?34:0):0),r={...d,fra:tot,h};tot+=h;return r});oqMn={R,tot};const sett=new Set;
   return`<div class="oqmn"><div id="oqmn" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Go to a month" aria-valuemin="1" aria-valuemax="${R.length}">${R.filter(d=>!sett.has(d.k.slice(0,7))&&sett.add(d.k.slice(0,7))).map(d=>`<span data-m="${d.k.slice(0,7)}" style="top:${(d.fra/tot*100).toFixed(2)}%">${fmt(from(d.k),{month:'short'})}</span>`).join('')}<i></i><b hidden></b></div></div>`;
 }
