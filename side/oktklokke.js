@@ -44,7 +44,7 @@ function dklEtter(){
 }
 function dklVis(){
   const pu=document.querySelector('.dklu');if(pu){pu.hidden=true;pu.closest('.dklf').removeAttribute('data-tip')} // utsnittet er et annet nå
-  const f=$('dklf');if(!f||!dklN)return;const{a,b,t0,t1,B,N}=dklN,F=dklN.F||=dklFarger(),[g,W,H]=dklFlate(f.querySelector('canvas')),dag=W/(b-a),y=t=>(Math.max(t0,Math.min(t1,t))-t0)/(t1-t0)*H,naer=dklNaer();dklN.w=W;
+  const f=$('dklf');if(!f||!dklN)return;const{a,b,t0,t1,B}=dklN,F=dklN.F||=dklFarger(),[g,W,H]=dklFlate(f.querySelector('canvas')),dag=W/(b-a),y=t=>(Math.max(t0,Math.min(t1,t))-t0)/(t1-t0)*H,naer=dklNaer();dklN.w=W;
   $('dklt').textContent=dklTittel();$('dkls').textContent=(dklN.visFra&&dklHele()?`From ${fmt(from(dklN.fra),{day:'numeric',month:'long',...(dklN.fra.startsWith(iAar())?{}:{year:'numeric'})})}, `:'')+dklSum();const hele=dklHele(),D=document.querySelector('.dkl'),trang=b-a<=dklMin();
   D.querySelector('[data-do=dklzoom][data-id="1"]').setAttribute('aria-disabled',hele);D.querySelector('[data-do=dklzoom][data-id="-1"]').setAttribute('aria-disabled',trang);D.querySelector('[data-do=dklalt]').setAttribute('aria-disabled',hele);f.classList.toggle('kan',!hele);
   // Et stykke er aldri tynnere enn at det synes, og aldri så kort at det blir borte.
