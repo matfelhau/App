@@ -87,7 +87,6 @@ function mxListe(K,G,sort){
 }
 const mxTom=()=>tomSide('music','No prices yet',`An artist or a song gets a price after ten plays on at least three days.`,'<a class="bt bk" href="#musikk">Open Music</a>');
 // Linjen under prisen når noe står i fare, eller er borte.
-const mxRedd=g=>mxSlag(g)==='art'?'One song saves it.':'Play it once to save it.';
 const mxFold=(a,ut)=>{const e=document.querySelector(`[data-mxs="${CSS.escape(a)}"]`);if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return Promise.resolve();const h=e.offsetHeight,K=[{height:0,opacity:0},{height:h+'px',opacity:1}];return e.animate(ut?K:K.reverse(),{duration:280,easing:'cubic-bezier(.32,.72,0,1)',fill:ut?'none':'forwards'}).finished.catch(()=>{})};
 // Et trykk velger artisten og viser sangene. Et nytt trykk på den samme lukker dem.
 function mxArt(g){

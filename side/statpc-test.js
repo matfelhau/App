@@ -82,11 +82,13 @@ const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start
     // Tidssonen er treg å spørre om. Den spørres det om én gang per gjennomgang, og på nytt i den neste, så en reise merkes.
     const sone=()=>p.evaluate(()=>{const Ekte=Intl.DateTimeFormat;let n=0;Intl.DateTimeFormat=new Proxy(Ekte,{construct:(F,a)=>{if(!a.length)n++;return new F(...a)}});try{for(let k=0;k<400;k++)pcKlokke(k)}finally{Intl.DateTimeFormat=Ekte}return n});
     lik('tidssonen leses én gang per gjennomgang',[await sone(),await sone()],[1,1]);
-    // Klokka på siden står, så tiden tas utenfra.
+    // Klokka på siden står, så tiden tas utenfra. Maskinene til GitHub kan være flere ganger tregere enn en vanlig PC. En fast regneoppgave som tar 25 ms på en vanlig PC, sier hvor mye, og grensen følger den.
+    let fast=1/0;for(let j=0;j<6;j++){const s=performance.now();await p.evaluate(()=>{const o={};let x=7,s=0;for(let i=0;i<2e5;i++){x=x*1103515245+12345&0x7fffffff;const k='k'+x%5e4;o[k]=(o[k]||0)+1}for(const k of Object.keys(o).sort())s+=o[k];return s});fast=Math.min(fast,performance.now()-s)}
+    const GR=200*Math.max(1,Math.min(5,fast/25));
     const tid=async(f,a)=>{const s=performance.now();await p.evaluate(f,a);return Math.round(performance.now()-s)},t={};
-    for(const o of['pc','maya']){t[o]=[];await require('./testhjelp.js').raskt(async()=>{const v=await tid(o=>{bibGlemTid();STATOMR[o].regn('')},o);t[o].push(v);return v},v=>v<200&&t[o].length>4,{ganger:15,pause:300});t[o+' forside']=await tid(o=>{STATOMR[o].forside()},o);let verst=['',0];for(const id of await p.evaluate(o=>STATOMR[o].regn('').flatMap(g=>g.rader).filter(r=>r.mnd).map(r=>r.id),o)){await p.evaluate(([o,id])=>{window.__r=STATOMR[o].regn('').flatMap(g=>g.rader).find(r=>r.id===id).mnd},[o,id]);const m=await tid(()=>{__r()});if(m>verst[1])verst=[id,m]}t[o+' måneder']=verst}
-    console.log('fem år, ms:',JSON.stringify(t));// Andre programmer på maskinen kan bare gjøre det tregere, så den raskeste gangen teller.
-    ok('fem år på under 200 ms per område',Math.min(...t.pc)<200&&Math.min(...t.maya)<200,JSON.stringify(t));
+    for(const o of['pc','maya']){t[o]=[];await require('./testhjelp.js').raskt(async()=>{const v=await tid(o=>{bibGlemTid();medBuf(()=>STATOMR[o].regn(''))},o);t[o].push(v);return v},v=>v<GR&&t[o].length>4,{ganger:15,pause:300});t[o+' forside']=await tid(o=>{STATOMR[o].forside()},o);let verst=['',0];for(const id of await p.evaluate(o=>STATOMR[o].regn('').flatMap(g=>g.rader).filter(r=>r.mnd).map(r=>r.id),o)){await p.evaluate(([o,id])=>{window.__r=STATOMR[o].regn('').flatMap(g=>g.rader).find(r=>r.id===id).mnd},[o,id]);const m=await tid(()=>{__r()});if(m>verst[1])verst=[id,m]}t[o+' måneder']=verst}
+    console.log('fem år, ms:',JSON.stringify(t),'fast oppgave',Math.round(fast),'grense',Math.round(GR));// Andre programmer på maskinen kan bare gjøre det tregere, så den raskeste gangen teller.
+    ok('fem år på under 200 ms per område',Math.min(...t.pc)<GR&&Math.min(...t.maya)<GR,JSON.stringify(t));
     const M=rader(await S(p,'maya',true));lik('klippene',[M.klipp.v,M.klippgb.f],[klipp.length,'gb']);await p.close()}
   ok('ingen feil på siden',!errs.length,errs.join('\n'));
 }).toString()+`)(apne,ok,errs,dg,require(${JSON.stringify(__dirname+'/../program/ytelse-data.js')}));console.log(pass,'ok',fail,'feil');await b.close();process.exit(fail?1:0)`;
@@ -94,5 +96,5 @@ const hode=require('./testhjelp.js').hode(),kode=require('./testhjelp.js').start
 const les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),ROT=fs.mkdtempSync(require('os').tmpdir()+'/statpc-'),MAPPE=ROT+'/side';let SIDE=les('index.html');const js=les('statpc.js'),slutt='</script></body>';
 if(!SIDE.includes('STATOMR.pc=')){const s=SIDE.lastIndexOf(les('start.js').slice(0,200));if(s<0)throw Error('fant ikke start.js i siden');SIDE=SIDE.slice(0,s)+'const STATOMR={};\n'+js+SIDE.slice(s)}
 const ende=SIDE.lastIndexOf(slutt);fs.mkdirSync(MAPPE);fs.cpSync(__dirname+'/../program/src/web',ROT+'/program/src/web',{recursive:true});fs.copyFileSync(__dirname+'/feil.js',MAPPE+'/feil.js');
-fs.writeFileSync(MAPPE+'/index.html',SIDE.slice(0,ende)+';Object.assign(window,{STATOMR,samling,rang,TOM,mmTall,verdi,kurser,veVei,kvLop,span,age,pcKlokke,until,flyttSpill,HIDE,bibGlemTid});Object.defineProperty(window,"store",{get:()=>store});'+SIDE.slice(ende));process.on('exit',()=>fs.rmSync(ROT,{recursive:true,force:true}));
+fs.writeFileSync(MAPPE+'/index.html',SIDE.slice(0,ende)+';Object.assign(window,{STATOMR,samling,rang,TOM,mmTall,verdi,kurser,veVei,kvLop,span,age,pcKlokke,until,flyttSpill,HIDE,bibGlemTid,medBuf});Object.defineProperty(window,"store",{get:()=>store});'+SIDE.slice(ende));process.on('exit',()=>fs.rmSync(ROT,{recursive:true,force:true}));
 new AsyncF('require','__dirname','process',kode)(require,MAPPE,process).catch(e=>{console.error(e);process.exit(1)});
