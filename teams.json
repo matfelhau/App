@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:09:58Z",
+ "updated": "2027-01-02T09:14:13Z",
  "teams": [
   {
    "id": "development",
@@ -629,10 +629,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Read two fixes and added a test from Codex",
-   "updated": "2027-01-02T08:41:53Z",
-   "next": "Read the next answers from Codex",
+   "doing": "Read new code for the next version and found two things to fix before release",
+   "updated": "2027-01-02T09:14:12Z",
+   "next": "Read the fixes when they come",
    "log": [
+    [
+     "waiting",
+     "Read two fixes and added a test from Codex",
+     "2027-01-02T08:41:53Z"
+    ],
     [
      "waiting",
      "Read three fixes, all approved",
@@ -677,11 +682,6 @@
      "working",
      "Fixed three small bugs in Your day, search and microphone time",
      "2027-01-02T06:00:28Z"
-    ],
-    [
-     "waiting",
-     "Fixes are in the next update, waiting for it to go out",
-     "2027-01-02T05:42:11Z"
     ]
    ]
   },
