@@ -57,7 +57,7 @@
 #lagr.lt-r .lt-liten .lt-bo .lt-kl{width:42px;height:42px}
 #lagr.lt-r .lt-liten .lt-bo .lt-kl svg{width:24px!important;height:24px!important}
 #lagr .lt-lst{display:grid}
-#lagr.lt-r .lt-lst button{display:flex;gap:12px;align-items:center;text-align:left;min-height:58px;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink)}
+#lagr.lt-r .lt-lst button:not(.lt-hsv *){display:flex;gap:12px;align-items:center;text-align:left;min-height:58px;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink)}
 #lagr .lt-lst span:nth-child(2){flex:1;min-width:0}
 #lagr .lt-lst b{display:block;font-weight:500;font-size:15px;line-height:20px}
 #lagr .lt-lst small{display:block;color:var(--mid);font-size:13.5px;line-height:18px}
@@ -168,4 +168,7 @@
 #lagr .lt-lst .lt-tw+span{flex:1;min-width:0}
 /* Den som venter på deg, i panelet: spørsmålet, valgene og feltet øverst */
 #ltp .lt-ti.lt-hx{--s:44px}#ltp>header>.lt-hn2{flex:1;min-width:0}#ltp .lt-hn2 h2{margin:0;font-size:18px;line-height:25px;font-weight:500}#ltp .lt-hn2 small{display:block;color:var(--mid);font-size:13.5px;line-height:18px}#ltp .lt-hn2 small.lt-vt{color:var(--spt)}#ltp .lt-spq{margin:0 0 12px;font-size:16.5px;line-height:25px;font-weight:500;overflow-wrap:anywhere}#ltp .lt-sps{margin:-4px 0 12px;color:var(--mid);line-height:22px}
+/* Svaret rett ved hjulet, i den samme raden som før. */
+#lagr .lt-hsr{border-bottom:1px solid var(--line);padding-bottom:16px}#lagr .lt-lst .lt-hsr>button{width:100%;border:0!important}#lagr .lt-hsv{padding:4px 10px 0 54px;font-size:15px;line-height:22px}#lagr .lt-lst .lt-hsv{padding-inline:48px 0}#lagr .lt-tl .lt-hsv{padding:4px 10px 12px 54px}#lagr .lt-hsv pre{margin:4px 0 10px;padding:12px 14px;border-radius:5px;background:var(--fill);font:13.5px/20px ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}#lagr .lt-hsv>small{display:block;color:var(--mid);font-size:13px;line-height:18px}#lagr .lt-hsv .aqk{margin-top:10px}#lagr :is(.lt-hsr,.lt-tl:has(.lt-hsv))>button small{-webkit-line-clamp:none!important}#view #lagr .lt-hsu{width:100%;max-width:640px;margin:10px auto 4px}#lagr .lt-hsu>.lt-hsr{border:0}#lagr .lt-av .lt-hsv .aqk,#lagr .lt-av .lt-hsv .rsin{flex-wrap:wrap}#lagr .lt-av .lt-hsv .rsin .in{flex:1 1 140px}
+#lagr .lt-avd .lt-tl .lt-hsv,#lagr.lt-sm .lt-hsv{padding-left:10px!important}
 #ltp .lt-rsqp{font-size:15px;line-height:22px}#ltp .lt-rsqp .rsap{display:none}#ltp .lt-rsqp .aqk{margin-top:12px}#ltp .lt-rsqp pre{margin:6px 0 12px;padding:12px 14px;border-radius:5px;background:var(--fill);font:13.5px/20px ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#ltp .lt-nyi>.lt-aqk{margin:0 0 6px}#ltp .lt-nyi>.lt-hf{margin-top:10px}
