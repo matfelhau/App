@@ -25,8 +25,8 @@ function midtTom(){
   // Står det noe over beskjeden, som faner eller en topp, får den resten av siden.
   const e=S.at(-1),sist=S.length>1&&e.tagName==='SECTION'&&e.lastElementChild?.matches('.tms')&&barn(e).length===1;
   $('main').classList.toggle('midt',sist||K.length===1&&K[0].matches(T)&&(K[0]===s||[...s.childNodes].every(n=>n.nodeType!==3||!n.data.trim())));
-  // Står New chat midt på en tom fane, er den øverst ikke blå.
-  if(document.querySelector('#view .tms [data-do=ainy]'))document.querySelector('#head [data-do=ainy]')?.classList.remove('bk');
+  // Høyst én blå knapp om gangen: er det en annen blå på siden, er New chat øverst hvit. Her, og ikke i CSS, for en :has på hele siden gjør alt tregere.
+  if(page==='ai'&&document.querySelector('#iqflere,#view .tms .bk,#view .tms [data-do=ainy]'))for(const e of document.querySelectorAll('#head :is([data-do=ainy],[data-do=aiveny])'))e.classList.remove('bk');
 }
 // Banene er bare pynt. Den ytterste vises når beskjeden har hele siden. Merket kommer inn én gang, i glInnSide.
 const TOMBANE='<svg class="tmsb" viewBox="-190 -190 380 380" aria-hidden="true"><circle r="104"/><circle r="190"/><circle cx="-181" cy="-58" r="7" fill="#d97757"/><circle cx="188" cy="28" r="7" fill="#6a3ee0"/><circle cx="74" cy="-73" r="5" fill="#2f6df0"/></svg>';

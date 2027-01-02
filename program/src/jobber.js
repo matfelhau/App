@@ -42,13 +42,18 @@ module.exports=d=>{
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(null));c.on('close',k=>{if(k!==0)return r(null);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,''))),s=D.spill.find(s=>N.has(s)&&!KLIENT.test(s));if(s&&s!==holder)logg(`waiting, ${s} is open`);holder=s||'';r(N.size?!!s:null)})});
   const kan=async()=>{if(D.pause)return'pause';if(d.spiller())return'spill';if(d.opptatt())return'opptak';const a=await apent();return a===null?'ukjent':a?'spill':''};
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
+  const medId=(j,T)=>({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});
   const finn=async()=>{const ut=[];for(const T of TYPER){
     const liste=await medVent(()=>T.finn(),avbrutt);if(!liste)return;
-    for(const j of liste)ut.push({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T})
-  }/* Et opptak som aldri er lest, går foran dem som bare leses på nytt med en bedre oppskrift. Ellers leses det nyeste helt ferdig først, så tallene fra spillet du nettopp lukket, ikke venter på alle de eldre. */const s=j=>j.T.nyest&&j.vis?.s||0;ut.sort((a,b)=>(a.omigjen||0)-(b.omigjen||0)||!!b.T.nyest-!!a.T.nyest||s(b)-s(a));return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
+    for(const j of liste)ut.push(medId(j,T))
+  }/* Et opptak som aldri er lest, går foran dem som bare leses på nytt med en bedre oppskrift. Ellers leses det nyeste helt ferdig først, så tallene fra spillet du nettopp lukket, ikke venter på alle de eldre. */const s=j=>j.T.nyest&&j.vis?.s||0;ut.sort((a,b)=>!!b.foran-!!a.foran||(a.omigjen||0)-(b.omigjen||0)||!!b.T.nyest-!!a.T.nyest||s(b)-s(a));return ut.filter(j=>!holdt.has(j.for)&&!j.T.etter?.some(n=>ut.some(k=>k.type===n&&k.for===j.for)))};
   const stopp=h=>{if(nå&&!nå.stopp.signal.aborted){logg(`stopping ${nå.id}: ${h}`);nå.stopp.abort()}};
+  // Behold de vanlige forsøkene de første 35 minuttene. Ved langvarig brudd dobles pausen opp til 80 minutter.
+  const venterNett=T=>{const x=utenNett.get(T);return x&&iVente(x.til,x.ms)},kanNå=j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!venterNett(j.T);
+  // Det du selv har bedt om (foran), som en stjerne som skal til skyen, skal ikke vente på timer med lesing. Lesingen stoppes, og fortsetter der den slapp etterpå.
+  let ser=false;const foran=async()=>{const n=nå;if(!n||n.foran||ser||hvorfor||slutt)return;ser=true;try{for(const T of TYPER)if(T.foran)for(const j of await T.finn()||[])if(j.foran&&nå===n&&!hvorfor&&!slutt&&!holdt.has(j.for)&&kanNå(medId(j,T)))return stopp('a copy to the cloud goes first')}catch(e){logg('queue: '+e.message)}finally{ser=false}};
   async function runde(){
-    if(opptatt||slutt)return void(igjen=true);opptatt=true;
+    if(opptatt||slutt){igjen=true;return foran()}opptatt=true;
     try{for(;;){igjen=false;
       if(!lest&&!avbrutt())await lesForKø();
       const neste=avbrutt()?null:await finn();
@@ -56,9 +61,7 @@ module.exports=d=>{
       venter=neste;for(const k in D.feil)if(!venter.some(j=>j.id===k)){delete D.feil[k];lagre()}hvorfor=venter.length?(await kan()).replace('ukjent','spill'):D.pause?'pause':'';
       if(avbrutt()){hvorfor='spill';break}
       status();
-      // Behold de vanlige forsøkene de første 35 minuttene. Ved langvarig brudd dobles pausen opp til 80 minutter.
-      const venterNett=T=>{const x=utenNett.get(T);return x&&iVente(x.til,x.ms)};
-      const j=venter.find(j=>!(D.feil[j.id]?.n>=3)&&!iVente(D.feil[j.id]?.neste,Math.max(...VENT.feil))&&!venterNett(j.T));if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
+      const j=venter.find(kanNå);if(!j||hvorfor||slutt||iVente(tidligst,VENT.start))break;
       nå={...j,pst:0,stopp:new AbortController};status();
       // Windows kan være treg med listen når PC-en har mye å gjøre. Et spill som kommer foran, meldes for seg (spill), så lesingen stopper først når listen ikke har svart fire ganger på rad.
       let tause=0;const vakt=setInterval(()=>kan().then(h=>{if(h!=='ukjent')tause=0;else if(++tause<4)return;if(h){hvorfor=h==='ukjent'?'spill':h;stopp(h==='ukjent'?'Windows does not say which programs are open':h)}}),d.vakt||15e3);

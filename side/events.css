@@ -11,3 +11,5 @@
 .evld h3{margin:22px 0 4px;font-size:14px;font-weight:500}.evlme button{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.evlme button:last-child{border:0}.evlme button>i{flex:none;width:3px;height:26px;border-radius:2px;background:var(--q)}.evlme span{flex:1;min-width:0}.evlme b{display:block;font-weight:500;font-size:14px;overflow-wrap:anywhere}.evlme small{color:var(--mid);font-size:13px}.evlme button:hover b{color:var(--d-valgt)}.evlme svg.i{flex:none;width:16px;height:16px;color:var(--mid)}
 @media(prefers-reduced-motion:reduce){#view .evlb{transition:none}}
 .evlr h3 .evlgm{align-self:stretch;display:inline-flex;align-items:center;background:var(--card);padding-right:6px;font-size:13px;font-weight:400;color:var(--mut)}
+/* I et smalt vindu er panelet så bredt at bildet ville tatt halve skjermen. */
+@media(max-width:760px){.bpn[data-evp] .bpb>:is(.bi,.spst){max-height:180px}}

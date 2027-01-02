@@ -76,7 +76,7 @@ const slRing=(p,n,hva)=>{const v=Math.max(0,Math.min(100,Math.round(p)||0));retu
 // Bunnlinjen sier bare fra om målingen når den er av eller på pause. At den går, ser du av tallene.
 function tegnStatus(){
   if(musDra!==null||volDra!==null)return; // ikke bytt linjen under musa mens du drar i sangen eller volumet
-  const on=!!child,sier=demo||on&&!pauset?'':`<button class="slav" data-do="slgaa" data-id="innstillinger" data-tip="Open Settings"><i class="prikk av"></i><span>${on?'Paused':'Tracking is off'}</span></button>`,ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R,ingen?'':sier);e.hidden=ingen&&!M;lyrSjekk(!!M&&!!MUS);if(e.hidden)return menySett(e,'');
+  const on=!!child,sier=demo||on&&!pauset?'':`<button class="slav" data-do="slgaa" data-id="innstillinger" data-tip="Open Settings"><i class="prikk av"></i><span>${on?'Paused':'Tracking is off'}</span></button>`,ingen=store.linje===false,R=ingen||!perf?'':slRing(perf.c,'CPU','Processor')+(perf.g!==null?slRing(perf.g,'GPU','Graphics card'):''),e=$('slin'),M=musFelt(e,(ingen?'':`<div class="ltm">${ltHtml()}</div>`)+R,ingen?'':sier);e.hidden=ingen&&!M;$('app').classList.toggle('medlinje',!e.hidden);lyrSjekk(!!M&&!!MUS);if(e.hidden)return menySett(e,'');
   if(M){menySett(e,M);return musFyll()}
   const V=[],ting=(k,i,t,tip)=>`<button data-do="slgaa" data-id="${k}" data-tip="${esc(tip)}" aria-label="${t}. ${esc(tip)}">${i}<span>${t}</span></button>`;
   if(demo)V.push(ting('innstillinger','<i class="prikk av"></i>','Sample data','Open Settings'));

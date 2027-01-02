@@ -43,14 +43,14 @@ function igInn(n){if(!iGraf.includes(n))iGraf=[...iGraf,n].slice(-IMAKS);tallV='
 /* ---------- Perioden før, valgt i forklaringen ---------- */
 const mandagU=k=>{const d=new Date(+dayAt(k));d.setDate(d.getDate()+3-(d.getDay()+6)%7);const f=new Date(d.getFullYear(),0,4);return[1+Math.round(((d-f)/864e5-3+(f.getDay()+6)%7)/7),d.getFullYear()]};
 function førNavn(){
-  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':'Same days the week before':n===1?'Day before':`${n} days before`;
+  const n=len(),e=pB(),sk=skift();if(!iFjor())return ukeSkift()?n===7?'Week before':`Same ${n===1?'day':'days'} last week`:n===1?'Day before':`${n} days before`;
   const a=e+n-1+sk;if(n===7&&dayAt(a).getDay()===1){const[u,å]=mandagU(a);return`Week ${u} in ${å}`}return pspenn(key(dayAt(a)),key(dayAt(e+sk)));
 }
 function førValg(){
   const nær=prev()||ukeSkift(),n=len(),e=pB(),V=[];if(nær)V.push(['',ukeSkift()?'The week before':n===1?'The day before':`The ${n} days before`,()=>{motV='f';draw()},{valgt:motV!=='a'}]);
   if(kanFjor())V.push(['',`The same ${n===1?'day':'days'} in ${dayAt(e+364).getFullYear()}`,()=>{motV='a';draw()},{valgt:motV==='a'||!nær}]);if(page==='spill')V.push(['','Nothing',()=>{grafLagre({bak:''});draw()},{valgt:false}]);return V;
 }
-const førKnapp=sum=>{const t=`<i></i>${førNavn()} <b>${dur(sum)}</b>`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
+const førKnapp=()=>{const t=`<i></i>${førNavn()}`;return page==='spill'||(prev()||ukeSkift())&&kanFjor()?`<button class="tsfor" data-do="motmeny" aria-haspopup="menu">${t}${ic('chevron-down')}</button>`:`<span class="f">${t}</span>`};
 /* ---------- Streken for en vanlig dag ---------- */
 let gvDrar=null;
 const gvSett=m=>{m=Math.max(15,Math.min(1440,Math.round(m/15)*15));if(m!==grafValg().lin){grafLagre({lin:m},true);draw()}};

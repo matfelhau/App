@@ -1,4 +1,5 @@
 // Musikken mens Claude Code jobber: all musikken som lagres, øktene, mot spillingen, og ødelagt lagring. Kjør etter build.py: node side/musai-test.js
+require('./testhjelp.js').raskKlokke('musai-test.js');
 const fs=require('fs'),les=n=>fs.readFileSync(__dirname+'/'+n,'utf8'),før=(t,s)=>t.slice(0,t.indexOf(s)),AsyncF=Object.getPrototypeOf(async()=>{}).constructor,M=les('musokt-test.js'),HJELP=eval('`'+før(M.slice(M.indexOf('const S=(n')),'await Promise.all([')+'`');
 const kode=før(les('nyere-test.js'),'await Promise.all([').replace('(async()=>{const b','const b').replace('time:NU','time:d.__nu||NU').replace('{__own:1,','{__own:1,...(d.__F||{}),')+HJELP+`
 const FN='~/AppData/Local/AltMulig/app/sang.txt',fila=p=>p.evaluate(F=>window.__F[F],FN),sk=t=>{const[a,b]=t.split(':');return a*3600+b*60},CC=(id,w,k,a,b)=>[id,w,k,a,b];
