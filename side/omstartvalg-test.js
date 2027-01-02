@@ -144,6 +144,7 @@ const øvrige={
   onsker:{t:nå,l:[{s:'123',n:navn,d:dag,e:1,w:1,x:1,k:1,g:1,p:null,f:null,til:0,h:[]}]},
   bild:{'12345678901234567890':{n:navn,f:true}},bildeform:{Alfa:{s:bilde,l:bilde}},
   bilder:{Alfa:fil},butikk:{Alfa:'steam'},dagrunde:{u:[navn]},evdato:{t:{},l:[],f:{a:'b'}},
+  rpreise:{'2026-12-20|2026-12-22':['2026-12-21']},aisakc:{'eier/lager#12':['c0123456789ab']},nsdel:{[dag]:{'Google Chrome':{GitHub:5}}},
   foer:{Alfa:60},haand:{Alfa:60},itide:{naar:'time',e:{a:nå}},lengde:{Alfa:5},
   fullfort:[{id:'a',n:navn,d:dag,k:10,m:60}],hyller:[{id:'a',n:navn,s:[navn]}],
   koaar:[[navn,dag]],kosett:{t:nå,g:[navn],d:{}},ledig:{Alfa:1},

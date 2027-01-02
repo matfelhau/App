@@ -1,7 +1,7 @@
 // Sangteksten: takten, valget av riktig treff, og at feil ikke blir stående. Tekstene er oppdiktet. Kjør: node side/sangtekst-test.js
 const fs=require('fs');let pass=0,feil=0;const ok=(n,c,x='')=>{c?pass++:feil++;console.log((c?'ok   ':'FAIL ')+n,c?'':JSON.stringify(x).slice(0,400))},lik=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const side=fs.readFileSync(__dirname+'/sangtekst.js','utf8'),core=fs.readFileSync(__dirname+'/../program/src/core.js','utf8'),i=core.indexOf('const TEKST=new Map'),kode=core.slice(i,core.indexOf('\n  // Lesingene siden kan be om',i));
-const lag=(o,svar)=>{const spurt=[];return{spurt,hent:new Function('mus','nettJson','const tekst=(x,n=120)=>String(x??"").slice(0,n);'+kode+';return sangtekst')({siste:o},async(v,u)=>{spurt.push(v+u);const s=svar[spurt.length-1];if(s instanceof Error)throw s;return s})}};
+const lag=(o,svar)=>{const spurt=[];return{spurt,hent:new Function('mus','nettJson','const ADRESSE="",tekst=(x,n=120)=>String(x??"").slice(0,n);'+kode+';return sangtekst')({siste:o},async(v,u)=>{spurt.push(v+u);const s=svar[spurt.length-1];if(s instanceof Error)throw s;return s})}};
 (async()=>{
   const S=new Function('MUS','own','playing','desk',side+';return{lesLrc,linjeNaa,tekstHent,ut:()=>({SANGT,teksth}),bytt:m=>{MUS=m}}');const{lesLrc,linjeNaa}=S();
   const L=lesLrc('[ar:Kor]\n[00:12.50] Første\r\n[00:20.00]\n[01:02.5][00:30.250] Omkved\n[00:15] <00:15.2>Andre\nuten tid');ok('linjene i rekkefølge, med pauser og gjentakelser',lik(L,[[12.5,'Første'],[15,'Andre'],[20,''],[30.25,'Omkved'],[62.5,'Omkved']]),L);

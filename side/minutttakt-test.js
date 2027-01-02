@@ -20,7 +20,7 @@ const prøve=`window.pr={
     a.ok(await p.evaluate(()=>pr.klar()&&pr.vent()));return p
   }
   try{
-    const p=await åpne({[F]:JSON.stringify({days:{},sess:[],apps:{},imported:true,v:1})});
+    const p=await åpne({[F]:JSON.stringify({days:{},sess:[],apps:{},imported:true,v:1,planfl:{d:'2026-12-31',f:{}}})});
     await p.evaluate(()=>pr.mål());await p.evaluate(()=>pr.lytt());
     let før='';
     for(let i=1;i<=3;i++){

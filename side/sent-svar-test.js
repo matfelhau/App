@@ -36,7 +36,7 @@ const lag=new Function('bytt',`
  const spill={s:'123',n:'Spill',d:'2030'},own=true,loaded=true,demo=false,DOGN=1,DATO=/^20/,mcPaa=true,MC={},AGN={c:1},agSt={},agH={};
  const desk={fs:{readFile:async k=>{if(bytt)store=ny();return JSON.stringify(k==='aigrense:'?{c:{st:'ut'}}:k.startsWith('steamvare:')?{gb:4}:k==='grokfunn:'?{F:[{slag:'event',i:'e-1'}]}:[spill])}}};
  const tom=()=>{},save=tom,soft=tom,sistGjem=tom,say=tom,venterPåFil=()=>false,bibliotek=()=>[],playing=venterPåFil,hentSteamliste=tom,erUte=venterPåFil,setTimeout=tom,has=Object.hasOwn,steamId=x=>x.id,agTegn=tom,agVarsle=tom,mcApent=venterPåFil;
- const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[];
+ const leggSlipp=x=>{store.slipp.push(x);store.slippnei=[]},slippFlytt=(x,d)=>x.d=d,mcInn=()=>store.mcokt.push(2),gnEr=()=>true,loggObj=x=>!!x;let GN=[],GNAT=0;const kgvHent=tom;
  ${/^async function gnInn.*$/m.exec(les('groknytt'))[0]}
  ${/^function gnForste.*$/m.exec(les('groknytt'))[0]}
  ${/^const alderNaa=.*$/m.exec(les('feil'))[0]}
