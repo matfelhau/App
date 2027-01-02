@@ -1,0 +1,48 @@
+name: AI-siden og Torn
+# Liksom-data på maskinen. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: powershell } }
+    steps:
+      - run: |
+          $ErrorActionPreference='Continue'
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+          Add-Type -TypeDefinition @"
+          using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+          public static class W {
+           delegate bool E(IntPtr h, IntPtr l);
+           [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l);
+           [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+           [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+           [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+           [StructLayout(LayoutKind.Sequential, Pack=4)] public struct K { public Guid f; public uint p; }
+           [StructLayout(LayoutKind.Sequential)] public struct V { public ushort t; public ushort a, b, c; public IntPtr p; public IntPtr q; }
+           [ComImport, Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface S { void C(out uint n); void A(uint i, out K k); void G(ref K k, out V v); }
+           [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, [MarshalAs(UnmanagedType.Interface)] out S s);
+           public static string Prop(IntPtr h, uint pid){ Guid g=new Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"); S s; if(SHGetPropertyStoreForWindow(h, ref g, out s)!=0) return "-"; K k=new K(); k.f=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.p=pid; V v; s.G(ref k, out v); return v.t==31?Marshal.PtrToStringUni(v.p):"("+v.t+")"; }
+           public static List<object[]> Alle(){ List<object[]> L=new List<object[]>(); EnumWindows(delegate(IntPtr h, IntPtr l){ if(IsWindowVisible(h)){ StringBuilder t=new StringBuilder(400), c=new StringBuilder(200); GetWindowText(h,t,400); GetClassName(h,c,200); string k=c.ToString(); if(k=="Chrome_WidgetWin_1"||k=="MozillaWindowClass") L.Add(new object[]{h,t.ToString(),k}); } return true; }, IntPtr.Zero); return L; }
+          }
+          "@
+          $d="$env:RUNNER_TEMP\pr"; mkdir $d | Out-Null
+          Set-Content "$d\a.html" '<title>Test page one - GitHub</title>a'
+          $u="file:///"+("$d\a.html".Replace('\','/'))
+          $c="$env:ProgramFiles\Google\Chrome\Application\chrome.exe"; $e="${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; $f="$env:ProgramFiles\Mozilla Firefox\firefox.exe"
+          $K=@(@('chrome vanlig',$c,@("--user-data-dir=$d\c",'--no-first-run','--no-default-browser-check',$u)),@('chrome inkognito',$c,@("--user-data-dir=$d\c",'--no-first-run','--incognito',$u)),@('chrome inkognito norsk',$c,@("--user-data-dir=$d\cn",'--lang=nb','--no-first-run','--incognito',$u)),@('chrome gjest',$c,@("--user-data-dir=$d\cg",'--no-first-run','--guest',$u)),@('edge vanlig',$e,@("--user-data-dir=$d\e",'--no-first-run',$u)),@('edge inprivate',$e,@("--user-data-dir=$d\e",'--no-first-run','--inprivate',$u)),@('firefox vanlig',$f,@('-profile',"$d\f",$u)),@('firefox privat',$f,@('-profile',"$d\fp",'-private-window',$u)))
+          mkdir "$d\f","$d\fp" | Out-Null
+          $sett=@{}
+          foreach($k in $K){
+           "=== "+$k[0]; if(-not(Test-Path $k[1])){ 'finnes ikke'; continue }
+           Start-Process $k[1] -ArgumentList $k[2]; Start-Sleep 9
+           foreach($w in [W]::Alle()){ $h=[string]$w[0]; if($sett[$h]){ continue }; $sett[$h]=1
+            'tittel : '+$w[1]; 'aumid  : '+[W]::Prop($w[0],5); 'navn   : '+[W]::Prop($w[0],4); 'kommando: '+[W]::Prop($w[0],2)
+            for($i=0;$i -lt 2;$i++){ $s=[Diagnostics.Stopwatch]::StartNew(); $a=[Windows.Automation.AutomationElement]::FromHandle($w[0]); 'uia    : '+$a.Current.Name+'  '+$s.ElapsedMilliseconds+' ms'; Start-Sleep 1 }
+           }
+          }
+# 81
