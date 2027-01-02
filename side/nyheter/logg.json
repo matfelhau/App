@@ -1,5 +1,52 @@
 [
  {
+  "v": "0.217.0",
+  "d": "2027-01-02T11:23Z",
+  "n": [
+   "Ask Maya answers more: which of your characters hits hardest, how far a character is, and what Claude and Codex did",
+   "Search finds codes, banners, characters, clips, purchases, switches, projects and numbers from Stats, and can check off dailies",
+   "Music: albums, genre pages, new releases by your artists, folders for playlists, and lists that make themselves",
+   "Lyrics in English, and how to say them, for Japanese, Korean and Chinese songs",
+   "Find a song by a line you remember, and let MAYA fill a new playlist",
+   "Play again on Overview has what you just played, and the next song shows at the top of the queue",
+   "A game page shows what is going on now, your characters, what you bought and the way from the first hour",
+   "The page for a game is calmer: the numbers stand on the picture, and League and Game Market are on About",
+   "Wishlist: games on sale are at the top, and the price history opens in the row",
+   "One game, one row: different names for the same game are put together, and MAYA asks when it isn’t sure",
+   "Library shows the updates waiting on Steam, and you can mark games as Mature",
+   "Finished on Up next. MAYA asks when you got the ending, and games you bought leave Wishlist",
+   "Daily run sorts itself by energy, shows your earlier runs, and a game can take a break",
+   "Codes: pictures of what a code gives, the sum of what you used, and codes used in the game are checked off",
+   "Characters: a whole fight on a timeline, compare two characters, and see what has grown",
+   "Sessions: clips and shifts on the timeline, filters, and your pictures from the session",
+   "Compare: a big duel at the top, and four tabs instead of ten",
+   "Spending starts with the last 12 months. Press a month or a game to see what you bought",
+   "Screenshots: crop before you share, hide your UID, keep the best of similar pictures, and Ask about the picture",
+   "Performance: the last seven days, the moment in the recording from the graph, and when the AIs worked",
+   "Shortcuts: games with big pictures, shortcuts that do something, and sets that open when a game starts",
+   "Arcade: the boss fight on one line, where a square in War was taken from, and what your businesses earned week by week",
+   "Cards: cards on Road lie side by side, and the empty places open what you are missing",
+   "AI: what happened while you were away, and where your limit went",
+   "Team: the newest is at the top of Today",
+   "Notifications: three levels to choose from, and Right now shows what MAYA is doing",
+   "Press Ctrl + Shift + B when something looks wrong. You see the whole report before it is sent",
+   "Changed lately in Settings, Data shows what was deleted in the last seven days, with Undo",
+   "More than 40 new movements, such as covers that grow into the page and rows that glide to their new place"
+  ],
+  "r": [
+   "The daily check of your backups knows every new number",
+   "MAYA shows your numbers again when an answer couldn’t be saved, instead of losing it",
+   "Time and sessions follow along when two games are put together, and Undo brings all of it back",
+   "The day the clocks change, both hours are in Your day",
+   "A name you hid stays hidden under its other names",
+   "Steam answering in a new way is shown as an error, not an empty list",
+   "The AI page draws faster, and a project without chats no longer stops Chats",
+   "The page rolls smoothly when a window changes size, and menus no longer jump",
+   "MONGIL: STAR DIVE and NIKKE open with their own launcher",
+   "Explaining texts under Frames and Cards are gone"
+  ]
+ },
+ {
   "v": "0.216.0",
   "d": "2027-01-02T10:49Z",
   "n": [
