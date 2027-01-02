@@ -1,15 +1,15 @@
 name: alle
-# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. Tre runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt natt til 2. januar, når fem prøver til er rettet for en travel maskin. Levering 2.
+# Alle prøvene i side/ på Windows, fordelt på åtte maskiner. En prøve som gir lyd fra seg, får bruke tiden den trenger. Tre runder ved siden av hverandre viser hvilke prøver som svarer ulikt. Prøver som svarer ulikt, rettes i #307. Kjørt på nytt natt til 2. januar, når fem prøver til er rettet for en travel maskin.
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-kezdl3']
+    branches: ['claude/project-thread-wuuan0']
     paths: ['.github/workflows/alle.yml']
 permissions:
   contents: read
 jobs:
   side:
-    strategy: { fail-fast: false, matrix: { runde: [1], del: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } }
+    strategy: { fail-fast: false, matrix: { runde: [1, 2, 3], del: [1, 2, 3, 4, 5, 6, 7, 8] } }
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -25,8 +25,4 @@ jobs:
         env: { PYTHONUTF8: '1', DEL: '${{ matrix.del }}' }
         run: |
           export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
-          node side/alle.js --del "$DEL/12"
-      - if: matrix.del == 1
-        shell: bash
-        run: |
-          for t in saker sakerrunde prsjekk nysak twitch twitchsist sider; do node program/$t-test.js || echo "RØD $t"; done
+          node side/alle.js --del "$DEL/8"
