@@ -175,7 +175,10 @@ const evlMyk=()=>sipRolig()?'auto':'smooth';
 // Navnet står ved kanten så lenge boksen synes. Er det for trangt til datoen, vises bare navnet, og datoen står ved peking.
 const evlMaal=new WeakMap;
 function evlPlass(){
-  const e=$('evlt');if(!e?.clientWidth)return;const s=e.scrollLeft,A=[...e.querySelectorAll('.evlb')].map(b=>{const t=b.lastElementChild,l=parseFloat(b.style.left),igjen=l+parseFloat(b.style.width)-Math.max(s,l),n=t.textContent;let m=evlMaal.get(b);if(m?.n!==n){const[x,y]=t.querySelectorAll('b,small');b.classList.remove('evlsm');t.style.maxWidth='none';const p=x.scrollWidth,q=y.scrollWidth;evlMaal.set(b,m={n,w:p+q+9+26+(t.children.length>2?17:0)})}return[b,t,igjen,m.w]});
+  const e=$('evlt');if(!e?.clientWidth)return;const s=e.scrollLeft,B=[...e.querySelectorAll('.evlb')];
+  // Alle navnene gjøres klare før det første måles, så nettleseren regner ut siden én gang og ikke én gang for hver boks.
+  for(const b of B){const t=b.lastElementChild;if(evlMaal.get(b)?.n!==t.textContent){b.classList.remove('evlsm');t.style.maxWidth='none'}}
+  const A=B.map(b=>{const t=b.lastElementChild,l=parseFloat(b.style.left),igjen=l+parseFloat(b.style.width)-Math.max(s,l),n=t.textContent;let m=evlMaal.get(b);if(m?.n!==n){const[x,y]=t.querySelectorAll('b,small'),p=x.scrollWidth,q=y.scrollWidth;evlMaal.set(b,m={n,w:p+q+9+26+(t.children.length>2?17:0)})}return[b,t,igjen,m.w]});
   // En dato øverst vises når hele får plass. En linje uten noe i vinduet sier hva som kommer lenger til høyre, i stedet for å stå tom.
   const h=s+e.clientWidth,U=[...e.querySelectorAll('.evlu')].map(u=>{const l=parseFloat(u.style.left)+9;return[u,l>=s&&l+u.scrollWidth-9<=h]});
   const F=[...e.querySelectorAll('.evlh')].map(w=>{const L=[];for(let b=w.previousElementSibling;b?.matches('.evlb');b=b.previousElementSibling)L.push(b);const P=L.map(b=>[b,parseFloat(b.style.left),parseFloat(b.style.width)]),synes=P.some(([,l,w])=>l<h-24&&l+w>s+24);return[w.firstElementChild,synes?null:P.filter(x=>x[1]>=h-24).sort((x,y)=>x[1]-y[1])[0]?.[0]]});
