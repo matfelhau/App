@@ -36,7 +36,8 @@ function rsInni(r){
 // Et spørsmål som kan svares med ja eller nei, får tre ferdige svar. Har det flere valg i seg («this or that»), eller gjelder det sletting, penger eller noe som sendes ut, skriver du svaret selv.
 const RSJN=['Yes','No','You choose'],RSJNQ=/^(?:(?:and|so|also|ok|okay|then|og|så)[,\s]+)?(?:should|shall|do|does|did|is|are|was|were|can|could|would|will|may|have|has|want|ready|skal|vil|kan|bør|er|har|må|ønsker|trenger)(?!\p{L})/iu,
   RSJNN=/(?<!\p{L})(?:or|eller|which|what|how|when|where|who|hvilken|hvilket|hvilke|hva|hvordan|når|hvor|delet\p{L}*|remov\p{L}*|eras\p{L}*|wip\p{L}*|overwrit\p{L}*|reset\p{L}*|drop|discard\p{L}*|force|slett\p{L}*|fjern\p{L}*|overskriv\p{L}*|pay\p{L}*|buy\p{L}*|purchas\p{L}*|order\p{L}*|betal\p{L}*|kjøp\p{L}*|bestill\p{L}*|push\p{L}*|publish\p{L}*|deploy\p{L}*|merg\p{L}*|send\p{L}*|post|upload\p{L}*|releas\p{L}*|publiser\p{L}*|last(?:e)? opp)(?!\p{L})/iu;
-const rsJaNei=r=>!!r?.sp&&!(r.sp.V||[]).length&&RSJNQ.test(r.sp.q)&&!RSJNN.test(r.sp.q);
+// u er satt i core.js: svaret er langt, eller noe i det handler om sletting, penger eller noe som sendes ut. Da må du skrive selv.
+const rsJaNei=r=>!!r?.sp&&r.sp.u===false&&!(r.sp.V||[]).length&&RSJNQ.test(r.sp.q)&&!RSJNN.test(r.sp.q);
 // Et trykk sender med en gang. Det samme vernet som Send, og litt lenger når raden eller spørsmålet nettopp er byttet under musa.
 function rsHurtig(i){
   const m=RS,v=RSJN[+i],n=Date.now();if(!m||!v||!m.d||rsSender||acSend||acKlikk>1||n-m.t<900||n-(m.nyT||0)<1500||(acUtk.get(m.id)||'').trim()||!rsKan())return;if(playing())return void say(ACNEI.spill);
