@@ -367,6 +367,32 @@ async()=>{const p=await apne('spill',{h:800});for(const[fra,vil]of[[3000,400],[-
  await gjor('__boss(600,__T);soft()');b=await les();ok(n('mer liv: ingenting'),!b.ms&&!b.s&&!b.rull,b);
  await p.emulateMedia({reducedMotion:'reduce'});await gjor('__boss(500,__T);soft()');b=await les();ok(n('mindre bevegelse: bare det nye tallet'),!b.ms&&!b.s&&!b.rull&&b.tall==='500',b);
  if(c)ok(n('tegnes siden på nytt midt i, går den videre derfra'),c.ny&&c.a.every((x,i)=>Math.abs(x-c.b[i])<2),c);await p.context().close()}),
+// Noen går live mens du ser på Live: kortene gjør plass, det nye kommer fram, og merket dukker opp i listen. Navnene er oppdiktet.
+...[1400,1000,760].map(w=>async()=>{const p=await apne('spill',{w}),n=x=>'an-live: '+x+' ved '+w;await stell(p,'#view');
+ await p.e(`(()=>{stTikk=()=>{};stHent=stHentFolk=stHentSist=async()=>{};stHuskUt=()=>{};store.strom={L:[['nordlys','Nordlys'],['piksel','Piksel'],['tarn','Tarn'],['kveld','Kveld']],m:{}};stInfo={id:true,paa:true};stFolkT=Date.now();
+  // Som når Twitch har svart.
+  window.__svar=(...L)=>{stLive={t:Date.now(),L:L.map(l=>({l,n:l,s:214,sp:'Valheim',fra:Date.now()-36e5,T:'A title'}))};stSist=Date.now();soft()};stLive=null;stSist=0;BDO.sfane('ko');koVis='live';draw()})(),1`);await p.waitForTimeout(700);
+ const r=await p.evaluate(async()=>{const q=s=>document.querySelector(s),vent=()=>new Promise(r=>setTimeout(r,15)),L=()=>({k:Object.fromEntries([...document.querySelectorAll('.stk2')].map(e=>{const r=e.getBoundingClientRect();return[e.querySelector('.stb').dataset.id,[r.left+r.width/2,r.top+r.height/2,+getComputedStyle(e).opacity]]})),y:q('.stlst').closest('section').getBoundingClientRect().top,m:Object.fromEntries([...document.querySelectorAll('.str.paa')].map(e=>[e.querySelector('[data-do=stse]').dataset.id,+getComputedStyle(e.querySelector('b>.st')).opacity])),rull:document.documentElement.scrollWidth-innerWidth}),ut={};
+  await vent();__e("__svar('piksel')");ut.forst=__A().length;ut.a=L();await vent();__e("glTid=-1e4;__svar('piksel','nordlys')");ut.ms=[...new Set(__A().map(a=>a.effect.getTiming().duration))].sort()+'';__paa(0);ut.b=L();__paa(240);ut.c=L();__paa(330);ut.m=L();
+  // Tegnet på nytt midt i, som når bildet av sendingen kommer.
+  __gaa();const e0=q('.stk2');__e("stLive.L[0].s=300;soft()");ut.d=L();ut.ny=e0!==q('.stk2');await __slutt();ut.e=L();ut.igjen=__A().length;
+  // En kommer tilbake mens de andre er på vei sammen og en fjerde er på vei fram.
+  await vent();__e("__svar('piksel','nordlys','tarn')");await __slutt();await vent();__e("__svar('piksel','tarn','kveld')");__paa(300);ut.f0=L();__gaa();__e("__svar('piksel','nordlys','tarn','kveld')");ut.f=L();await __slutt();
+  await vent();const g0=L();__e("__svar('piksel','tarn','kveld')");__paa(0);ut.g=[g0,L()];__gaa();await __slutt();ut.g.push(L());
+  // Ingen igjen: listen glir opp.
+  await vent();__e('__svar()');__paa(0);ut.h=[ut.g[2].y,L().y];__gaa();await __slutt();ut.h.push(L().y);await vent();__e("__svar('piksel')");__paa(0);ut.h.push(L().y);__gaa();await __slutt();
+  // Det samme om igjen, et nytt utvalg, et svar som er for gammelt, siden åpnet på nytt og vinduet framme igjen.
+  const N=async f=>{await vent();__e(f);const x=__A().length;for(const a of __A())a.cancel();return x};
+  ut.stille=[await N("__svar('piksel')"),await N("store.strom={...store.strom,L:store.strom.L.filter(x=>x[0]!=='piksel')};stSist=0;draw()"),await N("__svar('nordlys')"),await N("stLive.t-=13e5;soft()"),await N("__svar('nordlys','tarn')"),await N("koVis='list';draw();koVis='live';draw()"),await N("__svar('tarn')"),(await N("roKom.forEach(g=>g())"),await N("__svar('nordlys','tarn')"))];ut.til=await N("__svar('tarn')");return ut}).catch(e=>({feil:e.message}));
+ const nær=(a,b,d=1.5)=>Math.abs(a[0]-b[0])<d&&Math.abs(a[1]-b[1])<d;
+ if(r.feil)ok(n('det nye kortet får plass'),false,r.feil);else{
+ ok(n('den første hentingen flytter ingenting'),!r.forst&&r.a.k.piksel?.[2]===1&&r.a.m.piksel===1,[r.forst,r.a]);ok(n('kortet begynner der det sto, og det nye er ikke synlig ennå'),r.ms==='420,480'&&nær(r.b.k.piksel,r.a.k.piksel)&&r.b.k.piksel[2]===1&&!r.b.k.nordlys[2]&&Math.abs(r.b.y-r.a.y)<1.5,r);
+ ok(n('merket i listen kommer fram, og det som sto der, står'),r.b.m.nordlys===0&&r.b.m.piksel===1&&r.m.m.nordlys>.5&&r.e.m.nordlys===1,[r.b.m,r.m.m]);ok(n('det nye kommer fram når kortet har gjort plass'),r.c.k.nordlys[2]>0&&r.c.k.nordlys[2]<1&&r.m.k.nordlys[2]>r.c.k.nordlys[2]&&nær(r.e.k.nordlys,r.a.k.piksel),r);
+ ok(n('tegnes siden på nytt midt i, går den videre derfra'),r.ny&&JSON.stringify(r.d)===JSON.stringify(r.m),[r.m,r.d]);ok(n('etterpå er alt på plass'),!r.igjen&&r.e.k.nordlys[2]===1&&!nær(r.e.k.piksel,r.a.k.piksel),r.e);
+ ok(n('en til midt i: de andre går videre derfra de er'),['piksel','tarn','kveld'].every(k=>nær(r.f0.k[k],r.f.k[k])&&Math.abs(r.f0.k[k][2]-r.f.k[k][2])<.02)&&r.f.k.kveld[2]>.1&&r.f.k.kveld[2]<1&&!r.f.k.nordlys[2]&&Math.abs(r.f0.y-r.f.y)<1.5,[r.f0,r.f]);
+ ok(n('en som slutter: de andre glir sammen'),!r.g[1].k.nordlys&&['piksel','tarn','kveld'].every(k=>nær(r.g[0].k[k],r.g[1].k[k]))&&!nær(r.g[2].k.tarn,r.g[1].k.tarn),r.g);ok(n('listen under glir når kortene kommer og går'),Math.abs(r.h[0]-r.h[1])<1.5&&r.h[2]<r.h[1]-50&&Math.abs(r.h[3]-r.h[2])<1.5,r.h);
+ ok(n('ellers skjer ingenting'),r.stille.every(x=>!x)&&r.til>0,[r.stille,r.til]);ok(n('uten sideveis rulling'),[r.b,r.c,r.f,r.g[1]].every(x=>x.rull<=0))}
+ await p.emulateMedia({reducedMotion:'reduce'});ok(n('mindre bevegelse: bare det nye kortet'),await p.evaluate(()=>{__e("__svar('tarn','kveld')");return!__A().length&&document.querySelectorAll('.stk2').length===2}));await p.context().close()}),
 // Neste sang: coveret øverst i køen vokser opp på plassen i panelet, og køen rykker opp under. Sangene og omslagene er oppdiktet.
 ...[1400,1000,760].map(w=>async()=>{const p=await apne('musikk',{w,h:w===760?1300:940}),n=x=>'an-musneste: '+x+' ved '+w;
  await p.evaluate(()=>{window.__S=['Violet Morning','Paper Lanterns','Long Winter Road','Seat by the Window','First Rain','Night Letters'].map((t,i)=>[t,'Band '+i,200,'Record '+i]);
