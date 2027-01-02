@@ -101,14 +101,15 @@ module.exports=d=>{
   // --- listen ---
   // Grenene og pull requestene leses fra GitHub med git, så private lagre også virker. Om en pull request er lukket, vet vi bare når lageret er åpent for alle.
   // Det som ventet på chatten på PC-en, ble med til skyen. Kom det ikke noe svar, tas det først bort når grenen er kommet.
-  const tatt=x=>{for(const[n,t]of x.E||[])d.vent?.ta(n,t);delete x.E};
+  // Er listen låst akkurat da, prøves det igjen ved neste lesing.
+  const tatt=x=>{const E=(x.E||[]).filter(([n,t])=>d.vent?.ta(n,t)===false);if(E.length)x.E=E;else delete x.E};
   let lest=0,leser=null;const PRK=x=>Number.isInteger(x?.number)&&x.number>0;
   async function hent(){
     const L=base().L.filter(x=>!x.borte),R=Map.groupBy(L,x=>x.r);let nytt=false;
     for(const[r,X]of R){if(d.spiller())return;const G=await lager(X.at(-1).fra).catch(()=>null);const u=G?.st==='ok'&&G.r===r?G.u:`https://github.com/${r}.git`,q=await git(DIR,['ls-remote',u,...X.map(x=>`refs/heads/claude/maya-${x.nr}`),...new Set(X.map(x=>x.base).filter(b=>GREN.test(b||'')).map(b=>'refs/heads/'+b)),'refs/pull/*/head'],{tid:3e4});if(q.k!==0)continue;
       const H=new Map,N=new Map,S=new Map;let topp=0;for(const l of q.t.split('\n')){const h=/^([0-9a-f]{40,64})\trefs\/heads\/(.+)$/.exec(l);if(h)S.set(h[2],h[1]);const m=/^([0-9a-f]{40,64})\trefs\/(?:heads\/claude\/maya-([a-z0-9]{8})|pull\/(\d+)\/head)$/.exec(l);if(m?.[2])H.set(m[2],m[1]);else if(m){N.set(m[1],Math.max(+m[3],N.get(m[1])||0));topp=Math.max(topp,+m[3])}}
       let A=null;if(X.some(x=>H.has(x.nr)||x.pr))try{const p=await d.nettJson('api.github.com',`/repos/${r}/pulls?state=all&sort=created&direction=desc&per_page=60`);if(Array.isArray(p))A=p.filter(PRK)}catch{}
-      for(const x of X){const s=H.get(x.nr);if(s&&!x.g){x.g=nå();nytt=true}if(s&&x.st==='uviss'){x.st='ok';tatt(x);nytt=true}const a=A?.find(p=>p.head?.ref==='claude/maya-'+x.nr),
+      for(const x of X){const s=H.get(x.nr);if(s&&!x.g){x.g=nå();nytt=true}if(s&&x.st==='uviss'){x.st='ok';nytt=true}if(x.E&&x.st==='ok'){tatt(x);nytt=true}const a=A?.find(p=>p.head?.ref==='claude/maya-'+x.nr),
         // En ny gren uten lagringer peker på det samme som den begynte på, og det kan en gammel pull request også gjøre.
         g=s&&s!==S.get(x.base)&&s!==x.b0&&N.get(s),n=a?.number||(g>(x.p0||0)?g:0);if(!s&&!x.g&&topp>(x.p0||0)){x.p0=topp;nytt=true}if(n&&x.pr!==n){x.pr=n;nytt=true}if(a&&(a.state==='closed')){x.borte=1;nytt=true}}}
     if(nytt)lagre();
