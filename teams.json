@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:03:25Z",
+ "updated": "2027-01-02T02:11:52Z",
  "teams": [
   {
    "id": "development",
@@ -744,9 +744,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Checking the new motion on Windows",
-   "updated": "2027-01-02T01:49:26Z",
+   "doing": "Checking that motion is smooth on Windows",
+   "updated": "2027-01-02T02:11:51Z",
    "log": [
+    [
+     "working",
+     "Checking the new motion on Windows",
+     "2027-01-02T01:49:26Z"
+    ],
     [
      "working",
      "Merging and testing Arcade and narrow windows",
@@ -791,14 +796,23 @@
      "idle",
      "Small windows say what a slow start waits for, out in 0.214.0",
      "2027-01-01T15:51:13Z"
-    ],
-    [
-     "waiting",
-     "Small windows say what a slow start waits for, approved for 0.214.0",
-     "2027-01-01T14:51:30Z"
     ]
    ],
-   "helped": "2027-01-02T01:49:26Z"
+   "helpers": [
+    {
+     "n": "Check calm mode",
+     "s": "working",
+     "w": "Looking for motion where there should be none",
+     "at": "2027-01-02T02:11:51Z"
+    },
+    {
+     "n": "Check page changes",
+     "s": "working",
+     "w": "Looking for blinks when a page opens",
+     "at": "2027-01-02T02:11:51Z"
+    }
+   ],
+   "helped": "2027-01-02T02:11:51Z"
   }
  ],
  "jobs": [
