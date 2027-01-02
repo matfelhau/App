@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:23:08Z",
+ "updated": "2027-01-02T12:28:18Z",
  "teams": [
   {
    "id": "development",
@@ -67,9 +67,14 @@
    "id": "improvement",
    "name": "Improvement",
    "status": "working",
-   "doing": "Checking every page at three window sizes and fixing what is off",
-   "updated": "2027-01-02T12:07:04Z",
+   "doing": "Full Windows run on the improvements for the release after 0.218.0",
+   "updated": "2027-01-02T12:28:18Z",
    "log": [
+    [
+     "working",
+     "Checking every page at three window sizes and fixing what is off",
+     "2027-01-02T12:07:04Z"
+    ],
     [
      "working",
      "Making Compare name the leader once, and The evening fit narrow windows",
@@ -114,11 +119,6 @@
      "working",
      "Eight suggestions are being tested. Building the next ones for Sessions, Spending, Compare and Gacha",
      "2027-01-02T03:51:59Z"
-    ],
-    [
-     "working",
-     "Building the first eight suggestions for version 0.216.0",
-     "2027-01-02T03:06:40Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
