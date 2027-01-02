@@ -1,5 +1,14 @@
 [
  {
+  "v": "0.215.1",
+  "d": "2027-01-02T07:30Z",
+  "n": [],
+  "r": [
+   "Clips and starred sessions can be sent to the cloud. Every upload stopped with “no connection” before",
+   "An upload that stopped is tried again as soon as MAYA restarts"
+  ]
+ },
+ {
   "v": "0.215.0",
   "d": "2027-01-02T06:06Z",
   "n": [
