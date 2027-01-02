@@ -18,7 +18,7 @@ async function tkHent(){
   try{for(let L;(L=[...tkTrengs].filter(k=>{const t=tkProvd.get(k);return!tkI[k]&&t!==0&&!(t&&alderNaa(t)<18e5)})).length;){
     await Promise.all(L.map(async k=>{try{const u=await desk.fs.readFile(tkFil(k),'utf8');if(tkOk(u))tkI[k]=u}catch{}}));tkFyll();
     const M=L.filter(k=>!tkI[k]);if(!M.length)continue;if(playing())break;let tom=false;
-    const en=async()=>{for(let k;k=M.shift();){if(playing())return;try{let u=await desk.fs.readFile('typeikon:'+k,'utf8');if(k.startsWith('sr|kort|')&&tkOk(u))u=await tkKrymp(u);tkProvd.set(k,0);if(!tkOk(u))tom=tom||[...document.querySelectorAll(':is(.kabgt,.kabgK,.svsl,.sttko) [data-tk]')].some(e=>e.dataset.tk===k);else{tkI[k]=u;tkFyll();await desk.fs.writeFile(tkFil(k),u,'utf8').catch(()=>{})}}catch(e){console.warn(e);tkProvd.set(k,Date.now())}}};
+    const en=async()=>{for(let k;k=M.shift();){if(playing())return;try{let u=await desk.fs.readFile('typeikon:'+k,'utf8');if(k.startsWith('sr|kort|')&&tkOk(u))u=await tkKrymp(u);tkProvd.set(k,0);if(!tkOk(u))tom=tom||[...document.querySelectorAll(':is(.kabgt,.kabgK,.kabgC,.svsl,.sttko) [data-tk]')].some(e=>e.dataset.tk===k);else{tkI[k]=u;tkFyll();await desk.fs.writeFile(tkFil(k),u,'utf8').catch(()=>{})}}catch(e){console.warn(e);tkProvd.set(k,Date.now())}}};
     await Promise.all([en(),en(),en()]);
     // Hadde kilden ikke våpenet, tegnes siden på nytt med det nest beste ikonet.
     if(tom){if(typeof alsM==='object')alsM.t=0;soft()}if(playing())break}

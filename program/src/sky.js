@@ -134,7 +134,8 @@ module.exports=d=>{
     const N=D.ned[id],c=new AbortController,stopp=AbortSignal.any([ytre,c.signal]);if(!N||N.stopp||!opptak.skyen.finn(id))return;naa={k:id+'|ned',c};delete nedF[id];
     try{const K=['k','f'].filter(k=>N[k]&&D.opp[id+'|'+k]),alt=K.reduce((a,k)=>a+D.opp[id+'|'+k][2],0);let inn=0;if(!K.includes('f'))throw feil('borte');let med=K.includes('k');
       for(const k of K)try{const[,fid,b]=D.opp[id+'|'+k],f=N[k];await P.mkdir(path.dirname(f),{recursive:true});N.sk??={};if(N.sk[k]!==fid){await P.rm(DELV(f),{force:true});N.sk[k]=fid;lagre()}
-        const h=await P.open(DELV(f),'a');try{let n=(await h.stat()).size;if(n>b){await h.truncate(0);n=0}
+        /* Er resten lengre enn filen, begynner vi på nytt. Den slettes før den åpnes, for Windows lar ingen forkorte en fil som er åpnet for å legge til. */if((await P.stat(DELV(f)).catch(()=>null))?.size>b)await P.rm(DELV(f),{force:true,maxRetries:3});
+        const h=await P.open(DELV(f),'a');try{let n=(await h.stat()).size;
           while(n<b){nedP[id]=(inn+n)/alt*100;pst(nedP[id]);si();const til=Math.min(b,n+DEL),B=await bit(fid,n,til,stopp);if(stopp.aborted)throw Error('STOPPET');await h.appendFile(B);n=til}await h.sync()}finally{await h.close()}
         if((await P.stat(DELV(f))).size!==b)throw feil('nett');inn+=b}
       // Mangler bare kameraet der, hentes spillet uten det.

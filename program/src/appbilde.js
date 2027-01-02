@@ -11,11 +11,11 @@ module.exports=d=>{
   const hent=async a=>{let r;try{r=Buffer.from(await(await nett(...a)).arrayBuffer())}catch(e){if(e.message==='NETT: 404')return null;throw e}const i=r.length<2e7&&nativeImage.createFromBuffer(r);return i&&!i.isEmpty()?i:null};
   // Slaget er «ikon», «staa» eller tomt. Målene i adressen er bare en ramme, så formen leses av bildet selv. Finnes ikke formen blant de fire første, brukes det første.
   // Store spill som bare selges hos Epic eller hos dem som lager dem, som League of Legends, har reklamebildet sitt i butikken til Epic. Adressene står i siden (BUTIKKB). «epic:offer/…» gir det brede bildet, og med «|staa19» klippes et stående ut av det, med midten så mange prosent inn.
-  const butikk=async(vei,staa=0)=>{const f=path.join(VAREB,`epic-${sha(vei+'|'+staa)}.jpg`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':'data:image/jpeg;base64,'+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u)return u}catch{}
+  const butikk=async(vei,staa=0)=>{const f=path.join(VAREB,`epic-${sha(vei+'|'+staa)}.jpg`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':'data:image/jpeg;base64,'+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u){d.brukt?.(f);return u}}catch{}
     let i=await hent(['cdn1.epicgames.com','/'+vei]);if(!i)return'';if(staa){const{width:w,height:h}=i.getSize(),b=Math.round(h*2/3);if(b<w)i=i.crop({x:Math.round(Math.max(0,Math.min(w-b,w*staa/100-b/2))),y:0,width:b,height:h})}
     const w=i.getSize().width,m=staa?800:1600,j=(w>m?i.resize({width:m,quality:'best'}):i).toJPEG(86);await fs.promises.mkdir(VAREB,{recursive:true});await fs.promises.writeFile(f+'.tmp',j).then(()=>fs.promises.rename(f+'.tmp',f)).catch(()=>{});return ut(j)};
   const appbilde=async t=>{const m=/^epic:(offer\/[0-9a-f]{32}\/[\w-]{1,140})(?:\|staa(\d\d))?$/.exec(t);if(m)return butikk(m[1],+m[2]||0);const[,n0,slag='']=/^(.*?)(?:\|(ikon|staa))?$/s.exec(t),ikon=slag==='ikon',n=n0.trim().slice(0,100),k=likn(n);if(k.length<3)return'';
-    const f=path.join(VAREB,`app-${sha(k)}${ikon?'-ikon.png':slag?'-staa.jpg':'.jpg'}`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':`data:image/${ikon?'png':'jpeg'};base64,`+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u)return u}catch{}
+    const f=path.join(VAREB,`app-${sha(k)}${ikon?'-ikon.png':slag?'-staa.jpg':'.jpg'}`),ut=b=>nativeImage.createFromBuffer(b).isEmpty()?'':`data:image/${ikon?'png':'jpeg'};base64,`+b.toString('base64');try{const u=ut(await fs.promises.readFile(f));if(u){d.brukt?.(f);return u}}catch{}
     // Flere former av samme bilde deler oppslaget. Behold bare de siste søkene, også når svaret var tomt.
     let søk=M.get(k);
     if(!søk)søk=finn(n).catch(e=>{if(M.get(k)===søk)M.delete(k);throw e});
