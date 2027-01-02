@@ -71,7 +71,7 @@ section:has(>.oar){position:relative}#view .oar{grid-template-columns:58px repea
 .gvl h6{margin:0;padding:8px 8px 6px;font-size:12.5px;font-weight:400;color:var(--mut)}.gvd{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 6px 4px}.gvd button{grid-column:span 2;padding:0 4px;justify-content:center}.gvd button:is(:nth-child(4),:nth-child(5)){grid-column:span 3}.gvd button:nth-child(6){grid-column:1/-1}.gvl.gvl :is(.gvd,.ss) button{display:grid;place-items:center;min-height:0;text-align:center}.gvl.gvl .gvd [aria-pressed=true]{color:var(--d-paa)}.gvl.gvl :is(.gvd,.ss) button::after{content:none}.gvl .ss{width:auto;margin:0 6px 4px}.gvl .ss button{flex:1;justify-content:center;width:auto}.gvt{color:var(--mid)}.gvt::before{content:"";display:inline-block;height:14px;margin-right:8px;border-left:1px solid var(--edge);vertical-align:-2px}
 /* Kalenderen forsvinner i This week. Den står foran valgene også i smale vinduer, så de ikke flytter seg. */
 #head .ctl>.ss.ss:has([data-do=utper]){order:0}
-@media(min-width:601px) and (max-width:1120px){#head .ctl:has(>.sel>#cmm0){gap:5px}#head .ctl:has(>.sel>#cmm0)>.sel select{padding-right:26px}}
+@media(min-width:601px) and (max-width:1120px){#head .ctl:has(>.sel>:is(#cmm0,#amm0)){gap:5px}#head .ctl:has(>.sel>:is(#cmm0,#amm0))>.sel select{padding-right:26px}}
 /* Radene i den åpne dagen: lengden har fast bredde så klokkeslettene står under hverandre, og søppelbøtta står på raden også i smale vinduer. */
 .okl2{display:inline-block}.ud .okx>.slb{grid-column:auto;grid-row:auto}
 /* Weeks: øktene er høye nok til ikonet og klokka. Ikonet vises fra 30 piksler, og starten når den får plass. Hvit tekst kan leses på alle spillfargene. */
