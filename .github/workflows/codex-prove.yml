@@ -1,0 +1,70 @@
+name: Prøver for Codex på Windows
+# Prøver som åpner MAYA, kjøres her og aldri på PC-en til noen. Skriv én prøve per linje i verktoy/kjor.txt og push: navnet på filen i program/, og eventuelt deler etter den.
+# En prøve av siden skrives som side/navn-test. Den kjører i Chromium uten vindu, appen pakkes ikke, og det trengs ingen egen startfil i program/.
+# Samme linje flere ganger kjører prøven flere ganger. Høyst 40 linjer. Går bare på grener i dette lageret, og kan bare lese.
+on:
+  push:
+    branches: ['codex/**', 'claude/project-thread-2z3lvf']
+    paths: ['verktoy/kjor.txt']
+permissions: { contents: read }
+concurrency: { group: "codex-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    outputs: { L: "${{ steps.l.outputs.L }}", S: "${{ steps.l.outputs.S }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: l
+        run: |
+          node -e '
+          const L=require("fs").readFileSync("verktoy/kjor.txt","utf8").split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
+          for(const l of L)if(!/^([a-z0-9-]+(\.js)?( [A-Za-z0-9-]+){0,3}|side\/[a-z0-9-]+-test(\.js)?)$/.test(l)){console.error("Ugyldig linje: "+l);process.exit(1)}
+          if(!L.length||L.length>40){console.error("Mellom 1 og 40 linjer, ikke "+L.length);process.exit(1)}
+          const P=L.filter(l=>!l.startsWith("side/")),F=L.filter(l=>l.startsWith("side/")).map(l=>l.slice(5).replace(/(\.js)?$/,".js")),S=[];for(const f of F)if(!require("fs").existsSync("side/"+f)){console.error("Finnes ikke: side/"+f);process.exit(1)}
+          while(F.length)S.push({nr:S.length+1,filer:F.splice(0,10).join(" ")});console.log("S="+JSON.stringify(S));
+          console.log("L="+JSON.stringify(P.map((l,i)=>({nr:i+1,fil:l.split(" ")[0].replace(/(\.js)?$/,".js"),del:l.split(" ").slice(1).join(" ")}))));
+          ' >> "$GITHUB_OUTPUT"
+  prove:
+    needs: liste
+    if: needs.liste.outputs.L != '[]'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, max-parallel: 5, matrix: { p: "${{ fromJSON(needs.liste.outputs.L) }}" } }
+    name: "${{ matrix.p.nr }} ${{ matrix.p.fil }} ${{ matrix.p.del }}"
+    defaults: { run: { shell: bash, working-directory: program } }
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm, cache-dependency-path: program/package-lock.json }
+      - run: npm ci && node node_modules/electron/install.js && npm i --no-save playwright@1.66.1
+      - name: Pakk med en nøkkel som bare gjelder her
+        run: |
+          mkdir nokkel; openssl genpkey -algorithm ed25519 -out nokkel/privat.pem; openssl pkey -in nokkel/privat.pem -pubout -out nokkel/offentlig.pem
+          ALTMULIG_NOKKEL=nokkel node pakk.js "$(node -p "require('../side/nyheter/logg.json')[0].v")"
+      - name: Prøven
+        env: { FIL: "${{ matrix.p.fil }}", DEL: "${{ matrix.p.del }}" }
+        run: node "$FIL" $DEL
+  side:
+    needs: liste
+    if: needs.liste.outputs.S != '[]'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { p: "${{ fromJSON(needs.liste.outputs.S) }}" } }
+    name: "side ${{ matrix.p.nr }}"
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 26 }
+      - run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install chromium
+      - name: Prøvene av siden
+        env: { PYTHONUTF8: '1', FILER: "${{ matrix.p.filer }}" }
+        run: |
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          node side/alle.js $FILER
