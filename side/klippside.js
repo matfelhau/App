@@ -2,7 +2,7 @@
 // Stjernen er x.hold i listen til hovedprogrammet. På en økt betyr den at MAYA aldri sletter den, på et klipp er den bare en favoritt. Klipp slettes aldri av MAYA uansett (rydd1 i opptak.js).
 const OQBIT=40,OQIKON=6;let oqValgt=new Set,oqAnker='',oqShift=false,oqPek=null,oqPekT=0,oqSe=null;const OQE=new Map;
 // Adressen er #clips, og #clips/screenshots og så videre når bare én type vises. oqType er '', 'klipp', 'bilde', 'okt' eller 'beholdt' (det du har satt stjerne på).
-const CLADR={klipp:'clips',bilde:'screenshots',okt:'sessions',beholdt:'starred'},clTypeHer=()=>{const h=location.hash.split('/')[1];return Object.keys(CLADR).find(k=>CLADR[k]===h)||''},clBilder=()=>page==='clips'&&clTypeHer()==='bilde';
+const CLADR={klipp:'clips',bilde:'screenshots',okt:'sessions',oyeblikk:'moments',beholdt:'starred'},clTypeHer=()=>{const h=location.hash.split('/')[1];return Object.keys(CLADR).find(k=>CLADR[k]===h)||''},clBilder=()=>page==='clips'&&clTypeHer()==='bilde';
 // Åpner siden med en type, og med ett spill eller et søk når det er bedt om.
 const clGaa=(k='',spill=oqSpill,sok='',mer=0)=>{oqSpill=spill;oqSok=sok;oqMer=mer;const h='clips'+(k?'/'+CLADR[k]:'');if(location.hash==='#'+h)draw();else location.hash=h};
 // Screenshots og Clips var undersider av Games. Alt som fortsatt peker dit, kommer hit.
@@ -65,7 +65,7 @@ const oqPlass=()=>{const b=oqGB(add((OQL||[]).map(x=>x.b))),m=(oq().plass||100)*
 const oqTar=()=>OQ?.tar?`<div class="oqtar"><i></i><b class="el">Recording ${esc(vis(OQ.tar.n))}</b><button class="bt" data-do="oqklipp" title="Saves the last ${oqSekN()}">${ic('scissors')}Save a clip</button><button class="bt uten" data-do="oqokt" data-id="${OQ.tar.okt?0:1}">${OQ.tar.okt?'Stop the session':'Record the session'}</button>${OQ.tar.igjen?`<span class="m">${oqIgjen(OQ.tar.igjen)}</span>`:''}</div>`:'';
 function oqFilter(A){
   const T=new Map;for(const x of A)T.set(clNavn(x.n),(T.get(clNavn(x.n))||0)+1);if(!T.has(oqSpill))oqSpill='';const S=[...T].sort((a,b)=>(a[0]==='Other')-(b[0]==='Other')||b[1]-a[1]||a[0].localeCompare(b[0],'en')).map(x=>x[0]),alle=S.length<=OQIKON+1,V=S.slice(0,alle?OQIKON+1:OQIKON);if(oqSpill&&!V.includes(oqSpill))V[V.length-1]=oqSpill;const R=S.filter(n=>!V.includes(n)),sok=oqType==='bilde'?'Find a screenshot':'Find a clip';
-  return`<label class="sfl">${ic('search')}<input class="in" id="oqsok" type="search" value="${esc(oqSok)}" placeholder="${sok}" aria-label="${sok}" autocomplete="off" maxlength="60"></label><div class="ss" role="group" aria-label="Show">${[['','All'],['klipp','Clips'],['bilde','Screenshots'],['okt','Sessions']].map(([k,n])=>`<button data-do="oqtype" data-id="${k}" aria-pressed="${oqType===k}">${n}</button>`).join('')}</div><button class="bt ikon oqsb" data-do="oqtype" data-id="beholdt" aria-pressed="${oqType==='beholdt'}" aria-label="Starred" title="Starred">${ic('star')}</button>${S.length>1?`<div class="oqsp" role="group" aria-label="Game">${V.map(n=>`<button data-do="oqspill" data-id="${esc(n)}" aria-pressed="${oqSpill===n}" data-tip="${esc(n)}">${spillIko(medNavn(n))}</button>`).join('')}${R.length?sel('oqflere','',[['',`+${R.length}`,true],...R.map(n=>[n,n])],'More games'):''}</div>`:''}<span class="oqf1"></span>`;
+  return`<label class="sfl">${ic('search')}<input class="in" id="oqsok" type="search" value="${esc(oqSok)}" placeholder="${sok}" aria-label="${sok}" autocomplete="off" maxlength="60"></label><div class="ss" role="group" aria-label="Show">${[['','All'],['klipp','Clips'],['bilde','Screenshots'],['okt','Sessions'],['oyeblikk','Moments']].map(([k,n])=>`<button data-do="oqtype" data-id="${k}" aria-pressed="${oqType===k}">${n}</button>`).join('')}</div><button class="bt ikon oqsb" data-do="oqtype" data-id="beholdt" aria-pressed="${oqType==='beholdt'}" aria-label="Starred" title="Starred">${ic('star')}</button>${S.length>1?`<div class="oqsp" role="group" aria-label="Game">${V.map(n=>`<button data-do="oqspill" data-id="${esc(n)}" aria-pressed="${oqSpill===n}" data-tip="${esc(n)}">${spillIko(medNavn(n))}</button>`).join('')}${R.length?sel('oqflere','',[['',`+${R.length}`,true],...R.map(n=>[n,n])],'More games'):''}</div>`:''}<span class="oqf1"></span>`;
 }
 function oqLinje(A){
   const V=oqValgte();if(V.length){const spill=new Set(V.map(x=>x.n)).size,h=oqAlleHold(V);return`<div class="oqlin valg" id="oqlin" role="toolbar" aria-label="Selected recordings"><button class="bt ikon" data-do="oqingen" aria-label="Clear the selection">${ic('x')}</button><b>${nf(V.length-add([...clDM].filter(([id])=>oqValgt.has(id)).map(([,k])=>k.length-1)))} selected</b><span class="m">${oqGB(add(V.map(x=>x.b)))}</span><span class="oqf1"></span><button class="bt" data-do="oqholdv" aria-pressed="${h}">${ic('star')}Keep</button><button class="bt" data-do="oqmappev" ${spill>1?sperret('Show in folder','Each game has its own folder. Select recordings from one game'):''}>${ic('folder-open')}<span>Show in folder</span></button>${kvtValgt(V)?`<button class="bt" data-do="kvtvalgte">${ic('play')}Watch side by side</button>`:''}<button class="bt oqfare" data-do="oqslettv">${ic('trash-2')}Delete</button></div>`}
@@ -85,7 +85,7 @@ function klippside(){
   if(bilde)return['Clips','',kn,`<div class="oqs">${naa}${lin}</div>${skjermside()}`];
   SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);
   const tom=clTom(A);if(!naa&&!lin&&tom.startsWith('<div class="tms'))return['Clips','',kn,`<section class="oqs">${tom}</section>`];
-  return['Clips','',kn,`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${tom}<div id="oqres">${oqTreffene(A,L)}</div></div>`];
+  return['Clips','',kn,`<div class="oqs${oqValgt.size?' velger':''}">${naa}${lin}${tom}<div id="oqres">${oqInni(A,L)}</div></div>`];
 }
 /* ---------- Uten å tegne hele siden på nytt ---------- */
 const oqPaaSiden=()=>page==='clips'&&!clBilder()&&!!$('oqres');
@@ -190,7 +190,7 @@ async function oqHold(L,v){
   let feil=null;for(const x of L)if(!!x.hold!==!!v)try{await desk.fs.writeFile('opptakhold:',`${x.id}|${v?1:0}`);x.hold=v?1:0}catch(e){feil=e}
   kvSkyNy();clSkyNy();
   oqVent=Date.now();if(feil)say('Couldn’t change it: '+grunn(feil));if(!oqPaaSiden()||oqType==='beholdt')return draw();
-  for(const x of L){const b=document.querySelector(`.oqst[data-id="${x.id}"]`);if(b){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
+  for(const x of L){for(const b of document.querySelectorAll(`.oqst[data-id="${x.id}"]`)){b.setAttribute('aria-pressed',!!x.hold);if(x.type==='okt')b.title=oqStjerne(x)}}if(oqValgt.size)oqValgNytt();
 }
 /* ---------- Free up space: de største øktene uten stjerne ---------- */
 // Ingenting er krysset av når vinduet åpnes. Økter som ikke er lest ennå, også de MAYA ikke fikk til, er ikke med.
@@ -222,16 +222,30 @@ function oqMeny(id){
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
 // Et sted i et opptak: [id, sekund]. Er økta borte, men den delen av den beholdt, er det klippet som gjelder. Ellers null.
 const oqStedI=(id,t)=>{if(!OQL||OQL.some(x=>x.id===id))return[id,t];const x=OQL.find(x=>x.fra?.[0]===id&&+t>=x.fra[1]-3&&+t<=x.fra[1]+x.l);return x?[x.id,Math.max(0,+t-x.fra[1])]:null},oqDekk=(id,t)=>oqStedI(id,t)||[id,t];
-const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFiltrer()},oqtype:k=>{oqValgt.clear();clGaa(oqType===k?'':k,oqSpill,oqSok)},oqalle:()=>clGaa('',''),clbmeny:id=>{const x=sbFinn(id),r=document.querySelector(`.oqme[data-id="${id}"]`)?.getBoundingClientRect();if(x&&r)meny(sbPunkter(x),r.left,r.bottom+4)},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
+/* ---------- Moments: hver kamp og hvert trekk fra alle øktene ---------- */
+// Bitene er de samme som «Keep the best parts» og ryddingen beholder (kvkDeler i klippvis.js), så lengden på kortet er det som blir liggende. Er økta ryddet, ligger biten i et beholdt klipp, og da gjelder tiden der. Finnes økta fortsatt, vises den bare derfra.
+const MOMANT=12;let momAlle=new Set,momK=[],momL=[];
+function momData(){
+  const K=[svK,gkL,clLest,OQL];if(K.every((k,i)=>k===momK[i]))return momL;momK=K;momL=[];const I=new Set((OQL||[]).map(x=>x.id)),sett=new Set;
+  for(const x of OQL||[]){const f=x.fra;if(x.type==='okt')for(const d of kvkDeler(x))momL.push({...d,x});else if(Array.isArray(f)&&!I.has(f[0]))for(const d of kvkDeler({...x,id:f[0],type:'okt',l:f[1]+x.l+1})){const k=f[0]+'|'+d.i+'|'+d.t;if(d.a<f[1]-3||d.b>f[1]+x.l+3||sett.has(k))continue;sett.add(k);momL.push({...d,a:Math.max(0,d.a-f[1]),b:Math.min(x.l,d.b-f[1]),t:Math.max(0,d.t-f[1]),...(d.m===undefined?{}:{m:Math.max(0,d.m-f[1])}),x})}}
+  return momL.sort((a,b)=>b.x.s+b.a*1e3-a.x.s-a.a*1e3)}
+const momTreff=()=>{const S=oqSkjult(),o=oqSok.toLowerCase().split(/\s+/).filter(Boolean);return momData().filter(({x,n})=>S(x)&&(!oqSpill||clNavn(x.n)===oqSpill)&&(!o.length||(t=>o.every(w=>t.includes(w)))(`${n} ${x.n} ${medNavn(x.n).n}`.toLowerCase())))};
+const momRute=d=>{const x=d.x,r=s=>Math.round(s*10)/10,t=x.s+d.a*1e3,l=oqLen(d.b-d.a),n=vis(medNavn(x.n).n);return`<div class="oqt"><div class="oqtb"><button class="oqb" data-do="momspill" data-id="${x.id}|${r(d.a)}|${r(d.b)}" data-oq="${x.id}|${r(d.m??(d.a+d.b)/2)}" aria-label="Watch ${esc(d.n)}, ${esc(n)}, ${stor1(sbDag(t))}, ${sbKlokke(t)}, ${l}"><i>${ic('video')}</i><span>${ic(d.i)}${l}</span></button><button class="oqst" data-do="oqhold" data-id="${x.id}" aria-pressed="${!!x.hold}" aria-label="Star on the ${x.type==='okt'?'session':'clip'}" title="${oqStjerne(x)}">${ic('star')}</button></div><div class="oqtn">${spillIko(medNavn(x.n))}<b class="el">${esc(d.n)}</b><span class="m">${stor1(sbDag(t))}</span></div></div>`};
+function momSide(){
+  const A=momData(),L=momTreff();if(!L.length)return A.length&&(oqSok||oqSpill)?`<p class="oqav">Nothing matches. <button class="lnk" data-do="momalt">Show everything</button></p>`:OQL?`<div class="tms"><b>No moments yet</b><p>Fights and pulls appear here when a session has been read</p></div>`:'';
+  return[['swords','Fights'],['sparkles','Pulls']].map(([i,navn])=>{const G=L.filter(d=>d.i===i);if(!G.length)return'';const n=i==='sparkles'&&G.every(d=>d.v)?add(G.map(d=>d.v)):G.length,o=new Set(G.map(d=>d.x.fra?.[0]||d.x.id)).size,alle=momAlle.has(i);return`<section class="oqdag mom"><h2>${navn}<small>${nf(n)} in ${fl(o,'session')}</small>${G.length>MOMANT?`<button class="lnk" data-do="momalle" data-id="${i}" aria-expanded="${alle}">${alle?'Show fewer':'See all'}</button>`:''}</h2><div class="oqgr">${(alle?G:G.slice(0,MOMANT)).map(momRute).join('')}</div></section>`}).join('')}
+const oqInni=(A,L)=>oqType==='oyeblikk'?momSide():oqTreffene(A,L);
+const KSDO={momspill:k=>{const[id,a,b]=k.split('|');if(!oqFinn(id))return say('It isn’t here any more.');kvFra=Math.max(.01,+a);kvStopp={id,a:+a,b:+b};oqVis(id)},momalt:()=>{oqSpill='';oqSok='';draw()},
+  momalle:i=>{momAlle.has(i)?momAlle.delete(i):momAlle.add(i);draw();document.querySelector(`[data-do=momalle][data-id=${i}]`)?.focus({preventScroll:true})},oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFiltrer()},oqtype:k=>{oqValgt.clear();clGaa(oqType===k?'':k,oqSpill,oqSok)},oqalle:()=>clGaa('',''),clbmeny:id=>{const x=sbFinn(id),r=document.querySelector(`.oqme[data-id="${id}"]`)?.getBoundingClientRect();if(x&&r)meny(sbPunkter(x),r.left,r.bottom+4)},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
   // Er noe valgt, fortsetter et trykk på bildet valget.
   // Rett til et sted i opptaket, som «id|sekund». Tre sekunder før, så du ser hvordan det begynte.
   oqfra:k=>{const[id,t]=oqDekk(...k.split('|'));kvFra=Math.max(0,+t-3)||0;oqVis(id)},
   oqvis:id=>oqValgt.size&&oqPaaSiden()?oqKryss(id):oqVis(oqPaaSiden()&&clDM.has(id)?klKort(oqFinn(id)).del.id:id),klslettja:id=>{oqValgt=new Set(id.split('|'));oqSlettFlere()},
-  oqhold:id=>{const x=oqFinn(id);if(!x)return;const D=oqPaaSiden()?clDeler(x):klDelene(x);oqHold(D,!oqAlleHold(D))},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
+  oqhold:id=>{const x=oqFinn(id);if(!x)return;const D=!oqPaaSiden()?klDelene(x):oqType==='oyeblikk'?[x]:clDeler(x);oqHold(D,!oqAlleHold(D))},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
   oqmappev:()=>oqGjor('opptakvis:',oqValgte()[0].id,'Couldn’t find it').catch(()=>{}),
   oqslettv:()=>{const V=oqValgte(),o=V.filter(x=>x.type==='okt').length,n=V.length;bekreft(n===1?o?'Delete this session?':'Delete this clip?':`Delete ${nf(n)} recordings?`,`${n===1?`${oqNavn(V[0])}, ${oqTid(V[0])}. `:o?`${o===n?'All of them are whole sessions':`${fl(o,'whole session')} ${o===1?'is':'are'} included`}. `:''}${oqGB(add(V.map(x=>x.b)))} goes to the Recycle Bin.`,n===1?'Delete':`Delete ${nf(n)}`,'oqslettvja');skyKryss(V.map(x=>x.id))},
   oqslettvja:oqSlettFlere,clrydd:clRyddApne,clryddja:()=>{const V=clRyddNytt();if(!V.length)return;oqValgt=new Set(V.map(x=>x.id));oqSlettFlere()},oqglemv:oqGlemFlere};
-document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqTreffene(A,L);settOpptak();settSkjerm()});
+document.addEventListener('input',e=>{if(e.target.id!=='oqsok'||e.isComposing||clBilder())return;oqSok=e.target.value;oqMer=0;if(!$('oqres'))return;const A=clAlt(),L=oqUtvalg(A);oqTegnet=oqTegn();SBV=L.filter(x=>x.q).map(x=>x.q);SBB=sbBunker(SBV);$('oqres').innerHTML=oqInni(A,L);settOpptak();settSkjerm()});
 /* ---------- Stripen på siden for et spill ---------- */
 // De nyeste klippene, øktene og bildene fra spillet på én rad. See all åpner Clips med bare dette spillet.
 const CLSTRIPE=12; // Hvor mange som synes, står i klipp.css: én rad.
