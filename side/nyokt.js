@@ -13,8 +13,9 @@ async function nyApne(fra){
   if(!own)return;const P=nyProsjekter(),w=fra?aiW2(fra):P[0]?.w,id=(fra&&aiW2r(fra)!==w&&P.find(p=>p.w===w)?.id)||fra||P[0]?.id||'';npLukk();acLukk();ayPanel=false;NY={fra:id,w:w||'',k:(id||'x')[0],feil:'',sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf')?.focus();
   try{nyKan=JSON.parse(await desk.fs.readFile('prosjektmulig:'));if(NY&&!nyFinnes(NY.k)&&nyFinnes(NY.k==='c'?'x':'c'))NY.k=NY.k==='c'?'x':'c';nyTegn()}catch{}
 }
-let nyUtkast='';
-function nyLukk(){if(!NY)return;nyUtkast=$('nyf')?.value||'';NY=null;nyTegn();$('aiveny')?.focus({preventScroll:true})}
+// sak: «Fix it» fra en sak (sakfiks.js). Da er teksten i feltet saken, og egen det du selv holdt på å skrive. Den står der neste gang.
+let nyUtkast='';const nyEget=()=>NY?.sak?NY.egen:$('nyf')?$('nyf').value:nyUtkast,nyFyll=t=>{const f=$('nyf');f.value=t;f.dispatchEvent(new Event('input',{bubbles:true}));if(NY?.sak){f.setSelectionRange(0,0);f.scrollTop=0}f.focus()};
+function nyLukk(){if(!NY)return;const s=NY.sak;if(s)skfUtk.set(skfK(s.r,s.nr),$('nyf')?.value||'');nyUtkast=nyEget()||'';NY=null;nyTegn();(s&&document.querySelector(`[data-do=sakfiks][data-id="${s.nr}"]`)||$('aiveny'))?.focus({preventScroll:true})}
 function nyTegn(){
   let e=plEl('nyo',NY);if(!NY){e?.remove();return}
   if(!e){e=document.createElement('aside');e.id='nyo';e.className='acp';e.tabIndex=-1;e.setAttribute('aria-label','New chat');e.innerHTML=`<header><h2>New chat</h2><button class="bt ikon" data-do="nylukk" aria-label="Close" title="Close">${ic('x')}</button></header><div class="acr"></div><footer><p class="er" id="nyer" role="alert"></p>${sfHtml('nyf','nysend','Your first message')}</footer>`;document.body.append(e);acPlass();$('nyf').value=nyUtkast;nyUtkast='';sfHoyde('nyf',260)}
@@ -22,21 +23,21 @@ function nyTegn(){
    <section><h3>With</h3><div class="ss" role="group" aria-label="Program">${[['c','logo-claude'],['x','logo-codex']].map(([k,i])=>`<button data-do="nyk" data-id="${k}" aria-pressed="${NY.k===k}">${ic(i)}${aiProg(k)}</button>`).join('')}<button data-do="nyk" data-id="b" aria-pressed="${b}"${nei&&!b?` disabled title="${esc(nei)}"`:''}><span class="beto2">${ic('logo-claude')}${ic('logo-codex')}</span>Both</button></div>${b?nyKvote():''}${mangler?`<p class="m">${n} wasn’t found on this PC. <a class="under" href="${NY.k==='x'?'https://learn.chatgpt.com/docs/codex/cli':'https://code.claude.com/docs/en/setup'}" target="_blank" rel="noopener">How to install it</a></p>`:''}</section>`,R=e.querySelector('.acr');
   if(R.acH!==h){R.acH=h;R.innerHTML=h;if(f?.do)[...R.querySelectorAll('[data-do]')].find(x=>x.dataset.do===f.do&&x.dataset.id===f.id)?.focus({preventScroll:true})}
   const T=$('nyf');T.placeholder=NY.w&&b?'What do you want to ask both?':NY.w?`What should ${n} do in ${aprNavn(NY.w)}?`:'Choose a project first';T.readOnly=NY.sender;$('nyer').textContent=NY.feil;
-  const spill=b?ncSpill():!!playing(),vindu=!b&&/^[cx][0-9a-f]{12}$/.test(NY.fra||'')?'<button class="sfu" data-do="nyvindu">Open in a window instead</button>':'',plan=vindu||mangler?null:b&&nei?sfV('',nei):sfForst(NY.k);
+  const spill=b?ncSpill():!!playing(),vindu=!b&&!NY.sak&&/^[cx][0-9a-f]{12}$/.test(NY.fra||'')?'<button class="sfu" data-do="nyvindu">Open in a window instead</button>':'',plan=vindu||mangler?null:b&&nei?sfV('',nei):sfForst(NY.k);
   sfTegn('nyf',{t:b?'Ask both':'Start',spill,av:spill||NY.sender||mangler||b&&!!nei||!NY.fra||!T.value.trim(),v:NY.sender?sfV(aySpinn,`Starting ${b?'both':n}`):spill?sfV('','Close the game to start'):vindu?sfV('','',{k:vindu}):plan});
 }
 // Starter økta og husker hva den heter til loggen er lest. Brukes av New project også.
 async function nyStart(k,fra,tekst,w){let r={st:'feil'};try{r=JSON.parse(await desk.fs.writeFile('ainy:',JSON.stringify({k,fra,tekst}))||'null')||r}catch{}if(r.st==='sender'){if(!/^[cx][0-9a-f]{12}$/.test(r.id))return{st:'feil'};nyW.set(r.id,w);nyFra.set(r.id,{fra,w,k});acFor.set(r.id,tekst);acG.add(r.id)}return r}
 // Døde økta før den rakk å skrive noe, finnes det ingen samtale å vise. Da kommer teksten tilbake i feltet, med den samme mappen.
-function nyTilbake(id,tekst,feil){const N=nyFra.get(id);if(!N)return false;nyFra.delete(id);acG.delete(id);acLukk();NY={...N,feil:`${aiProg(N.k)} stopped before it could start. ${feil?feil+' ':''}Your message is still here.`,sender:false};if(page!=='ai')location.hash='ai';nyTegn();$('nyf').value=tekst;$('nyf').dispatchEvent(new Event('input',{bubbles:true}));$('nyf').focus();return true}
+function nyTilbake(id,tekst,feil){const N=nyFra.get(id);if(!N)return false;nyFra.delete(id);acG.delete(id);skfBytt(id);acLukk();NY={...N,egen:nyUtkast,feil:`${aiProg(N.k)} stopped before it could start. ${feil?feil+' ':''}Your message is still here.`,sender:false};if(page!=='ai')location.hash='ai';nyTegn();nyFyll(tekst);return true}
 const nyFeil=(st,k)=>({spill:'MAYA doesn’t start anything while a game is in front.',flyttet:'The folder of this project has been moved. Choose it with Another folder.',uten:`${aiProg(k)} wasn’t found on this PC.`})[st]||`${aiProg(k)} didn’t start. Check that you are signed in to it, and try again.`;
 async function nySend(){
   const t=$('nyf')?.value.trim(),N=NY;if(!t||!N?.fra||N.sender||!nyFinnes(N.k)||playing()||N.k==='b'&&nyBeNei())return;N.sender=true;N.feil='';nyTegn();if(N.k==='b')return nySendBegge(N,t);const r=await nyStart(N.k,N.fra,t,N.w);N.sender=false;
-  if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);const apen=NY===N;if(apen){NY=null;nyTegn();if(page==='ai')acApne(r.id)}else say(`${aiProg(r.id)} started in ${aiW(N.w)}.`);return}
+  if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);if(N.sak){skfKnytt(N.sak,[r.id]);nyFra.get(r.id).sak=N.sak}const apen=NY===N;if(apen){if(N.sak)nyUtkast=N.egen;NY=null;nyTegn();if(page==='ai')acApne(r.id)}else say(`${aiProg(r.id)} started in ${aiW(N.w)}.`);return}
   N.feil=nyFeil(r.st,N.k);if(NY===N)nyTegn();
 }
 async function nySendBegge(N,t){
-  const r=await beStart(N.fra,t,N.w);N.sender=false;if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);if(NY===N){NY=null;nyTegn();beFane='c';location.hash=beAdr(r.t)}else say(`Claude and Codex started in ${aiW(N.w)}.`);return}
+  const r=await beStart(N.fra,t,N.w);N.sender=false;if(r.st==='sender'){localStorage.setItem('maya-acsendt',1);if(N.sak){const p=beP.find(p=>p.t===r.t);skfKnytt(N.sak,[p?.c,p?.x])}if(NY===N){if(N.sak)nyUtkast=N.egen;NY=null;nyTegn();beFane='c';location.hash=beAdr(r.t)}else say(`Claude and Codex started in ${aiW(N.w)}.`);return}
   N.feil=r.st==='feil'?'Neither of them started. Check that you are signed in to both, and try again.':nyFeil(r.st,r.k||'c');if(NY===N)nyTegn();
 }
 // Skyøktene ligger i Claude-appen, og assistenten din i ChatGPT-appen. Nettleseren brukes bare når appen ikke finnes, og du sier ja.
