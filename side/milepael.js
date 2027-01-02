@@ -39,7 +39,7 @@ function milLinje(L,dager){
   return[vis.map(v=>v.m),`<div class="mil"><u></u><s style="left:0">Today</s>${S.filter(([d])=>d>dager*.06&&d<=dager*.97).map(([d,t])=>`<s style="left:${d/dager*100}%">${t}</s>`).join('')}${vis.map(({m,x,v,s})=>`<i class="mlp" style="left:${x/w*100}%"></i><i class="mls ${s?'u':''}" style="left:${x/w*100}%"></i><div class="mlk ${s?'u':''}" style="left:${v/w*100}%">${milIko(m)}<div><b class="el">${esc(m.kort)}</b><span class="m"><i class="el">${esc(m.hva)}</i><s>, ${m.dager?fmt(from(m.dato),SH):'today'}</s></span></div></div>`).join('')}</div>`];
 }
 // Er det neste en ramme, vises kortet slik det blir, foran det du har nå. Teksten ved siden av sier det samme, så kortene leses ikke opp. Kortene tegnes som alle andre kort (samlekort.js).
-function milKort(f){
+function milKortvei(f){
   const x=f.ramme&&aarets().find(x=>x.n===f.n);if(!x||f.ramme[1]*60<=x.m)return'';const{ramme,...nå}=x;
   return`<div class="mlkk" aria-hidden="true">${kort(nå,false,'M0')}${kort({...nå,m:f.ramme[1]*60},false,'M1')}</div>`;
 }
@@ -47,17 +47,17 @@ function snartSide(){
   const L=milepaeler(),i=new Date,år=i.getFullYear()+(i.getMonth()===11?1:0),knapper=`<div class="ss" role="group" aria-label="Show">${[['5','Next 5 weeks'],['a',år]].map(([k,t])=>`<button data-do="milv" data-id="${k}" aria-pressed="${milV===k}">${t}</button>`).join('')}</div>`,topp=['Cards',''];
   if(!L||!L.length)return[...topp,kortVelger('snart'),`<section>${tomSide('calendar','Nothing to show yet',L?'Play a few games, and this page shows what you reach next.':'MAYA needs two weeks of numbers to see how much you play.')}</section>`];
   const dager=milV==='5'?35:until(`${år}-12-31`),D=L.filter(x=>x.dager!==null),inn=D.filter(x=>x.dager<=dager),f=D[0],[vist,linje]=milLinje(inn,dager),bred=($('main').clientWidth||900)>=720,rest=L.filter(x=>!(bred&&vist.includes(x))&&x!==f);
-  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milKort(f)||milIko(f)}</section>`:'')+
+  return[...topp,kortVelger('snart')+knapper,(f?`<section class="mlf"><div><span>${milNår(f)}</span><h2>${f.slipp?tilSpill(f.n,esc(f.T)):esc(f.T)}</h2>${f.slipp&&!f.dager?'':`<p class="m">${esc(f.s)}</p>`}</div>${milKortvei(f)||milIko(f)}</section>`:'')+
     (bred&&inn.length?`<section>${hdr(milV==='5'?'The next 5 weeks':`Until the end of ${år}`,'')}${linje}</section>`:'')+
     (rest.length?`<section>${hdr(rest.some(x=>x.dager!==null&&x.dager<=dager)?'More coming up':'Further ahead')}${rest.slice(0,milV==='5'?8:20).map(x=>`<div class="mlr">${milIko(x)}<div><b class="el">${x.slipp?tilSpill(x.n,esc(x.T)):esc(x.T)}</b><span class="m">${x.slipp?'You follow this game':esc(x.igjen)+' left'}</span></div>${x.slipp?'<i></i>':bar(x.p)}<b>${x.dato?milNår(x):'<span class="m">Not played lately</span>'}</b></div>`).join('')}</section>`:'')];
 }
 /* Bytter du mellom fem uker og hele året, zoomer tidslinjen (Mathias valgte A 2.1.2027, an-snart). */
 // Merkene måles der de er på skjermen, så et nytt trykk midt i går videre derfra. Et kort som finnes i begge, viser hvor mye linjen har krympet. Ellers sier dagene det.
-const milEnId=e=>e.querySelector('b').textContent+'|'+e.querySelector('.m').textContent,milPkt=(e,o)=>{const r=e.getBoundingClientRect();return(r.left+(e.matches('s')?0:r.width/2)-o.left)/o.width*100},milDel=m=>glAlle(':scope>:not(u):not(.milut)',m);
+const milKort=e=>e.querySelector('b').textContent+'|'+e.querySelector('.m').textContent,milPkt=(e,o)=>{const r=e.getBoundingClientRect();return(r.left+(e.matches('s')?0:r.width/2)-o.left)/o.width*100},milDel=m=>glAlle(':scope>:not(u):not(.milut)',m);
 function snartFor(){
   if(page!=='snart')return null;const m=document.querySelector('.mil'),R=glAlle('.mlr'),d=document.querySelector('[data-do=milv][aria-pressed=true]')?.dataset.id;if(!d)return null;const o=m?.getBoundingClientRect();
   const E=m?[m,...milDel(m),...R]:R;return{m,d,E,G:E.map(glGaar),ut:m?glAlle('.milut',m):[],rader:glKart(R.map(e=>[e.querySelector('b').textContent,e.getBoundingClientRect()])),
-    D:m?milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,tekst:kort?milEnId(e):'',l:parseFloat(p.style.left),x:milPkt(p,o),r:e.getBoundingClientRect(),o:getComputedStyle(e).opacity}}):[]};
+    D:m?milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,tekst:kort?milKort(e):'',l:parseFloat(p.style.left),x:milPkt(p,o),r:e.getBoundingClientRect(),o:getComputedStyle(e).opacity}}):[]};
 }
 function snartGli(F){
   const valgt=F&&document.querySelector('[data-do=milv][aria-pressed=true]')?.dataset.id;if(!valgt)return;const m=document.querySelector('.mil'),R=glAlle('.mlr');
@@ -67,7 +67,7 @@ function snartGli(F){
   for(const e of R){const f=F.rader.get(e.querySelector('b').textContent),r=e.getBoundingClientRect();if(f===null||!glSynlig(r)&&!(f&&glSynlig(f)))continue;
     if(!f)L.push([e,[{opacity:0},{opacity:0,offset:.3},{opacity:1}],{duration:440}]);else if(Math.abs(f.top-r.top)>1){const z={background:'var(--card)',position:'relative',zIndex:1};L.push([e,[{translate:`0 ${Math.max(-h,Math.min(h,f.top-r.top))}px`,...z},{translate:'0 0',...z}],T])}}
   if(m&&F.m){
-    const o=m.getBoundingClientRect(),w=o.width/100,K=new Map(F.D.filter(x=>x.kort).map(x=>[x.tekst,x])),N=milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,l:parseFloat(p.style.left),f:kort&&K.get(milEnId(e))}});
+    const o=m.getBoundingClientRect(),w=o.width/100,K=new Map(F.D.filter(x=>x.kort).map(x=>[x.tekst,x])),N=milDel(m).map(e=>{const kort=e.matches('.mlk'),p=kort?e.previousElementSibling.previousElementSibling:e;return{e,kort,l:parseFloat(p.style.left),f:kort&&K.get(milKort(e))}});
     const dager=v=>v==='5'?35:until(`${new Date().getFullYear()+(new Date().getMonth()===11?1:0)}-12-31`),felles=N.filter(x=>x.f?.x>1).at(-1),k=felles?felles.l/felles.f.x:dager(F.d)/dager(valgt),har=new Set(N.filter(x=>x.f).map(x=>x.f));
     // Kortene som er i begge, glir. Streker og prikker begynner der de sto i den gamle målestokken, og resten kommer inn utenfra.
     for(const{e,kort,l,f}of N){if(e.matches('s')&&!l)continue;if(f){const r=e.getBoundingClientRect();L.push([e,[{translate:f.r.left+f.r.width/2-r.left-r.width/2+'px 0',opacity:f.o},{translate:'0 0',opacity:1}],T]);continue}
