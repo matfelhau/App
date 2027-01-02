@@ -38,7 +38,7 @@ function sgVunnet(n,S){
 /* ---------- Fanen ---------- */
 function sgHistorie(x,S){
   const n=sideFor(x),E=[...S].sort((a,b)=>a.s-b.s),h=S.length>=10&&sgHalve(S),halv=(id,L,m,t)=>`<button data-do="sgutvalg" data-id="${id}"><strong>${nf(L.length)}</strong><span><b>About ${tt(m)}</b><span class="m">${t}</span></span>${ic('chevron-right')}</button>`;
-  return sgDatoDel(x,S)+(E.length?`<section>${dklDel({id:'spill:'+n+(sgDato&&':'+sgDato),S:E,fra:key(E[0].s),til:key(Date.now())})}</section>`:'')+sgStart(S)+(h&&h.kort.length?`<section>${hdr('Half your hours came from few sessions','')}<div class="shha">${halv('lang',h.lang,h.ml,`${h.lang.length===1?'long session':'long sessions'}${visMin(h.kort[0].m)<visMin(h.grense)?`, ${dur(h.grense)} or more`:''}`)}${halv('kort',h.kort,h.mk,h.kort.length===1?'shorter session':'shorter sessions')}</div></section>`:'')+(S.length>=10?sgTilbakeFelt(n):'')+sgVunnet(n,S);
+  return sgDatoDel(x,S)+(sgDato?'':shrVeien(x,S))+(E.length?`<section>${dklDel({id:'spill:'+n+(sgDato&&':'+sgDato),S:E,fra:key(E[0].s),til:key(Date.now())})}</section>`:'')+sgStart(S)+(h&&h.kort.length?`<section>${hdr('Half your hours came from few sessions','')}<div class="shha">${halv('lang',h.lang,h.ml,`${h.lang.length===1?'long session':'long sessions'}${visMin(h.kort[0].m)<visMin(h.grense)?`, ${dur(h.grense)} or more`:''}`)}${halv('kort',h.kort,h.mk,h.kort.length===1?'shorter session':'shorter sessions')}</div></section>`:'')+(S.length>=10?sgTilbakeFelt(n):'')+sgVunnet(n,S);
 }
 addEventListener('hashchange',()=>{sgUtvalg='';sgSeireAlle=false});
 const SHIDO={sgseire:()=>{sgSeireAlle=!sgSeireAlle;draw()},
