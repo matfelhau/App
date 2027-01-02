@@ -24,7 +24,6 @@ function blTegn(K,g,nå){
 // Lysene trenger plass til det som ikke er ferdig ennå.
 const blBredde=o=>o.n+(o.lys?BLLYS[bsV]:0);
 const blBunn=o=>`${o.linje}V100H${nf2(-100/o.n)}Z`,blFlate=o=>o.lys||`<path class="blf" d="${blBunn(o)}"/><path class="c" d="${o.linje}"/>`;
-const blTekst=o=>{const d=o.T.at(-1)-o.T[1],L=o.T.slice(1);return`<span class="${d>=0?'opp':'ned'}">${d>=0?'+':'−'}${tre(Math.abs(d))}</span><span>Low ${tre(Math.min(...L))}</span><span>High ${tre(Math.max(...L))}</span>`};
 // Siden tegnes på nytt hvert femte sekund, midt mens linjen glir. Da står den samme grafen videre (blStaa). En ny ville begynt der glidningen skulle ende, og hoppet fram et helt sekund.
 function blGraf(K,g){
   const nk=[g,bsV,blForm,utbHandler().length].join('|');if(blNaa.nk===nk&&blNaa.e?.isConnected&&Math.abs(Date.now()/1e3-blKlar)<4)return'<div class="bsg bll" id="bll" data-staa></div>';blNaa={e:null,nk};

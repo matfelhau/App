@@ -43,7 +43,6 @@ function knSjekk(nå=Date.now()){
 }
 const knKost=(g,t)=>{let n=0,k=0;for(const[s,,a,p]of[...hrRad(g)].sort((a,b)=>a[0]-b[0]))if(s<t){if(a>0){k+=a*p;n+=a}else if(n>0){k-=k/n*Math.min(n,-a);n=Math.max(0,n+a)}if(!n)k=0}return k};
 /* ---------- Det du ser ---------- */
-const knMerke=(K,g)=>knFare(K,g)?'<span class="knm">At risk</span>':'';
 // Det som gjenstår før det er reddet. Minuttene du alt har brukt det, er trukket fra, også for en sang.
 const knRedd=(K,g)=>{const igjen=KN.MIN-K.st.get(g).at(-1).kts-(K.min.get(g)?.at(-1)||0),n=Math.max(1,Math.ceil(igjen/(mxEr(g)?MX.MIN[mxSlag(g)]:1)-1e-9));return`${n} ${igjen<KN.MIN?'more ':''}${n===1?'minute':'minutes'}${mxEr(g)?' of listening':''} saves it.`};
 // Under prisen på et spill i fare, eller et som er borte.
@@ -60,8 +59,8 @@ function knNylig(K,G){
 const knTilbake=(K,g)=>K.kon?.get(g)?.at(-1)?.[1]===K.get(g).length-1;
 const knRensk=o=>({...(typeof o.kd==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.kd)?{kd:o.kd}:{}),...(o.kn&&typeof o.kn==='object'&&!Array.isArray(o.kn)?(N=>N.length?{kn:Object.fromEntries(N)}:{})(Object.entries(o.kn).map(([g,L])=>[g,(Array.isArray(L)?L:[]).filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d))]).filter(x=>x[0]&&x[1].length)):{})});
 // Varselet åpner siden til det som er i fare. Er det alt borte, åpnes listen.
-function knVis(id){const g=store.varsler?.find(v=>v.id===id)?.n,K=kurser();fane='market';if(g&&K.has(g)){aksje=g;if(knBorte(K,g)&&'xfhd'.includes(bsV))bsV='m';mvis=mkSlag(g)}if(page==='challenges')draw();else location.hash='challenges'}
-const KNDO={knse:g=>{aksje=g;bsMed='';bsFri=null;if('xfhd'.includes(bsV))bsV='m';draw();$('main').scrollTo({top:0,behavior:'smooth'})}};
+function knVis(id){const g=store.varsler?.find(v=>v.id===id)?.n,K=kurser();fane='market';if(g&&K.has(g)){gmsKart=false;aksje=g;if(knBorte(K,g)&&'xfhd'.includes(bsV))bsV='m';mvis=mkSlag(g)}if(page==='challenges')draw();else location.hash='challenges'}
+const KNDO={knse:g=>{gmsKart=false;aksje=g;bsMed='';bsFri=null;if('xfhd'.includes(bsV))bsV='m';draw();$('main').scrollTo({top:0,behavior:'smooth'})}};
 /* ---------- Grafen ---------- */
 // Lyset fra a til b når det berører en konkurs, ellers undefined. Midnatt faller det fra siste pris til null, så er det tomt til det er tilbake, fra timen det ble brukt igjen.
 function knLys(K,g,a,b){
