@@ -17,14 +17,14 @@ const spsMaalt=n=>{if(has(store.apps,n)||has(store.samme||{},n))return n;const t
 const SPSSVAK=/^(?:windows(?:noeditor|client)?|win(?:32|64)?|builds?|dist|release|shipping|output|p?\d{1,2}|v?\d+(?:[._-]\d+)+)$/i,spsMappe=(a,b)=>SPSSVAK.test(a)&&b&&!SPSSVAK.test(b)&&!/^(?:game|client|project|engine)$/i.test(b)?b:a;
 // Det samme når spillet ikke er laget med Unreal: den nærmeste mappen over som har et ordentlig navn. Spill i mappene til butikkene har alltid det.
 const spsSti=(n,p)=>{if(!SPSSVAK.test(n)||!p||FOLD.test(p))return n;const M=p.split('\\').slice(1,-1);while(M.length){const m=M.pop();if(!SPSSVAK.test(m)&&!/^(?:bin|binaries|x64|x86|game|games|client|program files.*|users|desktop|downloads|documents)$/i.test(m))return m}return n};
-// Det som alt er lagret på to navn, blir ett når MAYA lastes. Alt følger med (slaaInn i sammen.js), og ingenting telles to ganger. Svarer med parene som ble slått sammen.
+// Det som alt er lagret på to navn, blir ett når MAYA lastes. Alt følger med (slaaInn i sammen.js), og ingenting telles to ganger. Er bare det ene skjult, står begge som de er, ellers ble hele spillet borte fra Library. Svarer med parene som ble slått sammen.
 function spsRydd(){
-  if(!loaded||demo)return[];const A=store.apps,ut=[],sp=n=>A[n]?.c==='Spill'&&!nettSp(n),inn=(g,n,husk)=>{slaaInn(store,{m:g,n:g,k:[],b:g},n,husk);ut.push([g,n])};
+  if(!loaded||demo)return[];const A=store.apps,S=nSkjult(),ut=[],sp=n=>A[n]?.c==='Spill'&&!nettSp(n),inn=(g,n,husk)=>{slaaInn(store,{m:g,n:g,k:[],b:g},n,husk);ut.push([g,n])};
   const vekt=n=>(has(store.foer||{},n)?8:0)+(bidAv(n).length?4:0)+(spsNavn(n)===n?2:0)+(A[n].u||A[n].navn?1:0),L=new Map;
-  for(const g of Object.keys(A))if(sp(g)){const l=spsNok(g),f=L.get(l);if(!l||f===undefined){L.set(l,g);continue}const[a,b]=vekt(g)>vekt(f)?[f,g]:[g,f];inn(a,b,true);L.set(l,b)}
+  for(const g of Object.keys(A))if(sp(g)){const n=spsNok(g),l=n&&n+(S(g)?'|':''),f=L.get(l);if(!l||f===undefined){L.set(l,g);continue}const[a,b]=vekt(g)>vekt(f)?[f,g]:[g,f];inn(a,b,true);L.set(l,b)}
   // Et hjelpevindu i mappen til spillet, som innloggingen til Endfield, er ikke et eget spill.
   const mappe=n=>String(A[n]?.p||'').toLowerCase().replace(/\\[^\\]*$/,''),fil=n=>String(A[n]?.p||'').split('\\').pop().replace(/\.exe$/i,'').toLowerCase();
-  for(const g of Object.keys(A))if(sp(g)&&!A[g].u&&A[g].p&&fil(g)&&FORAN.test(fil(g))&&likt(g)===likt(fil(g))){const n=Object.keys(A).find(k=>k!==g&&sp(k)&&mappe(k)===mappe(g)&&!FORAN.test(fil(k)));if(n)inn(g,n,false)}
+  for(const g of Object.keys(A))if(sp(g)&&!A[g].u&&A[g].p&&fil(g)&&FORAN.test(fil(g))&&likt(g)===likt(fil(g))){const n=Object.keys(A).find(k=>k!==g&&sp(k)&&S(k)===S(g)&&mappe(k)===mappe(g)&&!FORAN.test(fil(k)));if(n)inn(g,n,false)}
   if(ut.length){bibGlemTid();dirty=true}return ut;
 }
 // Er MAYA usikker, spør den. Bare når minst ett av de to er uten butikk, for to spill i den samme butikken er to spill. To kjente spill er heller aldri det samme.
