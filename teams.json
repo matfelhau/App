@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:56:58Z",
+ "updated": "2027-01-02T08:58:24Z",
  "teams": [
   {
    "id": "development",
@@ -188,10 +188,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "New sketches of substats and the relics page are ready",
-   "updated": "2027-01-02T08:55:02Z",
+   "status": "idle",
+   "doing": "Substats and relics are chosen and sent to be built",
+   "updated": "2027-01-02T08:58:24Z",
    "log": [
+    [
+     "waiting",
+     "New sketches of substats and the relics page are ready",
+     "2027-01-02T08:55:02Z"
+    ],
     [
      "working",
      "New sketches of substats and the relics page",
@@ -236,11 +241,6 @@
      "working",
      "Reading the answers on the new suggestions",
      "2027-01-02T05:27:57Z"
-    ],
-    [
-     "waiting",
-     "109 new suggestions are ready for answers",
-     "2027-01-02T05:02:53Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
