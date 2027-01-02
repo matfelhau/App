@@ -2,7 +2,7 @@
    Listen er todo.json i det private lageret (MI i minide.js), og vises som ren tekst. Out now og søylene er versjonslisten (VLOGG). Ingen varsler og ingen tall på menyen. De andre prosjektene står under «De andre prosjektene». */
 const FRKOL=[['lages','Being made','#2f6df0'],['deg','Up to you','#d8790f'],['neste','Next','#7a53d6'],['senere','Later','#6b7280'],['ute','Out now','#1c8a55']],FRFARGE=Object.fromEntries(FRKOL.map(x=>[x[0],x[2]])),FRNAVN=Object.fromEntries(FRKOL),
   // Ikonene er de samme som i menyen (PAGES, TKDELER og TKEKSTRA). Her står bare det som ikke er en egen side der. FRUKJENT er for et område MAYA ikke kjenner.
-  FRIKON={Library:'layout-grid',Search:'search',Calendar:'calendar','Game Market':'trending-up',Recording:'video','Top bar':'mic',Alerts:'bell',Menu:'list',Ideas:'lightbulb',Everywhere:'globe','From you':'lightbulb'},FRUKJENT='tag',FROMR={'Hele MAYA':'Everywhere'},FRUTE=7,FRMER=40,FRMANGE=20;
+  FRIKON={Library:'layout-grid',Search:'search',Calendar:'calendar','Game Market':'trending-up',Recording:'video','Top bar':'mic',Alerts:'bell',Menu:'list',Ideas:'lightbulb',Everywhere:'globe','From you':'lightbulb'},FRUKJENT='tag',FROMR={'Hele MAYA':'Everywhere'},FRUTE=7,FRMER=40,FRMANGE=20,FRKORT=4;
 const frIkon=a=>has(FRIKON,a)?FRIKON[a]:(TKDELER.find(x=>x[1]===a)||PAGES.find(x=>x[1]===a)||TKEKSTRA.find(x=>x[1]===a))?.[2]||FRUKJENT;
 let frId='',frKol='lages',frFlere=false,frSenere=false;
 const frVises=()=>pjsI()&&pjsF()==='frem'&&aprErMaya(pjsNavn());
@@ -27,7 +27,9 @@ function frGrupper(k,L){
   return[...G].map(([a,L])=>({a,id:k+'|'+a,L,r:frRang(L[0]),n:L.filter(x=>x.k==='lages'&&x.steg==='building').length})).sort((a,b)=>a.r-b.r||b.n-a.n||b.L.length-a.L.length||a.a.localeCompare(b.a));
 }
 const frApen=id=>has(frValgt,id)?!!frValgt[id]:id===frStd;
-const frGruppe=g=>`<div class="frgr"><h4><button class="frgk" data-do="frfold" data-id="${esc(g.id)}" aria-expanded="${frApen(g.id)}">${ic(frIkon(g.a))}<span>${esc(g.a)}</span><small>${g.L.length}</small>${ic('chevron-down')}</button></h4>${frApen(g.id)?frUl(g.L,true):''}</div>`;
+// Gruppen som står åpen av seg selv, viser de FRKORT første, så de andre sidene synes under. Har du åpnet den selv, står alt der.
+const frGrUl=g=>{const k=!has(frValgt,g.id)&&g.L.length>FRKORT+1;return frUl(k?g.L.slice(0,FRKORT):g.L,true)+(k?`<button class="frgm" data-do="frresten" data-id="${esc(g.id)}">${g.L.length-FRKORT} more</button>`:'')};
+const frGruppe=g=>`<div class="frgr"><h4><button class="frgk" data-do="frfold" data-id="${esc(g.id)}" aria-expanded="${frApen(g.id)}">${ic(frIkon(g.a))}<span>${esc(g.a)}</span><small>${g.L.length}</small>${ic('chevron-down')}</button></h4>${frApen(g.id)?frGrUl(g):''}</div>`;
 // I Later ligger gruppene i fire spalter for seg, så en som åpnes, bare flytter det som står under den.
 function frInnhold(k,L){
   if(L.length<=FRMANGE)return frUl(L);const G=frGrupper(k,L);if(k==='lages'&&!G.some(g=>g.id===frStd))frStd=G[0].id;
@@ -36,9 +38,15 @@ function frInnhold(k,L){
 // Blir siden kortere enn det du har rullet til, ville nettleseren flyttet alt nedover. Plassen under blir derfor stående til du ruller opp.
 const frHold=()=>{const e=document.querySelector('#view .frs');if(e)e.style.minHeight=(frLuft=e.offsetHeight)+'px'};
 function frSlipp(){const e=frLuft&&document.querySelector('#view .frs');if(!e)return;const r=faRuller(),trengs=e.offsetHeight-Math.max(0,Math.floor(r.scrollHeight-r.clientHeight-r.scrollTop)),y=r.scrollTop;e.style.minHeight='';frLuft=trengs>e.offsetHeight&&y>0?trengs:0;if(frLuft)e.style.minHeight=frLuft+'px';if(r.scrollTop!==y)r.scrollTop=y}
+const frHusk=(id,v)=>{delete frValgt[id];frValgt[id]=v;try{localStorage.setItem('altmulig-progress',JSON.stringify(frValgt))}catch{}};
+function frResten(id){
+  const m=[...document.querySelectorAll('.frgm')].find(b=>b.dataset.id===id),u=m?.previousElementSibling,g=u&&frGrupper(id.slice(0,id.indexOf('|')),frSortert(id.slice(0,id.indexOf('|')))).find(g=>g.id===id);if(!g)return;
+  const h=u.offsetHeight,n=u.children.length,fok=m===document.activeElement&&fmTast;frHusk(id,1);m.remove();u.outerHTML=frUl(g.L,true);const ny=[...document.querySelectorAll('.frgk')].find(b=>b.dataset.id===id).closest('.frgr').querySelector('ul');
+  if(fok)ny.children[n]?.firstElementChild.focus({preventScroll:true});if(!glRolig())ny.animate([{height:h+'px',overflow:'clip'},{height:ny.offsetHeight+'px',overflow:'clip'}],{duration:220,easing:GLSTOR});
+}
 function frFold(id){
-  const b=[...document.querySelectorAll('.frgk')].find(b=>b.dataset.id===id),e=b?.closest('.frgr');if(!e)return;const ap=!frApen(id),k=id.slice(0,id.indexOf('|'));delete frValgt[id];frValgt[id]=+ap;try{localStorage.setItem('altmulig-progress',JSON.stringify(frValgt))}catch{}
-  b.setAttribute('aria-expanded',ap);for(const u of e.querySelectorAll('ul'))if(ap)u.remove();
+  const b=[...document.querySelectorAll('.frgk')].find(b=>b.dataset.id===id),e=b?.closest('.frgr');if(!e)return;const ap=!frApen(id),k=id.slice(0,id.indexOf('|'));frHusk(id,+ap)
+  b.setAttribute('aria-expanded',ap);e.querySelector('.frgm')?.remove();for(const u of e.querySelectorAll('ul'))if(ap)u.remove();
   if(ap){const g=frGrupper(k,frSortert(k)).find(g=>g.id===id);if(!g)return;e.insertAdjacentHTML('beforeend',frUl(g.L,true));const u=e.lastElementChild;frSlipp();if(!glRolig())u.animate([{height:0,opacity:0,overflow:'clip'},{height:u.offsetHeight+'px',opacity:1,overflow:'clip'}],{duration:220,easing:GLSTOR});return}
   const u=e.querySelector('ul');if(!u)return;frHold();const ferdig=()=>{if(!u.isConnected)return;u.remove();frSlipp()};if(glRolig())return ferdig();u.inert=true;u.animate([{height:u.offsetHeight+'px',opacity:1,overflow:'clip'},{height:0,opacity:0,overflow:'clip'}],{duration:200,easing:GLSTOR,fill:'forwards'}).finished.then(ferdig,ferdig);
 }
@@ -117,7 +125,7 @@ async function frNei(id){
 }
 const FRDO={frvis:k=>{frVis=k;draw();document.querySelector('.frn [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},frvismer:k=>{if(!frMer.delete(k))frMer.add(k);draw()},fride:id=>{PJSDO.pjsfane('ideer');ideFelt='';ideListe='yes';ideApen=id;draw();document.querySelector('.iql [aria-expanded=true]')?.scrollIntoView({block:'nearest'})},
   frapne:id=>{if(frId===id)return frLukk();frId=id;frMerk();frTegn();if(fmTast)$('frp')?.focus({preventScroll:true})},frlukk:()=>frLukk(),frnei:frNei,frkol:k=>{frLukk(false);frKol=k;draw();document.querySelector('.frn [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})},frmer:()=>{frFlere=!frFlere;draw()},
-  frfold:frFold,frgaa:()=>{PJSDO.pjsfane('frem');if(fmTast)document.querySelector('.aprfn [data-id=frem]')?.focus({preventScroll:true})},
+  frfold:frFold,frresten:frResten,frgaa:()=>{PJSDO.pjsfane('frem');if(fmTast)document.querySelector('.aprfn [data-id=frem]')?.focus({preventScroll:true})},
   frsenere:()=>{if(frSenere){frHold();setTimeout(frSlipp,300)}frSenere=!frSenere;const b=document.querySelector('.frlk');b?.setAttribute('aria-expanded',frSenere);b?.nextElementSibling.classList.toggle('ut',frSenere)}};
 addEventListener('scroll',()=>{if(frLuft)frSlipp()},{capture:true,passive:true});addEventListener('resize',()=>{const e=$('frp');if(e)frPlass(e)});addEventListener('hashchange',()=>{if(frId&&!frVises())frLukk(false)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!frId||e.defaultPrevented||$('dlg').open||$('smeny')||e.target.closest?.('#top'))return;e.preventDefault();frLukk()});
