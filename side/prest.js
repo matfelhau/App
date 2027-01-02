@@ -18,6 +18,7 @@ async function lesEgenFil(f){
   try{return JSON.parse(t)}catch{await desk.fs.copyFile(f,f+'.skadet');return{}}
 }
 async function prLes(){
+  if(own&&loaded&&!pgNr)pgLes();
   if(PR||prLeser||!own||!loaded)return;
   const runde=prRunde,leser=prLeser={},gjelder=()=>runde===prRunde&&prLeser===leser;
   let d={};try{
