@@ -34,4 +34,6 @@ dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 }
 /* Game Market: feltet i listen ligger bak radene mens det glir, og flaten under grafen går fra én farge til en annen. */
-.gmsi:has(>.glplate){position:relative;isolation:isolate}@property --glf{syntax:"<color>";inherits:false;initial-value:#0000}.bsg.blj .blf.glflate{fill:var(--glf)!important}
+.gmsi:has(>.glplate),.drnrad ul:has(>.glplate){position:relative;isolation:isolate}@property --glf{syntax:"<color>";inherits:false;initial-value:#0000}.bsg.blj .blf.glflate{fill:var(--glf)!important}
+/* Daily run: rammen er på vei, og raden har den vanlige kanten så lenge. */
+.drnrad li.glvalgt{border-color:var(--line)!important}
