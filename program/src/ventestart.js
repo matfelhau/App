@@ -17,16 +17,16 @@ module.exports=d=>{
       if(v.e){const s=await A.ro(v.e);if(!V.includes(v))return;if(s!=='ferdig')return sett(v,s==='jobb'?'':s)}else if(nå()<v.kl)return sett(v,'');else if(nå()-v.kl>SENT&&v.st!=='grense'&&!v.spilt)return sett(v,'sent')}
     if(d.spiller()){v.spilt=true;return}const k=v.h==='ny'?v.k:v.id[0];if(v.g>nå()&&!v.tving)return;const g=await tomTil(k);if(!V.includes(v)||d.spiller())return;if(g){v.g=Math.min(g+6e4,nå()+6e5);v.tving=false;return sett(v,'grense')}
     // Herfra er den på vei ut, så den kan ikke fjernes. Den tas ut av filen først: lukkes MAYA akkurat nå, startes den aldri to ganger.
-    v.i=true;V=V.filter(x=>x!==v);const lagret=lagre();V=[v,...V].sort((a,b)=>a.nr-b.nr);let s='feil';if(lagret)try{s=v.h==='ny'?d.erMappe(v.m)?(await A.start(v.k,v.m,v.tekst)).st:'flyttet':await A.sendUt(v.id,v.tekst)}catch{}
+    v.i=true;V=V.filter(x=>x!==v);const lagret=lagre();V=[v,...V].sort((a,b)=>a.nr-b.nr);let s='feil';if(lagret)try{s=v.h==='ny'?d.erMappe(v.m)?(await A.start(v.k,v.m,v.tekst,v.b)).st:'flyttet':await A.sendUt(v.id,v.tekst)}catch{}
     v.i=false;if(s==='sender'||s==='koe')return bort(v);v.tving=false;v.f=String(s).slice(0,20);if(s==='spill'||s==='opptatt'){v.spilt=true;return lagre()}v.st='nei';lagre();
   }
   const runde=async()=>{if(går||!les()||!V.length)return;går=true;try{for(const v of[...V])if(V.includes(v))await prøv(v)}catch{}finally{går=false}};
   setInterval(runde,d.hvert||4e3).unref?.();
   const gjør=async t=>{const o=JSON.parse(t);if(o.gjor==='angre'){const v=borte;if(!v||v.nr!==o.nr||V.length>=MAKS)return'borte';borte=null;if(V.some(x=>x.nr===v.nr))v.nr=Math.max(...V.map(x=>x.nr))+1;V.push(v);V.sort((a,b)=>a.nr-b.nr);lagre();return'ok'}if(o.gjor==='bort'||o.gjor==='naa'){const v=V.find(v=>v.nr===o.nr);if(!v||v.i)return'borte';if(o.gjor==='bort'){bort(v);borte=v;return'ok'}if(d.spiller())return'spill';v.tving=true;v.st='';await runde();return'ok'}
-    if(!les())return'feil';if(V.length>=MAKS)return'full';const v={nr:Math.max(0,...V.map(v=>v.nr))+1,h:o.gjor,t:nå(),tekst:typeof o.tekst==='string'?o.tekst.replace(/\r\n/g,'\n').trim():'',w:typeof o.w==='string'?o.w.slice(0,200):'',st:'',...(ID.test(o.e)?{e:o.e}:{kl:o.kl})};
+    if(!les())return'feil';if(V.length>=MAKS)return'full';const v={nr:Math.max(0,...V.map(v=>v.nr))+1,h:o.gjor,t:nå(),...(Array.isArray(o.b)&&o.b.length?{b:o.b.filter(x=>/^[0-9a-f]{24}$/.test(x)).slice(0,4)}:{}),tekst:typeof o.tekst==='string'?o.tekst.replace(/\r\n/g,'\n').trim():'',w:typeof o.w==='string'?o.w.slice(0,200):'',st:'',...(ID.test(o.e)?{e:o.e}:{kl:o.kl})};
     if(v.kl!==undefined&&!(Number.isFinite(v.kl)&&v.kl>nå()-6e4&&v.kl<nå()+12096e5))throw Error('EINVAL: later');if(o.gjor==='send'){v.id=o.id;if(v.e===v.id)throw Error('EINVAL: later')}else{v.k=o.k;v.m=await d.mappe(String(o.fra));if(!v.m||!d.erMappe(v.m))return'flyttet';if(!d.finnProgram(v.k==='c'?'claude':'codex'))return'uten'}
     if(!gyldig(v))throw Error('EINVAL: later');if(V.length>=MAKS)return'full';if(v.h==='send')V=V.filter(x=>x.h!=='send'||x.id!==v.id||x.i);V.push(v);if(!lagre()){V=V.filter(x=>x!==v);return'feil'}return'ok'};
   // Siden får teksten og id-ene, aldri mappen.
   const vis=()=>{les();return V.map(({nr,h,k,id,w,tekst,e,kl,st,f,i,g,t})=>({nr,h,k:k||id[0],...(id?{id}:{}),w,tekst:tekst.slice(0,400),...(e?{e}:{kl}),st,...(f?{f}:{}),...(i?{i:true}:{}),...(st==='grense'?{g}:{}),t}))};
-  return{LES:{},SKRIV:{'aivent:':gjør},vis,_:{runde}};
+  return{LES:{},SKRIV:{'aivent:':gjør},vis,bilder:()=>{les();return[...V,...(borte?[borte]:[])].flatMap(v=>v.b||[])},_:{runde}};
 };

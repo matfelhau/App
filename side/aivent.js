@@ -44,10 +44,10 @@ const avtDag=()=>{const t=avtTid(NY?.tid);return!t?'':-until(key(t))===0?'Today'
 const avtKnapp=()=>!NY||NY.k==='b'||!NY.naar?null:NY.naar==='etter'?{t:'Start after',i:'clock',av:!NY.etter}:{t:avtTid(NY.tid)?`Start at ${NY.tid}`:'Start',i:'clock',av:!avtTid(NY.tid)};
 // Et forslag til tid: når kvoten er tilbake hvis den er brukt opp, ellers neste hele time.
 const avtForslag=k=>{const t=avtTomTil(k),d=new Date(t?Math.ceil((t+6e4)/6e4)*6e4:Date.now()+36e5);if(!t)d.setMinutes(0);return klok(+d)};
-async function avtSend(N,t){
-  const kl=N.naar==='kl'?avtTid(N.tid):0,s=await avtGjor({gjor:'ny',k:N.k,fra:N.fra,w:N.w,tekst:t,...(kl?{kl}:{e:N.etter})});N.sender=false;
-  if(s==='ok'){if(NY===N){NY=null;nyTegn()}say(kl?`It starts ${avtVed(kl)}.`:'It starts when the other chat is done.');avtHent();return}
-  N.feil=s==='full'?'Ten chats are waiting already. Remove one first.':s==='flyttet'||s==='uten'?nyFeil(s,N.k):'MAYA couldn’t save it. Try again.';if(NY===N)nyTegn();
+async function avtSend(N,t,b=[]){
+  const kl=N.naar==='kl'?avtTid(N.tid):0,A=flrAlle(N);let s='ok',n=0;for(const x of A){s=await avtGjor({gjor:'ny',k:N.k,fra:x.fra,w:x.w,tekst:t,...(b.length?{b}:{}),...(kl?{kl}:{e:N.etter})});if(s!=='ok')break;n++}N.sender=false;const de=A.length>1?'They start':'It starts';
+  if(s==='ok'){CBL.delete('ny');if(NY===N){NY=null;nyTegn()}say(kl?`${de} ${avtVed(kl)}.`:`${de} when the other chat is done.`);avtHent();return}
+  if(n){const R=A.slice(n);N.fra=R[0].fra;N.w=R[0].w;N.fler=R.slice(1);avtHent()}N.feil=s==='full'?'Ten chats are waiting already. Remove one first.':s==='flyttet'||s==='uten'?nyFeil(s,N.k):'MAYA couldn’t save it. Try again.';if(NY===N)nyTegn();
 }
 /* ---------- Grensen er brukt opp ---------- */
 const avtTomTil=k=>Math.max(0,...agVindu(k).filter(v=>!v[3]&&agIgjen(v)<=0).map(v=>v[2]||0));

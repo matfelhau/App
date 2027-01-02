@@ -42,8 +42,8 @@ setInterval(()=>{if(beT())beHent()},1200);roNaar(beHent);
 const beSkriv=async(f,o)=>{let s='';try{s=await desk.fs.writeFile(f,JSON.stringify(o))}catch{}return s},beJson=s=>{try{return JSON.parse(s)||{st:'feil'}}catch{return{st:'feil'}}};
 // Et oppslag startet før trykket, skal ikke legge seg over det som er nytt.
 const beNy=()=>{acSporK=++acKall;acHenter=false;acSist=0},beVekk=id=>{if(id)aiMerkId('aivekk',id,Date.now()+15e3)};
-async function beStart(fra,tekst,w){
-  const r=beJson(await beSkriv('aibegge:',{fra,tekst}));if(r.st!=='sender')return r;const p={c:beId.test(r.c)?r.c:'',x:beId.test(r.x)?r.x:'',t:r.t};if(!Number.isSafeInteger(p.t)||!p.c&&!p.x)return{st:'feil'};
+async function beStart(fra,tekst,w,b=[]){
+  const r=beJson(await beSkriv('aibegge:',{fra,tekst,...(b.length?{b}:{})}));if(r.st!=='sender')return r;const p={c:beId.test(r.c)?r.c:'',x:beId.test(r.x)?r.x:'',t:r.t};if(!Number.isSafeInteger(p.t)||!p.c&&!p.x)return{st:'feil'};
   for(const id of[p.c,p.x])if(id){nyW.set(id,w);acG.add(id)}beP=[...beP,p];beTekst.set(p.t,tekst);beNy();return{st:'sender',t:p.t};
 }
 async function beVelg(k){
