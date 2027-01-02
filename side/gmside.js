@@ -37,6 +37,8 @@ function gmsRad(K,g,hvem=false,sanger=0){
   const e=gmsE(K,g),n=eier(g),u=knFare(K,g)?'<small class="ned">At risk</small>':hvem&&mxHvem(g)?`<small>${esc(mxHvem(g))}</small>`:n?`<small>${gmsAndel(n)}</small>`:sanger?`<small>${fl(sanger,'song')}</small>`:knTilbake(K,g)?'<small>New owners</small>':førsteDag(K,g)&&ktEgen(K,g)?'<small>New</small>':'';
   return`<button class="gmsr" data-do="${sanger?'mxart':'maksje'}" data-id="${esc(g)}" ${g===aksje&&!gmsKart?'aria-current="true"':''} ${sanger?`aria-expanded="${mxApen.has(g)}"`:''}>${mkIko(g)}<span><b>${esc(mkVis(g))}</b>${sanger?u.replace('</small>',ic('chevron-down')+'</small>'):u}</span><em><b>${ettStor(naa(K,g))}</b>${n&&bsSort.k==='eier'&&!likt(gmsQ)?gmsTjent(K,g):gmsPst(e)}</em></button>`;
 }
+// Åpner Game Market med g valgt, for andre sider. Kjøper aldri noe. Svarer false når det ikke er på børsen, eller er skjult.
+function gmsAapne(g){if(!kurser().has(g)||mkSkjult(g))return false;gmsFire=gmsKart=false;RAMDO.stitil('challenges/market');MDO.maksje(g);return true}
 const gmsAnt=n=>{n=+n.toFixed(2);return n>=1e4?mtal(n):n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})},gmsAndel=n=>`${gmsAnt(n)} ${gmsAnt(n)==='1'?'share':'shares'}`;
 // Det du har tjent siden du kjøpte, i hele coins. Står i raden når listen er sortert etter Your shares, og ved Worth.
 const gmsTjent=(K,g)=>{const t=Math.round(eier(g)*naa(K,g)-kostnad(g));return`<span class="${t>0?'opp':t<0?'ned':''}">${t>0?'+':t<0?'−':''}${Math.abs(t)<1e4?nf(Math.abs(t)):mtal(Math.abs(t))} ${Math.abs(t)===1?'coin':'coins'}</span>`};
