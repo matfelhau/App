@@ -30,8 +30,6 @@ kontroll=''.join([delkode('start','const dayAt='),delkode('penger','const PZT=')
     delkode('lagring','const loggTall=','function reddHistorikk'),delkode('lagring','const loggSang=','function reddSpor'),
     delkode('dekning','const dekHull='),delkode('dekning','const dekDato=','function reddDekning'),
     delkode('lagring','const loggRader=','// En kjent start'),delkode('lagring','const helFil='),r('kopiarbeid.js')])
-
-    delkode('lagring','const loggRader=','// En kjent start'),delkode('lagring','const helFil='),r('kopiarbeid.js')])
 open(D+'index.html','w',encoding='utf8').write('''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>MAYA</title>
