@@ -18,9 +18,9 @@ dialog:has(#sbv)::backdrop{background:#000c;backdrop-filter:none}dialog:has(#sbv
 :root[data-win=light]:not([data-theme]){color-scheme:light}:root[data-win=dark]:not([data-theme]){color-scheme:dark}
 .gltema,.gltema *,.gltema ::before,.gltema ::after{transition:none!important}
 .mzb{position:relative}.mzb>.glcover{position:absolute;inset:0}
-.glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}
+.glrull{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;color:#0000}.glrull::before,.glrull::after{position:absolute;inset:0;color:var(--ink)}.glrull::before{content:attr(data-fra)}.glrull::after{content:attr(data-til)}.ukbossliv .glrull::before,.ukbossliv .glrull::after{color:#fff}
 /* Uten kerning er tallet like bredt mens det ruller og etterpå, så det ikke rykker til. */
-#view :is(.kp .v b,.hlv>div>b,.aiog s),.gmsv b{font-kerning:none}
+#view :is(.kp .v b,.hlv>div>b,.aiog s,.ukbossliv p b),.gmsv b{font-kerning:none}
 .lvt.glteller{position:relative}.lvt.glteller::before{color:#0000}.gllive{position:absolute;left:0;top:0}
 /* Lista bak et sidepanel som glir inn i et smalt vindu, se sipBak i sidepanel.js. */
 .sipbak{position:relative;overflow:clip}.sipbak>.bpi{display:block;position:absolute;left:0;right:0;border:0}.sipbak>.bpn{position:relative;z-index:1}
