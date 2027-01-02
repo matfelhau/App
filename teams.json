@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:38:32Z",
+ "updated": "2027-01-02T09:43:38Z",
  "teams": [
   {
    "id": "development",
@@ -128,11 +128,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing new things in Clips, Stats and Overview",
-   "updated": "2027-01-02T08:52:28Z",
-   "next": "The next two big updates",
+   "doing": "Testing PC time, a weekly game plan and clip cleanup",
+   "updated": "2027-01-02T09:43:38Z",
+   "next": "The next big update",
    "version": "0.216.0",
    "log": [
+    [
+     "working",
+     "Testing new things in Clips, Stats and Overview",
+     "2027-01-02T08:52:28Z"
+    ],
     [
      "working",
      "Testing new things in Arcade, Cards and Achievements",
@@ -177,11 +182,6 @@
      "working",
      "Running the recording tests on Windows for 0.215.0",
      "2027-01-02T05:52:17Z"
-    ],
-    [
-     "working",
-     "Testing the third big update from tonight",
-     "2027-01-02T04:49:37Z"
     ]
    ]
   },
@@ -422,26 +422,6 @@
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helpers": [
-    {
-     "n": "World",
-     "s": "working",
-     "w": "the trip into space",
-     "at": "2027-01-02T08:13:27Z"
-    },
-    {
-     "n": "AI page",
-     "s": "working",
-     "w": "two ideas",
-     "at": "2027-01-02T08:13:27Z"
-    },
-    {
-     "n": "Achievements",
-     "s": "working",
-     "w": "from the gacha games",
-     "at": "2027-01-02T08:13:27Z"
-    }
-   ],
    "helped": "2027-01-02T08:13:27Z"
   },
   {
