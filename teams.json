@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:16:06Z",
+ "updated": "2027-01-02T08:16:25Z",
  "teams": [
   {
    "id": "development",
@@ -213,10 +213,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "working",
-   "doing": "Drawing round 5: AI in the cloud and tidier pages",
-   "updated": "2027-01-02T08:14:56Z",
+   "status": "waiting",
+   "doing": "New designs for good substats are ready to choose",
+   "updated": "2027-01-02T08:16:25Z",
    "log": [
+    [
+     "working",
+     "Drawing round 5: AI in the cloud and tidier pages",
+     "2027-01-02T08:14:56Z"
+    ],
     [
      "waiting",
      "New designs for good substats are ready to choose",
@@ -261,11 +266,6 @@
      "waiting",
      "206 new suggestions are ready for answers",
      "2027-01-02T03:57:13Z"
-    ],
-    [
-     "working",
-     "Checking new pages against the chosen sketches",
-     "2027-01-02T03:51:31Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
