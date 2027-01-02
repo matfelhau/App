@@ -105,8 +105,9 @@ function stVanlig(F){
 }
 const stDag=t=>{const d=until(key(t));return d<0?lav(near(-d)):d===0?'today':d===1?'tomorrow':fmt(t,d<7?{weekday:'long'}:{weekday:'long',day:'numeric',month:'long'})};
 function stLinje(l,s){
-  if(s)return`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}${s.sp?`, ${esc(s.sp)}`:''}`;const o=stOm(l);if(o===null)return'Not found on Twitch. Check the name';if(!o)return stPaa()&&(demo||stFersk(stLive?.t??-Infinity,12e5))?'Not live':'';
-  const nå=Date.now(),p=o.plan.find(x=>x[0]>nå),v=stVanlig(o.for),sist=o.for[0];if(o.ferie===1||o.ferie>nå)return o.ferie>1?`On a break until ${fmt(o.ferie,SH)}`:'On a break';
+  // Kortet over sier hva og hvor lenge, så raden til en som er direkte, viser når det pleier å være. Er det ukjent, står tiden her.
+  const naa=()=>`Live for ${dur(Math.max(1,(Date.now()-s.fra)/6e4))}${s.sp?`, ${esc(s.sp)}`:''}`,o=stOm(l);if(s&&!o)return naa();if(o===null)return'Not found on Twitch. Check the name';if(!o)return stPaa()&&(demo||stFersk(stLive?.t??-Infinity,12e5))?'Not live':'';
+  const nå=Date.now(),p=o.plan.find(x=>x[0]>nå),v=stVanlig(o.for),sist=o.for[0];if(s)return p?`Next: ${stDag(p[0])} at ${klok(p[0])}${p[2]?`, ${esc(p[2])}`:''}`:v||naa();if(o.ferie===1||o.ferie>nå)return o.ferie>1?`On a break until ${fmt(o.ferie,SH)}`:'On a break';
   return[p?`Next: ${stDag(p[0])} at ${klok(p[0])}${p[2]?`, ${esc(p[2])}`:''}`:v,sist?`Last live ${stDag(sist[0]+sist[1]*1e3)}`:''].filter(Boolean).join('. ')||'No plan and no past streams on Twitch';
 }
 function stStripe(l){
