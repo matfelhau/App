@@ -40,7 +40,8 @@ async function olnHent(bare){
     }
     if(!i)return;
     for(const x of olnL())if(M.has(x.s))olnSvar(x,M.get(x.s));
-    if(!bare&&i>=L.length&&M.size)o.t=nå;save();
+    // Kom det nye spill mens prisene ble hentet, hentes de ved neste minutt, og ikke om seks timer.
+    if(!bare&&i>=L.length&&M.size){if(olnL().every(x=>!olnMed(x)||L.includes(x.s)))o.t=nå;else olnProvd=0}save();
     // Et raskt svar kan komme før Enter er sluppet. Vis den nye prisen uten å avbryte neste søk.
     if(bare&&page==='wishlist'&&!olnQ&&!$('dlg').open)draw();else soft()
   }
