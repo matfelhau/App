@@ -20,13 +20,14 @@ module.exports=d=>{
       if(i>=5||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,40)
     }
-    brukValg(t);if(D.feil==='nett')D.neste=0 // Etter en omstart prøves nettet igjen med en gang.
+    brukValg(t)
   };
   const brukValg=t=>{
     if(lest)return;
     let x;try{x=JSON.parse(t)}catch{}
     if(!x||typeof x!=='object'||Array.isArray(x))fs.copyFileSync(FIL,FIL+'.skadet');
     else D={...D,...x,opp:x.opp||{},halv:x.halv||{},ned:x.ned||{}};
+    if(D.feil==='nett')D.neste=0; // Etter en omstart prøves nettet igjen med en gang.
     lest=true;
     if(RETTES.includes(D.feil))D.neste=0
   };
