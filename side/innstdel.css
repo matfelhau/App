@@ -30,3 +30,5 @@
 @media(max-width:600px){.ids .row:has(>.ctl>:is(.sw,.bt):only-child){flex-wrap:nowrap}.ids .row>.ctl:has(>.bt:only-child){flex:none}}
 /* Har raden både valg og en bryter, står bryteren ved navnet og valgene under. */
 @media(max-width:600px){.ids .row:has(>.ctl>.sw:last-child:not(:only-child)){display:grid;grid-template-columns:minmax(0,1fr) auto}.ids .row>.ctl:has(>.sw:last-child:not(:only-child)){display:contents}.ids .row>.ctl>.sw:last-child:not(:only-child){grid-area:1/2}.ids .row>.ctl:has(>.sw:last-child)>:is(.bt,.pst,select,button,a,span){grid-column:1/-1;justify-self:start;max-width:100%}}
+/* Feltet i listen mens det glir, se idGli i innstdel.js. */
+.idl:has(>.glplate){position:relative;isolation:isolate}.idl .glvalgt[aria-current]{background:none!important}

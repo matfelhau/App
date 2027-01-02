@@ -7,7 +7,7 @@ const TASTER=[['Control+Space','Ctrl Space'],['Control+Shift+Space','Ctrl Shift 
 const liteRad=(b,n,x,f,vindu,enter='')=>{lite.push([f,vindu]);return`<button data-hit="${lite.length-1}">${b}<b class="el">${esc(n)}</b>${enter?`<kbd>${enter}</kbd>`:x?`<span class="m">${esc(x)}</span>`:''}</button>`},litIko=i=>`<span class="sy">${ic(i)}</span>`;
 function liteTom(){
   const F=festede(),G=grpNavn(),A=synlige().filter(x=>x.s==='ok'&&x.sist).sort(BIBSORT.sist).slice(0,3);
-  return ltaiDel()+(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(snNavn(l))}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
+  return ltaiDel()+(F.length?`<section><header><b>Pinned</b></header><div class="lgr">${F.map(l=>{lite.push([()=>launch(l),erSide(l)||gjrFram(l)]);return`<button data-hit="${lite.length-1}">${lenkeIko(l)}<span class="el">${esc(snNavn(l))}</span></button>`}).join('')}</div></section>`:'')+(G.length?`<section><h6>Open together</h6>${G.map(g=>liteRad(litIko('layers'),navnEkte(g),fl(aapnes(g).length,'program'),()=>openAll(g))).join('')}</section>`:'')+
     (A.length?`<section><h6>Played lately</h6>${A.map(x=>liteRad(spillIko(x),x.n,x.v?.b==='HoYoPlay'?'Open HoYoPlay':'Play',()=>startSpill(x))).join('')}</section>`:'')+
     (F.length||G.length?'':`<section>${liteRad(litIko('zap'),'Add shortcuts','They show up here',()=>location.hash='snarveier',true)}</section>`);
 }
@@ -54,7 +54,7 @@ function liteTegn(q){
   lite=[];liteNr++;if(liteVelg)return liteLister(q.trim().toLowerCase());const ord=q.trim();q=ord.toLowerCase();if(!q)return liteTom();
   const G=treff(q),svar=askGjelder(ord,G)?.a;if(svar)return liteSvar(svar);
   const spill=G.find(g=>g[0]==='Games')?.[1][0]?.[1],B=synlige(),x=spill&&B.find(x=>navnene(x).includes(likt(spill)))||B.find(x=>x.n.toLowerCase().startsWith(q)),topp=x?`<section>${liteSpill(x)}</section>`:'';
-  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,4),g==='Games'||/^Pages/.test(g)])).slice(0,x?4:8);
+  const rest=G.flatMap(([g,H])=>H.filter(h=>!x||!h[4]?.under&&!navnene(x).includes(likt(h[1]))).map(h=>[...h.slice(0,2),h[2]||h[4]?.litt||'',h[3],!h[4]?.bryter&&(g==='Games'||/^Pages/.test(g)||SALVINDU.includes(g))])).slice(0,x?4:8);
   return topp+(rest.length?`<section>${x?'<h6>Also</h6>':''}${rest.map((h,i)=>liteRad(h[0],h[1],h[2],h[3],h[4],!x&&!i?'Enter':'')).join('')}</section>`:'')||'<p class="m">No matches</p>';
 }
 // [navnet på tasten, innholdet]. Uten data ennå er det bedre å si det enn å vise et tomt vindu.
