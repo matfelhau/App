@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:49:31Z",
+ "updated": "2027-01-02T01:51:21Z",
  "teams": [
   {
    "id": "development",
@@ -205,10 +205,15 @@
   {
    "id": "ideas",
    "name": "Ideas",
-   "status": "waiting",
-   "doing": "135 suggestions are ready to answer",
-   "updated": "2027-01-02T01:36:28Z",
+   "status": "working",
+   "doing": "Reviewing what is merged for the next version, page by page",
+   "updated": "2027-01-02T01:51:20Z",
    "log": [
+    [
+     "waiting",
+     "135 suggestions are ready to answer",
+     "2027-01-02T01:36:28Z"
+    ],
     [
      "waiting",
      "Suggestions page is ready, waiting for the motions",
@@ -253,11 +258,6 @@
      "waiting",
      "New Team sketch with helpers is ready for an answer",
      "2027-01-01T21:15:21Z"
-    ],
-    [
-     "working",
-     "Checking tonight's pages in the next version",
-     "2027-01-01T20:51:34Z"
     ]
    ],
    "asked": "2026-12-30T06:51:37Z"
