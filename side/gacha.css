@@ -59,3 +59,13 @@ button.gqre{height:48px;margin-left:-8px;padding:0 8px;border-radius:var(--d-hjo
 /* Utsnittet MAYA leste, under klokkeslettet. Kanten rundt fanger musa på veien ned. */
 #gqbev{position:fixed;z-index:29;width:min(310px,calc(100vw - 16px));box-sizing:border-box;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);box-shadow:var(--d-skygge)}#gqbev::before{content:"";position:absolute;inset:-9px 0;z-index:-1}#gqbev .knsu{border-radius:2px 2px 0 0}.gqbt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;min-height:34px}.gqbt b,.gqbt small{display:block}.gqbt b{font-weight:500;line-height:20px}.gqbt small{font-size:13px;line-height:18px;color:var(--mut)}.gqbt .bt{flex:none;font-variant-numeric:tabular-nums}.gqk1.gqba{color:var(--acc)}
 @media(max-width:1320px){.gqua{padding:0 10px 0 12px}.gqub{padding-right:8px}}
+
+/* Play på bildet når du peker på kortet. Den tar plass ved navnet først da, og navnet selv står i ro. */
+.gqk>header{container:gqhd/inline-size}.gqk>header div>span:not(.gqsp){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gqsp{position:absolute;right:18px;flex:none;margin-left:auto;opacity:0;transition:opacity .16s}
+.gqk:hover .gqsp,.gqsp:is(:focus-within,:has(:disabled)){position:static;opacity:1}@media(hover:none){.gqsp{position:static;opacity:1}}@container gqhd (max-width:315px){.gqsp .bt{width:36px;padding:0;gap:0;justify-content:center;font-size:0}}
+/* Et langt navn på et event stopper før +. */
+.gqtn>.gql:not(.gqpn){display:block;overflow:hidden;text-overflow:ellipsis}
+/* Stjernene: hele ruten åpner boksen under. */
+.gqt>.gqtn:has(.gqsj){position:static}.gqsj::after{content:"";position:absolute;inset:0}.gqi .gqsj:hover{text-decoration:none}.gqsj:focus-visible{outline:0}.gqsj:focus-visible::after{outline:2px solid var(--d-valgt);outline-offset:-3px}.gqt:has(.gqsj:hover){background:var(--d-peker)}.gqt:has(.gqsj[aria-expanded=true]){background:color-mix(in srgb,var(--d-valgt) 9%,var(--card))}.gqfl{z-index:1}
+#gqstj{position:fixed;z-index:29;overflow-y:auto;width:min(400px,calc(100vw - 16px));box-sizing:border-box;padding:4px 18px;border:1px solid var(--edge);border-radius:var(--d-hjorne);background:var(--card);box-shadow:var(--d-skygge);outline:0}
+.gqsr{display:flex;align-items:center;gap:14px;padding:16px 0 13px}.gqsr+.gqsr{border-top:1px solid var(--line)}.gqsr>div{flex:1;min-width:0}.gqsr b,.gqsr small{display:block}.gqsr b{font-weight:500;line-height:24px}.gqsr small{margin-top:3px;font-size:13.5px;line-height:20px;color:var(--mut)}.gqsr .bt{flex:none}
