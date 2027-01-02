@@ -141,10 +141,10 @@ function meny(V,X,Y){
   document.body.append(m);m.style.left=Math.max(8,Math.min(X,innerWidth-m.offsetWidth-8))+'px';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';m.querySelector('button')?.focus();
 }
 // En meny med spill å velge mellom. De ti første vises, og resten finnes med søk. Menyen har samme høyde mens du skriver.
-function menySok(V,hale,X,Y,hva='games'){
-  const slutt=hale.length?[null,...hale]:[];meny([...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
+function menySok(V,hale,X,Y,hva='games',foran=[]){
+  const slutt=hale.length?[null,...hale]:[];meny([...foran,...V.slice(0,10),...slutt],X,Y);if(V.length<=10)return;const m=$('smeny'),l=document.createElement('label');l.className='vsq';l.innerHTML=`${ic('search')}<input type="text" class="in" id="smsok" autocomplete="off" spellcheck="false" placeholder="Search ${hva}" aria-label="Search ${hva}">`;m.prepend(l);
   m.style.width=m.offsetWidth+'px';m.style.minHeight=m.offsetHeight+'px';m.style.alignContent='start';m.style.top=Math.max(8,Math.min(Y,innerHeight-m.offsetHeight-8))+'px';const inn=l.querySelector('input');inn.focus({preventScroll:true});
-  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
+  inn.oninput=()=>{const k=inn.value.trim().toLowerCase(),T=k?V.map((v,i)=>[vsRang(v[1],k),i,v]).filter(r=>r[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]):V;while(l.nextSibling)l.nextSibling.remove();menyRader(m,T.length?[...(k?[]:foran),...T.slice(0,10),...slutt]:[`Nothing matches “${inn.value.trim()}”.`,...slutt],m);m.treff=k&&T.length?l.nextElementSibling:null};
   inn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();m.treff?.click()}};
 }
 // Hva det ble høyreklikket på: et spill, et kort, eller en rad med et spill eller program i.

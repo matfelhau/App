@@ -21,7 +21,8 @@ const D=JSON.stringify({v:1,imported:true,hide:[],off:false,links:[],sess,days,a
  await vent(2500);const ms=await raskt(()=>p.e("(()=>{const T=[];for(let i=0;i<5;i++){const t=performance.now();medBuf(()=>bibside());T.push(performance.now()-t)}return Math.min(...T)})()"),v=>v<45);ok('innholdet på siden regnes ut på under 45 ms',ms<45,ms);
  // Alt som skrives utenfor spillene, får nettleseren til å regne ut stilen på hele siden, også når teksten er den samme.
  let v;for(let i=0;i<8;i++){await vent(400);v=await p.e("(()=>{const o=new MutationObserver(()=>{});o.observe(document.documentElement,{childList:true,characterData:true,subtree:true});soft();const M=o.takeRecords();o.disconnect();return[...new Set(M.map(m=>m.target.id||m.target.className||m.target.nodeName))]})()");if(!v.length)break}ok('er ingenting nytt, skrives ingenting på siden',!v.length,v);
- v=await maal('draw()');ok('en tegning regner ut stilen og plassene én gang',v[0]<=1&&v[1]<=1,v);
+ // Noe som ble ferdig lastet midt i, kan gi en ekstra runde. Er koden feil, er alle gangene for mange.
+ for(let i=0;i<6;i++){if(i)await vent(400);v=await maal('draw()');if(v[0]<=1&&v[1]<=1)break}ok('en tegning regner ut stilen og plassene én gang',v[0]<=1&&v[1]<=1,v);
  v=await p.e("(()=>{const k=document.querySelector('#view .spk'),f=()=>document.querySelector('[data-do=bfapne]').getAttribute('aria-expanded');const a=[f()];DO.bfapne();a.push(f(),k.isConnected,!!$('bfil'));bfLukk();a.push(f(),k.isConnected);return a})()");ok('filteret åpnes og lukkes uten at spillene tegnes på nytt',v.join()==='false,true,true,true,false,true',v);
  v=await p.e("(DO.bfapne(),DO.bfskjulte(),[!!$('bfil'),bvalg].join())");ok('uten skjulte spill står siden som før',v==='false,inst',v);
  /* ---------- Bildene ---------- */

@@ -11,7 +11,7 @@ await Promise.all([
 async()=>{ // År med bare programkort skal kunne velges.
   const p=await apne(data({'2023-05-01':{Editor:5},'2024-03-01':{Alfa:660},'2025-02-01':{Editor:350},'2025-03-01':{Editor:310}},{apps:{...sp('Alfa'),Editor:{c:'Annet'}}}),'progkort',1400,1);
   await p.click('[data-do=vmapne][data-id=serie]');
-  const år=y=>p.locator('[data-do=serie][data-id="'+y+'"]');
+  const år=y=>p.locator('[role=group] [data-do=serie][data-id="'+y+'"]');
   ok('programår uten spill og bare år med kort',await år(2025).count()===1&&!await år(2023).count()&&!await år(2024).count());
   if(await år(2025).count()){
     await år(2025).click();await p.clock.runFor(100);
