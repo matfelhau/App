@@ -6,7 +6,7 @@ const SLETTIKKE=[
   // Hvordan MAYA måler, varsler og lagrer
   /^(off|avT|avSagt|away|borte|typer|tfarge|grp|nettsted|varsel|varselav|strom|tast|tastspill|gjem|opptak|musikk|spklar|lyttav|lstetter|moslutt|npregler|aipro|sakrep|idepanel|ringmaya|ringav|skyteam|aistille|steamnei|prnei|naaNei|diskkopi|diskkopiT|diskforr|diskmer|kopidisk|slettdisk|valg|vanlige)$/,
   // Spillene i biblioteket slik du har satt dem opp, og det du har laget selv
-  /^(links|snarny|hyller|egne|festet|skjulte|butikk|butikkerAv|medspill|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|onsker|evdato|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
+  /^(links|snarny|hyller|egne|festet|skjulte|butikk|butikkerAv|medspill|settnei|bilder|musbild|bildeform|bildetype|sfarge|spillik|sgtall|ktall|lister|ko|koer|koi|kosett|alltid|lengde|slipp|slippT|onsker|evdato|hentet|gratisnei|gratissett|gaa|plan|planlengde|plannei|kalskjul|kalvanlig|spilldag|spilltid|vgb|steamtype|sbsett)$/,
   // Hvor langt MAYA er kommet med noe som ellers ville hentet det gamle på nytt, og regelen for prisene i Game Market
   /^(aiforav|ailogg2|ailogg3|ailogg4|ailogg5|ailogg6|ailogg7|ailogg8|ailoggT|hvile|nykurs|mynt|imported|oktfra)$/];
 // Ligger i vinduet og ikke i filen, men forteller hva du har spilt og når: spillene som er sett her, og det du har lukket.

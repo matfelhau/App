@@ -49,8 +49,8 @@ const snNavn=l=>skjultSpill(snProg(l))||skjultSpill(l.n)||erSpill(l)&&skjultSpil
 const snTip=(t,n)=>t.length>n?` data-tip="${esc(t)}"`:'';
 const snFlis=l=>`<button class="snfi" draggable="true" data-do="open" data-id="${l.id}" data-sn="${l.id}"${snTip(snNavn(l),30)}><span>${lenkeIko(l)}</span><em>${esc(snNavn(l))}</em></button>`;
 function snarSide(){
-  const G=grpNavn(),F=festede();if(!F.length&&!G.length)return forslag()+`<section>${tomSide('zap','No shortcuts yet','Pin the games, programs and pages you open most.',`<button class="bt bk" data-do="newlink">${ic('plus')}Add</button>`)}</section>`;
-  return`<section class="snsd">${G.length?`<h2>Open together</h2><div class="snss">${G.map(settKort).join('')}</div>`:''}<h2>Pinned</h2><div class="snfl">${F.map(snFlis).join('')}<button class="snfi" data-do="newlink"><span><i class="snny">${ic('plus')}</i></span><em>Add</em></button></div></section>`+forslag();
+  const G=grpNavn(),F=festede();if(!F.length&&!G.length)return sfgDel()+forslag()+`<section>${tomSide('zap','No shortcuts yet','Pin the games, programs and pages you open most.',`<button class="bt bk" data-do="newlink">${ic('plus')}Add</button>`)}</section>`;
+  return sfgDel()+`<section class="snsd">${G.length?`<h2>Open together</h2><div class="snss">${G.map(settKort).join('')}</div>`:''}<h2>Pinned</h2><div class="snfl">${F.map(snFlis).join('')}<button class="snfi" data-do="newlink"><span><i class="snny">${ic('plus')}</i></span><em>Add</em></button></div></section>`+forslag();
 }
 // Et grønt merke der du trykket, til programmet er på vei.
 function snHake(l){
