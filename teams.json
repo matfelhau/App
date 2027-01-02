@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:39:40Z",
+ "updated": "2027-01-02T00:41:18Z",
  "teams": [
   {
    "id": "development",
@@ -425,9 +425,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Testing the whole app on Windows with a thousand games",
-   "updated": "2027-01-02T00:25:29Z",
+   "doing": "Trying a thousand games in the real app on Windows",
+   "updated": "2027-01-02T00:41:17Z",
    "log": [
+    [
+     "working",
+     "Testing the whole app on Windows with a thousand games",
+     "2027-01-02T00:25:29Z"
+    ],
     [
      "waiting",
      "Achievement icons that show at once are with testing",
@@ -472,11 +477,6 @@
      "waiting",
      "A full evening checked in the merged version. Fixes are with Test",
      "2027-01-01T21:51:04Z"
-    ],
-    [
-     "working",
-     "Search, Shortcuts and Performance fixes are with Test. Checking them on Windows",
-     "2027-01-01T21:26:42Z"
     ]
    ]
   },
