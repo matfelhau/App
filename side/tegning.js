@@ -18,7 +18,7 @@ const draw=()=>glid(()=>medBuf(tegnAlt)),soft=()=>medBuf(tegnRolig);
 let tegnSist;
 function tegnEkstra(){
   const b=page==='oversikt'&&hodeSpill();
-  return b?[b.x.id,b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
+  return b?[b.x.id,b.L?b.L.map(r=>[r.x.id,Math.floor(r.m)]).join():b.G?hodeLinje(b):[b.o.e,b.o.m,pagar(b.o)].join()].join():null;
 }
 // Når tiden går, er det ofte bare noen lengder og klokker (style og d) som er nye i en tegning. De skrives på elementene som står der, i stedet for at hele siden bygges på nytt.
 // Svaret er null når noe annet er nytt, når antallet ikke stemmer, eller når siden selv har endret det samme feltet siden sist.

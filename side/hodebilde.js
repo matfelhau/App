@@ -1,12 +1,16 @@
 /* Bildet bak datoen på Overview: spillet du spiller nå, eller det du spilte sist i dag. Tar plassen til det store feltet som var der før. */
 // Bare spill fra i dag. Skjulte spill, og spill som ikke skal være på Overview, viser aldri bildet sitt.
+const hodeOk=n=>{const x=medNavn(n),SK=skjulteNavn();return sgInfo(n).ikkeover||SK.has(likt(n))||SK.has(likt(x.n))?null:x};
 function hodeSpill(){
-  const ok=n=>{const x=medNavn(n),SK=skjulteNavn();return sgInfo(n).ikkeover||SK.has(likt(n))||SK.has(likt(x.n))?null:x},G=aapentSpill();
+  const ok=hodeOk,G=aapentSpill();
+  // I Week og Month gjelder toppen hele perioden. Spiller du nå, er den like høy som i Today.
+  if(heVis){const P=htPeriode();if(P)return{...P,hoy:!!G&&!!ok(G.n)}}
   if(G){const x=ok(G.n);if(x)return{x,G}}
   const i=key(Date.now()),o=gameSess().findLast(o=>key(o.e)===i&&o.m>=1&&ok(o.n));return o?{x:ok(o.n),o}:null;
 }
 // Er brikken øverst slått av, står klokka og veien tilbake til spillet her.
-function hodeLinje({x,G,o}){
+function hodeLinje({x,G,o,L}){
+  if(L)return htTre(L);
   const navn=tekst=>`<div class="hbl2">${spillIko(x)}<div><p>${tekst}</p><b class="el">${tilSpill(sideFor(x),esc(vis(x.n)))}</b></div></div>`;
   if(!G)return navn(`${pagar(o)?'Just played':'Finished at '+klok(o.e)}, ${dur(o.m)}`);
   const m=naaMaal(G.n,G.m).trim(),p=pleier(G.n),av=store.brikke===false;
@@ -14,18 +18,18 @@ function hodeLinje({x,G,o}){
 }
 // Legges på toppen når siden tegnes, likt i Today, Week og Month, så ingenting under flytter seg. Bryteren og knappene står nøyaktig der de står uten bilde.
 function hodeBilde(){
-  const e=$('head'),H=page==='oversikt'?hodeSpill():null;e.classList.toggle('hbi',!!H);e.classList.toggle('hbs',!!H?.G);
+  const e=$('head'),H=page==='oversikt'?hodeSpill():null;e.classList.toggle('hbi',!!H);e.classList.toggle('hbs',!!H?.G);e.classList.toggle('hbh',!!H?.hoy);
   if(!H){e.style.removeProperty('--t');return bliTilbake()}
   VIST.set(H.x.id,H.x);e.style.setProperty('--t',spillTone(H.x));
   e.insertAdjacentHTML('afterbegin',spillBilde(H.x)?`<span class="bi" data-pic="${esc(H.x.id)}"></span>`:storIko(H.x));e.querySelector('h1').parentElement.classList.add('hbt');e.insertAdjacentHTML('beforeend',`<div class="hbu">${hodeLinje(H)}</div>`);bliTilbake();
 }
 /* Bildet åpner seg når et spill starter, og lukker seg når det er over. Høyden på toppen glir, så resten av siden følger med i samme takt av seg selv. */
 // Et spill starter ikke med et trykk, så bevegelsen hører til spillet: den går bare når det kom eller gikk, aldri fordi siden ble tegnet. Leses før og etter tegningen av bevegelse.js.
-const hbFor=()=>{const e=$('head');return page==='oversikt'?{bi:e.classList.contains('hbi'),paa:e.classList.contains('hbs'),h:e.getBoundingClientRect().height,rullet:faRuller()?.scrollTop>0,e:e.querySelector(':scope>.bi:not(.glbak)')}:null};
+const hbFor=()=>{const e=$('head');return page==='oversikt'?{per:heVis,bi:e.classList.contains('hbi'),paa:e.classList.contains('hbs'),h:e.getBoundingClientRect().height,rullet:faRuller()?.scrollTop>0,e:e.querySelector(':scope>.bi:not(.glbak)')}:null};
 // Bytter du side mens toppen glir, skal den nye siden ikke arve bevegelsen. Toppen er det samme elementet på alle sidene.
 const hbStopp=()=>{if(page!=='oversikt')for(const a of $('head').getAnimations())if(a.id==='hbgli')a.cancel()};
 function hbGli(f){
-  const e=$('head'),bi=e.classList.contains('hbi');if(!f||page!=='oversikt'||f.bi===bi&&f.paa===e.classList.contains('hbs'))return;
+  const e=$('head'),bi=e.classList.contains('hbi');if(!f||page!=='oversikt'||f.per!==heVis||f.bi===bi&&f.paa===e.classList.contains('hbs'))return;
   const gml=e.getAnimations().filter(a=>a.id==='hbgli');for(const a of gml)a.cancel(); // Kom det et nytt spill midt i, går den videre derfra til den nye høyden.
   // Har du rullet ned, holder bliTilbake det du leser i ro, og da skal ingenting gli. En åpen liste i toppen ville blitt klippet.
   if(f.rullet||faRuller()?.scrollTop>0||e.querySelector('.opl,.nyhl'))return;
