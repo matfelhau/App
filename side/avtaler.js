@@ -17,7 +17,7 @@ function avPaa(k){
   if(demo&&!AV.K.length){AV=avProve();avDager=null}
   if(!avDager){avDager=new Map;const inn=(k,x)=>{const L=avDager.get(k);L?L.push(x):avDager.set(k,[x])};
     for(const x of AV.E){if(x.d){for(let q=x.a,n=0;q<x.b&&n<400;q=pluss(q,1),n++)inn(q,x);continue}const a=key(x.a);inn(a,x);if(x.b-x.a>864e5)for(let q=pluss(a,1),n=0;q<=key(x.b-1)&&n<400;q=pluss(q,1),n++)inn(q,x)}
-    const r=x=>x.s==='jobb'?0:x.s==='fri'?1:x.d?2:3;for(const L of avDager.values())L.sort((a,b)=>r(a)-r(b)||(a.d?0:a.a-b.a))}
+    const r=x=>x.s==='fri'?0:x.d?1:2;/* Ellers etter klokka, også jobben. */for(const L of avDager.values())L.sort((a,b)=>r(a)-r(b)||(a.d?0:a.a-b.a))}
   return avDager.get(k)||[];
 }
 const avNavn=x=>x.s==='jobb'?'Work':x.s==='fri'?'Day off':x.t,avTid=(x,mellom='–')=>x.d?'':x.b>x.a?avKl(x.a)+mellom+avKl(x.b):avKl(x.a);
@@ -41,7 +41,8 @@ function avSer(D){
 }
 addEventListener('focus',()=>{if(document.querySelector('.kru,.kuxk'))avSer([...document.querySelectorAll('.kru>button[data-id],.kuxd')].map(kalDagen))});
 // Det du må rekke, står øverst på dagen, så slipp, så resten. Fri står sist.
-const AVREKKE=e=>e.m?0:({j:0,a:1,s:2,f:4}[e.k]??3),avHar=u=>kalVises('avtale')&&upDager(u).some(k=>avPaa(k).length);
+// Er det ikke plass til alt, er jobben og avtalene med først, men de står etter klokka.
+const AVREKKE=e=>e.m?0:({j:0,a:1,s:2,p:3,f:5}[e.k]??4),avRad=L=>{const E=L.toSorted((a,b)=>AVREKKE(a)-AVREKKE(b)),T=E.slice(0,2);if(T.length>1&&T.every(e=>'ja'.includes(e.k)))T.sort((a,b)=>L.indexOf(a)-L.indexOf(b));return[...T,...E.slice(2)]},avHar=u=>kalVises('avtale')&&upDager(u).some(k=>avPaa(k).length);
 // Linjene over spillene på en dag i Your week, og når dagen er ledig. En dag som er vært, viser bare det som var.
 const avLinjer=(k,før)=>{if(!kalVises('avtale'))return'';const F=før?'':avLedig(k);return avPaa(k).filter(x=>x.s!=='fri'||!F).map(x=>`<div class="avl av-${x.s==='jobb'?'j':x.s==='fri'?'f':'a'}"><b class="el" title="${esc(avNavn(x))}">${esc(avNavn(x))}</b>${x.d?'':`<span>${avTid(x)}</span>`}</div>`).join('')+(F?`<p class="m avfri">${F}</p>`:'')};
 /* ---------- Ledig tid ---------- */
