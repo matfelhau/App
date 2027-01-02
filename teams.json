@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T08:18:22Z",
+ "updated": "2027-01-02T08:21:36Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
-   "status": "idle",
-   "doing": "0.215.1 is out",
-   "updated": "2027-01-02T08:05:57Z",
+   "status": "waiting",
+   "doing": "Waiting for the last approvals before gathering the next update",
+   "updated": "2027-01-02T08:21:35Z",
    "log": [
+    [
+     "idle",
+     "0.215.1 is out",
+     "2027-01-02T08:05:57Z"
+    ],
     [
      "waiting",
      "A small fix so clips reach the cloud is being checked on Windows",
@@ -53,11 +58,6 @@
      "idle",
      "0.214.6 is out",
      "2027-01-02T03:22:38Z"
-    ],
-    [
-     "waiting",
-     "0.214.6 is tested, waiting for the go-ahead to release it",
-     "2027-01-02T03:21:21Z"
     ]
    ]
   },
