@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T06:19:10Z",
+ "updated": "2027-01-02T06:20:16Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "waiting",
-   "doing": "0.215.0 is packed for a full round on Windows, out this afternoon",
-   "updated": "2027-01-02T05:31:57Z",
+   "doing": "Waiting for the last Windows check of 0.215.0",
+   "updated": "2027-01-02T06:20:15Z",
    "log": [
+    [
+     "waiting",
+     "0.215.0 is packed for a full round on Windows, out this afternoon",
+     "2027-01-02T05:31:57Z"
+    ],
     [
      "working",
      "Testing 0.215.0 on Windows and preparing the branch for 0.216.0",
@@ -53,11 +58,6 @@
      "idle",
      "0.214.5 is out",
      "2027-01-02T00:36:05Z"
-    ],
-    [
-     "working",
-     "Running every test on the next big version",
-     "2027-01-02T00:25:55Z"
     ]
    ]
   },
