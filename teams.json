@@ -1,14 +1,19 @@
 {
  "v": 1,
- "updated": "2027-01-02T01:36:28Z",
+ "updated": "2027-01-02T01:38:25Z",
  "teams": [
   {
    "id": "development",
    "name": "Development",
    "status": "working",
-   "doing": "Merging the last parts of the next big version and running every test",
-   "updated": "2027-01-02T00:36:41Z",
+   "doing": "Merging the last approved parts and running every test again",
+   "updated": "2027-01-02T01:38:24Z",
    "log": [
+    [
+     "working",
+     "Merging the last parts of the next big version and running every test",
+     "2027-01-02T00:36:41Z"
+    ],
     [
      "idle",
      "0.214.5 is out",
@@ -53,11 +58,6 @@
      "idle",
      "0.214.4 is out",
      "2027-01-01T20:08:44Z"
-    ],
-    [
-     "working",
-     "Merging finished parts into the next big release",
-     "2027-01-01T19:41:41Z"
     ]
    ]
   },
