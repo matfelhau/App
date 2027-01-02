@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T13:29:23Z",
+ "updated": "2027-01-02T13:40:23Z",
  "teams": [
   {
    "id": "development",
@@ -366,10 +366,15 @@
   {
    "id": "sessions",
    "name": "Sessions",
-   "status": "working",
-   "doing": "Checking the cleanup of Arcade, Game Market and Live on Windows",
-   "updated": "2027-01-02T13:23:11Z",
+   "status": "waiting",
+   "doing": "Cleanup of Arcade, Game Market and Live is done, waiting for the Windows tests",
+   "updated": "2027-01-02T13:40:23Z",
    "log": [
+    [
+     "working",
+     "Checking the cleanup of Arcade, Game Market and Live on Windows",
+     "2027-01-02T13:23:11Z"
+    ],
     [
      "working",
      "Testing the next release on Windows, and making sure an issue remembers its chat when the fix starts later",
@@ -414,11 +419,6 @@
      "working",
      "Testing 0.216.0 together, and sorting the Progress board by page",
      "2027-01-02T05:52:18Z"
-    ],
-    [
-     "working",
-     "Sorting the Progress board by page, so the many approved ideas are easy to find",
-     "2027-01-02T04:51:26Z"
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
