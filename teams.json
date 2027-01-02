@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:08:49Z",
+ "updated": "2027-01-02T09:08:52Z",
  "teams": [
   {
    "id": "development",
@@ -506,10 +506,16 @@
   {
    "id": "clips",
    "name": "Clips",
-   "status": "idle",
-   "doing": "Clean up after reading is ready to be checked",
-   "updated": "2027-01-02T09:08:48Z",
+   "status": "working",
+   "doing": "Building the character page with big pictures",
+   "updated": "2027-01-02T09:08:51Z",
+   "next": "The relics page like in the game",
    "log": [
+    [
+     "idle",
+     "Clean up after reading is ready to be checked",
+     "2027-01-02T09:08:48Z"
+    ],
     [
      "working",
      "Testing the clean-up of recordings that are already read",
@@ -554,11 +560,6 @@
      "idle",
      "Six more things for Clips and Stats are ready for testing",
      "2027-01-02T03:51:15Z"
-    ],
-    [
-     "working",
-     "Building moments beside the video",
-     "2027-01-02T03:11:53Z"
     ]
    ],
    "asked": "2026-12-28T21:52:33Z"
