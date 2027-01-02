@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:00:16Z",
+ "updated": "2027-01-02T07:04:50Z",
  "teams": [
   {
    "id": "development",
@@ -634,10 +634,15 @@
    "id": "codex",
    "name": "Codex",
    "status": "waiting",
-   "doing": "Nine reports from Codex are out in 0.215.0, tested again and closed",
-   "updated": "2027-01-02T06:56:18Z",
-   "next": "Read the fixes for the next updates",
+   "doing": "Read the picture cover and the bell answers, both are approved",
+   "updated": "2027-01-02T07:04:49Z",
+   "next": "Read the next fixes when they arrive",
    "log": [
+    [
+     "waiting",
+     "Nine reports from Codex are out in 0.215.0, tested again and closed",
+     "2027-01-02T06:56:18Z"
+    ],
     [
      "waiting",
      "Found two problems in the next updates before they went out. The other teams are fixing them",
@@ -682,11 +687,6 @@
      "working",
      "Checking what Codex found, starting with anything that could lose data",
      "2027-01-02T04:54:32Z"
-    ],
-    [
-     "working",
-     "Reading more code for the coming update, looking for lost data and wrong numbers",
-     "2027-01-02T04:51:26Z"
     ]
    ]
   },
