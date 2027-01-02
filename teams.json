@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T04:40:19Z",
+ "updated": "2027-01-02T04:42:55Z",
  "teams": [
   {
    "id": "development",
@@ -265,10 +265,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "working",
-   "doing": "Writing ready-made tests for the gaps",
-   "updated": "2027-01-02T04:37:04Z",
+   "status": "idle",
+   "doing": "Delivered one ready-made test that covers eight gaps",
+   "updated": "2027-01-02T04:42:54Z",
    "log": [
+    [
+     "working",
+     "Writing ready-made tests for the gaps",
+     "2027-01-02T04:37:04Z"
+    ],
     [
      "idle",
      "Checked how well the tests catch mistakes, and passed on seven gaps",
@@ -313,11 +318,6 @@
      "waiting",
      "Tonight's checks are done. Next speed check is tomorrow afternoon",
      "2027-01-01T23:35:14Z"
-    ],
-    [
-     "working",
-     "Checking how Windows can keep coding assistants inside one folder",
-     "2027-01-01T23:21:47Z"
     ]
    ]
   },
