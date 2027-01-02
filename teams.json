@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T07:47:38Z",
+ "updated": "2027-01-02T07:50:46Z",
  "teams": [
   {
    "id": "development",
@@ -633,11 +633,16 @@
   {
    "id": "codex",
    "name": "Codex",
-   "status": "working",
-   "doing": "Reading the code for the next two updates",
-   "updated": "2027-01-02T07:35:03Z",
-   "next": "Write new tasks for Codex",
+   "status": "waiting",
+   "doing": "Read the code for the next two updates, and wrote four new tasks for Codex",
+   "updated": "2027-01-02T07:50:45Z",
+   "next": "Read the fixes when they arrive",
    "log": [
+    [
+     "working",
+     "Reading the code for the next two updates",
+     "2027-01-02T07:35:03Z"
+    ],
     [
      "waiting",
      "Read the picture cover and the bell answers, both are approved",
@@ -682,11 +687,6 @@
      "working",
      "Checking four possible bugs before the next update goes out",
      "2027-01-02T05:12:03Z"
-    ],
-    [
-     "waiting",
-     "Codex is reading everything new in the coming update, answers get checked here",
-     "2027-01-02T05:02:21Z"
     ]
    ]
   },
