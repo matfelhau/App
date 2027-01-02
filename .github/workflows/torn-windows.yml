@@ -1,0 +1,54 @@
+name: AI-siden og Torn
+# Liksom-data på maskinen. Ingen konto.
+on:
+  push:
+    branches: ['claude/project-thread-lwhulc']
+    paths: ['.github/workflows/torn-windows.yml']
+permissions: { contents: read }
+jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: powershell } }
+    steps:
+      - uses: actions/setup-node@v5
+        with: { node-version: 22.20.0 }
+      - run: |
+          $ErrorActionPreference='Continue'
+          Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+          Add-Type -TypeDefinition @"
+          using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+          public static class W {
+           delegate bool E(IntPtr h, IntPtr l);
+           [DllImport("user32.dll")] static extern bool EnumWindows(E e, IntPtr l);
+           [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+           [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+           [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+           [StructLayout(LayoutKind.Sequential, Pack=4)] public struct K { public Guid f; public uint p; }
+           [StructLayout(LayoutKind.Sequential)] public struct V { public ushort t; public ushort a, b, c; public IntPtr p; public IntPtr q; }
+           [ComImport, Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface S { void C(out uint n); void A(uint i, out K k); void G(ref K k, out V v); }
+           [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid g, [MarshalAs(UnmanagedType.Interface)] out S s);
+           public static string Prop(IntPtr h, uint pid){ Guid g=new Guid("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99"); S s; if(SHGetPropertyStoreForWindow(h, ref g, out s)!=0) return "-"; K k=new K(); k.f=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.p=pid; V v; s.G(ref k, out v); return v.t==31?Marshal.PtrToStringUni(v.p):"("+v.t+")"; }
+           public static List<object[]> Alle(){ List<object[]> L=new List<object[]>(); EnumWindows(delegate(IntPtr h, IntPtr l){ if(IsWindowVisible(h)){ StringBuilder t=new StringBuilder(400), c=new StringBuilder(200); GetWindowText(h,t,400); GetClassName(h,c,200); string k=c.ToString(); if(k=="Chrome_WidgetWin_1"||k=="MozillaWindowClass") L.Add(new object[]{h,t.ToString(),k}); } return true; }, IntPtr.Zero); return L; }
+          }
+          "@
+          $d="$env:RUNNER_TEMP\pr"; mkdir $d | Out-Null
+          Set-Content "$d\a.html" '<title>Test page one - GitHub</title>a'
+          $u="file:///"+("$d\a.html".Replace('\','/'))
+          Set-Content "$d\t.mjs" @'
+          const r=await fetch('http://127.0.0.1:9333/json/new?chrome://accessibility',{method:'PUT'}),t=await r.json(),w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(k=>w.onopen=k);await new Promise(k=>setTimeout(k,1500));
+          w.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:'JSON.stringify([...document.querySelectorAll("input")].map(e=>[e.id,e.checked]))+document.body.innerText.slice(0,700)',returnByValue:true}}));
+          console.log(await new Promise(k=>w.onmessage=m=>k(m.data)));await fetch('http://127.0.0.1:9333/json/close/'+t.id);process.exit()
+          '@
+          $c="$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          Start-Process $c -ArgumentList "--user-data-dir=$d\c",'--remote-debugging-port=9333','--no-first-run','--no-default-browser-check',$u; Start-Sleep 9
+          Start-Process $c -ArgumentList "--user-data-dir=$d\c",'--incognito',$u; Start-Sleep 7
+          '=== maaling for'; node "$d\t.mjs"
+          $W=[Windows.Automation.TreeWalker]::RawViewWalker; $dok=[Windows.Automation.ControlType]::Document
+          function Gaa($e,[int]$dyp){ $script:ant++; $n=$e.Current.Name; $k=$e.Current.ClassName; if($script:skriv){ ('  '*$dyp)+$k+' | '+$e.Current.ControlType.ProgrammaticName+' | '+$n }; if($e.Current.ControlType -eq $dok -or $dyp -gt 9 -or $script:ant -gt 300){ return }; $b=$W.GetFirstChild($e); while($b){ Gaa $b ($dyp+1); $b=$W.GetNextSibling($b) } }
+          foreach($w in [W]::Alle()){ if($w[2] -ne 'Chrome_WidgetWin_1'){ continue }
+           '=== vindu '+$w[1]; $script:ant=0; $script:skriv=$true; $s=[Diagnostics.Stopwatch]::StartNew(); Gaa ([Windows.Automation.AutomationElement]::FromHandle($w[0])) 0; "tid $($s.ElapsedMilliseconds) ms, $ant elementer"
+           $s.Restart(); $cn=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ClassNameProperty,'AvatarToolbarButton'); $f=[Windows.Automation.AutomationElement]::FromHandle($w[0]).FindFirst('Descendants',$cn); "avatar: $($f.Current.Name)  $($s.ElapsedMilliseconds) ms" }
+          '=== maaling etter'; Start-Sleep 2; node "$d\t.mjs"
+
+# 82
