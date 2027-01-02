@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:13:35Z",
+ "updated": "2027-01-02T02:17:26Z",
  "teams": [
   {
    "id": "development",
@@ -685,9 +685,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Making dictation of long messages more accurate, and an hour of Music on Windows",
-   "updated": "2027-01-02T01:51:24Z",
+   "doing": "Testing Music, dictation and Cards on Windows, and fixing small faults",
+   "updated": "2027-01-02T02:17:26Z",
    "log": [
+    [
+     "working",
+     "Making dictation of long messages more accurate, and an hour of Music on Windows",
+     "2027-01-02T01:51:24Z"
+    ],
     [
      "working",
      "Testing Music by adding faults on purpose",
@@ -732,11 +737,6 @@
      "working",
      "Speeding up the music pages and polishing Arcade and Automatic",
      "2027-01-01T19:08:17Z"
-    ],
-    [
-     "working",
-     "Adding Play at the top of artist and song pages",
-     "2027-01-01T18:51:10Z"
     ]
    ]
   },
