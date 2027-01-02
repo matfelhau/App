@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T12:52:23Z",
+ "updated": "2027-01-02T13:01:05Z",
  "teams": [
   {
    "id": "development",
@@ -130,11 +130,16 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Looking through every page of 0.218.0 in four widths",
-   "updated": "2027-01-02T12:40:30Z",
+   "doing": "Trying the first parts of 0.219.0 together",
+   "updated": "2027-01-02T13:01:05Z",
    "next": "0.218.0 on Windows when it is packed",
-   "version": "0.218.0",
+   "version": "0.219.0",
    "log": [
+    [
+     "working",
+     "Looking through every page of 0.218.0 in four widths",
+     "2027-01-02T12:40:30Z"
+    ],
     [
      "working",
      "Trying Claude in the cloud and the new music pages",
@@ -179,11 +184,6 @@
      "working",
      "Testing PC time, a weekly game plan and clip cleanup",
      "2027-01-02T09:43:38Z"
-    ],
-    [
-     "working",
-     "Testing new things in Clips, Stats and Overview",
-     "2027-01-02T08:52:28Z"
     ]
    ]
   },
