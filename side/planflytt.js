@@ -19,7 +19,7 @@ function planFlytt(){
   // Den første gangen gjelder det bare dagen i går, og etter en lang pause høyst en uke, så gamle planer ikke kommer tilbake.
   const uke=pluss(igår,-6);let k=p?pluss(p.d,1):igår,n=0;if(k<uke)k=uke;const F=Object.fromEntries(Object.entries(p?.f||{}).filter(([d])=>d>=k));store.planfl={d:igår,f:F};
   for(;k<=igår;k=pluss(k,1)){for(const m of planSynlig(k)){const x=medNavn(m),før=pfFra(k,x);if(pfSpilt(k,x))continue;if(før||fuFinn(k,x)/* Kommer igjen neste uke av seg selv. */){planBort(k,m);n++;continue}const t=pfDag(x,nå);if(t&&planPutt(t,m,k)){if((planKl(t,m)??1440)<1020)planSettKl(t,m,null);/* Et klokkeslett på dagen gjelder ikke en kveld. */pfSett(t,x,k);n++}}}
-  store.planfl={d:igår,f:Object.fromEntries(Object.entries(store.planfl.f).filter(([d])=>d>igår))};save();if(n)soft();
+  store.planfl={d:igår,f:Object.fromEntries(Object.entries(store.planfl.f).filter(([d])=>d>igår))};if(n){save();soft()}else dirty=true; // Ble ingenting flyttet, skrives dagen sammen med det neste minuttet.
 }
 // Tilbake til dagen det kom fra. Den er gått gjennom, så spillet blir stående der.
 const PFDO={planfbak:t=>{
