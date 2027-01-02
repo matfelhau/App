@@ -3,7 +3,8 @@
 // store.looks=[{navn, farge, theme, ramme, hjorne, tall, meny, kveld?}], og den med kveld gjelder mens det er mørkt om kvelden.
 // Uten eget valg er rammen lilla til rosa, som ikonet til MAYA. Har du valgt en annen hovedfarge, følger den fargen, så ingenting du har valgt, blir byttet ut.
 const YLRAMME=[['maya','Violet to pink'],['farge','Follows the colour'],['graa','Grey'],['lilla','Violet'],['gronn','Green'],['sand','Sand'],['blaa','Blue']],YLHJORNE=3,YLTALL=100,YLMAKS=5,YLFELT=['farge','theme','ramme','hjorne','tall','meny'];
-let ylV=null;
+// ylRull er hvor langt du hadde rullet i Settings, så «Back to Settings» går dit, også til treffene i søket.
+let ylV=null,ylRull=0;
 // Tekststørrelsen og bildene i Library hører til PC-en, og følger derfor ikke med i et lagret utseende.
 const ylPc=()=>({tekst:store.tekst||'n',bilder:osAnt}),ylPcVanlig={tekst:'n',bilder:4},ylPcLik=(a,b)=>a.tekst===b.tekst&&a.bilder===b.bilder;
 const ylMellom=(v,a,b,ellers)=>Number.isInteger(v)&&v>=a&&v<=b?v:ellers;
@@ -68,7 +69,7 @@ function ylNavnBoks(i,navn,kveld,mer=''){
 function ylBytt(){$('dlg').innerHTML=`<div class="f"><h2>You have five saved looks. Replace one?</h2><div class="yubt">${store.looks.map((l,i)=>`<button class="bt" data-do="ylover" data-id="${i}">${esc(l.navn)}</button>`).join('')}</div>${kryss}</div>`;$('dlg').showModal()}
 document.addEventListener('submit',e=>{if(e.target.id!=='ylform')return;e.preventDefault();const navn=$('ylnavn').value.trim();if(!navn)return;const i=+e.target.dataset.i,ny=e.target.dataset.ny!==undefined,kveld=$('ylkveld').checked,L=(store.looks||[]).map(l=>{const n={...l};if(kveld)delete n.kveld;return n}),v=i<0||ny?ylV:L[i],l={navn,...ylRens(v),...(kveld?{kveld:true}:{})};
   if(i<0)L.push(l);else L[i]=l;store.looks=L;if(kveld&&!store.morkt?.paa)store.morkt={...store.morkt,fra:morktFra(),til:morktSlutt(),paa:true};$('dlg').close();look();if(loaded)save();draw();say(i<0||ny?`${navn} is saved`:'Changed')});
-const YLDO={ylapne:()=>{ylV={...ylNaa(),...ylPc()};draw();$('main').scrollTo(0,0)},ylut:()=>{ylV=null;velgDel('Look');draw()},
+const YLDO={ylapne:()=>{ylRull=faRuller().scrollTop;ylV={...ylNaa(),...ylPc()};draw();$('main').scrollTo(0,0)},ylut:()=>{ylV=null;if(!idSokt())velgDel('Look');draw();faRuller().scrollTop=ylRull;document.querySelector('.idd [data-do=ylapne]')?.focus({preventScroll:true})},
   ylsett:x=>{const[k,v]=x.split('|');if(k==='farge'&&ylV.ramme===ylRamme(ylV.farge))ylV.ramme=ylRamme(v);ylV[k]=v;draw()},ylnull:()=>{ylV={...ylVanlig(),...ylPcVanlig};draw()},
   ylbruk:()=>{const f={...ylNaa(),...ylPc()};ylBruk(ylV);draw();undone=()=>{ylBruk(f);ylV=ylV&&f;draw()};say('Your new look is on',true)},
   yltaibruk:i=>{const{tekst,bilder}=ylV;ylV={...(i===''?ylVanlig():ylRens(store.looks[+i])),tekst,bilder};draw()},yllagre:()=>ylSkjema(-1),ylendre:i=>ylSkjema(+i),
