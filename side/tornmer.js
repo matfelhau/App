@@ -36,7 +36,9 @@ function tmrGraf(x){
   const P=x.d;if(P.length<2)return'<span class="tmrg"></span>';const t=P.map(p=>+from(p[0])),V=P.map(p=>p[1]),a=Math.min(...V),b=Math.max(...V),X=i=>(t[i]-t[0])/(t.at(-1)-t[0])*400,Y=v=>b===a?20:36-(v-a)/(b-a)*32;
   return`<svg class="tmrg ${V.at(-1)<V[0]?'or':'gr'}" viewBox="0 0 400 40" preserveAspectRatio="none" role="img" aria-label="From $${nf(V[0])} on ${fmt(t[0],SH)} to $${nf(V.at(-1))}"><path d="M${P.map((p,i)=>`${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' L')}"/></svg>`;
 }
-const tmrPriser=()=>{const L=tmrPris();return`<section class="tmrp">${hdr('Prices you follow','',L.length<TMRMAKS?`<button class="bt" data-do="tmrleggtil">${ic('plus')}Add an item</button>`:'')}${L.length?`<div>${L.map(x=>{const p=x.d.at(-1)?.[1];return`<div><b class="el">${esc(x.n)}</b>${tmrGraf(x)}<b class="tmrt" ${p?'data-tip="Market value on Torn"':''}>${p?'$'+nf(p):''}</b><button data-do="tmrendre" data-id="${x.i}">${ic('bell')}<span>${x.g?`Tell me ${x.u?'below':'above'} $${nf(x.g)}`:'Tell me'}</span></button></div>`}).join('')}</div>`:''}</section>`};
+// Uten varer står bare knappen der, på linjen til Sell an item, så siden ikke får en tom rad.
+const tmrTom=()=>tmrPris().length?'':`<button class="bt" data-do="tmrleggtil">${ic('plus')}Follow a price</button>`;
+const tmrPriser=()=>{const L=tmrPris();return!L.length?'':`<section class="tmrp">${hdr('Prices you follow','',L.length<TMRMAKS?`<button class="bt" data-do="tmrleggtil">${ic('plus')}Add an item</button>`:'')}<div>${L.map(x=>{const p=x.d.at(-1)?.[1];return`<div><b class="el">${esc(x.n)}</b>${tmrGraf(x)}<b class="tmrt" ${p?'data-tip="Market value on Torn"':''}>${p?'$'+nf(p):''}</b><button data-do="tmrendre" data-id="${x.i}">${ic('bell')}<span>${x.g?`Tell me ${x.u?'below':'above'} $${nf(x.g)}`:'Tell me'}</span></button></div>`}).join('')}</div></section>`};
 /* ---------- Følg en vare ---------- */
 const tmrTall=t=>{const m=/^\$?\s*(\d[\d\s,.]*?)\s*([kmb]?)$/i.exec(t.trim());if(!m)return NaN;const g={k:1e3,m:1e6,b:1e9}[m[2].toLowerCase()],n=g?+m[1].replace(/\s/g,'').replace(',','.'):+m[1].replace(/[\s,.]/g,'');return Math.round(n*(g||1))};
 function tmrBoks(id){

@@ -36,3 +36,4 @@
 /* De tre prikkene på et kort kommer når du peker eller bruker tastaturet (valgt av Mathias 1.1.2027). Plassen står, og kort med et spørsmål har dem alltid. */
 @media(hover:hover){.ayk:not(:has(.ncl,.aq)) [data-do=aimer]{opacity:0;transition:opacity .12s}.ayk:is(:hover,:focus-within) [data-do=aimer],[data-do=aimer][aria-expanded=true]{opacity:1;transition-duration:.16s}}
 @media(prefers-reduced-motion:reduce){.ayk [data-do=aimer]{transition:none!important}}
+@container (max-width:340px){.aprc.aprc:is(.flgr,.rsq)>button:first-child>svg.i{margin:0 -4px 0 -6px}}
