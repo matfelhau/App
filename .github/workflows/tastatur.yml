@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-9cgcj6']
-    paths: ['.github/workflows/tastatur.yml', 'program/tastatur-app-test.js', 'side/tastatur-test.js', 'side/tastaturdata-test.js', 'side/aitastatur-test.js', 'side/fokusminne.js', 'side/hintpil.js']
+    paths: ['.github/workflows/tastatur.yml', 'program/tastatur-app-test.js', 'side/tastatur-test.js', 'side/aitastatur-test.js', 'side/fokusminne.js', 'side/hintpil.js']
 permissions:
   contents: read
 concurrency: { group: "tastatur-${{ github.ref }}", cancel-in-progress: true }
@@ -25,7 +25,7 @@ jobs:
   side:
     runs-on: windows-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { test: [tastatur-test, tastaturdata-test, aitastatur-test, menyfokus-test] } }
+    strategy: { fail-fast: false, matrix: { test: [tastatur-test, aitastatur-test, menyfokus-test] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

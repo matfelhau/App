@@ -5,7 +5,11 @@ function hodeSpill(){
   const ok=hodeOk,G=aapentSpill();
   // I Week og Month gjelder toppen hele perioden. Spiller du nå, er den like høy som i Today.
   if(heVis){const P=htPeriode();if(P)return{...P,hoy:!!G&&!!ok(G.n)}}
-  if(G){const x=ok(G.n);if(x)return{x,G}}
+  return hodeIdag(G);
+}
+// Spillet øverst i dag: det du spiller nå, ellers det siste.
+function hodeIdag(G=aapentSpill()){
+  const ok=hodeOk;if(G){const x=ok(G.n);if(x)return{x,G}}
   const i=medNatt(()=>+dayAt(0)),o=gameSess().findLast(o=>o.e>=i&&o.m>=1&&ok(o.n));return o?{x:ok(o.n),o}:null;
 }
 // Opptaket av selve økten, bare når fila er på PC-en. Dekker flere den, gjelder det som dekker mest. Play står ytterst, så den aldri flytter seg når lista over opptak er lest.

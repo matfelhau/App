@@ -24,7 +24,7 @@ async()=>{ // Your week og Your graphs
   await p.click('#head .tvei button');await p.clock.runFor(200);ok('og den går til en ny graf',(await p.textContent('#head h1')).trim()==='Your graphs'&&await p.evaluate(()=>location.hash)==='#graf'&&!await p.locator('#head .tvei').count(),await p.t('#head'));await p.context().close()},
 async()=>{ // Spending: pengene og timene som gir prisen, står ved siden av den
   const kj=(id,k,n,b)=>({id,d:dag(k),n,t:'topp',p:'Pakke',b,k:'selv'}),d=fyll(5,()=>({Alfa:120,Beta:60})),p=await apne(data(d,{apps,penger:{val:'kr',ab:[],kj:[kj('a',2,'Alfa',100),kj('b',40,'Alfa',900),kj('c',1,'Beta',50),kj('d',60,'Borte',300)]}}),'spending'),T=async s=>(await p.textContent(s)).replace(/\\u00a0/g,' ');
-  const k=await T('.kp>div >> nth=2');ok('regnestykket står under prisen',/Per hour played10 kr150 kr over 15 h in 2 games/.test(k),k);const A=await T('.pzh >> nth=0');ok('og på raden når bare noe av pengene er med',A==='100 kr over 10 h10 kr per hour',A);
-  const R=(await p.locator('.pzh').allTextContents()).map(t=>t.replace(/\\u00a0/g,' '));ok('er alt med, står bare timene',R.includes('5 h10 kr per hour'),R);await p.context().close()}
+  const A=await p.evaluate(()=>[...document.querySelectorAll('.pzl1 .pzr')].map(e=>[e.querySelector('.pzh').textContent,e.dataset.tip||''].map(t=>t.replace(/\\u00a0/g,' '))));ok('bare prisen per time på raden',A[0][0]==='10 kr per hour',A);ok('timene når du peker, og hva som er betalt imens når bare noe er med',A[0][1]==='Played\\t10 h\\nPaid in that time\\t100 kr',A);
+  ok('er alt med, står bare timene',A.some(a=>a[0]==='10 kr per hour'&&a[1]==='Played\\t5 h'),A);await p.context().close()}
 ].map(f=>f().catch(e=>{feil++;console.log('FAIL krasj '+e.stack.slice(0,700))})));ok('ingen feil på siden',!errs.length,errs);await b.close();console.log(pass,'ok',feil,'feil');process.exit(feil?1:0)`;
 new AsyncF('require','__dirname','process',kode)(require,__dirname,process);

@@ -44,14 +44,17 @@ function ksFlett(G,B){
     if(før.dekning?.[k])(ny.dekning||={})[k]=før.dekning[k]
   }
   if(før.apps)ny.apps={...før.apps,...ny.apps};
-  const id=x=>JSON.stringify([x.n,x.s]),økter=ny.sess||[],sett=new Map(økter.map((x,i)=>[id(x),i]));
+  const id=x=>JSON.stringify([x.n,x.s]),økter=ny.sess||[],sett=new Map(økter.map((x,i)=>[id(x),i])),delene=x=>(x.j||[]).slice(1).map(p=>id({n:x.n,s:p[0]})),inni=new Set(økter.flatMap(delene)); // delene i øktene som er satt sammen
   for(const x of før.sess||[]){
     if(!dager.has(key(x.s)))continue;
-    const k=id(x),j=sett.get(k);if(j!==undefined&&økter[j].e>=x.e)continue;
+    const k=id(x),j=sett.get(k);if(j!==undefined&&økter[j]?.e>=x.e||inni.has(k)||delene(x).some(d=>sett.has(d)))continue;
+    // Noe av den samme tiden står der alt. Er økta fra kopien lengre enn alt det til sammen, har hovedfilen mistet noe, og da vinner den. Ellers hoppes den over.
+    const biter=økter.flatMap((y,i)=>y&&y.n===x.n&&(i===j||x.s<y.e-1e3&&y.s<x.e-1e3)?[i]:[]);
+    if(biter.some(i=>i!==j)){if(x.m<=biter.reduce((m,i)=>m+økter[i].m,0)+.5)continue;for(const i of biter)if(i!==j)økter[i]=null}
     for(let i=0;i<(x.mu?.length||0);i+=2)x.mu[i]=nummer('sanger',x.mu[i]);
     if(j===undefined){sett.set(k,økter.length);økter.push(x)}else økter[j]=x
   }
-  if(økter.length)ny.sess=økter.sort((a,b)=>a.s-b.s);
+  if(økter.length)ny.sess=økter.filter(Boolean).sort((a,b)=>a.s-b.s);
   return ny
 }
 async function ksVern(g,f,t,kan){

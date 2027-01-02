@@ -62,7 +62,7 @@ const koOpp=(n,q=koQ(n))=>koGjor(()=>{koSett(n,{q,...(koRom(q)?{}:{foer:koForan(
 
 /* To spill på omgang. Turen går videre når det ene er spilt i 15 minutter til sammen samme dag. */
 const turDag=x=>x.m?Object.keys(store.days).filter(k=>(store.days[k].a[x.m]||0)>=TURMIN).reduce((a,b)=>b>a?b:a,''):'';
-const spiltEtter=(x,t)=>add(gameSess().filter(s=>s.n===x.m&&s.e>t).map(s=>s.s>=t?s.m:s.m*(s.e-t)/Math.max(1,s.e-s.s)));
+const spiltEtter=(x,t)=>add(gameSess().filter(s=>s.n===x.m&&s.e>t).map(s=>delAv(s,t,1/0)));
 // Gir spillet som har turen, og det som ble spilt sist (eller null). a står foran b i den egne rekkefølgen.
 function omgang(a,b){
   const o=x=>store.koi?.[likt(x.kn)]?.tur||0,v=o(a)>o(b)?a:b;if(o(v)&&spiltEtter(v,o(v))<TURMIN)return[v,null];

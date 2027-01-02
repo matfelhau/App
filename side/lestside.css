@@ -16,7 +16,7 @@
 .lsvbi{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
 
 /* Gamle tall er grå. De sikre står i grupper, uten bilde til du trykker på dem. */
-.knsk.gml>:is(.knsu,.knsn){opacity:.5}
+.knsk.gml>.knsu{opacity:.5}.knsk.gml b{color:var(--mut)}
 .knsto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;width:100%;align-items:start}.knsb{width:100%;min-width:0}.knsb h3{margin:0 0 8px;font-size:14px;font-weight:500;color:var(--mid)}.knsbi{border:1px solid var(--line);border-radius:var(--d-hjorne);overflow:hidden}
 .knscr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));padding:5px}.knsc{min-width:0;padding:8px 12px;border:0;border-radius:var(--d-hjorne);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.knsc:hover,.knsc.paa{background:var(--d-peker)}.knsc .m{display:block;font-size:13px;line-height:19px}.knsc b{display:block;font-size:16px;line-height:23px;font-weight:500;font-variant-numeric:tabular-nums}
 .knsgv{grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));padding:10px;border-top:1px solid var(--line);background:var(--soft)}.knsgv .knsk{background:var(--card)}

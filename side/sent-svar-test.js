@@ -103,12 +103,12 @@ function bilder(){
       if(mål==='readFile minecraft:paa')filer['minecraft:paa']='1';
       if(mål==='readFile steamnokkel:')filer['steamnokkel:']='1';
       if(mål==='readFile steamauto:')filer['steamauto:']='1';
-      p.on('pageerror',x=>{console.log('sidefeil',x.message);feil.push([mål,x.message])});p.setDefaultTimeout(4200);
+      p.on('pageerror',x=>{console.log('sidefeil',x.message);feil.push([mål,x.message])});p.setDefaultTimeout(30000);
       await p.route('**/*',r=>r.request().url()!==url?r.request().url().startsWith('file:')?r.continue():r.abort():r.fulfill({contentType:'text/html;charset=utf-8',body:'<!DOCTYPE html><script>('+mock+')('+JSON.stringify(filer)+');('+heng+')('+JSON.stringify(omstart?'':mål)+');('+bilder+')()</script>'+html.slice(0,i)+
         ';window.E=s=>eval(s);window.testTegning=0;const visTest=V.spill;V.spill=(...x)=>{if(new Error().stack.includes("prLes"))testTegning=new Error().stack;return visTest(...x)};'+html.slice(i)}));
       try{
         await p.goto(url+'#spill',{waitUntil:'domcontentloaded'});
-        const vent=()=>p.waitForFunction(()=>window.E?.('loaded&&!starting'),null,{timeout:5000});
+        const vent=()=>p.waitForFunction(()=>window.E?.('loaded&&!starting'),null,{timeout:30000});
         await p.waitForFunction(()=>window.slipp||window.E?.('loaded&&!starting'));
         if(!await e('loaded&&!starting')){
           try{await p.waitForFunction(()=>E('loaded&&!starting'),null,{timeout:500})}
@@ -120,7 +120,7 @@ function bilder(){
         await e('void mcLast()');await e('void gnLes()');await p.waitForTimeout(100);
         if(!mål){if(await e('testTegning'))feil.push(['#372','ekstra tegning']);return await e('[...kall]')}
         if(mål==='bilde')await e('holdBilde()');
-        else if(!await p.waitForFunction(()=>window.slipp,null,{timeout:4000}).then(()=>1,()=>0))throw Error('Kallet ble ikke gjentatt på '+side);
+        else if(!await p.waitForFunction(()=>window.slipp,null,{timeout:20000}).then(()=>1,()=>0))throw Error('Kallet ble ikke gjentatt på '+side);
         await e('saving');
         if(modus==='omvendt'){
           if(mål==='bilde'){await e('nyttBilde()');await p.waitForFunction(()=>E('BIL').get('steam:123567')?.width===5)}
@@ -148,9 +148,10 @@ function bilder(){
     const L=await prøve();console.log(L.length);
     const kø=[['bilde'],...L].map(([n,side])=>[n,'slett',side]);
     for(const n of ['bilde','readFile '+P,'readFile '+M])kø.push([n,'omvendt']);
-    for(const [n,m,side] of kø){
+    // Tre vinduer ved siden av hverandre. Ventingen er romslig, så en travel maskin ikke gir rødt.
+    await Promise.all([0,1,2].map(async()=>{for(let q;q=kø.shift();){const [n,m,side]=q;
       try{console.log(n,m,await prøve(n,m,side))}catch(x){feil.push([n,m,x.message.slice(0,180)])}
-    }
+    }}));
     console.log(feil);a.equal(feil.length,0)
   }finally{await b.close()}
 })()

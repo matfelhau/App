@@ -2,7 +2,7 @@
 process.env.TZ='Europe/Oslo';
 const a=require('node:assert/strict'),les=n=>require('node:fs').readFileSync(__dirname+'/'+n+'.js','utf8'),i=les('innst'),kode=les('penger')+i.slice(i.indexOf('function tilFør('),i.indexOf('// Sletting beholder tomme'));
 const lag=new Function('Date','document','addEventListener',kode+`
-  const store={},loaded=true,demo=false,venterPåFil=()=>false,save=()=>{},say=()=>{},draw=()=>{},$=()=>({close(){}}),
+  const store={},loaded=true,demo=false,playing=()=>null,venterPåFil=()=>false,save=()=>{},say=()=>{},draw=()=>{},$=()=>({close(){}}),
     has=Object.hasOwn,glBort=()=>{},erObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),uid=()=>'manuell'+ ++nr;
   const p2=n=>String(n).padStart(2,'0'),mndFlytt=(m,d)=>{const[y,n]=m.split('-');return key(new Date(+y,n-1+d,1)).slice(0,7)},iAar=()=>key(Date.now()).slice(0,4);
   const key=t=>new Date(t).toLocaleDateString('sv-SE'),from=d=>new Date(d+'T00:00:00'),pluss=(d,n)=>{const x=from(d);x.setDate(x.getDate()+n);return key(x)};

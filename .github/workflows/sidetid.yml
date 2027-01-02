@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 concurrency: { group: "sidetid-${{ github.ref }}", cancel-in-progress: true }
-# 0.216.0
-env: { FOER: 24c2c9c35 }
+# 0.214.4
+env: { FOER: 35ae0e7ef }
 jobs:
   maal:
     runs-on: windows-latest
@@ -28,7 +28,8 @@ jobs:
           git worktree add -q --detach ../../foer "$FOER"
           cp sidetid-app-test.js winhjelp.js ytelse-data.js ../../foer/program/; cp -r node_modules ../../foer/program/
           F="$(cygpath -m "$RUNNER_TEMP")/maal.txt"
-          # Settings sto stille i 1,15 s én av seks ganger, og like ofte i 0.216.0. Her måles bare den, med hva tiden går til.
-          for r in 1 2 3 4 5 6; do
-            KUN=innstillinger SIDETID=nå node sidetid-app-test.js maal "$F"
+          for r in 1 2; do
+            (cd ../../foer/program && SIDETID=0.214.4 node sidetid-app-test.js maal "$F")
+            SIDETID=nå node sidetid-app-test.js maal "$F"
           done
+          node sidetid-app-test.js vis "$F"; echo '---'; cat "$F"

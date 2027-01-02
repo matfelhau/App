@@ -24,13 +24,14 @@ function oktFraFoer(n){
     const B=[];for(const x of S.sort((a,b)=>a[0]-b[0])){const b=B.at(-1);b&&x[0]-b.at(-1)[1]<GAP?b.push(x):B.push([x])}
     for(const b of B)if(m(b)>=1&&Math.abs(add(del(b).map((v,h)=>v&&tapt[h])))<1)for(const x of b)P.push({s:x[0],e:x[1],m:m([x])});
   }
-  const ny=[],hopp=(b,a,e)=>{if(e-a>1e3)b.length<200?b.push([a,e]):b[199][1]=e;return b};
+  const ny=[],hopp=(b,a,e)=>{if(e-a>1e3)pauseInn(b,a,e);return b};
   for(const{s,e,m}of P){const o=ny.at(-1);if(!(m>0))continue;if(o&&s-o.e<GAP&&!har.some(x=>x.s>=o.e-1e3&&x.e<=s+1e3)){hopp(o.b,o.e,s);o.e=Math.max(o.e,e);o.m+=m}else ny.push({n,s,e,m,b:[]})}
   if(!ny.length)return ny;
   // Ligger det tett inntil en økt som finnes, er det den samme økten.
   const inn=[],ut=new Set;for(const y of ny){
     const i=inn.findIndex(x=>y.s-x.e<GAP&&x.s-y.e<GAP),x=i<0?har.find(x=>!ut.has(x)&&y.s-x.e<GAP&&x.s-y.e<GAP):inn[i];if(!x){inn.push(y);continue}
-    const[a,b]=x.s<=y.s?[x,y]:[y,x],z={...x,s:a.s,e:Math.max(a.e,b.e),m:x.m+y.m,b:[...hopp([...(a.b||[])],a.e,b.s),...(b.b||[])].slice(0,200)};
+    const[a,b]=x.s<=y.s?[x,y]:[y,x],z={...x,s:a.s,e:Math.max(a.e,b.e),m:x.m+y.m,b:pauseKort([...hopp([...(a.b||[])],a.e,b.s),...(b.b||[])],Math.max(PAUSEMAKS,a.b?.length||0,b.b?.length||0))};
+    if(x.j&&a===y)z.j=x.j.map((p,i)=>i?p:[y.s,p[1],p[2]+y.m,p[3],p[4]]);
     if(i<0){ut.add(x);oktGml.set(z,x);inn.push(z)}else{if(oktGml.has(x))oktGml.set(z,oktGml.get(x));inn[i]=z}
   }
   store.sess=[...store.sess.filter(x=>!ut.has(x)),...inn].sort((a,b)=>a.s-b.s);dirty=true;return inn;

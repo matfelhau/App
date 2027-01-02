@@ -41,7 +41,7 @@ test().catch(e=>{console.error(e);process.exitCode=1});
 const fs=require('node:fs'),a=require('node:assert/strict'),les=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
 const dag='2026-12-01',sang=['Example','Artist','Album',120],rad={id:'test1',n:'Eksempel',u:'https://example.org',d:dag},tid=1796122800000;
 const typer={
-  tall:'oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
+  tall:'kasett samle oktfra oppe v fra ailest ailogg2 ailogg3 ailogg4 ailogg5 ailogg6 ailogg7 ailogg8 ailoggT avT away diskkopiT hjorne lyrside morktTil sbkol sbsett slippT storetall tilbake tilbakeNr tilbakeM tilbakeT',
   ja:'avSagt brikke chatfast faner gjem imported kalvanlig linje lstetter lyttav moslutt musikk off oktpc prnei ringav sbuten skyteam spklar steamnei tastspill vanlige',
   tekst:'aisyn aivis dagfest diskkopi farge idepanel kmnd kortsort kosort lagvis meny mestkol morktV pcti ramme ringmaya tast tekst theme tidsform tidstor utg',
   navn:'ktall varselav linjetall topptall voksen mesterSett aistille alltid butikkerAv egne festet fold gratisnei gratissett hentet hide ikkespor kalskjul ko kopidisk korden kskjul menyrekke naaNei pausedag rekkepause settnei skjulte slettdisk slippnei spurt steam talord topp',
@@ -66,7 +66,7 @@ for(const [t,L] of Object.entries(verdirader))for(const k of L.split(' '))K[k]={
 Object.assign(K,{soner:[[0,'Europe/Oslo']],aifor:{til:'2026-12-02',d:{[dag]:{ak:{x123456abcdef:['x','Test',tid,tid+60000]},akt:{x123456abcdef:[43200,43260]}}}},days:{[dag]:{a:{Test:30},h:Array(24).fill(0)}},apps:{Test:{c:'Spill'}},sess:[{n:'Test',s:tid,e:tid+60000,m:1,ap:{Editor:12}}],
  dekning:{[dag]:{t:[1,30]}},lister:[{id:'liste1',n:'Test',s:[sang]}],lytt:[sang],sanger:[sang],mcokt:[[tid,'a','A',{}]],koaar:[['Test',dag]],
  gpunaa:[tid,12,5,'abc'],gpue:[[tid,12,tid+60000,3600,'abc',12]],installert:[['Example',dag]],pc:[[1,2]],rad:[null,'Test'],oktrute:['Test'],lestVenter:['Test'],aiforav:1,
- penger:{kj:[],ab:[]},gacha:[],pcti:dag,tilbake:0,imported:true,theme:'dark',off:false});
+ penger:{kj:[],ab:[]},gacha:[],samle:30,pcti:dag,tilbake:0,imported:true,theme:'dark',off:false});
 
 const brukt=new Set;
 const marked=typer.marked.split(' ');

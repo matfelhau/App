@@ -79,15 +79,16 @@ function hjListe(){
 const hjRad=(gjor,id,b,n,s,slutt,hele='')=>`<button class="hjkn" data-do="${gjor}" data-id="${esc(id)}" data-nk="hj-${gjor}">${b}<span><b title="${hele||n}">${n}</b><small>${s}</small></span>${slutt}</button>`,
   // Fra du trykker Play til spillet er i gang, men høyst så lenge MAYA venter på det.
   hjAapner=x=>START.has(x.id)&&Date.now()-START.get(x.id)<(launcherFor(x,x.v)?5e3:child?3e4:1e4);
-function hjFelt(){
+function hjFelt(uten=''){
   if(!loaded&&!demo)return'';const n=menySpill()[0],x=n&&medNavn(n),G=aapentSpill(),a=hjSist();let h='';
-  if(x){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(dlrNavn(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'',esc(vis(n)))}
+  if(x&&x.id!==uten){const o=gameSess().findLast(s=>s.n===n),d=k=>dagerSiden(key(k)),k=o?[d(o.e-1),d(o.s)].find((k,i)=>i||k>=0&&mins(k,'a:'+n)>=1):0,m=mins(k,'a:'+n),paa=G?.n===n;if(paa)START.delete(x.id);h+=hjRad('hjspill',n,spillIko(x),esc(dlrNavn(n)),paa?'Playing now':hjAapner(x)?'Opening':`${near(k)}${m>=1?', '+dur(m):''}`,!paa&&x.v&&x.s==='ok'?ic('play'):'',esc(vis(n)))}
   if(a){const v=AINAA?.L.some(r=>r.id===a.id&&aiVenter(r)),p=a.p?aiNavn(a.p):'',t=a.e?aiNaarT(a.e):'';h+=hjRad('hjai',a.id,ico(a.id[0]==='c'?'Claude':'ChatGPT'),esc(a.t),v?'Waiting for you':p?`<span class="hjnt"><span class="el">${esc(p)}</span>${t?`<i>, ${t}</i>`:''}</span>`:esc(t.charAt(0).toUpperCase()+t.slice(1)),v?'<i class="tkp tkpv"></i>':ic('arrow-right'))}
   const m=hjListe();if(m){const paa=lstKo()&&LSTS.id===m.l.id&&MUS?.s==='spiller';h+=hjRad('hjmusikk',m.l.id,`<i class="aim hjmu">${ic('music')}</i>`,esc(m.l.n),paa?'Playing now':`Song ${m.i+1} of ${m.l.s.length}`,paa?'':ic('play'))}
   const F=gjrMeny();return(h?`<div class="hjb"><h6>Continue</h6>${h}</div>`:'')+(F.length?`<div class="hjb"><h6>Shortcuts</h6><div class="hjls">${F.map(l=>`<button data-do="open" data-id="${l.id}" data-nk="l-${l.id}"${snTip(snNavn(l),22)}>${lenkeIko(l)}<span>${esc(snNavn(l))}</span></button>`).join('')}</div></div>`:'');
 }
 // I et smalt vindu har menyen ikke plass til feltet, og da står det på Overview.
-const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,hjDel=()=>{const h=!oppRed&&hjPaaSiden()?hjFelt():'';return h?`<section class="hjsm">${h}</section>`:''};
+const hjPaaSiden=()=>menyForm()==='mob'||menyForm()==='liste'&&innerWidth<TKMINST,// Står spillet med Play øverst på siden, står det ikke en gang til rett under. Likt i Today, Week og Month, så ingenting flytter seg.
+  hjDel=()=>{if(oppRed||!hjPaaSiden())return'';const H=hodeIdag(),h=hjFelt(H&&(H.G||H.x.v&&H.x.s==='ok')?H.x.id:'');return h?`<section class="hjsm">${h}</section>`:''};
 /* ---------- Fest noe nytt ---------- */
 const festetSom=(u,n)=>festede().find(l=>snLik(l.u)===snLik(u)||/^app:/.test(u)&&/^app:/.test(l.u)&&likt(snProg(l))===likt(n));
 function festNy(l,plass=-1){const før=store.links,F=festede(),ny={id:uid(),g:'',...l};if(plass>=0&&plass<F.length)F.splice(plass,0,ny);else F.push(ny);store.links=[...F,...før.filter(x=>x.g)];undone=tilFør({links:før});save();draw()}
