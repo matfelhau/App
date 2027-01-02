@@ -14,8 +14,8 @@ const tjener=async(u,o)=>{const x=new URL(u),op=x.pathname.split('/').pop(),svar
   if(op==='b2_list_file_versions'){const i=j.startFileId?F.findIndex(y=>y.fileId===j.startFileId):0,L=F.slice(i,i+2),q=F[i+2];return svar({files:L,nextFileName:q?.fileName||null,nextFileId:q?.fileId||null})}
   if(op==='b2_list_unfinished_large_files')return svar({files:Object.entries(S).map(([fileId,h])=>({fileId,fileInfo:h.fileInfo}))});
   if(op==='b2_cancel_large_file'){delete S[j.fileId];return svar({})}
-  if(op==='b2_get_upload_url')return svar({uploadUrl:'https://pod-1.backblaze.com/enkel'.replace('backblaze.com','backblazeb2.com'),authorizationToken:'u'});
-  if(op==='b2_get_upload_part_url')return S[j.fileId]?svar({uploadUrl:'https://pod-1.backblazeb2.com/del?id='+j.fileId,authorizationToken:'u'}):svar({code:'bad_request'},400);
+  if(op==='b2_get_upload_url')return svar({uploadUrl:'https://pod-1.backblaze.com/enkel',authorizationToken:'u'});
+  if(op==='b2_get_upload_part_url')return S[j.fileId]?svar({uploadUrl:'https://pod-1.backblaze.com/del?id='+j.fileId,authorizationToken:'u'}):svar({code:'bad_request'},400);
   if(op==='b2_start_large_file'){const id='s'+ ++nr;S[id]={...j,del:[]};return svar({fileId:id})}
   if(op==='b2_finish_large_file'){const h=S[j.fileId];if(!h||h.del.length<2||h.del.map(sha).join()!==j.partSha1Array.join())return svar({code:'bad_request'},400);delete S[j.fileId];const b=Buffer.concat(h.del),y={action:'upload',fileName:h.fileName,fileId:'f'+ ++nr,contentLength:b.length,fileInfo:h.fileInfo,b};F.push(y);return svar(y)}
   if(op==='b2_delete_file_version'){F=F.filter(y=>y.fileId!==j.fileId);return svar({})}throw Error('ukjent '+op)};
