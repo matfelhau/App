@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T10:09:31Z",
+ "updated": "2027-01-02T10:11:48Z",
  "teams": [
   {
    "id": "development",
@@ -687,10 +687,14 @@
    "id": "voice",
    "name": "Voice",
    "status": "working",
-   "doing": "Testing Gacha events without scrolling, and past banners",
-   "updated": "2027-01-02T09:52:49Z",
-   "next": "Three ideas in Music",
+   "doing": "Building a calmer Music page",
+   "updated": "2027-01-02T10:11:47Z",
    "log": [
+    [
+     "working",
+     "Testing Gacha events without scrolling, and past banners",
+     "2027-01-02T09:52:49Z"
+    ],
     [
      "working",
      "Building the gacha carousel",
@@ -735,11 +739,6 @@
      "working",
      "Building new releases from your artists and the boss fight day by day",
      "2027-01-02T04:10:11Z"
-    ],
-    [
-     "working",
-     "Building playlists that fill themselves",
-     "2027-01-02T03:49:32Z"
     ]
    ]
   },
