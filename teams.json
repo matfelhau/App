@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:46:30Z",
+ "updated": "2027-01-02T00:47:12Z",
  "teams": [
   {
    "id": "development",
@@ -126,10 +126,15 @@
    "id": "testing",
    "name": "Testing",
    "status": "working",
-   "doing": "Testing AI pages and less background work",
-   "updated": "2027-01-02T00:42:27Z",
-   "next": "Testing the next round of fixes",
+   "doing": "Testing the new Gacha cards and darker menus",
+   "updated": "2027-01-02T00:47:12Z",
+   "next": "Testing the next big update",
    "log": [
+    [
+     "working",
+     "Testing AI pages and less background work",
+     "2027-01-02T00:42:27Z"
+    ],
     [
      "working",
      "Testing cloud copies of starred clips",
@@ -174,11 +179,6 @@
      "idle",
      "Checked clips and character pages",
      "2027-01-01T18:34:22Z"
-    ],
-    [
-     "idle",
-     "Checked the faster start",
-     "2027-01-01T18:28:37Z"
     ]
    ]
   },
