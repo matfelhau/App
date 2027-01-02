@@ -6,8 +6,8 @@ on:
     paths: ['program/motorbytte/**', '.github/workflows/motorbytte-test.yml']
 permissions: { contents: read }
 env:
-  GAMMEL: d0748cf6b59da69f00dafff3ed9414fd5e31334c
-  NY: 9d6bb71091b9fa3bff2c8ac611557b71fc6ce0bb
+  GAMMEL: 24c2c9c35398fe9e9b8e301cefa6cc0aa8d3d581
+  NY: 5aaeaafde0c955b1518a61db5b2163e1c047e537
   FRA: 45.8.2
   TIL: 45.8.3
 jobs:
