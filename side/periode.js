@@ -66,9 +66,11 @@ addEventListener('hashchange',()=>{perApen='';datoM=''});
 /* Gå til en dato i Sessions: skriv den, eller pek i kalenderen. */
 let datoM='',datoQ='';
 const MNDER=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],MNDNO={mai:5,okt:10,des:12};
+// «saturday» og «last sat» er den siste før i dag, som i søket øverst.
+const lesUkedag=t=>{const x=/^(?:last |on )?([a-z]{3,})$/.exec(t.trim().toLowerCase()),u=x?['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].findIndex(n=>n===x[1]||n.slice(0,3)===x[1]):-1;if(u<0)return'';const n=new Date();return key(new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()-u+7)%7||7)))};
 // «14 nov», «nov 14», «14.11», «14/11/2025», «2026-11-14», «today» og «yesterday». Uten år er det den siste gangen datoen var. Svaret er 'ÅÅÅÅ-MM-DD' eller ''.
 function lesDato(t){
-  t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));
+  t=t.trim().toLowerCase();if(t==='today')return key(dayAt(0));if(t==='yesterday')return key(dayAt(1));const ud=lesUkedag(t);if(ud)return ud;
   const mnd=s=>/^\d+$/.test(s)?+s:MNDNO[s.slice(0,3)]||MNDER.indexOf(s.slice(0,3))+1;let d,m,y,x;
   if(x=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(t))[y,m,d]=[x[1],+x[2],+x[3]];
   else if(x=/^(\d\d?)(?:st|nd|rd|th)?(?:[\s./-]+(?=\d)|[\s./-]*(?=[a-z]))(\d\d?|[a-z]{3,})\.?(?:[\s./,-]+(\d{4}|\d\d))?$/.exec(t))[d,m,y]=[+x[1],mnd(x[2]),x[3]];
