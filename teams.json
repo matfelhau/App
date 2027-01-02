@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:59:40Z",
+ "updated": "2027-01-02T03:02:58Z",
  "teams": [
   {
    "id": "development",
@@ -744,9 +744,14 @@
    "id": "animation",
    "name": "Animation",
    "status": "working",
-   "doing": "Starting on the approved motions, and drawing new ones",
-   "updated": "2027-01-02T02:51:24Z",
+   "doing": "Building the motion that got a yes",
+   "updated": "2027-01-02T03:02:57Z",
    "log": [
+    [
+     "working",
+     "Starting on the approved motions, and drawing new ones",
+     "2027-01-02T02:51:24Z"
+    ],
     [
      "working",
      "Checking that motion is smooth on Windows",
@@ -791,28 +796,29 @@
      "working",
      "Testing smoother Library, Stats, Game Market and Gacha pages together",
      "2027-01-01T18:51:10Z"
-    ],
-    [
-     "working",
-     "Going through MAYA page by page to remove jumps and blinks",
-     "2027-01-01T17:51:22Z"
     ]
    ],
    "helpers": [
     {
-     "n": "Check calm mode",
+     "n": "Build next song",
      "s": "working",
-     "w": "Looking for motion where there should be none",
-     "at": "2027-01-02T02:11:51Z"
+     "w": "Cover and queue move up in Music",
+     "at": "2027-01-02T03:02:57Z"
     },
     {
-     "n": "Check page changes",
+     "n": "Build podium and codes",
      "s": "working",
-     "w": "Looking for blinks when a page opens",
-     "at": "2027-01-02T02:11:51Z"
+     "w": "League, Codes, Wishlist and chat",
+     "at": "2027-01-02T03:02:57Z"
+    },
+    {
+     "n": "Film new motion",
+     "s": "working",
+     "w": "Making new ideas to choose from",
+     "at": "2027-01-02T03:02:57Z"
     }
    ],
-   "helped": "2027-01-02T02:11:51Z"
+   "helped": "2027-01-02T03:02:57Z"
   }
  ],
  "jobs": [
