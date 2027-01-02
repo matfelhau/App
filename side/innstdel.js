@@ -54,6 +54,17 @@ function innstSide(){
 }
 // Den nye delen begynner øverst, også når du har rullet langt ned i den forrige.
 function idTopp(){const d=document.querySelector('.idd');if(d&&getComputedStyle(d).overflowY==='auto')d.scrollTop=0;else{const R=faRuller(),e=document.querySelector('.ids');if(e&&R){const o=e.getBoundingClientRect().top-(R===document.scrollingElement?0:R.getBoundingClientRect().top);if(o<0)R.scrollBy(0,o)}}}
+/* Velger du en annen del, glir feltet i listen dit, og høyre side kommer fra samme retning (Mathias valgte A 2.1.2027, an-innst). Listen står stille. På smal skjerm er listen en knapp, og da byttes det med en gang. */
+function idFor(){
+  const n=document.querySelector('#view .idl');if(!n?.offsetWidth)return null;const p=n.querySelector(':scope>.glplate'),v=n.querySelector('[aria-current]'),e=p||v;
+  return{n,v:v?.dataset.id,y:e?e.getBoundingClientRect().top-n.getBoundingClientRect().top+n.scrollTop:null,pG:p?glGaar(p):[],dG:glGaar(document.querySelector('#view .idd'))};
+}
+function idGli(F){
+  const n=document.querySelector('#view .idl'),v=n?.querySelector('[aria-current]');if(!F||!v||n===F.n)return;const d=document.querySelector('#view .idd'),r=v.getBoundingClientRect(),o=n.getBoundingClientRect();if(!r.width)return;
+  if(v.dataset.id===F.v){if(F.pG.length)sttPlate(n,v,r,o,p=>glVidere(p,F.pG));glVidere(d,F.dG);return} // Tegnes siden på nytt imens, går det videre derfra.
+  const y=F.y===null?0:F.y-(r.top-o.top+n.scrollTop),T={duration:300,easing:GLSTOR};if(Math.abs(y)<1||!glFersk())return;
+  sttPlate(n,v,r,o,p=>glSpill(p,[{transform:`translateY(${y}px)`},{transform:'none'}],T));glSpill(d,[{opacity:0,transform:`translateY(${y<0?18:-18}px)`},{opacity:1,transform:'none'}],T);
+}
 // Går du tilbake fra en underside, står delen over der du forlot den.
 function byttDel(n){
   const smal=idApen,idt=()=>document.querySelector('.idd .idt[data-do=idel]')?.dataset.id,y=faRuller()?.scrollTop||0,før=idt(),sted=før===n&&idSted?.[0]===n?idSted[1]:0;velgDel(n);draw();const over=idt();if(!over)idSted=null;else if(!før)idSted=[over,y];
@@ -70,7 +81,7 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('a[data-del]');
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&idApen){e.stopImmediatePropagation();lukkIdel();return $('idb')?.focus()}
   const b=e.target.closest?.('.idl button,.idm button');if(!b||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
-  e.preventDefault();const L=[...b.parentElement.children],i=L.indexOf(b),n=L[e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:L.length-1))%L.length];if(b.closest('.idm'))n.focus();else byttDel(n.dataset.id);
+  e.preventDefault();const L=[...b.parentElement.querySelectorAll(':scope>button')],i=L.indexOf(b),n=L[e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:L.length-1))%L.length];if(b.closest('.idm'))n.focus();else byttDel(n.dataset.id);
 });
 document.addEventListener('input',e=>{if(e.target.id==='idq'){const før=idSokt();idSok=e.target.value;if(før||idSokt())idVis()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id==='idq'&&idSok){e.stopImmediatePropagation();idSok='';draw();$('idq')?.focus()}},true);
