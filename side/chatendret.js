@@ -9,32 +9,39 @@ function cfeHtml(k){
 /* ---------- Hva kommandoen gjør ---------- */
 // En fast liste over vanlige kommandoer. Kan noe tolkes på flere måter, sier MAYA ingenting, og spørsmålet står som før. Kommandoen selv står alltid under.
 // Svarer [ikon, hva den gjør, det den vil (til overskriften)] per del, eller null.
+// Et flagg som ikke står her, kan gjøre noe annet enn linjen sier, og mange programmer godtar forkortelser. Da sies ingenting.
+const HKGP=/^(?:--|-[vqsxi]|-k|-t|-run|--run|-race|-count=\d+|--release|--verbose|--silent|--quiet|--bail|--ci|--coverage|--watch=false|--watchAll=false|--headed|--workers=\d+|--grep|--project|--reporter=[\w-]+|--maxfail=\d+|--no-build|-m|--test)$/;
+const HKGG={status:/^(?:-s|-b|-sb|--short|--branch|--porcelain|-uno)$/,add:/^(?:-A|-u|-v|--all|--update|--verbose|--)$/,commit:/^(?:-[amqsv]+|--message(?:=.*)?|--all|--quiet|--signoff|--verbose)$/,push:/^(?:-[uqvfd]+|--set-upstream|--quiet|--verbose|--progress|--tags|--follow-tags|--force|--force-with-lease(?:=[\w./:-]*)?|--force-if-includes|--delete|--mirror|--prune)$/,
+  pull:/^(?:-[qv]+|--quiet|--verbose|--all|--tags|--rebase|--no-rebase|--ff-only|--autostash|--depth=\d+)$/,fetch:/^(?:-[qvp]+|--quiet|--verbose|--all|--tags|--prune|--depth=\d+)$/,reset:/^(?:--hard|-q|--quiet)$/,clean:/^(?:-[fdxXq]+|--force|--quiet)$/};
+HKGG.log=HKGG.diff=HKGG.show=/^(?:--|-\d+|-[npwb]|--oneline|--stat|--shortstat|--name-only|--name-status|--graph|--all|--cached|--staged|--no-color|--color=\w+|--decorate|--no-merges|--(?:pretty|format|since|until|after|before|author|grep|max-count)=.*)$/;
 function hkgDel(t,hvor){
-  const W=t.trim().split(/ +/),a=(W[0]||'').toLowerCase().replace(/\.(?:exe|cmd)$/,''),b=W[1]||'',R=W.slice(1),ren=x=>x.replace(/^["']|["']$/g,''),navn=L=>L.slice(0,3).map(x=>ren(x).slice(0,60)).join(', ')+(L.length>3?` and ${L.length-3} more`:''),uten=L=>L.filter(x=>!x.startsWith('-')),i=hvor?` in ${hvor}`:'',prove=['terminal',hvor?`Runs the tests that belong to ${hvor}`:'Runs the tests','run the tests'];
+  const W=t.trim().split(/ +/),a=(W[0]||'').toLowerCase().replace(/\.(?:exe|cmd)$/,''),b=W[1]||'',R=W.slice(1),ren=x=>x.replace(/^["']|["']$/g,''),navn=L=>L.slice(0,3).map(x=>ren(x).slice(0,60)).join(', ')+(L.length>3?` and ${L.length-3} more`:''),uten=L=>L.filter(x=>!x.startsWith('-')),i=hvor?` in ${hvor}`:'',flagg=(L,T)=>L.map(ren).every(x=>x[0]!=='-'||T.test(x)),prove=['terminal',hvor?`Runs the tests that belong to ${hvor}`:'Runs the tests','run the tests'];
+  // Hermetegn midt i et ord og en skråstrek først kan skjule et flagg.
+  if(W.some(x=>/^\\/.test(x)||/["']/.test(x)&&!/^(?:--?[\w-]+=)?(["'])[^"']*(?:(?!\1)["'][^"']*)*\1$/.test(x)))return null;
   if(/^(?:npm|pnpm|yarn|bun)$/.test(a)){const k=b==='run'||b==='run-script'?W[2]||'':b,r=b==='run'||b==='run-script';
-    if(/^(?:test|t)(?::[\w-]+)?$/.test(k)&&(a!=='bun'||r))return prove;if(/^build(?::[\w-]+)?$/.test(k)&&(r||a!=='npm'))return['terminal',`Builds ${hvor||'the project'}`,'build the project'];if(r&&/^[\w:.-]+$/.test(k))return['terminal',`Runs “${k}”, a script${i}`,'run a script'];
+    if(!/^(?:install|i|add|ci)$/.test(b)&&!flagg(R,HKGP))return null;if(/^(?:test|t)$/.test(k)&&(a!=='bun'||r))return prove;if(k==='build'&&(r||a!=='npm'))return['terminal',`Builds ${hvor||'the project'}`,'build the project'];if(r&&/^[\w:.-]+$/.test(k))return['terminal',`Runs “${k}”, a script${i}`,'run a script'];
     if(/^(?:install|i|add|ci)$/.test(b)){const P=uten(W.slice(2));if(R.some(x=>x[0]==='-'&&!/^(?:-[DSEg]|--global|--save(?:-\w+)*|--no-(?:audit|fund)|--silent|--frozen-lockfile|--legacy-peer-deps)$/.test(x)))return null;return R.some(x=>/^-(?:g|-global|-location)/.test(x))?['download',`Installs ${P.length?navn(P):'packages'} for the whole PC`,'install packages']:['download',P.length?`Downloads ${navn(P)} and adds ${P.length>1?'them':'it'} to ${hvor||'the project'}`:`Downloads the packages ${hvor||'the project'} uses`,'install packages']}return null}
-  if(a==='npx'&&/^(?:jest|vitest|mocha)$/.test(b)||a==='npx'&&b==='playwright'&&W[2]==='test'||/^(?:pytest|jest|vitest)$/.test(a)||/^(?:cargo|go|dotnet)$/.test(a)&&b==='test'||/^(?:python3?|py)$/.test(a)&&b==='-m'&&/^(?:pytest|unittest)$/.test(W[2]||'')||a==='node'&&(b==='--test'||/^[\w./\\-]*[-.]test\.[cm]?js$/.test(b)&&!b.startsWith('-')))return prove;
+  if(a==='npx'&&/^(?:jest|vitest|mocha)$/.test(b)||a==='npx'&&b==='playwright'&&W[2]==='test'||/^(?:pytest|jest|vitest)$/.test(a)||/^(?:cargo|go|dotnet)$/.test(a)&&b==='test'||/^(?:python3?|py)$/.test(a)&&b==='-m'&&/^(?:pytest|unittest)$/.test(W[2]||'')||a==='node'&&(b==='--test'||/^[\w./\\-]*[-.]test\.[cm]?js$/.test(b)&&!b.startsWith('-')))return flagg(R,HKGP)?prove:null;
   if(/^pip3?$/.test(a)&&b==='install'&&!R.some(x=>x[0]==='-'&&!/^(?:-U|--upgrade|-q|--quiet|--user)$/.test(x))){const P=uten(W.slice(2));return P.length?['download',`Downloads and installs ${navn(P)}`,'install packages']:null}
   if(a==='git'){
-    if(R.some(x=>/pack|^--exec/.test(x)))return null;
-    if(/^(?:status|log|diff|show)$/.test(b)&&!R.some(x=>/^(?:-c|--output|--ext-diff|--textconv|-o)/.test(x)))return['eye','Looks at the history and the changes. Nothing is changed','look at the changes'];
+    const A=R.slice(1).map(ren);if(!HKGG[b]||!flagg(A,HKGG[b])||A.some(x=>x.includes('::')))return null;
+    if(/^(?:status|log|diff|show)$/.test(b))return['eye','Looks at the history and the changes. Nothing is changed','look at the changes'];
     if(b==='add'&&W.length>2)return['file-text','Picks which changes go in the next commit','pick changes for a commit'];
-    if(b==='commit'&&!R.some(x=>/^--(?:amend|no-verify|fixup|squash)|^-[a-zA-Z]*n/.test(x)))return['file-text','Saves the changes as a commit on this PC','make a commit'];
-    if(b==='push')return['arrow-up-right',R.some(x=>/^(?:-f$|--force|--mirror|--delete$|-d$|[+:])/.test(x))?'Sends out of the PC, and can replace or delete what is there':'Sends the commits out of the PC, to where the project is shared','send commits out'];
-    if(b==='pull'||b==='fetch')return['download',b==='pull'?`Gets the newest commits and puts them in ${hvor||'the project'}`:'Gets the newest commits, without changing your files',b==='pull'?'get the newest commits':'look for new commits'];
+    if(b==='commit')return['file-text','Saves the changes as a commit on this PC','make a commit'];
+    if(b==='push')return['arrow-up-right',A.some(x=>/^(?:-[a-z]*[fd]|--force|--mirror|--delete|--prune|[+:])/.test(x))?'Sends out of the PC, and can replace or delete what is there':'Sends the commits out of the PC, to where the project is shared','send commits out'];
+    if((b==='pull'||b==='fetch')&&!A.some(x=>/^\+|^[^/]*:(?!\/\/)/.test(x)))return['download',b==='pull'?`Gets the newest commits and puts them in ${hvor||'the project'}`:'Gets the newest commits, without changing your files',b==='pull'?'get the newest commits':'look for new commits'];
     if(b==='reset'&&R.includes('--hard'))return['trash-2','Throws away changes that aren’t in a commit','throw away changes'];if(b==='clean'&&R.some(x=>/^-[a-zA-Z]*f|^--force/.test(x)))return['trash-2','Deletes files that were never added to git','delete files'];
     return null}
   if(/^(?:rm|del|erase|rmdir|rd|remove-item|ri)$/.test(a)){const P=uten(R).filter(x=>!/^\/[a-z]$/i.test(x));return P.length?['trash-2',`Deletes ${navn(P)}. This can’t be undone`,'delete something']:null}
-  if(a==='curl'&&R.every(x=>/^(?:-[sSLfIi]+|--silent|--location|--fail|https:\/\/[^\s"']+)$/.test(x.replace(/^(["'])(.*)\1$/,'$2')))){const U=R.map(ren).filter(x=>x.startsWith('https:'));if(U.length!==1)return null;let h='';try{h=new URL(U[0]).hostname}catch{}return h?['download',`Reads something from ${h}`,'read from the internet']:null}
+  if(a==='curl'&&R.every(x=>/^(?:-[sSLfIi]+|--silent|--location|--fail|https:\/\/[^\s"']+)$/.test(x.replace(/^(["'])(.*)\1$/,'$2')))){const U=R.map(ren).filter(x=>x.startsWith('https:'));if(U.length!==1||/[?#@]/.test(U[0]))return null;let h='';try{h=new URL(U[0]).hostname}catch{}return h?['download',`Reads something from ${h}`,'read from the internet']:null}
   if(a==='mkdir'||a==='md'){const P=uten(R);return P.length?['folder-plus',`Makes the folder ${navn(P)}`,'make a folder']:null}
   if(/^(?:ls|dir|cat|type|head|tail|wc|pwd|get-content|get-childitem|grep)$/.test(a)||a==='rg'&&!R.some(x=>/^--(?:pre|hostname-bin|search-zip)/.test(x)))return['eye','Reads files. Nothing is changed','read files'];
   return null;
 }
 function hkgTolk(k,hvor=''){
-  const t=String(k||'').trim();if(!t||t.length>600||/[\n\r\0]|\\["']/.test(t))return null;
+  const t=String(k||'').trim();if(!t||t.length>600||/[\n\r\0‘’‚‛“”„‟]|\\["']/.test(t)||/'[^']*[&|<>^%][^']*'/.test(t))return null;
   // Teksten i hermetegn kan ikke være en egen kommando når den ikke har noe som byttes ut i seg. Alt annet som styrer et skall, er ukjent.
-  const G=[],u=t.replace(/'[^']*'|"[^"$`]*"/g,x=>`\u0001${G.push(x)-1}\u0001`);if(/["'`$;|<>(){}%^]|(^|[^&])&([^&]|$)|&&&/.test(u))return null;
+  const G=[],u=t.replace(/'[^']*'|"[^"$`]*"/g,x=>`\u0001${G.push(x)-1}\u0001`);if(/["'`$;|<>(){}%^–—―]|(^|[^&])&([^&]|$)|&&&/.test(u))return null;
   const D=u.split('&&').map(d=>hkgDel(d.replace(/\u0001(\d+)\u0001/g,(_,n)=>G[n].replace(/ /g,'\u00a0')),hvor));return D.length<=4&&D.every(Boolean)?D.map(d=>d.map(x=>x.replace(/\u00a0/g,' '))):null;
 }
 const hkgKom=q=>!q||q.V||q.lang||q.gjor!=='run a command'||q.L?.[0]?.[0]!==''?'':q.L[0][1],hkgHvor=q=>{const w=aiW2r(q.id);return w&&!nevnerSkjult(w)?aprNavn(w):''},hkgVil=q=>{const D=hkgTolk(hkgKom(q),hkgHvor(q));return D?.length===1?D[0][2]:''};

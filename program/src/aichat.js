@@ -481,7 +481,10 @@ module.exports=d=>{
   const KROK={},sjefIgjen=async(id,tekst)=>{if(travel(id))return'opptatt';const g=lagG(tekst),før=G.get(id);g.id=id;g.les=true;G.set(id,g);holder++;const slutt=slutter(g),nei=k=>{slutt();if(før)G.set(id,før);else G.delete(id);return k};
     try{await restBort(id);const x=await d.logg(id[0],id.slice(1)),k=await tilstand(id,x,x?(await samtale(x.f,id[0])).slags:'',true);if(g.stoppet)return nei('stoppet');if(!UUID.test(x?.id||'')||k!=='skriv')return nei(k);g.mappe=x.mappe;
       const s=id[0]==='x'?await codex(g,id,x.id,x.mappe,tekst,slutt):await claude(g,[...LESC,'--resume',x.id],x.mappe,tekst,slutt)?'sender':'uten';return s==='sender'?s:nei(s)}catch{return nei('feil')}};
-  const SJEF={krok:KROK,opptatt:()=>holder>0,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
+  // Hvordan det står til med en chat noe annet venter på: jobb, ferdig, spor (den spør om noe), feil eller borte.
+  const ro=async id=>{if(travel(id)||koe(id).some(koeIgjen))return[...Q.values()].some(q=>q.id===id&&!q.lukket?.())?'spor':'jobb';const br=BRUTT.get(id);if(br)return br.b?'feil':'jobb';const x=await d.logg(id[0],id.slice(1));if(!x)return'borte';const m=await samtale(x.f,id[0],20);if(await iGang(id,x,m.tur))return'jobb';
+    if(!m.hel)return Date.now()-x.t<12e4?'jobb':'feil';const c=m.S.at(-1);return c?.[0]==='c'&&/\?[\s*_)"”»]*$/.test(c[1])?'spor':'ferdig'};
+  const SJEF={krok:KROK,ro,start:(k,mappe,tekst)=>nyEnkel(k,mappe,tekst),sendUt:(id,tekst)=>send(JSON.stringify({id,tekst})),opptatt:()=>holder>0,mappe:async id=>(await d.mappeTil(id))||'',ny:(k,mappe,tekst,les)=>nyEnkel(k,mappe,tekst,les,!les),igjen:sjefIgjen,travel:id=>travel(id)||koe(id).some(koeIgjen),stopp:id=>stopp(id),
     // Var den i gang da MAYA lukket seg: 'vent' til den er tatt opp igjen, og 'brutt' når den ikke blir det. spurt: den venter på et svar fra deg.
     avbrutt:id=>BRUTT.has(id)?BRUTT.get(id).b?'brutt':'vent':'',spurt:id=>[...Q.values()].some(q=>q.id===id&&!q.lukket?.()),
     send:(id,tekst)=>travel(id)||koe(id).some(koeIgjen)?'opptatt':sendNaa(id,tekst,true),
@@ -498,7 +501,7 @@ module.exports=d=>{
     // Teksten venter ikke på svaret fra Claude Code. «ser» betyr at siden skal spørre igjen med en gang.
     return JSON.stringify({nyOkt:nyVis.get(id),kan:g?.ko?'ko':g?.p||g?.venter||koe(id).some(koeIgjen)?'sender':await Promise.race([tilstand(id,x,s.slags,false),new Promise(r=>setTimeout(()=>r('ser'),150))]),iGang:!!x&&await Promise.race([iGang(id,x,s.tur),new Promise(r=>setTimeout(()=>r(false),150))]),S:s.S,...(s.m?.E?.size?{E:endrUt(s.m,x?.mappe)}:{}),flere:s.flere||0,spor,send:sendt(g)||null,koe:koeVis(id)})};
   // Alt som venter på et svar, og øktene MAYA selv har i gang. Til kortene på tavla.
-  const spor=()=>JSON.stringify({nyPaa,A:Object.fromEntries([...BRUTT].map(([id,g])=>[id,g.t])),P:B.P,nyOkt:Object.fromEntries(nyVis),Q:[...Q.values()].map(vis),G:[...new Set([...[...G].filter(([,g])=>g.p).map(([id])=>id),...[...KOE].filter(([,L])=>L.some(koeIgjen)).map(([id])=>id)])]});
+  const spor=()=>JSON.stringify({nyPaa,A:Object.fromEntries([...BRUTT].map(([id,g])=>[id,g.t])),P:B.P,nyOkt:Object.fromEntries(nyVis),Q:[...Q.values()].map(vis),...(KROK.vent?.().length?{V:KROK.vent()}:{}),G:[...new Set([...[...G].filter(([,g])=>g.p).map(([id])=>id),...[...KOE].filter(([,L])=>L.some(koeIgjen)).map(([id])=>id)])]});
   // Er det slått på i Claude Code, må vi lytte fra MAYA starter.
   if(K.port)apne().catch(()=>{});
   return{fraLogg,slutt,SJEF,LES:{'aichat:':chat,'aispor:':spor,'aihook:':valg},SKRIV:{'ainyvalg:':nyValg,'ainyapne:':nyApne,'aisend:':send,'ainy:':ny,'aibegge:':begge,'aibeggevalg:':beggeValg,'aisvar:':svar,'aistoppsend:':stopp,'aikoe:':koeGjor,'aihook:':settValg},opptatt:()=>nyVenter>0||travle()||[...KOE.values()].some(L=>L.some(koeIgjen)),uferdig:()=>[...KOE].flatMap(([id,L])=>L.map(x=>[id,x.tekst])),_:{linje:samLinje,lesbar,utenKo:v=>koNei=v,synlig,felter,port:()=>port,kode:()=>K.kode}};
