@@ -40,7 +40,8 @@ module.exports=d=>{
   // Et spill kan være åpent uten å ha vært foran på lenge. Derfor sjekkes også programmene som er tatt opp før, mot listen i Windows.
   // Svarer ikke listen innen ti sekunder, er svaret null: ukjent.
   const apent=()=>d.apent?d.apent():new Promise(r=>{if(!win32||!D.spill.length)return r(false);const c=spawn(path.join(process.env.SystemRoot||'C:\\Windows','System32','tasklist.exe'),['/FO','CSV','/NH'],{windowsHide:true,timeout:10000,stdio:['ignore','pipe','ignore']});let t='';c.stdout.on('data',b=>t+=b);c.on('error',()=>r(null));c.on('close',k=>{if(k!==0)return r(null);const N=new Set([...t.matchAll(/^"([^"]+)"/gm)].map(m=>m[1].toLowerCase().replace(/\.exe$/,''))),s=D.spill.find(s=>N.has(s)&&!KLIENT.test(s));if(s&&s!==holder)logg(`waiting, ${s} is open`);holder=s||'';r(N.size?!!s:null)})});
-  const kan=async()=>{if(D.pause)return'pause';if(d.spiller())return'spill';if(d.opptatt())return'opptak';const a=await apent();return a===null?'ukjent':a?'spill':''};
+  // Windows kan bruke noen sekunder på svaret. Pause, et spill eller et opptak som kom imens, gjelder også.
+  const sperre=()=>D.pause?'pause':d.spiller()?'spill':d.opptatt()?'opptak':'',kan=async()=>{const h=sperre();if(h)return h;const a=await apent();return sperre()||(a===null?'ukjent':a?'spill':'')};
   // Alt som er ugjort, i rekkefølge. En jobb venter til de andre typene den bygger på, er ferdige med det samme opptaket.
   const medId=(j,T)=>({...j,type:T.navn,id:`${T.navn}|${j.for}|${j.v||1}`,T});
   const finn=async()=>{const ut=[];for(const T of TYPER){
