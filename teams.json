@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T00:59:55Z",
+ "updated": "2027-01-02T01:00:04Z",
  "teams": [
   {
    "id": "development",
@@ -445,9 +445,14 @@
    "id": "game-pages",
    "name": "Game pages",
    "status": "working",
-   "doing": "Running the tests three times to find the unsteady ones",
-   "updated": "2027-01-02T00:59:54Z",
+   "doing": "Trying clock changes, new year and a wrong clock on the game pages",
+   "updated": "2027-01-02T01:00:04Z",
    "log": [
+    [
+     "working",
+     "Running the tests three times to find the unsteady ones",
+     "2027-01-02T00:59:54Z"
+    ],
     [
      "working",
      "Trying a thousand games in the real app on Windows",
@@ -492,11 +497,6 @@
      "working",
      "Building the four sketches chosen tonight",
      "2027-01-01T21:53:28Z"
-    ],
-    [
-     "working",
-     "Building the chosen changes to game pages, Library and League",
-     "2027-01-01T21:51:27Z"
     ]
    ]
   },
