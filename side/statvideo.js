@@ -90,7 +90,7 @@ const SVLITEN=30,SVLAG=48,SVRAD=36; // Rutene i kampene, i Teams og i listene. T
 const svImg=(id,n)=>`<img src="${esc(n?svLiten(id,n):svB[id])}" alt="" decoding="sync">`;
 const svBilde=(id,n)=>`<span class="svb" data-svk="${esc(id)}" data-el="${esc(svF[id]?.[1]||'')}">${svB[id]?svImg(id,n):`<i>${esc(svFolk(id).split(/[\s•★]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join(''))}</i>`}</span>`;
 const svLag=(k,n=SVLITEN)=>k.lag.length?`<span class="svlag">${k.lag.map(x=>x.id?`<span role="img" aria-label="${esc(svFolk(x.id))}">${svBilde(x.id,n)}</span>`:`<span data-tip="${esc(x.n)}"><span class="svb"><i>${esc(x.n[0])}</i></span></span>`).join('')}</span>`:null;
-const svSe=k=>OQL&&!OQL.some(x=>x.id===k.id)?null:{html:`<button class="lnk" data-do="oqfra" data-id="${esc(k.id)}|${Math.round(k.t*10)/10||0}">Watch</button>`};
+const svSe=k=>!oqStedI(k.id,k.t)?null:{html:`<button class="lnk" data-do="oqfra" data-id="${esc(k.id)}|${Math.round(k.t*10)/10||0}">Watch</button>`};
 /* ---------- Gruppene ---------- */
 // Alle kampene i én liste, med datoen i det første feltet. De femti nyeste først, så kommer femti til for hvert trykk.
 const SVMANGE=50,svNaar=t=>{const d=new Date(t);return{html:`<span class="svnaar">${esc(fmt(d,{...SH,...(d.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})}))}<small>${svKl(t)}</small></span>`}};let svVist=['',SVMANGE];

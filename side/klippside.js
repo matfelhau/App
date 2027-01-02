@@ -206,13 +206,15 @@ async function oqGlemFlere(){
 function oqMeny(id){
   const x=oqFinn(id),b=document.querySelector(`.oqme[data-id="${id}"]`);if(!x||!b)return;const r=b.getBoundingClientRect();oqStopp();
   if(x.u)return meny([`${oqVar(x.l)}, ${oqGB(skyB(x))}`,OQS.ned?.[id]===undefined?['download','Get it back',()=>skyHent(id)]:['x','Stop getting it back',()=>skyAvbryt(id)],null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
-  meny([`${oqVar(x.l)}, ${oqGB(x.b)}`,['folder-open','Show in folder',()=>OQDO.oqmappe(id)],['download','Copy to share',()=>OQDO.oqdel(id)],null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
+  meny([`${oqVar(x.l)}, ${oqGB(x.b)}`,['folder-open','Show in folder',()=>OQDO.oqmappe(id)],['download','Copy to share',()=>OQDO.oqdel(id)],...(kvkKan(x)?[['scissors','Keep the best parts',()=>kvkApne(x)]]:[]),null,['trash-2','Delete',()=>OQDO.oqslett(id),{fare:true}]],r.left,r.bottom+4);
 }
 const oqFiltrer=()=>{oqMer=0;oqValgt.clear();draw()};
+// Et sted i et opptak: [id, sekund]. Er økta borte, men den delen av den beholdt, er det klippet som gjelder. Ellers null.
+const oqStedI=(id,t)=>{if(!OQL||OQL.some(x=>x.id===id))return[id,t];const x=OQL.find(x=>x.fra?.[0]===id&&+t>=x.fra[1]-3&&+t<=x.fra[1]+x.l);return x?[x.id,Math.max(0,+t-x.fra[1])]:null},oqDekk=(id,t)=>oqStedI(id,t)||[id,t];
 const KSDO={oqspill:n=>{oqSpill=oqSpill===n?'':n;sbBunke='';sbAlle.clear();oqFiltrer()},oqtype:k=>{oqValgt.clear();clGaa(oqType===k?'':k,oqSpill,oqSok)},oqalle:()=>clGaa('',''),clbmeny:id=>{const x=sbFinn(id),r=document.querySelector(`.oqme[data-id="${id}"]`)?.getBoundingClientRect();if(x&&r)meny(sbPunkter(x),r.left,r.bottom+4)},oqkryss:oqKryss,oqingen:oqTom,oqmeny:oqMeny,
   // Er noe valgt, fortsetter et trykk på bildet valget.
   // Rett til et sted i opptaket, som «id|sekund». Tre sekunder før, så du ser hvordan det begynte.
-  oqfra:k=>{const[id,t]=k.split('|');kvFra=Math.max(0,+t-3)||0;oqVis(id)},
+  oqfra:k=>{const[id,t]=oqDekk(...k.split('|'));kvFra=Math.max(0,+t-3)||0;oqVis(id)},
   oqvis:id=>oqValgt.size&&oqPaaSiden()?oqKryss(id):oqVis(id),
   oqhold:id=>{const x=oqFinn(id);if(x)oqHold([x],!x.hold)},oqholdv:()=>{const V=oqValgte();oqHold(V,!oqAlleHold(V))},
   oqmappev:()=>oqGjor('opptakvis:',oqValgte()[0].id,'Couldn’t find it').catch(()=>{}),
