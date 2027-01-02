@@ -12,7 +12,7 @@ module.exports=d=>{
   const iGang=async()=>{
     for(const v of vent?.vis()||[])if(!v.st||v.st==='grense'){if(v.i||v.st==='grense'||v.kl&&v.kl<N.til)return true;if(v.e&&(!v.E||!v.a))return true}
     if(d.sjef?.()||d.sky?.())return true;const I=new Set([...N.I,...A.gang()]);for(const id of I){let s='jobb';try{s=await A.ro(id)}catch{}if(s==='jobb'){if(!N)return true;if(!N.I.includes(id)){N.I=[...N.I,id].slice(-60);lagre()}return true}}
-    return!!(await d.status().catch(()=>null))?.some(a=>a.status==='busy')};
+    const S=await Promise.resolve(d.status()).catch(()=>null);return!Array.isArray(S)||S.some(a=>a.status==='busy')};
   async function runde(){
     if(!N||går)return;går=true;try{
       const n=N;if(nå()>n.til)return av();hold();if(await iGang()){stille=0;return}if(N!==n)return;if(!stille){stille=nå();return}if(nå()-stille<RO)return;
