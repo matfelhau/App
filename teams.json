@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T09:08:52Z",
+ "updated": "2027-01-02T09:09:58Z",
  "teams": [
   {
    "id": "development",
@@ -248,10 +248,15 @@
   {
    "id": "research",
    "name": "Research",
-   "status": "waiting",
-   "doing": "Waiting for the next version to be ready for speed tests",
-   "updated": "2027-01-02T08:56:58Z",
+   "status": "working",
+   "doing": "Checking which weapon belongs to which character",
+   "updated": "2027-01-02T09:09:57Z",
    "log": [
+    [
+     "waiting",
+     "Waiting for the next version to be ready for speed tests",
+     "2027-01-02T08:56:58Z"
+    ],
     [
      "working",
      "Testing how long events without an end date should stay",
@@ -296,11 +301,6 @@
      "working",
      "Checking new research answers and measuring page speed",
      "2027-01-02T07:35:01Z"
-    ],
-    [
-     "waiting",
-     "Waiting for new research answers",
-     "2027-01-02T07:15:07Z"
     ]
    ]
   },
