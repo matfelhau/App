@@ -5,6 +5,7 @@ const velg=async(p,n)=>{await p.click(`.evgl [data-id="${n}"]`);await p.vent()},
 kjor('spillvalg',[
   async({apne,ok})=>{
     const p=await apne(D(),{innen:()=>{addEventListener('DOMContentLoaded',()=>0)}});await inn(p);
+    ok('rekkefølgen er den samme som når hvert spill telles for seg',await p.e("(()=>{const L=evgSpill();return L.length>2&&L.every((n,i)=>!i||maaltPaa(L[i-1])>=maaltPaa(n))&&[...maaltAlle()].every(([n,m])=>m+foer(n)===maaltPaa(n))})()"));
     ok('mest spilte øverst, og det er valgt',(await p.t('.evgl button')).startsWith('Valheim')&&await p.t('.evgl [aria-current]')==='Valheim',await p.t('.evgl button'));
     ok('uten gacha: opptak, varsler og skjul',await p.t('.evgr label')==='Record|Notifications|Hide this game',await p.t('.evgr label'));
     await velg(p,'Genshin Impact');await p.bilde('1400');

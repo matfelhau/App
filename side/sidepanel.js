@@ -24,7 +24,7 @@ const sipVerdier=e=>({T:Object.fromEntries([...e?.querySelectorAll('[data-siltal
 function sipTell(e,fra,ms,vent=0){
   const b=[...e.querySelectorAll('[data-siltall]')].map(x=>{const[n,v,f]=x.dataset.siltall.split('|');return{x,v:+v,f:SIPFORM[f]||SIPFORM.tall,a:fra.T[n]||0,slutt:x.textContent}}).filter(x=>x.a!==x.v),
     kb=e.querySelector('[data-silkurve]'),K=kb?.dataset.silkurve.split(',').map(Number)||[],V=[...kb?.querySelectorAll('svg.sp>path')||[]],D=V.map(v=>v.getAttribute('d')),nm=A=>{const m=Math.max(1,...A);return A.map(v=>v/m)},til=nm(K),A=fra.K?.length===K.length?nm(fra.K):K.map(()=>0),t0=performance.now();
-  const sett=k=>{for(const x of b)x.x.textContent=k<1?x.f(x.a+(x.v-x.a)*k):x.slutt;if(V.length===2&&K.length>1){const d=k<1?curve(til.map((v,i)=>[i/(til.length-1)*100,28-(A[i]+(v-A[i])*k)*25])):'';V[0].setAttribute('d',k<1?d+'L100 30L0 30Z':D[0]);V[1].setAttribute('d',k<1?d:D[1])}},
+  /* Bare teksten byttes. Et nytt tekstelement får nettleseren til å regne ut utseendet på hele siden, for hvert bilde i bevegelsen. */const skriv=(e,t)=>{const n=e.firstChild;if(e.childNodes.length===1&&n.nodeType===3){if(n.data!==t)n.data=t}else e.textContent=t};const sett=k=>{for(const x of b)skriv(x.x,k<1?x.f(x.a+(x.v-x.a)*k):x.slutt);if(V.length===2&&K.length>1){const d=k<1?curve(til.map((v,i)=>[i/(til.length-1)*100,28-(A[i]+(v-A[i])*k)*25])):'';V[0].setAttribute('d',k<1?d+'L100 30L0 30Z':D[0]);V[1].setAttribute('d',k<1?d:D[1])}},
     steg=()=>{if(!e.isConnected)return;const x=Math.min(1,Math.max(0,performance.now()-t0-vent)/ms);if(x)sett(1-(1-x)**3);if(x<1)requestAnimationFrame(steg)};
   if(b.length||V.length){sett(0);requestAnimationFrame(steg)}
 }
@@ -39,7 +39,7 @@ const SIPBEV={
   apne:{for:P=>{const g=document.querySelector('.sipg>.sipk'),x=g?sipX(g):null;return{F:sipPlasser(P),x}},etter(P,id,m){sipBort();const e=sipRamme();if(!e)return 0;e.animate({transform:[`translateX(${m.x??e.offsetWidth}px)`,'none']},{duration:SIPINN,easing:SIPGLID});sipGi(P,id,m.F,SIPINN);sipBak(P,m.F,e);sipTell(e,{T:{}},SIPTELL,SIPVENT);return SIPTELL+SIPVENT}},
   bytt:{for:()=>{const e=sipRamme(),g=e?.querySelector('.bpb')?.cloneNode(true);return{v:sipVerdier(e),g,x:sipX(e)}},etter(P,id,m){const e=sipRamme();if(!e)return 0;const o={duration:260,easing:'ease-out',fill:'both'};
     if(m.x>1)e.animate({transform:[`translateX(${m.x}px)`,'none']},{duration:SIPINN,easing:SIPGLID});
-    if(m.g){m.g.className='bpb sipb';m.g.setAttribute('aria-hidden','true');const b=e.querySelector('.bpb');b.append(m.g);m.g.animate({opacity:[1,0]},o).finished.then(()=>m.g.remove(),()=>{})}
+    sipBort();/* Det gamle bildet ligger utenfor siden, oppå det nye. Settes det inn i panelet, må hele siden regnes ut på nytt to ganger. */const b=e.querySelector('.bpb')?.getBoundingClientRect();if(m.g&&b?.height){m.g.className='bpb sipb sipg';m.g.inert=true;m.g.setAttribute('aria-hidden','true');m.g.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;document.getElementById('app').append(m.g);m.g.animate({opacity:[1,0]},o).finished.then(()=>m.g.remove(),()=>{})}
     for(const x of e.querySelectorAll('.bph>h2,.bph+p,.bpr'))x.animate({opacity:[0,1]},{duration:220,easing:'ease-out'});sipTell(e,m.v,SIPBYTT);return SIPBYTT}},
   // Siden er alt tegnet uten panelet, så en kopi av det glir ut.
   lukk:{for:P=>{const e=sipRamme(),F=sipPlasser(P);if(!e)return{F};const x=sipX(e),q=e.getBoundingClientRect(),g=document.createElement('div'),k=e.cloneNode(true),rull=e.scrollTop;g.className='sipg';g.inert=true;g.setAttribute('aria-hidden','true');k.className='sipk';k.removeAttribute('data-spill');k.removeAttribute('data-sipd');k.querySelectorAll('[id]').forEach(n=>{if(!n.closest('svg'))n.removeAttribute('id')});g.style.cssText=`left:${q.left-x}px;top:${q.top}px;width:${q.width}px;height:${Math.min(innerHeight,document.getElementById('main').getBoundingClientRect().bottom-1)-q.top}px`;g.append(k);return{F,g,k,x,rull}},
@@ -86,8 +86,12 @@ document.addEventListener('scroll',e=>{const m=faRuller();if(!sipSmal&&!sipMq.ma
 sipMq.addEventListener('change',()=>{sipSmal=sipMq.matches;sipNaa()?.form(sipSmal)});
 // Panelet ruller for seg selv, er aldri høyere enn siden, og står der du rullet når siden tegnes på nytt.
 // Streken til venstre for det går helt ned til bunnen av siden, også når lista er kort. --bpm er høyden som er igjen, og --bpp lufta nederst på siden.
-function sipBunn(){const v=document.querySelector('.bpv');if(!v)return;const m=document.getElementById('main'),S=document.documentElement.style,r=faRuller();let luft=0;for(let e=v.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);luft+=parseFloat(c.paddingBottom)-(e.id==='view'?ssLuft:0);if(e===m)break}
-  S.setProperty('--bpp',luft+'px');S.setProperty('--bpm',Math.max(0,Math.floor(m.clientHeight-(v.getBoundingClientRect().top-m.getBoundingClientRect().top)-(r===m?m.scrollTop:0)))+'px')}
+let sipM=null;
+// En ny tegning får målene fra forrige med en gang, ellers er siden kort et øyeblikk og rullingen mister plassen.
+const sipSett=()=>{const v=sipM&&document.querySelector('.bpv');if(v)for(const e of[v,v.firstElementChild])for(const k in sipM)if(e.style.getPropertyValue(k)!==sipM[k])e.style.setProperty(k,sipM[k])};
+function sipBunn(){const v=document.querySelector('.bpv');if(!v)return;const m=document.getElementById('main'),r=faRuller();let luft=0;for(let e=v.parentElement;e;e=e.parentElement){const c=getComputedStyle(e);luft+=parseFloat(c.paddingBottom)-(e.id==='view'?ssLuft:0);if(e===m)break}
+  // Står målene øverst på siden, arves de av alt, og hele siden regnes ut på nytt.
+  const ned=Math.max(0,Math.floor(m.clientHeight-(v.getBoundingClientRect().top-m.getBoundingClientRect().top)-(r===m?m.scrollTop:0)))+'px';sipM={'--bpp':luft+'px','--bpm':ned};sipSett()}
 {const m=document.getElementById('main');new ResizeObserver(()=>{document.documentElement.style.setProperty('--mh',Math.min(m.clientHeight,innerHeight)+'px');sipBunn()}).observe(m)}
 const sipRull=()=>{const e=document.querySelector('.bpn');return e?.scrollTop?[e.dataset.span,e.scrollTop]:null},sipRullTil=r=>{sipBunn();const e=r&&document.querySelector('.bpn');if(e&&e.dataset.span===r[0])e.scrollTop=r[1]};
 const SIPDO={bplukk:()=>sipNaa()?.lukk(),bpbla:d=>sipNaa()?.bla(d)};
