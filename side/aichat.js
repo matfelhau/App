@@ -114,7 +114,7 @@ const acBoble=(t,em,k='')=>`<div class="acb ac-m acko"><small>You</small>${acTek
 const acKoen=()=>(acD?.koe||[]).filter(x=>x.st!=='tilbake'&&!(x.st==='styres'&&acD.S.slice(-6).some(m=>m[0]==='m'&&acLik(m[1],x.tekst)))).map(x=>x.st==='styres'?acBoble(x.tekst,`${aiProg(acId)} reads it at its next step`):x.st!=='venter'?acBoble(x.tekst,'Sending…'):acBoble(x.tekst,acVent(),x.nr?`${x.styr?`<button class="bt liten" data-do="acstyr" data-id="${x.nr}">${ic('corner-down-right')}Steer</button>`:''}<button class="bt liten" data-do="acangre" data-id="${x.nr}">Cancel</button>`:'')).join('');
 async function acKoGjor(nr,gjor){const id=acId,x=acD?.koe?.find(x=>x.nr===+nr),videre=fmNeste();if(!x)return;let s='feil';try{s=await desk.fs.writeFile('aikoe:',JSON.stringify({id,nr:+nr,gjor}))}catch{}
   if(gjor==='angre'&&s==='ok'){acTilbake(id,x.tekst);if(id===acId&&acD)acD.koe=acD.koe.filter(y=>y.nr!==x.nr)}else if(gjor==='styr'&&s==='ok')x.st='styres';else say(s==='borte'?'It was already sent.':s==='spill'?ACNEI.spill:gjor==='styr'?`${aiProg(id)} can’t take it right now, so it stays in the queue.`:'That didn’t work. Try again in a moment.');acTegn();if(s==='ok')videre($('acf'));acHent()}
-const acBobler=(S,fra)=>S.map(([a,t,n,kuttet],i)=>`<div class="acb ac-${a}"${fra===undefined?'':` data-i="${fra+i}"`}>${siaKnapp(a,t,n,kuttet,fra)}<small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the chat.</em>':''}</div>${siaHtml(a,t,n,fra)}`).join('');
+const acBobler=(S,fra)=>S.map(([a,t,n,kuttet,b],i)=>`<div class="acb ac-${a}"${fra===undefined?'':` data-i="${fra+i}"`}>${siaKnapp(a,t,n,kuttet,fra)}<small>${a==='c'?aiProg(acId):'You'}${n?`<time>${aiNaarT(n)}</time>`:''}</small>${acTekst(skIChat(t,acId))}${kuttet?'<em>The rest is in the chat.</em>':''}</div>${siaHtml(a,t,n,fra)}${b&&fra===undefined?sblHtml(b):''}`).join('');
 // Bytter bare det som er nytt i samtalen. Det som står der fra før, røres ikke, så en bred tabell du har rullet i, og det som har fokus, blir stående når neste svar kommer.
 function acBytt(n,h){
   const t=document.createElement('template');t.innerHTML=h;const G=[...n.childNodes],N=[...t.content.childNodes];let i=0,a=G.length,b=N.length;
@@ -139,7 +139,7 @@ function acTegn(){
   {const t=acFeil||f.grunn||'';if($('acer').textContent!==t)$('acer').textContent=t}
   // Feltet tar av plassen til samtalen, så det rulles ned først når det står der. Ellers lå slutten av svaret bak feltet, og svaret ble aldri regnet som lest.
   if(!acFunn){if(nede&&(ny||R.clientHeight!==hoy))R.scrollTop=R.scrollHeight;aiSettLest(acId,S,nede)}
-  nwtTegn(e);vdsEtter();siaEtter();acMerk();acSiSvar(e,S,k,Q);
+  nwtTegn(e);vdsEtter();siaEtter();sblEtter();acMerk();acSiSvar(e,S,k,Q);
 }
 // En skjermleser får vite at svaret er kommet, eller at noe venter på deg, mens du står i feltet. Bare det nye, aldri det som sto der da du åpnet samtalen.
 function acSiSvar(e,S,k,Q){
