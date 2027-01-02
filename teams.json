@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-02T02:11:52Z",
+ "updated": "2027-01-02T02:12:47Z",
  "teams": [
   {
    "id": "development",
@@ -120,27 +120,7 @@
     ]
    ],
    "asked": "2026-12-29T15:51:17Z",
-   "helpers": [
-    {
-     "n": "Alma",
-     "s": "working",
-     "w": "Dates, clock changes and leap years",
-     "at": "2027-01-02T00:49:45Z"
-    },
-    {
-     "n": "Birk",
-     "s": "working",
-     "w": "Speed with five years of data",
-     "at": "2027-01-02T00:49:45Z"
-    },
-    {
-     "n": "Cleo",
-     "s": "working",
-     "w": "A long evening on Gacha, Overview and Next",
-     "at": "2027-01-02T00:49:45Z"
-    }
-   ],
-   "helped": "2027-01-02T00:49:45Z"
+   "helped": "2027-01-02T02:12:46Z"
   },
   {
    "id": "testing",
