@@ -37,7 +37,7 @@ const DEL={
     fs.writeFileSync(f(L),halv);const a=sum(f(L)),slipp=await laas(f(L),'None');ok('disken er borte før start',!fs.existsSync('Q:\\'));
     const s=await start(),t=Date.now(),rader=()=>s.p.evaluate(()=>[...document.querySelectorAll('[data-do=dkvelg][aria-pressed=true]')].map(b=>[b.dataset.id,b.hasAttribute('data-feil'),b.innerText.replace(/\s+/g,' ')]));
     ok('stedet som virker, får kopien sin',await til(()=>hel(f(M)),9e4),fs.readdirSync(M));console.log('     etter',((Date.now()-t)/1e3).toFixed(0),'s');const m=fs.statSync(f(M)).mtimeMs;
-    await s.p.evaluate(()=>{window.name='idel:alle';location.hash='innstillinger'});const r=await til(async()=>{const r=await rader();return r.length===3&&r.filter(x=>x[1]).length===2&&r},6e4)||await rader();console.log('     Settings:',JSON.stringify(r));
+    await s.p.evaluate(()=>{(sessionStorage.setItem('altmulig-idel','alle'),window.name='idel:alle');location.hash='innstillinger'});const r=await til(async()=>{const r=await rader();return r.length===3&&r.filter(x=>x[1]).length===2&&r},6e4)||await rader();console.log('     Settings:',JSON.stringify(r));
     ok('Settings viser de to som ikke gikk, og bare dem',r.length===3&&r.every(x=>x[1]===(x[0]!==M)),r);
     // En feil prøves igjen etter to og så ti minutter. Den låste og den frakoblede skal ikke røre den som virker.
     await vent(15e4);ok('MAYA lager ingen mappe for en disk som er borte',!fs.existsSync(B)&&!fs.readdirSync(DISK).length);await slipp();ok('den låste filen er ikke rørt',sum(f(L))===a);
