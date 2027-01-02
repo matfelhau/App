@@ -46,3 +46,6 @@ button.gqre{height:48px;margin-left:-8px;padding:0 8px;border-radius:var(--d-hjo
 /* Energien skrives rett i ringen. Knappen på tallet dekker hele ringen, og feltet tar den samme plassen som tallet. */
 .gqrb{display:block;padding:0 6px;border-radius:6px;position:relative}.gqrb::after{content:"";position:absolute;inset:-30px -18px}.gqr:has(.gqrb:hover) .gqrb{background:var(--d-peker)}.gqrb b{display:block}
 .in.gqri{position:relative;z-index:1;width:46px;height:26px;margin:-7px 0 1px;padding:0;border-color:var(--d-valgt);border-radius:6px;background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--d-valgt) 22%,transparent);outline:0;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* På pause er kortet stille */
+.gqk .gqpk{right:56px;display:flex;align-items:center;gap:8px;width:auto;padding:0 13px;font-size:13.5px;font-weight:500}.gqpk svg{width:15px;height:15px}.gqps>header>.bi{filter:grayscale(1) brightness(.72)}.gqps>header .app{filter:grayscale(1)}.gqps :is(.gqd,.gqi){opacity:.45}.gqR:has([data-do=gqpause])>:is(.gqh,.gqp,.gqb){opacity:.45}.gqre .bt{height:32px}
