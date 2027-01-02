@@ -1,0 +1,6 @@
+/* Settings, Games, Each game (spillvalg.js). */
+.ids .set:has(+.evgb){padding-bottom:0}.ids .set:has(+.evgb)>.bx{display:none}
+.evgb{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;max-width:846px;padding:6px 26px 30px;align-items:start}.evgv{display:grid;min-width:0}.evgv>.sfl{margin:0 0 10px}.evgt{padding:8px 10px}
+.evgl{display:grid;gap:2px}.evgl button{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;padding:0 10px;border-radius:var(--d-hjorne);color:var(--ink);text-align:left}.evgl button>.el{flex:1;min-width:0}.evgl button:hover{background:var(--d-peker)}.evgl [aria-current]{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;font-weight:500}
+.evgb>.evgr{position:sticky;top:0;min-width:0;margin:0;padding:0;border:0}.ids .evgr>.row{padding-inline:0}.evgr>.row:first-child{border-top:1px solid var(--line)}.evgs{display:none}.evgr :disabled{cursor:default}.evgr .sel:has(:disabled){opacity:.5}
+@media(max-width:1000px){.evgb{grid-template-columns:minmax(0,1fr);gap:16px}.evgv{display:none}.evgs{display:block}.evgs>.sel{width:100%}.evgs>.sel select{width:100%;max-width:none;text-align:left}}@media(max-width:600px){.evgb{padding-inline:14px}}
