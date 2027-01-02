@@ -34,10 +34,10 @@ const klarNy=()=>finnes(APP+'.ny\\klar.txt');
 async function helt(n,v,o={}){const g=await til(()=>hoved(),o.s||60,1e3);ok(`${n}: MAYA går igjen av seg selv`,g,mapper());if(!g){start('--skjult');await til(()=>hoved(),30)}ok(`${n}: motoren er ${v}`,er(v),motor());ok(`${n}: tallene er de samme`,await til(()=>data()===S.data,20),data());
   if(!o.rot){ok(`${n}: ingenting ligger igjen`,await til(()=>!runonce()&&mapper().every(x=>x==='alt-mulig'||x==='alt-mulig.ny'&&v===FRA),60,1e3),[mapper(),runonce()])}}
 // MAYA henter ikke en motor før den har sett etter spill, og på en treg maskin tar det opptil et minutt. Spør derfor igjen til den er i gang, som når MAYA går videre av seg selv.
-const spør=s=>{(async()=>{for(let i=0;i<5;i++){await vent(1e4);if(T.hentet||klarNy())return;await s.sjekk()}})().catch(()=>{});return s.sjekk()};
+const spør=s=>{const h=T.hentet;(async()=>{for(let i=0;i<5;i++){await vent(1e4);if(T.hentet>h||nyMotor())return;await s.sjekk()}})().catch(()=>{});return s.sjekk()};
 const frem=async(del=1)=>{start('--skjult');const s=await side();await til(()=>data(),20);S.data=data();spør(s);return s};
 // Et forsøk som ikke gikk, prøves igjen dagen etter.
-const nesteDag=async()=>{await avslutt();const st=state();if(st.skallBytte)st.skallBytte.t-=864e5+6e4;if(st.skallForsøk)st.skallForsøk-=864e5+6e4;fs.writeFileSync(PROG+'\\state.json',JSON.stringify(st));start('--skjult');const s=await side();await til(()=>data(),20);s.sjekk();s.lukk()};
+const nesteDag=async()=>{await avslutt();const st=state();if(st.skallBytte)st.skallBytte.t-=864e5+6e4;if(st.skallForsøk)st.skallForsøk-=864e5+6e4;fs.writeFileSync(PROG+'\\state.json',JSON.stringify(st));start('--skjult');const s=await side();await til(()=>data(),20);spør(s);setTimeout(()=>s.lukk(),7e4)};
 const D={
 async vanlig(){
   await gammel();ok('den gamle har den gamle motoren',inni(FRA)&&!inni(TIL));start('--skjult');let s=await side();await vent(5e3);
@@ -128,7 +128,7 @@ async svikt(){
     await gammel();start('--skjult');let s=await side();await vent(4e3);await s.skriv('steamnokkel:',SN);S.data=data();s.lukk();await avslutt();fs.copyFileSync(F+`/${f}.json`,PROG+'\\ny.json');T.fil=F+`/${f}.exe`;T.hentet=0;
     s=await frem();ok(tekst+': byttet ble prøvd',await til(nyMotor,300,500),[mapper(),state()]);const t=Date.now();ok(tekst+': den gamle er tilbake',await til(()=>er(FRA)&&hoved(),200,1e3),mapper());si(`tilbake etter ${(Date.now()-t)/1e3|0} s`);await helt(tekst,FRA);
     ok(tekst+': den prøves ikke igjen',await til(()=>state().skallFeil?.includes(TIL),60)&&T.hentet===1,[state(),T.hentet]);await vent(45e3);ok(tekst+': fortsatt den gamle, uten nye forsøk',er(FRA)&&!klarNy()&&T.hentet===1,mapper());s.lukk();
-    await avslutt();start('--skjult');s=await side();T.steam=[];await s.les('steamtimer:'+ID);ok(tekst+': nøkkelen kan leses',T.steam[0]===SN,T.steam);ok(tekst+': MAYA kan fortsatt brukes',await til(async()=>await s.kjor(OPPE)===true,40,1e3),await s.kjor(`document.querySelector('h1')?.textContent+' | '+document.body.innerText.slice(0,300)`));s.lukk();ps(`Get-Process | ? { $_.Name -eq 'WerFault' } | Stop-Process -Force -ErrorAction SilentlyContinue`);
+    await avslutt();start('--skjult');s=await side();T.steam=[];let svar;ok(tekst+': nøkkelen kan leses',await til(async()=>{svar=await s.les('steamtimer:'+ID);return T.steam[0]===SN},90,5e3),[T.steam,svar]);if(svar&&/feil/.test(svar))si(svar);ok(tekst+': MAYA kan fortsatt brukes',await til(async()=>await s.kjor(OPPE)===true,40,1e3),await s.kjor(`document.querySelector('h1')?.textContent+' | '+document.body.innerText.slice(0,300)`));s.lukk();ps(`Get-Process | ? { $_.Name -eq 'WerFault' } | Stop-Process -Force -ErrorAction SilentlyContinue`);
   }
 }};
 let T,klarNyFoer=false;

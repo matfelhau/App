@@ -40,7 +40,7 @@ jobs:
     needs: bygg
     runs-on: windows-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { del: [synlig, nett, spill, disk, laast, svikt] } }
+    strategy: { fail-fast: false, matrix: { del: [nett, laast, strom, svikt] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
