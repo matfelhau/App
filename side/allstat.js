@@ -99,6 +99,8 @@ const ALSHODE={
 let alsHel=(()=>{try{return localStorage.getItem('altmulig-stalt')==='1'}catch{return false}})();
 function alsHode(o,G){
   if(!has(ALSHODE,o))return null;const[navn,S,T]=ALSHODE[o],M=new Map(G.flatMap(g=>g.rader).filter(r=>r.v!==0||r.uke>0).map(r=>[r.id,r])),hent=L=>L.map(id=>M.get(id)).filter(Boolean),stor=hent(S),rek=hent(T);
+  // Timene fra før MAYA er med i det store tallet, så det er det samme som i Library.
+  const alt=M.get('alt');if(alt&&stor[0]?.id==='timer')stor[0]={...stor[0],v:alt.v};
   return stor.length>1&&rek.length?{navn,stor,rek}:null}
 const alsHodeKn=()=>`<p class="alshe"><button class="lnk" data-do="alshel" aria-expanded="${alsHel}">${alsHel?'Show less':'Show everything'}</button></p>`;
 function alsEnkel(o,G,h){
@@ -150,10 +152,12 @@ function alsAlt1(){
 // Hele boksen åpner området. Spillene og sangene inni går til sitt eget.
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-alsb]');if(b&&!e.target.closest('a,button')&&!String(getSelection()))location.hash=alsAdr(b.dataset.alsb)});
 /* ---------- Siden ---------- */
+// Er ett spill åpent, er navnet på det overskriften, med Stats foran.
+const alsSpillet=()=>{const{o,v}=alsHer();if(o!=='games'||!v)return'';const x=alsHver(o)?.L.find(x=>x.id===v);return x?vis(x.n):v===STTALLE&&alsRegn(o,v).length?'All characters':''};
 function alsSide(){
   const{o,v,u}=alsHer(),O=alsSider(),her=O.includes(o)?o:'';
   const felt=`<label class="sfl alsf">${ic('search')}<input class="in" id="alsok" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" placeholder="Find a number" aria-label="Find a number" value="${esc(alsQ)}"></label>`;
-  return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1()];
+  return['Stats','',(O.length?sideFaner('Stats','alsfane',her,[['','All'],...O.map(k=>[k,ALSNAVN[k]])])+felt:''),her?alsOmrade(her,v,u):alsAlt1(),alsSpillet()||'Stats'];
 }
 // Gruppen du har rullet til, er den som er merket til venstre.
 // Listen til venstre står der du rullet den når siden tegnes på nytt, også når du går til en annen underside eller et annet spill i den. Kommer du utenfra, er det valgte midt i listen.

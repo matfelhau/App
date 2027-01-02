@@ -215,7 +215,7 @@ side('Få dager',async(q,F,D)=>{const S=F.sess.filter(x=>F.spill(x.n)),n=F.forst
   L=await q.les('uka');const u=F.min(F.man,F.idag,F.spill);if(u>=1&&F.min(F.idag,F.idag,F.spill)>=1)q.lik('Your week',tid(q.etter(L,'Played')),T(u));
   L=await q.les('stats/games',`alsGr='tid'`);const A=L.slice(L.indexOf('In all'));if(tot>=1){q.lik('All stats, Hours played',A[A.indexOf('Hours played')+1],T(tot));const Z=A.slice(A.indexOf('Longest session')+1);/* Et rekordtall som hører til et skjult spill, har ingen rad der. */if(S.some(x=>x.m===l&&!D.skjulte.includes(x.n)))q.lik('All stats, Longest session',tid(Z),T(l))}
   L=await q.les('stats/pc',`alsGr='tid'`);q.lik('All stats, Hours at the PC',L[L.indexOf('Hours at the PC')+1],T(pc));
-  L=await q.les('stats');if(tot>=1)q.lik('All stats, Games',L[L.indexOf('Games')+1],T(tot));q.lik('All stats, The PC',L[L.indexOf('The PC')+1],T(pc));
+  L=await q.les('stats');if(tot>=1)q.lik('All stats, Games',L[L.indexOf('Games')+1],T(tot+fo));q.lik('All stats, The PC',L[L.indexOf('The PC')+1],T(pc));
   // Måneden før er ikke målt, eller bare de siste dagene i den.
   const nå=F.idag.slice(0,7),f=F.forste.slice(0,7);if(f<nå){L=await q.les('to',`cmVis='mnd';cmG='Discord';cmM=['${f}','${nå}'];CMV.mnd='to'`);const X=x=>x==='Discord',a=F.min(F.forste,pluss(nå+'-01',-1),X),d=+F.idag.slice(8),mt=Math.min(d,31)-(+F.forste.slice(8)-1),i=L.lastIndexOf('Added up, day by day');if(i>0&&mt<=0)q.har('Compare, måneden før er ikke målt',/ had .* more|^The same/.test(L[i+1])?L[i+1]:'sies ikke','sies ikke')}},true);
 /* ---------- Kjøringen ---------- */
